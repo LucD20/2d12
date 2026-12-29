@@ -25,7 +25,7 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | 19-weaponmaster.md | Weaponmaster | weaponmaster |  | 2.1 | 59 |
 | 20-kineticist.md | Kineticist | kineticist |  | 3.3 | 70 |
 | 21-witch.md | Witch | witch |  | 2.2 | 49 |
-| 22-talents.md | Playtest Talents | talents |  | 1.2 | 70 |
+| 22-talents.md | Playtest Talents | talents |  | 1.3 | 78 |
 
 ## 01-roll.md: Chapter 1: The Roll
 
@@ -529,11 +529,11 @@ Action cards: Hexing Stare (38, Witch Feature 1, Round); Lay a Hex (40, Witch Fe
 
 - 9: ## Combat Talents
 - 13:   ### Melee
-- 19:   ### Ranged
-- 27:   ### Defense
-- 37:   ### Tactics
-- 45:   ### Magic
-- 55:   ### Domain
-- 67: ## Skill Talents in the Skills Chapter
+- 21:   ### Ranged
+- 29:   ### Defense
+- 41:   ### Tactics
+- 49:   ### Magic
+- 59:   ### Domain
+- 75: ## Skill Talents in the Skills Chapter
 
-Action cards: Vicious Swing (15, Combat Talent 1, Round); Sundering Blow (17, Combat Talent 2, Round); Take Aim (21, Combat Talent 1, Round); Ricochet (23, Combat Talent 1, Round); Pinning Fire (25, Combat Talent 2, Round); Shared Burden (29, Combat Talent 1); Oath of Burden (31, Combat Talent 1, Round); Bear the Blow (33, Combat Talent 1, Turn); Interpose (35, Combat Talent 2, Encounter); Opportunity Attack (39, Combat Talent 1, Round); Footwork Lure (41, Combat Talent 2, Round); Goading Mark (43, Combat Talent 2, Round); Arcane Initiate (47, Combat Talent 2, Passive); Weapon Infusion (49, Combat Talent 1, Round); Reach Spell (51, Combat Talent 1, Round); Veiled Cast (53, Combat Talent 2, Round); Cold Domain (59, Combat Talent 1); Rime Strike (61, Combat Talent 1, Round); Storm Domain (63, Combat Talent 2); Tempest Strike (65, Combat Talent 2, Round)
+Action cards: Vicious Swing (15, Combat Talent 1, Round); Sundering Blow (17, Combat Talent 2, Round); Cleave Through (19, Combat Talent 2, Round); Take Aim (23, Combat Talent 1, Round); Ricochet (25, Combat Talent 1, Round); Pinning Fire (27, Combat Talent 2, Round); Shared Burden (31, Combat Talent 1); Oath of Burden (33, Combat Talent 1, Round); Bear the Blow (35, Combat Talent 1, Turn); Interpose (37, Combat Talent 2, Encounter); Defy (39, Combat Talent 2, Round); Opportunity Attack (43, Combat Talent 1, Round); Footwork Lure (45, Combat Talent 2, Round); Goading Mark (47, Combat Talent 2, Round); Arcane Initiate (51, Combat Talent 2, Passive); Weapon Infusion (53, Combat Talent 1, Round); Reach Spell (55, Combat Talent 1, Round); Veiled Cast (57, Combat Talent 2, Round); Cold Domain (63, Combat Talent 1); Rime Strike (65, Combat Talent 1, Round); Storm Domain (67, Combat Talent 2); Tempest Strike (69, Combat Talent 2, Round); Hearth Domain (71, Combat Talent 2); Hearthward (73, Combat Talent 2, Encounter)

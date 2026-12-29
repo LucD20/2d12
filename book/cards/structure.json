@@ -1402,6 +1402,35 @@
   "after": [],
   "passive": true
  },
+ "Cleave Through": {
+  "name": "Cleave Through",
+  "ranks": null,
+  "escalation": null,
+  "frequency": "Round",
+  "flavor": "The momentum of the kill carries your blade straight into the next foe.",
+  "distance": null,
+  "area": null,
+  "target": "You",
+  "traits": [],
+  "cost": "0R · 1 Surge",
+  "body": [
+   {
+    "label": "Trigger",
+    "text": "On your turn, your [Melee, Strike] Action puts an enemy Down."
+   },
+   {
+    "label": "Setup",
+    "text": "You Advance up to 2 squares."
+   },
+   {
+    "label": "Effect",
+    "text": "Make a Basic Attack with a Melee weapon against a different enemy within Reach."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
+ },
  "Cleaver": {
   "name": "Cleaver",
   "ranks": null,
@@ -2153,6 +2182,31 @@
    {
     "label": "Tier 2 or 3",
     "text": "Against your [[Marked Quarry]], this Action has 1 Boon. If the target goes Down, you can choose a new Marked Quarry (0R) and make a [Ranged, Projectile] Weapon Attack (1A) against them."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
+ },
+ "Defy": {
+  "name": "Defy",
+  "ranks": null,
+  "escalation": null,
+  "frequency": "Round",
+  "flavor": "You plant your heels and refuse to give ground.",
+  "distance": null,
+  "area": null,
+  "target": "You",
+  "traits": [],
+  "cost": "1R · 1 Surge",
+  "body": [
+   {
+    "label": "Interrupt",
+    "text": "You would make a Save."
+   },
+   {
+    "label": "Effect",
+    "text": "That Save is Favored, and on a Tier 2 or 3 you ignore any Forced Movement or Prone from that Action or effect."
    }
   ],
   "blocks": [],
@@ -4162,6 +4216,51 @@
    {
     "label": "Overcast",
     "text": "Carry. **+1 Surge:** on a Tier 3, the target also gains Lingering [V] 1d4 Fi (Bo/In)."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
+ },
+ "Hearth Domain": {
+  "name": "Hearth Domain",
+  "ranks": null,
+  "escalation": null,
+  "frequency": null,
+  "flavor": "You carry the warmth of the hearth, drawn from a home vow, a healer's oath, or a sun god.",
+  "distance": null,
+  "area": null,
+  "target": null,
+  "traits": [],
+  "cost": "Passive",
+  "body": [
+   {
+    "label": "Passive",
+    "text": "You gain the Action [[Hearthward]]."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": true
+ },
+ "Hearthward": {
+  "name": "Hearthward",
+  "ranks": null,
+  "escalation": null,
+  "frequency": "Encounter",
+  "flavor": "A ring of steady warmth settles over the ground, steeling every hand within it.",
+  "distance": null,
+  "area": "1 Emanation",
+  "target": null,
+  "traits": [
+   "area",
+   "divine"
+  ],
+  "cost": "1 AP · 1 Surge",
+  "body": [
+   {
+    "label": "Effect",
+    "text": "For 1 round, you and your allies in the Area gain 1 Boon (Support) on Saves. Once per creature while it lasts, when you or an ally would take damage from an enemy or a hazard while in the Area, reduce that damage by 3 (minimum 0)."
    }
   ],
   "blocks": [],

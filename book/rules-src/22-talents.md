@@ -16,6 +16,8 @@ A Talent that gives you Actions is followed by their cards.
 
 @@CARD:Sundering Blow@@
 
+@@CARD:Cleave Through@@
+
 ### Ranged
 
 @@CARD:Take Aim@@
@@ -33,6 +35,8 @@ A Talent that gives you Actions is followed by their cards.
 @@CARD:Bear the Blow@@
 
 @@CARD:Interpose@@
+
+@@CARD:Defy@@
 
 ### Tactics
 
@@ -63,6 +67,10 @@ Domain Talents reflect a character's homeland, faith, or oath rather than a hard
 @@CARD:Storm Domain@@
 
 @@CARD:Tempest Strike@@
+
+@@CARD:Hearth Domain@@
+
+@@CARD:Hearthward@@
 
 ## Skill Talents in the Skills Chapter
 
