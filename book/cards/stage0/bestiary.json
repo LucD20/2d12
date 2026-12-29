@@ -255,7 +255,7 @@
     }
    ],
    "foundry": {
-    "img": "icons/svg/dagger.svg",
+    "img": "icons/svg/sword.svg",
     "npcWeapon": "Dirk",
     "automation": "gold",
     "automationNote": "a Basic attack (its Critical row's 1d10!)."
@@ -338,7 +338,7 @@
     }
    ],
    "foundry": {
-    "img": "icons/svg/dagger.svg",
+    "img": "icons/svg/sword.svg",
     "npcWeapon": "Dirk",
     "reqFlank": true,
     "automation": "gold",
@@ -456,7 +456,7 @@
     }
    ],
    "foundry": {
-    "img": "icons/svg/frost.svg",
+    "img": "icons/svg/frozen.svg",
     "automation": "gold",
     "automationNote": "a Basic attack of a Minor enemy; its Tier 1 is the Evade 1 button."
    }
@@ -637,7 +637,7 @@
     }
    ],
    "foundry": {
-    "img": "icons/svg/hand.svg",
+    "img": "icons/svg/net.svg",
     "automation": "silver",
     "automationNote": "a Basic attack (the exploding die, its Critical row's 1d10!); Grabbed when a Tier 3 lands. By hand: one creature held at a time (the GM ends the first Grab when a second one lands)."
    }
@@ -716,7 +716,7 @@
     }
    ],
    "foundry": {
-    "img": "icons/svg/hammer.svg",
+    "img": "icons/svg/combat.svg",
     "npcWeapon": "Mace",
     "automation": "gold",
     "automationNote": "up to two targets, each its own roll and damage."
@@ -844,7 +844,7 @@
     }
    ],
    "foundry": {
-    "img": "icons/svg/hand.svg",
+    "img": "icons/svg/net.svg",
     "trigger": {
      "moment": "turnEnd",
      "when": [
@@ -1221,7 +1221,7 @@
     ]
    },
    "foundry": {
-    "img": "icons/svg/fog.svg",
+    "img": "icons/svg/aura.svg",
     "areaCfg": {
      "targets": "all",
      "keep": true,
@@ -1313,7 +1313,7 @@
     }
    ],
    "foundry": {
-    "img": "icons/svg/hammer.svg",
+    "img": "icons/svg/combat.svg",
     "automation": "gold",
     "automationNote": "a Basic attack (the exploding die, its Critical row's 1d10!).",
     "npcWeapon": "Mace"

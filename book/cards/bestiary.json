@@ -27,7 +27,7 @@
     }
    ],
    "foundry": {
-    "img": "icons/svg/dagger.svg",
+    "img": "icons/svg/sword.svg",
     "npcWeapon": "Rusty Knife",
     "automation": "gold",
     "automationNote": "Basic attack (no exploding dice on a Minion)."
@@ -95,7 +95,7 @@
     }
    ],
    "foundry": {
-    "img": "icons/svg/hammer.svg",
+    "img": "icons/svg/combat.svg",
     "npcWeapon": "Cudgel"
    },
    "ruler": false,
@@ -334,7 +334,7 @@
     }
    ],
    "foundry": {
-    "img": "icons/svg/hammer.svg",
+    "img": "icons/svg/combat.svg",
     "npcWeapon": "Great Club",
     "basicRating": "high",
     "automation": "gold",

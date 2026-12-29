@@ -114,8 +114,8 @@ function preview(d, k) {
       }
       const pl = MK.plate([shiftText(c.before, c.after)], { fs, color: c.after < c.before ? LOE_GREEN : MK.RED });
       const b = pl.getLocalBounds?.() ?? { width: 120, height: 24 }, sc = pl.scale?.x || 1, w = b.width * sc, h = b.height * sc;
-      const tx = c.token.center?.x ?? c.token.x, spot = MK.claimPlateSpot("leanpv", tx, (c.token.y ?? 0) - 8 - h / 2, w, h, { prefer: "up" });
-      pl.position.set(spot.x, spot.y + h / 2);
+      const tx = c.token.center?.x ?? c.token.x;
+      MK.claimPlateSpot("leanpv", tx, (c.token.y ?? 0) - 8 - h / 2, w, h, { prefer: "up", label: pl, drop: h / 2 });
       pv.addChild(pl);
     }
     pv.addChildAt(g, 0);

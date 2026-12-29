@@ -403,7 +403,7 @@ export const PARTY1_CARDS = [
     body: [
       { label: "Passive", text: "Each open Gate gives you rank 1 in its elemental Path and lets you cast spells of that Path without meeting their School requirements. You can cast the spells of a Gate's Path only while that Gate is active; spells you already cast keep running if you switch Gates." }
     ],
-    foundry: { img: "icons/svg/door-open.svg", folder: "Kineticist (Playtest)", bookless: true, rules: [
+    foundry: { img: "icons/svg/aura.svg", folder: "Kineticist (Playtest)", bookless: true, rules: [
       { ruleType: "limits", blocksActions: true, when: ["action:trait:spell", "action:path:earth", { not: "self:effect:living-stone-earth-gate" }] },
       { ruleType: "limits", blocksActions: true, when: ["action:trait:spell", "action:path:fire", { not: "self:effect:fire-gate" }] }
     ], automation: "gold", automationNote: "an Earth spell is blocked unless your Earth Gate is active, a Fire spell unless your Fire Gate is." }
@@ -602,7 +602,7 @@ export const PARTY1_CARDS = [
       { label: "Effect", text: "For 1 round, the Area is **[OT: Obscured]**, and whenever a creature inside it uses an Action that doesn't move them, they take **[V] 2 Fi** after the Action resolves (once, its Linked Actions included)." }
     ],
     overcast: { school: ["carry", "echo"] },
-    foundry: { img: "icons/svg/fog.svg", folder: "Spells", areaCfg: { targets: "all", keep: true, rounds: 1 }, version: { fx: { all: ["{{fx:Heat Shimmer}}"] } }, automation: "gold", automationNote: "the 2 Burst Zone (1 round): [OT: Obscured] for everyone; a creature inside it has Shimmering Heat, and after they use an Action that doesn't move them, a [V] 2 Fi damage card targets it. By hand: its Overcast (not at rank 1)." }
+    foundry: { img: "icons/svg/aura.svg", folder: "Spells", areaCfg: { targets: "all", keep: true, rounds: 1 }, version: { fx: { all: ["{{fx:Heat Shimmer}}"] } }, automation: "gold", automationNote: "the 2 Burst Zone (1 round): [OT: Obscured] for everyone; a creature inside it has Shimmering Heat, and after they use an Action that doesn't move them, a [V] 2 Fi damage card targets it. By hand: its Overcast (not at rank 1)." }
   },
   {
     name: "Weapon Infusion",
@@ -797,7 +797,7 @@ export function registerParty1Effects({ add, fxSys, track = () => {} }) {
     NEXT(PS, true)), "Kineticist (Playtest)");
   track();
 
-  add("effects", "effect", "Heat Shimmer", "icons/svg/fog.svg", {
+  add("effects", "effect", "Heat Shimmer", "icons/svg/aura.svg", {
     description: "<p>Shimmering heat (1 round): the Area is [OT: Obscured] (In, Out and Through). Whenever a creature inside it uses an Action that doesn't move them, they take [V] 2 Fi after the Action resolves.</p>",
     where: "onMap",
     zone: { area: "fromAction", shape: "burst", size: 2, inside: [

@@ -281,8 +281,7 @@ function drawMarkNudges() {
     const pl = MK.plate([n.title, n.subtitle], { fs });
     if (hoveredTok) pl.alpha = hoveredTok === me.id ? 0 : 0.25;
     const pw = Math.max(60, pl.width || 90), ph = Math.max(20, pl.height || 30);
-    const spot = MK.claimPlateSpot("marknudge", c.x, me.y - 6 - ph / 2, pw, ph, { prefer: "up" });
-    pl.position.set(spot.x, spot.y + ph / 2);
+    MK.claimPlateSpot("marknudge", c.x, me.y - 6 - ph / 2, pw, ph, { prefer: "up", label: pl, drop: ph / 2 });
     labels.addChild(pl);
     const from = tokOf(n.fromTokenUuid);
     if (from && from !== me) {

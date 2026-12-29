@@ -69,7 +69,7 @@ async function lineIn(t, who, action, target, name) {
 /** The Reactions window's row of this Reaction, or null. */
 const rxRow = (t, name) => t.$$("#twod12-stack .st-row").find(r => t.text(r).includes(name)) ?? null;
 /** The GM's Cancel on the Reactions windows that this step isn't about. */
-async function noReactions(t) { for (let i = 0; i < 6; i++) { const b = t.$("#twod12-stack [data-st-act=cancel], #twod12-stack [data-st-act=skipAll]"); if (!b) return; await t.click(b); await t.sleep(250); } }
+async function noReactions(t) { for (let i = 0; i < 6; i++) { const b = t.$("#twod12-stack [data-st-act=cancel], #twod12-stack [data-st-act=skipAll]"); if (!b) return; if (!b.disabled) await t.click(b); await t.sleep(400); } }
 /** A Save card's Roll button of this creature, its window's Roll, on dice that give this Tier (no Doubles). */
 async function save(t, msg, who, tier) {
   await savers(t, msg); const h = t.who(who), rows = () => t.need(flag(msg, "saveCard"), "the Saves on the card").rows, i = rows().findIndex(r => r.uuid === h.doc.uuid || r.uuid === h.actor.uuid || r.name === h.name), st = flag(msg, "saveCard");
@@ -387,13 +387,13 @@ export default {
         t.check("Daunted of the templar", it?.origin === t.who("Templar").actor.uuid, fxNames(tha)); await t.turnOf("Thaugrim"); await t.endTurn(); t.check("and it ends with his turn", !fx(tha, "Daunted"), fxNames(tha));
         await t.health("Thaugrim", { vigor: 0, resolve: 0 });
       } },
-      { claim: "n892-templar#3", timeout: 45000, text: "Tirza hits the Acolyte: Shield the Faithful comes up in the chat and in its window, whole on the screen, before a tick is lost; used, the templar takes the rounded-up half and the Acolyte the rest", async run(t) {
+      { claim: "n892-templar#3", timeout: 75000, text: "Tirza hits the Acolyte: Shield the Faithful comes up in the chat and in its window, whole on the screen, before a tick is lost; used, the templar takes the rounded-up half and the Acolyte the rest", async run(t) {
         await t.turnOf("Tirza"); await fresh(t, "Tirza", "Templar"); const aco = t.who("Acolyte"), tem = t.who("Templar"), ticks = aco.actor.system.ticksLeft, had = vigor(tem);
         const card = await act(t, "Tirza", "Basic Attack", ["Acolyte"], 3); await t.dice(7); const d = await rollDamage(t, card); await t.dice(null); await apply(t, d, { wait: false });
         const row = await t.until(() => rxRow(t, "Shield the Faithful"), { what: "Shield the Faithful in the Reactions window", timeout: 6000, fail: true }), panel = t.$("#twod12-stack");
         t.check("its window is whole on the screen", t.inView(panel), t.box(panel)); t.check("and the message is in the chat", t.messages().some(m => flag(m, "rx") && !flag(m, "rx").done && /Shield the Faithful/.test(t.text(t.cardEl(m)))));
         t.equal("no tick is lost yet, and no Vigor of the templar's", [aco.actor.system.ticksLeft, vigor(tem) - had], [ticks, 0]);
-        await t.click(t.need(t.$("[data-st-act=use]", row), "its Use button")); await sayUse(t, "Shield the Faithful"); await t.until(() => landed(d), { what: "the damage landed", timeout: 9000 }); await t.sleep(400);
+        await t.click(t.need(t.$("[data-st-act=use]", row), "its Use button")); await sayUse(t, "Shield the Faithful"); await t.afterReactions(() => landed(d), { what: "the damage landed" }); await t.sleep(400);
         const n = dmg(d).groups[0].comps.reduce((a, c) => a + c.total, 0), half = Math.ceil(n / 2);
         t.equal(`the templar takes ${half} of the ${n}`, vigor(tem) - had, half); t.check("the chat says who takes what", t.messages().some(m => new RegExp(`takes ${half} of the damage \\(half, rounded up\\), Acolyte the other ${n - half}`).test(plain(m))), t.messages().slice(-3).map(plain)); t.check("the Acolyte loses ticks for the rest", aco.actor.system.ticksLeft < ticks, aco.actor.system.ticksLeft);
       } },
@@ -562,7 +562,8 @@ export default {
       { claim: "last-gasp#3", fresh: true, text: "Tobin Assesses a wisp on a Tier 2: he picks one group, Last Gasp among them; picked, the card lists it and names Dying Flare", async run(t) {
         await stage(t, [[TOB, 7, 9, "Tobin"], ["Grave Wisp", 10, 9, "Wisp"]]); await t.turnOf("Tobin"); await t.select("Tobin"); await t.target("Wisp"); const at = t.now(); await t.use("Tobin", "Assess"); await t.until(() => t.windowOf("rolldlg") || t.windowOf("pickwin"), { what: "Assess's window" });
         if (t.windowOf("rolldlg")) await t.roll({ tier: 2, wait: 1200 });
-        const w = await t.window("pickwin", { timeout: 6000 }), row = t.need(t.$$("[data-k]", w.element).find(b => /Last Gasp/.test(t.text(b))), "Last Gasp among the groups to learn"); await t.click(row); const yes = t.$("[data-confirm]", w.element); if (yes?.isConnected && !yes.disabled) await t.click(yes);
+        const groups = () => [...foundry.applications.instances.values()].filter(x => x.element?.isConnected && x.element.classList.contains("pickwin")).flatMap(x => t.$$("[data-k]", x.element).map(b => ({ x, b, say: t.text(b) })));
+        const { x: w, b: row } = await t.until(() => groups().find(g => /Last Gasp/.test(g.say)), { what: () => `Last Gasp among the groups to learn (there: ${groups().map(g => g.say.slice(0, 40)).join(" | ") || "no window with groups"})`, timeout: 9000 }); await t.click(row); const yes = t.$("[data-confirm]", w.element); if (yes?.isConnected && !yes.disabled) await t.click(yes);
         const card = await t.until(() => t.messages(at).find(m => cc(m)?.name === "Assess" && cc(m).assess?.items?.length), { what: "Assess's card with what he learned", timeout: 6000 }); await t.sleep(300);
         t.equal("it lists Last Gasp alone", cc(card).assess.items.map(i => i.l), ["Last Gasp"]); t.check("which names Dying Flare", /Last Gasp[\s\S]*Dying Flare/.test(t.text(t.cardEl(card))), t.text(t.cardEl(card)));
       } }

@@ -3,7 +3,7 @@
 // It imports nothing by itself: the system's modules are loaded at run time, by the address Foundry loaded them from (importer below).
 // What Lucas reads (the panel) is in Brazilian Portuguese; the report and the code are in English.
 
-export const SYS = "twod12", FLAG = "liveTest", KEY = "twod12-live-tests", TESTED = "0.1.25";
+export const SYS = "twod12", FLAG = "liveTest", KEY = "twod12-live-tests", TESTED = "0.1.26";
 export const GRID = 100, COLS = 30, ROWS = 20;   // the scene of the tests: 30 x 20 squares of 100 px, the first one is (0, 0)
 const LIMIT = 30000, REPORT_MAX = 20000;
 
@@ -346,8 +346,9 @@ export function helper(run, ses, part, leash, out) {
       if (performance.now() - t0 >= timeout) break;
       await sleep(every);
     }
-    const why = `${what}: not within ${timeout} ms${last ? ` (${last})` : ""}`;
     if (soft) return null;
+    if (typeof what === "function") { try { what = what(); } catch (e) { what = `what was waited for (${asError(e).message})`; } }   // words read only now: what stood there instead
+    const why = `${what}: not within ${timeout} ms${last ? ` (${last})` : ""}`;
     if (fail) { check(what, false, `not within ${timeout} ms${last ? ` (${last})` : ""}`); throw new End(why); }
     throw new Broke(why);
   };
@@ -626,6 +627,26 @@ export function helper(run, ses, part, leash, out) {
   async function key(k, mods = {}) { const el = $(mods.el) ?? document.activeElement ?? document.body, o = { key: k, code: mods.code ?? codeOf(k), bubbles: true, cancelable: true, composed: true, shiftKey: !!mods.shift, ctrlKey: !!mods.ctrl, altKey: !!mods.alt, metaKey: !!mods.meta }; const went = el.dispatchEvent(new KeyboardEvent("keydown", o)); el.dispatchEvent(new KeyboardEvent("keyup", o)); await frames(1); return went; }
   async function type(x, words, { enter = false } = {}) { const el = need($(x), "the field to type in"); el.focus?.(); el.value = words; el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true })); if (enter) await key("Enter", { el }); await frames(1); return el; }
 
+  /* ---------------- the Reactions window */
+  /** What stands in it, and which other windows are open: for a report's words. */
+  const stackWords = () => { const s = $("#twod12-stack"), open = wins().filter(w => w.rendered !== false).map(w => w.title).filter(Boolean), bars = $$(".twod12-pickbar, .twod12-linebar").filter(e => e.getBoundingClientRect().width > 0).map(text); return `the Reactions window: ${s && text(s) ? `"${cut(text(s), 220)}"` : "empty"}; open: ${cut(open.join(", ") || "no window", 120)}${bars.length ? `; asked below: "${cut(bars.join(" / "), 120)}"` : ""}`; };
+  /**
+   * Waits for something that comes once the Reactions are over. When the Reactions window has stood still for `quiet` ms with no roll window open, a Reaction the test doesn't
+   * speak of still waits there: it is skipped, or Resolve is pressed, and the notes say so. A stack that goes on only by the GM's Continue is a red check. "Skip" on a row that
+   * resolves is never pressed: on a slow server that would call off the very Reaction the test used.
+   */
+  async function afterReactions(fn, { what, timeout = 25000, quiet = 5000, fail = false } = {}) {
+    let words = "", since = performance.now();
+    return until(async () => {
+      const v = await fn(); if (v) return v; const now = `${stackWords()}`.replace(/\d+ ?s\b|\d:\d\d/g, "");   // (not the clock that runs down in it)
+      if (now !== words || windowOf("rolldlg")) { words = now; since = performance.now(); }
+      if (performance.now() - since < quiet) return null;
+      since = performance.now(); const b = ["resolve", "skipAll", "skipRun"].map(k => $(`#twod12-stack [data-st-act=${k}]`)).find(e => e && !e.disabled && (e.dataset.stAct !== "skipRun" || /Continue/.test(text(e)))); if (!b) return null;
+      if (b.dataset.stAct === "skipRun") check("the Reactions end by themselves", false, `"Continue" had to be pressed in ${stackWords()}`); else note(`waiting for ${what}, pressed "${text(b)}" in ${stackWords()}`);
+      await click(b); return null;
+    }, { timeout, fail, what: () => `${what} (${stackWords()})` });
+  }
+
   /* ---------------- the map */
   const view = () => need(canvas.app?.renderer?.events?.domElement ?? canvas.app?.view, "the map's canvas");   // where PIXI listens
   const middle = (col, row) => ({ x: (col + 0.5) * GRID, y: (row + 0.5) * GRID });
@@ -656,12 +677,17 @@ export function helper(run, ses, part, leash, out) {
    */
   async function drag(x, to, { drop = true, steps = 8, shift = false } = {}) {
     const h = who(x), goal = dest(h, to), from = h.center, end = { x: from.x + (goal.col - h.col) * GRID, y: from.y + (goal.row - h.row) * GRID }, was = { x: h.doc.x, y: h.doc.y };
-    canvas.tokens.activate?.(); if (!h.token.controlled) await select(h);
-    await mapMove(from); await reveal(from, end); pt("pointermove", from); await frames(1);
-    pt("pointerdown", from, { button: 0, buttons: 1, shift }); await frames(2);
     const mgr = () => h.token?.mouseInteractionManager, live = () => !!mgr()?.isDragging || canvas.tokens._draggedToken === h.token;
-    for (let i = 1; i <= steps; i++) { pt("pointermove", { x: from.x + ((end.x - from.x) * i) / steps, y: from.y + ((end.y - from.y) * i) / steps }, { buttons: 1, shift }); await frames(2); }
-    await sleep(250);   // V14 looks for the drag's path meanwhile
+    // Foundry now and then takes a press right after another act for something else (the second real run: one drag of dozens): three tries, a moment apart
+    for (let go = 0; go < 3; go++) {
+      if (go) { pt("pointerup", from); await sleep(500); await settleMove(h); if (h.doc.x !== was.x || h.doc.y !== was.y) break; }   // (it was a drag after all)
+      canvas.tokens.activate?.(); if (!h.token.controlled) await select(h);
+      await mapMove(from); await reveal(from, end); pt("pointermove", from); await frames(1);
+      pt("pointerdown", from, { button: 0, buttons: 1, shift }); await frames(2);
+      for (let i = 1; i <= steps; i++) { pt("pointermove", { x: from.x + ((end.x - from.x) * i) / steps, y: from.y + ((end.y - from.y) * i) / steps }, { buttons: 1, shift }); await frames(2); }
+      await sleep(250);   // V14 looks for the drag's path meanwhile
+      if (live() || !mgr()) break;
+    }
     const real = live(), r = { fallback: !real, moved: false, labels: () => rulerLabels(), get col() { return h.col; }, get row() { return h.row; } };
     const settle = async () => { await until(() => h.doc.x !== was.x || h.doc.y !== was.y, { timeout: 1500, soft: true }); await settleMove(h); await sleep(250); r.moved = h.doc.x !== was.x || h.doc.y !== was.y; return r; };
     r.cancel = async () => { if (real) mgr()?.cancel(); else pt("pointerup", end); undo.splice(undo.indexOf(r.cancel) >>> 0, 1); await frames(2); };
@@ -777,7 +803,7 @@ export function helper(run, ses, part, leash, out) {
     who, spawn, give, put, weapon, armor, health, damage, hit, itemOf: (x, name, kind) => itemOf(actorOf(x), name, kind),
     combat, turnOf, endTurn, ap, setAP, select, release, target, untarget, hudEl, hudRow, use, roll, sheet,
     windowOf, window: win, closeWindow, $, $$, text: x => text($(x)), shownText: x => seenText($(x)), box, css, visible, at, covered, inView, inside, cutText, contrast, readable, rgba, luminance,
-    click, rightClick, hover, unhover, key, type, mapClick, mapMove, reveal, toScreen, middle, drag, move, measure, rulerWhy, rulerLabels, tokenDraw, tokenBox, drawn, pixels,
+    afterReactions, click, rightClick, hover, unhover, key, type, mapClick, mapMove, reveal, toScreen, middle, drag, move, measure, rulerWhy, rulerLabels, tokenDraw, tokenBox, drawn, pixels,
     wall, light, darkness, region, clock, setting, theme, look, dice,
     messages, lastCard, cardEl, openChat, errors, warnings: () => run.ear.since(ses.mark, "warn"), notices: () => run.ear.since(ses.mark, "notice").map(e => e.text), record, hooks, sample, appears, ask, player, own, system: name => sys.load(name)
   };
@@ -792,7 +818,7 @@ export function helper(run, ses, part, leash, out) {
 
 /* ================================================================ the recipes, read once */
 /** Every part with a key of its own (a claim may have several: "id#1", "id#1 look", "id#1.2"), and what is wrong with the recipes. */
-export function readRecipes(recipes) {
+export function readRecipes(recipes, passed = null) {
   const tests = [], byKey = new Map(), wrong = [];
   for (const [id, r] of Object.entries(recipes ?? {})) {
     const T = { id, setup: r.setup ?? null, parts: [] }; tests.push(T);
@@ -808,7 +834,9 @@ export function readRecipes(recipes) {
     }
     for (const p of T.parts) for (const k of ["needs", "after"]) if (p[k] && !needed(T, p, p[k])) wrong.push(`${p.key}: ${k} "${p[k]}", which this test doesn't have`);
   }
-  return { tests, byKey, wrong };
+  // the parts that passed in a report of Lucas's (passed.json: "Remova os que passaram pra nao precisar refazer"): every mode but "every" and "one" leaves them out
+  const before = new Set(); for (const [id, l] of Object.entries(passed ?? {})) for (const x of l) if (byKey.has(id + x)) before.add(id + x); else wrong.push(`passed.json: ${id + x} is no part of any recipe`);
+  return { tests, byKey, wrong, before };
 }
 /** The part that another one stands on (by its key, else the first of that claim). */
 const needed = (T, p, name) => (name ? T.parts.find(q => q !== p && q.key === name) ?? T.parts.find(q => q !== p && q.claim === name) ?? null : null);
@@ -819,7 +847,7 @@ const openIds = () => new Set([...(foundry.applications.instances?.keys?.() ?? [
 /** The parts to run, in order: [{ phase, keys }]: every auto part first, unattended, then the looks; "player" only in its own mode. */
 export function plan(book, mode, { test = null, results = {} } = {}) {
   const bad = k => ["FAIL", "BROKE"].includes(results[k]?.status);
-  const want = p => (mode === "looks" ? p.kind === "look" : mode === "player" ? p.kind === "player" : mode === "failed" ? bad(p.key) : mode === "one" ? p.test.id === test && p.kind !== "player" : p.kind !== "player");
+  const want = p => (mode === "looks" ? p.kind === "look" : mode === "player" ? p.kind === "player" : mode === "failed" ? bad(p.key) : mode === "one" ? p.test.id === test && p.kind !== "player" : p.kind !== "player") && (["one", "every", "failed"].includes(mode) || !book.before?.has(p.key));
   return PHASES.flatMap(phase => book.tests.map(T => ({ phase, test: T.id, keys: T.parts.filter(p => p.kind === phase && want(p)).map(p => p.key) })).filter(j => j.keys.length));
 }
 
@@ -847,8 +875,8 @@ export function mayStart(mode, keeper = null) {
 const bare = () => ({ settings: {}, clock: null, flags: ownFlags(), local: null });
 const wait15 = "Outra aba deste navegador estava rodando os testes há menos de um minuto. Se ela já fechou, espere um minuto e tente de novo.";
 export class Runner {
-  constructor({ recipes, panel = null, built = "" }) {
-    this.book = readRecipes(recipes); this.built = built; this.store = store(); this.trail = store("wrote"); this.lock = new Lock(); this.keeper = new Keeper(); this.dice = new Dice(); this.importer = null; this.ear = null;
+  constructor({ recipes, panel = null, built = "", passed = null }) {
+    this.book = readRecipes(recipes, passed); this.built = built; this.store = store(); this.trail = store("wrote"); this.lock = new Lock(); this.keeper = new Keeper(); this.dice = new Dice(); this.importer = null; this.ear = null;
     this.panel = panel ?? new Panel(this); this.running = false; this.halt = ""; this.snapshot = null; this.scene = null; this.leftBehind = []; this.kept = []; this.base = {};
     this.results = this.store.read().results ?? {};
   }
@@ -953,13 +981,14 @@ export class Runner {
     };
     const mine = G.set; off.push(() => { if (G.set === mine) { if (own) G.set = real; else delete G.set; } });
     // The same world may be open in another window of his. What he changes there is his: it is what goes back at the end, not the value from before.
-    const theirs = d => { const id = String(d?.key ?? ""); if (!id || busy.get(id) > 0 || !(id in (me.snapshot?.settings ?? {})) || splitKey(id)[1] === "testResults") return; try { const now = readSetting(id); if (now === undefined || same(now, me.snapshot.settings[id])) return; me.snapshot.settings[id] = now; if (![SYS, "core"].includes(splitKey(id)[0])) me.base[id] = now; me.store.patch({ snapshot: me.snapshot }); me.kept.push(`${id}: changed in another window, now ${cut(show(now), 60)}`); } catch (e) { /* it can't be read */ } };
+    const theirs = d => { const id = String(d?.key ?? ""); if (!id || id === "core.time" || busy.get(id) > 0 || !(id in (me.snapshot?.settings ?? {})) || splitKey(id)[1] === "testResults") return; try { const now = readSetting(id); if (now === undefined || same(now, me.snapshot.settings[id])) return; me.snapshot.settings[id] = now; if (![SYS, "core"].includes(splitKey(id)[0])) me.base[id] = now; me.store.patch({ snapshot: me.snapshot }); me.kept.push(`${id}: changed in another window, now ${cut(show(now), 60)}`); } catch (e) { /* it can't be read */ } };
     for (const h of ["createSetting", "updateSetting"]) { const id = Hooks.on(h, theirs); off.push(() => Hooks.off(h, id)); }
     for (const k of ["advance", "set"]) { const was = T?.[k], had = Object.hasOwn(T ?? {}, k); if (typeof was !== "function") continue; const f = async function (...a) { ticking++; try { return await was.apply(this, a); } finally { ticking--; } }; try { T[k] = f; } catch (e) { ticking = 1; continue; } if (T[k] !== f) { ticking = 1; continue; } off.push(() => { if (T[k] === f) { if (had) T[k] = was; else delete T[k]; } }); }
     // a fight's rounds move the world's clock by themselves (Foundry's Combat): with one of the tests' on, or only just gone, it is the run that moved it
     let fought = -1e9; for (const h of ["createCombat", "updateCombat", "deleteCombat"]) { const id = Hooks.on(h, c => { if (me.keeper.ours(c)) fought = performance.now(); }); off.push(() => Hooks.off(h, id)); }
-    const fighting = () => performance.now() - fought < 3000 || list(game.combats).some(c => me.keeper.ours(c));
-    const clock = (t, dt) => { if (!ticking && !fighting() && Number.isFinite(me.snapshot?.clock) && Number(dt)) { me.snapshot.clock += Number(dt); me.store.patch({ snapshot: me.snapshot }); me.kept.push(`the world's clock: moved by ${dt} s in another window`); } trail.clock = Number(t); save(); };
+    const rounds = dt => { const r = Number(CONFIG.time?.roundTime) || 0; return r > 0 && Number(dt) % r === 0 && performance.now() - fought < 60000; };   // whole rounds, soon after a fight of the tests: theirs
+    const fighting = dt => performance.now() - fought < 3000 || rounds(dt) || list(game.combats).some(c => me.keeper.ours(c));
+    const clock = (t, dt) => { if (!ticking && !fighting(dt) && Number.isFinite(me.snapshot?.clock) && Number(dt)) { me.snapshot.clock += Number(dt); me.store.patch({ snapshot: me.snapshot }); me.kept.push(`the world's clock: moved by ${dt} s in another window`); } trail.clock = Number(t); save(); };
     for (const [h, f] of [["updateWorldTime", clock], ["updateUser", u => { if (u?.id === game.user.id) { trail.flags = ownFlags(); save(); } }]]) { const id = Hooks.on(h, f); off.push(() => Hooks.off(h, id)); }
     for (const [k, answer] of [["alert", undefined], ["confirm", false], ["prompt", null]]) { const was = window[k]; if (typeof was !== "function") continue; const f = (...a) => { if (me.keeper.asking) return was.apply(window, a); me.ear?.add("warn", `the page's own ${k}() was answered by the runner: ${show(a[0])}`, ""); return answer; }; window[k] = f; off.push(() => { if (window[k] === f) window[k] = was; }); }
     return () => { for (const f of off.splice(0)) f(); };
@@ -974,7 +1003,7 @@ export class Runner {
       this.carrying = null;
     }, 400);
   }
-  /** Runs a mode: "all", "looks", "player", "failed", "one" (test). resume: go on with the run that F5 cut. Answers the report. */
+  /** Runs a mode: "all" (what hasn't passed yet), "every" (that too), "looks", "player", "failed", "one" (test). resume: go on with the run that F5 cut. Answers the report. */
   async run(mode = "all", { test = null, resume = false } = {}) {
     if (this.running) return null;
     this.running = true;   // from here: two quick presses start one run
@@ -993,12 +1022,12 @@ export class Runner {
     const may = mayStart(mode, K); if (may.refuse.length) { this.panel.refused(may.refuse); return null; }
     if (this.book.wrong.length) console.warn("live tests | recipes:", this.book.wrong);
     let jobs = resume && saved.jobs ? saved.jobs : plan(this.book, mode, { test, results: this.results });
-    jobs = jobs.map(j => ({ ...j, keys: j.keys.filter(k => this.book.byKey.has(k) && !(resume && this.results[k])) })).filter(j => j.keys.length);
+    jobs = jobs.map(j => ({ ...j, keys: j.keys.filter(k => this.book.byKey.has(k) && !(resume && (this.results[k] || (["all", "looks", "player"].includes(mode) && this.book.before.has(k))))) })).filter(j => j.keys.length);
     if (!jobs.length) { this.panel.refused([mode === "failed" ? "Nenhum teste falhou na última rodada." : "Não há nada para rodar neste modo."]); return null; }
     const before = this.results, mark = `${this.built}|${game.system.version}`;
     this.results = Object.fromEntries(Object.entries(this.results).filter(([, r]) => (r.by ?? mark) === mark));   // an older script's, or an older system's, answers aren't this run's
     this.mark = mark;
-    if (!resume) { this.results = mode === "all" ? {} : { ...this.results }; for (const j of jobs) for (const k of j.keys) delete this.results[k]; }
+    if (!resume) { this.results = ["all", "every"].includes(mode) ? {} : { ...this.results }; for (const j of jobs) for (const k of j.keys) delete this.results[k]; }
     this.halt = ""; this.last = null; this.leftBehind = []; this.kept = []; K.blocked = []; K.made = []; this.mode = mode; this.jobs = jobs;
     this.at = resume ? saved.jobs.flatMap(j => j.keys).filter(k => this.results[k]).length : 0; this.total = this.at + jobs.reduce((n, j) => n + j.keys.length, 0); this.started = resume ? saved.started ?? Date.now() : Date.now();
     const where = game.scenes.viewed ?? canvas.scene ?? null, was = { sceneId: where?.id ?? null, level: canvas.level?.id ?? null, activeId: mode === "player" ? list(game.scenes).find(s => s.active)?.id ?? null : null, combatId: list(game.combats).find(c => c.active)?.id ?? null, pan: canvas.ready && canvas.stage?.pivot ? { x: canvas.stage.pivot.x, y: canvas.stage.pivot.y, scale: canvas.stage.scale?.x ?? 1 } : null, layer: canvas.activeLayer?.options?.name ?? null };
@@ -1175,7 +1204,8 @@ export class Runner {
       const errs = tally(ear.filter(e => e.kind === "error")), warns = tally(ear.filter(e => e.kind === "warn" && e.from === "system"));
       if (errs.length) out.push("CONSOLE ERRORS (Foundry's own are listed, not counted)", ...errs.slice(0, brief ? 8 : 20).map(e => cut(e, w)), errs.length > (brief ? 8 : 20) ? `and ${errs.length - (brief ? 8 : 20)} others` : "", ""); if (warns.length && !brief) out.push("THE SYSTEM'S OWN WARNINGS (not counted)", ...warns.slice(0, 15).map(e => cut(e, w / 2)), "");
       const pass = ids(parts.filter(p => done.get(p.key)?.status === "PASS").map(p => p.key)); if (pass.length) out.push("PASS", ...pass, "");
-      const not = ids(parts.filter(p => !done.get(p.key)).map(p => p.key)); if (not.length) out.push("NOT RUN", ...(brief ? [not.join("; ")] : not), "");
+      const old = parts.filter(p => !done.get(p.key) && this.book.before.has(p.key)); if (old.length) out.push(`LEFT OUT, PASSED IN AN EARLIER REPORT (${old.length})`, "");
+      const not = ids(parts.filter(p => !done.get(p.key) && !this.book.before.has(p.key)).map(p => p.key)); if (not.length) out.push("NOT RUN", ...(brief ? [not.join("; ")] : not), "");
       if (this.book.wrong.length) out.push("RECIPES WITH A MISTAKE", ...this.book.wrong.slice(0, 20), "");
       return [...head, ...out].join("\n").replace(/\n{3,}/g, "\n\n").trim();
     };
@@ -1202,7 +1232,8 @@ export function howLong(book, jobs, results = {}) {
   for (const j of jobs) {
     const T = book.tests.find(x => x.id === j.test), parts = j.keys.map(k => book.byKey.get(k)).filter(p => p && !p.skip); if (!parts.length) continue;
     const stage = STAGE + guess(T.setup), fresh = parts.filter(p => p.fresh).length; ms += stage * (1 + fresh);
-    for (const p of parts) { const was = results[p.key]; ms += was?.ms > 0 ? was.ms : guess(p.run, 150); worst += p.timeout ?? LIMIT; }
+    const all = new Set(parts), up = p => { const n = needed(T, p, p.needs ?? p.after); if (n && !all.has(n)) { all.add(n); up(n); } }; parts.forEach(up);   // what they stand on is done again first
+    for (const p of all) { const was = results[p.key]; ms += was?.ms > 0 ? was.ms : guess(p.run, 150); worst += p.timeout ?? LIMIT; }
     worst += (STAGE + LIMIT) * (1 + fresh);
   }
   return { ms: Math.round(ms), worst };
@@ -1233,13 +1264,13 @@ export class Panel {
   home(notes = []) {
     const R = this.runner, left = R.store.read(), keys = (left.jobs ?? []).flatMap(j => j.keys).filter(k => R.book.byKey.has(k)), was = keys.filter(k => R.results[k]).length, cut1 = keys.length && was < keys.length ? { done: was, all: keys.length } : null, go = (m, o) => () => { R.run(m, o); }, pick = this.el("select", "all:revert;max-width:200px;margin-top:6px;pointer-events:auto;", "", { "data-lt": "which" });
     for (const T of R.book.tests) { const o = this.el("option", "", T.id, { value: T.id }); pick.append(o); }
-    const last = R.store.read().last, n = PHASES.map(k => [...R.book.byKey.values()].filter(p => p.kind === k).length);
+    const last = R.store.read().last, n = PHASES.map(k => [...R.book.byKey.values()].filter(p => p.kind === k && !R.book.before.has(p.key)).length), old = R.book.before.size;
     const time = howLong(R.book, plan(R.book, "all").filter(j => j.phase === "auto"), R.results);
-    this.draw(...[...notes, ...this.said.splice(0)].map(x => this.line(`\u26a0 ${x}`, "margin:4px 0;color:#fcd34d;")), this.line(`${n[0]} partes rodam sozinhas, ${n[1]} pedem o seu olho, ${n[2]} pedem um jogador.`),
+    this.draw(...[...notes, ...this.said.splice(0)].map(x => this.line(`\u26a0 ${x}`, "margin:4px 0;color:#fcd34d;")), this.line(`${n[0]} partes rodam sozinhas, ${n[1]} pedem o seu olho, ${n[2]} pedem um jogador.`), old ? this.line(`As ${old} que já passaram ficam de fora.`, "margin:4px 0;color:#9ca3af;font-size:12px;") : null,
       n[0] ? this.line(`As que rodam sozinhas levam cerca de ${minutes(time.ms)} (até ${minutes(time.ms * 2)} num servidor lento). Deixe só esta aba do Foundry aberta, e à vista.`, "margin:4px 0;color:#9ca3af;font-size:12px;") : null,
       this.line("Durante a rodada, o script usa uma cena própria e troca o tema e as configurações do 2d12. No fim, ele devolve tudo. As perguntas vêm só depois das partes automáticas.", "margin:4px 0;color:#9ca3af;font-size:12px;"),
       cut1 ? this.button(`Continuar de onde parou (${cut1.done} de ${cut1.all})`, GO, go("all", { resume: true }), "resume") : null,
-      this.button("Rodar tudo", cut1 ? BTN : GO, go("all"), "all"), this.button("Só os visuais", BTN, go("looks"), "looks"), this.button("Com jogador", BTN, go("player"), "player"), this.button("Só os que falharam", BTN, go("failed"), "failed"),
+      this.button("Rodar tudo", cut1 ? BTN : GO, go("all"), "all"), this.button("Só os visuais", BTN, go("looks"), "looks"), this.button("Com jogador", BTN, go("player"), "player"), this.button("Só os que falharam", BTN, go("failed"), "failed"), old ? this.button("Repetir até as que passaram", BTN, go("every"), "every") : null,
       this.el("div"), pick, this.button("Rodar um teste", BTN, () => R.run("one", { test: pick.value || R.book.tests[0]?.id }), "one"), this.el("div"),
       last ? this.button("Último relatório", BTN, () => this.over(last), "last") : null, this.button("Fechar", BTN, () => this.close(), "close"));
   }
@@ -1281,11 +1312,11 @@ export class Panel {
 }
 
 /* ================================================================ the start: what the macro calls */
-export async function start({ recipes, built = "" }) {
+export async function start({ recipes, built = "", passed = null }) {
   const open = globalThis.twod12LiveTests;
   if (open?.runner?.running) { open.runner.panel.quiet(); return open.runner; }
   open?.runner?.panel.close();
-  const runner = new Runner({ recipes, built }), P1 = runner.panel; globalThis.twod12LiveTests = { runner, report: () => runner.last ?? runner.store.read().last ?? "" };
+  const runner = new Runner({ recipes, built, passed }), P1 = runner.panel; globalThis.twod12LiveTests = { runner, report: () => runner.last ?? runner.store.read().last ?? "" };
   const may = mayStart("all", runner.keeper);
   if (game.system?.id !== SYS || !game.user?.isGM) { P1.refused(may.refuse); return runner; }
   const home = () => { const m = mayStart("all", runner.keeper); if (runner.strangers().length) P1.leftovers(); else P1.home([...m.refuse, ...m.warn]); };

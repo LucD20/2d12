@@ -38,7 +38,7 @@ export function mapText({ cols, rows, walls = [], solid = new Set(), difficult =
 export const mapFile = (map, title = "Exported map") => (map?.grid?.length ? [`; ${title}`, ...map.grid].join("\n") + "\n" : "");
 
 /** True when a wall blocks sight: it does by its settings, and it isn't an open door (corners.mjs movementWall, for sight). */
-export const sightWall = d => (d?.sight ?? 1) !== (globalThis.CONST?.WALL_SENSE_TYPES?.NONE ?? 0) && !(Number(d?.door) > 0 && d.ds === (globalThis.CONST?.WALL_DOOR_STATES?.OPEN ?? 1));
+export const sightWall = d => (d?.sight ?? 1) !== ((globalThis.CONST?.EDGE_SENSE_TYPES ?? globalThis.CONST?.WALL_SENSE_TYPES)?.NONE ?? 0) && !(Number(d?.door) > 0 && d.ds === (globalThis.CONST?.WALL_DOOR_STATES?.OPEN ?? 1));
 
 /* ------------------------------------------------------------------ the canvas (not pure: Foundry only) */
 let last = null;

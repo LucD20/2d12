@@ -68,11 +68,16 @@ function effectIcons(token) {
   return fx.children.filter(c => c !== fx.bg && c !== fx.overlay && c instanceof PIXI.Sprite && c.texture);
 }
 
-function loadLine(path, token) {
-  if (lineTex.has(path)) return lineTex.get(path);
+/** v0.1.26 (Lucas: "only the frame, empty"): Foundry unloads a picture nobody asked it for in a while, and a held texture then draws nothing. */
+const alive = t => !!t && !t.destroyed && !!t.baseTexture && !t.baseTexture.destroyed && t.baseTexture.valid !== false;
+export function loadLine(path, token) {
+  const held = lineTex.get(path);
+  if (held?.failed) { if (Date.now() - held.failed < 10000) return null; }   // not there: asked for again now and then, not at every redraw
+  else if (lineTex.has(path) && (held === null || alive(held))) return held;
   lineTex.set(path, null);
   const load = globalThis.foundry?.canvas?.loadTexture ?? globalThis.loadTexture;
-  Promise.resolve(load?.(path)).then(t => { lineTex.set(path, t ?? null); if (t && token && !token.destroyed) sync(token, true); }).catch(() => {});
+  try { (globalThis.foundry?.canvas?.TextureLoader ?? globalThis.TextureLoader)?.pinSource?.(path); } catch (e) { /* loaded again when it is gone */ }
+  Promise.resolve(load?.(path)).then(t => { if (!alive(t)) throw new Error("no picture"); lineTex.set(path, t); if (token && !token.destroyed) sync(token, true); }).catch(() => lineTex.set(path, { failed: Date.now() }));
   return null;
 }
 

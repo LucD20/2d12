@@ -98,8 +98,7 @@ function draw() {
     const pw = pb.width * sc, ph = pb.height * sc;
     const tx = t.center?.x ?? (t.x + (t.w ?? gs) / 2);
     const baseBottom = (t.y ?? 0) - 8;
-    const spot = MK.claimPlateSpot("loe", tx, baseBottom - ph / 2, pw, ph, { prefer: "up" });
-    pl.position.set(spot.x, spot.y + ph / 2);
+    MK.claimPlateSpot("loe", tx, baseBottom - ph / 2, pw, ph, { prefer: "up", label: pl, drop: ph / 2 });
     box.addChild(pl);
   }
   MK.addOnTop(box, MK.Z.LOE);

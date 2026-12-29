@@ -53,7 +53,7 @@ function draw() {
     const list = fearSources(tok);
     const topY = (tok.y ?? center(tok).y) - 6;
     // v0.1.25 (Lucas: the words over the tokens "um em cima do outro"): its plates look for a free place as every other overlay's do (they were drawn over a Reaction's)
-    const place = (pl, x) => { const w = pl.width || 120, h = pl.height || 34, s = MK.claimPlateSpot("fear", x, topY - h / 2, w, h); pl.position.set(s.x, s.y + h / 2); };
+    const place = (pl, x) => { const w = pl.width || 120, h = pl.height || 34; MK.claimPlateSpot("fear", x, topY - h / 2, w, h, { label: pl, drop: h / 2 }); };
     for (const f of list) {
       const act = f.kind === "act", col = act ? GOLD : PURPLE, wd = act ? 2.5 : 4;
       const a = center(tok), b = center(f.token), alpha = f.seen ? (act ? 0.75 : 0.95) : 0.4;

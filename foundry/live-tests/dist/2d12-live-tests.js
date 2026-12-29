@@ -5,7 +5,7 @@ const RUNNER = /* ======== runner.mjs */ (() => { const __x = {};
 // It imports nothing by itself: the system's modules are loaded at run time, by the address Foundry loaded them from (importer below).
 // What Lucas reads (the panel) is in Brazilian Portuguese; the report and the code are in English.
 
-const SYS = "twod12", FLAG = "liveTest", KEY = "twod12-live-tests", TESTED = "0.1.25";
+const SYS = "twod12", FLAG = "liveTest", KEY = "twod12-live-tests", TESTED = "0.1.26";
 const GRID = 100, COLS = 30, ROWS = 20;   // the scene of the tests: 30 x 20 squares of 100 px, the first one is (0, 0)
 const LIMIT = 30000, REPORT_MAX = 20000;
 
@@ -348,8 +348,9 @@ function helper(run, ses, part, leash, out) {
       if (performance.now() - t0 >= timeout) break;
       await sleep(every);
     }
-    const why = `${what}: not within ${timeout} ms${last ? ` (${last})` : ""}`;
     if (soft) return null;
+    if (typeof what === "function") { try { what = what(); } catch (e) { what = `what was waited for (${asError(e).message})`; } }   // words read only now: what stood there instead
+    const why = `${what}: not within ${timeout} ms${last ? ` (${last})` : ""}`;
     if (fail) { check(what, false, `not within ${timeout} ms${last ? ` (${last})` : ""}`); throw new End(why); }
     throw new Broke(why);
   };
@@ -628,6 +629,26 @@ function helper(run, ses, part, leash, out) {
   async function key(k, mods = {}) { const el = $(mods.el) ?? document.activeElement ?? document.body, o = { key: k, code: mods.code ?? codeOf(k), bubbles: true, cancelable: true, composed: true, shiftKey: !!mods.shift, ctrlKey: !!mods.ctrl, altKey: !!mods.alt, metaKey: !!mods.meta }; const went = el.dispatchEvent(new KeyboardEvent("keydown", o)); el.dispatchEvent(new KeyboardEvent("keyup", o)); await frames(1); return went; }
   async function type(x, words, { enter = false } = {}) { const el = need($(x), "the field to type in"); el.focus?.(); el.value = words; el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true })); if (enter) await key("Enter", { el }); await frames(1); return el; }
 
+  /* ---------------- the Reactions window */
+  /** What stands in it, and which other windows are open: for a report's words. */
+  const stackWords = () => { const s = $("#twod12-stack"), open = wins().filter(w => w.rendered !== false).map(w => w.title).filter(Boolean), bars = $$(".twod12-pickbar, .twod12-linebar").filter(e => e.getBoundingClientRect().width > 0).map(text); return `the Reactions window: ${s && text(s) ? `"${cut(text(s), 220)}"` : "empty"}; open: ${cut(open.join(", ") || "no window", 120)}${bars.length ? `; asked below: "${cut(bars.join(" / "), 120)}"` : ""}`; };
+  /**
+   * Waits for something that comes once the Reactions are over. When the Reactions window has stood still for `quiet` ms with no roll window open, a Reaction the test doesn't
+   * speak of still waits there: it is skipped, or Resolve is pressed, and the notes say so. A stack that goes on only by the GM's Continue is a red check. "Skip" on a row that
+   * resolves is never pressed: on a slow server that would call off the very Reaction the test used.
+   */
+  async function afterReactions(fn, { what, timeout = 25000, quiet = 5000, fail = false } = {}) {
+    let words = "", since = performance.now();
+    return until(async () => {
+      const v = await fn(); if (v) return v; const now = `${stackWords()}`.replace(/\d+ ?s\b|\d:\d\d/g, "");   // (not the clock that runs down in it)
+      if (now !== words || windowOf("rolldlg")) { words = now; since = performance.now(); }
+      if (performance.now() - since < quiet) return null;
+      since = performance.now(); const b = ["resolve", "skipAll", "skipRun"].map(k => $(`#twod12-stack [data-st-act=${k}]`)).find(e => e && !e.disabled && (e.dataset.stAct !== "skipRun" || /Continue/.test(text(e)))); if (!b) return null;
+      if (b.dataset.stAct === "skipRun") check("the Reactions end by themselves", false, `"Continue" had to be pressed in ${stackWords()}`); else note(`waiting for ${what}, pressed "${text(b)}" in ${stackWords()}`);
+      await click(b); return null;
+    }, { timeout, fail, what: () => `${what} (${stackWords()})` });
+  }
+
   /* ---------------- the map */
   const view = () => need(canvas.app?.renderer?.events?.domElement ?? canvas.app?.view, "the map's canvas");   // where PIXI listens
   const middle = (col, row) => ({ x: (col + 0.5) * GRID, y: (row + 0.5) * GRID });
@@ -658,12 +679,17 @@ function helper(run, ses, part, leash, out) {
    */
   async function drag(x, to, { drop = true, steps = 8, shift = false } = {}) {
     const h = who(x), goal = dest(h, to), from = h.center, end = { x: from.x + (goal.col - h.col) * GRID, y: from.y + (goal.row - h.row) * GRID }, was = { x: h.doc.x, y: h.doc.y };
-    canvas.tokens.activate?.(); if (!h.token.controlled) await select(h);
-    await mapMove(from); await reveal(from, end); pt("pointermove", from); await frames(1);
-    pt("pointerdown", from, { button: 0, buttons: 1, shift }); await frames(2);
     const mgr = () => h.token?.mouseInteractionManager, live = () => !!mgr()?.isDragging || canvas.tokens._draggedToken === h.token;
-    for (let i = 1; i <= steps; i++) { pt("pointermove", { x: from.x + ((end.x - from.x) * i) / steps, y: from.y + ((end.y - from.y) * i) / steps }, { buttons: 1, shift }); await frames(2); }
-    await sleep(250);   // V14 looks for the drag's path meanwhile
+    // Foundry now and then takes a press right after another act for something else (the second real run: one drag of dozens): three tries, a moment apart
+    for (let go = 0; go < 3; go++) {
+      if (go) { pt("pointerup", from); await sleep(500); await settleMove(h); if (h.doc.x !== was.x || h.doc.y !== was.y) break; }   // (it was a drag after all)
+      canvas.tokens.activate?.(); if (!h.token.controlled) await select(h);
+      await mapMove(from); await reveal(from, end); pt("pointermove", from); await frames(1);
+      pt("pointerdown", from, { button: 0, buttons: 1, shift }); await frames(2);
+      for (let i = 1; i <= steps; i++) { pt("pointermove", { x: from.x + ((end.x - from.x) * i) / steps, y: from.y + ((end.y - from.y) * i) / steps }, { buttons: 1, shift }); await frames(2); }
+      await sleep(250);   // V14 looks for the drag's path meanwhile
+      if (live() || !mgr()) break;
+    }
     const real = live(), r = { fallback: !real, moved: false, labels: () => rulerLabels(), get col() { return h.col; }, get row() { return h.row; } };
     const settle = async () => { await until(() => h.doc.x !== was.x || h.doc.y !== was.y, { timeout: 1500, soft: true }); await settleMove(h); await sleep(250); r.moved = h.doc.x !== was.x || h.doc.y !== was.y; return r; };
     r.cancel = async () => { if (real) mgr()?.cancel(); else pt("pointerup", end); undo.splice(undo.indexOf(r.cancel) >>> 0, 1); await frames(2); };
@@ -779,7 +805,7 @@ function helper(run, ses, part, leash, out) {
     who, spawn, give, put, weapon, armor, health, damage, hit, itemOf: (x, name, kind) => itemOf(actorOf(x), name, kind),
     combat, turnOf, endTurn, ap, setAP, select, release, target, untarget, hudEl, hudRow, use, roll, sheet,
     windowOf, window: win, closeWindow, $, $$, text: x => text($(x)), shownText: x => seenText($(x)), box, css, visible, at, covered, inView, inside, cutText, contrast, readable, rgba, luminance,
-    click, rightClick, hover, unhover, key, type, mapClick, mapMove, reveal, toScreen, middle, drag, move, measure, rulerWhy, rulerLabels, tokenDraw, tokenBox, drawn, pixels,
+    afterReactions, click, rightClick, hover, unhover, key, type, mapClick, mapMove, reveal, toScreen, middle, drag, move, measure, rulerWhy, rulerLabels, tokenDraw, tokenBox, drawn, pixels,
     wall, light, darkness, region, clock, setting, theme, look, dice,
     messages, lastCard, cardEl, openChat, errors, warnings: () => run.ear.since(ses.mark, "warn"), notices: () => run.ear.since(ses.mark, "notice").map(e => e.text), record, hooks, sample, appears, ask, player, own, system: name => sys.load(name)
   };
@@ -794,7 +820,7 @@ function helper(run, ses, part, leash, out) {
 
 /* ================================================================ the recipes, read once */
 /** Every part with a key of its own (a claim may have several: "id#1", "id#1 look", "id#1.2"), and what is wrong with the recipes. */
-function readRecipes(recipes) {
+function readRecipes(recipes, passed = null) {
   const tests = [], byKey = new Map(), wrong = [];
   for (const [id, r] of Object.entries(recipes ?? {})) {
     const T = { id, setup: r.setup ?? null, parts: [] }; tests.push(T);
@@ -810,7 +836,9 @@ function readRecipes(recipes) {
     }
     for (const p of T.parts) for (const k of ["needs", "after"]) if (p[k] && !needed(T, p, p[k])) wrong.push(`${p.key}: ${k} "${p[k]}", which this test doesn't have`);
   }
-  return { tests, byKey, wrong };
+  // the parts that passed in a report of Lucas's (passed.json: "Remova os que passaram pra nao precisar refazer"): every mode but "every" and "one" leaves them out
+  const before = new Set(); for (const [id, l] of Object.entries(passed ?? {})) for (const x of l) if (byKey.has(id + x)) before.add(id + x); else wrong.push(`passed.json: ${id + x} is no part of any recipe`);
+  return { tests, byKey, wrong, before };
 }
 /** The part that another one stands on (by its key, else the first of that claim). */
 const needed = (T, p, name) => (name ? T.parts.find(q => q !== p && q.key === name) ?? T.parts.find(q => q !== p && q.claim === name) ?? null : null);
@@ -821,7 +849,7 @@ const openIds = () => new Set([...(foundry.applications.instances?.keys?.() ?? [
 /** The parts to run, in order: [{ phase, keys }]: every auto part first, unattended, then the looks; "player" only in its own mode. */
 function plan(book, mode, { test = null, results = {} } = {}) {
   const bad = k => ["FAIL", "BROKE"].includes(results[k]?.status);
-  const want = p => (mode === "looks" ? p.kind === "look" : mode === "player" ? p.kind === "player" : mode === "failed" ? bad(p.key) : mode === "one" ? p.test.id === test && p.kind !== "player" : p.kind !== "player");
+  const want = p => (mode === "looks" ? p.kind === "look" : mode === "player" ? p.kind === "player" : mode === "failed" ? bad(p.key) : mode === "one" ? p.test.id === test && p.kind !== "player" : p.kind !== "player") && (["one", "every", "failed"].includes(mode) || !book.before?.has(p.key));
   return PHASES.flatMap(phase => book.tests.map(T => ({ phase, test: T.id, keys: T.parts.filter(p => p.kind === phase && want(p)).map(p => p.key) })).filter(j => j.keys.length));
 }
 
@@ -849,8 +877,8 @@ function mayStart(mode, keeper = null) {
 const bare = () => ({ settings: {}, clock: null, flags: ownFlags(), local: null });
 const wait15 = "Outra aba deste navegador estava rodando os testes há menos de um minuto. Se ela já fechou, espere um minuto e tente de novo.";
 class Runner {
-  constructor({ recipes, panel = null, built = "" }) {
-    this.book = readRecipes(recipes); this.built = built; this.store = store(); this.trail = store("wrote"); this.lock = new Lock(); this.keeper = new Keeper(); this.dice = new Dice(); this.importer = null; this.ear = null;
+  constructor({ recipes, panel = null, built = "", passed = null }) {
+    this.book = readRecipes(recipes, passed); this.built = built; this.store = store(); this.trail = store("wrote"); this.lock = new Lock(); this.keeper = new Keeper(); this.dice = new Dice(); this.importer = null; this.ear = null;
     this.panel = panel ?? new Panel(this); this.running = false; this.halt = ""; this.snapshot = null; this.scene = null; this.leftBehind = []; this.kept = []; this.base = {};
     this.results = this.store.read().results ?? {};
   }
@@ -955,13 +983,14 @@ class Runner {
     };
     const mine = G.set; off.push(() => { if (G.set === mine) { if (own) G.set = real; else delete G.set; } });
     // The same world may be open in another window of his. What he changes there is his: it is what goes back at the end, not the value from before.
-    const theirs = d => { const id = String(d?.key ?? ""); if (!id || busy.get(id) > 0 || !(id in (me.snapshot?.settings ?? {})) || splitKey(id)[1] === "testResults") return; try { const now = readSetting(id); if (now === undefined || same(now, me.snapshot.settings[id])) return; me.snapshot.settings[id] = now; if (![SYS, "core"].includes(splitKey(id)[0])) me.base[id] = now; me.store.patch({ snapshot: me.snapshot }); me.kept.push(`${id}: changed in another window, now ${cut(show(now), 60)}`); } catch (e) { /* it can't be read */ } };
+    const theirs = d => { const id = String(d?.key ?? ""); if (!id || id === "core.time" || busy.get(id) > 0 || !(id in (me.snapshot?.settings ?? {})) || splitKey(id)[1] === "testResults") return; try { const now = readSetting(id); if (now === undefined || same(now, me.snapshot.settings[id])) return; me.snapshot.settings[id] = now; if (![SYS, "core"].includes(splitKey(id)[0])) me.base[id] = now; me.store.patch({ snapshot: me.snapshot }); me.kept.push(`${id}: changed in another window, now ${cut(show(now), 60)}`); } catch (e) { /* it can't be read */ } };
     for (const h of ["createSetting", "updateSetting"]) { const id = Hooks.on(h, theirs); off.push(() => Hooks.off(h, id)); }
     for (const k of ["advance", "set"]) { const was = T?.[k], had = Object.hasOwn(T ?? {}, k); if (typeof was !== "function") continue; const f = async function (...a) { ticking++; try { return await was.apply(this, a); } finally { ticking--; } }; try { T[k] = f; } catch (e) { ticking = 1; continue; } if (T[k] !== f) { ticking = 1; continue; } off.push(() => { if (T[k] === f) { if (had) T[k] = was; else delete T[k]; } }); }
     // a fight's rounds move the world's clock by themselves (Foundry's Combat): with one of the tests' on, or only just gone, it is the run that moved it
     let fought = -1e9; for (const h of ["createCombat", "updateCombat", "deleteCombat"]) { const id = Hooks.on(h, c => { if (me.keeper.ours(c)) fought = performance.now(); }); off.push(() => Hooks.off(h, id)); }
-    const fighting = () => performance.now() - fought < 3000 || list(game.combats).some(c => me.keeper.ours(c));
-    const clock = (t, dt) => { if (!ticking && !fighting() && Number.isFinite(me.snapshot?.clock) && Number(dt)) { me.snapshot.clock += Number(dt); me.store.patch({ snapshot: me.snapshot }); me.kept.push(`the world's clock: moved by ${dt} s in another window`); } trail.clock = Number(t); save(); };
+    const rounds = dt => { const r = Number(CONFIG.time?.roundTime) || 0; return r > 0 && Number(dt) % r === 0 && performance.now() - fought < 60000; };   // whole rounds, soon after a fight of the tests: theirs
+    const fighting = dt => performance.now() - fought < 3000 || rounds(dt) || list(game.combats).some(c => me.keeper.ours(c));
+    const clock = (t, dt) => { if (!ticking && !fighting(dt) && Number.isFinite(me.snapshot?.clock) && Number(dt)) { me.snapshot.clock += Number(dt); me.store.patch({ snapshot: me.snapshot }); me.kept.push(`the world's clock: moved by ${dt} s in another window`); } trail.clock = Number(t); save(); };
     for (const [h, f] of [["updateWorldTime", clock], ["updateUser", u => { if (u?.id === game.user.id) { trail.flags = ownFlags(); save(); } }]]) { const id = Hooks.on(h, f); off.push(() => Hooks.off(h, id)); }
     for (const [k, answer] of [["alert", undefined], ["confirm", false], ["prompt", null]]) { const was = window[k]; if (typeof was !== "function") continue; const f = (...a) => { if (me.keeper.asking) return was.apply(window, a); me.ear?.add("warn", `the page's own ${k}() was answered by the runner: ${show(a[0])}`, ""); return answer; }; window[k] = f; off.push(() => { if (window[k] === f) window[k] = was; }); }
     return () => { for (const f of off.splice(0)) f(); };
@@ -976,7 +1005,7 @@ class Runner {
       this.carrying = null;
     }, 400);
   }
-  /** Runs a mode: "all", "looks", "player", "failed", "one" (test). resume: go on with the run that F5 cut. Answers the report. */
+  /** Runs a mode: "all" (what hasn't passed yet), "every" (that too), "looks", "player", "failed", "one" (test). resume: go on with the run that F5 cut. Answers the report. */
   async run(mode = "all", { test = null, resume = false } = {}) {
     if (this.running) return null;
     this.running = true;   // from here: two quick presses start one run
@@ -995,12 +1024,12 @@ class Runner {
     const may = mayStart(mode, K); if (may.refuse.length) { this.panel.refused(may.refuse); return null; }
     if (this.book.wrong.length) console.warn("live tests | recipes:", this.book.wrong);
     let jobs = resume && saved.jobs ? saved.jobs : plan(this.book, mode, { test, results: this.results });
-    jobs = jobs.map(j => ({ ...j, keys: j.keys.filter(k => this.book.byKey.has(k) && !(resume && this.results[k])) })).filter(j => j.keys.length);
+    jobs = jobs.map(j => ({ ...j, keys: j.keys.filter(k => this.book.byKey.has(k) && !(resume && (this.results[k] || (["all", "looks", "player"].includes(mode) && this.book.before.has(k))))) })).filter(j => j.keys.length);
     if (!jobs.length) { this.panel.refused([mode === "failed" ? "Nenhum teste falhou na última rodada." : "Não há nada para rodar neste modo."]); return null; }
     const before = this.results, mark = `${this.built}|${game.system.version}`;
     this.results = Object.fromEntries(Object.entries(this.results).filter(([, r]) => (r.by ?? mark) === mark));   // an older script's, or an older system's, answers aren't this run's
     this.mark = mark;
-    if (!resume) { this.results = mode === "all" ? {} : { ...this.results }; for (const j of jobs) for (const k of j.keys) delete this.results[k]; }
+    if (!resume) { this.results = ["all", "every"].includes(mode) ? {} : { ...this.results }; for (const j of jobs) for (const k of j.keys) delete this.results[k]; }
     this.halt = ""; this.last = null; this.leftBehind = []; this.kept = []; K.blocked = []; K.made = []; this.mode = mode; this.jobs = jobs;
     this.at = resume ? saved.jobs.flatMap(j => j.keys).filter(k => this.results[k]).length : 0; this.total = this.at + jobs.reduce((n, j) => n + j.keys.length, 0); this.started = resume ? saved.started ?? Date.now() : Date.now();
     const where = game.scenes.viewed ?? canvas.scene ?? null, was = { sceneId: where?.id ?? null, level: canvas.level?.id ?? null, activeId: mode === "player" ? list(game.scenes).find(s => s.active)?.id ?? null : null, combatId: list(game.combats).find(c => c.active)?.id ?? null, pan: canvas.ready && canvas.stage?.pivot ? { x: canvas.stage.pivot.x, y: canvas.stage.pivot.y, scale: canvas.stage.scale?.x ?? 1 } : null, layer: canvas.activeLayer?.options?.name ?? null };
@@ -1177,7 +1206,8 @@ class Runner {
       const errs = tally(ear.filter(e => e.kind === "error")), warns = tally(ear.filter(e => e.kind === "warn" && e.from === "system"));
       if (errs.length) out.push("CONSOLE ERRORS (Foundry's own are listed, not counted)", ...errs.slice(0, brief ? 8 : 20).map(e => cut(e, w)), errs.length > (brief ? 8 : 20) ? `and ${errs.length - (brief ? 8 : 20)} others` : "", ""); if (warns.length && !brief) out.push("THE SYSTEM'S OWN WARNINGS (not counted)", ...warns.slice(0, 15).map(e => cut(e, w / 2)), "");
       const pass = ids(parts.filter(p => done.get(p.key)?.status === "PASS").map(p => p.key)); if (pass.length) out.push("PASS", ...pass, "");
-      const not = ids(parts.filter(p => !done.get(p.key)).map(p => p.key)); if (not.length) out.push("NOT RUN", ...(brief ? [not.join("; ")] : not), "");
+      const old = parts.filter(p => !done.get(p.key) && this.book.before.has(p.key)); if (old.length) out.push(`LEFT OUT, PASSED IN AN EARLIER REPORT (${old.length})`, "");
+      const not = ids(parts.filter(p => !done.get(p.key) && !this.book.before.has(p.key)).map(p => p.key)); if (not.length) out.push("NOT RUN", ...(brief ? [not.join("; ")] : not), "");
       if (this.book.wrong.length) out.push("RECIPES WITH A MISTAKE", ...this.book.wrong.slice(0, 20), "");
       return [...head, ...out].join("\n").replace(/\n{3,}/g, "\n\n").trim();
     };
@@ -1204,7 +1234,8 @@ function howLong(book, jobs, results = {}) {
   for (const j of jobs) {
     const T = book.tests.find(x => x.id === j.test), parts = j.keys.map(k => book.byKey.get(k)).filter(p => p && !p.skip); if (!parts.length) continue;
     const stage = STAGE + guess(T.setup), fresh = parts.filter(p => p.fresh).length; ms += stage * (1 + fresh);
-    for (const p of parts) { const was = results[p.key]; ms += was?.ms > 0 ? was.ms : guess(p.run, 150); worst += p.timeout ?? LIMIT; }
+    const all = new Set(parts), up = p => { const n = needed(T, p, p.needs ?? p.after); if (n && !all.has(n)) { all.add(n); up(n); } }; parts.forEach(up);   // what they stand on is done again first
+    for (const p of all) { const was = results[p.key]; ms += was?.ms > 0 ? was.ms : guess(p.run, 150); worst += p.timeout ?? LIMIT; }
     worst += (STAGE + LIMIT) * (1 + fresh);
   }
   return { ms: Math.round(ms), worst };
@@ -1235,13 +1266,13 @@ class Panel {
   home(notes = []) {
     const R = this.runner, left = R.store.read(), keys = (left.jobs ?? []).flatMap(j => j.keys).filter(k => R.book.byKey.has(k)), was = keys.filter(k => R.results[k]).length, cut1 = keys.length && was < keys.length ? { done: was, all: keys.length } : null, go = (m, o) => () => { R.run(m, o); }, pick = this.el("select", "all:revert;max-width:200px;margin-top:6px;pointer-events:auto;", "", { "data-lt": "which" });
     for (const T of R.book.tests) { const o = this.el("option", "", T.id, { value: T.id }); pick.append(o); }
-    const last = R.store.read().last, n = PHASES.map(k => [...R.book.byKey.values()].filter(p => p.kind === k).length);
+    const last = R.store.read().last, n = PHASES.map(k => [...R.book.byKey.values()].filter(p => p.kind === k && !R.book.before.has(p.key)).length), old = R.book.before.size;
     const time = howLong(R.book, plan(R.book, "all").filter(j => j.phase === "auto"), R.results);
-    this.draw(...[...notes, ...this.said.splice(0)].map(x => this.line(`\u26a0 ${x}`, "margin:4px 0;color:#fcd34d;")), this.line(`${n[0]} partes rodam sozinhas, ${n[1]} pedem o seu olho, ${n[2]} pedem um jogador.`),
+    this.draw(...[...notes, ...this.said.splice(0)].map(x => this.line(`\u26a0 ${x}`, "margin:4px 0;color:#fcd34d;")), this.line(`${n[0]} partes rodam sozinhas, ${n[1]} pedem o seu olho, ${n[2]} pedem um jogador.`), old ? this.line(`As ${old} que já passaram ficam de fora.`, "margin:4px 0;color:#9ca3af;font-size:12px;") : null,
       n[0] ? this.line(`As que rodam sozinhas levam cerca de ${minutes(time.ms)} (até ${minutes(time.ms * 2)} num servidor lento). Deixe só esta aba do Foundry aberta, e à vista.`, "margin:4px 0;color:#9ca3af;font-size:12px;") : null,
       this.line("Durante a rodada, o script usa uma cena própria e troca o tema e as configurações do 2d12. No fim, ele devolve tudo. As perguntas vêm só depois das partes automáticas.", "margin:4px 0;color:#9ca3af;font-size:12px;"),
       cut1 ? this.button(`Continuar de onde parou (${cut1.done} de ${cut1.all})`, GO, go("all", { resume: true }), "resume") : null,
-      this.button("Rodar tudo", cut1 ? BTN : GO, go("all"), "all"), this.button("Só os visuais", BTN, go("looks"), "looks"), this.button("Com jogador", BTN, go("player"), "player"), this.button("Só os que falharam", BTN, go("failed"), "failed"),
+      this.button("Rodar tudo", cut1 ? BTN : GO, go("all"), "all"), this.button("Só os visuais", BTN, go("looks"), "looks"), this.button("Com jogador", BTN, go("player"), "player"), this.button("Só os que falharam", BTN, go("failed"), "failed"), old ? this.button("Repetir até as que passaram", BTN, go("every"), "every") : null,
       this.el("div"), pick, this.button("Rodar um teste", BTN, () => R.run("one", { test: pick.value || R.book.tests[0]?.id }), "one"), this.el("div"),
       last ? this.button("Último relatório", BTN, () => this.over(last), "last") : null, this.button("Fechar", BTN, () => this.close(), "close"));
   }
@@ -1283,11 +1314,11 @@ class Panel {
 }
 
 /* ================================================================ the start: what the macro calls */
-async function start({ recipes, built = "" }) {
+async function start({ recipes, built = "", passed = null }) {
   const open = globalThis.twod12LiveTests;
   if (open?.runner?.running) { open.runner.panel.quiet(); return open.runner; }
   open?.runner?.panel.close();
-  const runner = new Runner({ recipes, built }), P1 = runner.panel; globalThis.twod12LiveTests = { runner, report: () => runner.last ?? runner.store.read().last ?? "" };
+  const runner = new Runner({ recipes, built, passed }), P1 = runner.panel; globalThis.twod12LiveTests = { runner, report: () => runner.last ?? runner.store.read().last ?? "" };
   const may = mayStart("all", runner.keeper);
   if (game.system?.id !== SYS || !game.user?.isGM) { P1.refused(may.refuse); return runner; }
   const home = () => { const m = mayStart("all", runner.keeper); if (runner.strangers().length) P1.leftovers(); else P1.home([...m.refuse, ...m.warn]); };
@@ -2406,7 +2437,7 @@ __x.default = {
         await t.select("Ragde"); await pane(t, "init"); const rag = t.who("Ragde"); t.shared.width = t.box("#twod12-hud .hb-por img.tkp").width;
         await rag.doc.update({ "ring.subject.scale": 1.3 }); await soon(t, "his portrait asks for 1.95", () => picSizes(t, "Ragde", "#twod12-hud .hb-por").join() === "1.95", () => picSizes(t, "Ragde", "#twod12-hud .hb-por"));
         t.equal("so do the Order tab and the order over the HUD", [...new Set([...picSizes(t, "Ragde", "#twod12-hud .h3-p-init"), ...picSizes(t, "Ragde", "#twod12-hud .h3-glance")])], [1.95]); t.equal("the others stay", ["Tirza", "Durnik", "Ogre"].map(n => picSizes(t, n, "#twod12-hud .h3-p-init")[0]), [1.5, 1.5, 2]);
-        t.equal("the token on the map has it too", rag.token.document.ring.subject.scale, 1.3);
+        await soon(t, "the token on the map has it too, once Foundry has grown it", () => Math.abs(rag.token.document.ring.subject.scale - 1.3) < 0.001, () => rag.token.document.ring.subject.scale);
       } },
       { claim: "n956-token-size#2", after: "n956-token-size#2", text: "on the screen his portrait is 1.3 times as wide as it was", async run(t) {
         const now = t.box("#twod12-hud .hb-por img.tkp").width; t.check("it has a size", now > 10 && t.shared.width > 10, [t.shared.width, now]); t.near("times as wide", now / t.shared.width, 1.3, 0.03);
@@ -3016,7 +3047,7 @@ const recipes = {
         const rep = () => t.$$("details.rxr").find(d => d.querySelector(".rxr-back")) ?? null, d = await t.until(rep, { what: "the movement's report with Move back", timeout: 9000 }), b = () => t.need(rep()?.querySelector(".rxr-back"), "Move back");
         t.need(m, "the Reaction's message"); const seen = () => t.visible(b()) && (b().checkVisibility?.({ opacityProperty: true, visibilityProperty: true }) ?? !b().closest("details:not([open])")), said = () => ({ open: rep().open, box: t.box(b()), painted: b().checkVisibility?.() ?? "not told", there: String(t.at(t.box(b()).x, t.box(b()).y)?.className ?? "nothing").slice(0, 60) });   // Chrome keeps what a closed report holds laid out and unpainted (content-visibility), so its box alone says nothing
         t.check("closed, no button is seen", !d.open && !seen(), said()); await t.click(d.querySelector("summary")); await t.frames(3); t.check("open, its owner sees it", rep().open && seen(), said());
-        await t.click(b()); await t.until(() => at(t, "Wolf") === "9,8", { what: "the Wolf back where it began", timeout: 6000 }); await t.sleep(500); t.equal("its AP and squares as before", t.shared.state(), { at: "9,8", ap: 4, left: 0 });
+        await t.click(b()); await t.until(() => at(t, "Wolf") === "9,8", { what: "the Wolf back where it began", timeout: 6000 }); await t.sleep(500); await t.health("Wolf", { vigor: 0, resolve: 0 }); await t.until(() => !t.who("Wolf").actor.system.strained, { what: "the Wolf not Strained (Rebuke's damage can take 1 off its Speed)" }); t.equal("its AP and squares as before", t.shared.state(), { at: "9,8", ap: 4, left: 0 });
         await walk(t, "Wolf", t.shared.way); t.equal("the same way: the same 7, one Advance", t.shared.state(), { at: "13,11", ap: 3, left: 0 });
       } },
       { claim: "n969-wolf-back#3", text: "an area over the Wolf's token: the mouse on the token shows the area's tooltip", kind: "auto", async run(t) {
@@ -3222,7 +3253,7 @@ const recipes = {
         t.check("about the same size at each zoom (0.9 and 1.2 of it at the ends: mapmark.mjs zoomScale)", seen.every(s => Math.abs(s.h - seen[1].h) <= seen[1].h * 0.25 && s.h >= 9), seen); t.check("over its token, whole on the screen", seen.every(s => s.whole && s.dx <= 120 && s.dy > 0 && s.dy <= s.half + 150), seen);
       } },
       { claim: "batch-b-motion-perf#1", kind: "look", text: "the Reaction chime sounds like a small bronze bell", question: "Ligue o som. A cada 3 segundos toca o aviso de Rea\u00e7\u00e3o: ele parece um sininho de bronze?", async run(t) { const H = await t.system("hud"); await t.shared.offer(); for (let i = 0; i < 2; i++) { await t.sleep(2200); H.chime(); } t.check("the Reaction is offered", !!t.shared.rx()); const again = setInterval(() => H.chime(), 3000); t.onCleanup(() => clearInterval(again)); } },
-      { claim: "batch-b-motion-perf#2", kind: "look", text: "nothing flickers while the map moves and zooms", question: "O mapa andou e deu zoom sozinho. A seta da Rea\u00e7\u00e3o, os textos em cima dos tokens e as cores de luz ficaram firmes, sem piscar nem passar um por cima do outro? (Pode mover o mapa para ver de novo.)", timeout: 45000, async run(t) { const S = t.shared; await t.darkness(1); await t.light(10, 9, { bright: 3, dim: 6 }); await S.all(); await S.offer(); let k = 0; const over = new Set(), places = new Map(); let last = 0;
+      { claim: "batch-b-motion-perf#2", kind: "look", text: "nothing flickers while the map moves and zooms", question: "O mapa andou e deu zoom sozinho. A seta da Rea\u00e7\u00e3o, os textos em cima dos tokens e as cores de luz ficaram firmes, sem piscar nem passar um por cima do outro? (Pode mover o mapa para ver de novo.)", timeout: 45000, async run(t) { const S = t.shared; await t.darkness(1); await t.light(10, 9, { bright: 3, dim: 6 }); await S.all(); if (!S.rx()) await S.offer(); let k = 0; const over = new Set(), places = new Map(); let last = 0;
         /** The words of the marks on the map, each with its box on the screen: is one over another, and does one change its place while the zoom's step is the same? */
         let broke = ""; const MK = await t.system("mapmark"), read = () => { if (k % 6) return; const step = MK.zoomScale(), still = step === last; last = step; if (!still) return;   // (a step's new drawing comes a frame later)
           const rising = new Set(marksNow(t, MK.Z.FLOAT)), l = marksNow(t).filter(o => !rising.has(o) && typeof o.text === "string" && /[a-z]/i.test(o.text) && o.worldVisible !== false && !(o.worldAlpha <= 0.05)).map(o => { const b = o.getBounds(), p = canvas.canvasCoordinatesFromClient({ x: b.x + b.width / 2, y: b.y + b.height / 2 }); return { w: o.text, b, p }; }); l.forEach((a, i) => l.slice(i + 1).forEach(c => { if (a.b.x + 2 < c.b.x + c.b.width && c.b.x + 2 < a.b.x + a.b.width && a.b.y + 2 < c.b.y + c.b.height && c.b.y + 2 < a.b.y + a.b.height) over.add(`${a.w} x ${c.w}`); })); for (const [i, a] of l.entries()) { const id = `${a.w} (${l.slice(0, i).filter(c => c.w === a.w).length + 1}) at size ${Math.round(step * 100) / 100}`; places.set(id, [...(places.get(id) ?? []), a.p]); } }, look = () => { try { read(); } catch (e) { broke ||= `${e.message}`; } };
@@ -3552,6 +3583,18 @@ __x.default = {
       { claim: "n1004-deafened-look#1", kind: "look", text: "the ear and Blinded's eye told apart at the token's size", question: "Olhe os dois \u00edcones redondos em volta do token da Kaela no mapa: d\u00e1 para distinguir de relance a orelha cortada (Deafened) do olho cortado (Blinded)?", async run(t) {
         await t.turnOf(ORC); await t.release(); await t.untarget();   // the orc acts: Foundry's turn marker lies round it, not over her icons (Lucas, the first real run)
         await t.put("Kaela", "Deafened"); await t.put("Kaela", "Blinded"); await t.release(); t.check("it isn't her turn", t.fight.combatant?.tokenId !== t.who("Kaela").id); const c = t.who("Kaela").center; canvas.pan({ x: c.x, y: c.y + 60, scale: 1 }); await t.sleep(900);
+        // the second real run: the discs were empty frames, some 30 minutes after their pictures were loaded. Foundry unloads what it wasn't asked for in a while: that is brought
+        // on now for these pictures alone, the map is drawn anew, and the colors inside each disc are read from what is drawn
+        const TL = foundry.canvas?.TextureLoader, art = /icons\/conditions\/painted\//;
+        if (TL?.loader?.expireCache && canvas.draw) {
+          const H = await t.system("tokenhalo"), src = "systems/twod12/icons/conditions/painted/deafened.svg", held = H.loadLine(src), life = TL.CACHE_TTL;
+          try { for (const n of ["deafened", "blinded"]) TL.unpinSource?.(src.replace("deafened", n)); TL.CACHE_TTL = -1; await TL.loader.expireCache({ exclude: { has: s => !art.test(String(s)) } }); } catch (e) { t.note(`Foundry's pictures couldn't be aged: ${e.message}`); } finally { TL.CACHE_TTL = life; }
+          t.note(`the picture this map held is ${held && (held.destroyed || !held.baseTexture || held.baseTexture.destroyed) ? "unloaded" : "still loaded"}`);
+          await canvas.draw(); await t.until(() => canvas.ready && t.who("Kaela").token, { what: "the map drawn anew", timeout: 15000 }); await t.sleep(1500); canvas.pan({ x: c.x, y: c.y + 60, scale: 1 }); await t.sleep(300);
+        }
+        const px = canvas.app?.renderer?.extract?.pixels?.bind(canvas.app.renderer.extract); if (!px) return t.note("the discs' colors can't be read here");
+        const inks = discs(t, "Kaela").map(d => { const a = px(d.texture), n = Math.round(Math.sqrt(a.length / 4)), seen = new Set(); for (let y = Math.round(n * 0.3); y < n * 0.7; y += 2) for (let x = Math.round(n * 0.3); x < n * 0.7; x += 2) { const i = (y * n + x) * 4; seen.add(`${a[i] >> 4},${a[i + 1] >> 4},${a[i + 2] >> 4}`); } return seen.size; });
+        t.check("every disc has its picture inside, not only the frame", inks.length >= 2 && inks.every(k => k > 3), inks);
       } }
     ]
   },
@@ -3756,11 +3799,11 @@ __x.default = {
       await dress(); await t.spawn(AVELINE, { col: 9, row: 8, name: "Aveline" }); await t.spawn(SYLWEN, { col: 11, row: 8, name: "Sylwen" }); await t.spawn(ORC, { col: 11, row: 9, name: "Orc" });
       await t.combat(null, { order: ["Aveline", "Orc", "Sylwen"] }); await t.turnOf("Aveline"); await t.openChat(); await t.select("Aveline"); await t.target("Orc");
     },
-    parts: [{ claim: "n948-half-line#flow", timeout: 45000, text: "the orc she Judged hits Sylwen, Aveline answers with Shield of Faith: the damage is halved, the Reactions report says it, and no line of its own does", async run(t) {
+    parts: [{ claim: "n948-half-line#flow", timeout: 75000, text: "the orc she Judged hits Sylwen, Aveline answers with Shield of Faith: the damage is halved, the Reactions report says it, and no line of its own does", async run(t) {
       const syl = t.who("Sylwen"); await open(t, "Aveline", "Judge"); await go(t); await t.until(() => t.who("Aveline").actor.getFlag(F, "quarry"), { what: "the orc Judged" }); await t.sleep(300); await t.turnOf("Orc"); await t.select("Orc"); await t.target("Sylwen");
       const since = t.now(), msg = await attack(t, "Orc", "Basic Attack", 2); await damage(t, msg, { die: 3, wait: false }); const rx = await t.until(() => t.messages(since).find(m => t.$('[data-twod12="rxUse"]', t.cardEl(m))), { what: "the Reactions' message, with Use", timeout: 8000 });
       const full = Number(/(\d+)held/.exec(tight(t.cardEl(rx)))?.[1]) || 0; await press(t, rx, '[data-twod12="rxUse"]', "Shield of Faith's Use"); const w = await t.until(() => rolldlg(t), { timeout: 5000, soft: true }); if (w) { t.check("it is Shield of Faith's window", /Shield of Faith/.test(say(w))); await go(t); }
-      await t.until(() => lethal(syl) > 0, { what: "the damage on Sylwen", timeout: 9000, fail: true }); await t.sleep(600); const took = lethal(syl); t.check("the damage is halved, rounded up", full > 1 && took === Math.ceil(full / 2), { full, took });
+      await t.afterReactions(() => lethal(syl) > 0, { what: "the damage on Sylwen", fail: true }); await t.sleep(600); const took = lethal(syl); t.check("the damage is halved, rounded up", full > 1 && took === Math.ceil(full / 2), { full, took });
       const card = tight(t.cardEl(msg)); t.check("the report on the hit's card says it", card.includes(`Sylwentakes${took},not${full}`) && /ShieldofFaith/.test(card), card.slice(-300)); t.equal('lines that say "takes half of the damage"', t.messages(since).map(m => say(t.cardEl(m))).filter(x => /takes half of the damage/i.test(x)), []);
     } }]
   },
@@ -3913,7 +3956,7 @@ async function lineIn(t, who, action, target, name) {
 /** The Reactions window's row of this Reaction, or null. */
 const rxRow = (t, name) => t.$$("#twod12-stack .st-row").find(r => t.text(r).includes(name)) ?? null;
 /** The GM's Cancel on the Reactions windows that this step isn't about. */
-async function noReactions(t) { for (let i = 0; i < 6; i++) { const b = t.$("#twod12-stack [data-st-act=cancel], #twod12-stack [data-st-act=skipAll]"); if (!b) return; await t.click(b); await t.sleep(250); } }
+async function noReactions(t) { for (let i = 0; i < 6; i++) { const b = t.$("#twod12-stack [data-st-act=cancel], #twod12-stack [data-st-act=skipAll]"); if (!b) return; if (!b.disabled) await t.click(b); await t.sleep(400); } }
 /** A Save card's Roll button of this creature, its window's Roll, on dice that give this Tier (no Doubles). */
 async function save(t, msg, who, tier) {
   await savers(t, msg); const h = t.who(who), rows = () => t.need(flag(msg, "saveCard"), "the Saves on the card").rows, i = rows().findIndex(r => r.uuid === h.doc.uuid || r.uuid === h.actor.uuid || r.name === h.name), st = flag(msg, "saveCard");
@@ -4231,13 +4274,13 @@ __x.default = {
         t.check("Daunted of the templar", it?.origin === t.who("Templar").actor.uuid, fxNames(tha)); await t.turnOf("Thaugrim"); await t.endTurn(); t.check("and it ends with his turn", !fx(tha, "Daunted"), fxNames(tha));
         await t.health("Thaugrim", { vigor: 0, resolve: 0 });
       } },
-      { claim: "n892-templar#3", timeout: 45000, text: "Tirza hits the Acolyte: Shield the Faithful comes up in the chat and in its window, whole on the screen, before a tick is lost; used, the templar takes the rounded-up half and the Acolyte the rest", async run(t) {
+      { claim: "n892-templar#3", timeout: 75000, text: "Tirza hits the Acolyte: Shield the Faithful comes up in the chat and in its window, whole on the screen, before a tick is lost; used, the templar takes the rounded-up half and the Acolyte the rest", async run(t) {
         await t.turnOf("Tirza"); await fresh(t, "Tirza", "Templar"); const aco = t.who("Acolyte"), tem = t.who("Templar"), ticks = aco.actor.system.ticksLeft, had = vigor(tem);
         const card = await act(t, "Tirza", "Basic Attack", ["Acolyte"], 3); await t.dice(7); const d = await rollDamage(t, card); await t.dice(null); await apply(t, d, { wait: false });
         const row = await t.until(() => rxRow(t, "Shield the Faithful"), { what: "Shield the Faithful in the Reactions window", timeout: 6000, fail: true }), panel = t.$("#twod12-stack");
         t.check("its window is whole on the screen", t.inView(panel), t.box(panel)); t.check("and the message is in the chat", t.messages().some(m => flag(m, "rx") && !flag(m, "rx").done && /Shield the Faithful/.test(t.text(t.cardEl(m)))));
         t.equal("no tick is lost yet, and no Vigor of the templar's", [aco.actor.system.ticksLeft, vigor(tem) - had], [ticks, 0]);
-        await t.click(t.need(t.$("[data-st-act=use]", row), "its Use button")); await sayUse(t, "Shield the Faithful"); await t.until(() => landed(d), { what: "the damage landed", timeout: 9000 }); await t.sleep(400);
+        await t.click(t.need(t.$("[data-st-act=use]", row), "its Use button")); await sayUse(t, "Shield the Faithful"); await t.afterReactions(() => landed(d), { what: "the damage landed" }); await t.sleep(400);
         const n = dmg(d).groups[0].comps.reduce((a, c) => a + c.total, 0), half = Math.ceil(n / 2);
         t.equal(`the templar takes ${half} of the ${n}`, vigor(tem) - had, half); t.check("the chat says who takes what", t.messages().some(m => new RegExp(`takes ${half} of the damage \\(half, rounded up\\), Acolyte the other ${n - half}`).test(plain(m))), t.messages().slice(-3).map(plain)); t.check("the Acolyte loses ticks for the rest", aco.actor.system.ticksLeft < ticks, aco.actor.system.ticksLeft);
       } },
@@ -4406,7 +4449,8 @@ __x.default = {
       { claim: "last-gasp#3", fresh: true, text: "Tobin Assesses a wisp on a Tier 2: he picks one group, Last Gasp among them; picked, the card lists it and names Dying Flare", async run(t) {
         await stage(t, [[TOB, 7, 9, "Tobin"], ["Grave Wisp", 10, 9, "Wisp"]]); await t.turnOf("Tobin"); await t.select("Tobin"); await t.target("Wisp"); const at = t.now(); await t.use("Tobin", "Assess"); await t.until(() => t.windowOf("rolldlg") || t.windowOf("pickwin"), { what: "Assess's window" });
         if (t.windowOf("rolldlg")) await t.roll({ tier: 2, wait: 1200 });
-        const w = await t.window("pickwin", { timeout: 6000 }), row = t.need(t.$$("[data-k]", w.element).find(b => /Last Gasp/.test(t.text(b))), "Last Gasp among the groups to learn"); await t.click(row); const yes = t.$("[data-confirm]", w.element); if (yes?.isConnected && !yes.disabled) await t.click(yes);
+        const groups = () => [...foundry.applications.instances.values()].filter(x => x.element?.isConnected && x.element.classList.contains("pickwin")).flatMap(x => t.$$("[data-k]", x.element).map(b => ({ x, b, say: t.text(b) })));
+        const { x: w, b: row } = await t.until(() => groups().find(g => /Last Gasp/.test(g.say)), { what: () => `Last Gasp among the groups to learn (there: ${groups().map(g => g.say.slice(0, 40)).join(" | ") || "no window with groups"})`, timeout: 9000 }); await t.click(row); const yes = t.$("[data-confirm]", w.element); if (yes?.isConnected && !yes.disabled) await t.click(yes);
         const card = await t.until(() => t.messages(at).find(m => cc(m)?.name === "Assess" && cc(m).assess?.items?.length), { what: "Assess's card with what he learned", timeout: 6000 }); await t.sleep(300);
         t.equal("it lists Last Gasp alone", cc(card).assess.items.map(i => i.l), ["Last Gasp"]); t.check("which names Dying Flare", /Last Gasp[\s\S]*Dying Flare/.test(t.text(t.cardEl(card))), t.text(t.cardEl(card)));
       } }
@@ -4640,7 +4684,8 @@ __x.default = {
       await t.spawn(AVE, { col: 8, row: 9, name: "Aveline" }); await t.spawn(ORC, { col: 14, row: 9, name: "Orc" }); await t.combat(null, { order: ["Aveline", "Orc"] }); await t.turnOf("Aveline");
       const a = t.who("Aveline"); await t.dice([2, 3]);   // a low roll on the Dying Table: nothing worse than Dying
       await kill(t, a); const w = await t.window("pw-down", { timeout: 6000 }); await t.click(t.need(t.$('.kf-foot [data-k="fight"]', w.element), "Keep fighting in the Down window"));
-      await t.until(() => flag(a.actor, "downChoice") === "fighting" && a.actor.statuses.has("dying"), { what: "Aveline Dying and fighting on" }); await t.sleep(200); await t.dice(null);
+      const on = () => flag(a.actor, "downChoice") === "fighting" && a.actor.statuses.has("dying"); if (!(await t.until(on, { timeout: 3000, soft: true }))) { const again = t.windowOf("pw-down")?.element.querySelector('.kf-foot [data-k="fight"]'); if (again) { t.note("Keep fighting pressed once more: the window was still there"); await t.click(again); } }
+      await t.until(on, { timeout: 8000, what: () => `Aveline Dying and fighting on (her choice: ${flag(a.actor, "downChoice") ?? "none"}; ${[...a.actor.statuses].join(", ") || "no condition"}; damage ${a.actor.system.totalDamage} of ${a.actor.system.pool}; window: ${t.windowOf("pw-down") ? t.text(t.windowOf("pw-down").element).slice(0, 160) : "closed"})` }); await t.sleep(200); await t.dice(null);
     },
     parts: [
       { claim: "n1031-check-player#1", text: "she ends her turn Dying: the orc's turn begins at once; after the Check her EoT Effect ends and her AP come back, once (with Dice So Nice on: after its dice land)", async run(t) {
@@ -5002,8 +5047,9 @@ function trailDrawn(t, r, from) {
 }
 return __x; })()
 ];
-export const built = "c44c61367a";
+export const built = "39f649c38f";
 export const recipes = Object.assign({}, ...SETS.map(s => s.default));
 export const runner = RUNNER;
-export const start = () => RUNNER.start({ recipes, built });
+export const passed = {"n926-look-classic":["#1","#flow","#1 look"],"n954-action-rows":["#1","#1.2","#flow","#3","#3.2","#3.3"],"n928-faint-labels":["#1","#2","#3","#3.2","#3.3"],"n1016-sheet-theme":["#1","#2"],"n986-weapon-look":["#1","#flow","#3","#4"],"fx10-editor":["#flow","#3"],"fx11-worn-clock":["#flow","#4"],"fx12-while-it-holds":["#flow","#4","#5"],"fx13-item-text":["#flow","#2","#3","#4"],"n916-typed-card":["#flow","#1","#4","#5"],"n918-sent-button":["#flow","#1"],"n920-buttons-everywhere":["#1","#flow","#3"],"n979-npc-hands-magic":["#1","#1.2","#2","#flow"],"w949-sylwen-looks":["#1","#2"],"n1029-init-map":["#1","#2","#3","#4","#5","#6"],"n987-heckle-pick":["#1","#1.2","#2","#3","#3.2","#4"],"n990-order-glance":["#1","#1.2","#1.3","#2","#3","#4"],"n993-reaction-offer":["#1","#1.2","#2","#3","#4","#flow"],"n1031-fall-place":["#1","#2","#3","#4"],"n998-next-compact":["#1","#2","#2.2","#3","#3.2","#3.3","#4","#4.2","#5","#1 look"],"n956-token-size":["#1","#1.2","#2.2","#3","#3.2","#4","#1 look"],"n941-order-tabs":["#1","#2","#3","#4","#5","#6"],"n1014-fight-2-signs":["#1","#2","#3"],"n1020-down-window":["#1","#1.2","#1.3","#2","#3"],"n1023-one-window-look":["#1","#1.2","#2"],"n963-combat-window":["#1","#1.2","#1 look"],"n1032-swap-empty":["#1","#2"],"n1001-drag":["#1","#2","#3","#4","#4.2"],"fx10-trail-light":["#1","#2","#3","#4","#1.2"],"n1015-ogre-line":["#1","#2"],"n953-ah-line-cone":["#1","#2","#flow","#4","#flow.2"],"n961-over-heads":["#1","#flow","#3"],"n964-cone":["#1","#2","#3","#flow"],"n969-wolf-back":["#1","#3"],"n989-pew-drag":["#1","#2"],"n931-area-air":["#1","#2","#3"],"w949-paladin-looks":["#1","#2","#2 look"],"n877-battering-charge":["#1","#flow","#3","#flow.2"],"n864-squares":["#1","#flow","#flow.2","#flow.3"],"merge-ot-zone":["#1","#2"],"heat-shimmer-damage":["#flow","#2","#flow.2"],"n869-heat-haze-cover":["#1","#2","#flow"],"batch-b-motion-perf":["#flow","#1 look"],"fx5-zone-light":["#1","#2"],"n945-overcast-tier":["#2","#flow"],"n1021-how-demoralize":["#1","#flow"],"n971-follow-through":["#flow"],"n974-woven-seal":["#1","#flow"],"n976-quick-study":["#flow"],"n977-assess":["#1.2","#flow"],"n1026-stoke-pick":["#1"],"n1004-deafened-look":["#flow"],"fx10-own-fire":["#flow","#1"],"n936-fundamentals":["#2","#flow"],"w949-thaugrim-looks":["#1","#2"],"n898-hex":["#1","#2","#4"],"n939-sustained":["#flow"],"w949-tirza-looks":["#1","#flow"],"w949-ragde-looks":["#2","#2.2","#1","#3"],"stack-two-auras":["#1","#2","#1 look"],"n945-lingering":["#1","#flow"],"n880-warn-mark":["#1","#2","#1 look"],"n946-gates":["#2","#flow"],"n984-orc-charge":["#1","#2"],"ash-acolyte":["#1","#2","#3","#4","#4.2","#5","#6"],"ash-priest":["#flow","#2"],"n890-priest":["#1","#5"],"ash-templar":["#flow"],"n892-templar":["#flow","#5","#6"],"n902-howl":["#3"],"n934-classic-hit":["#1","#2","#3","#4","#5","#1 look","#4 look"],"n934-classic-tally":["#1","#2","#3","#1 look"],"w949-gm-looks":["#1","#2"],"last-gasp":["#1","#2"],"n899-not-one-step":["#1","#2","#3","#4"],"n1030-init-player":["#1","#2"],"n832-undo-shared":["#1","#3","#2"],"chain-save":["#1","#3","#4"],"chain-save-crit":["#1","#2"],"chain-order":["#1","#3"],"chain-begin":["#1","#2","#3"],"chain-gm":["#flow"],"dsn-effects-wait":["#1","#2"],"fx10-players":["#1","#2"],"n935-guitar":["#1","#2","#4","#1 look","#2 look"]};
+export const start = () => RUNNER.start({ recipes, built, passed });
 export default start;

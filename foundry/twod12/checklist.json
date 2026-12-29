@@ -5,16 +5,16 @@
    "items": [
     {
      "id": "live-run",
-     "v": "v0.1.25",
-     "title": "Every test that needs Foundry, by itself",
+     "v": "v0.1.26",
+     "title": "What the second run left, by itself",
      "steps": [
       {
        "do": "Run the macro and press \"Rodar tudo\". Keep this tab in front until it stops.",
-       "expect": "It goes through its tests by itself in its own scene (the panel says how long) and puts everything back at the end."
+       "expect": "About 3 minutes, in its own scene: the 18 parts left, and 7 that passed whose code changed since. It puts everything back at the end."
       },
       {
        "do": "Answer its questions, each with the thing on the screen.",
-       "expect": "15 questions about a look or a sound, each with OK, a no that takes a few words, and Pular (skip)."
+       "expect": "2 questions: the words over the tokens while the map moves, and the two round condition icons with their pictures."
       },
       {
        "do": "Press \"Copiar relatório\" and paste it to Claude.",
@@ -22,8 +22,8 @@
       }
      ],
      "do": "Run the macro and press \"Rodar tudo\". Keep this tab in front until it stops. Answer its questions, each with the thing on the screen. Press \"Copiar relatório\" and paste it to Claude.",
-     "expect": "It goes through its tests by itself in its own scene (the panel says how long) and puts everything back at the end. 15 questions about a look or a sound, each with OK, a no that takes a few words, and Pular (skip). A line for each test. What is red goes to Claude; every id with no red is done.",
-     "rev": 2
+     "expect": "About 3 minutes, in its own scene: the 18 parts left, and 7 that passed whose code changed since. It puts everything back at the end. 2 questions: the words over the tokens while the map moves, and the two round condition icons with their pictures. A line for each test. What is red goes to Claude; every id with no red is done.",
+     "rev": 3
     }
    ],
    "setup": "A new, empty world of this version: only you connected, no other tab of it open, no fight begun. Dice So Nice on, if you use it. Make a Script macro with the text of `foundry/live-tests/macro.js`."
@@ -33,7 +33,7 @@
    "items": [
     {
      "id": "live-run-player",
-     "v": "v0.1.25",
+     "v": "v0.1.26",
      "title": "The live runner's parts for a second screen",
      "setup": "The same world and macro. Make a user with the role Player and log it in from another browser or a private window. Keep the GM's tab in front.",
      "steps": [

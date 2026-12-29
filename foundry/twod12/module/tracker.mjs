@@ -135,9 +135,18 @@ function mount(app, host) {
   return m;
 }
 
+/** The popped-out Combat window can be made larger (Foundry's has a fixed size). v0.1.26: said in the options each window is built with, since
+ *  Foundry's pop-out passes over the class's own defaults (seen in the live run: true on the class, false on the window). Called at init, before any is built. */
+export function growable(T) {
+  try {
+    if (!T) return;
+    T.DEFAULT_OPTIONS = { ...T.DEFAULT_OPTIONS, window: { ...T.DEFAULT_OPTIONS?.window, resizable: true } };
+    const init = T.prototype._initializeApplicationOptions;
+    if (init) T.prototype._initializeApplicationOptions = function (o) { const r = init.call(this, o); return { ...r, window: { ...r?.window, resizable: true } }; };
+  } catch (e) { /* its own size */ }
+}
+
 export function registerTracker() {
-  // the popped-out window can be made larger (Foundry's has a fixed size); it is built on the right-click, from these defaults
-  try { const T = CONFIG.ui?.combat; if (T?.DEFAULT_OPTIONS) T.DEFAULT_OPTIONS.window = { ...T.DEFAULT_OPTIONS.window, resizable: true }; } catch (e) { /* its own size */ }
   Hooks.on("renderCombatTracker", (app, html) => {
     const el = html instanceof HTMLElement ? html : html?.[0];
     if (!el) return;

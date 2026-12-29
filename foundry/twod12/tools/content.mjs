@@ -356,7 +356,7 @@ add("effects", "effect", "Sermon of Ash (Boon on Saves)", "icons/svg/aura.svg", 
 ), "Bestiary");
 // v0.0.887 (Lucas, 2026-12-20, the Acolyte's spells; book, Chapter 14, Ash Acolyte): Ashfall's Zone, Anoint in Ash's Weakness, and the Lingering
 // the ash catches into (a Lingering's shape: the Lingering condition's turn-end damage, Shake Off and stacking)
-add("effects", "effect", "Ashfall", "icons/svg/fog.svg", {
+add("effects", "effect", "Ashfall", "icons/svg/aura.svg", {
   description: "<p>Falling ash (2 rounds): the Area is [OT: Obscured] for every creature that has no Fire Resistance or Fire Immunity.</p>",
   where: "onMap",
   zone: { area: "fromAction", shape: "burst", size: 1, inside: [
@@ -625,7 +625,7 @@ const npc = ({ name, img, role, extra = [], npcRole = "", size = 3, sys = {} }) 
     sys: { attributes: { body: 0, mind: 0, appeal: -1, instinct: 2 }, wardDef: 12, speed: 6, ticks: 3, tags: ["goblin"], assess: { skills: [{ key: "survival", dc: 13 }], dc: 13 }, commonKnowledge: "<p>Goblins come in packs, and one that goes down only makes the rest angrier.</p>" }, extra: [shiv, coat] });
 }
 {
-  const n = "Bandit Thug", club = npcWeapon(n, "cudgel: melee, blunt, 0/1d4/1d6", "icons/svg/hammer.svg");
+  const n = "Bandit Thug", club = npcWeapon(n, "cudgel: melee, blunt, 0/1d4/1d6", "icons/svg/combat.svg");
   npc({ name: n, img: "systems/twod12/art/npcs/bandit-thug.png", role: "grunt", sys: { attributes: { body: 1, mind: 0, appeal: -1, instinct: 0 } }, extra: [club] });   // v0.0.665: the Attributes it had (Body High), the rank's other defaults
 }
 // The Bestiary's rebuild (2026-11-25; book/bestiary-design.md, decisions 12 to 15; book/cards/orc-warrior-redesign.md): the Orc Warrior is the first

@@ -201,38 +201,56 @@ export const Z = {
   FLOAT: 9500      // v0.0.613: the floating damage numbers and the impact flashes, over every overlay
 };
 
-const plateSpots = new Map();
-/** Clear all claimed label rectangles for an overlay group (e.g. "flank", "loe", "range"). */
-export function clearPlateSpots(group) { plateSpots.delete(group); }
-/**
- * Claim a non-overlapping center position (x, y) for a label of size w×h in `group`,
- * checking against ALL active overlay groups while keeping the label near its anchor.
- * prefer: "up" (default, above token) or "down" (below token).
- */
-export function claimPlateSpot(group, x, y, w, h, { prefer = "up", pad = 4 } = {}) {
-  const all = [];
-  for (const list of plateSpots.values()) all.push(...list);
-  const hits = (cx, cy) => all.some(p => Math.abs(p.x - cx) < (p.w + w) / 2 + pad && Math.abs(p.y - cy) < (p.h + h) / 2 + pad);
-  const step = h + pad;
-  const dir = prefer === "down" ? 1 : -1;
-  let chosen = { x, y };
-  if (hits(x, y)) {
-    let found = false;
-    for (let k = 1; k <= 8; k++) {
-      const cy = y + dir * k * step;
-      if (!hits(x, cy)) { chosen = { x, y: cy }; found = true; break; }
-    }
-    if (!found) {
-      for (let k = 1; k <= 6; k++) {
-        const cy = y - dir * k * step;
-        if (!hits(x, cy)) { chosen = { x, y: cy }; break; }
+const plateSpots = new Map();   // group -> its claims, in the order they were made
+/** Which group's plates choose first (v0.1.26, Lucas: "it still looks odd"): a fixed order, so the same plates get the same places whichever overlay was redrawn last. */
+const PLATE_ORDER = ["marknudge", "rx", "flank", "loe", "leanpv", "fear", "range"];   // the signs that wait for an answer first: lines that come and go never move them
+const plateRank = g => { const i = PLATE_ORDER.indexOf(g); return i < 0 ? PLATE_ORDER.length : i; };
+/** Pure: the free place nearest to a claim's own ({ x, y, w, h, prefer, pad, aside }) among the boxes already placed: beside them on the same line
+ *  when a small step (aside: half a square) is enough, so it still stands over its own token, else a line further away from it. */
+export function plateSpot({ x, y, w, h, prefer = "up", pad = 4, aside = 50 }, taken = []) {
+  const reach = Math.min(w / 2, aside);
+  const dir = prefer === "down" ? 1 : -1, step = h + pad;
+  const free = (cx, cy) => !taken.some(p => Math.abs(p.x - cx) < (p.w + w) / 2 + pad - 0.01 && Math.abs(p.y - cy) < (p.h + h) / 2 + pad - 0.01);
+  const best = (side, lines) => {
+    let got = null;
+    for (let k = side === dir ? 0 : 1; k <= lines; k++) {
+      const cy = y + side * k * step, near = taken.filter(p => Math.abs(p.y - cy) < (p.h + h) / 2 + pad);
+      for (const cx of [x, ...near.flatMap(p => { const by = (p.w + w) / 2 + pad; return [p.x + by, p.x - by]; })]) {
+        const cost = Math.abs(cx - x) * 0.7 + k * step;
+        if (Math.abs(cx - x) <= reach && (!got || cost < got.cost) && free(cx, cy)) got = { x: cx, y: cy, cost };
       }
     }
+    return got;
+  };
+  const at = best(dir, 8) ?? best(-dir, 6) ?? { x, y };
+  return { x: at.x, y: at.y };
+}
+/** Every claim's place again, in the fixed order: a label that must step aside is moved, one that is gone from the map gives its place up. */
+function layPlates() {
+  for (const [group, list] of plateSpots) plateSpots.set(group, list.filter(c => !c.label?.destroyed));
+  const all = [...plateSpots].sort((a, b) => plateRank(a[0]) - plateRank(b[0])).flatMap(([, list]) => list), taken = all.filter(c => c.fixed);
+  for (const c of all) {
+    if (c.fixed) continue;
+    const at = plateSpot(c, taken);
+    taken.push({ ...at, w: c.w, h: c.h });
+    if (c.at && c.at.x === at.x && c.at.y === at.y) continue;
+    c.at = at;
+    c.label?.position?.set(at.x, at.y + c.drop);
   }
-  const box = { x: chosen.x, y: chosen.y, w, h };
+}
+/** Clear all claimed label rectangles for an overlay group (e.g. "flank", "loe", "range"). */
+export function clearPlateSpots(group) { if (plateSpots.delete(group)) layPlates(); }
+/**
+ * Claim a place (a center x, y) for a label of size w×h in `group` that covers no other overlay's label and stays near its anchor.
+ * prefer: "up" (default, above token) or "down" (below token). label: the label itself, put there now and moved whenever another overlay's label
+ * makes it step aside; drop: how far its own origin is under its center. fixed: it stays where it is, and the others go round it.
+ */
+export function claimPlateSpot(group, x, y, w, h, { prefer = "up", pad = 4, label = null, drop = 0, fixed = false } = {}) {
+  const c = { x, y, w, h, prefer, pad, aside: (Number(globalThis.canvas?.grid?.size) || 100) / 2, label, drop, fixed, at: fixed ? { x, y } : null };
   if (!plateSpots.has(group)) plateSpots.set(group, []);
-  plateSpots.get(group).push(box);
-  return chosen;
+  plateSpots.get(group).push(c);
+  layPlates();
+  return { ...c.at };
 }
 
 /* ------------------------------------------------------------------ v0.0.613 (playtest 24, B2: "Overlays are under the token")

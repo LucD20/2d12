@@ -181,8 +181,7 @@ function draw() {
       const w = b.width * sc, h = b.height * sc;
       const cx = t.center?.x ?? (t.x + (t.w ?? gs) / 2);
       const anchorY = (t.y ?? 0) + (t.h ?? gs) + h + 8;
-      const pos = MK.claimPlateSpot("range", cx, anchorY - h / 2, w, h, { prefer: "down" });
-      pl.position.set(pos.x, pos.y + h / 2);
+      MK.claimPlateSpot("range", cx, anchorY - h / 2, w, h, { prefer: "down", label: pl, drop: h / 2 });
       tags.addChild(pl);
     }
     if (tags.children.length) MK.addOnTop(tags, MK.Z.RANGE_TAGS);
