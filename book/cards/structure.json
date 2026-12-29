@@ -463,53 +463,6 @@
   "after": [],
   "passive": false
  },
- "Black Ice": {
-  "name": "Black Ice",
-  "ranks": "Water 1 • Alteration 1",
-  "escalation": null,
-  "frequency": "Round",
-  "flavor": "Frost races across the ground until it shines like dark glass.",
-  "distance": "6 sq.",
-  "area": "1 Burst",
-  "target": "All creatures in the Area",
-  "traits": [
-   "power",
-   "save",
-   "area",
-   "focus",
-   "spell"
-  ],
-  "cost": "2 AP",
-  "body": [
-   {
-    "label": "Save",
-    "text": "Instinct"
-   },
-   {
-    "label": "Tier 1",
-    "text": "Hindered 2 (EoT); Prone."
-   },
-   {
-    "label": "Tier 2",
-    "text": "Hindered 1 (EoT)."
-   },
-   {
-    "label": "Tier 3",
-    "text": "No effect."
-   },
-   {
-    "label": "Effect",
-    "text": "For 2 rounds, the Area is Difficult Terrain for every creature, and creatures in the Area have Steadiness −1."
-   },
-   {
-    "label": "Overcast",
-    "text": "Carry, Echo. **+1 Surge:** on a Tier 1 or 2, each target also takes [V] 1d6! Co."
-   }
-  ],
-  "blocks": [],
-  "after": [],
-  "passive": false
- },
  "Blade and Bow": {
   "name": "Blade and Bow",
   "ranks": null,
@@ -781,6 +734,49 @@
    {
     "label": "Tier 2 or 3",
     "text": "The target is no longer Immobilized, and no longer Grabbed if they were."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
+ },
+ "Brittle Frost": {
+  "name": "Brittle Frost",
+  "ranks": "Water 1 • Enchantment 1",
+  "escalation": null,
+  "frequency": "Round",
+  "flavor": "Pale rime creeps over iron and hide alike until the next blow cracks it open.",
+  "distance": "6 sq.",
+  "area": null,
+  "target": "One enemy",
+  "traits": [
+   "power",
+   "save",
+   "focus",
+   "spell",
+   "woven"
+  ],
+  "cost": "1 AP",
+  "body": [
+   {
+    "label": "Save",
+    "text": "Body"
+   },
+   {
+    "label": "Tier 1",
+    "text": "For 2 rounds, while woven, if the target wears Mail, Scale or Plate, or is made of metal, they gain Weakness Blunt 2, Cold 2; otherwise they gain Weakness Cold 2."
+   },
+   {
+    "label": "Tier 2",
+    "text": "For 2 rounds, while woven, if the target wears Mail, Scale or Plate, or is made of metal, they gain Weakness Blunt 2; otherwise they gain Weakness Cold 1."
+   },
+   {
+    "label": "Tier 3",
+    "text": "No effect."
+   },
+   {
+    "label": "Overcast",
+    "text": "Carry, Echo. **+1 Surge:** on a Tier 2, apply Tier 1's Weaknesses instead."
    }
   ],
   "blocks": [],
@@ -2874,6 +2870,36 @@
   "after": [],
   "passive": true
  },
+ "Flash Flood": {
+  "name": "Flash Flood",
+  "ranks": "Water 1 • Alteration 1",
+  "escalation": null,
+  "frequency": "Round",
+  "flavor": "Freezing water wells up from the ground, drowning embers and biting at anyone knocked down.",
+  "distance": "6 sq.",
+  "area": "2 Burst",
+  "target": null,
+  "traits": [
+   "power",
+   "area",
+   "focus",
+   "spell"
+  ],
+  "cost": "2 AP",
+  "body": [
+   {
+    "label": "Effect",
+    "text": "Mundane fires in the Area go out, and Hazardous Terrain that deals Fire damage from a spell or magical effect whose Fire rank is equal to or lower than this casting's Water rank has no effect in the Area's squares while this spell lasts. For 2 rounds, the Area is ankle-deep freezing water: any creature that falls Prone in the Area, or ends their turn Prone in the Area, takes [V] 1d6! Co (once per turn-cycle)."
+   },
+   {
+    "label": "Overcast",
+    "text": "Carry, Echo, Safe, Heighten. **+1 Surge:** when you cast this spell, each creature in the Area makes an Instinct Save against your Power DC: Tier 1, Prone; Tier 2, Pushed 1 from the Burst's center; Tier 3, No effect."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
+ },
  "Fleet": {
   "name": "Fleet",
   "ranks": null,
@@ -3997,6 +4023,57 @@
   "blocks": [],
   "after": [],
   "passive": true
+ },
+ "Hoarfrost": {
+  "name": "Hoarfrost",
+  "ranks": "Water 1 • Evocation 1",
+  "escalation": null,
+  "frequency": "At-will",
+  "flavor": "Frost snaps across their boots and bites harder when they can't keep their footing.",
+  "distance": "6 / 12 / 18 sq.",
+  "area": null,
+  "target": "One creature",
+  "traits": [
+   "power",
+   "ranged",
+   "strike",
+   "focus",
+   "spell"
+  ],
+  "cost": "1 AP",
+  "body": [
+   {
+    "label": "Special",
+    "text": "Prone's Bane doesn't apply to this Action. If the target is Prone, Immobilized, or occupies a square of Difficult Terrain, use the second damage line instead."
+   },
+   {
+    "label": "Attack",
+    "text": "Power vs. Armor Defense"
+   },
+   {
+    "label": "Tier 1",
+    "text": "[V] 1d4! Co (or [V] 1d6! Co)."
+   },
+   {
+    "label": "Tier 2",
+    "text": "[V] 1d6! Co (or [V] 1d8! Co)."
+   },
+   {
+    "label": "Tier 3",
+    "text": "[V] 2d6! Co (or [V] 2d8! Co)."
+   },
+   {
+    "label": "Critical",
+    "text": "[V] 1d8! Co (or [V] 1d10! Co)."
+   },
+   {
+    "label": "Overcast",
+    "text": "Carry. **+1 Surge:** on a Tier 2 or 3, if the target meets the Special condition, they take [V] 1d4! Co more damage."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
  },
  "Hold the Hex": {
   "name": "Hold the Hex",
@@ -6217,58 +6294,11 @@
   "body": [
    {
     "label": "Effect",
-    "text": "For 2 rounds, a wall of ice rises in each square of the Line on solid ground that holds no creature or object. Each square blocks movement, its corners are solid, and it gives Medium cover (never Total cover) without blocking Line of Effect or sight. Any creature adjacent to a square of the wall can use a 1 AP Action (no roll, no free hand needed) to shatter that square of the wall."
+    "text": "For 2 rounds, a wall of ice rises in each square of the Line on solid ground that holds no creature or object. Each square blocks movement, its corners are solid, and it gives Medium cover without blocking Line of Effect or sight. Any creature adjacent to a square of the wall can use a 1 AP Action (no roll, no free hand needed) to shatter that square of the wall."
    },
    {
     "label": "Overcast",
     "text": "Carry, Echo. **+1 Surge:** each shattered square becomes Difficult Terrain until the spell ends."
-   }
-  ],
-  "blocks": [],
-  "after": [],
-  "passive": false
- },
- "Rime Lance": {
-  "name": "Rime Lance",
-  "ranks": "Water 1 • Evocation 1",
-  "escalation": null,
-  "frequency": "At-will",
-  "flavor": "A jagged shard of ice leaps from your palm and rimes the wound.",
-  "distance": "6 / 12 / 18 sq.",
-  "area": null,
-  "target": "One creature",
-  "traits": [
-   "power",
-   "ranged",
-   "strike",
-   "focus",
-   "spell"
-  ],
-  "cost": "1 AP",
-  "body": [
-   {
-    "label": "Attack",
-    "text": "Power vs. Armor Defense"
-   },
-   {
-    "label": "Tier 1",
-    "text": "[V] 1d4! Co."
-   },
-   {
-    "label": "Tier 2",
-    "text": "[V] 1d6! Co; Hindered 1 (EoT)."
-   },
-   {
-    "label": "Tier 3",
-    "text": "[V] 2d6! Co; Hindered 2 (EoT)."
-   },
-   {
-    "label": "Critical",
-    "text": "[V] 1d8! Co."
-   },
-   {
-    "label": "Overcast",
-    "text": "Carry. **+1 Surge:** on a Tier 2 or 3, the target is Hindered (EoT) instead."
    }
   ],
   "blocks": [],
@@ -6851,6 +6881,57 @@
   "blocks": [],
   "after": [],
   "passive": true
+ },
+ "Shatter Spear": {
+  "name": "Shatter Spear",
+  "ranks": "Water 1 • Evocation 1",
+  "escalation": null,
+  "frequency": "Round",
+  "flavor": "A lance of clear ice drives through your foe and bursts into a fan of shards behind them.",
+  "distance": "6 / 12 / 18 sq.",
+  "area": null,
+  "target": "One creature",
+  "traits": [
+   "power",
+   "ranged",
+   "strike",
+   "focus",
+   "spell"
+  ],
+  "cost": "2 AP",
+  "body": [
+   {
+    "label": "Attack",
+    "text": "Power vs. Armor Defense"
+   },
+   {
+    "label": "Tier 1",
+    "text": "[V] 1d4! Co."
+   },
+   {
+    "label": "Tier 2",
+    "text": "[V] 1d8! + [Mod] Co."
+   },
+   {
+    "label": "Tier 3",
+    "text": "[V] 2d6! + [Mod] Co."
+   },
+   {
+    "label": "Critical",
+    "text": "[V] 1d8! Co."
+   },
+   {
+    "label": "Effect",
+    "text": "On a Tier 2 or 3, shards burst into a Cone 2 starting from the target's square, aimed away from you: each other creature in the Cone takes [V] 1d4! Co (no roll). If a wall or solid obstacle occupies the first square of the Cone, the shards rebound into the target for [V] 1d4! Co instead."
+   },
+   {
+    "label": "Overcast",
+    "text": "Carry, Safe. **+1 Surge:** the shards deal [V] 1d6! Co instead of 1d4! Co."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
  },
  "Shield Wall": {
   "name": "Shield Wall",
@@ -8337,53 +8418,6 @@
   "blocks": [],
   "after": [],
   "passive": true
- },
- "Undertow": {
-  "name": "Undertow",
-  "ranks": "Water 1 • Enchantment 1",
-  "escalation": null,
-  "frequency": "Round",
-  "flavor": "Cold water swirls around their boots and tugs them back with every step.",
-  "distance": "6 sq.",
-  "area": null,
-  "target": "One creature",
-  "traits": [
-   "power",
-   "save",
-   "focus",
-   "spell",
-   "woven"
-  ],
-  "cost": "1 AP",
-  "body": [
-   {
-    "label": "Save",
-    "text": "Body"
-   },
-   {
-    "label": "Tier 1",
-    "text": "For 2 rounds, while woven, the target is Hindered 2, and when they end their turn they are Pulled 1."
-   },
-   {
-    "label": "Tier 2",
-    "text": "For 2 rounds, while woven, the target is Hindered 1, and when they end their turn they are Pulled 1."
-   },
-   {
-    "label": "Tier 3",
-    "text": "No effect."
-   },
-   {
-    "label": "Special",
-    "text": "This spell ends if the target is beyond its Distance."
-   },
-   {
-    "label": "Overcast",
-    "text": "Carry, Echo. **+1 Surge:** on a Tier 1 or 2, Pulled 2 instead of Pulled 1."
-   }
-  ],
-  "blocks": [],
-  "after": [],
-  "passive": false
  },
  "Vanish": {
   "name": "Vanish",

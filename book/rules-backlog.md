@@ -5,6 +5,11 @@ Not found here? The finished sections (no open item, before 2026-12-06) were mov
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
 
+## ENVIRONMENTAL RULES & SAVED HIGHER-RANK SPELLS (Lucas, 2026-12-28)
+
+- [ ] **Environmental rules (to write):** terrain types (snow, ice, mud, etc.), temperature, winds, and other environmental hazards/conditions.
+- [ ] **Saved for higher Water Path ranks:** **Skating Sheet** (Alteration — slick ice where moving creatures can't turn and skate straight until exiting or hitting an obstacle) and **Riptide** (Enchantment `[Woven]` — moving away from the caster costs double movement, and moving away tows the target `Pulled 1`).
+
 ## THE RULEBOOK AUDIT (Lucas, 2026-12-27: his 136 answers; in the book since v0.1.18)
 
 The record: `book/audit-2026-12-27/` (`answers.json`, and each exact text in `options-1.json` and `options-2.json`). Foundry's part: `foundry/foundry-backlog.md`, THE RULEBOOK AUDIT.

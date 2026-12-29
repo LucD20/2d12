@@ -13,7 +13,7 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | 07-traits.md | Chapter 7: Traits | core | Part III: Reference | 9.1 | 139 |
 | 08-conditions.md | Chapter 8: Conditions | core | Part III: Reference | 14.4 | 162 |
 | 09-glossary.md | Chapter 9: Glossary | core | Part III: Reference | 49.5 | 298 |
-| 10-magic.md | Chapter 10: Magic | core | Part IV: Magic | 10.1 | 177 |
+| 10-magic.md | Chapter 10: Magic | core | Part IV: Magic | 10.5 | 180 |
 | 11-folk.md | Folk | folk |  | 4.1 | 100 |
 | 12-paladin.md | Paladin | paladin |  | 1.7 | 62 |
 | 13-archer.md | Archer | archer |  | 2.3 | 68 |
@@ -302,15 +302,15 @@ Glossary entries (line: term): 6: [Mod]; 7: [W]; 8: [D]; 9: [V], [R]; 10: [Trait
 - 74:   ### Spells and Range
 - 80: ## Surge
 - 93: ## Overcast
-- 109: ## Overreach
-- 118: ## Held Magic
-- 130: ## Summons
-- 142: ## Magic Outside an Encounter
-- 146: ## The First Spells
+- 110: ## Overreach
+- 119: ## Held Magic
+- 131: ## Summons
+- 143: ## Magic Outside an Encounter
+- 147: ## The First Spells
 
-Action cards: Fire Bolt (150, Spell 1, At-will); Burning Ground (152, Spell 1, Round); Cinder Stride (154, Spell 1, Round); Fault Line (156, Spell 1, Round); Stonebind Grit (158, Spell 1, Round); Heat Shimmer (160, Spell 1, Round); Mind Needle (162, Spell 1, At-will); Crooked Step (164, Spell 1, Round); Borrowed Pace (166, Spell 1, Round); Frays of Sleep (168, Spell 1, Round); Rime Lance (170, Spell 1, At-will); Black Ice (172, Spell 1, Round); Rime Barrier (174, Spell 1, Round); Undertow (176, Spell 1, Round)
+Action cards: Fire Bolt (151, Spell 1, At-will); Burning Ground (153, Spell 1, Round); Cinder Stride (155, Spell 1, Round); Fault Line (157, Spell 1, Round); Stonebind Grit (159, Spell 1, Round); Heat Shimmer (161, Spell 1, Round); Mind Needle (163, Spell 1, At-will); Crooked Step (165, Spell 1, Round); Borrowed Pace (167, Spell 1, Round); Frays of Sleep (169, Spell 1, Round); Hoarfrost (171, Spell 1, At-will); Shatter Spear (173, Spell 1, Round); Flash Flood (175, Spell 1, Round); Rime Barrier (177, Spell 1, Round); Brittle Frost (179, Spell 1, Round)
 
-Open (to be decided) boxes: 49: "There is no way yet to replace a spell you know. The Talents that open"; 115: "No spell with an Overreach line is written yet."; 139: "No summon is written yet: not the spells, the options or the Minions o"
+Open (to be decided) boxes: 49: "There is no way yet to replace a spell you know. The Talents that open"; 116: "No spell with an Overreach line is written yet."; 140: "No summon is written yet: not the spells, the options or the Minions o"
 
 ## 11-folk.md: Folk
 
