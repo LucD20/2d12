@@ -50,7 +50,7 @@ Each class has a **level list**: what you gain at each level (Features, Actions 
 At level 1, every class's list gives you one Skill Talent. Besides what the list gives, you have your skill points, two Knowledge subjects and your folk feature.
 
 > [!tbd]
-> Only level 1 is in the book for now.
+> Levels 1 and 2 are in the book for now.
 
 ### Talents
 

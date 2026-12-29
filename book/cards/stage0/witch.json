@@ -311,6 +311,19 @@
      }
     ]
    }
+  },
+  {
+   "name": "Coven's Due",
+   "category": "Witch Feature",
+   "level": 2,
+   "flavor": "Every stumble under your curse sharpens your grip on the fight.",
+   "cost": "Passive",
+   "body": [
+    {
+     "label": "Passive",
+     "text": "Once an encounter, when an enemy gets a Tier 1 on a Save against one of your [Witch] Actions, or on any roll or Save while suffering from a condition or ongoing effect from one of your [Witch] Actions, your Escalation increases by 1."
+    }
+   ]
   }
  ]
 }

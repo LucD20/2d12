@@ -359,6 +359,19 @@
      "safe"
     ]
    }
+  },
+  {
+   "name": "Elemental Surge",
+   "category": "Kineticist Feature",
+   "level": 2,
+   "flavor": "The elements answer harder when you push the Gate wide.",
+   "cost": "Passive",
+   "body": [
+    {
+     "label": "Passive",
+     "text": "Once an encounter, when one of your [Kineticist] Actions or a spell of your active Gate's Path affects 2 or more enemies, or you use [[Channel Elements]] to switch to a different active Gate, your Escalation increases by 1."
+    }
+   ]
   }
  ]
 }

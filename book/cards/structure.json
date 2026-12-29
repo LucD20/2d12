@@ -385,6 +385,27 @@
   "after": [],
   "passive": false
  },
+ "Battle Rhythm": {
+  "name": "Battle Rhythm",
+  "ranks": null,
+  "escalation": null,
+  "frequency": null,
+  "flavor": "One clean opening pulls you straight into the rhythm of the fight.",
+  "distance": null,
+  "area": null,
+  "target": null,
+  "traits": [],
+  "cost": "Passive",
+  "body": [
+   {
+    "label": "Passive",
+    "text": "Once an encounter, when your [Weapon, Strike] Action boosted by [[Follow-Through]] gets a Tier 2 or 3, your Escalation increases by 1."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": true
+ },
  "Beacon": {
   "name": "Beacon",
   "ranks": null,
@@ -1748,6 +1769,27 @@
   "after": [],
   "passive": true
  },
+ "Coven's Due": {
+  "name": "Coven's Due",
+  "ranks": null,
+  "escalation": null,
+  "frequency": null,
+  "flavor": "Every stumble under your curse sharpens your grip on the fight.",
+  "distance": null,
+  "area": null,
+  "target": null,
+  "traits": [],
+  "cost": "Passive",
+  "body": [
+   {
+    "label": "Passive",
+    "text": "Once an encounter, when an enemy gets a Tier 1 on a Save against one of your [Witch] Actions, or on any roll or Save while suffering from a condition or ongoing effect from one of your [Witch] Actions, your Escalation increases by 1."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": true
+ },
  "Covering Fire": {
   "name": "Covering Fire",
   "ranks": null,
@@ -2013,6 +2055,27 @@
   "blocks": [],
   "after": [],
   "passive": false
+ },
+ "Cutting Feint": {
+  "name": "Cutting Feint",
+  "ranks": null,
+  "escalation": null,
+  "frequency": null,
+  "flavor": "A twitch of the blade draws their eyes and spoils their swing.",
+  "distance": null,
+  "area": null,
+  "target": null,
+  "traits": [],
+  "cost": "Passive",
+  "body": [
+   {
+    "label": "Passive",
+    "text": "You can use [[Feint]] at your Melee weapon's melee Range if greater, and you may roll your **Signature Modifier** instead of Mind; on a Tier 2 or 3, the target also takes 1 Bane (Pressure) on their next [Strike] Action against you."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": true
  },
  "Darting Blade": {
   "name": "Darting Blade",
@@ -2770,6 +2833,27 @@
   "after": [],
   "passive": false
  },
+ "Elemental Surge": {
+  "name": "Elemental Surge",
+  "ranks": null,
+  "escalation": null,
+  "frequency": null,
+  "flavor": "The elements answer harder when you push the Gate wide.",
+  "distance": null,
+  "area": null,
+  "target": null,
+  "traits": [],
+  "cost": "Passive",
+  "body": [
+   {
+    "label": "Passive",
+    "text": "Once an encounter, when one of your [Kineticist] Actions or a spell of your active Gate's Path affects 2 or more enemies, or you use [[Channel Elements]] to switch to a different active Gate, your Escalation increases by 1."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": true
+ },
  "Ember Toss": {
   "name": "Ember Toss",
   "ranks": null,
@@ -3452,7 +3536,7 @@
   "body": [
    {
     "label": "Passive",
-    "text": "Choose **2** Basic Action upgrades: Through the Press, Brutish Grip, Press the Advantage, or Second Wind."
+    "text": "Choose **2** Basic Action upgrades: Through the Press, Brutish Grip, Press the Advantage, Second Wind, Cutting Feint, or Iron Grit."
    }
   ],
   "blocks": [],
@@ -4932,6 +5016,27 @@
   "blocks": [],
   "after": [],
   "passive": false
+ },
+ "Iron Grit": {
+  "name": "Iron Grit",
+  "ranks": null,
+  "escalation": null,
+  "frequency": null,
+  "flavor": "You grit your teeth, shrug off the burn, and keep your guard up.",
+  "distance": null,
+  "area": null,
+  "target": null,
+  "traits": [],
+  "cost": "Passive",
+  "body": [
+   {
+    "label": "Passive",
+    "text": "When you use [[Shake Off]], the Save gains 1 Boon, and on a Tier 2 or 3 the target gains 2 Guard."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": true
  },
  "Jeer": {
   "name": "Jeer",
@@ -9032,7 +9137,7 @@
   "body": [
    {
     "label": "Passive",
-    "text": "Once an encounter, when an enemy you have damaged goes Down, your Escalation increases by 1."
+    "text": "Once an encounter, when an enemy you have damaged since the start of your most recent turn goes Down, your Escalation increases by 1."
    }
   ],
   "blocks": [],
@@ -9398,6 +9503,27 @@
    {
     "label": "Passive",
     "text": "You have Immunity to the Fire damage of your own [Fire, Spell] Actions, their Lingering and Hazardous Terrain included. Their other damage and effects still affect you."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": true
+ },
+ "Unchecked Power": {
+  "name": "Unchecked Power",
+  "ranks": null,
+  "escalation": null,
+  "frequency": null,
+  "flavor": "Letting the magic run hot only feeds the fire.",
+  "distance": null,
+  "area": null,
+  "target": null,
+  "traits": [],
+  "cost": "Passive",
+  "body": [
+   {
+    "label": "Passive",
+    "text": "Once an encounter, when you Overcast or Overreach a spell, or one of your [Spell] Actions damages 2 or more enemies, your Escalation increases by 1."
    }
   ],
   "blocks": [],

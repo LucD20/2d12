@@ -15,16 +15,16 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | 09-glossary.md | Chapter 9: Glossary | core | Part III: Reference | 52.3 | 311 |
 | 10-magic.md | Chapter 10: Magic | core | Part IV: Magic | 11.5 | 215 |
 | 11-folk.md | Folk | folk |  | 4.1 | 100 |
-| 12-paladin.md | Paladin | paladin |  | 1.7 | 62 |
-| 13-archer.md | Archer | archer |  | 2.3 | 68 |
+| 12-paladin.md | Paladin | paladin |  | 2.0 | 77 |
+| 13-archer.md | Archer | archer |  | 2.6 | 83 |
 | 14-bestiary.md | Bestiary: Building NPCs | bestiary |  | 45.9 | 456 |
 | 15-gear.md | Gear | gear |  | 24.5 | 378 |
-| 16-scoundrel.md | Scoundrel | scoundrel |  | 2.2 | 66 |
-| 17-sorcerer.md | Sorcerer: Fire Bloodline | sorcerer |  | 2.1 | 56 |
+| 16-scoundrel.md | Scoundrel | scoundrel |  | 2.5 | 81 |
+| 17-sorcerer.md | Sorcerer: Fire Bloodline | sorcerer |  | 2.4 | 71 |
 | 18-skills.md | Chapter 11: Skills | core | Part V: Outside a Fight | 12.2 | 149 |
-| 19-weaponmaster.md | Weaponmaster | weaponmaster |  | 2.1 | 59 |
-| 20-kineticist.md | Kineticist | kineticist |  | 3.3 | 70 |
-| 21-witch.md | Witch | witch |  | 2.2 | 49 |
+| 19-weaponmaster.md | Weaponmaster | weaponmaster |  | 2.3 | 78 |
+| 20-kineticist.md | Kineticist | kineticist |  | 3.6 | 85 |
+| 21-witch.md | Witch | witch |  | 2.4 | 64 |
 | 22-talents.md | Playtest Talents | talents |  | 1.3 | 78 |
 
 ## 01-roll.md: Chapter 1: The Roll
@@ -219,7 +219,7 @@ Open (to be decided) boxes: 95: "The entries of the Dying and Shattered Tables a
 - 97:   ### Arms, Power and Signature Modifiers
 - 110:   ### Defense Points
 
-Open (to be decided) boxes: 15: "Starting gear and prices are not written yet: for now the GM and the p"; 52: "Only level 1 is in the book for now."; 63: "Only the first Combat Talents (the Playtest Talents document) and the "; 81: "The classes' Health steps for Stages 1, 2 and 3 and the Bestiary's lat"; 123: "The Health a point gives at Stages 1, 2 and 3 (5, 6 and 8) is a placeh"
+Open (to be decided) boxes: 15: "Starting gear and prices are not written yet: for now the GM and the p"; 52: "Levels 1 and 2 are in the book for now."; 63: "Only the first Combat Talents (the Playtest Talents document) and the "; 81: "The classes' Health steps for Stages 1, 2 and 3 and the Bestiary's lat"; 123: "The Health a point gives at Stages 1, 2 and 3 (5, 6 and 8) is a placeh"
 
 ## 06-basic-actions.md: Chapter 6: Basic Actions
 
@@ -335,27 +335,35 @@ Open (to be decided) boxes: 98: "The folk Art lists are not written yet. Each fo
 ## 12-paladin.md: Paladin
 
 - 21: ## The Paladin by Level
-- 27: ## Level 1
-- 29:   ### Paladin Features
-- 37:   ### Basic Attacks
-- 43:   ### Hallmark Action
-- 51:   ### Hallmark Reaction
-- 59:   ### Skill Talent
+- 28: ## Level 1
+- 30:   ### Paladin Features
+- 38:   ### Basic Attacks
+- 44:   ### Hallmark Action
+- 52:   ### Hallmark Reaction
+- 60:   ### Skill Talent
+- 64: ## Level 2
+- 66:   ### Kindled Wrath
+- 70:   ### Combat Talent
+- 74:   ### Religion Skill Talent
 
-Action cards: Judge (33, Paladin Feature 1, At-will); Smite (35, Paladin Feature 1, Encounter); Drawing Light (41, Paladin Feature 1, At-will); Binding Light (47, Paladin Hallmark Action 1, Round); Lay On Hands (49, Paladin Hallmark Action 1, Round); Shield of Faith (55, Paladin Hallmark Reaction 1, Turn); Rebuke (57, Paladin Hallmark Reaction 1, Turn)
+Action cards: Judge (34, Paladin Feature 1, At-will); Smite (36, Paladin Feature 1, Encounter); Drawing Light (42, Paladin Feature 1, At-will); Binding Light (48, Paladin Hallmark Action 1, Round); Lay On Hands (50, Paladin Hallmark Action 1, Round); Shield of Faith (56, Paladin Hallmark Reaction 1, Turn); Rebuke (58, Paladin Hallmark Reaction 1, Turn); Kindled Wrath (68, Paladin Feature 2)
 
 ## 13-archer.md: Archer
 
 - 21: ## The Archer by Level
-- 27: ## Level 1
-- 29:   ### Weapon Training
-- 33:   ### Archer Features
-- 41:   ### Basic Attacks
-- 49:   ### Hallmark Action
-- 57:   ### Hallmark Reaction
-- 65:   ### Skill Talent
+- 28: ## Level 1
+- 30:   ### Weapon Training
+- 34:   ### Archer Features
+- 42:   ### Basic Attacks
+- 50:   ### Hallmark Action
+- 58:   ### Hallmark Reaction
+- 66:   ### Skill Talent
+- 70: ## Level 2
+- 72:   ### Thrill of the Kill
+- 76:   ### Combat Talent
+- 80:   ### Survival or Awareness Skill Talent
 
-Action cards: Shifting Aim (37, Archer Feature 1); Darting Blade (39, Archer Feature 1, Round); Harrying Shot (47, Archer Feature 1, At-will); Quick Shots (53, Archer Hallmark Action 1, Round); Strafe (55, Archer Hallmark Action 1, Round); Slip Away (61, Archer Hallmark Reaction 1, Turn); Snap Shot (63, Archer Hallmark Reaction 1, Round)
+Action cards: Shifting Aim (38, Archer Feature 1); Darting Blade (40, Archer Feature 1, Round); Harrying Shot (48, Archer Feature 1, At-will); Quick Shots (54, Archer Hallmark Action 1, Round); Strafe (56, Archer Hallmark Action 1, Round); Slip Away (62, Archer Hallmark Reaction 1, Turn); Snap Shot (64, Archer Hallmark Reaction 1, Round); Thrill of the Kill (74, Archer Feature 2)
 
 ## 14-bestiary.md: Bestiary: Building NPCs
 
@@ -449,26 +457,34 @@ Open (to be decided) boxes: 27: "Every weapon in these tables except the Arming 
 ## 16-scoundrel.md: Scoundrel
 
 - 21: ## The Scoundrel by Level
-- 27: ## Level 1
-- 29:   ### Weapon Training
-- 33:   ### Scoundrel Features
-- 41:   ### Basic Attacks
-- 47:   ### Hallmark Action
-- 55:   ### Hallmark Reaction
-- 63:   ### Skill Talent
+- 28: ## Level 1
+- 30:   ### Weapon Training
+- 34:   ### Scoundrel Features
+- 42:   ### Basic Attacks
+- 48:   ### Hallmark Action
+- 56:   ### Hallmark Reaction
+- 64:   ### Skill Talent
+- 68: ## Level 2
+- 70:   ### Swing and a Miss
+- 74:   ### Combat Talent
+- 78:   ### Skill Talent
 
-Action cards: Dirty Fighting (37, Scoundrel Feature 1); Gang Up (39, Scoundrel Feature 1); Needling Word (45, Scoundrel Feature 1, At-will); Get Under Its Skin (51, Scoundrel Hallmark Action 1, Round); Cheap Distraction (53, Scoundrel Hallmark Action 1, Round); Take the Opening (59, Scoundrel Hallmark Reaction 1, Round); Heckle (61, Scoundrel Hallmark Reaction 1, Round)
+Action cards: Dirty Fighting (38, Scoundrel Feature 1); Gang Up (40, Scoundrel Feature 1); Needling Word (46, Scoundrel Feature 1, At-will); Get Under Its Skin (52, Scoundrel Hallmark Action 1, Round); Cheap Distraction (54, Scoundrel Hallmark Action 1, Round); Take the Opening (60, Scoundrel Hallmark Reaction 1, Round); Heckle (62, Scoundrel Hallmark Reaction 1, Round); Swing and a Miss (72, Scoundrel Feature 2)
 
 ## 17-sorcerer.md: Sorcerer: Fire Bloodline
 
 - 22: ## The Fire Bloodline by Level
-- 28: ## Level 1
-- 30:   ### Magic
-- 36:   ### Fire Bloodline Features
-- 45:   ### Hallmark Action
-- 53:   ### Skill Talent
+- 29: ## Level 1
+- 31:   ### Magic
+- 37:   ### Fire Bloodline Features
+- 46:   ### Hallmark Action
+- 54:   ### Skill Talent
+- 58: ## Level 2
+- 60:   ### Unchecked Power
+- 64:   ### Combat Talent
+- 68:   ### Out-of-Combat Spell
 
-Action cards: Fireblood (39, Sorcerer Feature 1); Stoke (41, Sorcerer Feature 1, Turn); Unburnt (43, Sorcerer Feature 1); Heartfire (49, Sorcerer Hallmark Action 1, Round); Blood Bloom (51, Sorcerer Hallmark Action 1, Round)
+Action cards: Fireblood (40, Sorcerer Feature 1); Stoke (42, Sorcerer Feature 1, Turn); Unburnt (44, Sorcerer Feature 1); Heartfire (50, Sorcerer Hallmark Action 1, Round); Blood Bloom (52, Sorcerer Hallmark Action 1, Round); Unchecked Power (62, Sorcerer Feature 2)
 
 ## 18-skills.md: Chapter 11: Skills
 
@@ -492,39 +508,51 @@ Open (to be decided) boxes: 54: "Arts are a level's feature: at levels 3, 7, 11 
 ## 19-weaponmaster.md: Weaponmaster
 
 - 21: ## The Weaponmaster by Level
-- 27: ## Level 1
-- 29:   ### Weapon Training
-- 36:   ### Follow-Through
-- 40:   ### Basic Attacks
-- 44:   ### Fundamentals
-- 56:   ### Skill Talent
+- 28: ## Level 1
+- 30:   ### Weapon Training
+- 37:   ### Follow-Through
+- 41:   ### Basic Attacks
+- 45:   ### Fundamentals
+- 61:   ### Skill Talent
+- 65: ## Level 2
+- 67:   ### Battle Rhythm
+- 71:   ### Combat Talent
+- 75:   ### Fundamental
 
-Action cards: Follow-Through (38, Weaponmaster Feature 1); Through the Press (48, Weaponmaster Feature 1); Brutish Grip (50, Weaponmaster Feature 1); Press the Advantage (52, Weaponmaster Feature 1); Second Wind (54, Weaponmaster Feature 1)
+Action cards: Follow-Through (39, Weaponmaster Feature 1); Through the Press (49, Weaponmaster Feature 1); Brutish Grip (51, Weaponmaster Feature 1); Press the Advantage (53, Weaponmaster Feature 1); Second Wind (55, Weaponmaster Feature 1); Cutting Feint (57, Weaponmaster Feature 1); Iron Grit (59, Weaponmaster Feature 1); Battle Rhythm (69, Weaponmaster Feature 2)
 
 ## 20-kineticist.md: Kineticist
 
 - 22: ## The Kineticist by Level
-- 28: ## Level 1
-- 30:   ### Gates
-- 47:   ### Channeling
-- 53:   ### Skill Talent
-- 57: ## The Gates
-- 59:   ### Earth Gate
-- 65:   ### Fire Gate
+- 29: ## Level 1
+- 31:   ### Gates
+- 48:   ### Channeling
+- 54:   ### Skill Talent
+- 58: ## Level 2
+- 60:   ### Elemental Surge
+- 64:   ### Combat Talent
+- 68:   ### Out-of-Combat Spell
+- 72: ## The Gates
+- 74:   ### Earth Gate
+- 80:   ### Fire Gate
 
-Action cards: Channel Elements (51, Kineticist Feature 1, At-will); Elemental Blast (Earth) (61, Kineticist Feature 1, At-will); Living Stone (63, Kineticist Feature 1); Elemental Blast (Fire) (67, Kineticist Feature 1, At-will); Heat Haze (69, Kineticist Feature 1, Encounter)
+Action cards: Channel Elements (52, Kineticist Feature 1, At-will); Elemental Surge (62, Kineticist Feature 2); Elemental Blast (Earth) (76, Kineticist Feature 1, At-will); Living Stone (78, Kineticist Feature 1); Elemental Blast (Fire) (82, Kineticist Feature 1, At-will); Heat Haze (84, Kineticist Feature 1, Encounter)
 
-Open (to be decided) boxes: 37: "The Air and Water Gates are not written yet: for now, open the Earth G"
+Open (to be decided) boxes: 38: "The Air and Water Gates are not written yet: for now, open the Earth G"
 
 ## 21-witch.md: Witch
 
 - 22: ## The Witch by Level
-- 28: ## Level 1
-- 30:   ### Magic
-- 34:   ### Hexes
-- 46:   ### Skill Talent
+- 29: ## Level 1
+- 31:   ### Magic
+- 35:   ### Hexes
+- 47:   ### Skill Talent
+- 51: ## Level 2
+- 53:   ### Coven's Due
+- 57:   ### Combat Talent
+- 61:   ### Out-of-Combat Spell
 
-Action cards: Hexing Stare (38, Witch Feature 1, Round); Lay a Hex (40, Witch Feature 1, Round); Hold the Hex (42, Witch Feature 1, Round); Feed on Misery (44, Witch Feature 1)
+Action cards: Hexing Stare (39, Witch Feature 1, Round); Lay a Hex (41, Witch Feature 1, Round); Hold the Hex (43, Witch Feature 1, Round); Feed on Misery (45, Witch Feature 1); Coven's Due (55, Witch Feature 2)
 
 ## 22-talents.md: Playtest Talents
 

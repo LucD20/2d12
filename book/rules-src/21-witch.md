@@ -24,6 +24,7 @@ The Witch is a debuff caster who layers conditions on key enemies and keeps them
 | Level | You gain | You choose |
 |---|---|---|
 | 1 | Hexing Stare, Lay a Hex, Hold the Hex, Feed on Misery | three spells, a Skill Talent |
+| 2 | Coven's Due | a Combat Talent, an Out-of-Combat Spell |
 
 ## Level 1
 
@@ -46,3 +47,17 @@ Your [Witch] Actions are your hexes. [[Hexing Stare]] is always a hex and has th
 ### Skill Talent
 
 Choose one Skill Talent (see [[Talents]]).
+
+## Level 2
+
+### Coven's Due
+
+@@CARD:Coven's Due@@
+
+### Combat Talent
+
+Choose one Combat Talent (see [[Talents]]).
+
+### Out-of-Combat Spell
+
+Choose one Out-of-Combat Spell whose ranks you meet (see [[Spells]]).

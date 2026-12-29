@@ -39,7 +39,7 @@
    "body": [
     {
      "label": "Passive",
-     "text": "Choose **2** Basic Action upgrades: Through the Press, Brutish Grip, Press the Advantage, or Second Wind."
+     "text": "Choose **2** Basic Action upgrades: Through the Press, Brutish Grip, Press the Advantage, Second Wind, Cutting Feint, or Iron Grit."
     }
    ]
   },
@@ -92,6 +92,45 @@
     {
      "label": "Passive",
      "text": "When you use [[Steel Yourself]], you also gain 3 Guard (4 Guard on its 2 AP Version)."
+    }
+   ]
+  },
+  {
+   "name": "Cutting Feint",
+   "category": "Weaponmaster Feature",
+   "level": 1,
+   "flavor": "A twitch of the blade draws their eyes and spoils their swing.",
+   "cost": "Passive",
+   "body": [
+    {
+     "label": "Passive",
+     "text": "You can use [[Feint]] at your Melee weapon's melee Range if greater, and you may roll your **Signature Modifier** instead of Mind; on a Tier 2 or 3, the target also takes 1 Bane (Pressure) on their next [Strike] Action against you."
+    }
+   ]
+  },
+  {
+   "name": "Iron Grit",
+   "category": "Weaponmaster Feature",
+   "level": 1,
+   "flavor": "You grit your teeth, shrug off the burn, and keep your guard up.",
+   "cost": "Passive",
+   "body": [
+    {
+     "label": "Passive",
+     "text": "When you use [[Shake Off]], the Save gains 1 Boon, and on a Tier 2 or 3 the target gains 2 Guard."
+    }
+   ]
+  },
+  {
+   "name": "Battle Rhythm",
+   "category": "Weaponmaster Feature",
+   "level": 2,
+   "flavor": "One clean opening pulls you straight into the rhythm of the fight.",
+   "cost": "Passive",
+   "body": [
+    {
+     "label": "Passive",
+     "text": "Once an encounter, when your [Weapon, Strike] Action boosted by [[Follow-Through]] gets a Tier 2 or 3, your Escalation increases by 1."
     }
    ]
   }

@@ -107,20 +107,16 @@ Opening Shot
 One More Arrow
 Fleet
 #
-# 2026-12-23, the new class pages (pack-kineticist-doc): written as text on their class's page (Basic Attacks, Fundamentals), or a level 2 card
-# taken off the page while only level 1 is written (Swing and a Miss). Foundry still uses the cards.
+# 2026-12-23, the new class pages (pack-kineticist-doc): written as text on their class's page (Basic Attacks, Fundamentals). Foundry still uses the cards.
 Low Blow
 Steady Draw
 Fundamentals
 Sworn Blade
-Swing and a Miss
 #
-# 2026-12-23, the classes' levels above 1, until level 1 is done (rules-src/set-aside/class-levels-above-1.md):
-Kindled Wrath
+# 2026-12-23, the classes' levels above 2, until level 3 is done (rules-src/set-aside/class-levels-above-1.md):
 Bulwark of Faith
 Consecrated Ground
 Word of Radiance
-Thrill of the Kill
 Volley
 Covering Fire
 Combat Hallmark

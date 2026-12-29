@@ -259,6 +259,19 @@
     },
     "automationNote": "the 2 Burst placed within 8, every creature in it saves (Instinct against your Power DC), its damage by Tier with your Power Modifier. Stoke's dice go to the creature you choose before the Saves. Its Overcast, once chosen, is on Tier 1."
    }
+  },
+  {
+   "name": "Unchecked Power",
+   "category": "Sorcerer Feature",
+   "level": 2,
+   "flavor": "Letting the magic run hot only feeds the fire.",
+   "cost": "Passive",
+   "body": [
+    {
+     "label": "Passive",
+     "text": "Once an encounter, when you Overcast or Overreach a spell, or one of your [Spell] Actions damages 2 or more enemies, your Escalation increases by 1."
+    }
+   ]
   }
  ]
 }
