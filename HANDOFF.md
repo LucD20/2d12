@@ -15,7 +15,7 @@ Read `CLAUDE.md` first, then this file, then `MASTER-PLAN.md` (the order of what
 ## Waiting on Lucas
 
 - Fight 4 of `book/ruler/stop-1.md` (fight 2: 16, 77, 46%; fight 3: 35, 44%).
-- The live runner again, on v0.1.27 (`foundry/to-test.md`; the 88 old tests: `foundry/test-reset/README.md`); rules on a stretch (backlog).
+- The live runner's Dice So Nice and player parts (`foundry/to-test.md`; the 88 old tests: `foundry/test-reset/README.md`); rules on a stretch (backlog).
 - The Kineticist's Air Gate: drafts paused until he works on them (`book/cards/kineticist-air-gate.md`).
 - The shared Encounter and Daily uses (Zenith): his open answers (`book/rules-backlog.md`, "SHARED ENCOUNTER AND DAILY USES").
 - Magic: `magic-rules-draft.md`, 12.

@@ -35,19 +35,17 @@ differ):
   she was the Strafe Archer), Tobin (Scoundrel, Get Under Its Skin and Heckle, since v0.0.678), Party 1 (since v0.0.786, armor since v0.0.893: Durnik Hearthguard, Paladin;
   Thaugrim, Weaponmaster (was the Fighter until v0.0.936); Tirza, Witch; Ragde, Kineticist); the NPCs Goblin Sneak, Orc Warrior, Grave Wisp, Ogre Chieftain, and since v0.0.836 the Ash Cult (Ash Acolyte, Ash Priest, Pyre Guard, Ash Templar) and the Wolf.
 
-## Run 1: The live runner
-Setup: A new, empty world of this version: only you connected, no other tab of it open, no fight begun. Dice So Nice on, if you use it. Make a Script macro with the text of `foundry/live-tests/macro.js`.
-
-### live-run · v0.1.27 · What is left, by itself
-Do: Run the macro and press "Rodar tudo". Keep this tab in front until it stops.
-Expect: About 1 minute, in its own scene: a Reaction used at once (2 parts), and 5 that need Dice So Nice on. No questions. It puts everything back at the end.
-Do: Press "Copiar relatório" and paste it to Claude.
-Expect: A line for each test. What is red goes to Claude; every id with no red is done.
-Rev: 4
-
 ## With players
 
+### live-run · v0.1.27 · The live runner's parts for Dice So Nice
+Setup: A new, empty world of this version with Dice So Nice on: only you connected, no fight begun. Make a Script macro with the text of `foundry/live-tests/macro.js`.
+Do: Run the macro and press "Rodar tudo". Keep this tab in front until it stops.
+Expect: 5 parts, about 1 minute, in its own scene, no questions. It puts everything back at the end.
+Do: Press "Copiar relatório" and paste it to Claude.
+Expect: A line for each test. What is red goes to Claude; every id with no red is done.
+Rev: 5
+
 ### live-run-player · v0.1.27 · The live runner's parts for a second screen
-Setup: The same world and macro. Make a user with the role Player and log it in from another browser or a private window. Keep the GM's tab in front.
+Setup: The same macro (Dice So Nice may be off). Make a user with the role Player and log it in from another browser or a private window. Keep the GM's tab in front.
 Do: Run the macro, press "Com jogador" and do what it asks on each screen.
 Expect: 17 short parts. The report has a line for each, to paste to Claude.
