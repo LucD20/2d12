@@ -4,6 +4,12 @@
 const AVE = "Aveline (level 1)", DUR = "Durgan (level 1)", TOB = "Tobin (level 1)", KAE = "Kaela (level 1)", SYL = "Sylwen (level 1)", ORC = "Orc Warrior", GOB = "Goblin Sneak", PRI = "Ash Priest";
 // what lies behind the HUD, whose panel is a little see-through: a map of middle gray (about what the tests' scene shows)
 const MAP = { under: "#808080" };
+/** f() with the map's color counted behind a window or the HUD: Foundry's page has a solid black ground under the map's canvas, and a measure that walks up the page stops at it. */
+function overMap(el, f) {
+  const up = []; for (let e = el.closest(".application, #twod12-hud")?.parentElement; e; e = e.parentElement) up.push([e, e.getAttribute("style")]);
+  for (const [e] of up) for (const [k, v] of [["transition", "none"], ["background-image", "none"], ["background-color", "transparent"]]) e.style.setProperty(k, v, "important");
+  try { return f(); } finally { for (const [e, was] of up) was === null ? e.removeAttribute("style") : e.setAttribute("style", was); }
+}
 // ms left to a change that goes to the server and comes back as a new drawing of the sheet (his world may be hosted far away)
 const SERVER = 450;
 const CHIP = "[data-twod12-inline]", COND = '[data-twod12-inline="Condition"]';
@@ -78,7 +84,9 @@ const isDark = async (t, label, who) => { const el = await t.sheet(who); await t
 /** Basic Attack's window from the HUD (the sheet's button offers no Fists: bugs-A.md, 4), with the orc targeted. */
 async function openAttack(t, who) { for (const w of rollWin()) await t.closeWindow(w); await t.select(who); await t.target("Orc"); return t.need((await t.use(who, "Basic Attack", { wait: 5000 })).window, "Basic Attack's roll window"); }
 const ways = t => t.$$('[data-act="use"]', rollWin().at(-1)?.element ?? document.createElement("i")), wayOn = t => ways(t).filter(b => b.getAttribute("aria-pressed") === "true").map(words).join();
-async function choose(t, n) { await t.click(t.need(named(ways(t), n), `the choice ${n} on the Weapon line`)); await t.until(() => wayOn(t) === n, { what: `${n} pressed`, fail: true }); await t.sleep(150); }
+async function choose(t, n) { await t.click(t.need(named(ways(t), n), `the choice ${n} on the Weapon line`)); await t.until(() => wayOn(t) === n, { what: `${n} pressed`, fail: true }); await oneWindow(t); await t.sleep(150); }
+/** A choice opens the roll window anew, and the one before it stays on the page while Foundry's closing animation runs: gone, before anything looks for "the" window (t.roll takes the first). */
+const oneWindow = t => t.until(() => document.querySelectorAll(".application.rolldlg").length === 1, { what: "the roll window before this one gone from the page" });
 /** n916's message, typed as the chat takes it. */
 async function typeCard(t) {
   const text = "Collapsing ceiling\nEach creature takes @Damage[2d6 Bl|to:targets], then is @Condition[pressed|value:1|to:targets].", since = t.now();
@@ -134,11 +142,11 @@ export default {
         }
       } },
       { claim: "n926-look-classic#1", kind: "look", text: "each painted tab picture shows the same thing as Modern's symbol",
-        question: "Na janela \"Abas: Modern e Classic\", no meio da tela: em cada par, a pintura da direita mostra a mesma coisa que o s\u00edmbolo da esquerda?", async run(t) {
+        question: "Na janela \"Abas: Modern e Classic\", no meio da tela: em cada par, a pintura de baixo mostra a mesma coisa que o s\u00edmbolo de cima?", async run(t) {
           const S = await t.system("statsyms"), tabs = ["favorites", "actions", "spells", "effects", "items", "build", "skills", "mastery", "upkeep", "notes", "builder", "loot"], w = document.createElement("div");
           w.style.cssText = "all:initial;position:fixed;left:50%;top:80px;transform:translateX(-40%);z-index:9000;padding:14px 18px;border-radius:8px;background:#f3ead6;color:#2a2018;font:600 14px system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.6)";
-          w.innerHTML = `<div style="font-size:16px;margin-bottom:10px">Abas: Modern e Classic</div><div style="display:grid;grid-template-columns:repeat(4,auto);gap:12px 22px">${tabs.map(k => `<div style="text-align:center"><span data-k="${k}" style="display:inline-block;width:56px;height:56px;margin-right:8px;color:#2a2018">${S.tabSym(k)}</span><img data-k="${k}" alt="" style="width:56px;height:56px" src="${foundry.utils.getRoute(`systems/twod12/icons/classic/tab/${k}.svg`)}"><div>${k}</div></div>`).join("")}</div>`;
-          document.body.append(w); t.onCleanup(() => w.remove()); for (const s of w.querySelectorAll("svg")) s.style.cssText = "width:56px;height:56px;visibility:visible";
+          w.innerHTML = `<div style="font-size:16px;margin-bottom:10px">Abas: Modern e Classic</div><div style="display:grid;grid-template-columns:repeat(4,auto);gap:12px 22px">${tabs.map(k => `<div style="text-align:center"><span data-k="${k}" style="display:block;width:56px;height:56px;margin:0 auto 6px;color:#2a2018">${S.tabSym(k)}</span><img data-k="${k}" alt="" style="display:block;width:56px;height:56px;margin:0 auto" src="${foundry.utils.getRoute(`systems/twod12/icons/classic/tab/${k}.svg`)}"><div>${k}</div></div>`).join("")}</div>`;
+          document.body.append(w); t.onCleanup(() => w.remove()); for (const s of w.querySelectorAll("svg")) s.style.cssText = "display:block;width:56px;height:56px;visibility:visible";
           await t.sleep(600); const gone = [...w.querySelectorAll("img")].filter(i => !(i.naturalWidth > 0)).map(i => i.dataset.k); t.check("the 12 pairs are drawn", w.querySelectorAll("svg").length === 12 && !gone.length, `not drawn: ${gone.join() || "a symbol"}`);
         } }
     ]
@@ -201,11 +209,11 @@ export default {
       { claim: "n928-faint-labels#1", text: "Surge and the words on the Vigor and Resolve bars are easy to read, in Light and in Dark", async run(t) {
         await both(t, async s => {
           await t.select("Aveline"); const hud = await t.until(t.hudEl, { what: "the HUD" }), k = t.need(t.$(".h3-surge .k", hud), "the word Surge on the HUD's badge");
-          t.equal(`${s}: the badge says Surge`, words(k), "Surge"); t.readable(`${s}: Surge`, k, 4.5, MAP); t.readable(`${s}: Surge's number`, t.need(t.$(".h3-surge .v b", hud), "Surge's number"), 4.5, MAP);
+          t.equal(`${s}: the badge says Surge`, words(k), "Surge"); overMap(hud, () => { t.readable(`${s}: Surge`, k, 4.5, MAP); t.readable(`${s}: Surge's number`, t.need(t.$(".h3-surge .v b", hud), "Surge's number"), 4.5, MAP); });
           const bars = t.$$(".hb-bar", hud).filter(b => /^(Vigor|Resolve)/.test(words(b))); t.equal(`${s}: the two bars are there`, bars.map(b => words(t.$(".hb-blbl", b))), ["Vigor", "Resolve"]);
           for (const b of bars) {
             // the words are painted by a background cut to their shape: a light ink over the fill, the page's ink past it (hud.css, .hb-bw)
-            const name = words(t.$(".hb-blbl", b)), fill = t.need(t.$("i", b), "the bar's fill"), under = t.contrast(b, MAP).background, over = t.rgba(t.css(fill, "backgroundColor")), a = over[3] * Number(t.css(fill, "opacity") || 1), full = lay([over[0], over[1], over[2], a], t.rgba(under));
+            const name = words(t.$(".hb-blbl", b)), fill = t.need(t.$("i", b), "the bar's fill"), under = overMap(hud, () => t.contrast(b, MAP).background), over = t.rgba(t.css(fill, "backgroundColor")), a = over[3] * Number(t.css(fill, "opacity") || 1), full = lay([over[0], over[1], over[2], a], t.rgba(under));
             const on = wcag(t, t.rgba(colorAt(t, b, "var(--ui-btn-ink-light)")), full), past = wcag(t, t.rgba(colorAt(t, b, "var(--ui-ink)")), t.rgba(under));
             t.check(`${s}: ${name}'s words over its fill, 4.5 or more`, on >= 4.5, on); t.check(`${s}: ${name}'s words past its fill, 4.5 or more`, past >= 4.5, past); t.check(`${s}: ${name} is not cut`, words(b).match(/\d+\/\d+/) && !t.cutText(b).length, t.cutText(b));
           }
@@ -214,15 +222,18 @@ export default {
       { claim: "n928-faint-labels#2", text: "on a hovered line the Distance and [V/R] are easy to read, in Light and in Dark", async run(t) {
         await both(t, async s => {
           const row = await t.hudRow("Aveline", "Smite"); await t.hover(row); await t.sleep(250); const dist = t.need(t.$(".h3-dist", row), "the Distance on Smite's line"), pool = t.need(t.$(".h3-pool", row), "[V/R] on Smite's line");
-          t.check(`${s}: the line is drawn as hovered`, getComputedStyle(t.need(t.$(".hb-sts", row), "the line's AP buttons")).visibility === "visible"); t.equal(`${s}: its words`, [words(pool), words(dist)], ["[V/R]", "[V/R]1 sq."]); t.readable(`${s}: the Distance`, dist, 4.5, MAP); t.readable(`${s}: [V/R]`, pool, 4.5, MAP); await t.unhover(row);
+          t.check(`${s}: the line is drawn as hovered`, getComputedStyle(t.need(t.$(".hb-sts", row), "the line's AP buttons")).visibility === "visible"); t.equal(`${s}: its words`, [words(pool), words(dist)], ["[V/R]", "[V/R]1 sq."]); 
+          const maps = [["a black map", { under: "#000" }], ["a gray map", MAP]]; for (const [m, o] of maps) overMap(row, () => { t.readable(`${s}, over ${m}: the Distance`, dist, 4.5, o); t.readable(`${s}, over ${m}: [V/R]`, pool, 4.5, o); }); await t.unhover(row);
+          // with the orc beside her targeted, the Distance takes the ink of "in range"
+          await t.target("Orc"); const aimed = () => t.$(`[data-item-id="${t.who("Aveline").item("Smite", "action").id}"] .h3-dist.d-in`, t.hudEl()), near = await t.until(aimed, { what: "the Distance in the ink of a target in range" }), line = near.closest(".hb-ln"); await t.hover(line); await t.sleep(250); for (const [m, o] of maps) overMap(line, () => t.readable(`${s}, over ${m}: the Distance to a target in range`, near, 4.5, o)); await t.unhover(line); await t.untarget();
         });
       } },
       { claim: "n928-faint-labels#3", text: "over a bright map the window's title and the sheet's Level line are easy to read", async run(t) {
         await both(t, async s => {
           const el = await t.sheet("Aveline"), title = t.need(t.$(".window-header .window-title", el), "the window's title"), level = t.need(t.$(".ps2-l1", el), "the sheet's Level line");
-          t.check(`${s}: the Level line`, /^Level 1 \u00b7 Stage 0/.test(words(level)), words(level)); t.readable(`${s}: the Level line`, t.need(t.$("span", level), "Level 1"), 4.5, { under: "#fff" });
+          t.check(`${s}: the Level line`, /^Level 1 \u00b7 Stage 0/.test(words(level)), words(level)); overMap(el, () => t.readable(`${s}: the Level line`, t.need(t.$("span", level), "Level 1"), 4.5, { under: "#fff" }));
           // pure white behind a see-through bar is the worst map there is: 3 to 1 is asked there (v0.0.928 took 3.9 for Light), and the number goes in the report
-          const c = t.contrast(title, { under: "#fff" }); t.note(`${s}: the title over pure white ${c.ratio} (${c.color} on ${c.background})`); t.readable(`${s}: the title over a pure white map`, title, 3, { under: "#fff" });
+          overMap(el, () => { const c = t.contrast(title, { under: "#fff" }); t.note(`${s}: the title over pure white ${c.ratio} (${c.color} on ${c.background})`); t.readable(`${s}: the title over a pure white map`, title, 3, { under: "#fff" }); });
         });
       } },
       { claim: "n928-faint-labels#3", text: "the title bar is still see-through, in Light and in Dark", async run(t) {
@@ -286,12 +297,12 @@ export default {
         } else { t.note("this world has no Journal with a page Thrown: the window with the chapter is checked"); const w = await t.window("pickwin", { fail: true, timeout: 3000 }); t.check("the window names Thrown and Chapter 15", /Thrown is a rule of the book \(Chapter 15\)/.test(words(w.element)), words(w.element).slice(0, 200)); t.check("it is on the screen", t.inView(w.element), t.box(w.element)); await t.closeWindow(w); }
       } },
       { claim: "n986-weapon-look#4", text: "Durgan's two weapons: Thrown changes the Dirk's column and its Roll button alone; in Classic too, with nothing cut", async run(t) {
-        const S = t.shared;
+        const S = t.shared, dirk = t.who("Sylwen").actor.items.get(S.dirk); if (dirk.system.wielded) await dirk.update({ "system.wielded": false });   // else she flanks the orc with Durgan, in his hand's columns and not in a throw's
         for (const look of ["modern", "classic"]) {
           await t.look(look); await openAttack(t, "Durgan"); const el = () => rollWin().at(-1).element, cols = () => { const rows = t.$$(".rdd-r", el()).filter(r => !r.matches(".rdd-h")).map(r => [...r.children].filter(c => c.localName === "span").map(words)); return [0, 1].map(i => rows.map(r => r[i] ?? "").join(" | ")); }, rolls = () => t.$$('.rd-go[data-act="roll"]', el()).map(words);
           const c0 = cols(), r0 = rolls(), thr = () => t.$$(`[data-act="thr"][data-id="${S.off}"]`, el()).find(b => b.dataset.t === "throw"), msgs = t.messages().length; t.check(`${look}: two columns, two Roll buttons`, r0.length === 2 && c0.every(Boolean), [r0, c0]);
-          await t.click(t.need(thr(), "Thrown in the Dirk's column")); await t.until(() => thr()?.getAttribute("aria-pressed") === "true", { what: `${look}: Thrown pressed`, fail: true }); await t.sleep(150); const c1 = cols(), r1 = rolls();
-          t.check(`${look}: the Dirk's column changed, the sword's didn't`, c1[1] !== c0[1] && c1[0] === c0[0], [c0, c1]); t.check(`${look}: the Dirk's button says (thrown), the other stays`, /Dirk \(thrown\)/.test(r1[1]) && !/thrown/.test(r0[1]) && r1[0] === r0[0], [r0, r1]); t.equal(`${look}: nothing was rolled`, t.messages().length, msgs);
+          await t.click(t.need(thr(), "Thrown in the Dirk's column")); await t.until(() => thr()?.getAttribute("aria-pressed") === "true", { what: `${look}: Thrown pressed`, fail: true }); await oneWindow(t); await t.sleep(150); const c1 = cols(), r1 = rolls();
+          t.check(`${look}: the Dirk's column changed`, c1[1] !== c0[1], c1[1]); t.equal(`${look}: the sword's column didn't`, c1[0], c0[0]); t.check(`${look}: the Dirk's button says (thrown), the other stays`, /Dirk \(thrown\)/.test(r1[1]) && !/thrown/.test(r0[1]) && r1[0] === r0[0], [r0, r1]); t.equal(`${look}: nothing was rolled`, t.messages().length, msgs);
           const shown = [...t.$$(".rdd-h > span", el()), thr(), ...t.$$('.rd-go[data-act="roll"]', el())]; t.check(`${look}: columns, choice and buttons are inside the window`, shown.length >= 5 && shown.every(e => t.visible(e) && t.inside(e, el(), 2)), shown.filter(e => !(t.visible(e) && t.inside(e, el(), 2))).map(tag).join()); const cut = shown.flatMap(e => t.cutText(e)); t.check(`${look}: no words cut`, !cut.length, cut.join("; "));
           const other = t.$$(`[data-act="thr"][data-id="${S.off}"]`, el()).find(b => b.dataset.t !== "throw"), paint = e => ["backgroundColor", "backgroundImage", "borderTopColor", "color", "boxShadow"].map(k => t.css(e, k)).join(" / "); t.check(`${look}: the pressed choice looks different from the other`, other && paint(thr()) !== paint(other), paint(thr())); await t.closeWindow(rollWin().at(-1));
         }
@@ -518,7 +529,8 @@ export default {
         // the area is one Graphics on the floor's tier of the map; asked of its own shapes, square by square
         const has = (g, c, r) => g.geometry.containsPoint({ x: c * 100 + 50, y: r * 100 + 50 }), area = () => t.need([...canvas.interface.children].filter(g => g.twod12Tier === Z.FLOOR && g.visible !== false && typeof g.geometry?.containsPoint === "function" && !has(g, 28, 1) && has(g, syl.col - 1, syl.row)).at(-1), "the drawn movement area"), drawn = (c, r) => has(area(), c, r), cost = (c, r) => t.measure("Sylwen", { col: c, row: r }).cost;
         const odd = () => { const l = left(), out = []; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) for (let n = 1; n <= 4; n++) { const c = syl.col + a * n, r = syl.row + b * n, price = cost(c, r); if (drawn(c, r) !== (price <= l)) out.push(`${a * n}, ${b * n}: ${drawn(c, r) ? "drawn" : "not drawn"}, the ruler says ${price} with ${l} left`); } return out; };
-        t.equal("2 AP is half her Speed", left(), 3); t.equal("the ruler: 1 and 2 squares into the rubble, 2 on open ground", [cost(9, 9), cost(10, 9), cost(6, 9)], [1, 3, 2]);
+        t.equal("2 AP is half her Speed", left(), 3); if (!t.equal("the ruler: 1 and 2 squares into the rubble, 2 on open ground", [cost(9, 9), cost(10, 9), cost(6, 9)], [1, 3, 2])) await t.rulerWhy("Sylwen", { col: 10, row: 9 });
+        const cols = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => [1, 2, 3, 4].filter(n => drawn(syl.col + a * n, syl.row + b * n)).join("")); t.equal("the area by itself, square by square: 2 squares into the rubble, 3 on open ground (right, left, down, up)", cols, ["12", "123", "123", "123"]);
         const first = odd(); t.check("the area and the ruler agree, in the four directions", !first.length, first.join("; "));
         const one = await t.drag("Sylwen", [1, 0]); t.equal("dragged into the rubble: she is there, and the bar took 1", [one.col, left()], [9, 2]); await t.sleep(300); const second = odd(); t.check("the area drawn again agrees with the ruler and the bar", !second.length, second.join("; "));
         const two = await t.drag("Sylwen", [0, -1]); t.equal("one more on open ground", [two.col, two.row, left()], [9, 8, 1]); await t.sleep(300); t.equal("the ruler: back into the rubble costs 2", cost(10, 9), 2); const no = await t.drag("Sylwen", { col: 10, row: 9 }); t.check("with 1 left that drag is refused; she stays", !no.moved && no.col === 9 && no.row === 8 && left() === 1, `she is at ${no.col}, ${no.row}: ${bar()}`); t.check("and a notice says why", t.notices().some(x => /1 square left/.test(x)), t.notices().slice(-2).join(" / "));
@@ -529,7 +541,7 @@ export default {
         for (const width of [0, 900, 700]) {   // as it stands, then squeezed: a small screen with the sidebar open
           if (width) { hud.style.right = "auto"; hud.style.width = `${width}px`; H.renderHud(); await t.sleep(500); } const line = await t.hudRow("Sylwen", "Basic Attack"), name = t.need(t.$("b", line), "the line's name"), dist = t.need(t.$(".h3-dist", line), "its Distance"), at = width ? `the HUD ${width} px wide` : `the HUD as it stands (${Math.round(t.box(hud).width)} px)`;
           t.equal(`${at}: the words`, [words(name), words(dist)], ["Basic Attack", "[V]1 sq. \u00b7 thrown 4 / 8 / 12 \u00b7 6 / 12 / 18 sq."]); t.check(`${at}: the name is whole`, name.clientWidth > 0 && name.scrollWidth <= name.clientWidth + 1 && name.scrollHeight <= name.clientHeight + 2, `${name.scrollWidth} px in ${name.clientWidth}`); const cut = dist.scrollWidth > dist.clientWidth + 1;
-          t.check(`${at}: the Distance ${cut ? "is cut, and says so with an ellipsis" : "fits"}`, dist.clientWidth > 0 && (!cut || (t.css(dist, "textOverflow") === "ellipsis" && t.css(dist, "overflowX") !== "visible")), t.css(dist, "textOverflow")); t.check(`${at}: nothing runs out of the line`, t.box(dist).right <= t.box(line).right + 1 && line.scrollWidth <= line.clientWidth + 1, `${line.scrollWidth} px in ${line.clientWidth}`);
+          t.check(`${at}: the Distance ${cut ? "is cut, and says so with an ellipsis" : "fits"}`, dist.clientWidth > 0 && (!cut || (t.css(dist, "textOverflow") === "ellipsis" && t.css(dist, "overflowX") !== "visible")), `${dist.clientWidth} px for ${dist.scrollWidth}, on a line of ${line.clientWidth}`); t.check(`${at}: nothing runs out of the line`, t.box(dist).right <= t.box(line).right + 1 && line.scrollWidth <= line.clientWidth + 1, `${line.scrollWidth} px in ${line.clientWidth}`);
         }
       } }
     ]

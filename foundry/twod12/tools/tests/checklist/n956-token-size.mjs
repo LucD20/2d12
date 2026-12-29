@@ -31,6 +31,12 @@ await rag.token.update({ "ring.subject.scale": 1.3 }); await B.hud(500);
 check("Subject Scale 1.3: Ragde's pictures in the HUD grow by it (1.5 to 1.95)", [por(), pane(), glance()].every(r => all(rag, r, 1.95)), [por(), pane(), glance()].map(r => sizes(rag, r)));
 check("the others' stay", all(tir, pane(), 1.5) && all(durn, pane(), 1.5) && all(ogre, pane(), 2));
 
+{   // Foundry animates the change: each step is written into the token's document, and nothing redraws the HUD at the end
+  const o = rag.token.object; rag.token.ring.subject.scale = 1.08; o.animationContexts = new Map([["scale", { to: { ring: { subject: { scale: 1.3 } } } }]]); await rag.token.update({ rotation: 5 }); tir.token.object.control(); rag.token.object.control(); await B.hud(500);
+  check("drawn while Foundry animates the change, his pictures have the size it goes to", [por(), pane(), glance()].every(r => all(rag, r, 1.95)), [por(), pane(), glance()].map(r => sizes(rag, r)));
+  o.animationContexts.clear(); rag.token.ring.subject.scale = 1.3; await B.hud(500);
+}
+
 // ---- 3
 await game.settings.set("twod12", "turnOrder", "strip"); await B.hud(500);
 const strip = () => $("#twod12-carousel");

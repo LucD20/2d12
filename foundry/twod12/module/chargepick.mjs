@@ -22,6 +22,7 @@ import { squareHard } from "./moverules.mjs";
 import { newMoveAction } from "./moveseq.mjs";
 import { lineSteps } from "./linearea.mjs";
 import { combatantOf } from "./combat.mjs";
+import { grantUpdate } from "./movestate.mjs";
 import { moveThrough } from "./forcedmove.mjs";
 import { measureSquares, wayKind, endMovement, creaturesInReach, chargeMovement, wallBetween, squaresFor, postCard, moverOf, moveLimitsOf, diagParOf, clearRange, chargeSquareProblem, chargeFollowUp } from "./move.mjs";
 /** The Charge's squares from cell a to cell b (top-left cells of the space), side: { cells (a first), ties, bad (first illegal index or -1), problem, sq }. */
@@ -335,9 +336,9 @@ async function runCharge(c, doc, go, reach) {
 /**
  * v0.0.714 (A2, Lay on Hands' Setup: "You Advance 5 squares in a straight line toward the target"):
  * Reuses Charge's straight-line tool (chargeAims, chargePath with allowDt, chargeEndAt, moveThrough, chargeMovement)
- * so a straight-line Advance cannot be dragged off-line. Resolves true on confirm (moving along the line), false on cancel.
+ * so a straight-line Advance cannot be dragged off-line. free: its squares cost no AP (a Setup's; a chip's were granted before). Resolves true on confirm (moving along the line), false on cancel.
  */
-export async function pickStraightLine(actor, token, { max = 5, target = null, title = "Advance", text = "", item = null } = {}) {
+export async function pickStraightLine(actor, token, { max = 5, target = null, title = "Advance", text = "", item = null, free = false } = {}) {
   const doc = token?.document ?? token;
   if (!doc || !canvas?.ready) return true;
   if (chargePick) chargePick.close(false);
@@ -471,6 +472,8 @@ export async function pickStraightLine(actor, token, { max = 5, target = null, t
         const fromSq = tokenSquare(doc);
         if (c) newMoveAction(c.id);
         await moveThrough(doc, points, "own");
+        // v0.1.25: the squares moved are given and paid at once: none is left over, another movement's free squares stay, and Move back has none to return
+        if (c && free) await c.update(grantUpdate({ kind: "walk", had: c.getFlag("twod12", "freeMove"), n: go.stopSq }));
         if (c) await chargeMovement(c, go.stopSq, null, { logMode: "Advance", at: { from: fromSq, to: tokenSquare(doc, settledAt(doc, go)) } });
       }
       resolve(true);

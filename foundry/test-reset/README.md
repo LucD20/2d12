@@ -19,7 +19,7 @@ Their texts are in `tested-by-code.md`. Lucas's own list (`to-test.md`) has two 
 **When his report comes back:** an id with every line PASS, and no SKIP or note that says something wasn't seen, is closed; write it in the review. FAIL: read the part (`live-tests/recipes-<group>.mjs`), decide between a bug of the system (backlog, and a new test) and a bug of the script. BROKE or SKIP: the script's, never his. The first run in a real Foundry will likely need one round of corrections of the scripts: they have only run on a stand-in.
 
 Files: `ledger-<group>.json` (every claim), `bugs-<group>.md` (what was found), `../live-tests/` (the runner, the macro, the recipes).
-The 14 certain bugs were fixed in v0.1.24; three tests of them joined `tested-by-code.md` (n1033, n1034, n1035). `twod12/tools/tests/checklist/_bug-two-begins.mjs`, outside the suite, shows one that waits for Lucas.
+The 14 certain bugs were fixed in v0.1.24; three tests of them joined `tested-by-code.md` (n1033, n1034, n1035). Lucas answered the 13 doubts on the same day: `pack-answers-13`, v0.1.25 (n1036 joined).
 
 ## The 88
 

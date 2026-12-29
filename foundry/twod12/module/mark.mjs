@@ -76,9 +76,15 @@ export function readQuarryMarks() {
   // v0.0.974 (Lucas: "Woven should have a mark on your token ... so you know you are holding it and people know it as well"): the caster of a [Woven]
   // spell in play wears its picture in a teal seal, for everyone
   const held = new Map();
-  for (const doc of canvas?.scene?.tokens ?? []) for (const e of doc.actor?.effects ?? []) { const by = e.disabled ? "" : wovenBy(e.flags?.[F]); if (by && !held.has(by)) held.set(by, e.img ?? ""); }
+  for (const doc of canvas?.scene?.tokens ?? []) for (const e of doc.actor?.effects ?? []) { const by = e.disabled ? "" : wovenBy(e.flags?.[F]); if (by && !held.has(by)) held.set(by, spellPicOf(by, e.flags[F]) || (e.img ?? "")); }
   if (held.size) for (const doc of canvas.scene.tokens) if (held.has(doc.actor?.uuid)) out.set(doc.uuid, [...(out.get(doc.uuid) ?? []), { src: held.get(doc.actor.uuid), kind: "woven", color: 0x3fb8a8 }]);
   return out;
+}
+/** v0.1.25 (Lucas): the picture of the [Woven] spell itself (its caster's Action, by the name its cause holds), or "": its Effect's then. */
+function spellPicOf(casterUuid, flags) {
+  const name = String((flags?.cause ?? flags?.zone?.cause)?.actionName ?? "").trim().toLowerCase();
+  let who = null; try { who = name ? fromUuidSync(casterUuid) : null; } catch (e) { who = null; }
+  return [...(who?.items ?? [])].find(i => i.type === "action" && i.name.trim().toLowerCase() === name)?.img ?? "";
 }
 /** Pure (v0.0.898): does an applied Effect's flags make its bearer hexed (given by a [Witch] Action)? */
 export const isHexEffect = flags => !!flags?.cause?.originUuid && (flags.cause.traits ?? []).map(String).includes("witch");
@@ -307,9 +313,10 @@ export function registerMarkHooks() {
   Hooks.on("refreshToken", token => { drawQuarryMark(token); if (markNudges.size) drawMarkNudges(); });
   Hooks.on("canvasReady", () => { nudgeLayer = null; redrawQuarryMarks(); drawMarkNudges(); });
   Hooks.on("canvasTearDown", () => { nudgeLayer = null; MK.clearPlateSpots("marknudge"); });
-  Hooks.on("canvasPan", () => { if (markNudges.size) drawMarkNudges(); });
+  MK.onZoomStep(() => { if (markNudges.size) drawMarkNudges(); });
   Hooks.on("twod12StackWaiting", set => { const next = set instanceof Set ? set : new Set(); if ([...next].join() === [...rxWaiting].join()) return; rxWaiting = next; if (markNudges.size) drawMarkNudges(); });
-  Hooks.on("hoverToken", (token, hovered) => { const id = hovered ? token?.id ?? null : (hoveredTok === token?.id ? null : hoveredTok); if (id === hoveredTok) return; hoveredTok = id; if (markNudges.size) drawMarkNudges(); });
+  const onHover = (token, hovered) => { if (hovered && MK.mapMoving()) return MK.hoverLater("marks", token, k => onHover(k, true)); const id = hovered ? token?.id ?? null : (hoveredTok === token?.id ? null : hoveredTok); if (id === hoveredTok) return; hoveredTok = id; if (markNudges.size) drawMarkNudges(); };
+  Hooks.on("hoverToken", onHover);
   // D35: what the cached marks depend on (a marker's token image or ownership, an unlinked marker's token, a world actor)
   for (const h of ["createToken", "deleteToken", "createActor", "deleteActor"]) Hooks.on(h, forgetQuarryMarks);
   Hooks.on("updateToken", (doc, ch) => { if (ch && ("texture" in ch || "ring" in ch || "actorLink" in ch || "actorId" in ch || "delta" in ch)) forgetQuarryMarks(); });

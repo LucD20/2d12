@@ -9,7 +9,7 @@
 // freeze this file as it does the browser: it is stopped after 200 starts, and its check fails.
 import { mapTable, pageOf, check, needsEyes, note, done, pause, until, aim } from "./_x-c.mjs";
 const K = await mapTable();
-const ragde = K.actor("Ragde (level 1)"), orc = K.actor("Orc Warrior"), ally = K.actor("Durgan (level 1)"), r = K.place(ragde, 5, 5); K.place(orc, 4, 5); K.place(ally, 6, 5);
+const ragde = K.actor("Ragde (level 1)"), orc = K.actor("Orc Warrior"), ally = K.actor("Durgan (level 1)"), r = K.place(ragde, 5, 5); const o = K.place(orc, 4, 5), al = K.place(ally, 6, 5);
 await K.startFight([ragde, orc, ally]);
 const gate = async m => { await K.co(ragde).update({ "flags.twod12.ap": 4 }); await K.own(ragde, "Channel Elements", "action").unsetFlag("twod12", "used"); await K.play(ragde, K.own(ragde, "Channel Elements", "action"), { opts: { mode: m } }); };
 await gate("Fire Gate");
@@ -63,6 +63,13 @@ await gate("Fire Gate"); await haze.unsetFlag("twod12", "used"); let bar = null;
 await K.play(ragde, haze, { ap: 1, confirm: b => { bar = K.text(b.el.innerHTML).replace(/\s+/g, " "); } });
 const z = K.zones()[0];
 check("1 AP: it shows its 2 Emanation around him, and places it", /2 Emanation/.test(bar ?? "") && !!z && z.cells.includes("3,5") && z.cells.includes("7,5") && !z.cells.includes("2,5"), [bar, z?.cells]);
-note(`for Lucas to decide (bugs-C.md): the dialog doesn't say whose cover it is. The row reads: ${medium}`);
+check("the row says whose cover it is (Lucas, v0.1.25)", /Ragde \(level 1\) is in the way/.test(medium), medium);
+{ // a player who may not see his token's name reads "a creature", here and over the map (loe.mjs)
+  await smoke()?.delete(); await gate("Fire Gate"); await drop();
+  const CV = await K.mod("cover"), L = await K.mod("loe"), tok = x => x.object, words = () => { const cv = CV.coverBetween(tok(o), tok(al)); return [CV.coverWhy(cv), L.loeLabel(cv)].join(" | "); };
+  const was = { gm: game.user.isGM, mode: r.displayName, own: r.isOwner }, seen = words();
+  game.user.isGM = false; r.displayName = 0; Object.defineProperty(r, "isOwner", { value: false, configurable: true }); const hid = words(); game.user.isGM = was.gm; r.displayName = was.mode; delete r.isOwner;
+  check("a hidden name stays hidden", /Ragde/.test(seen) && !/Ragde/.test(hid) && /A creature is in the way \| .*a creature on the center line/.test(hid), [seen, hid]);
+}
 needsEyes("In Foundry: the 0 AP Version from the dialog and from the HUD (the browser must not freeze).");
 done();

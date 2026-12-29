@@ -20,7 +20,10 @@ const run = async (...squares) => {
   await K.page.querySelectorAll(".twod12-linebar button").find(b => /End move/.test(b.textContent))?.click(); await until(() => K.zones().length > before); await pause(60);
   return { ...m, before };
 };
+// v0.1.25 (Lucas's own Foundry: a move of two pieces lost its first one, "8,8"): from the moment she has free squares, the Trail is there to take them
+const armed = [], co = K.co(kaela), upd = co.update; co.update = async function (ch, ...a) { const r = await upd.call(this, ch, ...a); if (Number(this.getFlag("twod12", "freeMove")) > 0 && armed.length < 1) armed.push(!!this.getFlag("twod12", "trail")); return r; };
 const ran = await run([7, 5], [9, 7]), trail = K.zones()[0];   // 2 east, then 2 diagonally
+co.update = upd; check("the Trail is armed before the free squares are given", armed.join() === "true", armed);
 check("4 squares moved without an Advance's AP, and nothing burns until the movement ends", ran.why === "" && K.at(k) === "9,7" && ran.before === 0 && K.flag(kaela, "ap") === 2, [ran, K.flag(kaela, "ap")]);
 check("the squares left behind burn: the one she started in and the ones she crossed, not the one she stands in", trail?.name === "Cinder Stride" && trail.cells.join(" ") === "5,5 6,5 7,5 8,6", trail?.cells);
 await endTurn(c); await pause(100);

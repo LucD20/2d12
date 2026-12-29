@@ -20,7 +20,7 @@ check("its card says so", /It doesn't spend the Encounter use\.$/.test(v0.effect
 check("the schema and cardgen have it", /noFrequency: bool\(\)/.test(src("module/data.mjs")) && /if \(v\.foundry\?\.noFrequency\) out\.noFrequency = true;/.test(src("tools/cardgen.mjs")));
 
 console.log("--- 2. Used");
-check("its use keeps the Frequency", /markUsed\(actor, item, \{ keepFrequency: unfailed \|\| !!version\?\.noFrequency \}\)/.test(src("module/actions.mjs")));
+check("its use keeps the Frequency", /markUsed\(actor, item, \{ keepFrequency: unfailed \|\| !!version\?\.noFrequency, thisTurn: unfailed \}\)/.test(src("module/actions.mjs")));
 const inp = { versions: [{ ap: 0, noFrequency: true }, { ap: 1 }], freqWhy: "Used this encounter", blocked: [] };
 check("no spent-Frequency warning on the 0 AP; the 1 AP keeps it", !RD.warnings(inp, { ap: 0 }).includes("Used this encounter") && RD.warnings(inp, { ap: 1 }).includes("Used this encounter"));
 const ri = src("module/rollinput.mjs");

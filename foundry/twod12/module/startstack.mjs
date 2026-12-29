@@ -167,10 +167,14 @@ export async function onSocket(data) {
   if (data.type === "ssRunDone") { const r = pending.get(data.reqId); if (r) { pending.delete(data.reqId); r(!!data.ok); } }
 }
 
+/** Pure (v0.1.25, Lucas): a player's Action buttons on the card wait for the GM's Begin. */
+export const waitsBegin = (st, isGM) => !isGM && st?.cur === -1;
+const WAIT_BEGIN = "The Actions open once the GM begins.";
 /** A row's Action: used by its creature (the @Use button's logic, free; its owner or the GM), or its card in a window. */
 async function rowAct(msg, what, i) {
-  const r = msg.getFlag(F, "startStack")?.rows?.[Number(i)];
+  const st = msg.getFlag(F, "startStack"), r = st?.rows?.[Number(i)];
   if (!r) return;
+  if (what === "use" && waitsBegin(st, game.user.isGM)) return ui.notifications.info(WAIT_BEGIN);
   if (what === "use") return (await import("./freeuse.mjs")).handleUse({ target: r.action, ap: Number(r.ap) || 0, count: 1, actor: r.actorUuid, source: r.source, encStart: true }, { message: msg });
   let actor = null; try { actor = await fromUuid(r.actorUuid); actor = actor?.documentName === "Actor" ? actor : actor?.actor ?? null; } catch (e) { actor = null; }
   const item = actor?.items?.get(r.itemId);
@@ -178,12 +182,16 @@ async function rowAct(msg, what, i) {
   return (await import("./ccdamage.mjs")).openItemCardWindow(item);
 }
 
-/** Draws a stack card: the GM's controls work for the GM and are removed for players; the Action and Card buttons work for everyone allowed. */
+/** Draws a stack card: the GM's controls work for the GM and are removed for players; the Card buttons work for everyone allowed, the Action's for a player once the GM has begun. */
 export function bindStartStack(msg, html) {
   const el = html instanceof HTMLElement ? html : html?.[0];
   const st = msg?.getFlag?.(F, "startStack");
   if (!el || !st) return;
   if (!game.user.isGM) el.querySelectorAll(".ss-gm").forEach(b => b.remove());
+  if (waitsBegin(st, game.user.isGM)) {
+    el.querySelectorAll('[data-ss="use"]').forEach(b => { b.disabled = true; });
+    el.querySelector(".cc-card")?.insertAdjacentHTML("beforeend", `<div class="ss-ft ss-busy">${fa("fa-solid fa-hourglass-half")} ${WAIT_BEGIN}</div>`);
+  }
   // v0.0.613 (playtest 24, B3 / B5): no click handler of its own on the "More" fade: twod12.mjs's document-wide one opens every .cc-fade, and a
   // second toggle here closed it again in the same click (More did nothing)
   el.querySelectorAll("[data-ss]").forEach(b => b.addEventListener("click", ev => {

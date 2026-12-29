@@ -27,10 +27,27 @@ export function rippleAt(t, r) {
   return { radius: r * (1 + 0.45 * k), alpha: 0.95 * (1 - k) * (1 - k) };   // v0.0.466: stronger (was 0.7)
 }
 
-/** Clamped inverse canvas zoom scale so map plates and pins remain legible at any zoom level. */
-export function zoomScale() {
-  const z = Number(globalThis.canvas?.stage?.scale?.x) || 1;
-  return Math.max(0.6, Math.min(1.5, 1 / z));
+let zoomN = 0;
+/** Clamped inverse canvas zoom scale so map plates and pins remain legible at any zoom level. v0.1.25 (Lucas: the words over the tokens "ficaram
+ *  movendo um em cima do outro e piscando" while the map zooms): in steps of a fourth, left only once the zoom is well past the middle of two, so
+ *  the plates change size, and look for their places again (claimPlateSpot), a few times in a whole zoom and not at every frame of it. */
+export function zoomScale(lo = 0.6, hi = 1.5) {
+  const x = -Math.log(Number(globalThis.canvas?.stage?.scale?.x) || 1) / Math.log(1.25);
+  if (Math.abs(x - zoomN) > 0.6) zoomN = Math.round(x);
+  return Math.max(lo, Math.min(hi, 1.25 ** zoomN));
+}
+let pannedAt = -1e9;
+/** v0.1.25: the map moved just now, so a token that comes under a mouse at rest isn't pointed at (its lines would dim and come back). */
+export const mapMoving = () => performance.now() - pannedAt < 150;
+const later = new Map();
+/** v0.1.25: a hover that came while the map moved (mapMoving) counts once the map stands still, when the mouse is still on that token: f(token). */
+export function hoverLater(who, token, f) {
+  clearTimeout(later.get(who)); later.set(who, setTimeout(() => (token?.destroyed || !token?.hover ? null : mapMoving() ? hoverLater(who, token, f) : f(token)), 160));
+}
+/** v0.1.25: run f when the map's zoom reaches another step (zoomScale); a pan alone moves the drawings with the map. */
+export function onZoomStep(f) {
+  let last = null;
+  Hooks.on("canvasPan", () => { pannedAt = performance.now(); zoomScale(); if (zoomN === last) return; last = zoomN; f(); });
 }
 
 function tick() {

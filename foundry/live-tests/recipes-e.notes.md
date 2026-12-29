@@ -48,6 +48,12 @@ Read in the API docs (14.371): `Region#bounds`, `RegionDocument#tokens`, `Token#
 - A PIXI text keeps its color in `style.fill` as a word or a number.
 - A computed background-image keeps the gradient's colors in a form that `t.rgba` reads (`n934-classic-tally#3`).
 
+## After the first live run (2026-12-28)
+
+- "rows null", "asks nobody", "Spear Thrust's card": a window just answered stays on the page while Foundry folds it, and the next press fell on its dead button; and a Save Action's card gets its Saves in a second write. The runner's `$` leaves such windows out; `savers()` waits for that write. `CLOSING=400 node smoke.mjs --only ...` has the bench fold its windows too.
+- ash-acolyte#1 was a bug of the system: Foundry's tokens named "Ash Acolyte 2", "3" were each a kind of their own, so no squad came (`initwindow.mjs creatureOf`). Its part names each one's squad when it fails again.
+- n892-templar#3: every die on 7 made the d4s explode for ever: the runner's dice stop now.
+
 ## Runner
 
 - `t.roll({ tier: 4 })` finds no button on an Action whose card has no Critical line (Smite): the window's "Force a Tier" has only 1 to 3. The recipe rolls a Critical with `t.dice({ tier: 4, need })`.

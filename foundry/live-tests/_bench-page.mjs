@@ -221,13 +221,15 @@ export const objects = (g = canvas.interface) => (g.destroyed || g.visible === f
 export const words = (g = canvas.interface, x = 0, y = 0) => (g.destroyed || g.visible === false ? [] : [...(g.kind === "Text" ? [{ text: String(g.text), x: x + g.x, y: y + g.y }] : []), ...g.children.flatMap(c => words(c, x + g.x, y + g.y))]);
 
 /* ---------------------------------------------------------------- a window: ApplicationV2's own order of calls (render, replace, first render, render) */
+/** Foundry folds a window as it closes: for that long it isn't rendered any more, but its element is still on the page, its buttons dead. CLOSING=400 node smoke.mjs ... does so here. */
+const FOLD = Number(globalThis.process?.env?.CLOSING) || 0;
 class App {
   static DEFAULT_OPTIONS = {};
   constructor(o = {}) { const all = []; for (let c = this.constructor; c && c !== Function.prototype; c = Object.getPrototypeOf(c)) if (Object.hasOwn(c, "DEFAULT_OPTIONS")) all.unshift(c.DEFAULT_OPTIONS); this.options = [...all, o].reduce((a, b) => foundry.utils.mergeObject(a, foundry.utils.deepClone({ ...b, actions: undefined }), { inplace: false }), {}); this.options.actions = Object.assign({}, ...all.map(x => x.actions ?? {}), o.actions ?? {});
     this.id = String(this.options.id ?? `app-${++App.n}`).replace("{id}", ++App.n); this.position = { ...(this.options.position ?? {}) }; this.rendered = false; this.element = null; this.calls = []; }
   static n = 0;
   get title() { return this.options.window?.title ?? ""; } get window() { return { title: this.element?.querySelector(".window-title"), content: this.content, header: this.element?.querySelector(".window-header") }; }
-  async _prepareContext() { return {}; } async _renderHTML() { return ""; } _replaceHTML(r, c) { c.replaceChildren(r); } _onFirstRender() {} _onRender() {} _onClose() {} _canRender() {}
+  async _prepareContext() { return {}; } async _renderHTML() { return ""; } _replaceHTML(r, c) { c.replaceChildren(r); } _onFirstRender() {} _onRender() {} _onClose() {} async _preClose() {} _canRender() {}
   async render(o = {}) {
     const first = !this.rendered;
     if (first && o?.force === false) return this;
@@ -238,7 +240,7 @@ class App {
     if (first) { document.body.append(this.element); foundry.applications.instances.set(this.id, this); this.rendered = true; await this._onFirstRender(ctx, o); }
     await this._onRender(ctx, o); return this;
   }
-  async close(o = {}) { if (!this.rendered) return this; this.rendered = false; await this._onClose(o); this.element.remove(); foundry.applications.instances.delete(this.id); return this; }
+  async close(o = {}) { if (!this.rendered) return this; await this._preClose(o); this.rendered = false; await this._onClose(o); if (o?.animate !== false && FOLD) await pause(FOLD); this.element.remove(); foundry.applications.instances.delete(this.id); return this; }
   setPosition(p) { Object.assign(this.position, p); return this.position; } bringToFront() {} minimize() {} maximize() {}
   addEventListener() {}
 }
@@ -275,7 +277,7 @@ export async function world({ settings = {} } = {}) {
     b._onHoverIn = () => { b._hover = b.hover = true; Hooks.callAll("hoverToken", b, true); }; b._onHoverOut = () => { b._hover = b.hover = false; Hooks.callAll("hoverToken", b, false); };
     return t; };
   canvas.tokens.releaseAll = () => { for (const t of [...canvas.tokens.placeables]) t.release(); };
-  game.user.updateTokenTargets = (ids = []) => { for (const t of [...game.user.targets]) if (!ids.includes(t.id)) t.setTarget(false, { releaseOthers: false }); };
+  canvas.tokens.setTargets = (ids = []) => {   /* TokenLayer#setTargets: Foundry 14 has no User#updateTokenTargets */ for (const t of [...game.user.targets]) if (!ids.includes(t.id)) t.setTarget(false, { releaseOthers: false }); };
   // as little of Foundry's Combat as combat.mjs TwoD12Combat stands on (as tools/tests/_order-table.mjs): the turns are the system's own
   const P = K.MiniCombat.prototype, state = c => ({ round: c.round, turn: c.turn, combatantId: c.combatant?.id ?? null, tokenId: c.combatant?.tokenId ?? null });
   P.setupTurns = function () { this.turns = this.combatants.contents.sort((a, b) => (b.initiative ?? -Infinity) - (a.initiative ?? -Infinity)); this.current = {}; return this.turns; };

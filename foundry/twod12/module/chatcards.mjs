@@ -687,12 +687,14 @@ export function nonRollCardHtml(m, view = FULL_VIEW) {
 // gone (its creature died or left), left (never reached).
 const fai = (c, cls = "") => `<i class="fa-solid ${c}${cls ? ` ${cls}` : ""}" aria-hidden="true"></i>`;
 const chainIconBtn = (icon, label, act, extra = "", off = false) => `<button type="button" class="cc-icon ${extra}" data-chn="${act}" aria-label="${esc(label)}"${off ? " disabled" : ""}>${fai(icon)}</button>`;
-/** Pure: may this viewer change the chain's order and begin it (the card's author, an owner of its creature, the GM)? */
+/** Pure: may this viewer change the chain's order (the card's author, an owner of its creature, the GM)? Begin is the GM's alone (v0.1.25). */
 export const chainCanOrder = (ch, view = FULL_VIEW) => !!(view.gm || view.author || view.owns?.(ch?.actorUuid ?? ""));
+/** Pure (v0.1.25): which of a chain's Attributes is picked (an index of its chips), or -1. */
+export const chainPick = ch => (Number.isInteger(ch?.pick) && ch.chips?.[ch.pick] ? ch.pick : -1);
 /** Pure: the rows in the chain's order. */
 export const chainRows = ch => { const by = new Map((ch?.rows ?? []).map(r => [r.i, r])); return (ch?.order ?? []).map(i => by.get(i)).filter(Boolean); };
 const chainMargin = ch => { const stop = (ch.rows ?? []).find(r => r.state === "stop"); return ch.cur === -2 && stop ? marginClsOf(Number(stop.tier) || 1, !!stop.crit) : "cc-m-gold"; };
-/** Pure: the Check chips that roll against the targets' DCs (dc:targets) are words on a card that has a chain: its Begin buttons roll them. */
+/** Pure: the Check chips that roll against the targets' DCs (dc:targets) are words on a card that has a chain: its Begin rolls them. */
 export const unchainChips = html => String(html ?? "").replace(/<div class="cc-chkrow">([\s\S]*?)<\/div>/g, (d, inner) => (checkChipsOf(inner).every(a => /dcTargets/.test(a)) ? "" : d)).replace(/<a\b[^>]*data-twod12-inline="Check"[^>]*>[\s\S]*?<\/a>/g, a => (/dcTargets/.test(a) ? a.replace(/<[^>]*>/g, "").trim() : a));
 function chainRowHtml(r, n, ch, view, canOrder, total) {
   const face = `<span class="chn-av">${r.img ? picHtml(r.img, { framed: true }) : ""}</span>`, num = `<span class="chn-num">${n + 1}</span>`, name = `<span class="cc-cname">${esc(r.name)}</span>`;
@@ -730,8 +732,13 @@ export function chainParts(ch, view = FULL_VIEW, { link = "link " } = {}) {
   let foot = "";
   if (before) {
     const chips = (ch.chips ?? []).length ? ch.chips : [{ label: "" }];
-    foot = canOrder ? `<div class="chn-ft${chips.length > 1 ? " many" : ""}">${chips.length > 1 ? "" : `<span class="chn-count">${n} ${ch.kind === "save" ? "Save" : "roll"}${n === 1 ? "" : "s"}, top first</span>`}<span class="chn-begins">${chips.map((c, k) => `<button type="button" class="cc-btn small primary chn-begin" data-chn="begin" data-k="${k}"${n ? "" : " disabled"}>${fai("fa-play")} Begin${c.label ? `: ${esc(c.label)}` : ""}</button>`).join("")}</span></div>`
-      : `<div class="chn-ft"><span class="chn-busy">${fai("fa-hourglass-half")} ${esc(ch.userName || "Its user")} sets the order, then begins.</span></div>`;
+    // v0.1.25 (Lucas): only the GM begins a chain (the GM and the player at once opened two windows); the player still sets the order
+    // v0.1.25 (Lucas: "Sim, o jogador escolhe"): with more than one Attribute it is picked first, by the player (or the GM for them); Begin waits for it
+    const many = chips.length > 1, k = many ? chainPick(ch) : 0, c = chips[k] ?? null;
+    const picks = many && canOrder ? `<div class="chn-ft chn-pickrow"><span class="chn-count">Roll with</span><span class="chn-begins" role="group" aria-label="Attribute">${chips.map((x, i) => `<button type="button" class="cc-btn small chn-pick${i === k ? " primary" : ""}" data-chn="pick" data-k="${i}" aria-pressed="${i === k}">${i === k ? `${fai("fa-check")} ` : ""}${esc(x.label)}</button>`).join("")}</span></div>` : "";
+    foot = canOrder && !view.gm ? `${picks}<div class="chn-ft"><span class="chn-busy">${fai("fa-hourglass-half")} ${many ? (c ? "The GM begins." : "Pick one: then the GM begins.") : "Set the order: the GM begins."}</span></div>`
+      : canOrder ? `${picks}<div class="chn-ft"><span class="chn-count">${c ? `${n} ${ch.kind === "save" ? "Save" : "roll"}${n === 1 ? "" : "s"}, top first` : `${esc(ch.userName || "Its user")} picks the Attribute`}</span><span class="chn-begins"><button type="button" class="cc-btn small primary chn-begin" data-chn="begin"${n && c ? "" : " disabled"}>${fai("fa-play")} Begin${c?.label ? `: ${esc(c.label)}` : ""}</button></span></div>`
+      : `<div class="chn-ft"><span class="chn-busy">${fai("fa-hourglass-half")} ${esc(ch.userName || "Its user")} sets the order, then the GM begins.</span></div>`;
   } else if (!over) foot = view.gm ? `<div class="chn-ft"><span class="chn-count">${esc(ch.label ? `${ch.label}, top first` : "top first")}</span><button type="button" class="cc-btn small chn-stop" data-chn="stop">${fai("fa-hand")} Stop the chain</button></div>` : "";
   else if (stop && ch.kind === "save") foot = `<div class="chn-end stop">${fai("fa-ban")}<span><b>The chain stops:</b> ${esc(stop.name)}'s Save is a Tier ${esc(stop.tier)}${stop.crit ? ", a Critical" : ""}.</span></div>`;   // v0.0.784
   else if (stop) foot = `<div class="chn-end stop">${fai("fa-ban")}<span><b>The chain stops:</b> Tier ${esc(stop.tier)} against the ${esc(stop.name)}.${ch.move ? ` ${esc(ch.userName || "The user")} stops in the last square before it.` : ""}</span></div>`;
@@ -982,15 +989,15 @@ export function ledgerModel(comps, mods = [], { factor = 1, took = null } = {}) 
   for (const m of (mods ?? []).filter(x => x.kind === "reduce" || x.kind === "guard")) {
     let g = Math.abs(Number(m.v) || 0);
     // v0.0.880: "Guard (all 5 ignored)": a line of its own at 0, so the reader sees why no Guard was taken
-    if (m.kind === "guard" && !g) { const p = ["B", "M"].find(k => pools[k].lines.length); if (p) pools[p].lines.push({ label: m.label, v: "0" }); continue; }
+    if (m.kind === "guard" && !g) { const p = ["B", "M"].find(k => pools[k].lines.length); if (p) pools[p].lines.push({ label: m.label, v: "0", guard: true }); continue; }
     // a reduction is spent whole by this damage: its full value is written once (Lucas: "2 Pi − 3 Shield of Faith = 0"); Guard writes what it takes
     if (m.kind === "reduce") { const p = ["B", "M"].find(k => pools[k].v > 0) ?? (pools.B.lines.length ? "B" : "M"); pools[p].lines.push({ label: m.label, v: sg(-g) }); for (const k of [p, p === "B" ? "M" : "B"]) { const n = Math.min(g, Math.max(0, pools[k].v)); pools[k].v -= n; g -= n; } continue; }
-    for (const p of ["B", "M"]) { const n = Math.min(g, Math.max(0, pools[p].v)); if (n) { pools[p].lines.push({ label: m.label, v: sg(-n) }); pools[p].v -= n; g -= n; } }
+    for (const p of ["B", "M"]) { const n = Math.min(g, Math.max(0, pools[p].v)); if (n) { pools[p].lines.push({ label: m.label, v: sg(-n), guard: true }); pools[p].v -= n; g -= n; } }
   }
   return ["B", "M"].filter(p => pools[p].lines.length).map(p => ({ pool: p, name: POOL[p], lines: pools[p].lines, takes: took ? (Number(took[p]) || 0) : Math.max(0, pools[p].v) }));
 }
 /** The ledger's HTML (pure): a block a pool, its steps, "Takes N" under a rule; foot: "Lethal · Full" or what was applied. */
-export const ledgerHtml = (blocks, foot = "") => `<div class="cc-ledger">${blocks.map(b => `<div class="cc-lg"><div class="cc-lgh">${poolIc(b.pool)} ${esc(b.name)}</div>${b.lines.map(l => `<div class="cc-lgl"><span>${l.html ?? esc(l.label)}</span><b>${esc(l.v)}</b></div>`).join("")}<div class="cc-lgl cc-lgt"><span>Takes</span><b>${b.takes}</b></div></div>`).join("") || '<div class="cc-lgl"><span>No damage.</span></div>'}${foot ? `<div class="cc-lgf">${foot}</div>` : ""}</div>`;
+export const ledgerHtml = (blocks, foot = "") => `<div class="cc-ledger">${blocks.map(b => `<div class="cc-lg"><div class="cc-lgh">${poolIc(b.pool)} ${esc(b.name)}</div>${b.lines.map(l => `<div class="cc-lgl${l.guard ? " gd" : ""}"><span>${l.html ?? esc(l.label)}</span><b>${esc(l.v)}</b></div>`).join("")}<div class="cc-lgl cc-lgt"><span>Takes</span><b>${b.takes}</b></div></div>`).join("") || '<div class="cc-lgl"><span>No damage.</span></div>'}${foot ? `<div class="cc-lgf">${foot}</div>` : ""}</div>`;
 /** The pool lines: "♥ Vigor · 6 Sl + 4 Fi" → 10 (the same subtype from several sources is one number). */
 export function poolBlock(comps) {
   const by = { B: {}, M: {}, C: {} };

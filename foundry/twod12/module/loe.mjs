@@ -16,11 +16,13 @@ export const GREEN = 0x34d399, RED = 0xf0473a, AMBER = 0xff6b2b, CASE = 0x111315
 let state = null;   // { tokenId } while the lines are on for one token (the shortcut), { follow: true } for the toolbar's toggle (your selected token)
 let queued = false;
 
+/** The creatures in the way, by first name; v0.1.25: only those whose name this user may see (cover.mjs `shown`). */
+const blockerNames = c => (c.blockers ?? []).filter(b => b.shown !== false).map(b => String(b.name ?? "").replace(/\s*\(.*\)\s*$/, "").split(/\s+/)[0]).filter(Boolean).join(", ");
 /** The text over a target: its cover and why. */
 export function loeLabel(c) {
   if (c.noLoE) return `No Line of Effect: ${c.blocked} of 4 blocked`;
   // v0.0.453 (Lucas, playtest 6: the lines as they count): walls on the corners, creatures on the center line
-  const why = [`walls block ${c.blocked} of 4 corners`, c.inWay ? "" : "no creature on the center line", c.inWay ? `${(c.blockers ?? []).map(b => String(b.name ?? "").replace(/\s*\(.*\)\s*$/, "").split(/\s+/)[0]).filter(Boolean).join(", ") || "a creature"} on the center line` : "", c.exposed ? "it is Leaning (-1)" : ""].filter(Boolean).join(", ");
+  const why = [`walls block ${c.blocked} of 4 corners`, c.inWay ? "" : "no creature on the center line", c.inWay ? `${blockerNames(c) || "a creature"} on the center line` : "", c.exposed ? "it is Leaning (-1)" : ""].filter(Boolean).join(", ");
   return `${c.label}: ${why}`;
 }
 
@@ -84,7 +86,7 @@ function draw() {
     const line1 = `${c.noLoE ? "No Line of Effect" : c.label} · ${distStr}`;
     const whyBits = [
       c.blocked ? `walls ${c.blocked}/4` : "",
-      c.inWay ? `${(c.blockers ?? []).map(b => String(b.name ?? "").replace(/\s*\(.*\)\s*$/, "").split(/\s+/)[0]).filter(Boolean).join(", ") || "creature"} in way` : "",
+      c.inWay ? `${blockerNames(c) || "creature"} in way` : "",
       c.exposed ? "Leaning (−1)" : "",
       band ? band.label : ""
     ].filter(Boolean);
@@ -155,7 +157,7 @@ export function registerLoE() {
   Hooks.on("controlToken", () => { if (state?.follow) redraw(); });
   Hooks.on("targetToken", user => { if (user === game.user) redraw(); });
   Hooks.on("refreshToken", redraw);
-  Hooks.on("canvasPan", redraw);
+  MK.onZoomStep(redraw);   // v0.1.25: a pan moves the drawing with the map, and the plates' size goes in steps
   for (const h of ["createWall", "updateWall", "deleteWall", "updateToken"]) Hooks.on(h, redraw);
   Hooks.on("deleteToken", doc => { if (state?.tokenId === doc.id) { state = null; clear(); } else redraw(); });
   Hooks.on("canvasTearDown", () => { if (!state?.follow) state = null; clear(); });

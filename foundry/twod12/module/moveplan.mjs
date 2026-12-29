@@ -24,18 +24,18 @@
 //   rulerCountsDifficult     Foundry's ruler took this system's step cost (extraCostOf)
 // }
 // Returns one of:
-//   { ok: false, why, log, openCharge, setTerrain }   refused: the warning; log: null or { what, mode } for the Encounter Log; openCharge: the
+//   { ok: false, why, log, openCharge }                refused: the warning; log: null or { what, mode } for the Encounter Log; openCharge: the
 //                                                    Charge picker opens again
 //   { ok: true, charge: false }                       let through, nobody pays (no combatant's movement, or no squares)
 //   { ok: true, charge: true, squares, par, setTerrain }   let through at this price; par: the turn's diagonal count after it
-// setTerrain ("dt0" or null): the first square of Difficult Terrain was used (Cuir Bouilli): the hook writes the flag, refused or not, as before.
+// setTerrain ("dt0" or null): the first square of Difficult Terrain was used (Cuir Bouilli): the hook writes the flag with the piece's payment (v0.1.25, Lucas: a refused move keeps it).
 import { moveLimitBreaks } from "./fxrules.mjs";
 import { onLineToward } from "./forcedgeo.mjs";
 import { terrainMode, terrainFree, terrainFirst } from "./movestate.mjs";
 import { legSquares, diagonalStep, dragBlockedBy, extraCostOf, dragRefusal } from "./movepay.mjs";
 
 const num = v => Number(v) || 0;
-const no = (why, more = {}) => ({ ok: false, why, log: null, openCharge: false, setTerrain: null, ...more });
+const no = (why, more = {}) => ({ ok: false, why, log: null, openCharge: false, ...more });
 
 export function planMove(facts) {
   const name = facts.name;
@@ -118,7 +118,7 @@ export function planMove(facts) {
   else if (evading && !ignoring && (priced.terrain > 1e-6 || way.dark))   // v0.0.599: the piece's own terrain (an ally's space costs an Evade nothing there)
     return no(`Evade can't enter or pass through Difficult Terrain${way.dark ? " (Darkness: it can't see in it)" : ""}${way.cornerDT ? " (a diagonal between two creatures)" : ""}. Choose another path, or use End movement to give up the Evade.`);
   // v0.0.218 (Lucas): a Charge is aimed with the picker, not dragged: the drag is refused and the picker opens again.
-  if (ch) return no("Charge: click the destination with the Charge picker (it is open), or give up the Charge.", { openCharge: true, setTerrain });
+  if (ch) return no("Charge: click the destination with the Charge picker (it is open), or give up the Charge.", { openCharge: true });
   // v0.0.183: an Evade over several drags counts its diagonals as one movement: after an odd number, the next diagonal costs 2
   // (Foundry measures each drag from 0). It can't go beyond the Evade's squares. v0.0.532 (Lucas, playtest 11: "after moving diagonaly and
   // dropping the token, I dont think it was counting the first square as second diagonal even though it should be"; book, Chapter 3: the count
@@ -128,7 +128,7 @@ export function planMove(facts) {
   const par = step.par;
   if (evading) {
     const left = num(f.evadeMove);
-    if (squares > left + 1e-6) return no(`Evade has ${left} square${left === 1 ? "" : "s"} left${step.extra ? " (this diagonal is the second one: it costs 2)" : ""}. Choose a shorter path, or use End movement.`, { setTerrain });
+    if (squares > left + 1e-6) return no(`Evade has ${left} square${left === 1 ? "" : "s"} left${step.extra ? " (this diagonal is the second one: it costs 2)" : ""}. Choose a shorter path, or use End movement.`);
   }
   // An Advance through an unwilling creature's squares pays for Difficult Terrain (unless the piece's price already counted it).
   // An Evade through an ally's space pays nothing more (v0.0.589; book, Chapter 3); a Large token's steps are priced by Foundry's cost (hardStep).
@@ -136,10 +136,10 @@ export function planMove(facts) {
   if (drag) {
     squares += dragSquares;
     const why = dragRefusal({ name, names: drag.names, count: drag.count, steps: drag.steps, squares, left: num(f.freeMove) + num(f.moveLeft), speed: drag.speed, area: drag.area, stuck: drag.stuck });
-    if (why) return no(why, { setTerrain });
+    if (why) return no(why);
   }
   // v0.0.418 (G6): off its turn a creature moves only the squares a Reaction gave it (no AP spent for more)
   const offFree = num(f.evadeMove) + num(f.freeMove);
-  if (c.offTurn && squares > offFree + 1e-6) return no(`${c.name} has ${offFree} free square${offFree === 1 ? "" : "s"} left (it isn't their turn). Choose a shorter path, or use End movement.`, { setTerrain });
+  if (c.offTurn && squares > offFree + 1e-6) return no(`${c.name} has ${offFree} free square${offFree === 1 ? "" : "s"} left (it isn't their turn). Choose a shorter path, or use End movement.`);
   return { ok: true, charge: true, squares, par, setTerrain };
 }

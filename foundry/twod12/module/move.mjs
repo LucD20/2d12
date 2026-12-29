@@ -79,7 +79,7 @@ export * from "./forcedgeo.mjs";   // the facade: move.mjs's importers and the t
 // v0.0.828: the pure rules of what a movement costs (movepay.mjs) and the distances between creatures (distance.mjs), exported again the same way
 import { spendState, oneSquareApart, wholeCost, clumsyIn, movedLeg, extraCostOf, diagonalsOn } from "./movepay.mjs";
 import { moveState, isAdvance, terrainOf, terrainFree, terrainFirst, endUpdate, endMoveState, grantUpdate, setTerrainFlag, currentUndo, undoWith, moveBefore } from "./movestate.mjs";   // v0.0.831: the combatant's movement state
-import { squareHard, stepCostOf, enterCostOf, freeSquare } from "./moverules.mjs";   // v0.0.833: what a square costs a mover, written once
+import { squareHard, stepCostOf, enterCostOf, freeSquare, spaceOf } from "./moverules.mjs";   // v0.0.833: what a square costs a mover, written once
 import { moveKind, moveOpts, repositionOpts, revertRecorded } from "./moveops.mjs";   // v0.0.834: the kind of a move, in one option
 import { draggedBy, dragOfPiece, barredAreas, dragStarts, afterDragPiece, moveHeld } from "./held.mjs";   // v0.1.1: Dragging a held creature
 import { planMove } from "./moveplan.mjs";   // v0.0.830: the drag's checks and price
@@ -291,7 +291,6 @@ export function ownLeg(doc, pts) {
 }
 /** v0.0.599: the Foundry regions that are Difficult Terrain (the movement area reads the same ones, showRange). */
 const dtRegions = () => { try { return (canvas.regions?.placeables ?? []).filter(r => r.document.behaviors?.some(x => ["difficultTerrain", "modifyMovementCost"].includes(x.type) && !x.disabled)); } catch (e) { return []; } };
-const bigMode = new Map();   // v0.0.468: a token id -> how Foundry gives a big token's steps ("tl" or "center"), read from a drag's first step
 /**
  * A step into a square that is Difficult Terrain for the token (Darkness its Sight can't see in, an ally's or a Down creature's square, a Zone's, a
  * "closer to the source" Movement limit) costs 1 more than it would (v0.0.533, Lucas, 2026-11-27; book, Chapter 3: "Each square of Difficult Terrain
@@ -304,36 +303,28 @@ function hardStep(doc, to, step, cost, from = null, shown = null, withDrag = tru
     const m = moverOf(doc);
     if (!withDrag) m.drag = 0;
     if (m.ignoring && !m.drag) return Number.isFinite(step) && step > 0 ? step : cost;   // (Cut Through, a Crawl) nothing costs extra; Cuir Bouilli's Evade pays (its first square is taken off by planMove, v0.0.831)
-    // v0.0.453 assumed Foundry gives the square of the token's CENTER; v0.0.468 (Lucas, checklist v0.0.467: a Large token still paid nothing on the
-    // ruler) reads it from the drag itself: its first step starts where the token stands, at its top-left square or at its center square, and that
-    // tells how every step of this drag is given (remembered for the token; until then, the center)
-    const w = Math.max(1, Math.round(doc.width ?? 1)), h = Math.max(1, Math.round(doc.height ?? 1)), c0 = squareOf(to);
-    let mode = "center";
-    if (w > 1 || h > 1) {
-      const tl0 = cellAt({ x: (doc.x ?? 0) + 2, y: (doc.y ?? 0) + 2 }), ce0 = { i: tl0.i + Math.floor(h / 2), j: tl0.j + Math.floor(w / 2) }, f = from ? squareOf(from) : null;
-      if (f && f.i === tl0.i && f.j === tl0.j) bigMode.set(doc.id, "tl");
-      else if (f && f.i === ce0.i && f.j === ce0.j) bigMode.set(doc.id, "center");
-      mode = bigMode.get(doc.id) ?? "center";
-    }
-    const shift = sq => (mode === "tl" ? { i: sq.i, j: sq.j } : { i: sq.i - Math.floor(h / 2), j: sq.j - Math.floor(w / 2) });
-    const at = shift(c0);
-    const cells = []; for (let di = 0; di < h; di++) for (let dj = 0; dj < w; dj++) cells.push({ i: at.i + di, j: at.j + dj });
+    // v0.1.25: Foundry asks the price of a Large token's step once for each square of its space and takes the middle one, so every one of those calls
+    // answers for the whole space (moverules.mjs spaceOf says which square asks; it was read as the top left or the center: 4 free squares read 5)
+    const w = Math.max(1, Math.round(doc.width ?? 1)), h = Math.max(1, Math.round(doc.height ?? 1)), c0 = squareOf(to), f0 = from ? squareOf(from) : null;
+    const home = cellAt({ x: (doc.x ?? 0) + 2, y: (doc.y ?? 0) + 2 }), off = shown && (w > 1 || h > 1) ? spaceOf(shown, w, h, f0) : { i: 0, j: 0 };
+    const shift = sq => ({ i: sq.i - (off?.i ?? 0), j: sq.j - (off?.j ?? 0) }), at = shift(c0), was = f0 ? shift(f0) : null;
+    const cells = []; for (let di = 0; di < (off ? h : 1); di++) for (let dj = 0; dj < (off ? w : 1); dj++) cells.push({ i: at.i + di, j: at.j + dj });   // (not known: that square alone)
     // v0.0.833: the rule is moverules.mjs's (squareHard, stepCostOf), the facts squaresFor's: Darkness its Sight can't see in (v0.0.459: Blinded
     // too), an ally's or a Down creature's square (batch 4; v0.0.589: an Evade pays nothing for an ally's; v0.0.709: a Tumble nothing for a
     // Bloodied enemy's), a step that breaks a "Difficult Terrain" Movement limit (v0.0.345, Frightened), a Zone's or an Aura's Difficult
     // Terrain (v0.0.327), a Difficult Terrain region (v0.0.599: where Foundry's own cost priced it, its price is kept, no stacking)
-    const f0 = from ? squareOf(from) : null, was = f0 ? shift(f0) : null, sq = squaresFor(m, cells, { from: was, at, limits: moveLimitsOf(doc) });
+    const sq = squaresFor(m, cells, { from: was, at, limits: moveLimitsOf(doc) });
     // v0.0.950 (Lucas, n831): Foundry's ruler shows Cuir Bouilli's first square free. Only what is shown (`shown`: this measurement's memory, new
     // when a path starts at the token): ownLeg prices it in full, and planMove takes the free square off once
     if (shown && m.firstFree) {
-      const home = cellAt({ x: (doc.x ?? 0) + 2, y: (doc.y ?? 0) + 2 }), key = JSON.stringify([was, at]);
+      const key = JSON.stringify([was, at]);
       if (was && was.i === home.i && was.j === home.j) shown.free = null;
       if (freeSquare(m, sq) && (shown.free ??= key) === key) return Number.isFinite(step) && step > 0 ? step : cost;
     }
     // v0.1.6 (Lucas, fight 2: the Ogre's 4 squares read 5): a big token takes only a refusal from Foundry's price; the regions are read here
     const big = (w > 1 || h > 1) && Number.isFinite(cost) && Number.isFinite(step) && step > 0;
     const out = stepCostOf(m, sq, step, big ? step : cost, globalThis.canvas?.grid?.distance || globalThis.canvas?.scene?.grid?.distance || 1);   // 1 square in the grid's units
-    return rulerStep(out, () => ({ who: doc.name, ruler: !!shown, from: f0, to: c0, at, mode, step, foundry: cost, out, dark: sq.dark, zone: sq.zone, region: sq.region, limit: sq.limit, creatures: sq.creatures.length }));
+    return rulerStep(out, () => ({ who: doc.name, ruler: !!shown, from: f0, to: c0, at, space: off, step, foundry: cost, out, dark: sq.dark, zone: sq.zone, region: sq.region, limit: sq.limit, creatures: sq.creatures.length }));
   } catch (e) { return cost; }
 }
 
@@ -721,12 +712,13 @@ async function grantFreeMove(cfg, ctx, kind = "walk") {
   // Tumble's passEnemies; Sneak (v0.0.513: Hide holds during this movement, hide.mjs; v0.0.726: another movement after a Sneak is not one); the
   // weapon to stow after; the "no farther" target; the straight line's target
   const offTurn = combat?.combatant?.id !== c.id;
+  // v0.0.613 (book, Chapter 3, Trail; Cinder Stride): @Move[advance|...|trail:<Effect>]: the squares this movement leaves become that Effect's Zone.
+  // v0.1.25: armed before the free squares are given: a move made in between left its squares out of the Trail
+  if (cfg.trail && token && kind !== "evade" && kind !== "charge") { try { await (await import("./trail.mjs")).armTrail(c, token, { fx: cfg.trail, name: actName, actUuid: actionUuidOf(ctx, actor), echo: ctx?.message?.getFlag?.(F, "action")?.echo, safe: ctx?.message?.getFlag?.(F, "action")?.safe }); } catch (e) { console.warn("twod12 | Trail", e); } }
   await c.update(grantUpdate({ kind, had: c.getFlag(F, key), n, offTurn, stamp: offTurn ? turnStamp(combat) : null,
     terrain: cfg.ignoreTerrain ? (cfg.ignoreTerrain === "dt" ? "dt" : true) : kind === "walk" && advanceFree(actor) ? "" : actionTerrain(actor, actName, actionItemOf(ctx, actor)),   // "dt" on the movement says Crawl
     passEnemies: !!cfg.passEnemies, sneak: !!cfg.sneak, wasSneaking: !!c.getFlag(F, "sneaking"),
     stowAfter: cfg.stow && fAct?.drawnWeaponId ? { weaponId: fAct.drawnWeaponId, source: actName } : null, noFarther: noFarFlag, lineTo: lineFlag }));
-  // v0.0.613 (book, Chapter 3, Trail; Cinder Stride): @Move[advance|...|trail:<Effect>]: the squares this movement leaves become that Effect's Zone
-  if (cfg.trail && token && kind !== "evade" && kind !== "charge") { try { await (await import("./trail.mjs")).armTrail(c, token, { fx: cfg.trail, name: actName, actUuid: actionUuidOf(ctx, actor), echo: ctx?.message?.getFlag?.(F, "action")?.echo, safe: ctx?.message?.getFlag?.(F, "action")?.safe }); } catch (e) { console.warn("twod12 | Trail", e); } }
   // v0.0.727 (Lucas, shove-follow): a chip's straight line uses the straight-line picker (as Lay On Hands' Setup, v0.0.714), not a free drag;
   // the free squares it doesn't use end with it
   if (lineTok && kind === "walk" && globalThis.canvas?.ready) {
@@ -1536,8 +1528,7 @@ export function registerMovement() {
       // v0.0.793 (Cuir Bouilli): its first square of Difficult Terrain is used ("dt0"); v0.0.832: written in the creature's queue
       const st1 = plan.setTerrain ? { ...st0, ignoreTerrain: plan.setTerrain } : st0;
       if (!plan.ok) {
-        if (plan.setTerrain) queueMove(c, () => setTerrainFlag(c, plan.setTerrain), st1).catch(() => {});
-        warn(plan.why);
+        warn(plan.why);   // v0.1.25 (Lucas): a refused drag keeps Cuir Bouilli's free square (plan.setTerrain is a paid piece's alone)
         if (plan.log) { try { logBlocked(doc, plan.log.what, plan.log.mode); } catch (e) { /* no log */ } }
         if (plan.openCharge) { try { if (!chargePickOpen()) openChargePicker(c, doc.object); } catch (e) { /* no canvas */ } }
         return false;

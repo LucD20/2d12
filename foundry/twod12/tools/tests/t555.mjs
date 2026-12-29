@@ -68,7 +68,7 @@ say("an Evade into Difficult Terrain", { flags: { evadeMove: 4 }, terrain: 1 });
 say("an Evade into Darkness", { flags: { evadeMove: 4 }, way: { dark: true } });
 say("an Evade whose first square of Difficult Terrain is free (dt1), 2 squares of it", { flags: { evadeMove: 5, ignoreTerrain: "dt1" }, terrain: 2 });
 say("the same after that square (dt0)", { flags: { evadeMove: 5, ignoreTerrain: "dt0" }, terrain: 2 });
-say("dt1, then refused for its squares: the flag is still written", { flags: { evadeMove: 3, ignoreTerrain: "dt1" }, terrain: 2 });
+say("dt1, then refused for its squares: the free square is kept (v0.1.25)", { flags: { evadeMove: 3, ignoreTerrain: "dt1" }, terrain: 2 });
 console.log("--- the price");
 say("an Advance through 2 squares of Difficult Terrain (this system's price)", { terrain: 2 });
 say("the same, only Foundry priced it", { foundryTerrain: 2 });

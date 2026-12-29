@@ -66,6 +66,8 @@ while (c.combatant.actor !== orc) await B.next(c);
   check("the dock's place ends above the glance", d?.height > 0 && d.bottom <= g.top && d.left < g.right, { d, g });
   check("the Reactions window's place ends above both", s?.height > 0 && s.bottom <= d.top && s.bottom <= g.top, { s, d, g });
   check("without the glance the dock stood lower, right over the HUD", noGlance && low.bottom > d.bottom && low.bottom <= 700 && low.bottom > 640, { low, d });
+  B.rect("#sidebar", { left: 1252, top: 0, width: 348, height: 900 }); Hooks.callAll("collapseSidebar", null, false); await B.pause(520);
+  check("the sidebar opens while it waits: the window goes to its left", stack().style.right === "356px", stack().getAttribute("style"));
 for (const st of B.live()) await (await K.mod("moment")).hostAnswer(st.id, -1, "cancel", game.user.id); await Promise.race([h.over, B.pause(500)]);
 }
 needsEyes("Its place over the right pane, the gold line, what stands over what on a real screen, both looks.");

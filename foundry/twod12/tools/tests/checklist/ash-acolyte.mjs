@@ -22,7 +22,7 @@ check("an Ash Acolyte has 3 ticks", aco.system.isMinion && aco.system.ticksMax =
 // six tokens of one creature (six, not four: squads of 3 would split four in 2 and 2 as well), as they are dragged from the Actors tab: each Acolyte's
 // combatant is made to point at the same world actor (hand-made data)
 for (const a of acos) { at(a).actorId = acos[0].id; at(a).initiative = null; }
-for (const [i, a] of acos.entries()) { a.token.name = `Ash Acolyte ${i + 1}`; a.name = "Ash Acolyte"; }
+for (const [i, a] of acos.entries()) { a.token.name = `Ash Acolyte ${i + 1}`; a.name = a.token.name; }   // v0.1.25: each named after its own token, as in the first live run, where no squad came
 const IW = await K.mod("initwindow");
 // three put together by the GM in the Initiative window (the setting its Build Squad writes), as the window's own functions read them
 const IM = await K.mod("initmodel"), trio = acos.slice(0, 3); for (const a of trio) await at(a).update({ "flags.twod12.init": { sqId: "gm1" } });

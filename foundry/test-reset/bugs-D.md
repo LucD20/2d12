@@ -1,6 +1,6 @@
 # Bugs found by group D's tests
 
-**The certain ones are fixed in v0.1.24** (2026-12-28). The rest of this file is as it was found, on v0.1.23; what is "For Lucas to decide" still waits.
+**The certain ones are fixed in v0.1.24** (2026-12-28). The rest of this file is as it was found, on v0.1.23; the answers to "For Lucas to decide" are in its section.
 
 Each check named under a number is red on today's code. In a copy with only those lines changed (the two readers of noAreaAp, module/actions.mjs:632 and 1351;
 module/actions.mjs:1024), they turned green. Nothing in module/ was changed here.
@@ -28,6 +28,8 @@ module/actions.mjs:1024), they turned green. Nothing in module/ was changed here
 - How sure: high that it happens; that it isn't wanted, high for "You too", good for a Burst.
 
 ## For Lucas to decide
+
+**Lucas answered on 2026-12-28 (branch `pack-answers-13`, v0.1.25):** A, both uses may come on one turn, with no warning; B, the seal wears the spell's own picture.
 No red check: the tests print what the system does today.
 
 ### A. After Heat Haze's 0 AP, the 1 AP on the same turn warns "Used this turn"

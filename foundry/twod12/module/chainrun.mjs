@@ -3,7 +3,7 @@
 // the chain."; the book, Chapter 7, Chain; the plan archive/foundry-plans/chain-plan.md 4.1, 4.2, 4.5 and its "Decided" list).
 // A [Chain] Action used against 2 or more creatures stores its links on its own card (flags.twod12.chainRun); chatcards.mjs chainBlockHtml draws
 // them for each viewer. Before Begin the card's author, an owner of its creature or the GM reorders them (drag or arrows), removes one or targets
-// again; Begin locks the order and walks the links one at a time, top first: each link is the user's roll against that creature (the roll kind:
+// again; Begin (the GM's alone since v0.1.25) locks the order and walks the links one at a time, top first: each link is the user's roll against that creature (the roll kind:
 // a dc:targets Check chip, inline.mjs doCheck with vsCreature), on the user's answerer's client (healwin.mjs answererFor: an active player owner, else the
 // GM). After each link its Tier goes on its row and the card's stop (system.chainStops, `when` terms: rulequery.mjs chainStopHolds) is read; the
 // card is posted again at the bottom. A link whose creature died or left is skipped (gone); a closed window leaves the row current (Roll, and Skip
@@ -23,7 +23,7 @@ const F = "twod12";
 
 /**
  * The chain at a use. links: [{ uuid (the token's), actorUuid, name, img }] in the order targeted; chips: [{ attr, label, src }] (the card's
- * dc:targets Check chips: one Begin each). kind "roll" (the user rolls against each) or "save" (each creature saves: v0.0.784). ap, via (v0.1.3): the
+ * dc:targets Check chips: with several, one is picked before Begin). kind "roll" (the user rolls against each) or "save" (each creature saves: v0.0.784). ap, via (v0.1.3): the
  * AP of the Version used and the Action whose card it was used from, for what stops it.
  */
 export function newChain({ id = "", kind = "roll", actorUuid = "", userName = "", itemId = "", logId = "", move = false, stops = [], chips = [], links = [], ap = null, via = "" } = {}) {
@@ -43,6 +43,8 @@ export function retargetChain(ch, links = []) {
 }
 /** Before Begin: a creature leaves the chain (the order closes up). */
 export const removeLink = (ch, i) => (ch?.cur !== -1 ? ch : { ...ch, order: ch.order.filter(x => x !== Number(i)) });
+/** v0.1.25 (Lucas: the player picks the Attribute before the GM's Begin). Before Begin: the k-th chip is picked. */
+export const pickChip = (ch, k) => (ch?.cur !== -1 || !ch.chips?.[Number(k)] ? ch : { ...ch, pick: Number(k) });
 /** Begin with the k-th chip (its Attribute, chosen once: Lucas, Q5): the first link is now; the order is locked. */
 export function beginChain(ch, k = 0, userId = "") {
   if (ch?.cur !== -1 || !ch.order.length) return ch;
@@ -76,7 +78,7 @@ export function chainOutcome(ch) {
 }
 /** The link's words for its roll ("link 2 of 4"). */
 export const linkWords = (ch, i) => `link ${ch.order.indexOf(Number(i)) + 1} of ${ch.order.length}`;
-/** The Check chips of a card's text that roll against the targets' DCs (dc:targets): [{ attr, label, src }], one Begin each, in the text's order. */
+/** The Check chips of a card's text that roll against the targets' DCs (dc:targets): [{ attr, label, src }], in the text's order. */
 export function chainChipsIn(texts, attrs = { body: "Body", mind: "Mind", appeal: "Appeal", instinct: "Instinct" }) {
   const out = [], seen = new Set();
   for (const t of texts ?? []) for (const m of String(t ?? "").matchAll(/@Check\[([^\]]*)\]/g)) {
@@ -141,12 +143,14 @@ async function writeHere(msg, ch, bottom = false) {
   await msg.update({ content, [`flags.${F}.chainRun`]: ch });
   return msg;
 }
+const begun = new Set();   // v0.1.25: the chains this client (the GM's) began, known before the card holds it
 /** Saves the chain's state (its author or the GM writes; anyone else asks the GM) and waits until the card holds it. */
 async function saveChain(ch, { bottom = false } = {}) {
   ch = { ...ch, rev: (Number(ch.rev) || 0) + 1 };
   const msg = chainMsg(ch.id);
   if (!msg) return ch;
-  if (msg.isOwner) { await writeHere(msg, ch, bottom); return ch; }
+  // v0.1.25: before Begin a player's change goes through the GM too, whose client drops one that crosses the Begin (it would unbegin the chain)
+  if (msg.isOwner && (game.user.isGM || ch.cur !== -1 || !game.users?.activeGM)) { await writeHere(msg, ch, bottom); return ch; }
   if (!game.users?.activeGM) { ui.notifications.warn("No GM is connected to update this card."); return ch; }
   game.socket.emit("system.twod12", { type: "crWrite", ch, bottom });
   for (let t = 0; t < 40 && (Number(stateOf(ch.id)?.rev) || 0) < ch.rev; t++) await new Promise(r => setTimeout(r, 100));
@@ -251,7 +255,7 @@ export async function driveChain(id, { roll = rollLink, saveRoll = null } = {}) 
 
 /* ---------------------------------------------------------------- Foundry: the card's controls */
 
-/** Who may order, begin and roll a chain: the card's author, an owner of its creature, the GM. */
+/** Who may order and roll a chain: the card's author, an owner of its creature, the GM (who alone begins it: v0.1.25). */
 async function mayOrder(msg, ch) { return game.user.isGM || msg.isAuthor || !!(await actorOfUuid(ch.actorUuid))?.isOwner; }
 /** v0.0.784: on a Save chain the owner of the creature whose Save is now may also click its Roll (its window opens again). */
 async function maySave(ch) { const r = ch?.kind === "save" ? ch.rows.find(x => x.i === ch.cur) : null; return !!r && !!(await actorOfUuid(r.actorUuid))?.isOwner; }
@@ -262,14 +266,20 @@ async function act(msg, what, el = null, ids = null) {
   if (what === "up" || what === "down") return saveChain(moveRow(ch, i, what === "up" ? -1 : 1));
   if (what === "rm") return saveChain(removeLink(ch, i));
   if (what === "order") return saveChain(setOrder(ch, ids));
+  if (what === "pick") return saveChain(pickChip(ch, el?.dataset?.k));
   if (what === "retarget") {
     const me = await actorOfUuid(ch.actorUuid);
     if (ch.kind === "save" && ch.cur === -1) await (await import("./inline.mjs")).retargetSave(msg);   // v0.0.784: the Save card's rows follow (found by token, never by place)
     return saveChain(retargetChain(ch, linksNow(ch.actorUuid, me?.getActiveTokens?.()[0]?.document?.uuid ?? "")));
   }
-  if (what === "begin") {   // one Begin: the second click (or another client's) finds the chain begun and does nothing
-    if (ch.cur !== -1) return;
-    await saveChain(beginChain(ch, el?.dataset?.k ?? 0, game.user.id));
+  if (what === "begin") {   // one Begin: the second click finds the chain begun and does nothing; v0.1.25 (Lucas): the GM's alone
+    if (ch.cur !== -1 || !game.user.isGM || begun.has(ch.id)) return;
+    const many = (ch.chips ?? []).length > 1, k = many ? ch.pick : 0;
+    if (many && !ch.chips[k]) return ui.notifications.info(`${ch.userName || "Its user"} picks the Attribute first.`);
+    const go = beginChain(ch, k, game.user.id);
+    if (go === ch) return;
+    begun.add(ch.id);
+    try { await saveChain(go); } catch (e) { begun.delete(ch.id); throw e; }
     return driveChain(ch.id);
   }
   if (what === "roll") {   // the row now's window again (a closed window, a player who left): this client walks on
@@ -298,6 +308,6 @@ export function registerChainSocket() {
       game.socket.emit("system.twod12", { type: "crRunDone", userId: d.from, reqId: d.reqId, res });
     });
     registerSocketHandler("crRunDone", d => { if (d.userId === game.user.id) linkReply(d.reqId, d.res); });
-    registerSocketHandler("crWrite", async d => { const msg = d?.ch?.id ? chainMsg(d.ch.id) : null; if (msg) await writeHere(msg, d.ch, !!d.bottom); }, { gmOnly: true });
+    registerSocketHandler("crWrite", async d => { const msg = d?.ch?.id ? chainMsg(d.ch.id) : null; if (msg && !(d.ch.cur === -1 && (begun.has(d.ch.id) || stateOf(d.ch.id)?.cur !== -1))) await writeHere(msg, d.ch, !!d.bottom); }, { gmOnly: true });
   }).catch(() => {});
 }

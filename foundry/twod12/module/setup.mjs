@@ -117,7 +117,8 @@ export async function runSetup(actor, item, token, deps = {}) {
         const tgt = [...(game.user?.targets ?? [])].find(t => t.id !== token.id) ?? null;
         // v0.0.880 (Lucas, Lay On Hands: "Why does the action say 'Advance 5' if Durgan only has 4 Speed?"): capped by the Speed, the bar says "up to N"
         const max = moveDistance(cfg, actor), capped = max < (Number(cfg.distance) || 0);
-        const ok = await pickStraightLine(actor, token, { max, target: tgt, title: item.name, text: capped ? "" : plainSetup(text), item });
+        // v0.1.25 (Lucas): its squares are free, as any Setup's (its AP are the Action's own): given as it moves, never while the picker is open
+        const ok = await pickStraightLine(actor, token, { max, target: tgt, title: item.name, text: capped ? "" : plainSetup(text), item, free: true });
         if (!ok) return { ok: false, done: false };
         done = true;
         continue;

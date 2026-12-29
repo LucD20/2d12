@@ -36,6 +36,8 @@ for (const n of [1, 2, 3, 4, 8, 15]) console.log(`  level ${n}:`, C.sharedRows({
 console.log("--- Edit (the Paladin)");
 const pal = cls.find(c => c.name === "Paladin"), e = C.classHtml(C.classModel(pal.system, { name: pal.name, canEdit: true, edit: true, level: 2 }));
 console.log("pairs as buttons:", (e.match(/data-action="setPair"/g) ?? []).length, "| steppers:", ["rallyMod", "speedMod", "modHigh", "modLow"].map(k => e.includes(`data-field="system.${k}"`)).join(" "), "| the high one is:", e.includes('data-field="system.modOrder"'), "| Health steps:", [1, 2, 3].every(n => e.includes(`name="system.stepHigh${n}"`) && e.includes(`name="system.stepLow${n}"`)), "| Add a group (v0.0.660, the Levels window retired):", e.includes('data-action="addGroup"'), "| Done:", e.includes(">Done<"));
+const fields = [...e.matchAll(/<(?:input|select|textarea)[^>]* name="([^"]+)"/g)].map(x => x[1]);
+console.log("each field once (v0.1.25: two fields of one name are sent as a list, and Foundry refused the whole change):", new Set(fields).size === fields.length, fields.includes("system.healthHigh"), fields.includes("system.healthLow"));
 console.log("no Edit when it can't be edited:", !C.classHtml(C.classModel(pal.system, { name: pal.name, edit: true })).includes("toggleEdit"));
 console.log("modText:", ["either", "weapon", "power"].map(o => C.modText({ modOrder: o, modHigh: 2, modLow: 1 })).join(" | "));
 console.log("pairClick:", JSON.stringify(C.pairClick({ a: "body", b: "appeal" }, "mind")), JSON.stringify(C.pairClick({ a: "body", b: "appeal" }, "body")), JSON.stringify(C.pairClick({ a: "body", b: "" }, "mind")));

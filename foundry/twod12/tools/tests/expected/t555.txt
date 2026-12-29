@@ -34,7 +34,7 @@ an Evade into Difficult Terrain: REFUSED (Evade can't enter or pass through Diff
 an Evade into Darkness: REFUSED (Evade can't enter or pass through Difficult Terrain (Darkness: it can't see in it). Choose another path, or use End movement to give up the Evade.)
 an Evade whose first square of Difficult Terrain is free (dt1), 2 squares of it: 4 squares, diagonals 0 [flag dt0]
 the same after that square (dt0): 5 squares, diagonals 0
-dt1, then refused for its squares: the flag is still written: REFUSED (Evade has 3 squares left. Choose a shorter path, or use End movement.) [flag dt0]
+dt1, then refused for its squares: the free square is kept (v0.1.25): REFUSED (Evade has 3 squares left. Choose a shorter path, or use End movement.)
 --- the price
 an Advance through 2 squares of Difficult Terrain (this system's price): 5 squares, diagonals 0
 the same, only Foundry priced it: 5 squares, diagonals 0

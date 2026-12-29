@@ -16,3 +16,6 @@ the chat's, the windows' and the item sheets' share one rule: yes
 every status has its painted picture: yes
 from Foundry's: systems/twod12/icons/conditions/painted/prone.svg | /vtt/systems/twod12/icons/conditions/painted/prone.svg | icons/svg/skull.svg
 the palette asks for it: yes
+--- 4. Classic's small AP marks (v0.1.25, Lucas: "os AP pips estao um pouco dificeis de ler")
+the number over the HUD, and a 0, against the dark edge round them: 7 or more, the edge 2 px or more: yes
+a lit pip lighter than its picture, an empty one darker: yes

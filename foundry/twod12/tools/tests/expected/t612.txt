@@ -17,4 +17,4 @@ Nonlethal has no "your choice"; a paid choice keeps it: true
 --- 4. Lay On Hands' button, the ⚠
 the Setup's button is the move alone, the rest is text: true 
 written as a chip and plain words: true 
-the ⚠ is a dull red, not muted: true 
+the ⚠ is a red of its own, not muted (v0.1.25: a vivid one; its contrast: checklist/n880-warn-mark.mjs): true 

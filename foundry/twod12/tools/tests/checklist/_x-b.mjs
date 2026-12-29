@@ -200,7 +200,7 @@ class App {
     this.id = String(this.options.id ?? `app-${++App.n}`).replace("{id}", ++App.n); this.position = { ...(this.options.position ?? {}) }; this.rendered = false; this.element = null; this.calls = []; }
   static n = 0;
   get title() { return this.options.window?.title ?? ""; } get window() { return { title: this.element?.querySelector(".window-title"), content: this.content, header: this.element?.querySelector(".window-header") }; }
-  async _prepareContext() { return {}; } async _renderHTML() { return ""; } _replaceHTML(r, c) { c.replaceChildren(r); } _onFirstRender() {} _onRender() {} _onClose() {} _canRender() {}
+  async _prepareContext() { return {}; } async _renderHTML() { return ""; } _replaceHTML(r, c) { c.replaceChildren(r); } _onFirstRender() {} _onRender() {} _onClose() {} async _preClose() {} _canRender() {}
   async render(o = {}) {
     const first = !this.rendered;
     if (first && o?.force === false) return this;
@@ -211,7 +211,7 @@ class App {
     if (first) { document.body.append(this.element); foundry.applications.instances.set(this.id, this); this.rendered = true; await this._onFirstRender(ctx, o); }
     await this._onRender(ctx, o); return this;
   }
-  async close(o = {}) { if (!this.rendered) return this; this.rendered = false; await this._onClose(o); this.element.remove(); foundry.applications.instances.delete(this.id); return this; }
+  async close(o = {}) { if (!this.rendered) return this; await this._preClose(o); this.rendered = false; await this._onClose(o); this.element.remove(); foundry.applications.instances.delete(this.id); return this; }
   setPosition(p) { Object.assign(this.position, p); return this.position; } bringToFront() {} minimize() {} maximize() {}
   addEventListener() {}
 }
@@ -247,7 +247,7 @@ export async function world({ settings = {} } = {}) {
     b._onHoverIn = () => { b._hover = b.hover = true; Hooks.callAll("hoverToken", b, true); }; b._onHoverOut = () => { b._hover = b.hover = false; Hooks.callAll("hoverToken", b, false); };
     return t; };
   canvas.tokens.releaseAll = () => { for (const t of [...canvas.tokens.placeables]) t.release(); };
-  game.user.updateTokenTargets = (ids = []) => { for (const t of [...game.user.targets]) if (!ids.includes(t.id)) t.setTarget(false, { releaseOthers: false }); };
+  canvas.tokens.setTargets = (ids = []) => {   /* TokenLayer#setTargets: Foundry 14 has no User#updateTokenTargets */ for (const t of [...game.user.targets]) if (!ids.includes(t.id)) t.setTarget(false, { releaseOthers: false }); };
   // as little of Foundry's Combat as combat.mjs TwoD12Combat stands on (as tools/tests/_order-table.mjs): the turns are the system's own
   const P = K.MiniCombat.prototype, state = c => ({ round: c.round, turn: c.turn, combatantId: c.combatant?.id ?? null, tokenId: c.combatant?.tokenId ?? null });
   P.setupTurns = function () { this.turns = this.combatants.contents.sort((a, b) => (b.initiative ?? -Infinity) - (a.initiative ?? -Infinity)); this.current = {}; return this.turns; };

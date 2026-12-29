@@ -4,6 +4,7 @@
 
 import { homePos, leanOf, pickPeek, CORNERS, CORNER_LABEL } from "./lean.mjs";
 import { hasCore, coverGivenBy } from "./rulequery.mjs";
+import { tokenNameShown } from "./sitnames.mjs";
 import { sameLevel } from "./levels.mjs";
 
 export const COVER_LABELS = ["No cover", "Low cover", "Medium cover", "High cover", "Total cover"];
@@ -117,7 +118,7 @@ export function coverBetween(attacker, target, { blockedFn: bf = wallBlocks, oth
   if (exposed) level -= 1;
   // origin and corners: the lines the cover was counted with (the Line of Effect button draws them, v0.0.165).
   const corners = best.sqCorners.map(c => ({ x: c.x, y: c.y, blocked: !!blockedFn(best.origin, c) }));
-  return { blocked: best.blocked, level, banes: level >= 4 ? 0 : level, noLoE: level >= 4, inWay: best.inWay, leaning, leanCorner: chosen, exposed, label: COVER_LABELS[level], origin: best.origin, corners, center: best.tc, blockers: best.blockers.map(t => ({ id: t.id, name: t.name })) };
+  return { blocked: best.blocked, level, banes: level >= 4 ? 0 : level, noLoE: level >= 4, inWay: best.inWay, leaning, leanCorner: chosen, exposed, label: COVER_LABELS[level], origin: best.origin, corners, center: best.tc, blockers: best.blockers.map(t => ({ id: t.id, name: t.name, shown: tokenNameShown(t) })) };
 }
 
 /**
@@ -154,13 +155,13 @@ export function coverFromPoint(point, target, { blockedFn: bf = wallBlocks, othe
     const inWay = blockers.length > 0;
     const rawLevel = Math.min(4, Math.max(blocked, inWay ? givenBy(blockers) : 0));
     if (!best || rawLevel < best.rawLevel || (rawLevel === best.rawLevel && blocked < best.blocked)) {
-      best = { rawLevel, blocked, inWay };
+      best = { rawLevel, blocked, inWay, blockers };
     }
   }
   let level = best.rawLevel;
   const exposed = hasCore(target.actor, "cornerPeek") && level >= 1;   // Total cover becomes High: a creature Leaning out of it can be targeted
   if (exposed) level -= 1;
-  return { blocked: best.blocked, level, banes: level >= 4 ? 0 : level, noLoE: level >= 4, inWay: best.inWay, leaning: false, exposed, label: COVER_LABELS[level] };
+  return { blocked: best.blocked, level, banes: level >= 4 ? 0 : level, noLoE: level >= 4, inWay: best.inWay, leaning: false, exposed, label: COVER_LABELS[level], blockers: (best.blockers ?? []).map(t => ({ id: t.id, name: t.name, shown: tokenNameShown(t) })) };
 }
 
 /**
@@ -172,9 +173,17 @@ export function hasLoE(a, b) {
   try { return !x || !y || !coverBetween(x, y, { others: [] })?.noLoE; } catch (e) { return true; }
 }
 
+/** Pure (v0.1.25, Lucas): who is in the way, by name ("Ragde is", "Ragde and Kaela are"); a creature whose name this user doesn't see: "a creature". */
+export function inWayWords(blockers = []) {
+  const names = [...new Set((blockers ?? []).filter(b => b?.shown !== false && b?.name).map(b => b.name))], rest = (blockers ?? []).filter(b => b?.shown === false || !b?.name).length;
+  const list = [...names, ...(rest ? [rest === 1 ? "a creature" : `${rest} creatures`] : [])];
+  if (!list.length) return "a creature is";
+  return `${list.length > 1 ? `${list.slice(0, -1).join(", ")} and ${list.at(-1)}` : list[0]} ${list.length > 1 || rest > 1 ? "are" : "is"}`;
+}
+const cap1 = s => s.charAt(0).toUpperCase() + s.slice(1);
 /** A line for the roll dialog: why the cover is what it is. */
 export const coverWhy = c =>
   (c.exposed ? "The target is Leaning: cover reduced by 1. " : "") +
   (c.leaning ? `You are Leaning${c.leanCorner ? ` from your ${CORNER_LABEL[c.leanCorner]} corner` : " (from the best corner)"}. ` : "") +
-  (c.blocked > 0 ? `${c.blocked} of the target's 4 corners are blocked` : "A creature is in the way") +
-  (c.inWay && c.blocked > 0 ? ", and a creature is in the way" : "");
+  (c.blocked > 0 ? `${c.blocked} of the target's 4 corners are blocked` : `${cap1(inWayWords(c.blockers))} in the way`) +
+  (c.inWay && c.blocked > 0 ? `, and ${inWayWords(c.blockers)} in the way` : "");

@@ -100,8 +100,8 @@
   cursor: pointer;
 }
 .twod12-type.twod12-type .twod12.chat.cc .cc-card button.cc-name:hover { color: var(--ui-gold); text-decoration: none; }
-/* v0.0.880 (Lucas: "just a subtle, warning symbol"): the ⚠ of a use that broke a warning (its Requirement, its range), the reason on hover; v0.0.915: a dull red ("to be more clear") */
-.twod12-type.twod12-type .twod12.chat.cc .cc-card .cc-head .cc-warn { color: var(--ui-strike-bg); font-size: 0.8em; margin-left: 0.3em; cursor: help; align-self: center; }
+/* v0.0.880 (Lucas: "just a subtle, warning symbol"): the ⚠ of a use that broke a warning (its Requirement, its range), the reason on hover; v0.0.915: a dull red ("to be more clear"); v0.1.25: a vivid one, a little larger ("mais chamativo") */
+.twod12-type.twod12-type .twod12.chat.cc .cc-card .cc-head .cc-warn { color: var(--ui-warn-mark); font-size: 0.9em; margin-left: 0.3em; cursor: help; align-self: center; }
 .twod12-type.twod12-type .twod12.chat.cc .cc-card button.cc-name:focus,
 .twod12-type.twod12-type .twod12.chat.cc .cc-card button.cc-name:focus-visible { outline: none; box-shadow: none; }
 .twod12-type.twod12-type .twod12.chat.cc .cc-card .cc-name.long {
@@ -916,6 +916,8 @@
   border-top: 0;
   font-size: 11.5px;
 }
+/* v0.1.25 (Lucas: "pintar o numero de azul, pra mostrar que é guard"): what Guard took, in the Guard blue */
+.twod12-type .twod12.chat.cc .cc-card .cc-ledger .cc-lgl.gd > b { color: var(--ui-guard-ink); }
 .twod12-type .twod12.chat.cc .cc-card .cc-ledger .cc-lgl.cc-lgt {
   border-top: 1px solid var(--ui-hairline);
   margin-top: 2px;
@@ -1597,8 +1599,8 @@
 .twod12-type .twod12.chat.cc .cc-card .chn-end.stop svg { color: var(--ui-warn-ink); }
 .twod12-type .twod12.chat.cc .cc-card .chn-end.ok svg { color: var(--ui-ok-ink); }
 .twod12-type .twod12.chat.cc .cc-card .chn-begins { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
-.twod12-type .twod12.chat.cc .cc-card .chn-ft.many .chn-begins { flex: 1 1 auto; }
-.twod12-type .twod12.chat.cc .cc-card .chn-ft.many .chn-begin { flex: 1 1 0; justify-content: center; padding: 0 8px; }
+.twod12-type .twod12.chat.cc .cc-card .chn-pickrow { margin-bottom: 4px; }
+.twod12-type .twod12.chat.cc .cc-card .chn-pickrow + .chn-ft { border-top: 0; padding-top: 0; }
 .twod12-type .twod12.chat.cc .cc-card .chn-begin[disabled] { opacity: 0.45; cursor: default; }
 .twod12-type .twod12.chat.cc .cc-card .chn-stop { display: inline-flex; align-items: center; gap: 5px; }
 .twod12-type .twod12.chat.cc .cc-card .chn-it .cc-icon[data-chn="skip"] { margin-left: 2px; }

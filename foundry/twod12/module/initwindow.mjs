@@ -83,7 +83,7 @@ export function creatureOf(c, call) {
   const pc = a?.type === "character" && !!c.hasPlayerOwner, npc = a?.type === "npc";
   const st = k => !!a?.statuses?.has?.(k);
   const cr = { id: c.id, tokenId: c.tokenId ?? "", sceneId: c.sceneId ?? c.token?.parent?.id ?? "", name: cleanName(c.token?.name ?? c.name), num: "", base: cleanName(game.actors?.get(c.actorId)?.name ?? a?.name ?? c.name), img: tokenPic(c.token) || c.img || a?.img, actorId: c.actorId,
-    pc, npc, role: npc ? String(a?.system?.role ?? "") : "", ally: npc && disp === 1, minion: npc && a?.system?.role === "minion" ? `${c.actorId}|${a.name}` : "" /* v0.0.440: its kind, for the squads */, owner: pc ? ownerName(a) : "", disp, hidden: !!(c.hidden || c.token?.hidden), mine: !game.user?.isGM && !!c.isOwner && !!a,
+    pc, npc, role: npc ? String(a?.system?.role ?? "") : "", ally: npc && disp === 1, minion: npc && a?.system?.role === "minion" ? String(c.actorId || a.name) : "" /* v0.0.440: its kind, for the squads (v0.1.25: its creature alone; a token's own name, "Ash Acolyte 2", made each a kind of its own, with no squad) */, owner: pc ? ownerName(a) : "", disp, hidden: !!(c.hidden || c.token?.hidden), mine: !game.user?.isGM && !!c.isOwner && !!a,
     nameHidden: !game.user?.isGM && !nameKept(c.token, a), seen: seenHere(c), ...placeOf(c),
     mods: { ...(a?.system?.attributes ?? {}) }, rolled: c.initiative ?? null, rolledAttr: set.rolledAttr || "", rolledBy: set.by || "",
     dying: st("dying") ? "Dying" : st("shattered") ? "Shattered" : "", set };
@@ -209,6 +209,8 @@ class BaseInitWindow extends (ApplicationV2 ?? class {}) {
   /** The map's token under the mouse marks its row here. */
   _fromMap(id) { if (this.element?.hidden) return; this._hot = id ? [id] : []; this._mark(); if (id) this.element?.querySelector("[data-unit].hot")?.scrollIntoView({ block: "nearest" }); }
   _mark() { const ids = this._hot ?? []; for (const el of this.element?.querySelectorAll("[data-unit], .ix-no, .ix-m") ?? []) el.classList.toggle("hot", ids.some(id => el.dataset.ids?.split(",").includes(id))); }
+  /** v0.1.25: Foundry calls _onClose only once the window has faded out: the marks on the map, and Build Squad's bar, go as the closing begins. */
+  async _preClose(options) { this.building?.close(); this.building = null; this.map?.close(); this.map = null; return super._preClose?.(options); }
   async _onClose(options) { clearTimeout(this._t); for (const [h, id] of this._hooks) Hooks.off(h, id); this._hooks = []; this.map?.close(); this.map = null; return super._onClose?.(options); }
   _click() {}
   _change() {}

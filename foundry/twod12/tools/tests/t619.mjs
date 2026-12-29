@@ -35,4 +35,13 @@ console.log("--- 3. The Token HUD's status icons");
 const token = fs.readdirSync(url("icons/conditions/token")); say("every status has its painted picture", token.length > 0 && token.every(f => fs.existsSync(url(`icons/conditions/painted/${f}`))));
 console.log("from Foundry's:", ["systems/twod12/icons/conditions/token/prone.svg", "/vtt/systems/twod12/icons/conditions/prone.svg", "icons/svg/skull.svg"].map(condPic).join(" | "));
 say("the palette asks for it", /setAttribute\("src", condPic\(/.test(src("module/statuspal.mjs")));
+console.log("--- 4. Classic's small AP marks (v0.1.25, Lucas: \"os AP pips estao um pouco dificeis de ler\")");
+{
+  const tk = src("styles/look-classic-tokens.css"), hex = k => tk.match(new RegExp(`${k}: (#[0-9a-f]{6})`))?.[1] ?? "#000000", lum = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((n, v, i) => n + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); }, of = (sel, k) => val(rule(paint, sel), k), name = v => v.match(/--[a-z0-9-]+/)?.[0], bright = v => Number(v.match(/brightness\(([\d.]+)\)/)?.[1] ?? 1);
+  const edge = of(".h3-glance .gl-ap", "-webkit-text-stroke-color"), w = Number(tk.match(/--look-glance-edge: ([\d.]+)px/)?.[1] ?? 0), at = s => (edge ? ratio(hex(name(of(s, "color"))), hex(name(edge))) : 0);
+  say("the number over the HUD, and a 0, against the dark edge round them: 7 or more, the edge 2 px or more", at(".h3-glance .gl-ap") >= 7 && at(".h3-glance .gl-ap.none") >= 7 && w >= 2);
+  const pip = s => bright([...bare(paint).matchAll(/([^{}]+)\{([^{}]*)\}/g)].find(x => x[1].trim().endsWith(s) && x[2].includes("filter"))?.[2] ?? "");
+  say("a lit pip lighter than its picture, an empty one darker", pip(".hm-ap i.on") > 1.2 && pip(".hm-ap i:not(.on, .x)") < 0.75);
+}
 if (bad) process.exit(1);

@@ -53,6 +53,8 @@ check("the orc is Judged by Aveline", ave.getFlag("twod12", "quarry")?.uuid === 
   t.dispatchEvent(new Ev("pointerdown", { clientX: r0.left + 20, clientY: r0.top + 10 })); for (const k of [1, 2]) document.dispatchEvent(new Ev("pointermove", { clientX: r0.left + 20 - 100 * k, clientY: r0.top + 10 + 75 * k })); const mid = stack().getBoundingClientRect();
   document.dispatchEvent(new Ev("pointerup")); document.dispatchEvent(new Ev("pointermove", { clientX: 5, clientY: 5 })); await B.pause(30); const r1 = stack().getBoundingClientRect();
   check("the window moves with the drag, and stays where it was let go", mid.left === r0.left - 200 && mid.top === r0.top + 150 && r1.left === mid.left && r1.top === mid.top, { r0, mid, r1 });
+  check("its box ends with its lines: the style sheet's bottom doesn't stretch it down over the map and the HUD", stack().style.bottom === "auto" && parseFloat(stack().style.maxHeight) > 100, stack().getAttribute("style"));
+  (await K.mod("stackpanel")).renderStackPanel(); check("nor when it is drawn again in the place kept", stack().classList.contains("moved") && stack().style.bottom === "auto", stack().getAttribute("style"));
   const before = [lost(dur), lost(syl)]; await B.press($$(".st-head button", stack()).find(b => text(b) === "Cancel")); await Promise.race([h.over, B.pause(2000)]);
   check("its Cancel works after the drag: the hit lands as rolled", before.join() === "0,0" && lost(dur) === 12 && lost(syl) === 12 && !B.live().length, { before, after: [lost(dur), lost(syl)] });
 }

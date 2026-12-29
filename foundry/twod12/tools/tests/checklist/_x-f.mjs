@@ -256,7 +256,7 @@ if (!isMainThread && workerData?.x === "seat") {
   const MM = K.MiniMessage;
   Object.defineProperties(MM.prototype, { documentName: { value: "ChatMessage" }, isAuthor: { get() { return this.author?.id === me; } }, isOwner: { get() { return may(this, game.user); } }, visible: { get() { return game.user.isGM || this.isAuthor || !this.whisper?.length || this.whisper.includes(me); } }, isContentVisible: { get() { return this.visible; } } });
   Object.assign(MM.prototype, { toObject() { return { _id: this.id, content: this.content, flags: dec(enc(this.flags)), speaker: { ...this.speaker }, whisper: [...this.whisper], rolls: [...this.rolls], author: this.author?.id, timestamp: this.timestamp, blind: !!this.blind }; }, async delete() { if (!this.isOwner) deny(this, "delete"); await send({ k: "msgDrop", uuid: this.uuid }); return this; } });
-  const addMsg = d => { const m = new MM(d); m.id = d._id; m.author = us.find(u => u.id === d.author) ?? null; m.timestamp = d.timestamp; m.blind = !!d.blind; W.messages.push(m); reg(m); return m; };
+  const addMsg = d => { const m = new MM(d); m.id = d._id; m.author = us.find(u => u.id === d.author) ?? null; m.timestamp = d.timestamp; m.blind = !!d.blind; m.sound = d.sound !== undefined ? d.sound : (m.rolls?.length && globalThis.CONFIG?.sounds?.dice) || null; m.updateSource = c => foundry.utils.mergeObject(m, c); W.messages.push(m); reg(m); return m; };   // Foundry gives a message with rolls its dice sound (once a test sets CONFIG.sounds)
   MM.create = async function (data = {}, o = {}) {
     const list = [].concat(data).map(d => ({ ...d, _id: newId(), author: me, timestamp: Date.now() }));
     for (const d of list) raw.call("preCreateChatMessage", d, d, o, me);
@@ -288,7 +288,7 @@ if (!isMainThread && workerData?.x === "seat") {
       if (d.movementHistory.length === 1) d.movementHistory = [];
       foundry.utils.mergeObject(d, ch); const u = us.find(x => x.id === op.user); H.callAll("moveToken", d, op.mv, o, u); H.callAll("updateToken", d, foundry.utils.expandObject(ch), o, op.user);
     }
-    else if (op.k === "msgMake") for (const m of dec(op.list).map(addMsg)) { H.callAll("createChatMessage", m, o, op.user); drawMsg(m); }
+    else if (op.k === "msgMake") for (const m of dec(op.list).map(addMsg)) { H.callAll("createChatMessage", m, o, op.user); drawMsg(m); if (m.sound) X.log.push({ at: X.at(), what: "foundry", sound: m.sound }); }   // the log plays a message's sound once it is drawn
     else if (op.k === "msgDrop") { if (!d) return; W.messages.splice(W.messages.indexOf(d), 1); W.byUuid.delete(d.uuid); X.el(d)?.remove(); H.callAll("deleteChatMessage", d, o, op.user); }
     else if (op.k === "setting") { K.setting(op.key, dec(op.value)); game.settings.settings.get(`${F}.${op.key}`)?.onChange?.(dec(op.value)); }
     else if (op.k === "time") { game.time.worldTime += op.dt; H.callAll("updateWorldTime", game.time.worldTime, op.dt, {}, op.user); }

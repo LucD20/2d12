@@ -1,6 +1,6 @@
 # Bugs found by group C's tests
 
-**The certain ones are fixed in v0.1.24** (2026-12-28). The rest of this file is as it was found, on v0.1.23; what is "For Lucas to decide" still waits.
+**The certain ones are fixed in v0.1.24** (2026-12-28). The rest of this file is as it was found, on v0.1.23; the answers to "For Lucas to decide" are in its section.
 
 Line numbers are of this branch's `foundry/twod12`. The numbered ones have a red check in the test named; those under
 "For Lucas to decide" have none (the test prints a NOTE with what it saw).
@@ -30,6 +30,8 @@ Line numbers are of this branch's `foundry/twod12`. The numbered ones have a red
   selection or turn redraws it.
 
 ## For Lucas to decide
+
+**Lucas answered on 2026-12-28 (branch `pack-answers-13`, v0.1.25):** A, Move back gives back what the squares had cost; B, the Setup's squares are free; C, the row names who is in the way.
 
 ### A. Move back partway gives back squares, not what they cost (n969-wolf-back prints it)
 

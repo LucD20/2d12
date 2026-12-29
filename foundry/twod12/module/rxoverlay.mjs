@@ -5,7 +5,7 @@
 // used Reactions in the unified palette with stack-synced pins (#2, #3...), square-grid outlines for area Reactions, compact "Self · <Name>"
 // chips for self-targeted Reactions, and hover dimming (28% on non-hovered items) synced with the Reaction Stack panel (.st-row).
 import { ghostSprite } from "./tokenpic.mjs";   // v0.0.956: a token's picture at its size
-import { addOnTop, attentionRing, plate, numberPin, zoomScale, clearPlateSpots, claimPlateSpot, squarePerimeter, Z, INK, GOLD, GOLD_HI, PLATE_BG } from "./mapmark.mjs";
+import { addOnTop, attentionRing, plate, numberPin, zoomScale, onZoomStep, mapMoving, hoverLater, clearPlateSpots, claimPlateSpot, squarePerimeter, Z, INK, GOLD, GOLD_HI, PLATE_BG } from "./mapmark.mjs";
 import { UI_HEX } from "./config.mjs";
 import { stackNumbers, stackOrder } from "./stackorder.mjs";   // v0.0.638: the stack numbered 1, 2, 3 from the first to resolve
 const F = "twod12";
@@ -55,20 +55,15 @@ export function arcBend(index, gs = 100, oppose = false) {
 
 export function queue() { if (queued) return; queued = true; (globalThis.requestAnimationFrame ?? (f => setTimeout(f, 16)))(() => { queued = false; try { draw(); } catch (e) { console.warn("twod12 | Reaction overlay", e); } }); }
 export function registerOverlayHooks() {
-  let lastZoom = null;
-  Hooks.on("canvasTearDown", () => { layer = null; lastZoom = null; clearPlateSpots("rx"); });
-  Hooks.on("canvasReady", () => { layer = null; lastZoom = Number(canvas.stage?.scale?.x) || 1; shown.clear(); for (const m of game.messages?.contents?.slice(-40) ?? []) { const st = m.getFlag?.(F, "rx"); if (st?.v === 2 && !st.done) shown.set(st.id, st); } queue(); });
+  Hooks.on("canvasTearDown", () => { layer = null; clearPlateSpots("rx"); });
+  Hooks.on("canvasReady", () => { layer = null; shown.clear(); for (const m of game.messages?.contents?.slice(-40) ?? []) { const st = m.getFlag?.(F, "rx"); if (st?.v === 2 && !st.done) shown.set(st.id, st); } queue(); });
   for (const h of ["refreshToken", "updateToken", "deleteToken"]) Hooks.on(h, () => { if (shown.size) queue(); });
-  Hooks.on("canvasPan", () => {
-    const z = Number(canvas.stage?.scale?.x) || 1;
-    if (lastZoom !== null && Math.abs(z - lastZoom) < 1e-3) return;
-    lastZoom = z;
-    if (shown.size || replays.size) queue();
-  });
+  onZoomStep(() => { if (shown.size || replays.size) queue(); });   // v0.1.25: at each step of the zoom, not at each frame of it
   Hooks.on("deleteChatMessage", m => { const st = m.getFlag?.(F, "rx"); if (st?.id) dropOverlay(st.id); });
   // hovering a token lights its slab in the Reaction Stack panel (and legacy resolved cards) and focuses its line
-  Hooks.on("hoverToken", (tk, on) => {
+  const onHover = (tk, on) => {
     if (!shown.size || typeof document === "undefined") return;
+    if (on && mapMoving()) return hoverLater("rx", tk, k => onHover(k, true));   // v0.1.25: tokens that pass under a mouse at rest
     const uuid = tk?.actor?.uuid;
     if (!uuid) return;
     document.querySelectorAll("#twod12-stack .st-row[data-actor], .twod12.rx2 [data-actor]").forEach(el => { if (el.dataset.actor === uuid) el.classList.toggle("rx-hl", !!on); });
@@ -78,7 +73,8 @@ export function registerOverlayHooks() {
       if (r) return setHover(st.id, r.i);
       if (st.base?.face?.uuid === uuid || st.base?.face?.uuid === tk?.document?.uuid) return setHover(st.id, "base");
     }
-  });
+  };
+  Hooks.on("hoverToken", onHover);
 }
 
 /* ------------------------------------------------------------------ drawing (PIXI 7/8 on Foundry's interface layer, above tokens) */

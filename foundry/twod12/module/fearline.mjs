@@ -38,7 +38,7 @@ export function fearSources(tok) {
 }
 
 const host = () => canvas?.interface ?? canvas?.stage ?? null;
-function clear() { const l = host(); for (const c of [...(l?.children ?? [])].filter(x => x.name === NAME)) { l.removeChild(c); c.destroy({ children: true }); } }
+function clear() { const l = host(); for (const c of [...(l?.children ?? [])].filter(x => x.name === NAME)) { l.removeChild(c); c.destroy({ children: true }); } MK.clearPlateSpots("fear"); }
 const center = t => t.center ?? { x: t.x + t.w / 2, y: t.y + t.h / 2 };
 function draw() {
   queued = false;
@@ -51,7 +51,9 @@ function draw() {
   const fs = Math.max(12, Math.round((canvas.grid?.size ?? 100) * 0.16));
   for (const tok of canvas.tokens?.controlled ?? []) {
     const list = fearSources(tok);
-    let topY = (tok.y ?? center(tok).y) - 6;
+    const topY = (tok.y ?? center(tok).y) - 6;
+    // v0.1.25 (Lucas: the words over the tokens "um em cima do outro"): its plates look for a free place as every other overlay's do (they were drawn over a Reaction's)
+    const place = (pl, x) => { const w = pl.width || 120, h = pl.height || 34, s = MK.claimPlateSpot("fear", x, topY - h / 2, w, h); pl.position.set(s.x, s.y + h / 2); };
     for (const f of list) {
       const act = f.kind === "act", col = act ? GOLD : PURPLE, wd = act ? 2.5 : 4;
       const a = center(tok), b = center(f.token), alpha = f.seen ? (act ? 0.75 : 0.95) : 0.4;
@@ -63,13 +65,12 @@ function draw() {
       (act ? pbox : box).addChild(g);
       if (act) {
         const pl = MK.plate([`${f.name} by ${f.source}`, `${f.banes} Bane${f.banes === 1 ? "" : "s"} against any other creature`], { fs: Math.max(11, fs - 2) });
-        pl.position.set(a.x, topY); topY -= (pl.height || 32) + 4; pbox.addChild(pl);
+        place(pl, a.x); pbox.addChild(pl);
         continue;
       }
       const what = f.how === "difficult" ? `Moving ${f.dir === "away" ? "away" : "closer"} is Difficult Terrain` : `Can't move ${f.dir === "away" ? "away" : "closer"}`;
       const pl = MK.plate([`${f.name} of ${f.source}`, f.seen ? what : "Not seen (no effect now)"], { fs, color: f.seen ? 0xecd6fb : 0xbfb3c8 });
-      pl.position.set(a.x, topY);
-      topY -= (pl.height || 36) + 4;
+      place(pl, a.x);
       box.addChild(pl);
     }
   }
@@ -80,6 +81,7 @@ let queued = false;
 const redraw = () => { if (queued) return; queued = true; requestAnimationFrame(() => { try { draw(); } catch (e) { console.warn("twod12 | Frightened line", e); } }); };
 
 export function registerFearLine() {
-  for (const h of ["controlToken", "refreshToken", "updateToken", "sightRefresh", "createActiveEffect", "deleteActiveEffect", "updateActiveEffect", "canvasReady", "canvasPan", "deleteToken"]) Hooks.on(h, redraw);
+  for (const h of ["controlToken", "refreshToken", "updateToken", "sightRefresh", "createActiveEffect", "deleteActiveEffect", "updateActiveEffect", "canvasReady", "deleteToken"]) Hooks.on(h, redraw);
+  MK.onZoomStep(redraw);
   Hooks.on("canvasTearDown", () => { queued = false; clear(); });
 }

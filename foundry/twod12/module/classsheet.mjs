@@ -239,7 +239,7 @@ function stageHtml(m) {
   const body = rows.map(r => {
     if (m.edit && r.field) {
       const k = r.field === "High" ? "High" : "Low", base = r.field === "High" ? "healthHigh" : "healthLow";
-      return `<tr><th>${esc(r.k)}</th><td>${numHtml(`system.${base}`, s[base], `Health, ${k.toLowerCase()}, Stage 0`)}</td>${[1, 2, 3].map(n => `<td><span class="is-mu">+</span> <input class="is-in" type="number" step="1" min="0" name="system.step${k}${n}" value="${Number(s[`step${k}${n}`]) || ""}" placeholder="?" aria-label="Health, ${k.toLowerCase()}, Stage ${n} step"></td>`).join("")}</tr>`;
+      return `<tr><th>${esc(r.k)}</th><td><b>${Number(s[base]) || 0}</b></td>${[1, 2, 3].map(n => `<td><span class="is-mu">+</span> <input class="is-in" type="number" step="1" min="0" name="system.step${k}${n}" value="${Number(s[`step${k}${n}`]) || ""}" placeholder="?" aria-label="Health, ${k.toLowerCase()}, Stage ${n} step"></td>`).join("")}</tr>`;
     }
     return `<tr><th>${esc(r.k)}</th>${r.cells.map((c, i) => `<td class="${c === "not written" ? "nw" : ""}">${i === 0 && r.k !== "Stage increases" ? `<b>${esc(c)}</b>` : esc(c)}</td>`).join("")}</tr>`;
   }).join("");

@@ -119,7 +119,7 @@ An element is given as a selector, an element or a window. A creature (`who`) is
 |---|---|
 | `$(sel, root)`, `$$(sel, root)` | |
 | `text(el)`, `shownText(el)` | the words as they are written, whatever a style does to them (capitals, hidden parts); the words as the screen shows them |
-| `windowOf(q)`, `window(q, { timeout, soft })` *, `closeWindow(q)` * | q: an id, a class, a selector or a RegExp for the title. The app (`.element`), or null; `window` waits for it |
+| `windowOf(q)`, `window(q, { timeout, soft })` *, `closeWindow(q)` * | q: an id, a class, a selector or a RegExp for the title. A window that Foundry is still folding away counts as gone, for `$` and `$$` too. The app (`.element`), or null; `window` waits for it |
 | `box(el)`, `css(el, prop, pseudo)`, `visible(el)`, `inView(el, slack)`, `inside(el, box, slack)`, `cutText(el)` | a box is `{ left, top, right, bottom, width, height, x, y }`, x and y its middle; `cutText`: the texts wider than their element |
 | `at(x, y)`, `covered(el, dx, dy)` | what the mouse would find there, the panel left out; null when nothing covers the element |
 | `contrast(el, { under, pseudo, color })`, `readable(label, el, min = 4.5, o)` | `{ ratio, best, color, background, solid, gradient, picture }`; the check on it. A gradient counts with each of its colors and `ratio` is the worst; one that is only a thin line is left out. `picture`: an image lies in between, whose colors nobody can tell; `readable` then adds a note. `under: "#fff"`: what lies behind when nothing solid does |
@@ -133,7 +133,7 @@ An element is given as a selector, an element or a window. A creature (`who`) is
 |---|---|
 | `mapClick(col, row, o)` *, `mapClick(who or { x, y }, o)` *, `mapMove(...)` * | pointer events on the canvas; `o`: button, double, shift, ctrl, alt. The map moves first if the place is covered |
 | `drag(who, [cols, rows] or { col, row }, { drop = true, steps = 8, shift })` * | `{ moved, fallback, col, row }`. `drop: false` holds it: then `labels()`, `drop()` *, `cancel()` *. When Foundry takes no drag from the events it uses TokenDocument#move, says so in `fallback` and in the report |
-| `move(who, place or [places], { method = "dragging", wait = true })` *, `measure(who, places)`, `rulerLabels()` | TokenDocument#move; what Foundry's ruler counts; the words on its labels |
+| `move(who, place or [places], { method = "dragging", wait = true })` *, `measure(who, places)`, `rulerLabels()`, `rulerWhy(who, places)` * | TokenDocument#move; what Foundry's ruler counts (the Token's own measure: the document's gives the bare distance as the cost); the words on its labels; three notes that say why a number is wrong |
 | `tokenDraw(who, { deep })`, `drawn(object, { deep })` | what is drawn on a token, or under any map object: `{ obj, kind, name, visible, alpha, box, text, src, loaded, tint, z, depth }`, the box in screen pixels |
 | `tokenBox(who)`, `toScreen(point)`, `middle(col, row)`, `reveal(...points)` *, `pixels(object)` | |
 | `wall([col, row, col, row], data)` *, `light(col, row, { bright, dim })` *, `darkness(0 to 1, { global })` *, `region(cells or { col, row, w, h }, { name, difficult, behaviors, flags, options })` *, `scene` | |
@@ -144,7 +144,7 @@ An element is given as a selector, an element or a window. A creature (`who`) is
 |---|---|
 | `setting(key, value)` * | a 2d12 setting, or `"core.uiConfig"`; with no value it reads. One that needs a reload is BROKE |
 | `theme("light" or "dark")` *, `look("modern" or "classic")` * | |
-| `dice([7, 6])` *, `dice(4)` *, `dice({ d12: [...], d6: [...], each: n })` *, `dice({ tier, need })` *, `dice(null)` * | the next d12; every die; by die; the Tier when the roll needs `need` on its dice (DC less all that is added); luck again. Answers the log of dice |
+| `dice([7, 6])` *, `dice(4)` *, `dice({ d12: [...], d6: [...], each: n })` *, `dice({ tier, need })` *, `dice(null)` * | the next d12; every die (or its highest: after two of those in a row one less, or an exploding die would never end); by die; the Tier when the roll needs `need` on its dice (DC less all that is added); luck again. Answers the log of dice |
 | `clock(seconds)` * | |
 | `messages(since)`, `lastCard(since)`, `cardEl(message)`, `openChat()` * | of this part; `{ msg, el, text }`; the chat opened so that cards have a size |
 | `errors()`, `warnings()`, `notices()` | the console's since the last part; Foundry's notices |
@@ -156,7 +156,7 @@ There is no picture of the screen (`shot`): Foundry offers none that a text repo
 
 ## Checked against the docs
 
-Read in the public API, version 14 (foundryvtt.com/api), for each call: `Scene#view`, `#activate`, `#createEmbeddedDocuments`, Scene's data; `TokenDocument#move` with `method: "dragging"`, `#measureMovementPath`; `Token#control`, `#release`, `#movementAnimationPromise`, `#mouseInteractionManager`, `#setTarget` with `releaseOthers`; `TokenLayer#releaseAll`, `#activate`, `#_draggedToken`; `MouseInteractionManager#isDragging`, `#cancel`, 10 px before a drag, 250 ms for a double click; `Canvas#pan`, `#clientCoordinatesFromCanvas`, `#ready`, `#loading`; `DiceTerm#randomFace`; `Combat#startCombat`, `#nextTurn`, `#activate`; `CombatEncounters#viewed`; `Actor#getTokenDocument`; `ClientSettings#get`, `#set`, `#settings`; `GameTime#advance`, `#set`; `Document#updateSource`, `#setFlag`, `#unsetFlag`; the hooks `preCreate`, `preUpdate` and their false; `ApplicationV2#render`, `#close`, `#element`; `Sidebar#changeTab`, `#toggleExpanded`, `#expanded`; `ClipboardHelper#copyPlainText`; the fields of Region and AmbientLight.
+Read in the public API, version 14 (foundryvtt.com/api), for each call: `Scene#view`, `#activate`, `#createEmbeddedDocuments`, Scene's data; `TokenDocument#move` with `method: "dragging"`; `Token#measureMovementPath`, `#createTerrainMovementPath`; `Token#control`, `#release`, `#movementAnimationPromise`, `#mouseInteractionManager`, `#setTarget` with `releaseOthers`; `TokenLayer#releaseAll`, `#activate`, `#_draggedToken`; `MouseInteractionManager#isDragging`, `#cancel`, 10 px before a drag, 250 ms for a double click; `Canvas#pan`, `#clientCoordinatesFromCanvas`, `#ready`, `#loading`; `DiceTerm#randomFace`; `Combat#startCombat`, `#nextTurn`, `#activate`; `CombatEncounters#viewed`; `Actor#getTokenDocument`; `ClientSettings#get`, `#set`, `#settings`; `GameTime#advance`, `#set`; `Document#updateSource`, `#setFlag`, `#unsetFlag`; the hooks `preCreate`, `preUpdate` and their false; `ApplicationV2#render`, `#close`, `#element`; `Sidebar#changeTab`, `#toggleExpanded`, `#expanded`; `ClipboardHelper#copyPlainText`; the fields of Region and AmbientLight.
 
 Taken from the system's own code, which uses it in V14: `foundry.applications.instances`, a Region's rectangles and `modifyMovementCost`, a Wall's `c`, `core.uiConfig`'s `colorScheme`, `canvas.app.view`.
 

@@ -4,6 +4,8 @@ No certain bug: every check of the group is green. The two below may be on purpo
 
 ## For Lucas to decide
 
+**Lucas answered on 2026-12-28 (branch `pack-answers-13`, v0.1.25):** 1, he plays that turn with 3 AP, as the book says; 2, the window of an Action with one Version says that its AP are missing.
+
 ### 1. A creature healed back up plays its next turn with 3 AP
 
 - What: Durgan is Down and Dying, his turn ends, then he is healed and gets up. His next turn begins with 3 AP, not 4; the one after it has 4. The test's Expect (n1031-fall-place, step 3) says 4 AP.
