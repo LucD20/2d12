@@ -5,7 +5,7 @@ const RUNNER = /* ======== runner.mjs */ (() => { const __x = {};
 // It imports nothing by itself: the system's modules are loaded at run time, by the address Foundry loaded them from (importer below).
 // What Lucas reads (the panel) is in Brazilian Portuguese; the report and the code are in English.
 
-const SYS = "twod12", FLAG = "liveTest", KEY = "twod12-live-tests", TESTED = "0.1.24";
+const SYS = "twod12", FLAG = "liveTest", KEY = "twod12-live-tests", TESTED = "0.1.25";
 const GRID = 100, COLS = 30, ROWS = 20;   // the scene of the tests: 30 x 20 squares of 100 px, the first one is (0, 0)
 const LIMIT = 30000, REPORT_MAX = 20000;
 
@@ -5002,7 +5002,7 @@ function trailDrawn(t, r, from) {
 }
 return __x; })()
 ];
-export const built = "b868028b21";
+export const built = "c44c61367a";
 export const recipes = Object.assign({}, ...SETS.map(s => s.default));
 export const runner = RUNNER;
 export const start = () => RUNNER.start({ recipes, built });
