@@ -217,8 +217,13 @@ export async function mapTable() {
   /** The Regions of a compendium scene, on the map: what the scene's own file says. Returns the scene's data. */
   K.sceneRegions = name => { const sc = (K.raw.scenes ?? []).find(x => x.name.includes(name)); for (const d of sc?.regions ?? []) K.scene.regions.set(d._id, { ...foundry.utils.deepClone(d), id: d._id, parent: K.scene, getFlag(a, k) { return this.flags?.[a]?.[k]; }, toObject: () => d }); return sc ?? null; };
   K.pew = (x, y, w, h) => { const id = `pew${K.scene.regions.size + 1}`; const r = { id, name: "Pew", parent: K.scene, flags: {}, getFlag() {}, visibility: 0, shapes: [{ type: "rectangle", x: x * GS, y: y * GS, width: w * GS, height: h * GS }], behaviors: [{ type: "modifyMovementCost", disabled: false, system: { difficulties: { walk: 2 } } }], elevation: { bottom: null, top: null }, toObject: () => ({ _id: id }) }; K.scene.regions.set(id, r); return r; };
-  /** What the ruler reads for this token along these squares ([col, row], ...): the system's price of each step, summed. */
-  K.ruler = (t, squares) => canvas.grid.measurePath(squares.map(([x, y]) => ({ x: x * GS, y: y * GS })), { cost: CONFIG.Token.movement.actions.walk.getCostFunction(t.object, {}) });
+  /** What the ruler reads for this token along these squares ([col, row], ...): the system's price of each step, summed. v0.1.25: a Large token's step is asked
+   *  once for each square of its space and the middle price counts (Foundry's Token#_getMovementCostFunction); of four, the second. */
+  K.ruler = (t, squares) => {
+    const f = CONFIG.Token.movement.actions.walk.getCostFunction(t.object, {}), w = Math.max(1, Math.round(t.width ?? 1)), h = Math.max(1, Math.round(t.height ?? 1));
+    const cost = (from, to, ...o) => { const all = []; for (let i = 0; i < h; i++) for (let j = 0; j < w; j++) all.push(f({ i: from.i + i, j: from.j + j }, { i: to.i + i, j: to.j + j }, ...o)); return all.includes(Infinity) ? Infinity : all.sort((a, b) => a - b)[(all.length - 1) >> 1]; };
+    return canvas.grid.measurePath(squares.map(([x, y]) => ({ x: x * GS, y: y * GS })), { cost });
+  };
   K.put = (t, x, y) => { Object.assign(t, { x: x * GS, y: y * GS }); if (t._source) Object.assign(t._source, { x: x * GS, y: y * GS }); };
   K.at = t => `${t.x / GS},${t.y / GS}`;
   /** The points Foundry itself adds where a straight piece crosses the edge of a region with a movement cost: one just before and one just after (its own `intermediate` mark). */

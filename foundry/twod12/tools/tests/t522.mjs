@@ -30,7 +30,7 @@ export default async function run() {
   assert.ok(halo.includes("entry.posKey === posKey") && halo.includes("entry.layoutKey !== layoutKey"), "tokenhalo.mjs caches haloLayout and dirty-checks position");
   assert.ok(halo.includes("canvas.app?.ticker?.remove?.(tick)"), "tokenhalo.mjs removes ticker on canvasTearDown");
   const rx = read("module/rxoverlay.mjs");
-  assert.ok(rx.includes("Math.abs(z - lastZoom)"), "rxoverlay.mjs only redraws on zoom changes during canvasPan");
+  assert.ok(rx.includes("onZoomStep(() =>") && !rx.includes('"canvasPan"'), "rxoverlay.mjs only redraws on zoom changes during canvasPan (v0.1.25: at each step of the zoom)");
   const light = read("module/lightoverlay.mjs");
   assert.ok(!light.includes('"refreshToken"'), "lightoverlay.mjs does not redraw on hover refreshToken");
 

@@ -104,12 +104,15 @@ async function react(t, name) {
 }
 
 /* ---------------- the ruler */
-/** What Foundry's ruler counts, and the words on its label while the token is held over the place by the mouse. */
+/** The token's measure of a walk, checked; when it is another number the report says why (rulerWhy). */
+async function counts(t, who, way, want, label) { if (!t.equal(`${label}: the ruler counts ${want}`, t.measure(who, way).cost, want)) await t.rulerWhy(who, way); }
+/** What Foundry's ruler counts, and the words on its label while the token is held over the place by the mouse. A label that says another number is read once more after the same
+ *  drag made anew: an old label that stayed on the screen and a wrong price are told apart. */
 async function held(t, who, step, want, label) {
-  const cost = t.measure(who, step).cost, d = await t.drag(who, step, { drop: false }), said = d.labels();
-  t.equal(`${label}: the ruler counts ${want}`, cost, want);
-  if (d.fallback) t.note("Foundry took no drag from the pointer: its label on the map wasn't checked");
-  else t.check(`${label}: its label on the map says ${want}`, said.some(x => new RegExp(`(^|[^\\d.])${want}([^\\d.]|$)`).test(x)), said.length ? said.join(" | ") : "no label on the screen");
+  await counts(t, who, step, want, label); let d = await t.drag(who, step, { drop: false });
+  if (d.fallback) { t.note("Foundry took no drag from the pointer: its label on the map wasn't checked"); return d; }
+  const right = () => d.labels().some(x => new RegExp(`(^|[^\\d.])${want}([^\\d.]|$)`).test(x)), read = async () => (await t.until(right, { soft: true, timeout: 1500 })) ?? false, ok = await read(), said = d.labels();
+  if (!t.check(`${label}: its label on the map says ${want}`, ok, said.length ? said.join(" | ") : "no label on the screen")) { await t.rulerWhy(who, step); await d.cancel(); await t.sleep(400); d = await t.drag(who, step, { drop: false }); await read(); t.note(`${label}: the same drag again, its label: ${d.labels().join(" | ") || "none"}`); }
   return d;
 }
 
@@ -342,12 +345,13 @@ const recipes = {
     },
     parts: [
       { claim: "n969-wolf-back#1", text: "7 squares through two of Difficult Terrain, with 3 diagonals: Foundry's ruler reads 7, and the Wolf uses exactly its 7", kind: "auto", async run(t) {
-        t.equal("the ruler counts 7", t.measure("Wolf", t.shared.way).cost, 7); await walk(t, "Wolf", t.shared.way); t.equal("1 AP, and no square left", t.shared.state(), { at: "13,11", ap: 3, left: 0 });
+        await counts(t, "Wolf", t.shared.way, 7, "the way round"); await walk(t, "Wolf", t.shared.way); t.equal("1 AP, and no square left", t.shared.state(), { at: "13,11", ap: 3, left: 0 });
       } },
       { claim: "n969-wolf-back#2", after: "n969-wolf-back#1", text: "Move back shows in the chat only once the report is open; pressed, the same way again costs the same 7 with no second Advance", kind: "auto", timeout: 60000, async run(t) {
         const m = await react(t, "Rebuke"); await answer(t, { tier: 1, wait: 5000 });
         const rep = () => t.$$("details.rxr").find(d => d.querySelector(".rxr-back")) ?? null, d = await t.until(rep, { what: "the movement's report with Move back", timeout: 9000 }), b = () => t.need(rep()?.querySelector(".rxr-back"), "Move back");
-        t.need(m, "the Reaction's message"); t.check("closed, no button is seen", !d.open && !t.visible(b()), t.box(b())); await t.click(d.querySelector("summary")); await t.frames(3); t.check("open, its owner sees it", rep().open && t.visible(b()), t.box(b()));
+        t.need(m, "the Reaction's message"); const seen = () => t.visible(b()) && (b().checkVisibility?.({ opacityProperty: true, visibilityProperty: true }) ?? !b().closest("details:not([open])")), said = () => ({ open: rep().open, box: t.box(b()), painted: b().checkVisibility?.() ?? "not told", there: String(t.at(t.box(b()).x, t.box(b()).y)?.className ?? "nothing").slice(0, 60) });   // Chrome keeps what a closed report holds laid out and unpainted (content-visibility), so its box alone says nothing
+        t.check("closed, no button is seen", !d.open && !seen(), said()); await t.click(d.querySelector("summary")); await t.frames(3); t.check("open, its owner sees it", rep().open && seen(), said());
         await t.click(b()); await t.until(() => at(t, "Wolf") === "9,8", { what: "the Wolf back where it began", timeout: 6000 }); await t.sleep(500); t.equal("its AP and squares as before", t.shared.state(), { at: "9,8", ap: 4, left: 0 });
         await walk(t, "Wolf", t.shared.way); t.equal("the same way: the same 7, one Advance", t.shared.state(), { at: "13,11", ap: 3, left: 0 });
       } },
@@ -417,8 +421,9 @@ const recipes = {
       { claim: "w949-paladin-looks#2", text: "a click on the \"=\" beside Undo opens the report, with a Guard line that can be read", kind: "auto", async run(t) {
         const r = await t.shared.report(); t.check("the report is closed at first", !r.panel().classList.contains("open") && !t.visible(r.panel()), t.box(r.panel())); t.check("the = is right before Undo", r.eq.nextElementSibling?.dataset.twod12 === "ccUndo", r.eq.nextElementSibling?.outerHTML?.slice(0, 120)); await t.click(r.eq); await t.sleep(250);
         t.check("a click opens it", r.panel().classList.contains("open") && t.visible(r.panel()), t.box(r.panel())); const l = [...r.panel().querySelectorAll(".cc-lgl")], g = t.need(l.find(x => /^Guard/.test(words(x))), "the Guard line"); t.equal("he took the 6 left", r.took, 6); t.check("Guard \u22124", /^Guard \u22124/.test(words(g)), words(g)); t.check("on the screen", t.visible(g) && t.inView(g), t.box(g)); t.readable("the Guard line", g);
+        for (const look of ["modern", "classic"]) for (const theme of ["dark", "light"]) { await t.look(look); await t.theme(theme); await t.sleep(200); const n = t.need(r.panel().querySelector(".cc-lgl.gd > b"), "the Guard line's number"), other = t.need(r.panel().querySelector(".cc-lgl:not(.gd) > b"), "another line's number"), [red, , blue] = (t.css(n, "color").match(/[\d.]+/g) ?? []).map(Number); t.check(`${look}, ${theme}: the number is blue, the others aren't`, blue > red + 20 && t.css(other, "color") !== t.css(n, "color"), [t.css(n, "color"), t.css(other, "color")]); t.readable(`${look}, ${theme}: the number`, n); }
       } },
-      { claim: "w949-paladin-looks#2", kind: "look", text: "the Guard line is easy to find in the damage's report", question: "No chat, no relat\u00f3rio que abriu no cart\u00e3o de dano do Durgan, \u00e9 f\u00e1cil achar a linha \"Guard\"?", async run(t) { const r = await t.shared.report(); await t.click(r.eq); await t.sleep(250); r.panel().scrollIntoView?.({ block: "center" }); t.check("the report is open", r.panel().classList.contains("open")); } }
+      { claim: "w949-paladin-looks#2", kind: "look", text: "the Guard line is easy to find in the damage's report", question: "No chat, no relat\u00f3rio que abriu no cart\u00e3o de dano do Durgan, a linha \"Guard\" tem agora o n\u00famero em azul. Ficou bom?", async run(t) { const r = await t.shared.report(); await t.click(r.eq); await t.sleep(250); r.panel().scrollIntoView?.({ block: "center" }); t.check("the report is open", r.panel().classList.contains("open")); } }
     ]
   },
 
@@ -454,8 +459,9 @@ const recipes = {
       const aimed = () => sorted([...game.user.targets].map(k => k.document.name)).join();
       /** A button of a chat card pressed: the Region it put on the map. No window may open, and the targets stay. */
       t.shared.chip = async (m, re, label) => {
-        const el = await t.until(() => t.cardEl(m), { what: "the card in the chat" }), b = t.need(chips(el).find(x => re.test(words(x))), `the card's button ${re}`), had = new Set(many(t.scene.regions).map(r => r.id)), open = foundry.applications.instances.size, before = aimed();
-        await t.click(b); const r = await t.until(() => many(t.scene.regions).find(x => !had.has(x.id)), { what: `${label} on the map` }); await t.sleep(200); t.equal(`${label}: no window opened`, foundry.applications.instances.size, open); t.check(`${label}: nothing to place`, !bar(t)); t.check(`${label}: the targets stay`, before && aimed() === before, [before, aimed()]); return r;
+        const el = await t.until(() => t.cardEl(m), { what: "the card in the chat" }), b = t.need(chips(el).find(x => re.test(words(x))), `the card's button ${re}`), had = new Set(many(t.scene.regions).map(r => r.id)), open = new Set(foundry.applications.instances.keys()), before = aimed();
+        await t.click(b); const r = await t.until(() => many(t.scene.regions).find(x => !had.has(x.id)), { what: `${label} on the map` }); await t.sleep(200); t.equal(`${label}: no window opened`, [...foundry.applications.instances].filter(([id]) => !open.has(id)).map(([id, a]) => `${id} (${a.title ?? ""})`), []);   // the new ones by name: the roll window of the Action may still be closing, so a count says nothing
+        t.check(`${label}: nothing to place`, !bar(t)); t.check(`${label}: the targets stay`, before && aimed() === before, [before, aimed()]); return r;
       };
       t.shared.hard = r => many(r.behaviors).some(b => b.type === "modifyMovementCost" && Number(b.system?.difficulties?.walk) === 2);
     },
@@ -552,7 +558,11 @@ const recipes = {
         t.check("about the same size at each zoom (0.9 and 1.2 of it at the ends: mapmark.mjs zoomScale)", seen.every(s => Math.abs(s.h - seen[1].h) <= seen[1].h * 0.25 && s.h >= 9), seen); t.check("over its token, whole on the screen", seen.every(s => s.whole && s.dx <= 120 && s.dy > 0 && s.dy <= s.half + 150), seen);
       } },
       { claim: "batch-b-motion-perf#1", kind: "look", text: "the Reaction chime sounds like a small bronze bell", question: "Ligue o som. A cada 3 segundos toca o aviso de Rea\u00e7\u00e3o: ele parece um sininho de bronze?", async run(t) { const H = await t.system("hud"); await t.shared.offer(); for (let i = 0; i < 2; i++) { await t.sleep(2200); H.chime(); } t.check("the Reaction is offered", !!t.shared.rx()); const again = setInterval(() => H.chime(), 3000); t.onCleanup(() => clearInterval(again)); } },
-      { claim: "batch-b-motion-perf#2", kind: "look", text: "nothing flickers while the map moves and zooms", question: "O mapa andou e deu zoom sozinho. A seta da Rea\u00e7\u00e3o e as cores de luz ficaram firmes, sem piscar? (Pode mover o mapa para ver de novo.)", timeout: 45000, async run(t) { const S = t.shared; await t.darkness(1); await t.light(10, 9, { bright: 3, dim: 6 }); await S.all(); await S.offer(); let k = 0; await t.sample(() => { k++; canvas.pan({ x: 1050 + 350 * Math.sin(k / 30), y: 950, scale: 0.8 }); }, 5000); await t.sample(() => { k++; canvas.pan({ x: 1050, y: 950, scale: 1.2 + 0.6 * Math.sin(k / 40) }); }, 5000); canvas.pan({ x: 1050, y: 1050, scale: 0.9 }); t.check("the Reaction is on the map", !!S.layer()?.children?.length); } }
+      { claim: "batch-b-motion-perf#2", kind: "look", text: "nothing flickers while the map moves and zooms", question: "O mapa andou e deu zoom sozinho. A seta da Rea\u00e7\u00e3o, os textos em cima dos tokens e as cores de luz ficaram firmes, sem piscar nem passar um por cima do outro? (Pode mover o mapa para ver de novo.)", timeout: 45000, async run(t) { const S = t.shared; await t.darkness(1); await t.light(10, 9, { bright: 3, dim: 6 }); await S.all(); await S.offer(); let k = 0; const over = new Set(), places = new Map(); let last = 0;
+        /** The words of the marks on the map, each with its box on the screen: is one over another, and does one change its place while the zoom's step is the same? */
+        const MK = await t.system("mapmark"), look = () => { if (k % 6) return; const step = MK.zoomScale(), still = step === last; last = step; if (!still) return;   // (a step's new drawing comes a frame later)
+          const l = marksNow(t).filter(o => typeof o.text === "string" && /[a-z]/i.test(o.text) && o.worldVisible !== false && (o.worldAlpha ?? 1) > 0.05).map(o => { const b = o.getBounds(), p = canvas.canvasCoordinatesFromClient({ x: b.x + b.width / 2, y: b.y + b.height / 2 }); return { w: o.text, b, p }; }); l.forEach((a, i) => l.slice(i + 1).forEach(c => { if (a.b.x + 2 < c.b.x + c.b.width && c.b.x + 2 < a.b.x + a.b.width && a.b.y + 2 < c.b.y + c.b.height && c.b.y + 2 < a.b.y + a.b.height) over.add(`${a.w} x ${c.w}`); })); for (const [i, a] of l.entries()) { const id = `${a.w} (${l.slice(0, i).filter(c => c.w === a.w).length + 1}) at size ${Math.round(step * 100) / 100}`; places.set(id, [...(places.get(id) ?? []), a.p]); } };
+        await t.sample(() => { k++; canvas.pan({ x: 1050 + 350 * Math.sin(k / 30), y: 950, scale: 0.8 }); look(); }, 5000); await t.sample(() => { k++; canvas.pan({ x: 1050, y: 950, scale: 1.2 + 0.6 * Math.sin(k / 40) }); look(); }, 5000); t.check("some words were read", places.size > 0); t.check("no words over other words", !over.size, [...over].slice(0, 4)); const moved = [...places].map(([id, l]) => ({ id, by: Math.round(Math.max(...["x", "y"].map(c => Math.max(...l.map(p => p[c])) - Math.min(...l.map(p => p[c]))))) })).filter(m => m.by > 8); t.check("each keeps its place while the zoom's step is the same", !moved.length, moved.slice(0, 3)); canvas.pan({ x: 1050, y: 1050, scale: 0.9 }); t.check("the Reaction is on the map", !!S.layer()?.children?.length); } }
     ]
   },
 
@@ -565,10 +575,10 @@ const recipes = {
     parts: [
       { claim: "fx5-zone-light#1", text: "a double-click on Burning Ground opens its Effect; a Difficult Terrain row added there is on the map at once", kind: "auto", timeout: 45000, async run(t) {
         await area(t, "Kaela", "Burning Ground", { ap: 2 }); await t.mapClick({ x: 12 * GS, y: 11 * GS }); const z = await t.until(() => zones(t)[0], { what: "Burning Ground on the map" }); await t.until(() => !bar(t), { what: "the area placed" }); const hard = () => z.getFlag(F, "zone").inside.filter(r => r.row === "difficultTerrain" && !r.when).length, was = [squaresOf(z), z.getFlag(F, "zone").originUuid, z.getFlag(F, "remaining")]; t.equal("no Difficult Terrain at first", hard(), 0);
-        await t.turnOf("Orc"); await put(t, "Orc", 10, 11); const price = () => t.measure("Orc", [[1, 0], [2, 0]]).cost, free = price(); canvas.regions.activate?.({ tool: "select" }); t.onCleanup(() => canvas.tokens.activate()); await t.sleep(300); await t.mapClick({ x: 11.5 * GS, y: 10.5 * GS }, { double: true }); const by = await t.until(() => t.windowOf(/Burning Ground/), { soft: true, timeout: 4000 });
+        await t.turnOf("Orc"); await put(t, "Orc", 10, 11); const two = [[1, 0], [2, 0]], price = () => t.measure("Orc", two).cost, free = price(); canvas.regions.activate?.({ tool: "select" }); t.onCleanup(() => canvas.tokens.activate()); await t.sleep(300); await t.mapClick({ x: 11.5 * GS, y: 10.5 * GS }, { double: true }); const by = await t.until(() => t.windowOf(/Burning Ground/), { soft: true, timeout: 4000 });
         t.check("the double-click opens the Effect, not Foundry's Region window", !!by && !t.windowOf(/Region/), by ? "" : "no window"); if (!by) await (await t.system("areafx")).openZoneEffect(z);
         const e = await t.shared.edit(/Burning Ground/); await e.press('[data-fr="addmenu"][data-ws="@rows:zone.inside"]'); await e.press('[data-fr="addrow"][data-v="difficultTerrain"]'); await t.until(hard, { what: "the new row on the area", soft: true });
-        t.equal("the area has the row", hard(), 1); t.equal("its squares, origin and rounds stay", [squaresOf(z), z.getFlag(F, "zone").originUuid, z.getFlag(F, "remaining")], was); t.equal("each of its squares costs the orc 1 more", [free, price()], [2, 4]);
+        t.equal("the area has the row", hard(), 1); t.equal("its squares, origin and rounds stay", [squaresOf(z), z.getFlag(F, "zone").originUuid, z.getFlag(F, "remaining")], was); if (!t.equal("each of its squares costs the orc 1 more", [free, price()], [2, 4])) await t.rulerWhy("Orc", two);
       } },
       { claim: "fx5-zone-light#2", text: "Smite's light (Afterglow) opened from the dock of the orc it hit, Bright 2 to 3: the token's light grows on the map", kind: "auto", timeout: 45000, async run(t) {
         const o = t.who("Orc"), src = () => many(canvas.effects?.lightSources).find(s => s.object === o.token) ?? null; await t.turnOf("Aveline"); await t.setAP("Aveline", 4); await put(t, "Orc", 17, 8); await t.darkness(1); await t.select("Aveline"); await t.target("Orc"); await t.use("Aveline", "Smite", { ap: 3, tier: 2 }); const fx = await t.until(() => fxOf(t, "Orc", "Afterglow"), { what: "Afterglow on the orc", timeout: 7000 });

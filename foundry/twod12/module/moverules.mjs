@@ -51,6 +51,24 @@ export function enterCostOf(m, sq) {
   return 0;
 }
 
+/**
+ * v0.1.25 (pure): which square of a Large token's space a call of Foundry's ruler asks about. Foundry prices a step once for each square of the
+ * space, each with that square's own from and to (Token#_getMovementCostFunction), and takes the middle price. mem: one measurement's memory;
+ * home: the token's top-left square (a path that starts elsewhere: its first call is taken for the top left). Returns { i, j }, counted from the
+ * top left; null without a from.
+ */
+export function spaceOf(mem, home, w, h, from, to) {
+  if (!from) return null;
+  const k = c => `${c.i},${c.j}`, span = c => { const m = new Map(); for (let i = 0; i < h; i++) for (let j = 0; j < w; j++) m.set(k({ i: c.i + i, j: c.j + j }), { i, j }); return m; };
+  let o = mem.now?.get(k(from));
+  if (!o || mem.done.has(k(o))) {   // every square has asked: the next step starts where this one ended
+    const at = [mem.next, span(home), span(from)].find(m => m?.has(k(from)));
+    Object.assign(mem, { now: at, next: new Map(), done: new Set() }); o = at.get(k(from));
+  }
+  mem.done.add(k(o)); mem.next.set(k(to), o);
+  return o;
+}
+
 /** v0.0.950 (Lucas, n831: "the foundry ruler still showed 2sq"): is this step the kind an Evade's free square covers (Cuir Bouilli: the ground's terrain, not Darkness)? */
 export const freeSquare = (m, sq) => !!m.firstFree && !sq.dark && squareHard(m, sq).terrain;
 

@@ -39,8 +39,7 @@ function label(txt, fill, size = fsz(0.18), bgColor = MK.PLATE_BG, edge = MK.GOL
   bg.lineStyle(1.5, s3Edge, 0.95).beginFill(s3Bg, 0.94).drawRect(-w / 2, -h / 2, w, h).endFill();
   if (accent) bg.lineStyle(0).beginFill(s3Edge, 1).drawRect(-w / 2, -h / 2, 3, h).endFill();
   box.addChild(bg, t);
-  const z = Number(canvas?.stage?.scale?.x) || 1;
-  box.scale.set(Math.max(0.35, Math.min(2.5, 1 / z)));
+  box.scale.set(MK.zoomScale(0.35, 2.5));
   box.anchor = { set: (ax, ay = ax) => { box.pivot.set((ax - 0.5) * w, (ay - 0.5) * h); } };   // the same anchor calls as a Text
   return box;
 }
@@ -154,6 +153,6 @@ export function registerFlankOverlay() {
   Hooks.on("refreshToken", redraw);
   for (const h of ["createToken", "updateToken", "deleteToken", "updateActor", "createItem", "updateItem", "deleteItem", "createActiveEffect", "deleteActiveEffect", "updateActiveEffect", "sightRefresh", "createWall", "updateWall", "deleteWall"]) Hooks.on(h, redraw);
   Hooks.on("canvasReady", redraw);
-  Hooks.on("canvasPan", redraw);   // v0.0.352: the zoom changed: the labels' size follows
+  MK.onZoomStep(redraw);   // v0.0.352: the zoom changed: the labels' size follows (v0.1.25: in steps)
   Hooks.on("canvasTearDown", () => { queued = false; MK.clearPlateSpots("flank"); });
 }

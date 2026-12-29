@@ -42,6 +42,39 @@ check("a pan leaves the Reaction's marks as they are drawn (they are not drawn a
 await zoom(0.8); const out = marks(); await zoom(1.25); const near = marks();
 check("a zoom draws them again at the size that keeps the pin the same on the screen, and the old ones are gone", still.top.destroyed && out.top.destroyed && out.n === still.n && near.n === still.n && !still.sizes.length && out.sizes.join() === "1.25" && near.sizes.join() === "0.8", [still.sizes, out.sizes, near.sizes, still.n, out.n, near.n]);
 
+// ---- v0.1.25 (Lucas: the words over the tokens "ficaram movendo um em cima do outro e piscando" while the map pans and zooms)
+// A PIXI whose objects have a place, a size and words (a letter is half as wide as it is high), so that two plates can be told to be one over another
+const was = { PIXI: globalThis.PIXI, host: canvas.interface }; Hooks.callAll("canvasTearDown", canvas);
+{
+  const pt = (x, y) => ({ x, y, set(a, b2 = a) { this.x = a; this.y = b2; } });
+  class Box { constructor() { this.children = []; this.position = pt(0, 0); this.scale = pt(1, 1); this.anchor = pt(0, 0); this.alpha = 1; this.destroyed = false; this.rect = null; } addChild(...a) { for (const c of a) { this.children.push(c); c.parent = this; } return a[0]; } addChildAt(c) { this.children.unshift(c); c.parent = this; return c; } removeChild(c) { this.children = this.children.filter(x => x !== c); c.parent = null; return c; } removeChildren() { return this.children.splice(0); } destroy() { this.destroyed = true; }
+    get area() { return this.rect ?? this.children.map(c => c.area).reduce((a, c) => [Math.max(a[0], c[0]), Math.max(a[1], c[1])], [0, 0]); } get width() { return this.area[0] * this.scale.x; } get height() { return this.area[1] * this.scale.y; } getLocalBounds() { return { width: this.area[0], height: this.area[1] }; } }
+  class Graphics extends Box { drawRect(x, y, w, h) { this.rect ??= [w, h]; return this; } } for (const k of ["clear", "lineStyle", "beginFill", "endFill", "drawCircle", "drawPolygon", "moveTo", "lineTo", "closePath", "quadraticCurveTo"]) Graphics.prototype[k] = function () { return this; };
+  class Text extends Box { constructor(t, st) { super(); this.text = t; this.rect = [t.length * st.fontSize * 0.5, st.fontSize * 1.2]; } }
+  globalThis.PIXI = { Container: Box, Graphics, Text, Sprite: { from: () => new Box() } }; canvas.interface = new Box();
+}
+(await K.mod("fearline")).registerFearLine();
+const MK = await K.mod("mapmark"), words = l => all(l).filter(x => typeof x.text === "string" && x.text).map(x => x.text);
+/** The plates over the tokens now: [{ words, left, right, top, bottom }], their place on the map. */
+const plates = () => canvas.interface.children.flatMap(l => all(l)).filter(b => words(b).length && !all(b).some(c => c !== b && words(c).length)).map(b => { const w = b.width, h = b.height; return { words: words(b).join(" / "), left: b.position.x - w / 2, right: b.position.x + w / 2, top: b.position.y - h, bottom: b.position.y }; }).filter(p => /[a-z]/.test(p.words));
+const cross = () => { const l = plates(), out = []; l.forEach((a, i) => l.slice(i + 1).forEach(b => { if (a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) out.push(`${a.words} x ${b.words}`); })); return out; };
+const spots = () => plates().map(p => `${p.words}@${Math.round((p.left + p.right) / 2)},${Math.round(p.bottom)}`).sort().join(" | ");
+await K.give(ally, "Provoked", { origin: orc }); await zoom(1); ally.token.object.controlled = true; Hooks.callAll("controlToken", ally.token.object, true); await pause(60);
+const both = plates().map(p => p.words).join(" | ");
+check("the Reaction's words and the Provoked plate are on the map together", /Shield of Faith\?/.test(both) && /held/.test(both) && / by Orc/.test(both), both);
+const seenAt = {}, over = []; let drawings = 0, top = null;
+for (let k = 0; k <= 120; k++) {   // the zoom of the live look: 0.6 to 1.8 and back
+  const z = 1.2 + 0.6 * Math.sin(k / 20); canvas.stage.scale = { x: z, y: z }; Hooks.callAll("canvasPan", canvas, { x: 300, y: 200, scale: z }); await pause(3);
+  if (layer()?.children[0] !== top) { top = layer().children[0]; drawings++; } over.push(...cross()); (seenAt[MK.zoomScale()] ??= new Set()).add(spots());
+}
+check("never one over another while the map zooms", !over.length, [...new Set(over)]);
+check("one place for each at each step of the zoom, and drawn again only at a step (6 steps, there and back)", Object.values(seenAt).every(s => s.size === 1) && drawings <= 12, [Object.entries(seenAt).map(([k, s]) => [k, s.size]), drawings]);
+await K.give(ally, "Provoked", { origin: orc }); await zoom(1); ally.token.object.controlled = false; Hooks.callAll("controlToken", orc.token.object, false);
+const dim = () => all(layer()).filter(x => x.alpha > 0 && x.alpha < 0.3).length; Hooks.callAll("canvasPan", canvas, { x: 400, y: 200, scale: 1 }); Hooks.callAll("hoverToken", orc.token.object, true); await pause(40); const passing = dim();
+await pause(200); Hooks.callAll("hoverToken", orc.token.object, true); await pause(40); const pointed = dim(); Hooks.callAll("hoverToken", orc.token.object, false); await pause(40);
+check("a token that passes under a mouse at rest while the map pans dims nothing; one pointed at still does", passing === 0 && pointed > 0, [passing, pointed]);
+globalThis.PIXI = was.PIXI; canvas.interface = was.host; Hooks.callAll("canvasTearDown", canvas);
+
 // ---- the setting
 await MO.rxClick(offer(), pageOf(offer().content).querySelector('[data-twod12="rxPass"]'), {}); await first.landed;
 await game.settings.set("twod12", "combatSfx", false); const mute = await trigger(), silent = notes.length;
