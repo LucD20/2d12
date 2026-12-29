@@ -167,6 +167,7 @@
 | [[Armor Categories and Drawbacks\|**Noisy**]] | A Medium and Heavy armor drawback: your Stealth Checks and Hide take 1 Bane. |
 | [[Negative Effects\|**Negative effect**]] | An effect that is bad for the creature it is on, even while it changes nothing for them. Every condition is one, except Empowered and Quickened. |
 | [[Non-threatening\|**Non-threatening**]] | A weapon property: the weapon doesn't threaten, so you can't flank with it, unless a feature says otherwise. Fists have it. |
+| [[Objects\|**Objects**]] | Unattended things (doors, crates, pillars, created Walls): not creatures; ignore Resolve, Psychic, Phantom, and conditions (except applicable Lingerings); broken by meeting Threshold (GM can lower Threshold by 1 per hit). |
 | [[Senses\|**Obscured**]] | Your Actions against the creature take 1 Bane (Field); their Actions against you gain 1 Boon (Field) when they perceive you better than you perceive them. |
 | [[Obscuring Terrain\|**Obscuring Terrain [OT]**]] | Terrain that blurs or blocks Sight (smoke, mist, foliage, heat shimmer). Written [OT: Obscured] or [OT: Hidden, In]; affects In, Out and Through by default. Gives no Cover and doesn't block Line of Effect. |
 | [[Rules Language\|**Origin**]] | The creature that uses an effect (the GM, for a trap or a hazard with no creature behind it). Where an Area spreads from is its Point of Origin. |

@@ -10,7 +10,9 @@
    "target": "You",
    "frequency": "Round",
    "cost": "0 AP",
-   "traits": [],
+   "traits": [
+    "focus"
+   ],
    "body": [
     {
      "label": "Requirement",

@@ -117,7 +117,7 @@
   "ranks": null,
   "escalation": null,
   "frequency": null,
-  "flavor": "You open a first door into the weave and pull two spells back through it.",
+  "flavor": "You open a first door into the weave and bring one spell back through it.",
   "distance": null,
   "area": null,
   "target": null,
@@ -130,7 +130,7 @@
    },
    {
     "label": "Passive",
-    "text": "Choose one Path and one School you don't already have: you open both at rank 1 (gaining 2 known spells whose ranks you meet; see Chapter 10, Getting Magic). If your class doesn't open both a Path and a School, spells you cast using only the Path and School opened by this Talent cost +1 Surge (stacks with armor drawbacks)."
+    "text": "Choose one Path or one School you don't already have: you open it at rank 1. Choose one Rank 1 spell with Frequency Round or Turn from that Path or School (even without its other half): you know it as an Encounter spell (its Frequency becomes Encounter)."
    }
   ],
   "blocks": [],
@@ -574,7 +574,6 @@
    "power",
    "save",
    "area",
-   "focus",
    "innate",
    "sorcerer",
    "spell"
@@ -1019,7 +1018,7 @@
     "body": [
      {
       "label": "Effect",
-      "text": "For 2 rounds, the Area is Difficult Terrain and Hazardous Terrain for every creature [HT: Entering, Turn]: [V] 2 + 1d6! Fi."
+      "text": "For 2 rounds, the Area is Hazardous Terrain for every creature [HT: Entering, Turn]: [V] 2 + 1d6! Fi, and while it is Hazardous Terrain, it is Difficult Terrain."
      }
     ],
     "foundry": {
@@ -1320,7 +1319,6 @@
   "traits": [
    "power",
    "move",
-   "focus",
    "spell"
   ],
   "cost": "2 AP",
@@ -2124,7 +2122,6 @@
   "target": "One ally",
   "traits": [
    "power",
-   "focus",
    "spell"
   ],
   "cost": "2R · 1 Surge",
@@ -2197,7 +2194,9 @@
   "distance": null,
   "area": null,
   "target": "You",
-  "traits": [],
+  "traits": [
+   "focus"
+  ],
   "cost": "1R · 1 Surge",
   "body": [
    {
@@ -2904,7 +2903,6 @@
    "power",
    "save",
    "area",
-   "focus",
    "spell"
   ],
   "cost": "2 or 3 AP",
@@ -3206,7 +3204,6 @@
   "traits": [
    "power",
    "area",
-   "focus",
    "spell"
   ],
   "cost": "2 AP",
@@ -4186,7 +4183,6 @@
    "power",
    "ranged",
    "strike",
-   "focus",
    "innate",
    "sorcerer",
    "spell"
@@ -5672,7 +5668,7 @@
    },
    {
     "label": "Tier 1",
-    "text": "The target must Evade 1 into an unoccupied square of your choice on solid ground (not Hazardous Terrain or a Deadly Hazard). If they can't, or if no target of the Strike remains within its Distance and Line of Effect, the Strike is disrupted."
+    "text": "The target must Evade 1 into an unoccupied space they can move into (not Hazardous Terrain or a Deadly Hazard). If they can't, or if no target of the Strike remains within its Distance and Line of Effect, the Strike is disrupted; otherwise the Strike takes 2 Banes (Pressure)."
    },
    {
     "label": "Tier 2",
@@ -6162,7 +6158,8 @@
    "arms",
    "ranged",
    "weapon",
-   "area"
+   "area",
+   "focus"
   ],
   "cost": "1 AP · 1 Surge",
   "body": [
@@ -8451,7 +8448,6 @@
   "target": "You or one ally on solid ground",
   "traits": [
    "power",
-   "focus",
    "spell"
   ],
   "cost": "1R · 1 Surge",
@@ -8848,7 +8844,9 @@
   "distance": null,
   "area": null,
   "target": "You",
-  "traits": [],
+  "traits": [
+   "focus"
+  ],
   "cost": "0 AP",
   "body": [
    {

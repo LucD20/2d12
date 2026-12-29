@@ -347,6 +347,13 @@ When no directions are listed, an [OT] area affects **In, Out and Through** by d
 >
 > A thick bush is [OT: Hidden, In]: Krysta hiding inside it is Hidden to enemies outside, while she still sees them Clearly.
 
+## Objects
+
+An unattended **object** (a door, crate, pillar or created [[Walls|Wall]]) is not a creature.
+
+- **Immunities:** Objects ignore **Resolve** damage, **Psychic** (`Ps`) and **Phantom** damage, and **conditions** (except applicable [[Lingering]] effects, such as burning Fire or Acid Lingering), unless a card says otherwise.
+- **Breaking:** Most breakable objects use a **Threshold** (one Action must deal at least that much damage to break them; less does nothing). If an object is hit multiple times without meeting its Threshold, the GM can lower its Threshold by 1 each time (for example, repeated Push 1 collisions against a wall), so it eventually breaks.
+
 ## Walls
 
 A **Wall** is a barrier created by an Action or a feature. The effect that creates it is written **[Wall: Kind, Break]** in its text, such as **[Wall: Low, 5 or 1 AP]** or **[Wall: Full 1, 5 or 2 AP]**, or **[Wall: Passable]** when it can't be broken by damage.

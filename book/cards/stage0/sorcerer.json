@@ -140,7 +140,6 @@
     "power",
     "ranged",
     "strike",
-    "focus",
     "innate",
     "sorcerer",
     "spell"
@@ -211,7 +210,6 @@
     "power",
     "save",
     "area",
-    "focus",
     "innate",
     "sorcerer",
     "spell"

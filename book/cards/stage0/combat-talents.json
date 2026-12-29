@@ -94,7 +94,8 @@
     "arms",
     "ranged",
     "weapon",
-    "area"
+    "area",
+    "focus"
    ],
    "distance": "Weapon (Normal range)",
    "area": "1 Emanation",
@@ -156,7 +157,7 @@
     "group": "combat",
     "theme": "Magic"
    },
-   "flavor": "You open a first door into the weave and pull two spells back through it.",
+   "flavor": "You open a first door into the weave and bring one spell back through it.",
    "cost": "Passive",
    "body": [
     {
@@ -165,7 +166,7 @@
     },
     {
      "label": "Passive",
-     "text": "Choose one Path and one School you don't already have: you open both at rank 1 (gaining 2 known spells whose ranks you meet; see Chapter 10, Getting Magic). If your class doesn't open both a Path and a School, spells you cast using only the Path and School opened by this Talent cost +1 Surge (stacks with armor drawbacks)."
+     "text": "Choose one Path or one School you don't already have: you open it at rank 1. Choose one Rank 1 spell with Frequency Round or Turn from that Path or School (even without its other half): you know it as an Encounter spell (its Frequency becomes Encounter)."
     }
    ]
   },
@@ -368,7 +369,9 @@
    "flavor": "You plant your heels and refuse to give ground.",
    "frequency": "Round",
    "cost": "1R · 1 Surge",
-   "traits": [],
+   "traits": [
+    "focus"
+   ],
    "target": "You",
    "body": [
     {

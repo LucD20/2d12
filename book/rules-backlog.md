@@ -13,6 +13,9 @@ The book is built from `rules-src/` with `build_rules.py` (assets in `rules-asse
 - [ ] **Saved for higher Path ranks / later passes:** **Skating Sheet** (Water Alteration — slick ice where moving creatures can't turn), **Riptide** (Water Enchantment `[Woven]` — moving away costs double, moving away tows `Pulled 1`), and **Lodestone** (Earth Conjuration — magnetized monolith pulling metal-armored/metal creatures).
 - [ ] **Skill rename idea (Lucas, 2026-12-29):** Consider renaming the **Arcana** skill to **Spellcraft** so players don't bring "Arcana = arcane magic only" assumptions from other games (also fits crafting later).
 - [ ] **Elemental reactions design note (Lucas, 2026-12-29):** Elemental reactions should stay relatively rare (likely keyed off traits rather than any matching damage type), while avoiding PF2e's Fire-trait vs. Fire-damage immunity confusion. Keep elemental traits off non-spell Domain Strikes until the elemental reactions pass.
+- [ ] **Anti-`[Focus]` triggers (Lucas, 2026-12-29):** Add abilities, reactions, and enemy actions that trigger on or disrupt `[Focus]` Actions (covering spells, Sustain, Basic Actions, and Focus Talents).
+- [ ] **`Arcane Initiate II` (Stage 1+ upgrade, Lucas, 2026-12-29):** Opens the other half (School or Path) of the spell picked with `Arcane Initiate` at rank 1, restores that spell to its normal Frequency, and learns 1 more Rank 1 spell whose ranks you meet.
+- [ ] **`Mortal` / `Deathly` damage kind idea (Lucas, 2026-12-29):** Possible future damage kind alongside `Nonlethal` and `Phantom`: if a creature goes Down with 50% or more of their damage as Mortal damage, they die immediately.
 
 ## THE RULEBOOK AUDIT (Lucas, 2026-12-27: his 136 answers; in the book since v0.1.18)
 

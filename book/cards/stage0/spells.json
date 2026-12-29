@@ -114,7 +114,7 @@
      "body": [
       {
        "label": "Effect",
-       "text": "For 2 rounds, the Area is Difficult Terrain and Hazardous Terrain for every creature [HT: Entering, Turn]: [V] 2 + 1d6! Fi."
+       "text": "For 2 rounds, the Area is Hazardous Terrain for every creature [HT: Entering, Turn]: [V] 2 + 1d6! Fi, and while it is Hazardous Terrain, it is Difficult Terrain."
       }
      ],
      "foundry": {
@@ -152,7 +152,6 @@
    "traits": [
     "power",
     "move",
-    "focus",
     "spell"
    ],
    "target": "You",
@@ -305,7 +304,6 @@
    "traits": [
     "power",
     "area",
-    "focus",
     "spell"
    ],
    "distance": "6 sq.",
@@ -935,7 +933,6 @@
    "cost": "1R · 1 Surge",
    "traits": [
     "power",
-    "focus",
     "spell"
    ],
    "distance": "6 sq.",
@@ -1021,7 +1018,6 @@
    "cost": "2R · 1 Surge",
    "traits": [
     "power",
-    "focus",
     "spell"
    ],
    "distance": "10 sq.",
@@ -1077,7 +1073,7 @@
     },
     {
      "label": "Tier 1",
-     "text": "The target must Evade 1 into an unoccupied square of your choice on solid ground (not Hazardous Terrain or a Deadly Hazard). If they can't, or if no target of the Strike remains within its Distance and Line of Effect, the Strike is disrupted."
+     "text": "The target must Evade 1 into an unoccupied space they can move into (not Hazardous Terrain or a Deadly Hazard). If they can't, or if no target of the Strike remains within its Distance and Line of Effect, the Strike is disrupted; otherwise the Strike takes 2 Banes (Pressure)."
     },
     {
      "label": "Tier 2",
