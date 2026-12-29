@@ -26,6 +26,7 @@ const actionTraits = sortObj({
   mind: "Mind",
   move: "Move",
   nonlethal: "Nonlethal",
+  phantom: "Phantom",
   paladin: "Paladin",   // v0.0.522: the class trait of every Paladin Action
   ranged: "Ranged",
   save: "Save",
@@ -159,6 +160,7 @@ export const TWOD12 = {
     light: "A small melee weapon held in one hand: in your off hand it takes 1 Bane instead of 2 (Hands). Some Actions need one (Darting Blade).",
     strung: "Held in one hand and drawn with the other: [Strike, Weapon] Actions with it take 3 Banes while your other hand holds something. Never the off-hand Banes.",
     nonlethal: "Deals Nonlethal damage by default. Taking a Bane makes it deal Lethal damage instead.",
+    phantom: "Deals Phantom damage: Nonlethal damage that can't be switched to Lethal or ordinary Nonlethal; removed (and Minion ticks restored, unless dead) when the dealer goes Down or when the encounter ends.",
     body: "Rolls Body.",
     mind: "Rolls Mind.",
     appeal: "Rolls Appeal.",
@@ -278,7 +280,7 @@ export const TWOD12 = {
     { key: "roll", label: "Roll", traits: ["appeal", "arms", "body", "instinct", "mind", "power", "save", "signature", "split"] },
     { key: "requires", label: "Requires", traits: ["firearm", "handle", "incanted", "melee", "projectile", "ranged", "weapon"] },   // v0.0.541: Weapon only needs a weapon
     { key: "kind", label: "Kind", traits: ["area", "chain", "move", "strike"] },
-    { key: "damage", label: "Damage", traits: ["nonlethal"] },
+    { key: "damage", label: "Damage", traits: ["nonlethal", "phantom"] },
     { key: "keywords", label: "Keywords", traits: ["archer", "auditory", "divine", "fear", "focus", "illusion", "innate", "kineticist", "magical", "paladin", "scoundrel", "sorcerer", "spell", "sustained", "subtle", "subtleh", "subtlei", "unbound", "unfailing", "unsighted", "visual", "witch", "woven", "lastgasp"] }   // v0.0.522: archer, paladin (the class traits)
   ],
   // The Bestiary (book: bestiary.html; v0.0.163, refit by E3 in v0.0.181, re-fitted to pack R by R-bestiary in v0.0.240: book/ruler/bestiary-r.json): an NPC is a role plus a rating for each number.

@@ -481,7 +481,7 @@ Every area except a [[Trail]] spreads from a **Point of Origin**: for an Emanati
 
 **Replacing an area.** When you create an area of terrain or a placed effect with an Action and you already have an active one from that same Action, your earlier one ends, unless the Action says it is **Persistent** or has the [[Unbound]] trait (you can't use an [Unbound] Action again while your earlier one is active). The new area or effect is a fresh one.
 
-**Secondary areas.** When an Action without the Area trait creates an area as a secondary effect or through an Overcast, that area still follows the rules for [Area] Actions (such as Cover against an area and hitting Walls) for that area only.
+**Secondary areas.** When an Action without the Area trait creates an area as a secondary effect, an Overcast, or an Overreach, that area still follows the rules for [Area] Actions (such as Cover against an area and hitting Walls) for that area only.
 
 ### Cover against an area
 

@@ -171,6 +171,7 @@
 | [[Overcast\|**Overcast**]] | A spell's line of stretches (Carry, Echo, Safe, its own): each needs a rank above the spell's own and costs Surge, up to your Escalation minus 1 in a casting. |
 | [[Overreach\|**Overreach**]] | A line on some spells: something more, once a casting, for the price it writes (usually Nonlethal Resolve damage that nothing reduces). |
 | [[Paths\|**Path**]] | What a spell's magic is made of (Fire, Air, Water, Earth, Astral, Death, Nature, Veil): a trait on every spell, with a rank you need. |
+| [[Phantom\|**Phantom**]] | A trait and damage kind: Nonlethal damage that can't be switched to Lethal or ordinary Nonlethal; removed (and Minion ticks restored, unless dead) when the dealer goes Down or when the encounter ends. |
 | [[Areas\|**Point of Origin**]] | The place an area spreads from: an Emanation's target, your square for a Line (or the square you choose when it has a Distance), a Burst's corner, your square for a Cone. Line of Effect and Cover for the area are checked from it. |
 | [[Point Out\|**Point Out**]] | A Basic Action (At-will, 1 AP): an ally (Tier 2) or every ally within 10 squares (Tier 3) perceives a creature you perceive better, when that creature is Unsensed to them or Hidden from Hide, if the ally can see you or hear you, as you choose. |
 | [[Arms, Power and Signature Modifiers\|**Power Modifier**]] | One of your class's two Modifier values (+2 or +1 at level 1; it grows at Stages 1 and 3). [Power] Actions roll it. |

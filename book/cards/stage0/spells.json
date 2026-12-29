@@ -764,6 +764,166 @@
      }
     ]
    }
+  },
+  {
+   "name": "Arc Lightning",
+   "category": "Spell",
+   "level": 1,
+   "ranks": "Air 1 • Evocation 1",
+   "flavor": "A jagged arc leaps from one foe to the next, snapping back up your arm if you force it farther.",
+   "frequency": "Round",
+   "cost": "2 AP",
+   "traits": [
+    "power",
+    "ranged",
+    "chain",
+    "strike",
+    "focus",
+    "spell"
+   ],
+   "distance": "6 / 12 / 18 sq.",
+   "target": "Two different creatures within Distance, each within 3 squares of the previous target",
+   "body": [
+    {
+     "label": "Attack",
+     "text": "Power vs. Armor Defense"
+    },
+    {
+     "label": "Tier 1",
+     "text": "[V] 1d4! El (the chain stops)."
+    },
+    {
+     "label": "Tier 2",
+     "text": "[V] 1d6! + [Mod] El."
+    },
+    {
+     "label": "Tier 3",
+     "text": "[V] 1d10! + [Mod] El."
+    },
+    {
+     "label": "Critical",
+     "text": "[V] 1d6! El."
+    }
+   ],
+   "overreach": {
+    "cost": "[R] 1d6! Nonlethal",
+    "text": "Target three different creatures within Distance (each within 3 squares of the previous target), and the chain doesn't stop on a Tier 1."
+   },
+   "overcast": {
+    "school": [
+     "carry"
+    ],
+    "stretches": [
+     {
+      "surge": 1,
+      "text": "increase the maximum distance between linked targets to 5 squares."
+     }
+    ]
+   }
+  },
+  {
+   "name": "Grave Toll",
+   "category": "Spell",
+   "level": 1,
+   "ranks": "Death 1 • Evocation 1",
+   "flavor": "A hollow bell rings in their chest, sapping their breath—and yours, if you strike it too hard.",
+   "frequency": "Round",
+   "cost": "2 AP",
+   "traits": [
+    "power",
+    "save",
+    "focus",
+    "spell"
+   ],
+   "distance": "6 sq.",
+   "target": "One enemy",
+   "body": [
+    {
+     "label": "Save",
+     "text": "Body"
+    },
+    {
+     "label": "Tier 1",
+     "text": "[V] 2d6! Un; Winded 1 (1 round)."
+    },
+    {
+     "label": "Tier 2",
+     "text": "[V] 1d8! Un; Winded 1 (EoT)."
+    },
+    {
+     "label": "Tier 3",
+     "text": "[V] 1d4! Un."
+    }
+   ],
+   "overreach": {
+    "cost": "[R] 1d6! Nonlethal",
+    "text": "The spell becomes a 1 Emanation around the target (the target and every other creature in the Area roll the Save)."
+   },
+   "overcast": {
+    "school": [
+     "carry",
+     "echo"
+    ],
+    "stretches": [
+     {
+      "surge": 1,
+      "text": "on a Tier 1, each affected creature is Winded 2 (1 round) instead of Winded 1."
+     }
+    ]
+   }
+  },
+  {
+   "name": "False Omen",
+   "category": "Spell",
+   "level": 1,
+   "ranks": "Veil 1 • Thaumaturgy 1",
+   "flavor": "A split-second vision of their own ruin freezes their nerve.",
+   "frequency": "Round",
+   "cost": "2 AP",
+   "traits": [
+    "power",
+    "save",
+    "phantom",
+    "focus",
+    "illusion",
+    "spell"
+   ],
+   "distance": "6 sq.",
+   "target": "One creature",
+   "body": [
+    {
+     "label": "Save",
+     "text": "Mind"
+    },
+    {
+     "label": "Tier 1",
+     "text": "[R] 2d6! Ps; Daunted of you (1 round)."
+    },
+    {
+     "label": "Tier 2",
+     "text": "[R] 1d8! Ps; Daunted of you (EoT)."
+    },
+    {
+     "label": "Tier 3",
+     "text": "[R] 1d4! Ps."
+    }
+   ],
+   "overreach": {
+    "cost": "[R] 1d6! Nonlethal",
+    "text": "Target two creatures within Distance, and on a Tier 1 each target is also Staggered (Reactions) (EoT)."
+   },
+   "overcast": {
+    "school": [
+     "carry",
+     "echo"
+    ],
+    "stretches": [
+     {
+      "surge": 1,
+      "text": "on a Tier 1 or 2, that creature's next Save before the end of their next turn takes 1 Bane (Pressure)."
+     }
+    ]
+   }
   }
  ]
 }

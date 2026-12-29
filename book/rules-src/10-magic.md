@@ -113,9 +113,6 @@ A few spells have an **Overreach** line: something more, for a price. You can us
 
 You pay after the casting and every Reaction to it are resolved, even if the spell did nothing. This damage ignores [[Guard]], and nothing reduces it.
 
-> [!tbd]
-> No spell with an Overreach line is written yet.
-
 ## Held Magic
 
 [Woven] and [Sustained] spells stay only while you **hold** them. On a card, **while woven** and **while sustained** mean while you hold that spell.
@@ -195,3 +192,9 @@ Any caster who meets their ranks can choose these. A class's own spells are in i
 @@CARD:Slipstream@@
 
 @@CARD:Veil Wall@@
+
+@@CARD:Arc Lightning@@
+
+@@CARD:Grave Toll@@
+
+@@CARD:False Omen@@

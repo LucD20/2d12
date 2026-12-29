@@ -60,6 +60,58 @@
   "after": [],
   "passive": false
  },
+ "Arc Lightning": {
+  "name": "Arc Lightning",
+  "ranks": "Air 1 • Evocation 1",
+  "escalation": null,
+  "frequency": "Round",
+  "flavor": "A jagged arc leaps from one foe to the next, snapping back up your arm if you force it farther.",
+  "distance": "6 / 12 / 18 sq.",
+  "area": null,
+  "target": "Two different creatures within Distance, each within 3 squares of the previous target",
+  "traits": [
+   "power",
+   "ranged",
+   "chain",
+   "strike",
+   "focus",
+   "spell"
+  ],
+  "cost": "2 AP",
+  "body": [
+   {
+    "label": "Attack",
+    "text": "Power vs. Armor Defense"
+   },
+   {
+    "label": "Tier 1",
+    "text": "[V] 1d4! El (the chain stops)."
+   },
+   {
+    "label": "Tier 2",
+    "text": "[V] 1d6! + [Mod] El."
+   },
+   {
+    "label": "Tier 3",
+    "text": "[V] 1d10! + [Mod] El."
+   },
+   {
+    "label": "Critical",
+    "text": "[V] 1d6! El."
+   },
+   {
+    "label": "Overreach",
+    "text": "**[R] 1d6! Nonlethal:** Target three different creatures within Distance (each within 3 squares of the previous target), and the chain doesn't stop on a Tier 1."
+   },
+   {
+    "label": "Overcast",
+    "text": "Carry. **+1 Surge:** increase the maximum distance between linked targets to 5 squares."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
+ },
  "Armor of Faith": {
   "name": "Armor of Faith",
   "ranks": null,
@@ -2679,6 +2731,54 @@
   "after": [],
   "passive": false
  },
+ "False Omen": {
+  "name": "False Omen",
+  "ranks": "Veil 1 • Thaumaturgy 1",
+  "escalation": null,
+  "frequency": "Round",
+  "flavor": "A split-second vision of their own ruin freezes their nerve.",
+  "distance": "6 sq.",
+  "area": null,
+  "target": "One creature",
+  "traits": [
+   "power",
+   "save",
+   "phantom",
+   "focus",
+   "illusion",
+   "spell"
+  ],
+  "cost": "2 AP",
+  "body": [
+   {
+    "label": "Save",
+    "text": "Mind"
+   },
+   {
+    "label": "Tier 1",
+    "text": "[R] 2d6! Ps; Daunted of you (1 round)."
+   },
+   {
+    "label": "Tier 2",
+    "text": "[R] 1d8! Ps; Daunted of you (EoT)."
+   },
+   {
+    "label": "Tier 3",
+    "text": "[R] 1d4! Ps."
+   },
+   {
+    "label": "Overreach",
+    "text": "**[R] 1d6! Nonlethal:** Target two creatures within Distance, and on a Tier 1 each target is also Staggered (Reactions) (EoT)."
+   },
+   {
+    "label": "Overcast",
+    "text": "Carry, Echo. **+1 Surge:** on a Tier 1 or 2, that creature's next Save before the end of their next turn takes 1 Bane (Pressure)."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
+ },
  "Fault Line": {
   "name": "Fault Line",
   "ranks": "Earth 1 • Alteration 1",
@@ -3421,6 +3521,52 @@
     ]
    }
   ],
+  "after": [],
+  "passive": false
+ },
+ "Grave Toll": {
+  "name": "Grave Toll",
+  "ranks": "Death 1 • Evocation 1",
+  "escalation": null,
+  "frequency": "Round",
+  "flavor": "A hollow bell rings in their chest, sapping their breath—and yours, if you strike it too hard.",
+  "distance": "6 sq.",
+  "area": null,
+  "target": "One enemy",
+  "traits": [
+   "power",
+   "save",
+   "focus",
+   "spell"
+  ],
+  "cost": "2 AP",
+  "body": [
+   {
+    "label": "Save",
+    "text": "Body"
+   },
+   {
+    "label": "Tier 1",
+    "text": "[V] 2d6! Un; Winded 1 (1 round)."
+   },
+   {
+    "label": "Tier 2",
+    "text": "[V] 1d8! Un; Winded 1 (EoT)."
+   },
+   {
+    "label": "Tier 3",
+    "text": "[V] 1d4! Un."
+   },
+   {
+    "label": "Overreach",
+    "text": "**[R] 1d6! Nonlethal:** The spell becomes a 1 Emanation around the target (the target and every other creature in the Area roll the Save)."
+   },
+   {
+    "label": "Overcast",
+    "text": "Carry, Echo. **+1 Surge:** on a Tier 1, each affected creature is Winded 2 (1 round) instead of Winded 1."
+   }
+  ],
+  "blocks": [],
   "after": [],
   "passive": false
  },

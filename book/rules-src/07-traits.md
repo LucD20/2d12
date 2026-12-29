@@ -71,6 +71,10 @@ You can't end your movement in another creature's space, and you can't enter an 
 
 These Actions deal Nonlethal damage by default. A [Nonlethal] Action can deal [[Lethal and Nonlethal|Lethal damage]] by taking a Bane.
 
+### Phantom
+
+These Actions deal [[Lethal and Nonlethal|Phantom damage]]: Nonlethal damage that can't be switched to Lethal or ordinary Nonlethal, and is removed when the creature that dealt it goes Down or when the encounter ends.
+
 ### Power
 
 These Actions roll your **Power Modifier**.
