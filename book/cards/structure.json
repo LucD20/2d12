@@ -423,7 +423,7 @@
   "area": null,
   "target": "Your Bound Ally",
   "traits": [],
-  "cost": "0R",
+  "cost": "1R",
   "body": [
    {
     "label": "Requirement",
@@ -1588,7 +1588,7 @@
   "ranks": null,
   "escalation": null,
   "frequency": null,
-  "flavor": "Your god's blessing rests on your weapon as frost.",
+  "flavor": "You carry the bite of winter, drawn from a frozen homeland, a cold oath, or a frost god.",
   "distance": null,
   "area": null,
   "target": null,
@@ -5995,11 +5995,11 @@
   "body": [
    {
     "label": "Interrupt",
-    "text": "An enemy within your Reach would leave a square during a [Move] Action, or would use the Stand Action."
+    "text": "An enemy you threaten would leave a square during a [Move] Action."
    },
    {
     "label": "Effect",
-    "text": "Make a [Melee] Basic Attack against the target."
+    "text": "Make a [Melee] Basic Attack against the target (without adding [Mod] to its damage)."
    }
   ],
   "blocks": [],
@@ -6134,7 +6134,7 @@
   "body": [
    {
     "label": "Effect",
-    "text": "For 2 rounds, an illusion of you or an ally appears in an unoccupied square within Distance. It is not a creature: it takes no Actions, can't be moved, and doesn't Engage, block movement, or give Cover. For Flanking, it counts as an ally that threatens adjacent enemies it has Line of Effect to. Enemies can target it as if it were a creature (its Defenses equal your Power DC, and it automatically gets Tier 1 against Saves). The first time an enemy hits it (Tier 2 or 3) or includes its square in an [Area] Action, the double vanishes in mist and that enemy is Pressed 1 (EoT). Casting this spell again ends your earlier double."
+    "text": "For 2 rounds, an illusion of you or an ally appears in an unoccupied square within Distance. It is not a creature: it takes no Actions, can't be moved, and doesn't Engage, block movement, or give Cover; while a creature shares its square, every other creature is Obscured to them. For Flanking, it counts as an ally that threatens adjacent enemies it has Line of Effect to. Enemies can target it as if it were a creature (its Defenses equal your Power DC, and it automatically gets Tier 1 against Saves). The first time an enemy hits it (Tier 2 or 3) or includes its square in an [Area] Action, the double vanishes in mist and that enemy is Pressed 1 (EoT). Casting this spell again ends your earlier double."
    },
    {
     "label": "Overcast",
@@ -6657,7 +6657,8 @@
   "area": null,
   "target": "You",
   "traits": [
-   "focus"
+   "focus",
+   "spellweave"
   ],
   "cost": "1 AP",
   "body": [
@@ -8479,7 +8480,7 @@
   "area": null,
   "target": "You",
   "traits": [],
-  "cost": "0R",
+  "cost": "1R",
   "body": [
    {
     "label": "Trigger",
@@ -9518,10 +9519,6 @@
    {
     "label": "Tier 3",
     "text": "[V] 1[W] + 3[D] + [Mod]."
-   },
-   {
-    "label": "Special",
-    "text": "This Action deals **2 extra damage** if the target has Guard."
    }
   ],
   "blocks": [],
@@ -9606,7 +9603,7 @@
     "body": [
      {
       "label": "Effect",
-      "text": "Your next [Power, Strike] Action this turn can have a Distance of 4 / 8 / 12 sq. instead of its own, and on a Tier 3 the target is Pushed 1."
+      "text": "Your next [Power, Strike] Action this turn can have a Distance of 4 / 8 / 12 sq. instead of its own, loses [Melee] and gains [Ranged], and on a Tier 3 the target is Pushed 1."
      }
     ]
    }

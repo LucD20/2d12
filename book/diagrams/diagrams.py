@@ -743,7 +743,7 @@ def book_diagram(name):
     if name == 'difficult':
         fig, _ = difficult_diagram(); return wrap([fig])
     if name == 'wall-break':
-        figs, _ = wall_break_diagram(); return wrap(figs, 'Y pushes G east into a wall (Threshold 5). Brown squares are standing wall squares; the dashed square is broken. Left: 3 squares spent (6 damage) break the wall, and G continues 2 squares. Right: 2 squares (4 damage) do not reach 5, so the wall holds.')
+        figs, _ = wall_break_diagram(); return wrap(figs, 'Y pushes G east into a wall (Threshold 5). Brown squares are standing wall squares; dashed squares are broken. Left: 3 squares spent (6 damage) break one wall square, and G continues 2 squares. Middle: 2 squares (4 damage) do not reach 5, so the wall holds. Right: a Large (2×2) creature pushed 7 spends 3 + 3 squares (12 damage) to break both wall squares in its path and continues 1 square.')
     if name == 'wall-area':
         figs, _ = wall_area_diagram(); return wrap(figs, 'A Wall 5. Brown squares are valid wall squares; red squares break the placement rule (X).')
     raise KeyError(f'no diagram called {name}')
@@ -761,7 +761,14 @@ def wall_break_diagram():
     for r in (0, 1, 2): b.cell(r, 3, 'gobj'); b.text(r, 3, '5', cls='gtok', size=10)
     b.token(1, 1, 'Y', 'ally'); b.token(1, 2, 'G', 'enemy')
     b.mark(3.0, 1.5, 'x')
-    return [a.figure(), b.figure()], None
+    # Panel 3: Large (2x2) creature Pushed 7 into two Threshold 5 wall squares -> 3+3 sq break both, 1 sq moves it forward
+    c = Svg(4, 6, 30, 'Large (2×2) Pushed 7 vs. two Threshold 5 squares: 3 + 3 squares (12 dmg) break both; G advances 1 square')
+    for r in (0, 3): c.cell(r, 3, 'gobj'); c.text(r, 3, '5', cls='gtok', size=10)
+    for r in (1, 2): c.cell(r, 3, 'gstop'); c.outline([(r, 3)], 'gdash'); c.text(r, 3, '1')
+    c.token(1, 0, 'Y', 'ally'); c.token_big(1, 1, 2, 'G', 'enemy')
+    c.outline([(1, 2), (1, 3), (2, 2), (2, 3)], 'gend')
+    c.arrow((2.0, 2.0), (3.0, 2.0))
+    return [a.figure(), b.figure(), c.figure()], None
 
 def wall_area_diagram():
     # Panel 1: Valid Wall 5 (bends on full sides)

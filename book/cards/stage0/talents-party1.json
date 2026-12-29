@@ -18,107 +18,104 @@
    ],
    "distance": "Weapon",
    "target": "The triggering enemy",
-   "body": [
-    {
-     "label": "Interrupt",
-     "text": "An enemy within your Reach would leave a square during a [Move] Action, or would use the Stand Action."
-    },
-    {
-     "label": "Effect",
-     "text": "Make a [Melee] Basic Attack against the target."
-    }
-   ]
-  },
-  {
-   "name": "Vicious Swing",
-   "category": "Combat Talent",
-   "level": 1,
-   "talent": true,
-   "flavor": "You plant your boots and pour your whole weight into one crushing blow.",
-   "frequency": "Round",
-   "cost": "2 AP",
-   "traits": [
-    "arms",
-    "melee",
-    "strike",
-    "weapon"
-   ],
-   "distance": "Weapon",
-   "target": "One creature",
-   "body": [
-    {
-     "label": "Attack",
-     "text": "Arms vs. Armor Defense"
-    },
-    {
-     "label": "Tier 1",
-     "text": "[V] [Mod]."
-    },
-    {
-     "label": "Tier 2",
-     "text": "[V] 1[W] + 1[D] + [Mod]."
-    },
-    {
-     "label": "Tier 3",
-     "text": "[V] 1[W] + 3[D] + [Mod]."
-    },
-    {
-     "label": "Special",
-     "text": "This Action deals **2 extra damage** if the target has Guard."
-    }
-   ]
-  },
-  {
-   "name": "Reach Spell",
-   "category": "Combat Talent",
-   "level": 1,
-   "talent": true,
-   "flavor": "You stretch your casting across the field.",
-   "frequency": "Round",
-   "cost": "1 AP",
-   "traits": [
-    "focus"
-   ],
-   "target": "You",
-   "body": [
-    {
-     "label": "Effect",
-     "text": "Your next [Spell] Action this turn has **double** the Distance its card writes (with range bands, only the first band doubles); [[Overcast|Carry]] adds to that."
-    }
-   ]
-  },
-  {
-   "name": "Weapon Infusion",
-   "category": "Combat Talent",
-   "level": 1,
-   "talent": true,
-   "flavor": "You shape raw power into a blade, spear, or hurled javelin.",
-   "frequency": "Round",
-   "cost": "0 AP",
-   "traits": [
-    "focus"
-   ],
-   "target": "You",
-   "blocks": [
-    {
-     "heading": "Reach",
-     "body": [
-      {
-       "label": "Effect",
-       "text": "Your next [Power, Strike] Action this turn has a Distance of 2 sq., loses [Ranged] and gains [Melee]."
-      }
-     ]
-    },
-    {
-     "heading": "Thrown",
-     "body": [
-      {
-       "label": "Effect",
-       "text": "Your next [Power, Strike] Action this turn can have a Distance of 4 / 8 / 12 sq. instead of its own, and on a Tier 3 the target is Pushed 1."
-      }
-     ]
-    }
-   ]
-  }
+    "body": [
+     {
+      "label": "Interrupt",
+      "text": "An enemy you threaten would leave a square during a [Move] Action."
+     },
+     {
+      "label": "Effect",
+      "text": "Make a [Melee] Basic Attack against the target (without adding [Mod] to its damage)."
+     }
+    ]
+   },
+   {
+    "name": "Vicious Swing",
+    "category": "Combat Talent",
+    "level": 1,
+    "talent": true,
+    "flavor": "You plant your boots and pour your whole weight into one crushing blow.",
+    "frequency": "Round",
+    "cost": "2 AP",
+    "traits": [
+     "arms",
+     "melee",
+     "strike",
+     "weapon"
+    ],
+    "distance": "Weapon",
+    "target": "One creature",
+    "body": [
+     {
+      "label": "Attack",
+      "text": "Arms vs. Armor Defense"
+     },
+     {
+      "label": "Tier 1",
+      "text": "[V] [Mod]."
+     },
+     {
+      "label": "Tier 2",
+      "text": "[V] 1[W] + 1[D] + [Mod]."
+     },
+     {
+      "label": "Tier 3",
+      "text": "[V] 1[W] + 3[D] + [Mod]."
+     }
+    ]
+   },
+   {
+    "name": "Reach Spell",
+    "category": "Combat Talent",
+    "level": 1,
+    "talent": true,
+    "flavor": "You stretch your casting across the field.",
+    "frequency": "Round",
+    "cost": "1 AP",
+    "traits": [
+     "focus",
+     "spellweave"
+    ],
+    "target": "You",
+    "body": [
+     {
+      "label": "Effect",
+      "text": "Your next [Spell] Action this turn has **double** the Distance its card writes (with range bands, only the first band doubles); [[Overcast|Carry]] adds to that."
+     }
+    ]
+   },
+   {
+    "name": "Weapon Infusion",
+    "category": "Combat Talent",
+    "level": 1,
+    "talent": true,
+    "flavor": "You shape raw power into a blade, spear, or hurled javelin.",
+    "frequency": "Round",
+    "cost": "0 AP",
+    "traits": [
+     "focus"
+    ],
+    "target": "You",
+    "blocks": [
+     {
+      "heading": "Reach",
+      "body": [
+       {
+        "label": "Effect",
+        "text": "Your next [Power, Strike] Action this turn has a Distance of 2 sq., loses [Ranged] and gains [Melee]."
+       }
+      ]
+     },
+     {
+      "heading": "Thrown",
+      "body": [
+       {
+        "label": "Effect",
+        "text": "Your next [Power, Strike] Action this turn can have a Distance of 4 / 8 / 12 sq. instead of its own, loses [Melee] and gains [Ranged], and on a Tier 3 the target is Pushed 1."
+       }
+      ]
+     }
+    ]
+   }
  ]
 }

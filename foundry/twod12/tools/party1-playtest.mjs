@@ -159,10 +159,10 @@ export const PARTY1_CARDS = [
     distance: "Weapon",
     target: "The triggering enemy",
     body: [
-      { label: "Interrupt", text: "An enemy within your Reach would leave a square during a [Move] Action, or would use the Stand Action." },
-      { label: "Effect", text: "Make a [Melee] Basic Attack against the target." }
+      { label: "Interrupt", text: "An enemy you threaten would leave a square during a [Move] Action." },
+      { label: "Effect", text: "Make a [Melee] Basic Attack against the target (without adding [Mod] to its damage)." }
     ],
-    foundry: { img: "icons/svg/sword.svg", folder: "Weaponmaster (Playtest)", trigger: { moment: "movement", when: ["user:enemy"], also: [{ moment: "actionUse", when: ["user:enemy", "action:name:stand"] }] }, reactsTo: "user", version: { sub: [["Make a [Melee] Basic Attack", "Make a [Melee] @Use[Basic Attack|ap:0|label:Basic Attack]"]] }, automation: "gold", automationNote: "v0.0.868 (E14): offered by itself in the Reactions message when an enemy within your weapon's Reach (its Distance, Weapon) would leave a square with their own Move Action, or would use Stand; Use: the Basic Attack against them (its button on the card, no AP)." }
+    foundry: { img: "icons/svg/sword.svg", folder: "Weaponmaster (Playtest)", trigger: { moment: "movement", when: ["user:enemy"] }, reactsTo: "user", version: { sub: [["Make a [Melee] Basic Attack", "Make a [Melee] @Use[Basic Attack|ap:0|label:Basic Attack]"]] }, automation: "gold", automationNote: "v0.0.868 (E14): offered by itself in the Reactions message when an enemy you threaten would leave a square with their own Move Action; Use: the Basic Attack against them (no AP, without adding [Mod] to its damage)." }
   },
   {
     name: "Vicious Swing",
@@ -180,11 +180,9 @@ export const PARTY1_CARDS = [
       { label: "Attack", text: "Arms vs. Armor Defense" },
       { label: "Tier 1", text: "[V] [Mod]." },
       { label: "Tier 2", text: "[V] 1[W] + 1[D] + [Mod]." },
-      { label: "Tier 3", text: "[V] 1[W] + 3[D] + [Mod]." },
-      { label: "Special", text: "This Action deals **2 extra damage** if the target has Guard." }
+      { label: "Tier 3", text: "[V] 1[W] + 3[D] + [Mod]." }
     ],
-    foundry: { img: "icons/svg/axe.svg", folder: "Weaponmaster (Playtest)", automation: "gold", automationNote: "the Attack and each Tier's damage; against a target with Guard, 2 extra damage of the Action's pool and subtype (v0.0.863: target:guard).",
-      rules: [{ ruleType: "rolls", whoseRolls: "theirs", when: ["action:name:vicious-swing", { atLeast: ["target:guard", 1] }], extraDamage: [{ dice: "2", asAction: true }] }] }
+    foundry: { img: "icons/svg/axe.svg", folder: "Weaponmaster (Playtest)", automation: "gold", automationNote: "the Attack and each Tier's damage." }
   },
 
   /* ------------------------------------------------------------------ Witch (Tirza) */
@@ -358,7 +356,7 @@ export const PARTY1_CARDS = [
     flavor: "You stretch your casting across the field.",
     frequency: "Round",
     cost: "1 AP",
-    traits: ["focus"],
+    traits: ["focus", "spellweave"],
     target: "You",
     body: [
       { label: "Effect", text: "Your next [Spell] Action this turn has **double** the Distance its card writes (with range bands, only the first band doubles); [[Overcast|Carry]] adds to that." }
@@ -619,7 +617,7 @@ export const PARTY1_CARDS = [
     // [Power, Strike] Action ends. Draft text: "Your next [Power, Strike] Action this turn takes a weapon form—choose one: Reach (...); or Thrown (...)."
     blocks: [
       { heading: "Reach", body: [{ label: "Effect", text: "Your next [Power, Strike] Action this turn has a Distance of 2 sq., loses [Ranged] and gains [Melee]." }], foundry: { fx: { all: ["{{fx:Weapon Infusion (Reach)}}"] } } },
-      { heading: "Thrown", body: [{ label: "Effect", text: "Your next [Power, Strike] Action this turn can have a Distance of 4 / 8 / 12 sq. instead of its own, and on a Tier 3 the target is Pushed 1." }], foundry: { fx: { all: ["{{fx:Weapon Infusion (Thrown)}}"] }, sub: [["@Move[pushed|distance:1]", "Pushed 1"]] /* no button here: the Push is on the next Action's card */ } }
+      { heading: "Thrown", body: [{ label: "Effect", text: "Your next [Power, Strike] Action this turn can have a Distance of 4 / 8 / 12 sq. instead of its own, loses [Melee] and gains [Ranged], and on a Tier 3 the target is Pushed 1." }], foundry: { fx: { all: ["{{fx:Weapon Infusion (Thrown)}}"] }, sub: [["@Move[pushed|distance:1]", "Pushed 1"]] /* no button here: the Push is on the next Action's card */ } }
     ],
     foundry: { img: "icons/svg/sword.svg", folder: "Kineticist (Playtest)", automation: "silver", automationNote: "the form's pick (a Version); its Effect on you until your next [Power, Strike] Action this turn ends: Reach sets the Distance to 2 sq. and swaps [Ranged] for [Melee]; Thrown asks whether the Action has a Distance of 4 / 8 / 12 sq. or its own, and adds a Push 1 button to the card. By hand: press the Push only on Tier 3." }
   }
