@@ -10,19 +10,19 @@ A **Talent** is a choice any character can make, apart from their class. How you
 
 A Talent that gives you Actions is followed by their cards.
 
-@@CARD:Opportunity Attack@@
+### Melee
 
 @@CARD:Vicious Swing@@
 
-@@CARD:Weapon Infusion@@
+@@CARD:Sundering Blow@@
 
-@@CARD:Reach Spell@@
+### Ranged
 
 @@CARD:Take Aim@@
 
-@@CARD:Cold Domain@@
+@@CARD:Ricochet@@
 
-@@CARD:Rime Strike@@
+### Defense
 
 @@CARD:Shared Burden@@
 
@@ -30,7 +30,23 @@ A Talent that gives you Actions is followed by their cards.
 
 @@CARD:Bear the Blow@@
 
-@@CARD:Ricochet@@
+@@CARD:Interpose@@
+
+### Tactics
+
+@@CARD:Opportunity Attack@@
+
+### Magic
+
+@@CARD:Weapon Infusion@@
+
+@@CARD:Reach Spell@@
+
+### Domain
+
+@@CARD:Cold Domain@@
+
+@@CARD:Rime Strike@@
 
 ## Skill Talents in the Skills Chapter
 

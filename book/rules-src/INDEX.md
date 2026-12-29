@@ -25,7 +25,7 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | 19-weaponmaster.md | Weaponmaster | weaponmaster |  | 2.1 | 59 |
 | 20-kineticist.md | Kineticist | kineticist |  | 3.3 | 70 |
 | 21-witch.md | Witch | witch |  | 2.2 | 49 |
-| 22-talents.md | Playtest Talents | talents |  | 0.8 | 38 |
+| 22-talents.md | Playtest Talents | talents |  | 1.0 | 54 |
 
 ## 01-roll.md: Chapter 1: The Roll
 
@@ -526,6 +526,12 @@ Action cards: Hexing Stare (38, Witch Feature 1, Round); Lay a Hex (40, Witch Fe
 ## 22-talents.md: Playtest Talents
 
 - 9: ## Combat Talents
-- 35: ## Skill Talents in the Skills Chapter
+- 13:   ### Melee
+- 19:   ### Ranged
+- 25:   ### Defense
+- 35:   ### Tactics
+- 39:   ### Magic
+- 45:   ### Domain
+- 51: ## Skill Talents in the Skills Chapter
 
-Action cards: Opportunity Attack (13, Combat Talent 1, Round); Vicious Swing (15, Combat Talent 1, Round); Weapon Infusion (17, Combat Talent 1, Round); Reach Spell (19, Combat Talent 1, Round); Take Aim (21, Combat Talent 1, Round); Cold Domain (23, Combat Talent 1); Rime Strike (25, Combat Talent 1, Round); Shared Burden (27, Combat Talent 1); Oath of Burden (29, Combat Talent 1, Round); Bear the Blow (31, Combat Talent 1, Turn); Ricochet (33, Combat Talent 1, Round)
+Action cards: Vicious Swing (15, Combat Talent 1, Round); Sundering Blow (17, Combat Talent 2, Round); Take Aim (21, Combat Talent 1, Round); Ricochet (23, Combat Talent 1, Round); Shared Burden (27, Combat Talent 1); Oath of Burden (29, Combat Talent 1, Round); Bear the Blow (31, Combat Talent 1, Turn); Interpose (33, Combat Talent 2, Encounter); Opportunity Attack (37, Combat Talent 1, Round); Weapon Infusion (41, Combat Talent 1, Round); Reach Spell (43, Combat Talent 1, Round); Cold Domain (47, Combat Talent 1); Rime Strike (49, Combat Talent 1, Round)

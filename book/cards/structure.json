@@ -4700,6 +4700,33 @@
   "after": [],
   "passive": false
  },
+ "Interpose": {
+  "name": "Interpose",
+  "ranks": null,
+  "escalation": null,
+  "frequency": "Encounter",
+  "flavor": "You throw yourself into the line of fire and shove your ally clear.",
+  "distance": "2 sq.",
+  "area": null,
+  "target": "One ally",
+  "traits": [
+   "move"
+  ],
+  "cost": "1R · 1 Surge",
+  "body": [
+   {
+    "label": "Interrupt",
+    "text": "An enemy uses an Action with no [Area] trait that targets the target and not you."
+   },
+   {
+    "label": "Effect",
+    "text": "You Advance up to 2 squares (ignoring Difficult Terrain, without triggering Reactions) into the target's square and Reposition them 1 square into an unoccupied square of your choice; if they can't be moved or you can't fit in their space, you instead move into an unoccupied square adjacent to them. You become the Action's target instead (it still resolves against you even if you are outside its Distance or Line of Effect), and reduce that Action's damage to you by 3 (minimum 0)."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
+ },
  "Jeer": {
   "name": "Jeer",
   "ranks": null,
@@ -8370,6 +8397,56 @@
   "blocks": [],
   "after": [],
   "passive": true
+ },
+ "Sundering Blow": {
+  "name": "Sundering Blow",
+  "ranks": null,
+  "escalation": null,
+  "frequency": "Round",
+  "flavor": "You drive your weapon straight through the barrier and into whoever was hiding behind it.",
+  "distance": "Weapon",
+  "area": null,
+  "target": "One creature or one square of a solid [Wall]",
+  "traits": [
+   "arms",
+   "melee",
+   "weapon",
+   "strike"
+  ],
+  "cost": "2 AP · 1 Surge",
+  "body": [
+   {
+    "label": "Requirement",
+    "text": "You wield a Melee weapon that deals Blunt damage."
+   },
+   {
+    "label": "Special",
+    "text": "If you target a square of a solid created [Wall] (created during this encounter), it breaks automatically (no roll), and you may make this Strike against one creature in a square adjacent to the broken square that is farther from you than the broken square (ignoring your weapon's Range for that square and ignoring Cover from the rest of that Wall)."
+   },
+   {
+    "label": "Attack",
+    "text": "Arms vs. Armor Defense"
+   },
+   {
+    "label": "Tier 1",
+    "text": "[V] 1d4!."
+   },
+   {
+    "label": "Tier 2",
+    "text": "[V] 1[W] + 1[D] + [Mod]."
+   },
+   {
+    "label": "Tier 3",
+    "text": "[V] 1[W] + 2[D] + [Mod]; Pushed 2."
+   },
+   {
+    "label": "Critical",
+    "text": "[V] 1d10!; Prone."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
  },
  "Sure Step": {
   "name": "Sure Step",

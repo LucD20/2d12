@@ -79,11 +79,11 @@ A spell follows the rules for [Ranged] Actions (Doomed while [[Engaged]], the Pr
 
 ## Surge
 
-Every PC has **Surge**, but only spells spend it.
+Every PC has **Surge**; spells and some Talents spend it.
 
 - **Start:** you start every encounter with Surge equal to your Escalation (see [[Escalation]]). Medium and Heavy armor lower it (see [[Armor Categories and Drawbacks]]).
 - **Gaining:** at the start of every round after the first, if you aren't Unconscious, you gain 1 Surge. You also gain 1 whenever a Critical or any other effect raises your Escalation; a raise that does nothing because your Escalation is already 6 gives none.
-- **Spending:** spending Surge doesn't lower your Escalation. A spell that costs Surge writes the cost beside its AP ("2 AP · 1 Surge"), and each stretch has its own (see [[Overcast]]).
+- **Spending:** spending Surge doesn't lower your Escalation. An Action that costs Surge writes the cost beside its AP ("2 AP · 1 Surge"), and each spell stretch has its own (see [[Overcast]]).
 - **The end:** your Surge is gone when the encounter ends.
 
 **Zenith spells.** A spell with the **Encounter Zenith** or **Daily Zenith** Frequency spends one of your [[Zenith]] uses of that kind. A Zenith spell may also print a Surge cost beside its AP, and you still pay Surge to [[Overcast]] it.
