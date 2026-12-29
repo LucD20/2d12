@@ -2769,7 +2769,7 @@
   "ranks": "Veil 1 • Thaumaturgy 1",
   "escalation": null,
   "frequency": "Round",
-  "flavor": "A split-second vision of their own ruin freezes their nerve.",
+  "flavor": "A rapid cascade of visions of their own ruin fractures their nerve.",
   "distance": "6 sq.",
   "area": null,
   "target": "One creature",
@@ -2789,11 +2789,11 @@
    },
    {
     "label": "Tier 1",
-    "text": "[R] 2d6! Ps; Daunted of you (1 round)."
+    "text": "[R] 3d4! Ps; Daunted of you (1 round)."
    },
    {
     "label": "Tier 2",
-    "text": "[R] 1d8! Ps; Daunted of you (EoT)."
+    "text": "[R] 2d4! Ps; Daunted of you (EoT)."
    },
    {
     "label": "Tier 3",
@@ -3580,15 +3580,15 @@
    },
    {
     "label": "Tier 1",
-    "text": "[V] 2d6! Un; Winded 1 (1 round)."
+    "text": "[V] 4 + 1d6! Un; Winded 1 (1 round)."
    },
    {
     "label": "Tier 2",
-    "text": "[V] 1d8! Un; Winded 1 (EoT)."
+    "text": "[V] 2 + 1d4! Un; Winded 1 (EoT)."
    },
    {
     "label": "Tier 3",
-    "text": "[V] 1d4! Un."
+    "text": "[V] 3 Un."
    },
    {
     "label": "Overreach",
@@ -6902,7 +6902,7 @@
   "body": [
    {
     "label": "Effect",
-    "text": "When cast and at the start of each of the target's turns while sustained, if they are on solid ground, they gain Guard 2. While sustained and on solid ground, they also have +2 Steadiness and gain 1 Boon on Body Saves."
+    "text": "When cast and at the start of each of the target's turns while sustained, if they are on solid ground, they gain Guard 3. While sustained and on solid ground, they also have +2 Steadiness and gain 1 Boon on Body Saves."
    },
    {
     "label": "Overcast",
@@ -9218,7 +9218,7 @@
    "spell",
    "sustained"
   ],
-  "cost": "2 AP",
+  "cost": "1 AP",
   "body": [
    {
     "label": "Effect",
