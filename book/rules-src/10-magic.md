@@ -69,7 +69,7 @@ A spell with the **Innate** trait can be cast without its ranks. It is still a s
 
 **A casting is noticed.** Every creature that can perceive you knows that you are casting, and on whom. The same goes for a spell with an Area or with no target. **Subtle** hides the casting; whatever the spell does can still be seen.
 
-**Knowing the spell.** When you notice a casting, you know the spell's Path if your rank in it is at least the one the spell writes, and its School the same way. If you meet every rank, you know which spell it is. This takes no roll and no Action. Noticing a casting doesn't let you stop it: only an Action or a Talent that says so does.
+**Knowing the spell.** When you notice a casting, you know the spell's Path if your rank in it is at least the casting's, and its School the same way. If you meet every rank, you know which spell it is. This takes no roll and no Action. Noticing a casting doesn't let you stop it: only an Action or a Talent that says so does.
 
 ### Spells and Range
 

@@ -45,7 +45,7 @@ To use an Action with the Handle trait, you must be able to use your hands (or s
 
 ### Illusion
 
-An **Illusion** tricks your senses directly, not just the environment: knowing an Action is an Illusion doesn't stop your eyes or mind from reacting to it. If you know the spell (your ranks in its Path and School are at least the casting's ranks; see [[Casting|Chapter 10]]), you gain **1 Boon** on Saves against it.
+An **Illusion** tricks your senses directly, not just the environment: knowing an Action is an Illusion doesn't stop your eyes or mind from reacting to it. If you noticed the casting and know the spell (your ranks in its Path and School are at least the casting's ranks; see [[Casting|Chapter 10]]), you gain **1 Boon** on Saves against it, and its rolls against you take **1 Bane**. Being told an Action is an Illusion doesn't grant this.
 
 ### Incanted
 

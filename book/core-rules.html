@@ -2258,7 +2258,7 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <h3 id="handle">Handle</h3>
 <p>To use an Action with the <span class="trhl" style="--tc:var(--g-requires)">Handle</span> trait, you must be able to use your hands (or similar appendages). You also need a <strong>hand free</strong> to make any Action with this trait. Releasing an object costs no AP (Release). <strong>One exception:</strong> stowing an object you hold, or swapping it for another you carry (Interact), needs no free hand: the hand that holds the object does it. With both hands full you can stow one weapon, or swap it for another.</p>
 <h3 id="illusion">Illusion</h3>
-<p>An <strong>Illusion</strong> tricks your senses directly, not just the environment: knowing an Action is an Illusion doesn't stop your eyes or mind from reacting to it. If you know the spell (your ranks in its Path and School are at least the casting's ranks; see <a class="xref" href="#casting">Chapter 10</a>), you gain <strong><span class="kw-boon">1 Boon</span></strong> on Saves against it.</p>
+<p>An <strong>Illusion</strong> tricks your senses directly, not just the environment: knowing an Action is an Illusion doesn't stop your eyes or mind from reacting to it. If you noticed the casting and know the spell (your ranks in its Path and School are at least the casting's ranks; see <a class="xref" href="#casting">Chapter 10</a>), you gain <strong><span class="kw-boon">1 Boon</span></strong> on Saves against it, and its rolls against you take <strong><span class="kw-bane">1 Bane</span></strong>. Being told an Action is an Illusion doesn't grant this.</p>
 <h3 id="incanted">Incanted</h3>
 <p>To use an Action with the <span class="trhl" style="--tc:var(--g-requires)">Incanted</span> trait, you must be able to speak.</p>
 <h3 id="last-gasp">Last Gasp</h3>
@@ -2904,6 +2904,10 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <tr>
 <td><a class="xref" href="#ignoring-guard"><strong>Ignoring <span class="kw-guard">Guard</span></strong></a></td>
 <td>Damage that ignores <span class="kw-guard">Guard</span> goes past it and leaves it as it is. Damage that ignores N <span class="kw-guard">Guard</span> counts the <span class="kw-guard">Guard</span> as N lower: the <span class="kw-guard">Guard</span> takes, and loses, only what it would at that value.</td>
+</tr>
+<tr>
+<td><a class="xref" href="#illusion"><strong>Illusion</strong></a></td>
+<td>A trait: tricks your senses directly. If you noticed the casting and know the spell, you gain <span class="kw-boon">1 Boon</span> on Saves against it and its rolls against you take <span class="kw-bane">1 Bane</span>; being told doesn't grant this.</td>
 </tr>
 <tr>
 <td><a class="xref" href="#immobilized"><strong>Immobilized</strong></a></td>
@@ -3720,7 +3724,7 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <h2 id="casting">Casting</h2>
 <p><strong>Hands and voice.</strong> Every spell has the <strong><a class="xref" href="#handle">Handle</a></strong> and <strong><a class="xref" href="#incanted">Incanted</a></strong> traits unless <a class="xref" href="#subtle">Subtle</a> removes them: you need a free hand and you must be able to speak.</p>
 <p><strong>A casting is noticed.</strong> Every creature that can perceive you knows that you are casting, and on whom. The same goes for a spell with an Area or with no target. <strong>Subtle</strong> hides the casting; whatever the spell does can still be seen.</p>
-<p><strong>Knowing the spell.</strong> When you notice a casting, you know the spell's Path if your rank in it is at least the one the spell writes, and its School the same way. If you meet every rank, you know which spell it is. This takes no roll and no Action. Noticing a casting doesn't let you stop it: only an Action or a Talent that says so does.</p>
+<p><strong>Knowing the spell.</strong> When you notice a casting, you know the spell's Path if your rank in it is at least the casting's, and its School the same way. If you meet every rank, you know which spell it is. This takes no roll and no Action. Noticing a casting doesn't let you stop it: only an Action or a Talent that says so does.</p>
 <h3 id="spells-and-range">Spells and Range</h3>
 <p>A spell follows the rules for [<span class="trhl" style="--tc:var(--g-requires)">Ranged</span>] Actions (<span class="kw-neg">Doomed</span> while <a class="xref" href="#engaged">Engaged</a>, the Prone target's <span class="kw-bane">Bane</span>) only when its card has the <span class="trhl" style="--tc:var(--g-requires)">Ranged</span> trait. A spell without Ranged or Melee is cast freely while you are Engaged. Neither needs a weapon.</p>
 <p><strong>Range bands.</strong> Some spells print their Distance in three numbers, as a ranged weapon does: <strong>Distance: 6 / 12 / 18 sq.</strong> is a normal range of 6, a far range of 12 (<span class="kw-bane">1 Bane</span>) and a maximum range of 18 (<span class="kw-bane">2 Banes</span>) (see <a class="xref" href="#weapon-range">Weapon Range</a>). A spell that prints one number has only a normal range. On a [<span class="trhl" style="--tc:var(--g-requires)">Ranged</span>] Save spell, those <span class="kw-bane">Banes</span> become <span class="kw-boon">Boons</span> on the target's Save (<span class="kw-boon">1 Boon</span> at far range, <span class="kw-boon">2 Boons</span> at maximum range).</p>

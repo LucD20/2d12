@@ -122,6 +122,7 @@
 | [[Hiding\|**Hidden or Unsensed from Hide**]] | What Hide gives against one creature; it ends when that creature gains Sight of you without High Cover, finds you (Seek, Point Out), or after you use an Action that isn't [Subtle]. |
 | [[Hindered\|**Hindered**]] | Your Speed is halved. Hindered X: your Speed is reduced by X instead, to a minimum of 1. Halving and a reduction don't stack (the lower applies). |
 | [[Ignoring Guard\|**Ignoring Guard**]] | Damage that ignores Guard goes past it and leaves it as it is. Damage that ignores N Guard counts the Guard as N lower: the Guard takes, and loses, only what it would at that value. |
+| [[Illusion\|**Illusion**]] | A trait: tricks your senses directly. If you noticed the casting and know the spell, you gain 1 Boon on Saves against it and its rolls against you take 1 Bane; being told doesn't grant this. |
 | [[Immobilized\|**Immobilized**]] | No Move Actions or Evade, and a movement you are making ends; Break Free (1 AP [Move], a Body or Instinct roll against the Action DC of the Action that Immobilized you) ends it, used by you or by an ally that has you within their Reach; a Forced Movement or a Reposition moves you only with a roll that also beats that Action DC. |
 | [[Resistance, Weakness and Immunity\|**Immunity**]] | Immunity (subtype): damage of that subtype is 0 for you. |
 | [[Imperiled\|**Imperiled**]] | Barely avoided a Deadly Hazard: all your Rolls are Doomed and you are Vulnerable 3 until you are no longer in the hazard. |
