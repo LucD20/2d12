@@ -4,7 +4,7 @@
 A **Talent** is a choice any character can make, apart from their class. How you take Talents, their categories and the slots of the level list are in [[Talents|Chapter 5]].
 
 > [!note]
-> **A playtest document.** Only the Talents of the playtest PCs are written, all Combat Talents. Every number is provisional until the playtest.
+> **A playtest document.** These are the first Combat Talents written for the playtest. Every number is provisional until the playtest.
 
 ## Combat Talents
 
@@ -58,7 +58,7 @@ A Talent that gives you Actions is followed by their cards.
 
 ### Domain
 
-Domain Talents reflect a character's homeland, faith, or oath rather than a hard Path prerequisite.
+Domain Talents reflect a character's homeland, faith or oath, and have no Path prerequisite.
 
 @@CARD:Cold Domain@@
 

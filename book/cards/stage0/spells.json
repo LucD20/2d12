@@ -203,7 +203,7 @@
    "body": [
     {
      "label": "Special",
-     "text": "Prone's Bane doesn't apply to this Action. If the target is Prone, Immobilized, or occupies a square of physical Difficult Terrain on the ground, use the second damage line instead."
+     "text": "Prone's Bane doesn't apply to this Action. If the target is Prone, Immobilized, or occupies a square of Difficult Terrain on solid ground (not Darkness or a creature's space), use the second damage line instead."
     },
     {
      "label": "Attack",
@@ -215,11 +215,11 @@
     },
     {
      "label": "Tier 2",
-     "text": "[V] 1d6! Co (or [V] 1d8! Co)."
+     "text": "[V] 1d8! Co (or [V] 1d10! Co)."
     },
     {
      "label": "Tier 3",
-     "text": "[V] 2d6! Co (or [V] 2d8! Co)."
+     "text": "[V] 1d8! + 1d4! Co (or [V] 2d8! Co)."
     },
     {
      "label": "Critical",
@@ -349,7 +349,7 @@
    "body": [
     {
      "label": "Effect",
-     "text": "For 2 rounds, a wall of ice rises in the Wall [Wall: Low, 5 or 1 AP]."
+     "text": "For 2 rounds, ice rises in the Area [Wall: Low, 5 or 1 AP]."
     }
    ],
    "overcast": {
@@ -430,7 +430,7 @@
    "body": [
     {
      "label": "Effect",
-     "text": "For 2 rounds, you place two linked sigils on unoccupied squares of solid ground within Distance and at most 5 squares apart. Once per movement, when a creature of Size Medium or smaller enters a sigil's square using their own movement, Evade included (not Forced Movement or Reposition), with at least 1 square of movement left, they may spend 1 square of that movement to teleport to the other sigil's square if it is unoccupied. Casting this spell again ends your earlier sigils."
+     "text": "For 2 rounds, you place two linked sigils on unoccupied squares of solid ground within Distance and at most 5 squares apart. Once per movement, when a creature of Size Medium or smaller enters a sigil's square using their own movement, Evade included (not Forced Movement or Reposition), with at least 1 square of movement left, they can spend 1 square of that movement to teleport to the other sigil's square if it is unoccupied. Casting this spell again ends your earlier sigils."
     }
    ],
    "overcast": {
@@ -606,7 +606,7 @@
    "body": [
     {
      "label": "Effect",
-     "text": "While sustained, [Ranged] Actions against the target take 1 Bane (Environment). Once a round, when an enemy's [Ranged] roll against the target gets a Tier 1, the target may Evade 1."
+     "text": "While sustained, [Ranged] Actions against the target take 1 Bane (Environment). Once per turn-cycle, when an enemy's [Ranged] roll against the target gets a Tier 1, the target can Evade 1."
     }
    ],
    "overcast": {
@@ -616,7 +616,7 @@
     "stretches": [
      {
       "surge": 1,
-      "text": "while sustained, the target has Aura 1: your allies in the Aura also gain the 1 Bane (Environment) against [Ranged] Actions."
+      "text": "while sustained, the target has Aura 1: you and your allies in the Aura also gain the 1 Bane (Environment) against [Ranged] Actions."
      }
     ]
    }
@@ -687,7 +687,7 @@
     "stretches": [
      {
       "surge": 1,
-      "text": "while sustained, creatures that end their turn in the Area without trying to leave take [V] 1d4! Pi (once per turn-cycle)."
+      "text": "while sustained, the Area is [HT: Turn] for creatures that end their turn in it without trying to leave: [V] 1d4! Pi."
      }
     ]
    }
@@ -712,7 +712,7 @@
    "body": [
     {
      "label": "Effect",
-     "text": "Choose one end of the Line as downwind (the other is upwind). While sustained, moving toward the upwind end inside the Line is Difficult Terrain. Once per movement, when a creature moves from one square of the Line into the next downwind square, they gain 2 extra squares of movement for that movement. Increase the value of any Forced Movement that moves a creature downwind from or through a square of the Line by 1 (once per Forced Movement)."
+     "text": "Choose one end of the Line as downwind (the other is upwind). While sustained, moving toward the upwind end inside the Line is Difficult Terrain. Once per movement, when a creature moves from one square of the Line into the next downwind square, they gain 2 extra squares of movement for that movement. Increase the value of any Forced Movement that moves a creature downwind from or through a square of the Line by 1 (once per Forced Movement; Steadiness still applies normally)."
     }
    ],
    "overcast": {
@@ -722,7 +722,7 @@
     "stretches": [
      {
       "surge": 1,
-      "text": "when you pay 1 AP to sustain this spell on your turn, you may swap which end is downwind."
+      "text": "when you pay 1 AP to sustain this spell on your turn, you can swap which end is downwind."
      }
     ]
    }
@@ -749,7 +749,7 @@
    "body": [
     {
      "label": "Effect",
-     "text": "While sustained, an illusory wall (2 squares tall) rises in the Wall [Wall: Passable] that is [OT: Hidden] for every creature (you included). Before entering a square of the Wall using their own movement, Evade included, a creature makes a Mind Save against your Power DC: Tier 1, their movement ends in the square before the Wall; Tier 2, their movement ends in the square before the Wall, and their next attempt to enter this Wall succeeds automatically; Tier 3, they cross through, and while sustained the Wall is [OT: Obscured] for them instead of [OT: Hidden]."
+     "text": "While sustained, an illusory barrier (2 squares tall) rises in the Area [Wall: Passable] that is [OT: Hidden] for every creature (you included). Before entering a square of the Area using their own movement, Evade included, a creature makes a Mind Save against your Power DC: Tier 1, their movement ends in the square before it; Tier 2, their movement ends in the square before it, and their next attempt to enter succeeds automatically (stepping it down to [OT: Obscured] for them, as Tier 3); Tier 3, they cross through, and while sustained the Area is [OT: Obscured] for them instead of [OT: Hidden]."
     }
    ],
    "overcast": {
@@ -782,7 +782,7 @@
     "spell"
    ],
    "distance": "6 / 12 / 18 sq.",
-   "target": "Two different creatures within Distance, each within 3 squares of the previous target",
+   "target": "Two different creatures within Distance, each within 3 squares and Line of Effect of the previous target (Cover is checked from the previous target)",
    "body": [
     {
      "label": "Attack",
@@ -790,7 +790,7 @@
     },
     {
      "label": "Tier 1",
-     "text": "[V] 1d4! El (the chain stops)."
+     "text": "[V] 1d4! El; the chain stops."
     },
     {
      "label": "Tier 2",
@@ -807,7 +807,7 @@
    ],
    "overreach": {
     "cost": "[R] 1d6! Nonlethal",
-    "text": "Target three different creatures within Distance (each within 3 squares of the previous target), and the chain doesn't stop on a Tier 1."
+    "text": "Target three different creatures within Distance (each within 3 squares and Line of Effect of the previous target, with Cover checked from the previous target), and the chain doesn't stop on a Tier 1."
    },
    "overcast": {
     "school": [
@@ -826,7 +826,7 @@
    "category": "Spell",
    "level": 1,
    "ranks": "Death 1 • Evocation 1",
-   "flavor": "A hollow bell rings in their chest, sapping their breath—and yours, if you strike it too hard.",
+   "flavor": "A hollow bell rings in their chest, sapping their breath, and yours if you strike it too hard.",
    "frequency": "Round",
    "cost": "2 AP",
    "traits": [
@@ -920,7 +920,7 @@
     "stretches": [
      {
       "surge": 1,
-      "text": "on a Tier 1 or 2, that creature's next Save before the end of their next turn takes 1 Bane (Pressure)."
+      "text": "on a Tier 1 or 2, each affected creature's next Save before the end of their next turn takes 1 Bane (Pressure)."
      }
     ]
    }
@@ -992,7 +992,7 @@
     },
     {
      "label": "Tier 2",
-     "text": "Cancel all Overcast stretches on the spell (their Surge is still spent). If it had no Overcast stretches, its roll takes 2 Banes (Pressure), or its targets gain 2 Boons on their Saves against it; if it has no roll and no Save, the target is Dazed 1."
+     "text": "Cancel all Overcast stretches on the spell (their Surge is still spent; if cancelling Carry puts a target outside the spell's base Distance, the spell is disrupted). The spell's roll also takes 1 Bane (Pressure), or its targets gain 1 Boon on their Saves against it (2 Banes or 2 Boons instead if it had no Overcast stretches); if it has no roll and no Save, the target is Dazed 1."
     },
     {
      "label": "Tier 3",

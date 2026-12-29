@@ -245,7 +245,7 @@
     },
     {
      "label": "Tier 3",
-     "text": "No effect."
+     "text": "No effect (the spell isn't held [Woven])."
     },
     {
      "label": "Special",
@@ -260,7 +260,7 @@
     "stretches": [
      {
       "surge": 1,
-      "text": "While woven, once a round after the target finishes moving with an Action, you may Evade 1."
+      "text": "While woven, once a round after the target finishes moving with an Action, you can Evade 1."
      }
     ]
    }
@@ -288,11 +288,11 @@
     },
     {
      "label": "Tier 1",
-     "text": "[R] 2d6! Ps. For 2 rounds, the target's [Strike] Actions deal 3 less damage to each target (minimum 0), and the target is Hindered 1 and takes 1 Bane on all Rolls."
+     "text": "[R] 2d6! Ps; for 2 rounds, the target's [Strike] Actions deal 3 less damage to each target (minimum 0), and the target is Hindered 1 and takes 1 Bane on all Rolls."
     },
     {
      "label": "Tier 2",
-     "text": "[R] 1d8! Ps. For 1 round, the target's [Strike] Actions deal 3 less damage to each target (minimum 0)."
+     "text": "[R] 1d8! Ps; for 1 round, the target's [Strike] Actions deal 3 less damage to each target (minimum 0)."
     },
     {
      "label": "Tier 3",

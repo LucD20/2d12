@@ -25,7 +25,7 @@ Vigor and Resolve are not separate pools. All damage reduces the same Health Poo
 Record every point of damage as:
 
 - **Vigor** or **Resolve** (see [[Damage Types]])
-- **Lethal** or **Nonlethal**
+- **Lethal**, **Nonlethal** or **Phantom** (tracked per dealer; see [[Phantom]])
 
 Damage is **Lethal** unless an Action or effect says it is Nonlethal. Lethal and Nonlethal damage both count toward the thresholds and toward your total damage. They never cancel or convert each other. Damage keeps accumulating after you are Down.
 

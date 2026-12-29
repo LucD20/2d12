@@ -320,7 +320,7 @@ A **Buff** is an effect that modifies another Action, such as the 2 Boons that F
 > [!example]
 > Wes wears Heavy armor, which is Bulky (Speed −1), and a spell lowers his Speed by 1: his Speed is 2 lower. A shield's +1 AD and a spell's +1 AD raise his Armor Defense by 2.
 
-**Named bonuses add up to 2.** A bonus to a value can have a name, as Boons and Banes do: Field, Pressure or Support. The name is written in parentheses after the amount it limits: +1 Speed (Field), −1 AD (Pressure). Bonuses with the same name, from different cards, add up to +2 at most; penalties with the same name add up to −2 at most; with different names, and unnamed ones, they add up as usual. [[Named Boons and Banes|Boons and Banes]] follow their own limits.
+**Named bonuses add up to 2.** A bonus to a value can have a name, as Boons and Banes do: Field, Environment, Pressure or Support. The name is written in parentheses after the amount it limits: +1 Speed (Field), −1 AD (Pressure). Bonuses with the same name, from different cards, add up to +2 at most; penalties with the same name add up to −2 at most; with different names, and unnamed ones, they add up as usual. [[Named Boons and Banes|Boons and Banes]] follow their own limits.
 
 For example, Jacob has +1 to every Defense (Support) and +1 AD (Field): his Armor Defense rises by 2. Another card's +1 to every Defense (Support) raises it to 3; a third changes nothing.
 
@@ -370,7 +370,7 @@ An **Encounter Zenith** or a **Daily Zenith** shares its uses with every other Z
 - **Encounter Zenith:** each use lets you use any Encounter Zenith you know. Your uses reset when the encounter ends.
 - **Daily Zenith:** each use lets you use any Daily Zenith you know. Your uses reset when you complete a [[Sleep]].
 
-When you have more than one use, you can spend more than one on the same Zenith. Ordinary **Encounter** and **Daily** Actions keep their own counts and don't spend Zenith uses.
+When you have more than one use, you can spend more than one on the same Zenith. Ordinary **Encounter** and **Daily** Actions keep their own counts and don't spend Zenith uses. [[Staggered]] (Encounter) and Staggered (Daily) also block Encounter Zenith and Daily Zenith respectively.
 
 > [!tbd]
 > No Zenith is written yet: Zeniths start at level 3.

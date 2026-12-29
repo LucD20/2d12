@@ -6,6 +6,16 @@ Current version: **v0.1.17**. Tests: `node tools/tests/run.mjs` (703 tests; test
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
+## PACK-ZENITH PARSER BACKLOG (2026-12-29, holistic audit)
+
+Foundry card parser / data-model items deferred from `pack-zenith`:
+
+- [ ] **`Wall` area in `cardgen.mjs`:** support `Wall N` area parsing and map-placement shape (chain of contiguous squares).
+- [ ] **`overreach`:** parse and render `overreach` (`cost` + `text`) on spell cards, and apply its unreduced Nonlethal Resolve cost after resolution.
+- [ ] **Repeatable Overcast stretches (`"each": true`):** allow buying an Overcast stretch marked `"each": true` more than once per casting (Twin Sigils, Veil Wall).
+- [ ] **`Hoarfrost` parenthetical damage:** parse conditional alternate damage lines (`[V] 1d4! Co (or [V] 1d6! Co).`) in `cardgen.mjs` / `load.mjs`.
+- [ ] **`Spell Snag` `Action DC`:** support `Power vs. Action DC` as a roll target in `cardgen.mjs` / roll resolution.
+
 ## FOUND BY THE TEST RESET (2026-12-28, on v0.1.23, `pack-test-reset`; nothing fixed yet, Lucas hasn't said)
 
 Each one in full (what, where, how to see it, how sure): `test-reset/bugs-<group>.md`. Seen by the headless tests, not in Foundry. The ids in brackets are red on purpose in t637's `KNOWN`.

@@ -81,9 +81,9 @@ A spell follows the rules for [Ranged] Actions (Doomed while [[Engaged]], the Pr
 
 Every PC has **Surge**; spells and some Talents spend it.
 
-- **Start:** you start every encounter with Surge equal to your Escalation (see [[Escalation]]). Medium and Heavy armor lower it (see [[Armor Categories and Drawbacks]]).
+- **Start:** you start every encounter with Surge equal to your Escalation (see [[Escalation]]). Medium and Heavy armor raise the Surge cost of spells (see [[Armor Categories and Drawbacks]]).
 - **Gaining:** at the start of every round after the first, if you aren't Unconscious, you gain 1 Surge. You also gain 1 whenever a Critical or any other effect raises your Escalation; a raise that does nothing because your Escalation is already 6 gives none.
-- **Spending:** spending Surge doesn't lower your Escalation. An Action that costs Surge writes the cost beside its AP ("2 AP · 1 Surge"), and each spell stretch has its own (see [[Overcast]]).
+- **Spending:** spending Surge doesn't lower your Escalation. An Action that costs Surge writes the cost beside its AP or Reaction cost ("2 AP · 1 Surge", "1R · 1 Surge", "0R · 1 Surge"), and each spell stretch has its own (see [[Overcast]]).
 - **The end:** your Surge is gone when the encounter ends.
 
 **Zenith spells.** A spell with the **Encounter Zenith** or **Daily Zenith** Frequency spends one of your [[Zenith]] uses of that kind. A Zenith spell may also print a Surge cost beside its AP, and you still pay Surge to [[Overcast]] it.
@@ -109,7 +109,9 @@ With ranks above the ones a spell writes, you can cast a stronger version of it.
 
 ### Counter
 
-To **Counter** a spell or magical effect, this casting's rank (the highest of its Path and School ranks, including Heighten) must be at least the target effect's rank (1 for a non-spell magical effect with no printed rank). If a card names specific ranks, such as **Counter (Water vs. Fire)**, compare those ranks instead. When a Reaction checks whether you can Counter a spell, you learn whether you can before deciding to react.
+To **Counter** a spell or magical effect, this casting's rank (the highest of its Path and School ranks, including Heighten) must be at least the target effect's rank (including any Heighten the target effect used, or 1 for a non-spell magical effect with no printed rank). If a card names specific ranks, such as **Counter (Water vs. Fire)**, compare those ranks instead.
+
+When a Reaction checks whether you can Counter a spell, if you know the spell (your ranks in its Path and School are at least its base ranks), you learn whether you can Counter it and how much Heighten is needed before deciding to react.
 
 ## Overreach
 

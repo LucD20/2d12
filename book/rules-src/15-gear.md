@@ -268,7 +268,7 @@ Your **Armor Defense** is 11 + the Defense points you put in it (see [[Defense P
 | **Heavy** | **Bulky**, **Draining**, **Noisy**, **Stiff**. Every Heavy armor also gives you [[Resistance, Weakness and Immunity\|Resistance]] Slash 2. |
 
 - **Bulky:** your [[Speed]] is reduced by 1.
-- **Draining:** your starting [[Surge]] in each encounter is reduced by 1 (to a minimum of 0). In Heavy armor, the first [[Spells|spell]] you cast on each of your turns also costs 1 more Surge. Draining works only in encounters.
+- **Draining:** the first time you spend [[Surge]] on a [[Spells|spell]] in each encounter, it costs 1 more Surge (in Heavy armor, the first spell you cast on each of your turns costs 1 more Surge as well). Draining works only in encounters.
 - **Noisy:** your Stealth Checks and your [[Hide]] take 1 Bane.
 - **Stiff:** your Athletics Checks to climb and to swim take 1 Bane.
 

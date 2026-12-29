@@ -105,7 +105,7 @@ A **Roll** is anything you roll. There are six kinds, and every roll is exactly 
 | **Signature roll** | An Action with the Signature trait, and not the Save trait. It rolls your Signature Modifier. |
 | **Attribute Action** | Any other Action that rolls: it rolls the Attribute Modifier named by its Body, Mind, Appeal or Instinct trait. A roll a card makes with an Attribute inside an Action (Break Free, Tumble, Rouse) is one too, unless the card names a skill ("Medicine Check"). |
 
-A [[Split]] Action is an Arms roll in Weapon mode or a Power roll in Power mode, depending on the mode you choose when you use it.
+A [[Split]] Action is an Arms roll in Weapon mode or a Power roll in Power mode, depending on the mode you choose when you use it, unless it has the Save or Signature trait.
 
 **A Check, a Save or a DC.** A **Check** is something you try: you choose to act, and roll to see how it goes. A **Save** is something that happens to you: an effect, a hazard or another creature's Action reaches you, and you roll to resist it. When another creature acts against you with a roll of their own (a Shove), you don't roll: they roll against your [[Attribute DCs|Attribute DC]]. What each Attribute's Saves resist: [[The Four Attributes]].
 
@@ -263,6 +263,7 @@ Actions are written as cards. Every card has the same structure, from top to bot
 
 | Label | What the line is |
 |---|---|
+| **Prerequisite** | What you must have to take the Talent or feature; distinct from Requirement, which is checked when you use the Action. |
 | **Requirement** | What must be true to use the card (see [[Requirements]]). |
 | **Interrupt**, **Trigger** | The moment a [[Reactions\|Reaction]] answers. |
 | **Setup** | What happens before the rest of the Action (see [[Setup]]). |

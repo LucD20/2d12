@@ -342,8 +342,8 @@ export const PARTY1_CARDS = [
     target: "One enemy",
     body: [
       { label: "Save", text: "Mind" },
-      { label: "Tier 1", text: "[R] 2d6! Ps. For 2 rounds, the target's [Strike] Actions deal 3 less damage to each target (minimum 0), and the target is Hindered 1 and takes 1 Bane on all Rolls." },
-      { label: "Tier 2", text: "[R] 1d8! Ps. For 1 round, the target's [Strike] Actions deal 3 less damage to each target (minimum 0)." },
+      { label: "Tier 1", text: "[R] 2d6! Ps; for 2 rounds, the target's [Strike] Actions deal 3 less damage to each target (minimum 0), and the target is Hindered 1 and takes 1 Bane on all Rolls." },
+      { label: "Tier 2", text: "[R] 1d8! Ps; for 1 round, the target's [Strike] Actions deal 3 less damage to each target (minimum 0)." },
       { label: "Tier 3", text: "[R] 1d4! Ps." }
     ],
     overcast: { school: ["carry", "echo"], stretches: [{ surge: 1, text: "The target can't use Evade while this spell lasts (EoT on Tier 3)." }] },
@@ -602,7 +602,7 @@ export const PARTY1_CARDS = [
       { label: "Effect", text: "For 1 round, the Area is [OT: Obscured], and whenever a creature inside it spends AP on an Action on their turn during which they don't leave their square, they take [V] 2 Fi after the Action resolves." }
     ],
     overcast: { school: ["carry", "echo", "safe"] },
-    foundry: { img: "icons/svg/fog.svg", folder: "Spells", areaCfg: { targets: "all", keep: true, rounds: 1 }, version: { fx: { all: ["{{fx:Heat Shimmer}}"] } }, automation: "gold", automationNote: "the 2 Burst Zone (1 round): [OT: Obscured] for everyone; a creature inside it has Shimmering Heat, and after they use an Action that doesn't move them, a [V] 2 Fi damage card targets it. By hand: its Overcast (not at rank 1)." }
+    foundry: { img: "icons/svg/fog.svg", folder: "Spells", areaCfg: { targets: "all", keep: true, rounds: 1 }, version: { fx: { all: ["{{fx:Heat Shimmer}}"] } }, automation: "gold", automationNote: "the 2 Burst Zone (1 round): [OT: Obscured] for everyone; a creature inside it has Shimmering Heat, and after they spend AP on an Action on their turn during which they don't leave their square, a [V] 2 Fi damage card targets them. By hand: its Overcast (not at rank 1)." }
   },
   {
     name: "Weapon Infusion",
@@ -798,7 +798,7 @@ export function registerParty1Effects({ add, fxSys, track = () => {} }) {
   track();
 
   add("effects", "effect", "Heat Shimmer", "icons/svg/fog.svg", {
-    description: "<p>Shimmering heat (1 round): the Area is [OT: Obscured] (In, Out and Through). Whenever a creature inside it uses an Action that doesn't move them, they take [V] 2 Fi after the Action resolves.</p>",
+    description: "<p>Shimmering heat (1 round): the Area is [OT: Obscured] (In, Out and Through). Whenever a creature inside it spends AP on an Action on their turn during which they don't leave their square, they take [V] 2 Fi after the Action resolves.</p>",
     where: "onMap",
     zone: { area: "fromAction", shape: "burst", size: 2, inside: [
       { row: "obscuringTerrain", affects: "everyone", alsoOrigin: true, level: "obscured", directions: ["in", "out", "through"] },
@@ -810,8 +810,8 @@ export function registerParty1Effects({ add, fxSys, track = () => {} }) {
 
   // v0.0.788 (Lucas, "Approve all"): what Heat Shimmer's Zone gives a creature inside it: the actionUse moment's damage after a non-moving Action
   add("effects", "effect", "Shimmering Heat", "icons/svg/fire.svg", fxSys(
-    "<p>While you are inside Heat Shimmer: whenever you use an Action that doesn't move you, you take [V] 2 Fi after it resolves.</p>",
-    [{ ruleType: "atMoment", moment: "actionUse", does: "damage", dice: "2", pool: "B", subtype: "Fi", when: [{ not: "action:moved-user" }, "user:is:self"] }], { negative: true }
+    "<p>While you are inside Heat Shimmer: whenever you spend AP on an Action on your turn during which you don't leave your square, you take [V] 2 Fi after it resolves.</p>",
+    [{ ruleType: "atMoment", moment: "actionUse", does: "damage", dice: "2", pool: "B", subtype: "Fi", when: [{ not: "action:moved-user" }, { atLeast: ["action:paid", 1] }, "self:own-turn", "user:is:self"] }], { negative: true }
   ), "Spells");
   track();
 

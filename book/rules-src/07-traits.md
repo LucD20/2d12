@@ -45,7 +45,7 @@ To use an Action with the Handle trait, you must be able to use your hands (or s
 
 ### Illusion
 
-An **Illusion** tricks your senses directly, not just the environment: knowing an Action is an Illusion doesn't stop your eyes or mind from reacting to it. If you noticed the casting and know the spell (your ranks in its Path and School are at least the casting's ranks; see [[Casting|Chapter 10]]), you gain **1 Boon** on Saves against it, and its rolls against you take **1 Bane**. Being told an Action is an Illusion doesn't grant this.
+An **Illusion** tricks your senses directly: knowing an Action is an Illusion doesn't stop your eyes or mind from reacting to it. If you noticed the casting and know the spell (your ranks in its Path and School are at least the casting's ranks; see [[Casting|Chapter 10]]), you gain **1 Boon** on Saves against it, and its rolls against you take **1 Bane**. Being told an Action is an Illusion doesn't grant this.
 
 ### Incanted
 
@@ -113,7 +113,7 @@ A Strike is an Action with the Strike trait: an attack aimed at a creature. You 
 
 ### Subtle
 
-A Subtle Action doesn't draw attention: using it doesn't end [[Hiding|Hide]], while any Action without this trait ends Hide against every creature once it is resolved. [[Assess]], [[Hide]], [[Lean]], [[Seek]] and [[Sneak]] are Subtle. [[Interact]] can be: see its card.
+A Subtle Action doesn't draw attention: using it doesn't end [[Hiding|Hide]], while any Action without this trait ends Hide against every creature once it is resolved. [[Assess]], [[Dismiss]], [[Hide]], [[Lean]], [[Seek]] and [[Sneak]] are Subtle. [[Interact]] can be: see its card.
 
 On a **[Spell]** Action, **Subtle** removes both **[Handle]** and **[Incanted]** (and hides the casting). **Subtle (I)** removes only **[Incanted]**, and **Subtle (H)** removes only **[Handle]**.
 
@@ -127,7 +127,7 @@ An **[Unbound]** effect can't be ended with [[Dismiss]], and you can't cast or u
 
 ### Unfailing
 
-When the roll of an Unfailing Action gets a Tier 1, that use doesn't count toward the Action's Frequency: you can use it again, but not this turn. You still spend its AP, and its Tier 1 still happens. An Encounter Action with Unfailing that gets a Tier 1 is still unspent this encounter.
+When the roll of an Unfailing Action gets a Tier 1, that use doesn't count toward the Action's Frequency: you can use it again, but not this turn. You still spend its AP and other costs, and its Tier 1 still happens. An Encounter Action with Unfailing that gets a Tier 1 is still unspent this encounter.
 
 ### Unsighted
 

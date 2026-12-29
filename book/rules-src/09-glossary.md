@@ -65,15 +65,15 @@
 | [[Desperate\|**Desperate**]] | You are Down and still fighting (some Nonlethal damage, and a Nonlethal blow took you Down): Slowed 1, or your Slowed value + 1 (at most 3). |
 | [[Difficult Terrain\|**Difficult Terrain**]] | Each square counts 1 more (2, or 3 for a second diagonal). An ally's space and an Unconscious creature's are Difficult Terrain; an enemy's space blocks your movement; a dead creature's doesn't affect it. |
 | [[Sight Senses\|**Dim-light Sight**]] | A Sight Sense: Dim light counts as Bright for you. |
+| [[Dismiss\|**Dismiss**]] | A Basic Action (At-will, 1 AP, [Subtle]): end one ongoing spell or [Magical] effect you created, with no sight or Line of Effect needed. Can't end an [Unbound] effect. |
 | [[Disrupting Actions\|**Disrupted**]] | What is left of a disrupted Action doesn't happen, and its AP, its other costs and its use are wasted. |
 | [[Distinct Choices\|**Distinct Choices**]] | A class's Attribute increases go to different Attributes. |
 | [[Divine, Fear, Focus and Magical\|**Divine**]] | A trait with no rules of its own: other rules and features refer to it. |
 | [[Dominant Damage\|**Dominant Damage**]] | Whether you have more Vigor or Resolve damage. |
 | [[Favored and Doomed Rolls\|**Doomed**]] | A roll of 3d12, keeping the two lowest, with no Doubles; Boons and Banes still add to it. Only an effect makes a roll Doomed. |
-| [[Dismiss\|**Dismiss**]] | A Basic Action (At-will, 1 AP, [Subtle]): end one ongoing spell or [Magical] effect you created, with no sight or Line of Effect needed. Can't end an [Unbound] effect. |
 | [[Doubles\|**Doubles**]] | Both d12s match: the tier goes up. |
 | [[Going Down\|**Down**]] | Your total damage equals or goes above your Health Pool. |
-| [[Armor Categories and Drawbacks\|**Draining**]] | A Medium and Heavy armor drawback: your starting Surge is reduced by 1; in Heavy armor, your first spell on each of your turns also costs 1 more Surge. |
+| [[Armor Categories and Drawbacks\|**Draining**]] | A Medium and Heavy armor drawback: the first time you spend Surge on a spell in an encounter costs 1 more Surge; in Heavy armor, your first spell on each of your turns costs 1 more Surge as well. |
 | [[Dying\|**Dying**]] | Down with Vigor as your Dominant Damage: Slowed 1, or your Slowed value + 1 (at most 3); the first time in an encounter, roll on the Dying Table, then collapse or keep fighting. |
 | [[Overcast\|**Echo**]] | An Overcast stretch (1 Surge): +1 round to every duration a spell writes in rounds. |
 | [[Effect Timing\|**Effect**]] | A card's line that happens whenever the card is used, whatever the roll. |
@@ -91,6 +91,7 @@
 | [[End of Encounter\|**EoE**]] | Until the encounter ends. When an encounter ends, every effect in turns or rounds ends with it, and so do Guard and Lingering. |
 | [[End of Turn\|**EoT**]] | Until the end of the turn of the affected creature. |
 | [[Entering a Square\|**Enters a square**]] | A creature's own movement brings them into the square. When you move next to a creature, they have entered nothing. |
+| [[Named Boons and Banes\|**Environment**]] | A named Boon or Bane from weather, ground or the surroundings, such as wind or darkness. Up to 2. |
 | [[Escalation\|**Escalation**]] | A PC's adrenaline, a level from 1 to 6: 1 + the party's Momentum at the start of an encounter, +1 at the start of every round after the first, +1 once an encounter on a Critical. A card that says Escalation N can be used only while it is at least N, and your Escalation die (dE) grows with it. |
 | [[Evade\|**Evade**]] | Movement that doesn't trigger Reactions, in one piece; not into Difficult Terrain; an ally's space counts as normal terrain. |
 | [[Exhausted\|**Exhausted**]] | A condition with a value: less Speed, Banes on all Rolls, a lower Resolve. |
@@ -118,6 +119,7 @@
 | [[Rally Points\|**Heal**]] | To remove damage. The creature chooses which damage. |
 | [[Health Pool\|**Health Pool**]] | The sum of your two thresholds, Vigor and Resolve: all damage reduces it, and you are Down when your total damage equals or goes above it. |
 | [[Senses\|**Hearing**]] | A sense every creature has: you perceive creatures that make noise within 10 squares as Hidden, around corners and through walls, unless a thick wall is between you. |
+| [[Overcast\|**Heighten**]] | An Overcast stretch (1 Surge): this casting counts as up to 2 ranks higher in its Path or School (never above your own rank) for rules that compare ranks. Any spell can use it. |
 | [[Held Magic\|**Held magic**]] | The [Woven] and [Sustained] spells you keep going. They end when you become Bloodied or Strained, when you go Down and when the encounter ends, or on your turn for 0 AP. |
 | [[Senses\|**Hidden**]] | Your Actions against the creature are Doomed; their Actions against you are Favored when they perceive you better than you perceive them (two creatures Hidden to each other are both Doomed). |
 | [[Hide\|**Hide**]] | A Basic Action (Turn, 1 AP, [Subtle]): Instinct against each creature that can't see you (you become Unsensed to them) or against which you have High Cover (Hidden), from Hide. |
@@ -143,7 +145,7 @@
 | [[Lethal and Nonlethal\|**Lethal, Nonlethal**]] | The two kinds of damage. Damage is Lethal unless stated. |
 | [[Light (property)\|**Light**]] | A weapon property: a small one-handed melee weapon; 1 Bane in your off hand instead of 2. |
 | [[Line\|**Line**]] | An area that starts from your square, or from a square you choose when it has a Distance, aimed at any square, written like Line 10: one square per step, the nearest to the segment; ties take one side, chosen before rolling. |
-| [[Line of Effect\|**Line of Effect**]] | A straight line from the center of your square to any corner of the creature's space that nothing blocks (for a larger creature, check each square they occupy). Needed to target a creature, and for anything a card or a feature does to a creature. |
+| [[Line of Effect\|**Line of Effect**]] | A straight line from the center of your square to any corner of the creature's space or target square that nothing blocks (for a larger creature, check each square they occupy). Needed to target a creature, place an effect on a square, and for anything a card or a feature does to a creature. |
 | [[Lingering\|**Lingering**]] | Damage that comes back at the end of each of your turns (Vigor for Bo/In, Resolve for Mi/Ap, unless it writes its pool); Shake Off (1 AP) and a Save against DC 13, or the DC it writes, end it; healing doesn't. Any damage type can linger: Lingerings of different subtypes run together, and of the same subtype the higher average stays; a Shake Off ends one. |
 | [[Linked Actions\|**Linked Action**]] | An Action another Action lets you use as part of it, written with the AP of its Version only when it has more than one, like Seek (1A). It costs no AP. |
 | [[Long\|**Long**]] | A weapon property: 1 Bane (Field) against adjacent creatures, and it doesn't threaten them. |
@@ -169,7 +171,7 @@
 | [[Obscuring Terrain\|**Obscuring Terrain [OT]**]] | Terrain that blurs or blocks Sight (smoke, mist, foliage, heat shimmer). Written [OT: Obscured] or [OT: Hidden, In]; affects In, Out and Through by default. Gives no Cover and doesn't block Line of Effect. |
 | [[Rules Language\|**Origin**]] | The creature that uses an effect (the GM, for a trap or a hazard with no creature behind it). Where an Area spreads from is its Point of Origin. |
 | [[Over heads and under feet\|**Over heads, under feet**]] | A way to place an Emanation, a Burst, a Line or a Cone, for 1 Bane: it affects only what is higher, or only what is lower, than its own height. Placing an area in empty air, touching no creature and nothing solid, costs the same Bane. |
-| [[Overcast\|**Overcast**]] | A spell's line of stretches (Carry, Echo, Safe, its own): each needs a rank above the spell's own and costs Surge, up to your Escalation minus 1 in a casting. |
+| [[Overcast\|**Overcast**]] | A spell's line of stretches (Carry, Echo, Safe, Heighten, its own): each needs a rank above the spell's own and costs Surge, up to your Escalation minus 1 in a casting. |
 | [[Overreach\|**Overreach**]] | A line on some spells: something more, once a casting, for the price it writes (usually Nonlethal Resolve damage that nothing reduces). |
 | [[Paths\|**Path**]] | What a spell's magic is made of (Fire, Air, Water, Earth, Astral, Death, Nature, Veil): a trait on every spell, with a rank you need. |
 | [[Phantom\|**Phantom**]] | A trait and damage kind: Nonlethal damage that can't be switched to Lethal or ordinary Nonlethal; removed (and Minion ticks restored, unless dead) when the dealer goes Down or when the encounter ends. |
@@ -264,10 +266,10 @@
 | [[Subtle\|**Subtle**]] | A Keyword trait: the Action doesn't end Hide. On a spell, it also hides the casting and removes Handle and Incanted. |
 | [[Outcome Tiers\|**Success**]] | A Tier 2 or 3 result. |
 | [[Named Boons and Banes\|**Support**]] | A named Boon from an effect that helps you. Up to 2. |
-| [[Surge\|**Surge**]] | What spells spend: in an encounter you start with your Escalation, gain 1 each round after the first and 1 whenever anything else raises your Escalation. You have none outside an encounter. |
+| [[Surge\|**Surge**]] | What spells and some Talents spend: in an encounter you start with your Escalation, gain 1 each round after the first and 1 whenever anything else raises your Escalation. You have none outside an encounter. |
 | [[Swapping Places\|**Swap squares**]] | Two creatures each enter the square the other left; a Reposition for each, except that a willing creature can be swapped into Hazardous Terrain. |
 | [[Tags\|**Tag**]] | A word on a creature (not an Action) that other rules refer to, such as Profane. A creature, ally or enemy named by a Tag is one with that Tag: "a Goblin ally" is an ally with the Goblin Tag (see [[Tags in a card]]). |
-| [[Talents\|**Talent**]] | A feature any character can take, apart from their class, in the Talent slots of the level list. Only the playtest PCs' Talents (the [[Playtest Talents]] document) and the first [[Skill Talents]] are written. |
+| [[Talents\|**Talent**]] | A feature any character can take, apart from their class, in the Talent slots of the level list (see [[Playtest Talents]] and [[Skill Talents]]). |
 | [[Senses\|**Thick wall**]] | A wall at least 1 square thick: it usually blocks Hearing and Tremorsense. |
 | [[Flanking\|**Threatens**]] | A creature threatens every enemy they have Line of Effect to within the normal range of a Melee weapon, for as long as they wield it; a Non-threatening weapon doesn't (not adjacent ones with a Long weapon). |
 | [[Thrown\|**Thrown**]] | A weapon property: the weapon can be used in hand or thrown, with a Range for each. A thrown weapon leaves your hand and lands in the target's space; Interact picks it up. |
@@ -284,14 +286,14 @@
 | [[Unassuming\|**Unassuming**]] | A weapon property: Checks to carry this weapon openly where weapons aren't welcome are Favored. |
 | [[Unbound\|**Unbound**]] | A trait: can't be ended with Dismiss, and you can't use the Action that created it again while your earlier Unbound effect is still active. |
 | [[Unconscious\|**Unconscious**]] | You can't take Actions, you are Prone, and you drop everything you hold; every creature is Unsensed to you. A sleeping creature is Unconscious. If you are Down, your place in the turn order moves to just before the turn you fell in. |
-| [[Unfailing\|**Unfailing**]] | A trait: when its roll gets a Tier 1, that use doesn't count toward the Action's Frequency, but you can't use it again this turn. You still spend its AP. |
+| [[Unfailing\|**Unfailing**]] | A trait: when its roll gets a Tier 1, that use doesn't count toward the Action's Frequency, but you can't use it again this turn. You still spend its AP and other costs. |
 | [[Unsighted\|**Unsighted**]] | A trait: the Action needs no sight, so Blinded doesn't Doom its Rolls. |
 | [[Senses\|**Unsensed**]] | You can't target the creature; their Actions against you are Favored if you are Clear or Obscured to them. |
 | [[Reading an Action\|**Version**]] | The same Action at another cost. |
 | [[Defenses\|**Vs.**]] | What an Action rolls against: a Defense (Armor Defense, Ward Defense), an Attribute DC of the target ("Body vs. Body DC") or a set DC. |
 | [[Forced Movement and Height\|**Vertical**]] | Before a Forced Movement ("Vertical Pushed 2"): it can move the creature up or down as well. Without it, Forced Movement and Reposition move a creature along what they stand on, measured on the map. |
 | [[Vicious\|**Vicious**]] | A weapon property: on a Critical, a Strike with the weapon adds 1[D]. |
-| [[Visual\|**Visual**]] | A trait: the Action works by being seen. It can't target or affect a creature that can't see you, or one you are Hidden or Unsensed to. |
+| [[Visual\|**Visual**]] | A trait: the Action works by being seen. It can't target or affect a creature that can't see you (or the effect, if it is placed on the map), or one you (or the effect) are Hidden or Unsensed to. |
 | [[Vulnerable\|**Vulnerable**]] | A condition with a value: Actions against you gain that many Boons. Rouse (2 AP) can lower or end it. |
 | [[Wall\|**Wall**]] | An area (Wall X): up to X contiguous squares, each sharing a full side with the previous one and no other square of the Wall; at least half (rounded up) within Distance. |
 | [[Walls\|**Walls [Wall]**]] | A created barrier, written [Wall: Kind, Break] (Low, Full X, or Passable). Solid walls fill whole unoccupied squares on solid ground, have solid corners, and break one square at a time by Threshold damage, AP, or Collision crash-through. |
@@ -304,3 +306,4 @@
 | [[Wounds and the Tables\|**Wound**]] | A result of the Dying or Shattered Table (Body or Mind). |
 | [[Worn and Held Gear\|**Worn / held gear**]] | Gear gives what it gives only while you wear it, or hold it if it is a held item; gear you only carry gives nothing. |
 | [[Held Magic\|**Woven**]] | A trait: you can hold one [Woven] spell at a time. |
+| [[Zenith\|**Zenith**]] | A Frequency (Encounter Zenith or Daily Zenith) whose uses are shared across every Zenith you know of that kind; blocked by Staggered (Encounter) or Staggered (Daily) respectively. |

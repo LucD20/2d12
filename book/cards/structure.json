@@ -68,7 +68,7 @@
   "flavor": "A jagged arc leaps from one foe to the next, snapping back up your arm if you force it farther.",
   "distance": "6 / 12 / 18 sq.",
   "area": null,
-  "target": "Two different creatures within Distance, each within 3 squares of the previous target",
+  "target": "Two different creatures within Distance, each within 3 squares and Line of Effect of the previous target (Cover is checked from the previous target)",
   "traits": [
    "power",
    "ranged",
@@ -85,7 +85,7 @@
    },
    {
     "label": "Tier 1",
-    "text": "[V] 1d4! El (the chain stops)."
+    "text": "[V] 1d4! El; the chain stops."
    },
    {
     "label": "Tier 2",
@@ -101,7 +101,7 @@
    },
    {
     "label": "Overreach",
-    "text": "**[R] 1d6! Nonlethal:** Target three different creatures within Distance (each within 3 squares of the previous target), and the chain doesn't stop on a Tier 1."
+    "text": "**[R] 1d6! Nonlethal:** Target three different creatures within Distance (each within 3 squares and Line of Effect of the previous target, with Cover checked from the previous target), and the chain doesn't stop on a Tier 1."
    },
    {
     "label": "Overcast",
@@ -116,7 +116,7 @@
   "name": "Arcane Initiate",
   "ranks": null,
   "escalation": null,
-  "frequency": "Passive",
+  "frequency": null,
   "flavor": "You open a first door into the weave and pull two spells back through it.",
   "distance": null,
   "area": null,
@@ -125,12 +125,12 @@
   "cost": "Passive",
   "body": [
    {
-    "label": "Requirement",
+    "label": "Prerequisite",
     "text": "You don't already have this Talent (limit 1 pick in Stage 0)."
    },
    {
-    "label": "Effect",
-    "text": "Choose one Path and one School you don't already have: you open both at rank 1 (gaining 2 known spells whose ranks you meet; see Chapter 10, Getting Magic). If your class doesn't open a Path or a School, spells you cast using only the Path and School opened by this Talent cost +1 Surge (stacks with armor drawbacks)."
+    "label": "Passive",
+    "text": "Choose one Path and one School you don't already have: you open both at rank 1 (gaining 2 known spells whose ranks you meet; see Chapter 10, Getting Magic). If your class doesn't open both a Path and a School, spells you cast using only the Path and School opened by this Talent cost +1 Surge (stacks with armor drawbacks)."
    }
   ],
   "blocks": [],
@@ -688,7 +688,7 @@
    },
    {
     "label": "Tier 3",
-    "text": "No effect."
+    "text": "No effect (the spell isn't held [Woven])."
    },
    {
     "label": "Special",
@@ -696,7 +696,7 @@
    },
    {
     "label": "Overcast",
-    "text": "Carry, Echo. **+1 Surge:** While woven, once a round after the target finishes moving with an Action, you may Evade 1."
+    "text": "Carry, Echo. **+1 Surge:** While woven, once a round after the target finishes moving with an Action, you can Evade 1."
    }
   ],
   "blocks": [],
@@ -841,7 +841,7 @@
    },
    {
     "label": "Overcast",
-    "text": "Carry, Safe. **+1 Surge:** while sustained, creatures that end their turn in the Area without trying to leave take [V] 1d4! Pi (once per turn-cycle)."
+    "text": "Carry, Safe. **+1 Surge:** while sustained, the Area is [HT: Turn] for creatures that end their turn in it without trying to leave: [V] 1d4! Pi."
    }
   ],
   "blocks": [],
@@ -1424,7 +1424,7 @@
    },
    {
     "label": "Effect",
-    "text": "Make a Basic Attack with a Melee weapon against a different enemy within Reach."
+    "text": "Make a Basic Attack with a Melee weapon against a different enemy within its Range (counts as a Linked Action)."
    }
   ],
   "blocks": [],
@@ -2326,7 +2326,7 @@
   "body": [
    {
     "label": "Effect",
-    "text": "End one ongoing spell or [Magical] effect you created (needs no sight or Line of Effect). The whole effect ends unless its card says otherwise. You can't Dismiss an [Unbound] effect."
+    "text": "End one ongoing spell or [Magical] effect you created, including Lingering or conditions from your spells (needs no sight or Line of Effect). The whole effect ends for every creature, enemies included, unless its card says otherwise. You can't Dismiss an [Unbound] effect."
    },
    {
     "label": "Special",
@@ -2884,7 +2884,7 @@
    },
    {
     "label": "Overcast",
-    "text": "Carry, Echo. **+1 Surge:** on a Tier 1 or 2, that creature's next Save before the end of their next turn takes 1 Bane (Pressure)."
+    "text": "Carry, Echo. **+1 Surge:** on a Tier 1 or 2, each affected creature's next Save before the end of their next turn takes 1 Bane (Pressure)."
    }
   ],
   "blocks": [],
@@ -2963,7 +2963,7 @@
   "after": [
    {
     "label": "Overcast",
-    "text": "Echo, Safe. **+1 Surge:** Raise a **Stone Slab** in an empty square of the Line (a second one on the 3 AP Version)."
+    "text": "Echo, Safe. **+1 Surge:** Raise a **Stone Slab** [Wall: Full 1, 5 or 2 AP] in an empty square of the Line (a second one on the 3 AP Version; it ends with the Line)."
    }
   ],
   "passive": false
@@ -3388,7 +3388,7 @@
    },
    {
     "label": "Tier 3",
-    "text": "[V] 1[W] + 1[D] + [Mod]."
+    "text": "[V] 1[W] + [Mod]."
    },
    {
     "label": "Effect",
@@ -3422,11 +3422,11 @@
    },
    {
     "label": "Tier 1",
-    "text": "[R] 2d6! Ps. For 2 rounds, the target's [Strike] Actions deal 3 less damage to each target (minimum 0), and the target is Hindered 1 and takes 1 Bane on all Rolls."
+    "text": "[R] 2d6! Ps; for 2 rounds, the target's [Strike] Actions deal 3 less damage to each target (minimum 0), and the target is Hindered 1 and takes 1 Bane on all Rolls."
    },
    {
     "label": "Tier 2",
-    "text": "[R] 1d8! Ps. For 1 round, the target's [Strike] Actions deal 3 less damage to each target (minimum 0)."
+    "text": "[R] 1d8! Ps; for 1 round, the target's [Strike] Actions deal 3 less damage to each target (minimum 0)."
    },
    {
     "label": "Tier 3",
@@ -3626,7 +3626,7 @@
    },
    {
     "label": "Effect",
-    "text": "While the target is Provoked by you from this Action, the first time they use an Action against an ally (and not you), you may immediately Advance 2, ending closer to them (0 AP, no Reaction spent)."
+    "text": "While the target is Provoked by you from this Action, once, after they resolve an Action against an ally (and not you), you can immediately Advance 2, ending closer to them (0 AP, no Reaction spent)."
    }
   ],
   "blocks": [],
@@ -3727,7 +3727,7 @@
   "ranks": "Death 1 • Evocation 1",
   "escalation": null,
   "frequency": "Round",
-  "flavor": "A hollow bell rings in their chest, sapping their breath—and yours, if you strike it too hard.",
+  "flavor": "A hollow bell rings in their chest, sapping their breath, and yours if you strike it too hard.",
   "distance": "6 sq.",
   "area": null,
   "target": "One enemy",
@@ -4545,7 +4545,7 @@
   "body": [
    {
     "label": "Special",
-    "text": "Prone's Bane doesn't apply to this Action. If the target is Prone, Immobilized, or occupies a square of physical Difficult Terrain on the ground, use the second damage line instead."
+    "text": "Prone's Bane doesn't apply to this Action. If the target is Prone, Immobilized, or occupies a square of Difficult Terrain on solid ground (not Darkness or a creature's space), use the second damage line instead."
    },
    {
     "label": "Attack",
@@ -4557,11 +4557,11 @@
    },
    {
     "label": "Tier 2",
-    "text": "[V] 1d6! Co (or [V] 1d8! Co)."
+    "text": "[V] 1d8! Co (or [V] 1d10! Co)."
    },
    {
     "label": "Tier 3",
-    "text": "[V] 2d6! Co (or [V] 2d8! Co)."
+    "text": "[V] 1d8! + 1d4! Co (or [V] 2d8! Co)."
    },
    {
     "label": "Critical",
@@ -4930,7 +4930,7 @@
    },
    {
     "label": "Effect",
-    "text": "You Advance up to 2 squares (ignoring Difficult Terrain, without triggering Reactions) into the target's square and Reposition them 1 square into an unoccupied square of your choice; if they can't be moved or you can't fit in their space, you instead move into an unoccupied square adjacent to them. You become the Action's target instead (it still resolves against you even if you are outside its Distance or Line of Effect), and reduce that Action's damage to you by 3 (minimum 0)."
+    "text": "You Advance up to 2 squares (ignoring Difficult Terrain, without triggering Reactions) into the target's square and Reposition them 1 square into an unoccupied square of your choice; if they can't be moved or you can't fit in their space, you instead move into an unoccupied square adjacent to them (you must be able to reach their square or an unoccupied adjacent square). You become the Action's target in place of that ally (it still resolves against you even if you are outside its Distance or Line of Effect), and reduce that Action's damage to you by 3 (minimum 0)."
    }
   ],
   "blocks": [],
@@ -6168,7 +6168,7 @@
   "body": [
    {
     "label": "Effect",
-    "text": "For 1 round (or until triggered, whichever comes first; ends early if you go Down), the first time an enemy you can target enters or moves within the Area using a [Move] Action or Evade, or would use a [Ranged] or [Spell] Action while in the Area, you may make a Ranged Basic Attack against them (0 AP, no Reaction spent; counts as a Linked Action). On a Tier 2 or 3, if they were moving, their movement ends in that square; otherwise that Action takes 1 Bane (Pressure)."
+    "text": "For 1 round (until you take this shot or the round ends; ends early if you go Down), when an enemy you can target would enter or move within the Area using a [Move] Action or Evade, or would use a [Ranged] or [Spell] Action while in the Area, you can make a Ranged Basic Attack against them as an Interrupt (0 AP, no Reaction spent; counts as a Linked Action). On a Tier 2 or 3, if they were moving, their movement ends in that square; otherwise that Action takes 1 Bane (Pressure)."
    }
   ],
   "blocks": [],
@@ -6970,7 +6970,7 @@
   "body": [
    {
     "label": "Effect",
-    "text": "For 2 rounds, a wall of ice rises in the Wall [Wall: Low, 5 or 1 AP]."
+    "text": "For 2 rounds, ice rises in the Area [Wall: Low, 5 or 1 AP]."
    },
    {
     "label": "Overcast",
@@ -7981,11 +7981,11 @@
   "body": [
    {
     "label": "Effect",
-    "text": "Choose one end of the Line as downwind (the other is upwind). While sustained, moving toward the upwind end inside the Line is Difficult Terrain. Once per movement, when a creature moves from one square of the Line into the next downwind square, they gain 2 extra squares of movement for that movement. Increase the value of any Forced Movement that moves a creature downwind from or through a square of the Line by 1 (once per Forced Movement)."
+    "text": "Choose one end of the Line as downwind (the other is upwind). While sustained, moving toward the upwind end inside the Line is Difficult Terrain. Once per movement, when a creature moves from one square of the Line into the next downwind square, they gain 2 extra squares of movement for that movement. Increase the value of any Forced Movement that moves a creature downwind from or through a square of the Line by 1 (once per Forced Movement; Steadiness still applies normally)."
    },
    {
     "label": "Overcast",
-    "text": "Carry. **+1 Surge:** when you pay 1 AP to sustain this spell on your turn, you may swap which end is downwind."
+    "text": "Carry. **+1 Surge:** when you pay 1 AP to sustain this spell on your turn, you can swap which end is downwind."
    }
   ],
   "blocks": [],
@@ -8224,7 +8224,7 @@
    },
    {
     "label": "Tier 2",
-    "text": "Cancel all Overcast stretches on the spell (their Surge is still spent). If it had no Overcast stretches, its roll takes 2 Banes (Pressure), or its targets gain 2 Boons on their Saves against it; if it has no roll and no Save, the target is Dazed 1."
+    "text": "Cancel all Overcast stretches on the spell (their Surge is still spent; if cancelling Carry puts a target outside the spell's base Distance, the spell is disrupted). The spell's roll also takes 1 Bane (Pressure), or its targets gain 1 Boon on their Saves against it (2 Banes or 2 Boons instead if it had no Overcast stretches); if it has no roll and no Save, the target is Dazed 1."
    },
    {
     "label": "Tier 3",
@@ -8558,7 +8558,7 @@
    },
    {
     "label": "Overcast",
-    "text": "Carry, Echo. **+1 Surge:** Target a second enemy adjacent to the first and within Distance."
+    "text": "Carry, Echo. **+1 Surge:** Target a second creature adjacent to the first and within Distance."
    }
   ],
   "blocks": [],
@@ -9348,7 +9348,7 @@
   "body": [
    {
     "label": "Effect",
-    "text": "For 2 rounds, you place two linked sigils on unoccupied squares of solid ground within Distance and at most 5 squares apart. Once per movement, when a creature of Size Medium or smaller enters a sigil's square using their own movement, Evade included (not Forced Movement or Reposition), with at least 1 square of movement left, they may spend 1 square of that movement to teleport to the other sigil's square if it is unoccupied. Casting this spell again ends your earlier sigils."
+    "text": "For 2 rounds, you place two linked sigils on unoccupied squares of solid ground within Distance and at most 5 squares apart. Once per movement, when a creature of Size Medium or smaller enters a sigil's square using their own movement, Evade included (not Forced Movement or Reposition), with at least 1 square of movement left, they can spend 1 square of that movement to teleport to the other sigil's square if it is unoccupied. Casting this spell again ends your earlier sigils."
    },
    {
     "label": "Overcast",
@@ -9448,7 +9448,7 @@
   "body": [
    {
     "label": "Effect",
-    "text": "While sustained, an illusory wall (2 squares tall) rises in the Wall [Wall: Passable] that is [OT: Hidden] for every creature (you included). Before entering a square of the Wall using their own movement, Evade included, a creature makes a Mind Save against your Power DC: Tier 1, their movement ends in the square before the Wall; Tier 2, their movement ends in the square before the Wall, and their next attempt to enter this Wall succeeds automatically; Tier 3, they cross through, and while sustained the Wall is [OT: Obscured] for them instead of [OT: Hidden]."
+    "text": "While sustained, an illusory barrier (2 squares tall) rises in the Area [Wall: Passable] that is [OT: Hidden] for every creature (you included). Before entering a square of the Area using their own movement, Evade included, a creature makes a Mind Save against your Power DC: Tier 1, their movement ends in the square before it; Tier 2, their movement ends in the square before it, and their next attempt to enter succeeds automatically (stepping it down to [OT: Obscured] for them, as Tier 3); Tier 3, they cross through, and while sustained the Area is [OT: Obscured] for them instead of [OT: Hidden]."
    },
    {
     "label": "Overcast",
@@ -9467,7 +9467,7 @@
   "flavor": "You fold the spell into a half-truth: harder to read, easier to land, and gone the moment you fall.",
   "distance": null,
   "area": null,
-  "target": null,
+  "target": "You",
   "traits": [
    "focus",
    "spellweave",
@@ -9481,7 +9481,7 @@
    },
    {
     "label": "Effect",
-    "text": "Modify the next [Spell] Action you cast this turn that makes a roll or calls for a Save and deals non-Phantom damage: you gain 2 Boons on its roll (or targets take 2 Banes on its Save), and its direct damage (not an Overreach cost or Lingering) becomes Phantom damage."
+    "text": "Modify the next [Spell] Action you cast this turn that makes a roll or calls for a Save and deals non-Phantom damage: you gain 2 Boons on its roll (or targets take 2 Banes (Pressure) on its Save), and its direct damage (not an Overreach cost or Lingering) becomes Phantom damage."
    }
   ],
   "blocks": [],
@@ -9656,11 +9656,11 @@
   "body": [
    {
     "label": "Effect",
-    "text": "While sustained, [Ranged] Actions against the target take 1 Bane (Environment). Once a round, when an enemy's [Ranged] roll against the target gets a Tier 1, the target may Evade 1."
+    "text": "While sustained, [Ranged] Actions against the target take 1 Bane (Environment). Once per turn-cycle, when an enemy's [Ranged] roll against the target gets a Tier 1, the target can Evade 1."
    },
    {
     "label": "Overcast",
-    "text": "Carry. **+1 Surge:** while sustained, the target has Aura 1: your allies in the Aura also gain the 1 Bane (Environment) against [Ranged] Actions."
+    "text": "Carry. **+1 Surge:** while sustained, the target has Aura 1: you and your allies in the Aura also gain the 1 Bane (Environment) against [Ranged] Actions."
    }
   ],
   "blocks": [],

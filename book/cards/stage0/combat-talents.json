@@ -75,7 +75,7 @@
     },
     {
      "label": "Effect",
-     "text": "You Advance up to 2 squares (ignoring Difficult Terrain, without triggering Reactions) into the target's square and Reposition them 1 square into an unoccupied square of your choice; if they can't be moved or you can't fit in their space, you instead move into an unoccupied square adjacent to them. You become the Action's target instead (it still resolves against you even if you are outside its Distance or Line of Effect), and reduce that Action's damage to you by 3 (minimum 0)."
+     "text": "You Advance up to 2 squares (ignoring Difficult Terrain, without triggering Reactions) into the target's square and Reposition them 1 square into an unoccupied square of your choice; if they can't be moved or you can't fit in their space, you instead move into an unoccupied square adjacent to them (you must be able to reach their square or an unoccupied adjacent square). You become the Action's target in place of that ally (it still resolves against you even if you are outside its Distance or Line of Effect), and reduce that Action's damage to you by 3 (minimum 0)."
     }
    ]
   },
@@ -102,7 +102,7 @@
    "body": [
     {
      "label": "Effect",
-     "text": "For 1 round (or until triggered, whichever comes first; ends early if you go Down), the first time an enemy you can target enters or moves within the Area using a [Move] Action or Evade, or would use a [Ranged] or [Spell] Action while in the Area, you may make a Ranged Basic Attack against them (0 AP, no Reaction spent; counts as a Linked Action). On a Tier 2 or 3, if they were moving, their movement ends in that square; otherwise that Action takes 1 Bane (Pressure)."
+     "text": "For 1 round (until you take this shot or the round ends; ends early if you go Down), when an enemy you can target would enter or move within the Area using a [Move] Action or Evade, or would use a [Ranged] or [Spell] Action while in the Area, you can make a Ranged Basic Attack against them as an Interrupt (0 AP, no Reaction spent; counts as a Linked Action). On a Tier 2 or 3, if they were moving, their movement ends in that square; otherwise that Action takes 1 Bane (Pressure)."
     }
    ]
   },
@@ -140,7 +140,7 @@
     },
     {
      "label": "Tier 3",
-     "text": "[V] 1[W] + 1[D] + [Mod]."
+     "text": "[V] 1[W] + [Mod]."
     },
     {
      "label": "Effect",
@@ -157,17 +157,15 @@
     "theme": "Magic"
    },
    "flavor": "You open a first door into the weave and pull two spells back through it.",
-   "frequency": "Passive",
    "cost": "Passive",
-   "traits": [],
    "body": [
     {
-     "label": "Requirement",
+     "label": "Prerequisite",
      "text": "You don't already have this Talent (limit 1 pick in Stage 0)."
     },
     {
-     "label": "Effect",
-     "text": "Choose one Path and one School you don't already have: you open both at rank 1 (gaining 2 known spells whose ranks you meet; see Chapter 10, Getting Magic). If your class doesn't open a Path or a School, spells you cast using only the Path and School opened by this Talent cost +1 Surge (stacks with armor drawbacks)."
+     "label": "Passive",
+     "text": "Choose one Path and one School you don't already have: you open both at rank 1 (gaining 2 known spells whose ranks you meet; see Chapter 10, Getting Magic). If your class doesn't open both a Path and a School, spells you cast using only the Path and School opened by this Talent cost +1 Surge (stacks with armor drawbacks)."
     }
    ]
   },
@@ -187,6 +185,7 @@
     "spellweave",
     "subtle"
    ],
+   "target": "You",
    "body": [
     {
      "label": "Prerequisite",
@@ -194,7 +193,7 @@
     },
     {
      "label": "Effect",
-     "text": "Modify the next [Spell] Action you cast this turn that makes a roll or calls for a Save and deals non-Phantom damage: you gain 2 Boons on its roll (or targets take 2 Banes on its Save), and its direct damage (not an Overreach cost or Lingering) becomes Phantom damage."
+     "text": "Modify the next [Spell] Action you cast this turn that makes a roll or calls for a Save and deals non-Phantom damage: you gain 2 Boons on its roll (or targets take 2 Banes (Pressure) on its Save), and its direct damage (not an Overreach cost or Lingering) becomes Phantom damage."
     }
    ]
   },
@@ -326,7 +325,7 @@
     },
     {
      "label": "Effect",
-     "text": "While the target is Provoked by you from this Action, the first time they use an Action against an ally (and not you), you may immediately Advance 2, ending closer to them (0 AP, no Reaction spent)."
+     "text": "While the target is Provoked by you from this Action, once, after they resolve an Action against an ally (and not you), you can immediately Advance 2, ending closer to them (0 AP, no Reaction spent)."
     }
    ]
   },
@@ -354,7 +353,7 @@
     },
     {
      "label": "Effect",
-     "text": "Make a Basic Attack with a Melee weapon against a different enemy within Reach."
+     "text": "Make a Basic Attack with a Melee weapon against a different enemy within its Range (counts as a Linked Action)."
     }
    ]
   },

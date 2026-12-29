@@ -146,6 +146,7 @@ export const TWOD12 = {
     "Goblin",   // the Bestiary's rebuild (2026-11-25): the Goblin Sneak's Tag (Shriek and Scatter keys on it)
     "Holy",
     "Humanoid",
+    "Metal",
     "Ogre",   // the Bestiary's rebuild: the Ogre Chieftain's Tag
     "Ooze",
     "Plant",
@@ -183,14 +184,14 @@ export const TWOD12 = {
     sustained: "Held magic: it lasts 1 round. Once on each of your later turns, 1 AP makes it last 1 more round. It ends when you become Bloodied or Strained, go Down, or the encounter ends.",
     spell: "A spell (Chapter 10): a Power Action with a Path and a School on its bar. Has Magical, and Handle and Incanted unless Subtle removes them.",
     spellweave: "Modifies the next [Spell] Action you cast this turn. A casting can only benefit from one [Spellweave] Action: using another before casting replaces the first.",
-    illusion: "Tricks your senses directly, not just the environment: knowing an Action is an Illusion doesn't stop your eyes or mind from reacting to it. If you noticed the casting and know the spell (your Path and School ranks meet the casting's), you gain 1 Boon on Saves against it and its rolls against you take 1 Bane; being told doesn't grant this.",
+    illusion: "Tricks your senses directly: knowing an Action is an Illusion doesn't stop your eyes or mind from reacting to it. If you noticed the casting and know the spell (your Path and School ranks meet the casting's), you gain 1 Boon on Saves against it and its rolls against you take 1 Bane; being told doesn't grant this.",
     innate: "A spell you can use without its ranks; it still counts as a spell of its Path and School.",
     lastgasp: "A Reaction that answers your own fall (You go Down): it happens by itself as you go Down, even if you die or fall Unconscious, unless you can't use it then (Staggered (Reactions), its Frequency spent); it needn't perceive the creature that took you Down. Assess reveals it.",
     auditory: "Works by being heard. It can't target or affect a creature that can't hear you, such as one that is Deafened or Unconscious (Hearing: 10 squares, stopped by a thick wall). It still needs Line of Effect, unless the Action says otherwise.",
     visual: "Works by being seen. It can't target or affect a creature that can't see you (or the effect, if it is placed on the map), such as one that is Blinded, or one to whom you (or the effect) are Hidden or Unsensed. It still needs Line of Effect, unless the Action says otherwise.",
     unsighted: "Needs no sight: while you are Blinded, its Rolls aren't Doomed by Blinded (still Doomed against a creature Hidden to you). Saves need no trait.",
     unbound: "Can't be ended with Dismiss, and you can't use the Action that created it again while your earlier Unbound effect is still active.",
-    unfailing: "When its roll gets a Tier 1, that use doesn't count toward its Frequency: you can use it again, but not this turn. You still spend its AP, and its Tier 1 still happens.",
+    unfailing: "When its roll gets a Tier 1, that use doesn't count toward its Frequency: you can use it again, but not this turn. You still spend its AP and other costs, and its Tier 1 still happens.",
     focus: "Requires concentration. This is not a mechanic by itself, but some features affect your ability to concentrate.",
     weapon:
       "Requires a weapon you wield: the Action deals its damage ([W]) and uses its properties, Mastery and Techniques. It doesn't decide the roll: Arms, Power or Signature does.",   // v0.0.541
@@ -218,7 +219,7 @@ export const TWOD12 = {
   grantOnChoices: { "": "never", t1: "a Tier 1 or more", t2: "a Tier 2 or more", t3: "a Tier 3", crit: "a Critical", all: "any result" },
   coverLevels: { low: "Low", medium: "Medium", high: "High" },   // v0.0.266 (Lucas, Aim): the "Ignores cover" setting's levels
   // v0.0.301 (PACK BB; book Ch. 1, Named Boons and Banes): the names that carry a limit of 2 (none: they always add up)
-  bbNames: { "": "no name", field: "Field", pressure: "Pressure", support: "Support", item: "Item" },
+  bbNames: { "": "no name", field: "Field", environment: "Environment", pressure: "Pressure", support: "Support", item: "Item" },
   // TWOD12.effectSettings retired in v0.0.606 (Pack 2): the ten rule types (TYPES in fxrules.mjs) are the single source of truth.
   // v0.0.243 (pack R): the moments a class's Escalation hook names (once an encounter, +1 Escalation): Kindled Wrath, Thrill of the Kill.
   // v0.0.320 (pack AU part 2; book, Chapter 1 Resist, Weak and Immune; Bestiary, Elite Escalation): the kinds of a Resist setting, and the extra uses
@@ -236,7 +237,7 @@ export const TWOD12 = {
     { key: "attack", label: "Attack", names: ["Basic Attack", "Charge", "Raise Shield", "Reload", "Weapon Attack"] },
     { key: "movement", label: "Movement", names: ["Advance", "Break Free", "Climb", "Crawl", "Drop Prone", "Evade", "Sneak", "Stand", "Tumble"] },
     { key: "control", label: "Control", names: ["Demoralize", "Feint", "Grab", "Haul", "Relocate", "Shove", "Trip"] },
-    { key: "utility", label: "Utility", names: ["Assess", "Hide", "Interact", "Lean", "Leaning", "Point Out", "Regrip", "Release", "Rouse", "Seek", "Shake Off", "Steel Yourself", "Tend"] }   // v0.0.513: the Hide package
+    { key: "utility", label: "Utility", names: ["Assess", "Dismiss", "Hide", "Interact", "Lean", "Leaning", "Point Out", "Regrip", "Release", "Rouse", "Seek", "Shake Off", "Steel Yourself", "Tend"] }   // v0.0.513: the Hide package
   ],
   // v0.0.514 (Lucas on v0.0.513: "The Basic tab on the HUD is very cluttered, lets try to make 5 columns ... aiming to keep the same amount of actions per
   // column"): the HUD's Basic tab in five groups of five or six (the sheet keeps basicGroups); a Basic Action in none goes to the last one
@@ -245,7 +246,7 @@ export const TWOD12 = {
     { key: "movement", label: "Movement", names: ["Advance", "Break Free", "Climb", "Crawl", "Drop Prone", "Evade", "Stand", "Tumble"] },
     { key: "control", label: "Control", names: ["Demoralize", "Feint", "Grab", "Haul", "Relocate", "Shove", "Trip"] },
     { key: "stealth", label: "Stealth", names: ["Hide", "Lean", "Leaning", "Point Out", "Seek", "Sneak"] },
-    { key: "utility", label: "Utility", names: ["Assess", "Interact", "Rouse", "Shake Off", "Steel Yourself", "Tend"] }
+    { key: "utility", label: "Utility", names: ["Assess", "Dismiss", "Interact", "Rouse", "Shake Off", "Steel Yourself", "Tend"] }
   ],
   // v0.0.189 (Lucas, after Draw Steel's Codex): how much of a card Foundry does for you, as a chip on the card. "" shows nothing.
   // v0.0.355 (PACK ACTION-SHEET; the audit's D21, D22): the highest Escalation, read by the Action sheet's Escalation field and a rule's "Works"

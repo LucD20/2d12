@@ -275,7 +275,7 @@
     "stretches": [
      {
       "surge": 1,
-      "text": "Raise a **Stone Slab** in an empty square of the Line (a second one on the 3 AP Version)."
+      "text": "Raise a **Stone Slab** [Wall: Full 1, 5 or 2 AP] in an empty square of the Line (a second one on the 3 AP Version; it ends with the Line)."
      }
     ]
    }
@@ -326,7 +326,7 @@
     "stretches": [
      {
       "surge": 1,
-      "text": "Target a second enemy adjacent to the first and within Distance."
+      "text": "Target a second creature adjacent to the first and within Distance."
      }
     ]
    }
