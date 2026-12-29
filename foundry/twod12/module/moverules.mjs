@@ -53,19 +53,18 @@ export function enterCostOf(m, sq) {
 
 /**
  * v0.1.25 (pure): which square of a Large token's space a call of Foundry's ruler asks about. Foundry prices a step once for each square of the
- * space, each with that square's own from and to (Token#_getMovementCostFunction), and takes the middle price. mem: one measurement's memory;
- * home: the token's top-left square (a path that starts elsewhere: its first call is taken for the top left). Returns { i, j }, counted from the
- * top left; null without a from.
+ * space, the top left first, each with that square's own from and to, and takes the middle price. mem: one measurement's memory. So the first
+ * call of a step is the top left's, wherever the step starts. Returns { i, j }, counted from the top left; null without a from.
  */
-export function spaceOf(mem, home, w, h, from, to) {
+export function spaceOf(mem, w, h, from) {
   if (!from) return null;
-  const k = c => `${c.i},${c.j}`, span = c => { const m = new Map(); for (let i = 0; i < h; i++) for (let j = 0; j < w; j++) m.set(k({ i: c.i + i, j: c.j + j }), { i, j }); return m; };
+  const k = c => `${c.i},${c.j}`;
   let o = mem.now?.get(k(from));
-  if (!o || mem.done.has(k(o))) {   // every square has asked: the next step starts where this one ended
-    const at = [mem.next, span(home), span(from)].find(m => m?.has(k(from)));
-    Object.assign(mem, { now: at, next: new Map(), done: new Set() }); o = at.get(k(from));
+  if (!o || mem.done.has(k(o))) {   // every square has asked: a new step
+    const now = new Map(); for (let i = 0; i < h; i++) for (let j = 0; j < w; j++) now.set(k({ i: from.i + i, j: from.j + j }), { i, j });
+    Object.assign(mem, { now, done: new Set() }); o = { i: 0, j: 0 };
   }
-  mem.done.add(k(o)); mem.next.set(k(to), o);
+  mem.done.add(k(o));
   return o;
 }
 

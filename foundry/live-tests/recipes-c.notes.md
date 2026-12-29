@@ -71,3 +71,8 @@ Read in the API: `Region#bounds`, `#isVisible`, `RegionDocument#testPoint`, `Eff
 - There is no `t` for a bare pointer event on an element (a press held and moved in a window's picture): n953 makes its own.
 - `use({ tier })` and `roll({ tier })` are BROKE for an Action with no Tiers: `answer` here forces the Tier only when the window has it.
 - smoke-rects-c.json has general selectors (a chat message, the HUD's rows, a bar's buttons): it is read for every group's run.
+
+## After the first live run (2026-12-28)
+
+- batch-b-motion-perf#2 (look) reads the words over the tokens while the map moves. On the bench "no words over other words" is red: a plate there has no size of its own, so the system cannot keep two apart. The headless test (`twod12/tools/tests/checklist/batch-b-motion-perf.mjs`) has sizes and is green.
+- fx10-trail-light#4 gives the light one second: on a busy machine the bench passes it by a few ms.

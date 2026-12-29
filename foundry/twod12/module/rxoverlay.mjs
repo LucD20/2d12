@@ -5,7 +5,7 @@
 // used Reactions in the unified palette with stack-synced pins (#2, #3...), square-grid outlines for area Reactions, compact "Self · <Name>"
 // chips for self-targeted Reactions, and hover dimming (28% on non-hovered items) synced with the Reaction Stack panel (.st-row).
 import { ghostSprite } from "./tokenpic.mjs";   // v0.0.956: a token's picture at its size
-import { addOnTop, attentionRing, plate, numberPin, zoomScale, onZoomStep, mapMoving, clearPlateSpots, claimPlateSpot, squarePerimeter, Z, INK, GOLD, GOLD_HI, PLATE_BG } from "./mapmark.mjs";
+import { addOnTop, attentionRing, plate, numberPin, zoomScale, onZoomStep, mapMoving, hoverLater, clearPlateSpots, claimPlateSpot, squarePerimeter, Z, INK, GOLD, GOLD_HI, PLATE_BG } from "./mapmark.mjs";
 import { UI_HEX } from "./config.mjs";
 import { stackNumbers, stackOrder } from "./stackorder.mjs";   // v0.0.638: the stack numbered 1, 2, 3 from the first to resolve
 const F = "twod12";
@@ -61,8 +61,9 @@ export function registerOverlayHooks() {
   onZoomStep(() => { if (shown.size || replays.size) queue(); });   // v0.1.25: at each step of the zoom, not at each frame of it
   Hooks.on("deleteChatMessage", m => { const st = m.getFlag?.(F, "rx"); if (st?.id) dropOverlay(st.id); });
   // hovering a token lights its slab in the Reaction Stack panel (and legacy resolved cards) and focuses its line
-  Hooks.on("hoverToken", (tk, on) => {
-    if (!shown.size || typeof document === "undefined" || (on && mapMoving())) return;   // v0.1.25: tokens that pass under a mouse at rest
+  const onHover = (tk, on) => {
+    if (!shown.size || typeof document === "undefined") return;
+    if (on && mapMoving()) return hoverLater("rx", tk, k => onHover(k, true));   // v0.1.25: tokens that pass under a mouse at rest
     const uuid = tk?.actor?.uuid;
     if (!uuid) return;
     document.querySelectorAll("#twod12-stack .st-row[data-actor], .twod12.rx2 [data-actor]").forEach(el => { if (el.dataset.actor === uuid) el.classList.toggle("rx-hl", !!on); });
@@ -72,7 +73,8 @@ export function registerOverlayHooks() {
       if (r) return setHover(st.id, r.i);
       if (st.base?.face?.uuid === uuid || st.base?.face?.uuid === tk?.document?.uuid) return setHover(st.id, "base");
     }
-  });
+  };
+  Hooks.on("hoverToken", onHover);
 }
 
 /* ------------------------------------------------------------------ drawing (PIXI 7/8 on Foundry's interface layer, above tokens) */

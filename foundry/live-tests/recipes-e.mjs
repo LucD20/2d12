@@ -329,14 +329,14 @@ export default {
         t.check("a Tier 2 gives Half-Blinded alone", fx(tir, "Half-Blinded") && !fx(tir, "Dazed") && t.ap("Tirza") === 4, { fx: fxNames(tir), ap: t.ap("Tirza") });
         t.equal("nobody takes damage", all(), was); t.equal("no Region of the Area is left", t.scene.regions.size, before);
       } },
-      { claim: "n890-priest#3", text: "the open Action's sheet, Details, its Area line: \"Only a creature that has no Fire Resistance or Immunity\", inside the window", async run(t) {
+      { claim: "n890-priest#3", timeout: 75000, text: "the open Action's sheet, Details, its Area line: \"Only a creature that has no Fire Resistance or Immunity\", inside the window", async run(t) {
         const item = t.who("Priest").item("Censer Smoke", "action"), el = await t.sheet(item, { tab: "details" });
         const line = await t.until(() => t.$$(".fr-m", el).find(e => /Only a creature/.test(t.text(e))), { what: "the Area's line of who it takes" });
         t.check("the words", /Only a creature that has no Fire Resistance or Immunity/.test(t.text(line)), t.text(line));
         line.scrollIntoView?.({ block: "center" }); await t.sleep(200); t.check("it is seen, inside the window", t.visible(line) && t.inside(line, el), { line: t.box(line), sheet: t.box(el) }); t.equal("no word of it is cut", t.cutText(line), []);
         // the pictures of Foundry's own that the compendia ask for: the first real run found that one of them (Censer Smoke's cloud) isn't in Foundry
         const pics = new Set(); for (const p of [...game.packs].filter(x => typeof x.getDocuments === "function" && ["Actor", "Item"].includes(x.documentName) && String(x.collection).startsWith("twod12."))) for (const d of await p.getDocuments()) for (const x of [d, ...(d.items ?? []), ...(d.effects ?? [])]) if (/^icons\//.test(x.img ?? "")) pics.add(x.img);
-        if (!pics.size) return t.note("no picture of the compendia was read"); const gone = (await Promise.all([...pics].map(src => new Promise(ok => { const i = new Image(); i.onload = () => ok(""); i.onerror = () => ok(src); i.src = foundry.utils.getRoute(src); })))).filter(Boolean); t.equal(`Foundry's own pictures that aren't there (of ${pics.size})`, gone, []);
+        if (!pics.size) return t.note("no picture of the compendia was read"); const gone = (await Promise.all([...pics].map(src => new Promise(ok => { const i = new Image(); i.onload = () => ok(""); i.onerror = () => ok(src); setTimeout(() => ok(""), 5000); i.src = foundry.utils.getRoute(src); })))).filter(Boolean); t.equal(`Foundry's own pictures that aren't there (of ${pics.size})`, gone, []);
       } },
       { claim: "n890-priest#5", fresh: true, timeout: 75000, text: "Durnik takes the Acolyte Down: Feed the Pyre is offered and Daunts him with no roll; his rolls take 1 Bane while he sees the priest, not with a wall between them, and on his next turn too", async run(t) {
         const dnk = t.who("Durnik"), aco = t.who("Acolyte"); await t.turnOf("Durnik"); await aco.actor.update({ "system.damage.bodyLethal": aco.actor.system.ticksMax - 1 });

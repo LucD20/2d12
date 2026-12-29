@@ -160,7 +160,7 @@ html.look-classic .twod12.tt .tt-pips i.sp { background: var(--art-gem-spent) 50
 html.look-classic #twod12-carousel#twod12-carousel .tp.frozen .tp-marks .hm-ap i.on { background: var(--art-gem-frozen) 50% 50% / 100% 100% no-repeat border-box; border-color: transparent; opacity: 1; }
 /* v0.1.25 (Lucas: "os AP pips estao um pouco dificeis de ler"): as small as they are on the HUD, the strip and the Combat tab, the bronze rim is most of the
    picture: a lit gem is lighter and an empty socket darker, rim and all */
-html.look-classic :is(.twod12-hud, .twod12-ctw, #twod12-carousel) .hm-ap i.on { filter: brightness(1.35) saturate(1.2); }
+html.look-classic :is(.twod12-hud, .twod12-ctw, #twod12-carousel .tp:not(.frozen)) .hm-ap i.on { filter: brightness(1.35) saturate(1.2); }
 html.look-classic :is(.twod12-hud, .twod12-ctw, #twod12-carousel) .hm-ap i:not(.on, .x) { filter: brightness(.6); }
 html.look-classic :is(.twod12-hud.twod12-hud, .twod12-ctw.twod12-ctw) .hm-esc i.on { background-image: linear-gradient(135deg, rgba(255,255,255,.45) 0 35%, transparent 35% 60%, rgba(0,0,0,.3) 60%); }
 

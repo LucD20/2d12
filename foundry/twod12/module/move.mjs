@@ -306,7 +306,7 @@ function hardStep(doc, to, step, cost, from = null, shown = null, withDrag = tru
     // v0.1.25: Foundry asks the price of a Large token's step once for each square of its space and takes the middle one, so every one of those calls
     // answers for the whole space (moverules.mjs spaceOf says which square asks; it was read as the top left or the center: 4 free squares read 5)
     const w = Math.max(1, Math.round(doc.width ?? 1)), h = Math.max(1, Math.round(doc.height ?? 1)), c0 = squareOf(to), f0 = from ? squareOf(from) : null;
-    const home = cellAt({ x: (doc.x ?? 0) + 2, y: (doc.y ?? 0) + 2 }), off = shown && (w > 1 || h > 1) ? spaceOf(shown, home, w, h, f0, c0) : { i: 0, j: 0 };
+    const home = cellAt({ x: (doc.x ?? 0) + 2, y: (doc.y ?? 0) + 2 }), off = shown && (w > 1 || h > 1) ? spaceOf(shown, w, h, f0) : { i: 0, j: 0 };
     const shift = sq => ({ i: sq.i - (off?.i ?? 0), j: sq.j - (off?.j ?? 0) }), at = shift(c0), was = f0 ? shift(f0) : null;
     const cells = []; for (let di = 0; di < (off ? h : 1); di++) for (let dj = 0; dj < (off ? w : 1); dj++) cells.push({ i: at.i + di, j: at.j + dj });   // (not known: that square alone)
     // v0.0.833: the rule is moverules.mjs's (squareHard, stepCostOf), the facts squaresFor's: Darkness its Sight can't see in (v0.0.459: Blinded

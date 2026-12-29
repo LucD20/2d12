@@ -39,6 +39,11 @@ export function zoomScale(lo = 0.6, hi = 1.5) {
 let pannedAt = -1e9;
 /** v0.1.25: the map moved just now, so a token that comes under a mouse at rest isn't pointed at (its lines would dim and come back). */
 export const mapMoving = () => performance.now() - pannedAt < 150;
+const later = new Map();
+/** v0.1.25: a hover that came while the map moved (mapMoving) counts once the map stands still, when the mouse is still on that token: f(token). */
+export function hoverLater(who, token, f) {
+  clearTimeout(later.get(who)); later.set(who, setTimeout(() => (token?.destroyed || !token?.hover ? null : mapMoving() ? hoverLater(who, token, f) : f(token)), 160));
+}
 /** v0.1.25: run f when the map's zoom reaches another step (zoomScale); a pan alone moves the drawings with the map. */
 export function onZoomStep(f) {
   let last = null;

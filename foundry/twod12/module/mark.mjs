@@ -315,7 +315,8 @@ export function registerMarkHooks() {
   Hooks.on("canvasTearDown", () => { nudgeLayer = null; MK.clearPlateSpots("marknudge"); });
   MK.onZoomStep(() => { if (markNudges.size) drawMarkNudges(); });
   Hooks.on("twod12StackWaiting", set => { const next = set instanceof Set ? set : new Set(); if ([...next].join() === [...rxWaiting].join()) return; rxWaiting = next; if (markNudges.size) drawMarkNudges(); });
-  Hooks.on("hoverToken", (token, hovered) => { if (hovered && MK.mapMoving()) return; const id = hovered ? token?.id ?? null : (hoveredTok === token?.id ? null : hoveredTok); if (id === hoveredTok) return; hoveredTok = id; if (markNudges.size) drawMarkNudges(); });
+  const onHover = (token, hovered) => { if (hovered && MK.mapMoving()) return MK.hoverLater("marks", token, k => onHover(k, true)); const id = hovered ? token?.id ?? null : (hoveredTok === token?.id ? null : hoveredTok); if (id === hoveredTok) return; hoveredTok = id; if (markNudges.size) drawMarkNudges(); };
+  Hooks.on("hoverToken", onHover);
   // D35: what the cached marks depend on (a marker's token image or ownership, an unlinked marker's token, a world actor)
   for (const h of ["createToken", "deleteToken", "createActor", "deleteActor"]) Hooks.on(h, forgetQuarryMarks);
   Hooks.on("updateToken", (doc, ch) => { if (ch && ("texture" in ch || "ring" in ch || "actorLink" in ch || "actorId" in ch || "delta" in ch)) forgetQuarryMarks(); });
