@@ -153,7 +153,7 @@ export async function putBack(s, { settings = s?.settings, clock = true, sidebar
 export function baseSettings(keys = []) {
   const out = {};
   for (const [id, r] of regs()) { const [ns, k] = splitKey(id); if (ns === SYS && (r?.config || keys.includes(k)) && !r.requiresReload && !HANDS_OFF.has(k) && r.default !== undefined) out[id] = plain(r.default); }
-  for (const [k, v] of [["rollAnim", false], ["testChecklist", false], ["momentum", regs().get(`${SYS}.momentum`)?.default ?? 0], ["hudFolded", false]]) if (regs().has(`${SYS}.${k}`)) out[`${SYS}.${k}`] = v;
+  for (const [k, v] of [["rollAnim", false], ["testChecklist", false], ["momentum", regs().get(`${SYS}.momentum`)?.default ?? 0], ["hudFolded", false], ["stackPos", {}]]) if (regs().has(`${SYS}.${k}`)) out[`${SYS}.${k}`] = v;
   if (regs().has("core.uiConfig")) { const c = readSetting("core.uiConfig") ?? {}; out["core.uiConfig"] = { ...c, colorScheme: { ...(c.colorScheme ?? {}), interface: "dark", applications: "dark" } }; }
   return out;
 }
@@ -304,7 +304,7 @@ export function facesFor(tierOf, tier, need = 6) {
   return out.length ? out.sort((x, y) => Number(x[0] === x[1]) - Number(y[0] === y[1]))[Math.floor(out.filter(x => x[0] !== x[1]).length / 2)] ?? out[0] : null;
 }
 class Dice {
-  constructor() { this.off = null; this.want = null; this.log = []; }
+  constructor() { this.off = null; this.want = null; this.log = []; this.top = {}; }
   /** DiceTerm#randomFace is where Foundry's die picks its face: while a force is on, the queue answers there. The roll, its card and its animation are Foundry's own. */
   hold() {
     if (this.off) return;
@@ -313,14 +313,22 @@ class Dice {
     P.randomFace = function () { const f = me.pick(this.faces), r = f ?? real.call(this); me.log.push({ faces: this.faces, face: r, set: f !== null }); return r; };
     this.off = () => { P.randomFace = real; this.off = null; };
   }
-  pick(faces) { const w = this.want; if (!w) return null; const q = w[`d${faces}`] ?? null, v = q?.length ? q.shift() : w.each ?? null; return v === null ? null : Math.max(1, Math.min(Number(faces) || 1, v)); }
-  set(want) { this.want = want; if (want) this.hold(); else this.off?.(); }
+  /** each: every die shows it, or its highest; after two highest in a row a die of that size shows one less, or a die that explodes would never end. */
+  pick(faces) {
+    const w = this.want; if (!w) return null; const n = Number(faces) || 1, q = w[`d${faces}`] ?? null; if (q?.length) return Math.max(1, Math.min(n, q.shift()));
+    if ((w.each ?? null) === null) return null; const f = Math.max(1, Math.min(n, w.each)); if (f < n || n < 2) return f;
+    this.top[n] = (this.top[n] ?? 0) + 1; if (this.top[n] <= 2) return n; this.top[n] = 0; return n - 1;
+  }
+  set(want) { this.want = want; this.top = {}; if (want) this.hold(); else this.off?.(); }
 }
 
 /* ================================================================ t: what a recipe works with */
+/** Is this element in a window that Foundry is closing? Such a window stays on the page for the length of its animation, with buttons that do nothing: a test must not take it for the
+ *  one that comes after it (the first real run did: Rolls pressed on the window that had just been answered). */
+const folding = e => { const w = e.closest?.(".application"), app = w ? foundry.applications?.instances?.get?.(w.id) : null; return !!app && (app.element === w || !app.element ? (typeof app.state === "number" ? app.state < 0 : app.rendered === false) : true); };
 // One is made for each part (its checks and its time are its own); `ses` is the test's, shared by its parts: the creatures, the fight, t.shared.
 export function helper(run, ses, part, leash, out) {
-  const began = performance.now(), sys = run.importer, undo = [], $ = (s, r = document) => (typeof s === "string" ? r.querySelector(s) : s?.element ?? s ?? null), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const began = performance.now(), sys = run.importer, undo = [], $$ = (s, r = document) => [...r.querySelectorAll(s)].filter(e => !folding(e)), $ = (s, r = document) => { if (typeof s !== "string") return s?.element ?? s ?? null; const e = r.querySelector(s); return e && folding(e) ? $$(s, r)[0] ?? null : e; };
   const t = {}, note = s => { if (out.notes.length < 12) out.notes.push(cut(s, 200)); };
   const need = (v, what) => { if (v === null || v === undefined || v === false || v === "") throw new Broke(`not found: ${what}`); return v; };
   const sleep = ms => leash.race(rest(ms));
@@ -507,7 +515,7 @@ export function helper(run, ses, part, leash, out) {
    * Save (its DC and Modifier read from the window). An Action with no Tiers rolls nothing: its Use is pressed, and the report's notes say so.
    */
   async function roll({ tier = 0, ap: v, weapon: w, attr, press = true, wait = 6000 } = {}) {
-    const win = () => $(".application.rolldlg"), btn = q => $(q, win() ?? document); let set = false;
+    const win = () => windowOf("rolldlg")?.element ?? null, btn = q => $(q, win() ?? document); let set = false;
     await until(win, { what: "the roll window", timeout: 5000 });
     if (v !== undefined && btn(`[data-act=ver][data-ap="${v}"]`)) await click(btn(`[data-act=ver][data-ap="${v}"]`));
     const go = () => need(btn(w ? `[data-act=roll][data-weapon="${w}"]` : attr ? `[data-act=roll][data-attr="${attr}"]` : "[data-act=roll]"), "the window's Roll button");
@@ -525,6 +533,7 @@ export function helper(run, ses, part, leash, out) {
     }
     if (!press) return null;
     const at = performance.now();
+    await until(() => { try { return go(); } catch (e) { return null; } }, { soft: true, timeout: 1500 });   // a Version or a Tier just pressed opens the window anew
     await click(go());
     // the roll's own card, not a line that comes before it (a Critical's "Escalation rises"); any other message only when no card follows it within a second
     const cards = () => messages(at).filter(m => !m.getFlag(SYS, "rx")), post = () => { const l = cards(), m = l.find(x => x.getFlag(SYS, "cc") || x.rolls?.length); return m ?? (l.length && performance.now() - (run.keeper.made.find(y => y.id === l[0].id)?.at ?? 0) > 1000 ? l[0] : null); };
@@ -556,7 +565,9 @@ export function helper(run, ses, part, leash, out) {
   const inView = (x, slack = 1) => { const r = box(x); return r.width > 0 && r.height > 0 && r.left >= -slack && r.top >= -slack && r.right <= innerWidth + slack && r.bottom <= innerHeight + slack; };
   const inside = (x, y, slack = 1) => { const a = box(x), b = box(y); return a.left >= b.left - slack && a.top >= b.top - slack && a.right <= b.right + slack && a.bottom <= b.bottom + slack; };
   /** The elements under this one whose own text is wider than their box. */
-  const cutText = x => [need($(x), `the element ${x}`), ...$$("*", $(x))].filter(e => [...e.childNodes].some(n => n.nodeType === 3 && n.data?.trim()) && e.clientWidth > 0 && e.scrollWidth > e.clientWidth + 1).map(e => cut(text(e), 60));
+  /** Do the letters themselves run out of the element? A decoration wider than it (Classic's gems behind a number) makes it scroll with no letter cut. */
+  const lettersCut = e => { const b = e.getBoundingClientRect(); for (const n of e.childNodes) { if (n.nodeType !== 3 || !n.data?.trim()) continue; const r = document.createRange?.(); if (typeof r?.getBoundingClientRect !== "function") return true; r.selectNodeContents(n); const l = r.getBoundingClientRect(); if (!(l.width > 0) || l.left < b.left - 1 || l.right > b.right + 1) return true; } return false; };
+  const cutText = x => [need($(x), `the element ${x}`), ...$$("*", $(x))].filter(e => [...e.childNodes].some(n => n.nodeType === 3 && n.data?.trim()) && e.clientWidth > 0 && e.scrollWidth > e.clientWidth + 1 && lettersCut(e)).map(e => cut(text(e), 60));
   /**
    * The WCAG contrast of an element's text against what is behind it: each see-through background is laid over the next, down to the first solid one (`under`: the color
    * taken as being behind them all, e.g. "#fff" for a bright map). A gradient counts with each of its colors, and the ratio is the worst one's. picture: a background
@@ -684,7 +695,7 @@ export function helper(run, ses, part, leash, out) {
   /** What is drawn under an object of the map (a token, canvas.interface): one line each { obj, kind, name, visible, alpha, box (on the screen), text, src, loaded, tint, z, depth }. */
   function drawn(root, { deep = 4 } = {}) {
     const out = [], kind = o => ["Text", "BitmapText", "Graphics", "Sprite"].find(k => isa(o, k)) ?? "Container";
-    const walk = (o, d) => { for (const c of o?.children ?? []) { const k = kind(c), tx = c.texture, src = tx?.baseTexture?.resource?.src ?? tx?.baseTexture?.resource?.url ?? c.src ?? ""; let b = null; try { const r = c.getBounds(); b = { left: r.x, top: r.y, width: r.width, height: r.height, right: r.x + r.width, bottom: r.y + r.height, x: r.x + r.width / 2, y: r.y + r.height / 2 }; } catch (e) { /* no bounds */ } out.push({ obj: c, kind: k, name: c.name ?? c.label ?? "", visible: c.visible !== false && c.worldVisible !== false && c.renderable !== false, alpha: c.worldAlpha ?? c.alpha ?? 1, box: b, text: k === "Text" || k === "BitmapText" ? String(c.text) : "", src: String(src), loaded: tx ? tx.valid !== false && (tx.width ?? 0) > 1 : null, tint: c.tint ?? null, z: c.zIndex ?? 0, depth: d }); if (d < deep) walk(c, d + 1); } };
+    const walk = (o, d) => { for (const c of o?.children ?? []) { const k = kind(c), tx = c.texture, src = tx?.baseTexture?.resource?.src ?? tx?.baseTexture?.resource?.svg ?? tx?.baseTexture?.resource?.url ?? c.src ?? ""; let b = null; try { const r = c.getBounds(); b = { left: r.x, top: r.y, width: r.width, height: r.height, right: r.x + r.width, bottom: r.y + r.height, x: r.x + r.width / 2, y: r.y + r.height / 2 }; } catch (e) { /* no bounds */ } out.push({ obj: c, kind: k, name: c.name ?? c.label ?? "", visible: c.visible !== false && c.worldVisible !== false && c.renderable !== false, alpha: c.worldAlpha ?? c.alpha ?? 1, box: b, text: k === "Text" || k === "BitmapText" ? String(c.text) : "", src: String(src), loaded: tx ? tx.valid !== false && (tx.width ?? 0) > 1 : null, tint: c.tint ?? null, z: c.zIndex ?? 0, depth: d }); if (d < deep) walk(c, d + 1); } };
     walk(root, 1); return out;
   }
   const tokenDraw = (x, o) => drawn(onMap(x), o);
@@ -716,7 +727,7 @@ export function helper(run, ses, part, leash, out) {
     if (r.requiresReload) throw new Broke(`${full} needs a reload: ask Lucas in a look`);
     run.remember(full); if (!same(readSetting(full), plain(value))) { await game.settings.set(ns, k, value); await sleep(150); } return value;
   }
-  async function theme(name) { const c = readSetting("core.uiConfig") ?? {}; await setting("core.uiConfig", { ...c, colorScheme: { ...(c.colorScheme ?? {}), interface: name, applications: name } }); const T = await sys.load("theme"); await until(() => T.interfaceTheme() === name, { what: `the ${name} scheme` }); if (!(await until(() => [document.body, document.documentElement].some(e => e.classList.contains(`theme-${name}`)), { timeout: 800, soft: true }))) note(`Foundry put no class theme-${name} on the page`); await sleep(250); }
+  async function theme(name) { const c = readSetting("core.uiConfig") ?? {}; await setting("core.uiConfig", { ...c, colorScheme: { ...(c.colorScheme ?? {}), interface: name, applications: name } }); const T = await sys.load("theme"); await until(() => T.interfaceTheme() === name, { what: `the ${name} scheme` }); if (!(await until(() => [document.body, document.documentElement].some(e => e.classList.contains(`theme-${name}`)), { timeout: 800, soft: true }))) note(`Foundry put no class theme-${name} on the page`); await sleep(250); await leash.race(run.drawnMap()); }
   async function look(name) { await setting("look", name); await until(() => document.documentElement.classList.contains("look-classic") === (name === "classic"), { what: `the ${name} look` }); await sleep(250); }
   /**
    * What the next dice show. [7, 6]: the next two d12, then luck again. 4: every die shows 4 (or its highest). { d12: [...], d6: [...], each: n }: by die.
@@ -945,7 +956,10 @@ export class Runner {
     const theirs = d => { const id = String(d?.key ?? ""); if (!id || busy.get(id) > 0 || !(id in (me.snapshot?.settings ?? {})) || splitKey(id)[1] === "testResults") return; try { const now = readSetting(id); if (now === undefined || same(now, me.snapshot.settings[id])) return; me.snapshot.settings[id] = now; if (![SYS, "core"].includes(splitKey(id)[0])) me.base[id] = now; me.store.patch({ snapshot: me.snapshot }); me.kept.push(`${id}: changed in another window, now ${cut(show(now), 60)}`); } catch (e) { /* it can't be read */ } };
     for (const h of ["createSetting", "updateSetting"]) { const id = Hooks.on(h, theirs); off.push(() => Hooks.off(h, id)); }
     for (const k of ["advance", "set"]) { const was = T?.[k], had = Object.hasOwn(T ?? {}, k); if (typeof was !== "function") continue; const f = async function (...a) { ticking++; try { return await was.apply(this, a); } finally { ticking--; } }; try { T[k] = f; } catch (e) { ticking = 1; continue; } if (T[k] !== f) { ticking = 1; continue; } off.push(() => { if (T[k] === f) { if (had) T[k] = was; else delete T[k]; } }); }
-    const clock = (t, dt) => { if (!ticking && Number.isFinite(me.snapshot?.clock) && Number(dt)) { me.snapshot.clock += Number(dt); me.store.patch({ snapshot: me.snapshot }); me.kept.push(`the world's clock: moved by ${dt} s in another window`); } trail.clock = Number(t); save(); };
+    // a fight's rounds move the world's clock by themselves (Foundry's Combat): with one of the tests' on, or only just gone, it is the run that moved it
+    let fought = -1e9; for (const h of ["createCombat", "updateCombat", "deleteCombat"]) { const id = Hooks.on(h, c => { if (me.keeper.ours(c)) fought = performance.now(); }); off.push(() => Hooks.off(h, id)); }
+    const fighting = () => performance.now() - fought < 3000 || list(game.combats).some(c => me.keeper.ours(c));
+    const clock = (t, dt) => { if (!ticking && !fighting() && Number.isFinite(me.snapshot?.clock) && Number(dt)) { me.snapshot.clock += Number(dt); me.store.patch({ snapshot: me.snapshot }); me.kept.push(`the world's clock: moved by ${dt} s in another window`); } trail.clock = Number(t); save(); };
     for (const [h, f] of [["updateWorldTime", clock], ["updateUser", u => { if (u?.id === game.user.id) { trail.flags = ownFlags(); save(); } }]]) { const id = Hooks.on(h, f); off.push(() => Hooks.off(h, id)); }
     for (const [k, answer] of [["alert", undefined], ["confirm", false], ["prompt", null]]) { const was = window[k]; if (typeof was !== "function") continue; const f = (...a) => { if (me.keeper.asking) return was.apply(window, a); me.ear?.add("warn", `the page's own ${k}() was answered by the runner: ${show(a[0])}`, ""); return answer; }; window[k] = f; off.push(() => { if (window[k] === f) window[k] = was; }); }
     return () => { for (const f of off.splice(0)) f(); };
@@ -1008,7 +1022,7 @@ export class Runner {
         try { await this.job(j); stumbles = 0; }
         catch (e) {
           if (this.lock.lost()) break;
-          console.error("live tests |", j.test, e); for (const k of j.keys) this.results[k] ??= { status: "BROKE", detail: `between the tests: ${cut(asError(e).message, 300)}`, ms: 0, checks: 0 }; this.store.patch({ results: this.results, running: null });
+          console.error("live tests |", j.test, e); for (const k of j.keys) this.results[k] ??= { status: "BROKE", detail: `between the tests: ${cut(asError(e).message, 300)}${placeOf(asError(e))}`, ms: 0, checks: 0 }; this.store.patch({ results: this.results, running: null });
           if (++stumbles >= 5) { this.halt ||= `the runner stopped: five tests in a row could not be staged or cleaned up (${cut(asError(e).message, 200)})`; break; }
           try { await within(this.clear(), 60000, "cleaning up"); } catch (x) { this.leftBehind.push(`after ${j.test}: ${asError(x).message}`); }
         }
@@ -1057,11 +1071,14 @@ export class Runner {
     }
     if (!this.lock.lost()) await within(this.clear(), 90000, "cleaning up");
   }
+  /** The map drawn whole. A change of Foundry's color scheme has it drawn again, and a layer that isn't there yet can't be used (the first real run: "Cannot set properties of null (setting 'visible')", 6 parts). */
+  async drawnMap() { for (let i = 0, still = 0; i < 400 && still < 3; i++) { still = canvas.ready && !canvas.loading && canvas.scene?.id === this.scene.id && canvas.tokens?.objects !== null && canvas.controls?.doors !== null ? still + 1 : 0; await rest(40); } }
   /** The place each test begins in: the base settings, the tests' scene on the canvas, the map at rest, nothing selected or open. */
-  async home() {
+  async home() { try { await this.settle(); } catch (e) { console.warn("live tests | the place a test begins in, once more:", e); await rest(1500); await this.drawnMap(); await this.settle(); } }
+  async settle() {
     if (canvas.scene?.id !== this.scene.id) { await this.scene.view(); await this.onCanvas(this.scene); }
     await this.closeAll();
-    await putBack({ ...this.snapshot, settings: { ...this.snapshot.settings, ...this.base } }, { sidebar: false });
+    await putBack({ ...this.snapshot, settings: { ...this.snapshot.settings, ...this.base } }, { sidebar: false }); await this.drawnMap();
     canvas.tokens?.activate?.(); canvas.pan({ x: (COLS * GRID) / 2, y: (ROWS * GRID) / 2, scale: 0.7 }); await rest(80);
   }
   async part(ses, p, { setup = false } = {}) {
@@ -1191,7 +1208,7 @@ export function howLong(book, jobs, results = {}) {
   return { ms: Math.round(ms), worst };
 }
 const minutes = ms => (ms < 90000 ? "1 minuto" : `${Math.round(ms / 60000)} minutos`);
-const where = e => { const l = String(e.stack ?? "").split("\n").slice(1).map(x => x.trim()).find(x => !/runner/.test(x)); return l ? ` at ${cut(l.replace(/^at /, ""), 120)}` : ""; };
+const placeOf = e => where(e), where = e => { const l = String(e.stack ?? "").split("\n").slice(1).map(x => x.trim()).find(x => !/runner/.test(x)); return l ? ` at ${cut(l.replace(/^at /, ""), 120)}` : ""; };
 const stamp = ms => { const d = new Date(ms), p = n => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; };
 const browser = () => { const u = globalThis.navigator?.userAgent ?? ""; const m = /(Edg|OPR|Firefox|Chrome|Version)\/([\d.]+)/g, all = [...u.matchAll(m)], b = all.find(x => /Edg|OPR/.test(x[1])) ?? all[0]; return b ? `${{ Edg: "Edge", OPR: "Opera", Version: "Safari" }[b[1]] ?? b[1]} ${b[2].split(".")[0]}${/Electron/.test(u) ? " (Foundry's app)" : ""}` : "an unknown browser"; };
 

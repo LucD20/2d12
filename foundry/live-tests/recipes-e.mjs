@@ -42,6 +42,8 @@ async function apply(t, msg, { wait = true } = {}) {
   if (!landed(msg)) await press(t, msg, '[data-twod12="ccApplyAll"], [data-twod12="ccApply"]', "the Apply button");
   if (wait) await t.until(() => landed(msg), { what: "the damage applied", timeout: 8000 });
 }
+/** Who a card asks for a Save. The card comes first and its Saves are written on it a moment later: another write to the server. */
+async function savers(t, msg) { await t.until(() => flag(msg, "saveCard")?.rows, { what: "the Saves on the card", timeout: 6000, soft: true }); await t.sleep(100); return flag(msg, "saveCard")?.rows ?? []; }
 /** The Action, its damage rolled and applied by the card's buttons. */
 async function strike(t, who, name, targets, tier, o = {}) { const card = await act(t, who, name, targets, tier, o), d = await rollDamage(t, card); await apply(t, d, o); await t.sleep(300); return { card, dmg: d }; }
 /** The bar that shows whom an Emanation around its user takes: its main button. */
@@ -70,7 +72,7 @@ const rxRow = (t, name) => t.$$("#twod12-stack .st-row").find(r => t.text(r).inc
 async function noReactions(t) { for (let i = 0; i < 6; i++) { const b = t.$("#twod12-stack [data-st-act=cancel], #twod12-stack [data-st-act=skipAll]"); if (!b) return; await t.click(b); await t.sleep(250); } }
 /** A Save card's Roll button of this creature, its window's Roll, on dice that give this Tier (no Doubles). */
 async function save(t, msg, who, tier) {
-  const h = t.who(who), rows = () => flag(msg, "saveCard").rows, i = rows().findIndex(r => r.uuid === h.doc.uuid || r.uuid === h.actor.uuid || r.name === h.name), st = flag(msg, "saveCard");
+  await savers(t, msg); const h = t.who(who), rows = () => t.need(flag(msg, "saveCard"), "the Saves on the card").rows, i = rows().findIndex(r => r.uuid === h.doc.uuid || r.uuid === h.actor.uuid || r.name === h.name), st = flag(msg, "saveCard");
   t.need(i >= 0, `${h.name}'s row on the Save card`);
   const need = st.cfg.dc - (h.actor.system.attributes[st.cfg.attr] ?? 0);
   await t.dice(tier === 1 ? { d12: [1, 2, 3], d3: [1, 1, 1] } : tier === 3 ? { d12: [11, 10, 9], d3: [1, 1, 1] } : { d12: [Math.ceil((need + 3) / 2) + 1, need + 3 - Math.ceil((need + 3) / 2) - 1, 1], d3: [1, 1, 1] });
@@ -217,13 +219,13 @@ export default {
         const c = await t.combat(null, { begin: false }), acos = t.creatures.filter(h => h.name.startsWith(ACO)), ids = acos.map(h => h.combatant.id);
         t.equal("the six tokens are one creature's", new Set(acos.map(h => h.combatant.actorId)).size, 1);
         await c.updateEmbeddedDocuments("Combatant", ids.map(_id => ({ _id, initiative: null }))); await t.sleep(200);
-        await t.dice([3, 4, 9, 6, 2, 5]); await (await t.system("initwindow")).rollCreatures(c, ids); await t.dice(null); await t.sleep(300);
+        await t.dice([3, 4, 9, 6, 2, 1]); await (await t.system("initwindow")).rollCreatures(c, ids); await t.dice(null); await t.sleep(300);
         // the question which one of a squad goes now is answered with the first
         let begun = false; const go = c.startCombat().then(() => { begun = true; }); go.catch(() => {});
         await t.until(async () => { const b = t.$(".squadpick button[data-id]:not([data-id=__cancel])"); if (b) await t.click(b); return begun; }, { what: "the fight begun", timeout: 10000 });
         await t.until(() => t.$$("#twod12-carousel .tp").length >= 7, { what: "the order on the screen" }); await t.sleep(400);
         const plates = t.$$("#twod12-carousel .tp").filter(p => ids.includes(p.dataset.combatantId)), pos = plates.map(p => ["sq-start", "sq-mid", "sq-end"].find(k => p.classList.contains(k)) ?? "alone"), init = plates.map(p => t.text(t.$(".tp-seal", p)));
-        t.equal("the order shows three pairs", pos, ["sq-start", "sq-end", "sq-start", "sq-end", "sq-start", "sq-end"]);
+        if (!t.equal("the order shows three pairs", pos, ["sq-start", "sq-end", "sq-start", "sq-end", "sq-start", "sq-end"])) t.note(`each one's squad, Initiative, actor's name: ${acos.map(h => `${String(h.combatant.getFlag("twod12", "init")?.squad ?? "none").slice(0, 4) || "leads"} ${h.combatant.initiative} ${h.actor.name}`).join("; ")}`);
         t.check("the two of a pair have one Initiative", [0, 2, 4].every(i => init[i] === init[i + 1]) && init.every(Boolean), init);
         const h = acos.find(x => x.combatant.id === c.combatant.id) ?? acos[0]; await t.select(h);
         const bar = await t.until(() => t.$$("#twod12-hud .hb-bval").map(t.text).find(x => /tick/.test(x)), { what: "the HUD's bar of ticks" });
@@ -318,7 +320,7 @@ export default {
     parts: [
       { claim: "n890-priest#1", timeout: 60000, text: "Censer Smoke's Burst, placed with a click on the map: only Thaugrim and Tirza are asked a Body Save, DC 14, with no attack roll; no Region stays; a Tier 1 is Dazed 1 and Half-Blinded, a Tier 2 Half-Blinded", async run(t) {
         await t.turnOf("Priest"); const before = t.scene.regions.size, tha = t.who("Thaugrim"), tir = t.who("Tirza"), all = () => t.creatures.map(h => h.actor.system.totalDamage ?? 0), was = all();
-        const card = await area(t, "Priest", "Censer Smoke", { x: 800, y: 900 }), rows = flag(card, "saveCard")?.rows ?? [];
+        const card = await area(t, "Priest", "Censer Smoke", { x: 800, y: 900 }), rows = await savers(t, card);
         t.equal("who is asked for the Save", rows.map(r => r.name).sort(), ["Thaugrim", "Tirza"]);
         t.equal("which Save", [cc(card).saveName, cc(card).dc], ["Body Save", 14]); t.check("no attack roll", cc(card).kind === "save" && !(cc(card).rows ?? []).length);
         const ap = t.ap("Thaugrim"), one = await save(t, card, "Thaugrim", 1), two = await save(t, card, "Tirza", 2);
@@ -332,6 +334,9 @@ export default {
         const line = await t.until(() => t.$$(".fr-m", el).find(e => /Only a creature/.test(t.text(e))), { what: "the Area's line of who it takes" });
         t.check("the words", /Only a creature that has no Fire Resistance or Immunity/.test(t.text(line)), t.text(line));
         line.scrollIntoView?.({ block: "center" }); await t.sleep(200); t.check("it is seen, inside the window", t.visible(line) && t.inside(line, el), { line: t.box(line), sheet: t.box(el) }); t.equal("no word of it is cut", t.cutText(line), []);
+        // the pictures of Foundry's own that the compendia ask for: the first real run found that one of them (Censer Smoke's cloud) isn't in Foundry
+        const pics = new Set(); for (const p of [...game.packs].filter(x => typeof x.getDocuments === "function" && ["Actor", "Item"].includes(x.documentName) && String(x.collection).startsWith("twod12."))) for (const d of await p.getDocuments()) for (const x of [d, ...(d.items ?? []), ...(d.effects ?? [])]) if (/^icons\//.test(x.img ?? "")) pics.add(x.img);
+        if (!pics.size) return t.note("no picture of the compendia was read"); const gone = (await Promise.all([...pics].map(src => new Promise(ok => { const i = new Image(); i.onload = () => ok(""); i.onerror = () => ok(src); i.src = foundry.utils.getRoute(src); })))).filter(Boolean); t.equal(`Foundry's own pictures that aren't there (of ${pics.size})`, gone, []);
       } },
       { claim: "n890-priest#5", fresh: true, timeout: 75000, text: "Durnik takes the Acolyte Down: Feed the Pyre is offered and Daunts him with no roll; his rolls take 1 Bane while he sees the priest, not with a wall between them, and on his next turn too", async run(t) {
         const dnk = t.who("Durnik"), aco = t.who("Acolyte"); await t.turnOf("Durnik"); await aco.actor.update({ "system.damage.bodyLethal": aco.actor.system.ticksMax - 1 });
@@ -365,7 +370,7 @@ export default {
         t.check("a Tier 2's card has Pulled 2", chips(t, call).some(c => c.cfg.kind === "pulled" && /Pulled 2/.test(c.label)), chips(t, call).map(c => c.label));
         if (!t.$(".twod12-forcedbar")) await t.click(t.need(chips(t, call).find(c => c.cfg.kind === "pulled"), "the Pulled button").el);
         await t.until(() => t.$(".twod12-forcedbar"), { what: "the question where Sylwen goes" }); await t.mapClick(9, 9); await t.until(() => syl.col === 9, { what: "Sylwen Pulled 2 squares" }); await t.sleep(500);
-        await noReactions(t); await fresh(t, "Templar"); const burst = await area(t, "Templar", "Pyre Burst", null), rows = flag(burst, "saveCard")?.rows ?? [];
+        await noReactions(t); await fresh(t, "Templar"); const burst = await area(t, "Templar", "Pyre Burst", null), rows = await savers(t, burst);
         t.equal("Pyre Burst asks the three beside it (Sylwen is 2 squares away)", rows.map(x => x.name).sort(), ["Acolyte", "Durnik", "Thaugrim"]); t.equal("an Instinct Save", cc(burst).saveName, "Instinct Save");
         const s = await save(t, burst, "Thaugrim", 1); t.equal("his Roll button rolls his Save against the templar's DC", [s.tier, s.result.row.dc], [1, t.who("Templar").actor.system.saveDC.power]);
       } }
@@ -545,7 +550,7 @@ export default {
         if (!flare()) { await t.sleep(1500); }
         t.check("it goes off by itself, with no window to press", asked && !t.windowOf(/Use.*Dying Flare/), seen()); t.check("no Evade before its card", !seen().includes("Evade"), log);
         if (!flare()) { await sayUse(t, "Dying Flare"); await around(t); }
-        const f = await t.until(flare, { what: "Dying Flare's card", timeout: 6000 }), rows = flag(f, "saveCard")?.rows ?? []; t.equal("it asks Sylwen alone, an Instinct Save", [rows.map(r => r.name), cc(f).saveName], [["Sylwen"], "Instinct Save"]);
+        const f = await t.until(flare, { what: "Dying Flare's card", timeout: 6000 }), rows = await savers(t, f); t.equal("it asks Sylwen alone, an Instinct Save", [rows.map(r => r.name), cc(f).saveName], [["Sylwen"], "Instinct Save"]);
         await t.sleep(3000); t.check("3 seconds on, the Save not rolled: her Evade still waits", !moving(syl), log);
         await save(t, f, "Sylwen", 2); await t.until(() => moving(syl), { what: "her Evade after the Save", timeout: 5000, fail: true }); t.equal("it is an Evade 2, once", [moving(syl), seen().filter(x => x === "Evade").length], [2, 1]); t.note(`in order: ${log.map(e => `${e.x} ${e.at}`).join("; ")}`);
       } },

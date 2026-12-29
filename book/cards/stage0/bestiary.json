@@ -1399,7 +1399,7 @@
     }
    ],
    "foundry": {
-    "img": "icons/svg/cloud.svg",
+    "img": "icons/svg/blind.svg",
     "areaCfg": {
      "targets": "all",
      "center": false,

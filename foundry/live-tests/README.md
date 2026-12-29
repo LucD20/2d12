@@ -119,7 +119,7 @@ An element is given as a selector, an element or a window. A creature (`who`) is
 |---|---|
 | `$(sel, root)`, `$$(sel, root)` | |
 | `text(el)`, `shownText(el)` | the words as they are written, whatever a style does to them (capitals, hidden parts); the words as the screen shows them |
-| `windowOf(q)`, `window(q, { timeout, soft })` *, `closeWindow(q)` * | q: an id, a class, a selector or a RegExp for the title. The app (`.element`), or null; `window` waits for it |
+| `windowOf(q)`, `window(q, { timeout, soft })` *, `closeWindow(q)` * | q: an id, a class, a selector or a RegExp for the title. A window that Foundry is still folding away counts as gone, for `$` and `$$` too. The app (`.element`), or null; `window` waits for it |
 | `box(el)`, `css(el, prop, pseudo)`, `visible(el)`, `inView(el, slack)`, `inside(el, box, slack)`, `cutText(el)` | a box is `{ left, top, right, bottom, width, height, x, y }`, x and y its middle; `cutText`: the texts wider than their element |
 | `at(x, y)`, `covered(el, dx, dy)` | what the mouse would find there, the panel left out; null when nothing covers the element |
 | `contrast(el, { under, pseudo, color })`, `readable(label, el, min = 4.5, o)` | `{ ratio, best, color, background, solid, gradient, picture }`; the check on it. A gradient counts with each of its colors and `ratio` is the worst; one that is only a thin line is left out. `picture`: an image lies in between, whose colors nobody can tell; `readable` then adds a note. `under: "#fff"`: what lies behind when nothing solid does |
@@ -144,7 +144,7 @@ An element is given as a selector, an element or a window. A creature (`who`) is
 |---|---|
 | `setting(key, value)` * | a 2d12 setting, or `"core.uiConfig"`; with no value it reads. One that needs a reload is BROKE |
 | `theme("light" or "dark")` *, `look("modern" or "classic")` * | |
-| `dice([7, 6])` *, `dice(4)` *, `dice({ d12: [...], d6: [...], each: n })` *, `dice({ tier, need })` *, `dice(null)` * | the next d12; every die; by die; the Tier when the roll needs `need` on its dice (DC less all that is added); luck again. Answers the log of dice |
+| `dice([7, 6])` *, `dice(4)` *, `dice({ d12: [...], d6: [...], each: n })` *, `dice({ tier, need })` *, `dice(null)` * | the next d12; every die (or its highest: after two of those in a row one less, or an exploding die would never end); by die; the Tier when the roll needs `need` on its dice (DC less all that is added); luck again. Answers the log of dice |
 | `clock(seconds)` * | |
 | `messages(since)`, `lastCard(since)`, `cardEl(message)`, `openChat()` * | of this part; `{ msg, el, text }`; the chat opened so that cards have a size |
 | `errors()`, `warnings()`, `notices()` | the console's since the last part; Foundry's notices |
