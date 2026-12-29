@@ -612,6 +612,7 @@ export async function openMoment(ev) {
     const msg = await ChatMessage.create({ content: rxCardHtml(st), flags: { [F]: { rx: st } } });
     // v0.1.27 (the third live run): its buttons are on the screen from here on, so it takes answers from here on. It did only after the flash below was
     // drawn: a Use pressed at once was lost, its button gone gray, and the stack went on waiting for it
+    if (!msg) return { used: [] };   // no message, nobody to answer: nothing waits for it
     const L = { st, msg, resolve: null, timer: null }, over = new Promise(resolve => { L.resolve = resolve; });
     live.set(id, L);
     arm(L);
@@ -629,7 +630,7 @@ export async function openMoment(ev) {
           targetUuid: srcU,
           tether: reactUuid && srcU && reactUuid !== srcU ? [reactUuid, srcU] : null
         });
-        if (p) emitTriggerCallout(p);
+        if (p && !st.done) emitTriggerCallout(p);
       }
     } catch (e) { /* no fx */ }
     return await over;

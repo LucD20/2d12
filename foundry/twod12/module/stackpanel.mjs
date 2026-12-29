@@ -384,6 +384,7 @@ function bindPanel(host) {
       if (act === "back") return handlers.moveBack?.(entry.msgId, entry.st, !!ev.shiftKey);
       btn.disabled = true;
       await handlers.answer?.(entry.st, act, Number.isFinite(rowIdx) ? rowIdx : -1, btn.dataset.stPick !== undefined ? { pick: Number(btn.dataset.stPick) } : {});
+      if (btn.isConnected) btn.disabled = false;   // v0.1.27: a taken answer draws the panel anew; one that wasn't taken can be pressed again
     });
   });
 
