@@ -236,7 +236,7 @@ Collision happens when something is in the way of the destination the origin cho
 
 A creature that stops short takes Lethal Blunt Vigor damage for its **unused squares**: the squares between where they stopped and the destination the origin chose.
 
-- **An object** (a wall, a closed door, etc.): **2 damage** for each unused square.
+- **An object** (a wall, a closed door, etc.): **2 damage** for each unused square. Against a breakable created wall, unused squares can break the wall and let the creature keep moving (see [[Walls|Crashing through]]).
 - **Another creature, or the origin:** **1 damage** for each unused square, to each of the two creatures.
 
 A creature stopped by several things at once collides with only one of them: the origin chooses.
@@ -347,6 +347,28 @@ When no directions are listed, an [OT] area affects **In, Out and Through** by d
 >
 > A thick bush is [OT: Hidden, In]: Krysta hiding inside it is Hidden to enemies outside, while she still sees them Clearly.
 
+## Walls
+
+A **Wall** is a barrier created by an Action or a feature. The effect that creates it is written **[Wall: Kind, Break]** in its text, such as **[Wall: Low, 5 or 1 AP]** or **[Wall: Full 1, 5 or 2 AP]**, or **[Wall: Passable]** when it can't be broken by damage.
+
+**Placement.** Every square of a created wall is a whole square on solid ground that holds no creature or object, within [[Line of Effect]] of its creator (unless the card says otherwise). A created wall is an area of terrain: creating another with the same Action ends your earlier wall, unless it is **Persistent** (see [[Areas|Replacing an area]]).
+
+**Kinds.**
+
+- **Low** (waist-high, half a square tall): blocks movement and Forced Movement; its corners are [[Corners|solid]]; it gives **Medium cover** across it and doesn't block [[Line of Effect]] or Sight. A creature can climb or vault over a Low wall as [[Difficult Terrain]] (no check; they can't end their movement on it).
+- **Full X** (**X** squares tall, opaque unless **Clear**): blocks movement, Forced Movement, [[Line of Effect]] (**Total cover**) and Sight up to height **X**; its corners are solid. A creature taller than **X** squares, or standing above the wall, checks [[Cover|side-view Cover]] as normal. Climbing a Full wall follows [[Climbing]] (1 AP, Athletics DC 13). A partial or created wall doesn't block Hearing or Tremorsense unless it encloses a space completely.
+- **Passable:** doesn't block movement, Forced Movement or Line of Effect by default, has no solid corners and causes no [[Collision]]. It applies the terrain or effect its card writes ([HT], [OT], Difficult Terrain or a Save).
+
+**Breaking a wall.** A solid wall (**Low** or **Full X**) breaks one square at a time.
+
+- **Defenses:** Each square's Defenses equal its creator's Action DC (or Power DC for a spell; **10** for a mundane or unowned wall). Against a [Save] Action, it automatically gets **Tier 1**. An [Area] Action that covers its square hits it, whoever made the Area.
+- **Threshold or AP:** A square breaks when one Action deals it damage equal to or greater than its **Threshold** (less does nothing and doesn't add up; any [[Resistance, Weakness and Immunity|Immunity or Weakness]] printed on the card applies), or when an adjacent creature spends the printed **AP** (an Action, no roll, no free hand needed) to clear that square.
+- **One square at a time:** Breaking a square removes the wall from that square only. An Action that breaks a wall square doesn't spill through onto creatures behind it unless the card says so.
+
+**Crashing through.** When a [[Collision|Forced Movement]] slams a creature into a breakable wall square, each unused square deals **2** Collision damage to both the creature and the wall. If the unused squares reach the wall's Threshold (for example, 3 unused squares = 6 damage against Threshold 5), those squares are **spent to break the wall**: the wall square breaks, the creature takes the Collision damage for the squares spent to break it, and the creature continues moving through the broken square with any remaining squares of Forced Movement. If the unused squares don't reach the Threshold, the wall holds and the creature stops in the last legal square, taking Collision damage for all unused squares as normal.
+
+@@DIAGRAM:wall-break@@
+
 ## Reach
 
 **Reach** is how far your body reaches: how far you can interact with things in the world. By default, every Folk has a Reach of 1: you can reach 1 square from your position.
@@ -426,7 +448,7 @@ A creature larger than one square (Large, 2 × 2 squares or bigger) that is targ
 A line that only touches the end of a wall isn't blocked.
 
 > [!tbd]
-> Targeting walls and objects, and hitting a creature behind a wall you break, are not written yet.
+> Targeting mundane objects (other than created [[Walls]]) is not written yet.
 
 ## Cover
 
@@ -534,6 +556,16 @@ It covers only squares within its value from you, counted like any distance. Exa
 
 > [!example]
 > Peter uses a Cone 3 straight ahead. Two goblins stand on a ledge 1 square higher than him. The first is next to him, in a square with a 0: the goblin isn't affected. The second is 2 squares away, in a square with a 1: the goblin is affected.
+
+### Wall
+
+A **Wall**, written with a value like **Wall 5**, is a chain of up to that many contiguous squares.
+
+- **Placement:** Choose a first square within the Action's **Distance** and within [[Line of Effect]]. Each square after the first must share a **full side** (not just a corner) with the previous square, and with no other square of the same Wall (a Wall can bend and turn corners, but can't form a 2 × 2 block, branch, or close into a loop unless the Action says otherwise).
+- **Distance:** At least **half of the Wall's squares (rounded up)** must be within the Action's Distance (matching [[Line]]).
+- **Solid walls:** A solid wall (**Low** or **Full X**) needs unoccupied squares on solid ground unless the Action says otherwise (see [[Walls]]).
+
+@@DIAGRAM:wall-area@@
 
 ### Over heads and under feet
 

@@ -742,7 +742,47 @@ def book_diagram(name):
         figs, _ = forced_height_diagram(); return wrap(figs, 'Left: the side view (up is height; brown is solid ground). Right: the map, seen from above. The numbered squares are where G can end, and the number is how many steps it takes. The red X is where a straight push of 3 "up and away" would end: without Vertical, it can\'t go there.')
     if name == 'difficult':
         fig, _ = difficult_diagram(); return wrap([fig])
+    if name == 'wall-break':
+        figs, _ = wall_break_diagram(); return wrap(figs, 'Y pushes G east into a wall (Threshold 5). Brown squares are standing wall squares; the dashed square is broken. Left: 3 squares spent (6 damage) break the wall, and G continues 2 squares. Right: 2 squares (4 damage) do not reach 5, so the wall holds.')
+    if name == 'wall-area':
+        figs, _ = wall_area_diagram(); return wrap(figs, 'A Wall 5. Brown squares are valid wall squares; red squares break the placement rule (X).')
     raise KeyError(f'no diagram called {name}')
+
+def wall_break_diagram():
+    # Panel 1: Pushed 5 into Threshold 5 wall -> 3 sq spent (6 dmg) breaks it, 2 sq left moves G to (1,3) then (1,4)
+    a = Svg(3, 6, 30, 'Pushed 5 vs. Threshold 5: 3 squares (6 dmg) break the wall; G moves 2 more squares')
+    for r in (0, 2): a.cell(r, 3, 'gobj'); a.text(r, 3, '5', cls='gtok', size=10)
+    a.cell(1, 3, 'greach'); a.outline([(1, 3)], 'gdash'); a.text(1, 3, '1')
+    a.cell(1, 4, 'gstop'); a.text(1, 4, '2')
+    a.token(1, 1, 'Y', 'ally'); a.token(1, 2, 'G', 'enemy')
+    a.arrow((2.5, 1.5), (4.5, 1.5))
+    # Panel 2: Pushed 2 into Threshold 5 wall -> 2 sq (4 dmg < 5), wall holds, G stops at (1,2)
+    b = Svg(3, 6, 30, 'Pushed 2 vs. Threshold 5: 4 dmg is below 5, so the wall holds and G stops (4 dmg)')
+    for r in (0, 1, 2): b.cell(r, 3, 'gobj'); b.text(r, 3, '5', cls='gtok', size=10)
+    b.token(1, 1, 'Y', 'ally'); b.token(1, 2, 'G', 'enemy')
+    b.mark(3.0, 1.5, 'x')
+    return [a.figure(), b.figure()], None
+
+def wall_area_diagram():
+    # Panel 1: Valid Wall 5 (bends on full sides)
+    a = Svg(4, 5, 30, 'Valid: each square shares a full side with the previous one and no other')
+    valid = [(1, 0), (1, 1), (1, 2), (2, 2), (2, 3)]
+    for idx, (r, c) in enumerate(valid, 1):
+        a.cell(r, c, 'gobj'); a.text(r, c, idx, cls='gtok', size=10)
+    # Panel 2: Invalid corner-only link
+    b = Svg(4, 5, 30, 'Not allowed: square 3 touches square 2 only at a corner')
+    for idx, (r, c) in enumerate([(1, 0), (1, 1)], 1):
+        b.cell(r, c, 'gobj'); b.text(r, c, idx, cls='gtok', size=10)
+    for idx, (r, c) in enumerate([(2, 2), (2, 3)], 3):
+        b.cell(r, c, 'gblock'); b.text(r, c, idx)
+    b.mark(2.0, 2.0, 'x')
+    # Panel 3: Invalid 2x2 block (square 4 touches both 3 and 1)
+    c = Svg(4, 5, 30, 'Not allowed: square 4 shares a side with square 1 as well as square 3')
+    for idx, (r, c0) in enumerate([(1, 1), (1, 2), (2, 2)], 1):
+        c.cell(r, c0, 'gobj'); c.text(r, c0, idx, cls='gtok', size=10)
+    c.cell(2, 1, 'gblock'); c.text(2, 1, '4')
+    c.mark(1.5, 2.0, 'x')
+    return [a.figure(), b.figure(), c.figure()], None
 
 CSS = '''
 .pushsvg .gdark{fill:#3a3732;stroke:#d9d3c7}.pushsvg .sgood{--sc:#2f7d4d}.pushsvg .sbad{--sc:#b85a14}.pushsvg .sarc{fill:none;stroke:var(--sc);stroke-width:2;stroke-dasharray:5 4}.pushsvg .sline{fill:none;stroke:var(--sc);stroke-width:3}.pushsvg .shead{fill:var(--sc)}.pushsvg .stext{fill:var(--sc);font:500 13px system-ui,sans-serif;text-anchor:middle}

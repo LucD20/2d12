@@ -350,7 +350,7 @@
    "body": [
     {
      "label": "Effect",
-     "text": "For 2 rounds, a wall of ice rises in each square of the Line on solid ground that holds no creature or object. Each square blocks movement, its corners are solid, and it gives Medium cover without blocking Line of Effect or sight. Any creature adjacent to a square of the wall can use a 1 AP Action (no roll, no free hand needed) to shatter that square of the wall."
+     "text": "For 2 rounds, a wall of ice rises in the Line [Wall: Low, 5 or 1 AP]."
     }
    ],
    "overcast": {

@@ -287,6 +287,8 @@
 | [[Vicious\|**Vicious**]] | A weapon property: on a Critical, a Strike with the weapon adds 1[D]. |
 | [[Visual\|**Visual**]] | A trait: the Action works by being seen. It can't target or affect a creature that can't see you, or one you are Hidden or Unsensed to. |
 | [[Vulnerable\|**Vulnerable**]] | A condition with a value: Actions against you gain that many Boons. Rouse (2 AP) can lower or end it. |
+| [[Wall\|**Wall**]] | An area (Wall X): up to X contiguous squares, each sharing a full side with the previous one and no other square of the Wall; at least half (rounded up) within Distance. |
+| [[Walls\|**Walls [Wall]**]] | A created barrier, written [Wall: Kind, Break] (Low, Full X, or Passable). Solid walls fill whole unoccupied squares on solid ground, have solid corners, and break one square at a time by Threshold damage, AP, or Collision crash-through. |
 | [[Defenses\|**Ward**]] | Ward Defense (WD): 12 + Defense points in it + Ward value + other items + bonuses − penalties. The Defense a [Power] Action usually attacks. |
 | [[Resistance, Weakness and Immunity\|**Weakness**]] | Weakness (subtype) N: each Action's damage of that subtype, both pools together, is increased by N once. |
 | [[Weapon Groups\|**Weapon Group**]] | Swords, Knives, Shields, Picks, Axes, Hammers, Polearms, Bows, Crossbows, Firearms, Unarmed. Your Mastery with a weapon is never lower than half your best in its group. |

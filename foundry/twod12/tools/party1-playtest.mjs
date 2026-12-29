@@ -555,7 +555,7 @@ export const PARTY1_CARDS = [
           { label: "Tier 1", text: "[V] 1d8! Bl; Prone." },
           { label: "Tier 2", text: "[V] 1d6! Bl." },
           { label: "Tier 3", text: "[V] 1d4! Bl." },
-          { label: "Effect", text: "For 2 rounds, the Line becomes Difficult Terrain, and you raise a **Stone Slab** in one empty square of the Line (it ends with the Line). It occupies the whole square, blocks movement and Line of Effect, gives Cover like a wall, has Defenses equal to your Power DC, and breaks if one Action deals 5 or more damage." }
+          { label: "Effect", text: "For 2 rounds, the Line becomes Difficult Terrain, and you raise a **Stone Slab** [Wall: Full 1, 5 or 2 AP] in one empty square of the Line (it ends with the Line)." }
         ],
         // v0.0.878 (E5): the Stone Slab button (in:area: a square of this Line; it goes with the Line; its Defense is the Power DC)
         foundry: { fx: { all: ["{{fx:Fault Line}}"] }, sub: [["Stone Slab", "@Place[{{npc:Stone Slab}}|in:area|defense:action]{Stone Slab}"]] }

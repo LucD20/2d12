@@ -6,14 +6,14 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 |---|---|---|---|---|---|
 | 01-roll.md | Chapter 1: The Roll | core | Part I: Core Rules | 30.4 | 332 |
 | 02-turns.md | Chapter 2: Turns and Actions | core | Part I: Core Rules | 51.5 | 489 |
-| 03-movement.md | Chapter 3: Movement and the Environment | core | Part I: Core Rules | 68.9 | 673 |
+| 03-movement.md | Chapter 3: Movement and the Environment | core | Part I: Core Rules | 73.0 | 705 |
 | 04-health.md | Chapter 4: Health | core | Part I: Core Rules | 16.0 | 253 |
 | 05-characters.md | Chapter 5: Characters | core | Part II: Characters | 9.5 | 125 |
 | 06-basic-actions.md | Chapter 6: Basic Actions | core | Part III: Reference | 0.9 | 72 |
-| 07-traits.md | Chapter 7: Traits | core | Part III: Reference | 9.4 | 143 |
+| 07-traits.md | Chapter 7: Traits | core | Part III: Reference | 9.5 | 143 |
 | 08-conditions.md | Chapter 8: Conditions | core | Part III: Reference | 14.4 | 162 |
-| 09-glossary.md | Chapter 9: Glossary | core | Part III: Reference | 49.5 | 298 |
-| 10-magic.md | Chapter 10: Magic | core | Part IV: Magic | 10.8 | 188 |
+| 09-glossary.md | Chapter 9: Glossary | core | Part III: Reference | 50.2 | 301 |
+| 10-magic.md | Chapter 10: Magic | core | Part IV: Magic | 10.7 | 188 |
 | 11-folk.md | Folk | folk |  | 4.1 | 100 |
 | 12-paladin.md | Paladin | paladin |  | 1.7 | 62 |
 | 13-archer.md | Archer | archer |  | 2.3 | 68 |
@@ -144,35 +144,37 @@ Open (to be decided) boxes: 375: "No Zenith is written yet: Zeniths start at lev
 - 304: ## Hazardous Terrain
 - 327:   ### Deadly Hazards
 - 333: ## Obscuring Terrain
-- 350: ## Reach
-- 360:   ### Weapon Range
-- 368:   ### Weapon Actions and Your Weapon
-- 372: ## Engaged
-- 384:   ### Ranged Combat While Engaged
-- 390: ## Flanking
-- 418: ## Line of Effect
-- 431: ## Cover
-- 452: ## Areas
-- 462:   ### Cover against an area
-- 466:   ### Emanation
-- 476:   ### Aura
-- 480:   ### Burst
-- 486:   ### Line
-- 511:   ### Trail
-- 518:   ### Cone
-- 538:   ### Over heads and under feet
-- 551:   ### Other areas
-- 558: ## Light
-- 570:   ### Bright
-- 574:   ### Dim
-- 578:   ### Darkness
-- 582: ## Senses
-- 620:   ### Hiding
-- 638:   ### Sight Senses
-- 645:   ### Other Senses
-- 664:   ### Rules Every Sense Follows
+- 350: ## Walls
+- 372: ## Reach
+- 382:   ### Weapon Range
+- 390:   ### Weapon Actions and Your Weapon
+- 394: ## Engaged
+- 406:   ### Ranged Combat While Engaged
+- 412: ## Flanking
+- 440: ## Line of Effect
+- 453: ## Cover
+- 474: ## Areas
+- 484:   ### Cover against an area
+- 488:   ### Emanation
+- 498:   ### Aura
+- 502:   ### Burst
+- 508:   ### Line
+- 533:   ### Trail
+- 540:   ### Cone
+- 560:   ### Wall
+- 570:   ### Over heads and under feet
+- 583:   ### Other areas
+- 590: ## Light
+- 602:   ### Bright
+- 606:   ### Dim
+- 610:   ### Darkness
+- 614: ## Senses
+- 652:   ### Hiding
+- 670:   ### Sight Senses
+- 677:   ### Other Senses
+- 696:   ### Rules Every Sense Follows
 
-Open (to be decided) boxes: 102: "Swimming, currents and holding your breath aren't written yet. Until t"; 107: "Flying isn't written yet: going up and down, ending a turn in the air,"; 112: "Burrowing isn't written yet: surfacing, submerging and underground For"; 117: "Teleporting isn't written yet: Line of Effect, Line of Sight and break"; 191: "Falling isn't written yet: what a creature moved over an edge does, an"; 428: "Targeting walls and objects, and hitting a creature behind a wall you "; 555: "Lines wider than 1 square are not written yet."
+Open (to be decided) boxes: 102: "Swimming, currents and holding your breath aren't written yet. Until t"; 107: "Flying isn't written yet: going up and down, ending a turn in the air,"; 112: "Burrowing isn't written yet: surfacing, submerging and underground For"; 117: "Teleporting isn't written yet: Line of Effect, Line of Sight and break"; 191: "Falling isn't written yet: what a creature moved over an edge does, an"; 450: "Targeting mundane objects (other than created Walls) is not written ye"; 587: "Lines wider than 1 square are not written yet."
 
 ## 04-health.md: Chapter 4: Health
 
@@ -289,7 +291,7 @@ Open (to be decided) boxes: 26: "How the die grows at later Stages is not writte
 ## 09-glossary.md: Chapter 9: Glossary
 
 
-Glossary entries (line: term): 6: [Mod]; 7: [W]; 8: [D]; 9: [V], [R]; 10: [Trait]; 11: 0 AP; 12: 0R; 13: Action DC; 14: Action Points (AP); 15: Advance; 16: Against; 17: Ally; 18: Area; 19: Armor; 20: Armor Materials; 21: Arms DC, Power DC; 22: Arms Modifier; 23: Arms roll; 24: At-will; 25: Attribute Action; 26: Attribute DC; 27: Auditory; 28: Aura; 29: Bane, Boon; 30: Basic Attack; 31: Barehanded; 32: Basic attack; 33: Blinded; 34: Bloodied, Strained; 35: [Body] Action, [Mind] Action; 36: Buff; 37: Bulky; 38: Burst; 39: Carry; 40: Chain; 41: Charge; 42: Check; 43: Class trait; 44: Clear; 45: Climb; 46: Collision; 47: Combat Value (CV); 48: Concealable; 49: Cone; 50: Corners; 51: Cover; 52: Crawl; 53: Critical; 54: Daily; 55: Dark Sight; 56: Daunted; 57: Dazed; 58: dE; 59: Deadly Hazard; 60: Deafened; 61: Debuff; 62: Defense; 63: Defense points; 64: Desperate; 65: Difficult Terrain; 66: Dim-light Sight; 67: Disrupted; 68: Distinct Choices; 69: Divine; 70: Dominant Damage; 71: Doomed; 72: Doubles; 73: Down; 74: Draining; 75: Dying; 76: Echo; 77: Effect; 78: Elevation; 79: Elite; 80: Emanation; 81: Empowered; 82: Encounter; 83: Encounter; 84: Enemy; 85: Encounter Score; 86: End of your turn; 87: Ends their turn; 88: Engaged; 89: EoE; 90: EoT; 91: Enters a square; 92: Escalation; 93: Evade; 94: Exhausted; 95: Exploding; 96: Fading; 97: Favored; 98: Fear; 99: Field; 100: Firearm; 101: Fists; 102: Folk feature; 103: Flanking; 104: Focus; 105: Forced Movement; 106: Frequency; 107: Grabbed; 108: Grunt; 109: Guard; 110: Half-Blinded; 111: Hallmark Action; 112: Hallmark Reaction; 113: Handle; 114: Hands; 115: Hazardous Terrain [HT]; 116: Heal; 117: Health Pool; 118: Hearing; 119: Held magic; 120: Hidden; 121: Hide; 122: Hidden or Unsensed from Hide; 123: Hindered; 124: Ignoring Guard; 125: Immobilized; 126: Immunity; 127: Imperiled; 128: Incanted; 129: Initiative; 130: Initiative slot; 131: Innate; 132: Instance of damage; 133: Interact; 134: Interrupt; 135: Knowledge; 136: Last Gasp; 137: Lead Check; 138: Leaning; 139: Left your square; 140: Lethal, Nonlethal; 141: Light; 142: Line; 143: Line of Effect; 144: Lingering; 145: Linked Action; 146: Long; 147: Magical; 148: Main hand, off hand; 149: Mastery; 150: Minion; 151: Minor enemies; 152: Mode; 153: Momentum; 154: Move; 155: Moved; 156: Moves closer; 157: Moves within N squares; 158: Moving away; 159: Named Boons and Banes; 160: Natural Armor; 161: Next Action; 162: Noisy; 163: Negative effect; 164: Non-threatening; 165: Obscured; 166: Obscuring Terrain [OT]; 167: Origin; 168: Over heads, under feet; 169: Overcast; 170: Overreach; 171: Path; 172: Point of Origin; 173: Point Out; 174: Power Modifier; 175: Power roll; 176: Pressed; 177: Pressure; 178: Projectile; 179: Prone; 180: Properties; 181: Provoked; 182: Pulled; 183: Puncture; 184: Pushed; 185: Quickened; 186: Raise Shield; 187: Rally Point; 188: Range; 189: Ranged Combat While Engaged; 190: Rank; 191: Rank; 192: Rating; 193: Reach; 194: Reaction; 195: Recovery; 196: Regrip; 197: Release; 198: Reload; 199: Reload Shot; 200: Relocate (property); 201: Reposition; 202: Requirements; 203: Resistance; 204: Resolve, Vigor; 205: Rest; 206: Rider; 207: Riled; 208: Role; 209: Roll; 210: Rough Rest; 211: Round; 212: Round; 213: Routine; 214: Save; 215: Safe; 216: [Save] Action; 217: School; 218: Seek; 219: Sense; 220: Setup; 221: Several Targets; 222: Shake Off; 223: Shattered; 224: Shield; 225: Shove (property); 226: Summon; 227: Sustained; 228: Trip (property); 229: Signature Modifier; 230: Signature roll; 231: Size; 232: Skill; 233: Skill Talent; 234: Sleep; 235: Slid; 236: Slowed; 237: Sneak; 238: Solid ground; 239: Special; 240: Specific beats general; 241: Speed; 242: Spell; 243: Squad; 244: Squeezing; 245: SR; 246: Stacking; 247: Stage; 248: Stage increase; 249: Staggered; 250: Standard; 251: Start of the encounter; 252: Steadiness; 253: Steel Yourself; 254: Stiff; 255: Stretch; 256: Strike; 257: Strung; 258: Subtle; 259: Success; 260: Support; 261: Surge; 262: Swap squares; 263: Tag; 264: Talent; 265: Thick wall; 266: Threatens; 267: Thrown; 268: Ticks; 269: Tier; 270: Toggle; 271: Tool; 272: Trail; 273: Trigger; 274: Triggering creature; 275: Turn; 276: Turn; 277: Turn-cycle; 278: Unassuming; 279: Unconscious; 280: Unfailing; 281: Unsighted; 282: Unsensed; 283: Version; 284: Vs.; 285: Vertical; 286: Vicious; 287: Visual; 288: Vulnerable; 289: Ward; 290: Weakness; 291: Weapon Group; 292: Weapon Technique; 293: Willing, Unwilling; 294: Winded; 295: Wound; 296: Worn / held gear; 297: Woven
+Glossary entries (line: term): 6: [Mod]; 7: [W]; 8: [D]; 9: [V], [R]; 10: [Trait]; 11: 0 AP; 12: 0R; 13: Action DC; 14: Action Points (AP); 15: Advance; 16: Against; 17: Ally; 18: Area; 19: Armor; 20: Armor Materials; 21: Arms DC, Power DC; 22: Arms Modifier; 23: Arms roll; 24: At-will; 25: Attribute Action; 26: Attribute DC; 27: Auditory; 28: Aura; 29: Bane, Boon; 30: Basic Attack; 31: Barehanded; 32: Basic attack; 33: Blinded; 34: Bloodied, Strained; 35: [Body] Action, [Mind] Action; 36: Buff; 37: Bulky; 38: Burst; 39: Carry; 40: Chain; 41: Charge; 42: Check; 43: Class trait; 44: Clear; 45: Climb; 46: Collision; 47: Combat Value (CV); 48: Concealable; 49: Cone; 50: Corners; 51: Cover; 52: Crawl; 53: Critical; 54: Daily; 55: Dark Sight; 56: Daunted; 57: Dazed; 58: dE; 59: Deadly Hazard; 60: Deafened; 61: Debuff; 62: Defense; 63: Defense points; 64: Desperate; 65: Difficult Terrain; 66: Dim-light Sight; 67: Disrupted; 68: Distinct Choices; 69: Divine; 70: Dominant Damage; 71: Doomed; 72: Doubles; 73: Down; 74: Draining; 75: Dying; 76: Echo; 77: Effect; 78: Elevation; 79: Elite; 80: Emanation; 81: Empowered; 82: Encounter; 83: Encounter; 84: Enemy; 85: Encounter Score; 86: End of your turn; 87: Ends their turn; 88: Engaged; 89: EoE; 90: EoT; 91: Enters a square; 92: Escalation; 93: Evade; 94: Exhausted; 95: Exploding; 96: Fading; 97: Favored; 98: Fear; 99: Field; 100: Firearm; 101: Fists; 102: Folk feature; 103: Flanking; 104: Focus; 105: Forced Movement; 106: Frequency; 107: Grabbed; 108: Grunt; 109: Guard; 110: Half-Blinded; 111: Hallmark Action; 112: Hallmark Reaction; 113: Handle; 114: Hands; 115: Hazardous Terrain [HT]; 116: Heal; 117: Health Pool; 118: Hearing; 119: Held magic; 120: Hidden; 121: Hide; 122: Hidden or Unsensed from Hide; 123: Hindered; 124: Ignoring Guard; 125: Illusion; 126: Immobilized; 127: Immunity; 128: Imperiled; 129: Incanted; 130: Initiative; 131: Initiative slot; 132: Innate; 133: Instance of damage; 134: Interact; 135: Interrupt; 136: Knowledge; 137: Last Gasp; 138: Lead Check; 139: Leaning; 140: Left your square; 141: Lethal, Nonlethal; 142: Light; 143: Line; 144: Line of Effect; 145: Lingering; 146: Linked Action; 147: Long; 148: Magical; 149: Main hand, off hand; 150: Mastery; 151: Minion; 152: Minor enemies; 153: Mode; 154: Momentum; 155: Move; 156: Moved; 157: Moves closer; 158: Moves within N squares; 159: Moving away; 160: Named Boons and Banes; 161: Natural Armor; 162: Next Action; 163: Noisy; 164: Negative effect; 165: Non-threatening; 166: Obscured; 167: Obscuring Terrain [OT]; 168: Origin; 169: Over heads, under feet; 170: Overcast; 171: Overreach; 172: Path; 173: Point of Origin; 174: Point Out; 175: Power Modifier; 176: Power roll; 177: Pressed; 178: Pressure; 179: Projectile; 180: Prone; 181: Properties; 182: Provoked; 183: Pulled; 184: Puncture; 185: Pushed; 186: Quickened; 187: Raise Shield; 188: Rally Point; 189: Range; 190: Ranged Combat While Engaged; 191: Rank; 192: Rank; 193: Rating; 194: Reach; 195: Reaction; 196: Recovery; 197: Regrip; 198: Release; 199: Reload; 200: Reload Shot; 201: Relocate (property); 202: Reposition; 203: Requirements; 204: Resistance; 205: Resolve, Vigor; 206: Rest; 207: Rider; 208: Riled; 209: Role; 210: Roll; 211: Rough Rest; 212: Round; 213: Round; 214: Routine; 215: Save; 216: Safe; 217: [Save] Action; 218: School; 219: Seek; 220: Sense; 221: Setup; 222: Several Targets; 223: Shake Off; 224: Shattered; 225: Shield; 226: Shove (property); 227: Summon; 228: Sustained; 229: Trip (property); 230: Signature Modifier; 231: Signature roll; 232: Size; 233: Skill; 234: Skill Talent; 235: Sleep; 236: Slid; 237: Slowed; 238: Sneak; 239: Solid ground; 240: Special; 241: Specific beats general; 242: Speed; 243: Spell; 244: Squad; 245: Squeezing; 246: SR; 247: Stacking; 248: Stage; 249: Stage increase; 250: Staggered; 251: Standard; 252: Start of the encounter; 253: Steadiness; 254: Steel Yourself; 255: Stiff; 256: Stretch; 257: Strike; 258: Strung; 259: Subtle; 260: Success; 261: Support; 262: Surge; 263: Swap squares; 264: Tag; 265: Talent; 266: Thick wall; 267: Threatens; 268: Thrown; 269: Ticks; 270: Tier; 271: Toggle; 272: Tool; 273: Trail; 274: Trigger; 275: Triggering creature; 276: Turn; 277: Turn; 278: Turn-cycle; 279: Unassuming; 280: Unconscious; 281: Unfailing; 282: Unsighted; 283: Unsensed; 284: Version; 285: Vs.; 286: Vertical; 287: Vicious; 288: Visual; 289: Vulnerable; 290: Wall; 291: Walls [Wall]; 292: Ward; 293: Weakness; 294: Weapon Group; 295: Weapon Technique; 296: Willing, Unwilling; 297: Winded; 298: Wound; 299: Worn / held gear; 300: Woven
 
 ## 10-magic.md: Chapter 10: Magic
 
