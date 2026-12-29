@@ -95,6 +95,20 @@ export function rollVoice(anim, msg = null) {
   };
 }
 
+/**
+ * v0.1.25 (the first live run, n935): Foundry gives every message with a roll its own dice sound (CONFIG.sounds.dice), and each client plays it as the card
+ * comes into its log. A player whose Hit and collision sounds are off, or whose guitar plays this roll, doesn't hear it: the sound is taken off this
+ * client's copy of the message, before the log reads it (createChatMessage). Another sound, one a macro chose, stays. True: it was taken off.
+ */
+export function quietDice(msg) {
+  const dice = globalThis.CONFIG?.sounds?.dice;
+  if (!dice || msg?.sound !== dice) return false;
+  let off = false; try { off = game.settings.get(F, "combatSfx") === false; } catch (e) { /* not registered yet */ }
+  if (!off && !(guitarOn() && (msg.flags?.[F]?.rollAnim || msg.flags?.[F]?.dmgAnim))) return false;
+  try { msg.updateSource({ sound: null }); } catch (e) { console.warn("twod12 | Foundry's dice sound", e); return false; }
+  return true;
+}
+
 export function registerRiffs() {
   game.settings.register(F, "rollSounds", {
     name: "Roll sounds",

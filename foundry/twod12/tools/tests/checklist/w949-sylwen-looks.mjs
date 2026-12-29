@@ -3,7 +3,7 @@
 // 2. Do: With a Dirk and the Recurve Bow in hand, look at the HUD's Basic Attack line.   Expect: The Distance is the part cut, and the Action's name is whole.
 // How: the Evade used from the real roll window; the squares move.mjs draws on the map's layer, the cost function it gives Foundry's ruler, its bar's words and
 // its own preMoveToken hook, each asked apart. (The compendium's Sylwen wears a Buff Coat: the test puts the Cuir Bouilli on her.)
-import { check, needsEyes, note, done } from "./_kit.mjs";
+import { check, needsEyes, note, done, src } from "./_kit.mjs";
 import { fight } from "./_b-table.mjs";
 import { world, words, press, openWindows, pause, settle } from "./_x-a.mjs";
 const W = await world(), { K } = W;
@@ -45,5 +45,10 @@ console.log("--- 2. the Basic Attack line");
 for (const w of syl.itemTypes.weapon) await w.update({ "system.wielded": ["Dirk", "Recurve Bow"].includes(w.name), "system.hand": w.name === "Recurve Bow" ? "off" : "" });
 const hud = await W.hud(syl), ln = hud.querySelector(`.hb-ln[data-item-id="${K.own(syl, "Basic Attack", "action").id}"]`);
 check("the line writes the name whole, and the two weapons' distances in their own part", words(ln?.querySelector("b")) === "Basic Attack" && words(ln.querySelector(".h3-dist")) === "[V]1 sq. · thrown 4 / 8 / 12 · 6 / 12 / 18 sq." && !ln.querySelector(".h3-dist").contains(ln.querySelector("b")), ln?.outerHTML.slice(0, 500));
+// v0.1.25 (the first live run: a HUD 700 px wide gave the Actions 48 px, so the Distance had none): the width the HUD's columns leave the Actions
+const css = src("styles/hud.css"), sides = /\.h3-wrap \{[\s\S]*?grid-template-columns: (.+?\)) minmax\(0, 1fr\) (.+?\)) 70px;/.exec(css).slice(1), side = (s, w) => { const c = /^clamp\((\d+)px, ([\d.]+)%, (\d+)px\)$/.exec(s), m = /^minmax\((\d+)px, (\d+)px\)$/.exec(s); return c ? Math.min(Number(c[3]), Math.max(Number(c[1]), (w * c[2]) / 100)) : Number(m[2]); };
+const room = w => Math.round(w - 2 - 70 - side(sides[0], w - 2) - side(sides[1], w - 2) - 22);   // 2: the borders; 70: the hotbar; 22: the Actions' own padding
+check("a HUD 700 px wide leaves the Actions a whole column (115 px, and 30 more for the Distance)", room(700) >= 145, room(700));
+check("from about 900 px the two sides are as wide as before", [900, 1500].every(w => Math.abs(room(w) - (w - 2 - 70 - 260 - 298 - 22)) <= 1), [room(900), room(1500)]);
 needsEyes("which part the narrow line cuts");
 done();

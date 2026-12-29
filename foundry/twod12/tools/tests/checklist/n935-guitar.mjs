@@ -18,18 +18,19 @@ const T = await seats({
   options: { speed: 3 }
 });
 const both = (fn, ...a) => T.all(fn, ...a);
-await both(async (K, X, ring) => { X.audio({ rings: ring / 1000 }); await game.settings.set("twod12", "autoApplyDamage", false).catch(() => {}); for (const [k, v] of [["rollAnim", true], ["rollSounds", "guitar"]]) await game.settings.set("twod12", k, v); await (await K.mod("riffs")).loadRiffs(); }, RING);
+await both(async (K, X, ring) => { CONFIG.sounds = { dice: "sounds/dice.wav" }; X.audio({ rings: ring / 1000 }); await game.settings.set("twod12", "autoApplyDamage", false).catch(() => {}); for (const [k, v] of [["rollAnim", true], ["rollSounds", "guitar"]]) await game.settings.set("twod12", k, v); await (await K.mod("riffs")).loadRiffs(); }, RING);
 await T.gm(async (K, X) => { await game.combat.startCombat(); await X.pause(120); });
 /** Every client's diary of one roll: the sounds in order, when its tally bar began to fade and when it was gone. */
 const listen = async (go, ...args) => {
   await both((K, X) => { X.log.length = 0; X.tally = { shown: 0, fade: 0, gone: 0 }; clearInterval(X.eye); X.eye = setInterval(() => { const a = document.querySelector(".ra-anchor"), t = X.tally; if (a && !t.shown) t.shown = X.at(); if (a?.classList.contains("fade-out") && !t.fade) t.fade = X.at(); if (!a && t.shown && !t.gone) t.gone = X.at(); }, 8); });
   await T.gm(go, ...args);
-  return both(async (K, X) => { const l = () => X.log.filter(x => ["riff", "steel"].includes(x.what)); await X.until(() => (X.tally.shown ? X.tally.gone : l().length), game.settings.get("twod12", "combatSfx") === false ? 700 : 9000); await X.pause(80); return { riffs: l().filter(x => x.what === "riff").map(x => x.riff), at: l().filter(x => x.what === "riff").map(x => x.at), steel: l().filter(x => x.what === "steel").length, fades: X.log.filter(x => x.what === "fade").map(x => x.at), landed: X.log.filter(x => x.what === "landed").map(x => x.at), ...X.tally }; });
+  return both(async (K, X) => { const l = () => X.log.filter(x => ["riff", "steel"].includes(x.what)); await X.until(() => (X.tally.shown ? X.tally.gone : l().length), game.settings.get("twod12", "combatSfx") === false ? 700 : 9000); await X.pause(80); return { riffs: l().filter(x => x.what === "riff").map(x => x.riff), at: l().filter(x => x.what === "riff").map(x => x.at), steel: l().filter(x => x.what === "steel").length, foundry: X.log.filter(x => x.what === "foundry").length, fades: X.log.filter(x => x.what === "fade").map(x => x.at), landed: X.log.filter(x => x.what === "landed").map(x => x.at), ...X.tally }; });
 };
 const attack = async (K, X, by, on, faces) => { const a = X.actor(by), l = a.items.filter(i => i.name === "Basic Attack" && i.type === "action"); for (let i = 0; i < 2 && game.combat.combatant !== X.c(by); i++) { await game.combat.nextTurn(); await X.pause(60); } await X.use(a, l[0], [X.actor(on).token], faces); };
 const eachOf = (o, ask) => ["gm", "p2"].every(id => ask(o[id]));
 
 const r1 = await listen(attack, "Aveline", "Orc Warrior", [7, 9]);
+check("Foundry's own dice sound isn't heard under the guitar (v0.1.25: it was, in the first live run)", eachOf(r1, d => d.foundry === 0), [r1.gm.foundry, r1.p2.foundry]);
 const nums = await T.gm(K => K.messages.findLast(m => m.getFlag("twod12", "rollAnim")).getFlag("twod12", "rollAnim"));
 check("both clients play the same guitar, all of it the heroes' set, no steel cue", eachOf(r1, d => d.riffs.length > 2 && d.riffs.every(f => f.startsWith("heroes/")) && d.steel === 0) && r1.gm.riffs.join() === r1.p2.riffs.join(), r1);
 check("a note for each number: each die, their sum, each modifier", eachOf(r1, d => d.riffs.filter(f => /step/.test(f)).length === nums.dice.length + 1 + nums.mods.length && d.riffs.slice(0, 3).join() === "heroes/step1,heroes/step2,heroes/step3"), { r1: r1.gm.riffs, dice: nums.dice.length, mods: nums.mods });
@@ -51,10 +52,11 @@ check("it plays after the 3D dice stop", eachOf(r3, d => d.landed.length === 1 &
 
 await T.p2(() => game.settings.set("twod12", "combatSfx", false));
 const r4 = await listen(attack, "Aveline", "Orc Warrior", [7, 9]);
-check("with Hit and collision sounds off the second client is silent, the GM's still plays", r4.p2.riffs.length === 0 && r4.p2.steel === 0 && r4.gm.riffs.length === 1, r4);
+check("with Hit and collision sounds off the second client is silent, the GM's still plays", r4.p2.riffs.length === 0 && r4.p2.steel === 0 && r4.p2.foundry === 0 && r4.gm.riffs.length === 1, r4);
 
 await T.p2(() => game.settings.set("twod12", "combatSfx", true)); await T.gm(() => game.settings.set("twod12", "rollSounds", "steel"));
 const r5 = await listen(attack, "Aveline", "Orc Warrior", [7, 9]);
 check("the GM back on Steel and leather hears the old cue and no guitar, the second client the guitar", r5.gm.steel > 0 && r5.gm.riffs.length === 0 && r5.p2.riffs.join() === "heroes/tier2" && r5.p2.steel === 0, r5);
+check("with Steel and leather Foundry's dice sound stays, for that player alone", r5.gm.foundry === 1 && r5.p2.foundry === 0, [r5.gm.foundry, r5.p2.foundry]);
 needsEyes("How it sounds: the enemies' set darker, the riff's end not cut, on the real speakers.");
 await T.stop(); done();

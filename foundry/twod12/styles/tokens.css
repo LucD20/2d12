@@ -205,7 +205,7 @@
 
   /* Ink Hierarchy */
   --ui-ink: #24190f;
-  --ui-mute: #594631;
+  --ui-mute: #54412d;   /* v0.1.25: was #594631, 4.48 to 1 on a hovered HUD line over a dark map (n928) */
   --ui-faint: #715c44;
   --ui-gold: #735016;
   --ui-chev: #24190f;

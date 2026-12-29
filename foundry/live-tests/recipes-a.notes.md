@@ -65,3 +65,9 @@ With a player, one: n916, the player's click and the same foot in both windows.
   the shared steps are functions that take `t`.
 - On the bench `closeAll` calls `window.dispatchEvent`, which `_bench-page.mjs` doesn't have: a part that ends with a movement bar open stops the whole run there. A browser has it. The Evade's part ends its
   own movement.
+
+## After the first live run (2026-12-28)
+
+- Foundry's page has a solid black ground under the map's canvas: `t.contrast` with `under` stops there, so what was asked over gray or white was measured over black. `overMap()` here takes that ground away while it measures.
+- A choice in the roll window opens it anew and the old one stays on the page while Foundry closes it: `t.roll()` takes the first `.application.rolldlg`, the dying one. `choose()` waits until it is gone.
+- `t.measure` asks TokenDocument#measureMovementPath, whose cost is the bare distance unless a cost function is given (API v14); Token#measureMovementPath counts the terrain. w949-sylwen-looks#1 stays red until the runner asks the Token; its area is also checked by itself.

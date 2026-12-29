@@ -58,3 +58,9 @@ Not proven:
 - _bench.mjs: the canvas is after the sidebar and the HUD in the page, so elementFromPoint always finds the map over them.
 - A look's question comes after its run. For a sound that is too late to ask for the speakers, so n935-guitar#1 asks for them first (one more OK).
 - smoke.mjs has no way to run the player parts.
+
+## After the first live run (2026-12-28)
+
+- n935: the one sound too many was not the system's: Foundry gives a message with a roll its own dice sound. `listen()` now tells the system's cues from others and names what Foundry was asked to play.
+- n832#1: with a creature selected that hasn't moved, the system lets Foundry's own Ctrl+Z run, and that undoes the user's last change on the map, whoever is selected. The part checks whose movement the system takes, then that Foundry's undo gives the drag back whole.
+- n1030#2: with no player who owns a hero the GM's window closes after his Roll (nobody is waited for). The part opens it again.

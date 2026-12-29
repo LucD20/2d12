@@ -13,7 +13,7 @@ import { playRollCue } from "./rollaudio.mjs";
 import { trace } from "./trace.mjs";
 import { classicOn } from "./classicfx.mjs";
 import { hudTopAt } from "./hudtop.mjs";
-import { guitarOn, rollVoice } from "./riffs.mjs";
+import { guitarOn, quietDice, rollVoice } from "./riffs.mjs";
 
 const F = "twod12";
 const SOCKET = "system.twod12";
@@ -1072,6 +1072,7 @@ export function registerRollAnim() {
 
   // Trigger animation when a new 2d12 check or standalone damage message is created
   Hooks.on("createChatMessage", (msg) => {
+    quietDice(msg);   // v0.1.25: Foundry's own dice sound, for a player who turned the sounds off or picked the guitar
     const anim = msg?.flags?.[F]?.rollAnim;
     const dmgAnim = !anim ? msg?.flags?.[F]?.dmgAnim : null;
     if (!anim && !dmgAnim) return;

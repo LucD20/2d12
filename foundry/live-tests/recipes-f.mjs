@@ -119,7 +119,8 @@ function fileOf(files, b) {
   const some = x => { const d = x.getChannelData(0), out = []; for (let i = 1; i < 12; i++) out.push(d[Math.floor((d.length * i) / 12)]); return out.join(); };
   return b ? files.find(f => f.buffer && f.buffer.length === b.length && some(f.buffer) === some(b))?.name ?? "" : "";
 }
-/** The guitar on, its files loaded, and everything the page plays written down: [{ at, what: "file" | "cue" | "down", name }]. */
+/** The guitar on, its files loaded, and everything the page plays written down: [{ at, what: "file" (the guitar) | "cue" (the
+ *  system's own) | "other" (not the system's audio: Foundry's or a module's) | "down", name }]; others(): what "other" and the cues were, for the report. */
 async function listen(t, { sounds = "guitar", anim = true } = {}) {
   const files = await guitarFiles(t);
   if (anim && globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) t.skip("this computer asks for reduced motion, so the system shows no roll animation");
@@ -127,10 +128,12 @@ async function listen(t, { sounds = "guitar", anim = true } = {}) {
   if (game.settings.settings.has("core.globalInterfaceVolume") && !(Number(await t.setting("core.globalInterfaceVolume")) > 0)) { await t.setting("core.globalInterfaceVolume", 0.5); t.note("Foundry's Interface volume was at 0: at half while this part ran"); }
   const ctx = t.need((await t.system("rollaudio")).sharedAudioContext(), "the system's audio"); if (ctx.state !== "running") { try { ctx.resume?.()?.catch?.(() => {}); } catch (e) { /* asked below */ } await t.until(() => ctx.state === "running", { timeout: 1500, soft: true }); }
   if (ctx.state !== "running") t.skip(`the browser keeps the sound off (${ctx.state}): click anywhere on the page, then run this test again`);
-  const log = [], spy = (C, k, f) => { const P = globalThis[C]?.prototype; if (!P?.[k]) return; const own = Object.hasOwn(P, k), real = P[k]; P[k] = function (...a) { try { f(this, a); } catch (e) { /* only a diary */ } return real.apply(this, a); }; t.onCleanup(() => { if (own) P[k] = real; else delete P[k]; }); };
-  spy("AudioBufferSourceNode", "start", n => { const name = fileOf(files, n.buffer); log.push({ at: t.now(), what: name ? "file" : "cue", name }); });
-  spy("OscillatorNode", "start", () => log.push({ at: t.now(), what: "cue", name: "" })); spy("AudioParam", "setTargetAtTime", (n, a) => { if (a[0] === 0) log.push({ at: t.now(), what: "down", name: "" }); });
-  return { log, files, names: () => log.filter(x => x.what === "file").map(x => x.name), ringOf: n => files.find(f => f.name === n)?.ring ?? 0 };
+  const log = [], asked = [], play = game.audio?.play, own = Object.hasOwn(game.audio ?? {}, "play");   // Foundry's AudioHelper#play: the sounds it was asked for, by name
+  if (typeof play === "function") { try { game.audio.play = function (src, ...a) { asked.push(String(src?.src ?? src)); return play.call(this, src, ...a); }; } catch (e) { t.note("AudioHelper#play can't be listened to"); } t.onCleanup(() => { if (own) game.audio.play = play; else delete game.audio.play; }); }
+  const spy = (C, k, f) => { const P = globalThis[C]?.prototype; if (!P?.[k]) return; const own = Object.hasOwn(P, k), real = P[k]; P[k] = function (...a) { try { f(this, a); } catch (e) { /* only a diary */ } return real.apply(this, a); }; t.onCleanup(() => { if (own) P[k] = real; else delete P[k]; }); };
+  spy("AudioBufferSourceNode", "start", n => { const name = fileOf(files, n.buffer); log.push({ at: t.now(), what: n.context !== ctx ? "other" : name ? "file" : "cue", name, long: n.buffer?.duration }); });
+  spy("OscillatorNode", "start", n => log.push({ at: t.now(), what: n.context !== ctx ? "other" : "cue", name: "" })); spy("AudioParam", "setTargetAtTime", (n, a) => { if (a[0] === 0) log.push({ at: t.now(), what: "down", name: "" }); });
+  return { log, files, others: () => [...log.filter(x => x.what === "cue" || x.what === "other").map(x => `${x.what === "cue" ? "a cue of the system" : "not the system's"}${x.long ? `, ${x.long.toFixed(2)} s` : ""}`), ...asked.map(s => `Foundry was asked for ${s}`)], names: () => log.filter(x => x.what === "file").map(x => x.name), ringOf: n => files.find(f => f.name === n)?.ring ?? 0 };
 }
 /** One attack with the Basic Attack, with these d12s; nothing is clicked while the tally runs (a click skips it). Answers { fade, gone, msg }: the times its bar began to fade and left. */
 async function attack(t, by, on, faces, { tally = true } = {}) {
@@ -172,7 +175,10 @@ export default {
         t.equal("the goblins have rolled: In sight reads the same", sight(), first);
       } },
       { claim: "n1030-init-player#2", after: "n1030-init-player#1", text: "Roll in that window: the result stands in the button's place, and the GM's row for Aveline shows it", async run(t) {
-        const w = t.shared.w, id = t.who("Aveline").combatant.id; await t.click(t.need(t.$('button[data-act="proll"]', w.element), "the Roll button"));
+        const w = t.shared.w, id = t.who("Aveline").combatant.id;
+        // in a world where no player owns a hero nobody is waited for, so the GM's window closed itself after his Roll: opened again, as the tracker's Roll does
+        if (!t.windowOf("twod12-initiative")) { (await t.system("initwindow")).InitWindow.show(t.fight); await t.window("twod12-initiative"); await t.until(() => t.$(`[data-unit][data-ids="${id}"]`, t.windowOf("twod12-initiative").element), { what: "Aveline's row in the GM's window" }); }
+        await t.click(t.need(t.$('button[data-act="proll"]', w.element), "the Roll button"));
         const n = await t.until(() => t.who("Aveline").combatant.initiative, { what: "Aveline's roll" }); await t.sleep(300);
         t.check("the button is gone", !t.$('button[data-act="proll"]', w.element)); t.equal("the result stands there", words(t.$(".ix-you .iw-res", w.element)), String(n));
         t.equal("the GM's row for her shows it", words(t.$(`[data-unit][data-ids="${id}"] .iw-res`, t.need(t.windowOf("twod12-initiative"), "the GM's window").element)), String(n));
@@ -245,10 +251,14 @@ export default {
   "n832-undo-shared": {
     async setup(t) { await t.spawn(SYL, { col: 6, row: 9, name: "Sylwen" }); await t.spawn(KAE, { col: 6, row: 12, name: "Kaela" }); await t.spawn(ORC, { col: 20, row: 9, name: "Orc" }); await t.combat(null, { order: ["Sylwen", "Kaela", "Orc"] }); await t.turnOf("Sylwen"); },
     parts: [
-      { claim: "n832-undo-shared#1", text: "Ctrl+Z puts her back where the drag started, with its AP, squares and Foundry's own movement history; another token selected undoes nothing of hers", async run(t) {
+      { claim: "n832-undo-shared#1", text: "Ctrl+Z puts her back where the drag started, with its AP, squares and Foundry's own movement history; with another token selected the system takes no movement, and Foundry's own undo gives it back whole", async run(t) {
         endBar(t); const s = t.who("Sylwen"), was = step(s); await t.select(s); await t.drag(s, [3, 0]); await paid(t, s, 1); const gone = step(s);
         t.equal("she stands 3 squares on", gone.at, "9,9"); t.equal("it cost 1 AP", gone.ap, was.ap - 1); t.check("Foundry has the movement in its history", gone.history > was.history, [was.history, gone.history]);
-        await t.select("Kaela"); await ctrlZ(t); await t.sleep(600); t.equal("with Kaela selected nothing of hers is undone", [step(s).at, step(s).ap, step(s).undo], [gone.at, gone.ap, gone.undo]);
+        // Kaela hasn't moved: the system's shortcut takes nobody's movement and lets Foundry's own Ctrl+Z run (move.mjs undoMoveShortcut), which undoes this user's last change
+        // on the map, whoever is selected: this GM's drag of Sylwen. Then her AP and squares must come back with her, never her place alone
+        const M = await t.system("move"); t.equal("whose movement the shortcut takes with her selected", M.pickUndoTokenId(), s.id); await t.select("Kaela"); t.equal("with Kaela selected it takes nobody's", M.pickUndoTokenId(), "");
+        await ctrlZ(t); await t.sleep(900); const k = step(s), whole = x => [x.at, x.ap, x.left, x.undo].join(" "); t.check("then Foundry's own undo takes her drag back whole, or leaves it whole", [whole(was), whole(gone)].includes(whole(k)), { before: whole(was), dragged: whole(gone), now: whole(k) }); t.note(`Ctrl+Z with Kaela selected: Foundry's own undo ${whole(k) === whole(gone) ? "left Sylwen's drag" : "took Sylwen's drag back"}`);
+        if (step(s).undo === 0) { await t.select(s); await t.drag(s, [3, 0]); await paid(t, s, 1); }
         await t.select(s); await ctrlZ(t); await t.until(() => step(s).undo === 0, { what: "the drag off her undo list", fail: true }); await t.sleep(600); t.equal("her place, AP, squares, undo list and Foundry's history are as before the drag", step(s), was);
         const seen = t.need(s.token, "her token"); t.near("the token is drawn there again", seen.x, s.doc.x, 2);
       } },
@@ -493,7 +503,7 @@ export default {
     parts: [
       { claim: "n935-guitar#1", timeout: 45000, text: "the 28 files load and decode; an attack plays a note for each number and a riff on the result, the heroes' set; the bar fades only after the riff's own length, and nothing turns the riff down; the damage has its riff", async run(t) {
         const e = await listen(t), bad = e.files.filter(f => f.error || !(f.buffer.duration > 0.05)); t.equal("the 28 files decode", [e.files.length, bad.map(f => `${f.name}: ${f.error ?? "empty"}`)], [28, []]); t.note(`ms to ring out: ${e.files.filter(f => f.buffer).map(f => `${f.name.replace("heroes/", "h/").replace("enemies/", "e/")} ${f.ring}`).join(", ")}`);
-        const a = await attack(t, "Aveline", "Orc", [7, 9]), anim = flag(a.msg, "rollAnim"), l = e.names(), riff = e.log.filter(x => /\/tier\d$/.test(x.name)), ring = e.ringOf(riff[0]?.name); t.equal("nothing but the heroes' guitar", [l.every(n => n.startsWith("heroes/")), e.log.filter(x => x.what === "cue").length], [true, 0]);
+        const a = await attack(t, "Aveline", "Orc", [7, 9]), anim = flag(a.msg, "rollAnim"), l = e.names(), riff = e.log.filter(x => /\/tier\d$/.test(x.name)), ring = e.ringOf(riff[0]?.name); t.check("every file played is the heroes'", l.length > 0 && l.every(n => n.startsWith("heroes/")), l); t.equal("nothing else sounds, Foundry's own dice sound neither", e.others(), []);
         t.equal("a note for each die, their sum and each modifier", l.filter(n => /\/step/.test(n)).length, t.need(anim, "the roll's animation on its card").dice.length + 1 + anim.mods.length); t.equal("one riff, its Tier's, last", [riff.length, l.at(-1)], [1, `heroes/tier${anim.tier}`]);
         t.check("the bar begins to fade only when the riff has rung out", a.fade - riff[0]?.at >= Math.max(1250, ring) - 40, `faded after ${Math.round(a.fade - riff[0]?.at)} ms, the riff rings ${ring} ms`); t.equal("nothing turns the riff down meanwhile", e.log.filter(x => x.what === "down" && x.at > riff[0]?.at + 5 && x.at < riff[0]?.at + ring).length, 0);
         const from = e.log.length, b = t.need([...t.cardEl(a.msg).querySelectorAll('[data-twod12="damage"], [data-twod12="ccDamage"], button')].find(x => x.matches('[data-twod12="damage"], [data-twod12="ccDamage"]') || words(x) === "Damage"), "the card's Damage button"); await t.click(b); await t.sleep(300); const w = t.windowOf("rolldlg") ?? t.windowOf("dmgwin"); if (w) await t.click(t.need([...w.element.querySelectorAll("button")].filter(x => /^(Roll|Damage)/.test(words(x))).at(-1), "the damage window's button"));
@@ -504,10 +514,10 @@ export default {
       } },
       { claim: "n935-guitar#3", text: "the roll animation off: the result's riff alone, no notes and no bar; with Dice So Nice on, not before its dice stop", async run(t) {
         const e = await listen(t, { anim: false }), h = dsnLog(t), on = !!game.dice3d && (typeof game.dice3d.isEnabled !== "function" || game.dice3d.isEnabled()), bar = t.appears(".ra-anchor"); await attack(t, "Aveline", "Orc", [10, 11], { tally: false }); if (on) await t.until(() => e.names().length, { timeout: 8000, soft: true }); const l = e.names();
-        t.check("one riff, the result's", l.length === 1 && /^heroes\/(tier\d|crit)$/.test(l[0]), l); t.check("no bar", bar.at === null); if (!on) t.skip("Dice So Nice is off (Manage Modules, then its settings, Enable 3D dice): turn it on and run this test again"); const land = h.find(x => x.hook === "diceSoNiceRollComplete"); t.check("it plays after the 3D dice stop", land && e.log.find(x => x.what === "file")?.at >= land.at - 20, h.map(x => [x.hook, Math.round(x.at)]));
+        t.check("one riff, the result's", l.length === 1 && /^heroes\/(tier\d|crit)$/.test(l[0]), l); t.equal("nothing else sounds", e.others(), []); t.check("no bar", bar.at === null); if (!on) t.skip("Dice So Nice is off (Manage Modules, then its settings, Enable 3D dice): turn it on and run this test again"); const land = h.find(x => x.hook === "diceSoNiceRollComplete"); t.check("it plays after the 3D dice stop", land && e.log.find(x => x.what === "file")?.at >= land.at - 20, h.map(x => [x.hook, Math.round(x.at)]));
       } },
       { claim: "n935-guitar#4", timeout: 45000, text: "on this page: Hit and collision sounds off, not a sound; Steel and leather, the old cues and no guitar", async run(t) {
-        const e = await listen(t, { anim: false }); await t.setting("combatSfx", false); await attack(t, "Aveline", "Orc", [7, 9], { tally: false }); t.equal("with the sounds off nothing plays", e.log.filter(x => x.what !== "down").length, 0);
+        const e = await listen(t, { anim: false }); await t.setting("combatSfx", false); await attack(t, "Aveline", "Orc", [7, 9], { tally: false }); t.equal("with the sounds off nothing plays", [...e.names(), ...e.others()], []);
         await t.setting("combatSfx", true); await t.setting("rollSounds", "steel"); await t.setting("rollAnim", true); await t.setAP("Aveline", 4); await attack(t, "Aveline", "Orc", [7, 9]); t.equal("Steel and leather: no guitar", e.names(), []); t.check("its own cues play", e.log.some(x => x.what === "cue"), "nothing was played");
       } },
       { claim: "n935-guitar#1", kind: "look", timeout: 45000, text: "the riff doesn't sound cut", question: "Você ouviu notas de guitarra e um riff no fim: o riff tocou até sumir, sem ser cortado?", async run(t) { await listen(t); await t.ask("Ligue o som do computador e aperte OK: vem um ataque com som de guitarra."); await attack(t, "Aveline", "Orc", [7, 9]); await t.sleep(600); } },
