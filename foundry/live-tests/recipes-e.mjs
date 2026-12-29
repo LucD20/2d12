@@ -393,7 +393,8 @@ export default {
         const row = await t.until(() => rxRow(t, "Shield the Faithful"), { what: "Shield the Faithful in the Reactions window", timeout: 6000, fail: true }), panel = t.$("#twod12-stack");
         t.check("its window is whole on the screen", t.inView(panel), t.box(panel)); t.check("and the message is in the chat", t.messages().some(m => flag(m, "rx") && !flag(m, "rx").done && /Shield the Faithful/.test(t.text(t.cardEl(m)))));
         t.equal("no tick is lost yet, and no Vigor of the templar's", [aco.actor.system.ticksLeft, vigor(tem) - had], [ticks, 0]);
-        await t.click(t.need(t.$("[data-st-act=use]", row), "its Use button")); await sayUse(t, "Shield the Faithful"); await t.afterReactions(() => landed(d), { what: "the damage landed" }); await t.sleep(400);
+        await t.click(t.need(t.$("[data-st-act=use]", row), "its Use button")); t.check("a Use pressed the moment it is on the screen is taken", !!(await t.until(() => !t.$("#twod12-stack [data-st-act=use]"), { timeout: 3000, soft: true })));
+        if (rxRow(t, "Shield the Faithful") && t.$("#twod12-stack [data-st-act=use]:not([disabled])")) await t.click("#twod12-stack [data-st-act=use]"); await sayUse(t, "Shield the Faithful"); await t.afterReactions(() => landed(d), { what: "the damage landed" }); await t.sleep(400);
         const n = dmg(d).groups[0].comps.reduce((a, c) => a + c.total, 0), half = Math.ceil(n / 2);
         t.equal(`the templar takes ${half} of the ${n}`, vigor(tem) - had, half); t.check("the chat says who takes what", t.messages().some(m => new RegExp(`takes ${half} of the damage \\(half, rounded up\\), Acolyte the other ${n - half}`).test(plain(m))), t.messages().slice(-3).map(plain)); t.check("the Acolyte loses ticks for the rest", aco.actor.system.ticksLeft < ticks, aco.actor.system.ticksLeft);
       } },

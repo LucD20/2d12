@@ -66,3 +66,7 @@ the damage waits for the Interrupts: true | a Strike's damage card says so: true
 a Strike and a Stand bring their moments: true | a Reaction's step after a @Pause stays a button: true
 the chat and the socket: true | the settings at init: true | no Foundry window and no pick window in it: true
 the timer setting: off by default (v0.0.282), 1 minute when on (v0.0.273): true
+--- v0.1.27 (the third live run): an answer pressed the moment the buttons are on the screen
+[twod12 Reactions] damage: offered Shield (Nari), Shot (Lana); left out: Interv (Nari: that makes them Down), Bulwark (Bandit: an ally)
+it counts: true | the others still wait: true
+and the moment ends: true

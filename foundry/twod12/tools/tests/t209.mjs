@@ -174,3 +174,13 @@ console.log("the damage waits for the Interrupts:", dmg.includes("const r = awai
 console.log("a Strike and a Stand bring their moments:", act.includes("M.strikeMoment(actor, targets, { tiers, crits, name: item.name, slug: actionSlugOf(item), msgId: cmsg?.id ?? \"\", use })") && act.includes("M.moveMoment(selfToken.document, null, null, { stand: true })"), "| a Reaction's step after a @Pause stays a button:", act.includes("applyAfterHtml(version, targets, selfToken, it.trigger?.moment ? 1 : 0)"));
 console.log("the chat and the socket:", tw.includes("else if (/^rx[A-Z]/.test(b.dataset.twod12)) await rxClick(msg, b, ev);") && tw.includes('Hooks.on("renderChatMessageHTML", rxRender)') && dmg.includes('String(data.type).startsWith("rx")'), "| the settings at init:", tw.includes("registerReactionSettings();"), "| no Foundry window and no pick window in it:", !/DialogV2|pickWith|Dialog\./.test(mo));
 console.log("the timer setting: off by default (v0.0.282), 1 minute when on (v0.0.273):", /reactionTimerOn", \{[^}]*default: false/.test(mo) && /"reactionTimer", \{[^}]*default: 1,/.test(mo));
+
+console.log("--- v0.1.27 (the third live run): an answer pressed the moment the buttons are on the screen");
+{
+  const real = ChatMessage.create; let quick = null;
+  ChatMessage.create = async d => { const m = await real(d), r = d.flags?.twod12?.rx; if (r && !quick) { quick = r; (async () => { for (let i = 0; i < 6; i++) await null; M.hostAnswer(r.id, 0, "pass", "gm"); })(); } return m; };
+  const going = M.openMoment({ moment: "damage", point: "interrupt", user: P(farBandit), targets: [P(ally)], source: { traits: ["strike"], direct: true }, hold: true, plain: "p", lead: "x" });
+  await new Promise(r => setTimeout(r, 60)); ChatMessage.create = real;
+  console.log("it counts:", quick?.rows[0].state !== "wait", "| the others still wait:", quick?.rows.slice(1).every(r => r.state === "wait"));
+  await M.hostAnswer(quick.id, -1, "skipAll", "gm"); console.log("and the moment ends:", (await Promise.race([going, new Promise(r => setTimeout(() => r(null), 500))])) !== null);
+}
