@@ -194,14 +194,15 @@ export function wakeDamage(sys, pick = "B") {
   return { damage, healed };
 }
 /** The hour is over: its player says which damage goes (when it has both), and it wakes. */
-async function wakeUp(actor) {
+export async function wakeUp(actor) {
   const s = actor.system;
   const pick = s.bodyDamage > 0 && s.mindDamage > 0
     ? await (await import("./ccdamage.mjs")).askOwner(actor, `<b>${esc(actor.name)}</b> wakes up with 1 Health left: remove which damage?`, [{ id: "B", label: "Vigor damage" }, { id: "M", label: "Resolve damage" }]) : s.mindDamage > 0 ? "M" : "B";
   if (!outCold(actor)) return;   // helped, or hit, while the question waited
   const r = wakeDamage(actor.system, pick);
   await actor.update({ "system.damage": r.damage });
-  await actor.toggleStatusEffect("unconscious", { active: false });
+  // its damage below its Health Pool wakes it by itself (twod12.mjs registerDeadHooks): both at once, the second one finds no Effect to delete, and the line below went missing (the third live run)
+  try { if (actor.statuses?.has("unconscious")) await actor.toggleStatusEffect("unconscious", { active: false }); } catch (e) { if (actor.statuses?.has("unconscious")) throw e; }
   await post(actor, `<b>${esc(actor.name)}</b> wakes up after 1 hour, with 1 Health left (<b>${r.healed}</b> damage removed).`);
 }
 

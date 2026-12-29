@@ -1,0 +1,2 @@
+alone: 19 awake | Lana wakes up after 1 hour, with 1 Health left (1 damage removed).
+both at once: 19 awake | Lana wakes up after 1 hour, with 1 Health left (1 damage removed).

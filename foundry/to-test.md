@@ -38,18 +38,16 @@ differ):
 ## Run 1: The live runner
 Setup: A new, empty world of this version: only you connected, no other tab of it open, no fight begun. Dice So Nice on, if you use it. Make a Script macro with the text of `foundry/live-tests/macro.js`.
 
-### live-run · v0.1.26 · What the second run left, by itself
+### live-run · v0.1.27 · What is left, by itself
 Do: Run the macro and press "Rodar tudo". Keep this tab in front until it stops.
-Expect: About 3 minutes, in its own scene: the 18 parts left, and 7 that passed whose code changed since. It puts everything back at the end.
-Do: Answer its questions, each with the thing on the screen.
-Expect: 2 questions: the words over the tokens while the map moves, and the two round condition icons with their pictures.
+Expect: About 1 minute, in its own scene: a Reaction used at once (2 parts), and 5 that need Dice So Nice on. No questions. It puts everything back at the end.
 Do: Press "Copiar relatório" and paste it to Claude.
 Expect: A line for each test. What is red goes to Claude; every id with no red is done.
-Rev: 3
+Rev: 4
 
 ## With players
 
-### live-run-player · v0.1.26 · The live runner's parts for a second screen
+### live-run-player · v0.1.27 · The live runner's parts for a second screen
 Setup: The same world and macro. Make a user with the role Player and log it in from another browser or a private window. Keep the GM's tab in front.
 Do: Run the macro, press "Com jogador" and do what it asks on each screen.
 Expect: 17 short parts. The report has a line for each, to paste to Claude.
