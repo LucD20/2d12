@@ -632,13 +632,20 @@ function helper(run, ses, part, leash, out) {
   /* ---------------- the Reactions window */
   /** What stands in it, and which other windows are open: for a report's words. */
   const stackWords = () => { const s = $("#twod12-stack"), open = wins().filter(w => w.rendered !== false).map(w => w.title).filter(Boolean), bars = $$(".twod12-pickbar, .twod12-linebar").filter(e => e.getBoundingClientRect().width > 0).map(text); return `the Reactions window: ${s && text(s) ? `"${cut(text(s), 220)}"` : "empty"}; open: ${cut(open.join(", ") || "no window", 120)}${bars.length ? `; asked below: "${cut(bars.join(" / "), 120)}"` : ""}`; };
-  /** Waits for something that comes once the Reactions are over: a Reaction still waiting there (one the test doesn't speak of) is skipped, Resolve and Continue are pressed, and the notes say so. */
-  async function afterReactions(fn, { what, timeout = 12000, quiet = 1500, fail = false } = {}) {
-    let next = performance.now() + quiet;
+  /**
+   * Waits for something that comes once the Reactions are over. When the Reactions window has stood still for `quiet` ms with no roll window open, a Reaction the test doesn't
+   * speak of still waits there: it is skipped, or Resolve is pressed, and the notes say so. A stack that goes on only by the GM's Continue is a red check. "Skip" on a row that
+   * resolves is never pressed: on a slow server that would call off the very Reaction the test used.
+   */
+  async function afterReactions(fn, { what, timeout = 25000, quiet = 5000, fail = false } = {}) {
+    let words = "", since = performance.now();
     return until(async () => {
-      const v = await fn(); if (v || performance.now() < next) return v;
-      next = performance.now() + 1000; const b = ["resolve", "skipAll", "skipRun"].map(k => $(`#twod12-stack [data-st-act=${k}]`)).find(e => e && !e.disabled); if (!b) return null;
-      note(`waiting for ${what}, pressed "${text(b)}" in ${stackWords()}`); await click(b); return null;
+      const v = await fn(); if (v) return v; const now = `${stackWords()}`.replace(/\d+ ?s\b|\d:\d\d/g, "");   // (not the clock that runs down in it)
+      if (now !== words || windowOf("rolldlg")) { words = now; since = performance.now(); }
+      if (performance.now() - since < quiet) return null;
+      since = performance.now(); const b = ["resolve", "skipAll", "skipRun"].map(k => $(`#twod12-stack [data-st-act=${k}]`)).find(e => e && !e.disabled && (e.dataset.stAct !== "skipRun" || /Continue/.test(text(e)))); if (!b) return null;
+      if (b.dataset.stAct === "skipRun") check("the Reactions end by themselves", false, `"Continue" had to be pressed in ${stackWords()}`); else note(`waiting for ${what}, pressed "${text(b)}" in ${stackWords()}`);
+      await click(b); return null;
     }, { timeout, fail, what: () => `${what} (${stackWords()})` });
   }
 
@@ -675,7 +682,7 @@ function helper(run, ses, part, leash, out) {
     const mgr = () => h.token?.mouseInteractionManager, live = () => !!mgr()?.isDragging || canvas.tokens._draggedToken === h.token;
     // Foundry now and then takes a press right after another act for something else (the second real run: one drag of dozens): three tries, a moment apart
     for (let go = 0; go < 3; go++) {
-      if (go) { pt("pointerup", from); await sleep(500); await settleMove(h); }
+      if (go) { pt("pointerup", from); await sleep(500); await settleMove(h); if (h.doc.x !== was.x || h.doc.y !== was.y) break; }   // (it was a drag after all)
       canvas.tokens.activate?.(); if (!h.token.controlled) await select(h);
       await mapMove(from); await reveal(from, end); pt("pointermove", from); await frames(1);
       pt("pointerdown", from, { button: 0, buttons: 1, shift }); await frames(2);
@@ -1017,7 +1024,7 @@ class Runner {
     const may = mayStart(mode, K); if (may.refuse.length) { this.panel.refused(may.refuse); return null; }
     if (this.book.wrong.length) console.warn("live tests | recipes:", this.book.wrong);
     let jobs = resume && saved.jobs ? saved.jobs : plan(this.book, mode, { test, results: this.results });
-    jobs = jobs.map(j => ({ ...j, keys: j.keys.filter(k => this.book.byKey.has(k) && !(resume && this.results[k])) })).filter(j => j.keys.length);
+    jobs = jobs.map(j => ({ ...j, keys: j.keys.filter(k => this.book.byKey.has(k) && !(resume && (this.results[k] || (["all", "looks", "player"].includes(mode) && this.book.before.has(k))))) })).filter(j => j.keys.length);
     if (!jobs.length) { this.panel.refused([mode === "failed" ? "Nenhum teste falhou na última rodada." : "Não há nada para rodar neste modo."]); return null; }
     const before = this.results, mark = `${this.built}|${game.system.version}`;
     this.results = Object.fromEntries(Object.entries(this.results).filter(([, r]) => (r.by ?? mark) === mark));   // an older script's, or an older system's, answers aren't this run's
@@ -3576,7 +3583,15 @@ __x.default = {
       { claim: "n1004-deafened-look#1", kind: "look", text: "the ear and Blinded's eye told apart at the token's size", question: "Olhe os dois \u00edcones redondos em volta do token da Kaela no mapa: d\u00e1 para distinguir de relance a orelha cortada (Deafened) do olho cortado (Blinded)?", async run(t) {
         await t.turnOf(ORC); await t.release(); await t.untarget();   // the orc acts: Foundry's turn marker lies round it, not over her icons (Lucas, the first real run)
         await t.put("Kaela", "Deafened"); await t.put("Kaela", "Blinded"); await t.release(); t.check("it isn't her turn", t.fight.combatant?.tokenId !== t.who("Kaela").id); const c = t.who("Kaela").center; canvas.pan({ x: c.x, y: c.y + 60, scale: 1 }); await t.sleep(900);
-        // the second real run: the discs were empty frames. The colors inside each one, read from what is drawn
+        // the second real run: the discs were empty frames, some 30 minutes after their pictures were loaded. Foundry unloads what it wasn't asked for in a while: that is brought
+        // on now for these pictures alone, the map is drawn anew, and the colors inside each disc are read from what is drawn
+        const TL = foundry.canvas?.TextureLoader, art = /icons\/conditions\/painted\//;
+        if (TL?.loader?.expireCache && canvas.draw) {
+          const H = await t.system("tokenhalo"), src = "systems/twod12/icons/conditions/painted/deafened.svg", held = H.loadLine(src), life = TL.CACHE_TTL;
+          try { for (const n of ["deafened", "blinded"]) TL.unpinSource?.(src.replace("deafened", n)); TL.CACHE_TTL = -1; await TL.loader.expireCache({ exclude: { has: s => !art.test(String(s)) } }); } catch (e) { t.note(`Foundry's pictures couldn't be aged: ${e.message}`); } finally { TL.CACHE_TTL = life; }
+          t.note(`the picture this map held is ${held && (held.destroyed || !held.baseTexture || held.baseTexture.destroyed) ? "unloaded" : "still loaded"}`);
+          await canvas.draw(); await t.until(() => canvas.ready && t.who("Kaela").token, { what: "the map drawn anew", timeout: 15000 }); await t.sleep(1500); canvas.pan({ x: c.x, y: c.y + 60, scale: 1 }); await t.sleep(300);
+        }
         const px = canvas.app?.renderer?.extract?.pixels?.bind(canvas.app.renderer.extract); if (!px) return t.note("the discs' colors can't be read here");
         const inks = discs(t, "Kaela").map(d => { const a = px(d.texture), n = Math.round(Math.sqrt(a.length / 4)), seen = new Set(); for (let y = Math.round(n * 0.3); y < n * 0.7; y += 2) for (let x = Math.round(n * 0.3); x < n * 0.7; x += 2) { const i = (y * n + x) * 4; seen.add(`${a[i] >> 4},${a[i + 1] >> 4},${a[i + 2] >> 4}`); } return seen.size; });
         t.check("every disc has its picture inside, not only the frame", inks.length >= 2 && inks.every(k => k > 3), inks);
@@ -3784,11 +3799,11 @@ __x.default = {
       await dress(); await t.spawn(AVELINE, { col: 9, row: 8, name: "Aveline" }); await t.spawn(SYLWEN, { col: 11, row: 8, name: "Sylwen" }); await t.spawn(ORC, { col: 11, row: 9, name: "Orc" });
       await t.combat(null, { order: ["Aveline", "Orc", "Sylwen"] }); await t.turnOf("Aveline"); await t.openChat(); await t.select("Aveline"); await t.target("Orc");
     },
-    parts: [{ claim: "n948-half-line#flow", timeout: 45000, text: "the orc she Judged hits Sylwen, Aveline answers with Shield of Faith: the damage is halved, the Reactions report says it, and no line of its own does", async run(t) {
+    parts: [{ claim: "n948-half-line#flow", timeout: 75000, text: "the orc she Judged hits Sylwen, Aveline answers with Shield of Faith: the damage is halved, the Reactions report says it, and no line of its own does", async run(t) {
       const syl = t.who("Sylwen"); await open(t, "Aveline", "Judge"); await go(t); await t.until(() => t.who("Aveline").actor.getFlag(F, "quarry"), { what: "the orc Judged" }); await t.sleep(300); await t.turnOf("Orc"); await t.select("Orc"); await t.target("Sylwen");
       const since = t.now(), msg = await attack(t, "Orc", "Basic Attack", 2); await damage(t, msg, { die: 3, wait: false }); const rx = await t.until(() => t.messages(since).find(m => t.$('[data-twod12="rxUse"]', t.cardEl(m))), { what: "the Reactions' message, with Use", timeout: 8000 });
       const full = Number(/(\d+)held/.exec(tight(t.cardEl(rx)))?.[1]) || 0; await press(t, rx, '[data-twod12="rxUse"]', "Shield of Faith's Use"); const w = await t.until(() => rolldlg(t), { timeout: 5000, soft: true }); if (w) { t.check("it is Shield of Faith's window", /Shield of Faith/.test(say(w))); await go(t); }
-      await t.afterReactions(() => lethal(syl) > 0, { what: "the damage on Sylwen", timeout: 15000, fail: true }); await t.sleep(600); const took = lethal(syl); t.check("the damage is halved, rounded up", full > 1 && took === Math.ceil(full / 2), { full, took });
+      await t.afterReactions(() => lethal(syl) > 0, { what: "the damage on Sylwen", fail: true }); await t.sleep(600); const took = lethal(syl); t.check("the damage is halved, rounded up", full > 1 && took === Math.ceil(full / 2), { full, took });
       const card = tight(t.cardEl(msg)); t.check("the report on the hit's card says it", card.includes(`Sylwentakes${took},not${full}`) && /ShieldofFaith/.test(card), card.slice(-300)); t.equal('lines that say "takes half of the damage"', t.messages(since).map(m => say(t.cardEl(m))).filter(x => /takes half of the damage/i.test(x)), []);
     } }]
   },
@@ -4259,13 +4274,13 @@ __x.default = {
         t.check("Daunted of the templar", it?.origin === t.who("Templar").actor.uuid, fxNames(tha)); await t.turnOf("Thaugrim"); await t.endTurn(); t.check("and it ends with his turn", !fx(tha, "Daunted"), fxNames(tha));
         await t.health("Thaugrim", { vigor: 0, resolve: 0 });
       } },
-      { claim: "n892-templar#3", timeout: 45000, text: "Tirza hits the Acolyte: Shield the Faithful comes up in the chat and in its window, whole on the screen, before a tick is lost; used, the templar takes the rounded-up half and the Acolyte the rest", async run(t) {
+      { claim: "n892-templar#3", timeout: 75000, text: "Tirza hits the Acolyte: Shield the Faithful comes up in the chat and in its window, whole on the screen, before a tick is lost; used, the templar takes the rounded-up half and the Acolyte the rest", async run(t) {
         await t.turnOf("Tirza"); await fresh(t, "Tirza", "Templar"); const aco = t.who("Acolyte"), tem = t.who("Templar"), ticks = aco.actor.system.ticksLeft, had = vigor(tem);
         const card = await act(t, "Tirza", "Basic Attack", ["Acolyte"], 3); await t.dice(7); const d = await rollDamage(t, card); await t.dice(null); await apply(t, d, { wait: false });
         const row = await t.until(() => rxRow(t, "Shield the Faithful"), { what: "Shield the Faithful in the Reactions window", timeout: 6000, fail: true }), panel = t.$("#twod12-stack");
         t.check("its window is whole on the screen", t.inView(panel), t.box(panel)); t.check("and the message is in the chat", t.messages().some(m => flag(m, "rx") && !flag(m, "rx").done && /Shield the Faithful/.test(t.text(t.cardEl(m)))));
         t.equal("no tick is lost yet, and no Vigor of the templar's", [aco.actor.system.ticksLeft, vigor(tem) - had], [ticks, 0]);
-        await t.click(t.need(t.$("[data-st-act=use]", row), "its Use button")); await sayUse(t, "Shield the Faithful"); await t.afterReactions(() => landed(d), { what: "the damage landed", timeout: 15000 }); await t.sleep(400);
+        await t.click(t.need(t.$("[data-st-act=use]", row), "its Use button")); await sayUse(t, "Shield the Faithful"); await t.afterReactions(() => landed(d), { what: "the damage landed" }); await t.sleep(400);
         const n = dmg(d).groups[0].comps.reduce((a, c) => a + c.total, 0), half = Math.ceil(n / 2);
         t.equal(`the templar takes ${half} of the ${n}`, vigor(tem) - had, half); t.check("the chat says who takes what", t.messages().some(m => new RegExp(`takes ${half} of the damage \\(half, rounded up\\), Acolyte the other ${n - half}`).test(plain(m))), t.messages().slice(-3).map(plain)); t.check("the Acolyte loses ticks for the rest", aco.actor.system.ticksLeft < ticks, aco.actor.system.ticksLeft);
       } },
@@ -5032,9 +5047,9 @@ function trailDrawn(t, r, from) {
 }
 return __x; })()
 ];
-export const built = "c72fd343ba";
+export const built = "c74838f46a";
 export const recipes = Object.assign({}, ...SETS.map(s => s.default));
 export const runner = RUNNER;
-export const passed = {"n926-look-classic":["#1","#flow","#1 look"],"n954-action-rows":["#1","#1.2","#flow","#3","#3.2","#3.3"],"n928-faint-labels":["#1","#2","#3","#3.2","#3.3"],"n1016-sheet-theme":["#1","#2"],"n986-weapon-look":["#1","#flow","#3","#4"],"fx10-editor":["#flow","#3"],"fx11-worn-clock":["#flow","#4"],"fx12-while-it-holds":["#flow","#4","#5"],"fx13-item-text":["#flow","#2","#3","#4"],"n916-typed-card":["#flow","#1","#4","#5"],"n918-sent-button":["#flow","#1"],"n920-buttons-everywhere":["#1","#flow","#3"],"n979-npc-hands-magic":["#1","#1.2","#2","#flow"],"w949-sylwen-looks":["#1","#2"],"n1029-init-map":["#1","#2","#3","#4","#5","#6"],"n987-heckle-pick":["#1","#1.2","#2","#3","#3.2","#4"],"n990-order-glance":["#1","#1.2","#1.3","#2","#3","#4"],"n993-reaction-offer":["#1","#1.2","#2","#3","#4","#flow"],"n1031-fall-place":["#1","#2","#3","#4"],"n998-next-compact":["#1","#2","#2.2","#3","#3.2","#3.3","#4","#4.2","#5","#1 look"],"n956-token-size":["#1","#1.2","#2.2","#3","#3.2","#4","#1 look"],"n941-order-tabs":["#1","#2","#3","#4","#5","#6"],"n1014-fight-2-signs":["#1","#2","#3"],"n1020-down-window":["#1","#1.2","#1.3","#2","#3"],"n1023-one-window-look":["#1","#1.2","#2"],"n963-combat-window":["#1","#1.2","#2","#2.2","#4","#1 look"],"n1032-swap-empty":["#1","#2"],"n1001-drag":["#1","#2","#3","#4","#4.2"],"fx10-trail-light":["#1","#2","#3","#4","#1.2"],"n1015-ogre-line":["#1","#2"],"n953-ah-line-cone":["#1","#2","#flow","#4","#flow.2"],"n961-over-heads":["#1","#flow","#3"],"n964-cone":["#1","#2","#3","#flow"],"n969-wolf-back":["#1","#3"],"n989-pew-drag":["#1","#2"],"n931-area-air":["#1","#2","#3"],"w949-paladin-looks":["#1","#2","#2 look"],"n877-battering-charge":["#1","#flow","#3","#flow.2"],"n864-squares":["#1","#flow","#flow.2","#flow.3"],"merge-ot-zone":["#1","#2"],"heat-shimmer-damage":["#flow","#2","#flow.2"],"n869-heat-haze-cover":["#1","#2","#flow"],"batch-b-motion-perf":["#flow","#2","#3","#1 look"],"fx5-zone-light":["#1","#2"],"n945-overcast-tier":["#2","#flow"],"n1021-how-demoralize":["#1","#flow"],"n971-follow-through":["#flow"],"n974-woven-seal":["#1","#flow"],"n976-quick-study":["#flow"],"n977-assess":["#1.2","#flow"],"n1026-stoke-pick":["#1"],"n1004-deafened-look":["#1","#flow"],"n938-stoke-resolves":["#1"],"fx10-own-fire":["#flow","#1"],"n936-fundamentals":["#2","#flow"],"w949-thaugrim-looks":["#1","#2"],"n898-hex":["#1","#2","#4"],"n939-sustained":["#flow"],"w949-tirza-looks":["#1","#flow"],"w949-ragde-looks":["#2","#2.2","#1","#3"],"stack-two-auras":["#1","#2","#1 look"],"n945-lingering":["#1","#flow"],"n880-warn-mark":["#1","#2","#1 look"],"n946-gates":["#2","#flow"],"n984-orc-charge":["#1","#2"],"ash-acolyte":["#1","#2","#3","#4","#4.2","#5","#6"],"ash-priest":["#flow","#2"],"n890-priest":["#1","#5"],"ash-templar":["#flow"],"n892-templar":["#flow","#5","#6"],"n902-howl":["#3"],"n934-classic-hit":["#1","#2","#3","#4","#5","#1 look","#4 look"],"n934-classic-tally":["#1","#2","#3","#1 look"],"w949-gm-looks":["#1","#2"],"last-gasp":["#1","#2"],"n899-not-one-step":["#1","#2","#3","#4"],"n1030-init-player":["#1","#2"],"n832-undo-shared":["#1","#3","#2"],"chain-save":["#1","#3","#4"],"chain-save-crit":["#1","#2"],"chain-order":["#1","#3"],"chain-begin":["#1","#2","#3"],"chain-gm":["#flow"],"dsn-effects-wait":["#1","#2"],"fx10-players":["#1","#2"],"n935-guitar":["#1","#2","#4","#1 look","#2 look"]};
+export const passed = {"n926-look-classic":["#1","#flow","#1 look"],"n954-action-rows":["#1","#1.2","#flow","#3","#3.2","#3.3"],"n928-faint-labels":["#1","#2","#3","#3.2","#3.3"],"n1016-sheet-theme":["#1","#2"],"n986-weapon-look":["#1","#flow","#3","#4"],"fx10-editor":["#flow","#3"],"fx11-worn-clock":["#flow","#4"],"fx12-while-it-holds":["#flow","#4","#5"],"fx13-item-text":["#flow","#2","#3","#4"],"n916-typed-card":["#flow","#1","#4","#5"],"n918-sent-button":["#flow","#1"],"n920-buttons-everywhere":["#1","#flow","#3"],"n979-npc-hands-magic":["#1","#1.2","#2","#flow"],"w949-sylwen-looks":["#1","#2"],"n1029-init-map":["#1","#2","#3","#4","#5","#6"],"n987-heckle-pick":["#1","#1.2","#2","#3","#3.2","#4"],"n990-order-glance":["#1","#1.2","#1.3","#2","#3","#4"],"n993-reaction-offer":["#1","#1.2","#2","#3","#4","#flow"],"n1031-fall-place":["#1","#2","#3","#4"],"n998-next-compact":["#1","#2","#2.2","#3","#3.2","#3.3","#4","#4.2","#5","#1 look"],"n956-token-size":["#1","#1.2","#2.2","#3","#3.2","#4","#1 look"],"n941-order-tabs":["#1","#2","#3","#4","#5","#6"],"n1014-fight-2-signs":["#1","#2","#3"],"n1020-down-window":["#1","#1.2","#1.3","#2","#3"],"n1023-one-window-look":["#1","#1.2","#2"],"n963-combat-window":["#1","#1.2","#1 look"],"n1032-swap-empty":["#1","#2"],"n1001-drag":["#1","#2","#3","#4","#4.2"],"fx10-trail-light":["#1","#2","#3","#4","#1.2"],"n1015-ogre-line":["#1","#2"],"n953-ah-line-cone":["#1","#2","#flow","#4","#flow.2"],"n961-over-heads":["#1","#flow","#3"],"n964-cone":["#1","#2","#3","#flow"],"n969-wolf-back":["#1","#3"],"n989-pew-drag":["#1","#2"],"n931-area-air":["#1","#2","#3"],"w949-paladin-looks":["#1","#2","#2 look"],"n877-battering-charge":["#1","#flow","#3","#flow.2"],"n864-squares":["#1","#flow","#flow.2","#flow.3"],"merge-ot-zone":["#1","#2"],"heat-shimmer-damage":["#flow","#2","#flow.2"],"n869-heat-haze-cover":["#1","#2","#flow"],"batch-b-motion-perf":["#flow","#1 look"],"fx5-zone-light":["#1","#2"],"n945-overcast-tier":["#2","#flow"],"n1021-how-demoralize":["#1","#flow"],"n971-follow-through":["#flow"],"n974-woven-seal":["#1","#flow"],"n976-quick-study":["#flow"],"n977-assess":["#1.2","#flow"],"n1026-stoke-pick":["#1"],"n1004-deafened-look":["#flow"],"fx10-own-fire":["#flow","#1"],"n936-fundamentals":["#2","#flow"],"w949-thaugrim-looks":["#1","#2"],"n898-hex":["#1","#2","#4"],"n939-sustained":["#flow"],"w949-tirza-looks":["#1","#flow"],"w949-ragde-looks":["#2","#2.2","#1","#3"],"stack-two-auras":["#1","#2","#1 look"],"n945-lingering":["#1","#flow"],"n880-warn-mark":["#1","#2","#1 look"],"n946-gates":["#2","#flow"],"n984-orc-charge":["#1","#2"],"ash-acolyte":["#1","#2","#3","#4","#4.2","#5","#6"],"ash-priest":["#flow","#2"],"n890-priest":["#1","#5"],"ash-templar":["#flow"],"n892-templar":["#flow","#5","#6"],"n902-howl":["#3"],"n934-classic-hit":["#1","#2","#3","#4","#5","#1 look","#4 look"],"n934-classic-tally":["#1","#2","#3","#1 look"],"w949-gm-looks":["#1","#2"],"last-gasp":["#1","#2"],"n899-not-one-step":["#1","#2","#3","#4"],"n1030-init-player":["#1","#2"],"n832-undo-shared":["#1","#3","#2"],"chain-save":["#1","#3","#4"],"chain-save-crit":["#1","#2"],"chain-order":["#1","#3"],"chain-begin":["#1","#2","#3"],"chain-gm":["#flow"],"dsn-effects-wait":["#1","#2"],"fx10-players":["#1","#2"],"n935-guitar":["#1","#2","#4","#1 look","#2 look"]};
 export const start = () => RUNNER.start({ recipes, built, passed });
 export default start;

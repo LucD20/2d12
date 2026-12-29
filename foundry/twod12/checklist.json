@@ -10,7 +10,7 @@
      "steps": [
       {
        "do": "Run the macro and press \"Rodar tudo\". Keep this tab in front until it stops.",
-       "expect": "About 3 minutes: the 18 parts that haven't passed yet, in its own scene. It puts everything back at the end."
+       "expect": "About 3 minutes, in its own scene: the 18 parts left, and 7 that passed whose code changed since. It puts everything back at the end."
       },
       {
        "do": "Answer its questions, each with the thing on the screen.",
@@ -22,7 +22,7 @@
       }
      ],
      "do": "Run the macro and press \"Rodar tudo\". Keep this tab in front until it stops. Answer its questions, each with the thing on the screen. Press \"Copiar relatório\" and paste it to Claude.",
-     "expect": "About 3 minutes: the 18 parts that haven't passed yet, in its own scene. It puts everything back at the end. 2 questions: the words over the tokens while the map moves, and the two round condition icons with their pictures. A line for each test. What is red goes to Claude; every id with no red is done.",
+     "expect": "About 3 minutes, in its own scene: the 18 parts left, and 7 that passed whose code changed since. It puts everything back at the end. 2 questions: the words over the tokens while the map moves, and the two round condition icons with their pictures. A line for each test. What is red goes to Claude; every id with no red is done.",
      "rev": 3
     }
    ],

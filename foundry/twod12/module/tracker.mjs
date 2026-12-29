@@ -136,7 +136,7 @@ function mount(app, host) {
 }
 
 /** The popped-out Combat window can be made larger (Foundry's has a fixed size). v0.1.26: said in the options each window is built with, since
- *  Foundry's pop-out passes over the class's own defaults (seen in the live run: true on the class, false on the window). */
+ *  Foundry's pop-out passes over the class's own defaults (seen in the live run: true on the class, false on the window). Called at init, before any is built. */
 export function growable(T) {
   try {
     if (!T) return;
@@ -147,7 +147,6 @@ export function growable(T) {
 }
 
 export function registerTracker() {
-  growable(CONFIG.ui?.combat);
   Hooks.on("renderCombatTracker", (app, html) => {
     const el = html instanceof HTMLElement ? html : html?.[0];
     if (!el) return;

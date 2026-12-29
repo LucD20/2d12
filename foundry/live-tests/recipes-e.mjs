@@ -387,13 +387,13 @@ export default {
         t.check("Daunted of the templar", it?.origin === t.who("Templar").actor.uuid, fxNames(tha)); await t.turnOf("Thaugrim"); await t.endTurn(); t.check("and it ends with his turn", !fx(tha, "Daunted"), fxNames(tha));
         await t.health("Thaugrim", { vigor: 0, resolve: 0 });
       } },
-      { claim: "n892-templar#3", timeout: 45000, text: "Tirza hits the Acolyte: Shield the Faithful comes up in the chat and in its window, whole on the screen, before a tick is lost; used, the templar takes the rounded-up half and the Acolyte the rest", async run(t) {
+      { claim: "n892-templar#3", timeout: 75000, text: "Tirza hits the Acolyte: Shield the Faithful comes up in the chat and in its window, whole on the screen, before a tick is lost; used, the templar takes the rounded-up half and the Acolyte the rest", async run(t) {
         await t.turnOf("Tirza"); await fresh(t, "Tirza", "Templar"); const aco = t.who("Acolyte"), tem = t.who("Templar"), ticks = aco.actor.system.ticksLeft, had = vigor(tem);
         const card = await act(t, "Tirza", "Basic Attack", ["Acolyte"], 3); await t.dice(7); const d = await rollDamage(t, card); await t.dice(null); await apply(t, d, { wait: false });
         const row = await t.until(() => rxRow(t, "Shield the Faithful"), { what: "Shield the Faithful in the Reactions window", timeout: 6000, fail: true }), panel = t.$("#twod12-stack");
         t.check("its window is whole on the screen", t.inView(panel), t.box(panel)); t.check("and the message is in the chat", t.messages().some(m => flag(m, "rx") && !flag(m, "rx").done && /Shield the Faithful/.test(t.text(t.cardEl(m)))));
         t.equal("no tick is lost yet, and no Vigor of the templar's", [aco.actor.system.ticksLeft, vigor(tem) - had], [ticks, 0]);
-        await t.click(t.need(t.$("[data-st-act=use]", row), "its Use button")); await sayUse(t, "Shield the Faithful"); await t.afterReactions(() => landed(d), { what: "the damage landed", timeout: 15000 }); await t.sleep(400);
+        await t.click(t.need(t.$("[data-st-act=use]", row), "its Use button")); await sayUse(t, "Shield the Faithful"); await t.afterReactions(() => landed(d), { what: "the damage landed" }); await t.sleep(400);
         const n = dmg(d).groups[0].comps.reduce((a, c) => a + c.total, 0), half = Math.ceil(n / 2);
         t.equal(`the templar takes ${half} of the ${n}`, vigor(tem) - had, half); t.check("the chat says who takes what", t.messages().some(m => new RegExp(`takes ${half} of the damage \\(half, rounded up\\), Acolyte the other ${n - half}`).test(plain(m))), t.messages().slice(-3).map(plain)); t.check("the Acolyte loses ticks for the rest", aco.actor.system.ticksLeft < ticks, aco.actor.system.ticksLeft);
       } },

@@ -87,7 +87,7 @@ import { registerAssessSocket, bindAssessCard } from "./assess.mjs";   // v0.0.6
 import { updateUseButtons, useGrant, registerGrantCardHooks } from "./freeuse.mjs";
 import { registerVersionTabs } from "./preview.mjs";
 import { registerCarousel, renderCarousel } from "./carousel.mjs";
-import { registerTracker } from "./tracker.mjs";   // v0.0.963: the Combat tab in the Order tab's look
+import { registerTracker, growable } from "./tracker.mjs";   // v0.0.963: the Combat tab in the Order tab's look
 import { bindInitCard } from "./initcard.mjs";
 import { registerRefresh, refreshFromCompendium, askRefresh } from "./refresh.mjs";
 import { GROUPS } from "./config.mjs";
@@ -102,6 +102,7 @@ import { registerSettingsWindow, openSettingsWindow } from "./settingswin.mjs";
 
 Hooks.once("init", () => {
   try { registerExplodingDice(); } catch (e) { console.warn("twod12 | exploding dice", e); }   // v0.0.407: a die written with ! (explode.mjs)
+  growable(CONFIG.ui?.combat);   // v0.1.26: the popped-out Combat window
   try { registerTheme(); } catch (e) { console.warn("twod12 | theme", e); }
   try { registerSettingsUi(); } catch (e) { console.warn("twod12 | settings UI", e); }
   try { registerSettingsWindow(); } catch (e) { console.warn("twod12 | settings window", e); }   // v0.0.801: the 2d12 Settings window

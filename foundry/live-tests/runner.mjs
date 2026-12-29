@@ -630,13 +630,20 @@ export function helper(run, ses, part, leash, out) {
   /* ---------------- the Reactions window */
   /** What stands in it, and which other windows are open: for a report's words. */
   const stackWords = () => { const s = $("#twod12-stack"), open = wins().filter(w => w.rendered !== false).map(w => w.title).filter(Boolean), bars = $$(".twod12-pickbar, .twod12-linebar").filter(e => e.getBoundingClientRect().width > 0).map(text); return `the Reactions window: ${s && text(s) ? `"${cut(text(s), 220)}"` : "empty"}; open: ${cut(open.join(", ") || "no window", 120)}${bars.length ? `; asked below: "${cut(bars.join(" / "), 120)}"` : ""}`; };
-  /** Waits for something that comes once the Reactions are over: a Reaction still waiting there (one the test doesn't speak of) is skipped, Resolve and Continue are pressed, and the notes say so. */
-  async function afterReactions(fn, { what, timeout = 12000, quiet = 1500, fail = false } = {}) {
-    let next = performance.now() + quiet;
+  /**
+   * Waits for something that comes once the Reactions are over. When the Reactions window has stood still for `quiet` ms with no roll window open, a Reaction the test doesn't
+   * speak of still waits there: it is skipped, or Resolve is pressed, and the notes say so. A stack that goes on only by the GM's Continue is a red check. "Skip" on a row that
+   * resolves is never pressed: on a slow server that would call off the very Reaction the test used.
+   */
+  async function afterReactions(fn, { what, timeout = 25000, quiet = 5000, fail = false } = {}) {
+    let words = "", since = performance.now();
     return until(async () => {
-      const v = await fn(); if (v || performance.now() < next) return v;
-      next = performance.now() + 1000; const b = ["resolve", "skipAll", "skipRun"].map(k => $(`#twod12-stack [data-st-act=${k}]`)).find(e => e && !e.disabled); if (!b) return null;
-      note(`waiting for ${what}, pressed "${text(b)}" in ${stackWords()}`); await click(b); return null;
+      const v = await fn(); if (v) return v; const now = `${stackWords()}`.replace(/\d+ ?s\b|\d:\d\d/g, "");   // (not the clock that runs down in it)
+      if (now !== words || windowOf("rolldlg")) { words = now; since = performance.now(); }
+      if (performance.now() - since < quiet) return null;
+      since = performance.now(); const b = ["resolve", "skipAll", "skipRun"].map(k => $(`#twod12-stack [data-st-act=${k}]`)).find(e => e && !e.disabled && (e.dataset.stAct !== "skipRun" || /Continue/.test(text(e)))); if (!b) return null;
+      if (b.dataset.stAct === "skipRun") check("the Reactions end by themselves", false, `"Continue" had to be pressed in ${stackWords()}`); else note(`waiting for ${what}, pressed "${text(b)}" in ${stackWords()}`);
+      await click(b); return null;
     }, { timeout, fail, what: () => `${what} (${stackWords()})` });
   }
 
@@ -673,7 +680,7 @@ export function helper(run, ses, part, leash, out) {
     const mgr = () => h.token?.mouseInteractionManager, live = () => !!mgr()?.isDragging || canvas.tokens._draggedToken === h.token;
     // Foundry now and then takes a press right after another act for something else (the second real run: one drag of dozens): three tries, a moment apart
     for (let go = 0; go < 3; go++) {
-      if (go) { pt("pointerup", from); await sleep(500); await settleMove(h); }
+      if (go) { pt("pointerup", from); await sleep(500); await settleMove(h); if (h.doc.x !== was.x || h.doc.y !== was.y) break; }   // (it was a drag after all)
       canvas.tokens.activate?.(); if (!h.token.controlled) await select(h);
       await mapMove(from); await reveal(from, end); pt("pointermove", from); await frames(1);
       pt("pointerdown", from, { button: 0, buttons: 1, shift }); await frames(2);
@@ -1015,7 +1022,7 @@ export class Runner {
     const may = mayStart(mode, K); if (may.refuse.length) { this.panel.refused(may.refuse); return null; }
     if (this.book.wrong.length) console.warn("live tests | recipes:", this.book.wrong);
     let jobs = resume && saved.jobs ? saved.jobs : plan(this.book, mode, { test, results: this.results });
-    jobs = jobs.map(j => ({ ...j, keys: j.keys.filter(k => this.book.byKey.has(k) && !(resume && this.results[k])) })).filter(j => j.keys.length);
+    jobs = jobs.map(j => ({ ...j, keys: j.keys.filter(k => this.book.byKey.has(k) && !(resume && (this.results[k] || (["all", "looks", "player"].includes(mode) && this.book.before.has(k))))) })).filter(j => j.keys.length);
     if (!jobs.length) { this.panel.refused([mode === "failed" ? "Nenhum teste falhou na última rodada." : "Não há nada para rodar neste modo."]); return null; }
     const before = this.results, mark = `${this.built}|${game.system.version}`;
     this.results = Object.fromEntries(Object.entries(this.results).filter(([, r]) => (r.by ?? mark) === mark));   // an older script's, or an older system's, answers aren't this run's

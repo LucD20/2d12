@@ -203,11 +203,12 @@ export const Z = {
 
 const plateSpots = new Map();   // group -> its claims, in the order they were made
 /** Which group's plates choose first (v0.1.26, Lucas: "it still looks odd"): a fixed order, so the same plates get the same places whichever overlay was redrawn last. */
-const PLATE_ORDER = ["flank", "marknudge", "rx", "loe", "leanpv", "fear", "range"];
+const PLATE_ORDER = ["marknudge", "rx", "flank", "loe", "leanpv", "fear", "range"];   // the signs that wait for an answer first: lines that come and go never move them
 const plateRank = g => { const i = PLATE_ORDER.indexOf(g); return i < 0 ? PLATE_ORDER.length : i; };
-/** Pure: the free place nearest to a claim's own ({ x, y, w, h, prefer, pad }) among the boxes already placed: beside them on the same line while
- *  the plate still reaches over its own middle, else a line further away from the token. */
-export function plateSpot({ x, y, w, h, prefer = "up", pad = 4 }, taken = []) {
+/** Pure: the free place nearest to a claim's own ({ x, y, w, h, prefer, pad, aside }) among the boxes already placed: beside them on the same line
+ *  when a small step (aside: half a square) is enough, so it still stands over its own token, else a line further away from it. */
+export function plateSpot({ x, y, w, h, prefer = "up", pad = 4, aside = 50 }, taken = []) {
+  const reach = Math.min(w / 2, aside);
   const dir = prefer === "down" ? 1 : -1, step = h + pad;
   const free = (cx, cy) => !taken.some(p => Math.abs(p.x - cx) < (p.w + w) / 2 + pad - 0.01 && Math.abs(p.y - cy) < (p.h + h) / 2 + pad - 0.01);
   const best = (side, lines) => {
@@ -216,7 +217,7 @@ export function plateSpot({ x, y, w, h, prefer = "up", pad = 4 }, taken = []) {
       const cy = y + side * k * step, near = taken.filter(p => Math.abs(p.y - cy) < (p.h + h) / 2 + pad);
       for (const cx of [x, ...near.flatMap(p => { const by = (p.w + w) / 2 + pad; return [p.x + by, p.x - by]; })]) {
         const cost = Math.abs(cx - x) * 0.7 + k * step;
-        if (Math.abs(cx - x) <= w / 2 && (!got || cost < got.cost) && free(cx, cy)) got = { x: cx, y: cy, cost };
+        if (Math.abs(cx - x) <= reach && (!got || cost < got.cost) && free(cx, cy)) got = { x: cx, y: cy, cost };
       }
     }
     return got;
@@ -245,7 +246,7 @@ export function clearPlateSpots(group) { if (plateSpots.delete(group)) layPlates
  * makes it step aside; drop: how far its own origin is under its center. fixed: it stays where it is, and the others go round it.
  */
 export function claimPlateSpot(group, x, y, w, h, { prefer = "up", pad = 4, label = null, drop = 0, fixed = false } = {}) {
-  const c = { x, y, w, h, prefer, pad, label, drop, fixed, at: fixed ? { x, y } : null };
+  const c = { x, y, w, h, prefer, pad, aside: (Number(globalThis.canvas?.grid?.size) || 100) / 2, label, drop, fixed, at: fixed ? { x, y } : null };
   if (!plateSpots.has(group)) plateSpots.set(group, []);
   plateSpots.get(group).push(c);
   layPlates();

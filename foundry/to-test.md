@@ -40,7 +40,7 @@ Setup: A new, empty world of this version: only you connected, no other tab of i
 
 ### live-run · v0.1.26 · What the second run left, by itself
 Do: Run the macro and press "Rodar tudo". Keep this tab in front until it stops.
-Expect: About 3 minutes: the 18 parts that haven't passed yet, in its own scene. It puts everything back at the end.
+Expect: About 3 minutes, in its own scene: the 18 parts left, and 7 that passed whose code changed since. It puts everything back at the end.
 Do: Answer its questions, each with the thing on the screen.
 Expect: 2 questions: the words over the tokens while the map moves, and the two round condition icons with their pictures.
 Do: Press "Copiar relatório" and paste it to Claude.

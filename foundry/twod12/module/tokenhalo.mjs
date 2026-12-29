@@ -72,11 +72,12 @@ function effectIcons(token) {
 const alive = t => !!t && !t.destroyed && !!t.baseTexture && !t.baseTexture.destroyed && t.baseTexture.valid !== false;
 export function loadLine(path, token) {
   const held = lineTex.get(path);
-  if (lineTex.has(path) && (held === null || alive(held))) return held;
+  if (held?.failed) { if (Date.now() - held.failed < 10000) return null; }   // not there: asked for again now and then, not at every redraw
+  else if (lineTex.has(path) && (held === null || alive(held))) return held;
   lineTex.set(path, null);
   const load = globalThis.foundry?.canvas?.loadTexture ?? globalThis.loadTexture;
   try { (globalThis.foundry?.canvas?.TextureLoader ?? globalThis.TextureLoader)?.pinSource?.(path); } catch (e) { /* loaded again when it is gone */ }
-  Promise.resolve(load?.(path)).then(t => { if (!alive(t)) return void lineTex.delete(path); lineTex.set(path, t); if (token && !token.destroyed) sync(token, true); }).catch(() => lineTex.delete(path));
+  Promise.resolve(load?.(path)).then(t => { if (!alive(t)) throw new Error("no picture"); lineTex.set(path, t); if (token && !token.destroyed) sync(token, true); }).catch(() => lineTex.set(path, { failed: Date.now() }));
   return null;
 }
 

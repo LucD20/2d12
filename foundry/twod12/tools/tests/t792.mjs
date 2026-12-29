@@ -22,7 +22,8 @@ for (const k of [1, 1.25, 1.5625]) {
   say(`size ${k}: the same places whichever is redrawn last`, first === second && second === third, [first, second, third]);
   const box = (n, w, h) => ({ x: s.L[n].position.x, y: s.L[n].position.y - h / 2, w, h }), all = [box("judge", s.w.judge, s.h), box("a", s.w.faith, s.h), box("b", s.w.faith, s.h), box("h1", s.w.held, 28 * k), box("h2", s.w.held, 28 * k)];
   say(`size ${k}: no words over other words`, all.every((p, i) => all.slice(i + 1).every(q => Math.abs(p.x - q.x) >= (p.w + q.w) / 2 - 0.1 || Math.abs(p.y - q.y) >= (p.h + q.h) / 2 - 0.1)), all);
-  say(`size ${k}: Judge right over Durgan, and one Shield of Faith on the line over Aveline`, s.L.judge.position.x === 300 && s.L.judge.position.y === 400 && s.L.a.position.y === 400 && Math.abs(s.L.a.position.x - 400) <= s.w.faith / 2, s.places());
+  say(`size ${k}: Judge right over Durgan; each Shield of Faith within half a square of Aveline's middle, two lines up at most`, s.L.judge.position.x === 300 && s.L.judge.position.y === 400 && ["a", "b"].every(n => Math.abs(s.L[n].position.x - 400) <= 50 && s.L[n].position.y >= 400 - 2 * (s.h + 4) - 0.1), s.places());
+  { const was = s.places(), f = label(); M.claimPlateSpot("flank", 300, 400 - s.h / 2, 60, 20, { label: f }); say(`size ${k}: a flanking line that comes moves none of them`, s.places() === was, [was, s.places()]); M.clearPlateSpots("flank"); }
   M.clearPlateSpots("rx"); s.rx(); M.clearPlateSpots("marknudge"); say(`size ${k}: the other sign gone, it goes back over its token`, s.L.a.position.x === 400, s.places());
   for (const l of Object.values(s.L)) l.destroyed = true;
 }
@@ -38,7 +39,7 @@ console.log("--- a disc's picture that Foundry unloaded");
   say("Foundry is told to keep it", pinned.join() === P, pinned);
   one.baseTexture.destroyed = true; say("unloaded: not drawn, asked for again", H.loadLine(P) === null && asked.length === 2, asked); await wait(); say("and there again", H.loadLine(P) === last && last !== one, null);
   last.baseTexture = null; say("the same for one taken apart whole", H.loadLine(P) === null && asked.length === 3, asked); await wait();
-  foundry.canvas.loadTexture = async () => { throw new Error("no file"); }; const Q = P.replace("deafened", "none"); H.loadLine(Q); await wait(); foundry.canvas.loadTexture = async p => { asked.push(p); return (last = tex()); }; H.loadLine(Q); await wait(); say("a load that failed is tried again", H.loadLine(Q) === last, null);
+  foundry.canvas.loadTexture = async () => { throw new Error("no file"); }; const Q = P.replace("deafened", "none"); H.loadLine(Q); await wait(); const n0 = asked.length, now = Date.now; foundry.canvas.loadTexture = async p => { asked.push(p); return (last = tex()); }; H.loadLine(Q); H.loadLine(Q); await wait(); say("a load that failed isn't tried at every redraw", asked.length === n0, asked); Date.now = () => now() + 11000; H.loadLine(Q); await wait(); say("but it is 10 seconds later", H.loadLine(Q) === last && asked.length === n0 + 1, asked); Date.now = now;
 }
 
 console.log("--- the Combat window's corner");
