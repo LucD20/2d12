@@ -99,6 +99,14 @@ These Actions roll your **Signature Modifier**: the higher of your Arms Modifier
 
 An Action with the **Spell** trait is a spell (see [[Spells]]). It has a **Path** (Fire, Air, Water, Earth, Astral, Death, Nature or Veil) and a **School** (Conjuration, Abjuration, Enchantment, Evocation, Alteration or Thaumaturgy), written with their ranks on the card's bar (**Fire 1 • Evocation 1**) rather than on the traits line; effects that refer to a Path or School trait still match a spell of that Path or School. The Fire Path is not the damage subtype: a Fire spell can deal another subtype, and a Fire Strike of a weapon isn't a spell. **Every [Spell] Action is [Magical], and has the [[Handle]] and [[Incanted]] traits** unless [[Subtle]] removes them, whether or not its card writes them. **Innate** spells can be used without their ranks (see [[Innate]]).
 
+### Spellweave
+
+A **[Spellweave]** Action modifies the next **[Spell]** Action you cast this turn. A casting can only benefit from one [Spellweave] Action: if you use another [Spellweave] Action before casting, it replaces the first.
+
+### Split
+
+A **Split** Action has two modes, **Weapon** and **Power**, and you choose one each time you use it. In that use, the Action takes the chosen mode's traits and is an Action of that mode for every rule: an [Arms, Weapon] Action in Weapon mode (it needs a weapon, takes Melee or Ranged from the weapon if not already set, and uses its Distance), and a [Power] Action in Power mode (no weapon). The card shows the two modes side by side; everything else (Frequency, cost, target, and trigger) is shared.
+
 ### Strike
 
 A Strike is an Action with the Strike trait: an attack aimed at a creature. You can make at most 3 Strikes per turn. All At-will [Strike] Actions share one At-will count: **your second and your third At-will [Strike] in a turn are [[Favored and Doomed Rolls|Doomed]]**, even if they are different Actions. Boons and Banes still add to that roll, but it stays Doomed: it can't roll Doubles (see [[Favored and Doomed Rolls]]). A Strike made as a Linked Action counts toward neither, unless its Action says otherwise (see [[Linked Actions]]). A [Strike] made as a Reaction counts toward the repeats of the turn it is made in only when that turn is yours; in another creature's turn it counts toward neither that turn's repeats nor yours.

@@ -24,13 +24,13 @@ GROUPS = [("roll", "Roll", ["appeal", "arms", "body", "instinct", "mind", "power
           ("requires", "Requires", ["firearm", "handle", "incanted", "melee", "projectile", "ranged", "weapon"]),   # Foundry's keys since v0.0.594 (test t146 compares the two lists)
           ("kind", "Kind", ["area", "chain", "move", "strike"]),   # chain: 2026-12-15 (Lucas: "[Chain] in Kind")
           ("damage", "Damage", ["nonlethal", "phantom"]),
-          ("keywords", "Keywords", ["archer", "auditory", "divine", "fear", "focus", "illusion", "innate", "kineticist", "magical", "paladin", "scoundrel", "sorcerer", "spell", "subtle", "subtleh", "subtlei", "sustained", "unbound", "unfailing", "unsighted", "visual", "witch", "woven", "lastgasp"])]   # archer, paladin, scoundrel, sorcerer, witch, kineticist: class traits; Path and School live on the bar (2026-12-15)
+          ("keywords", "Keywords", ["archer", "auditory", "divine", "fear", "focus", "illusion", "innate", "kineticist", "magical", "paladin", "scoundrel", "sorcerer", "spell", "spellweave", "subtle", "subtleh", "subtlei", "sustained", "unbound", "unfailing", "unsighted", "visual", "witch", "woven", "lastgasp"])]   # archer, paladin, scoundrel, sorcerer, witch, kineticist: class traits; Path and School live on the bar (2026-12-15)
 def group_of(k):
     if k.startswith('ht:'): return 'kind'
     return next((g for g, _, ks in GROUPS if k in ks), 'keywords')
 RULES = {"strike", "weapon", "arms", "power", "signature", "split"}
 LABEL = {"twohanded": "Two-handed", "lastgasp": "Last Gasp", "subtlei": "Subtle (I)", "subtleh": "Subtle (H)"}   # lastgasp: Lucas, 2026-12-14 (Chapter 7); subtlei/subtleh: 2026-12-15
-TRAIT_WORDS = {"Strike": "strike", "Nonlethal": "nonlethal", "Phantom": "phantom", "Divine": "divine", "Focus": "focus", "Handle": "handle", "Illusion": "illusion", "Incanted": "incanted", "Auditory": "auditory", "Visual": "visual", "Magical": "magical", "Subtle": "subtle", "Unbound": "unbound", "Power": "power", "Arms": "arms", "Signature": "signature", "Split": "split", "Melee": "melee", "Ranged": "ranged", "Weapon": "weapon", "Save": "save"}
+TRAIT_WORDS = {"Strike": "strike", "Nonlethal": "nonlethal", "Phantom": "phantom", "Divine": "divine", "Focus": "focus", "Handle": "handle", "Illusion": "illusion", "Incanted": "incanted", "Auditory": "auditory", "Visual": "visual", "Magical": "magical", "Spellweave": "spellweave", "Subtle": "subtle", "Unbound": "unbound", "Power": "power", "Arms": "arms", "Signature": "signature", "Split": "split", "Melee": "melee", "Ranged": "ranged", "Weapon": "weapon", "Save": "save"}
 
 ASSETS = 'rules-assets'
 ICON_DIR = '../foundry/twod12/icons/damage'   # the painted icons (Lucas, 2026-12-22: "Use them in the book"): Foundry's own files, one source (foundry/twod12/tools/damage-icon-art.mjs)

@@ -40,7 +40,7 @@ const actionTraits = sortObj({
   unfailing: "Unfailing",   // v0.0.453 (playtest 6; the book, Chapter 7): a Tier 1 doesn't spend its Frequency
   weapon: "Weapon",
   // the book, 2026-12-01 (magic's playtest trial, Chapter 10; the Sorcerer); 2026-12-15: Path and School live on the bar (TWOD12.paths / TWOD12.schools), not in actionTraits
-  illusion: "Illusion", innate: "Innate", kineticist: "Kineticist", scoundrel: "Scoundrel", sorcerer: "Sorcerer", spell: "Spell", sustained: "Sustained", witch: "Witch", woven: "Woven"
+  illusion: "Illusion", innate: "Innate", kineticist: "Kineticist", scoundrel: "Scoundrel", sorcerer: "Sorcerer", spell: "Spell", spellweave: "Spellweave", sustained: "Sustained", witch: "Witch", woven: "Woven"
 });
 const weaponTraits = sortObj({ barehanded: "Barehanded", concealable: "Concealable", firearm: "Firearm", light: "Light", long: "Long", melee: "Melee", strung: "Strung", nonthreatening: "Non-threatening", projectile: "Projectile", puncture: "Puncture", ranged: "Ranged", relocate: "Relocate", reload: "Reload", shield: "Shield", shove: "Shove", thrown: "Thrown", tool: "Tool", trip: "Trip", twohanded: "Two-handed", unassuming: "Unassuming", vicious: "Vicious" });
 
@@ -171,7 +171,7 @@ export const TWOD12 = {
     subtleh: "On a [Spell], removes Handle only.",
     subtlei: "On a [Spell], removes Incanted only.",
     signature: "Rolls your Signature Modifier (the higher of Arms and Power). It keeps its other traits: with Weapon it still needs a weapon.",   // v0.0.873: the book (Chapter 7); nothing is added to the damage
-    split: "Two modes, Weapon and Power: choose one each time you use it. In that mode it takes the mode's trait and is an Action of that mode for every rule (a Weapon Action needs a weapon; a Power Action doesn't). Frequency, target, trigger and Critical are shared; the damage and traits are the mode's.",
+    split: "Two modes, Weapon and Power: choose one each time you use it. In that mode it takes the mode's traits and is an Action of that mode for every rule (an Arms, Weapon Action in Weapon mode; a Power Action in Power mode). Frequency, cost, target, and trigger are shared.",
     fear: "No rules of its own: other features refer to it.",
     archer: "A class trait: an Archer Action, one the Archer class gives. No rules of its own: other rules, Features and Talents refer to it.",   // v0.0.522
     paladin: "A class trait: a Paladin Action, one the Paladin class gives. No rules of its own: other rules, Features and Talents refer to it.",
@@ -182,6 +182,7 @@ export const TWOD12 = {
     woven: "Held magic: you hold one [Woven] spell at a time (casting another ends the first). It ends when you become Bloodied or Strained, go Down, or the encounter ends; you can end it on your turn for 0 AP.",
     sustained: "Held magic: it lasts 1 round. Once on each of your later turns, 1 AP makes it last 1 more round. It ends when you become Bloodied or Strained, go Down, or the encounter ends.",
     spell: "A spell (Chapter 10): a Power Action with a Path and a School on its bar. Has Magical, and Handle and Incanted unless Subtle removes them.",
+    spellweave: "Modifies the next [Spell] Action you cast this turn. A casting can only benefit from one [Spellweave] Action: using another before casting replaces the first.",
     illusion: "Tricks your senses directly, not just the environment: knowing an Action is an Illusion doesn't stop your eyes or mind from reacting to it. If you noticed the casting and know the spell (your Path and School ranks meet the casting's), you gain 1 Boon on Saves against it and its rolls against you take 1 Bane; being told doesn't grant this.",
     innate: "A spell you can use without its ranks; it still counts as a spell of its Path and School.",
     lastgasp: "A Reaction that answers your own fall (You go Down): it happens by itself as you go Down, even if you die or fall Unconscious, unless you can't use it then (Staggered (Reactions), its Frequency spent); it needn't perceive the creature that took you Down. Assess reveals it.",
@@ -281,7 +282,7 @@ export const TWOD12 = {
     { key: "requires", label: "Requires", traits: ["firearm", "handle", "incanted", "melee", "projectile", "ranged", "weapon"] },   // v0.0.541: Weapon only needs a weapon
     { key: "kind", label: "Kind", traits: ["area", "chain", "move", "strike"] },
     { key: "damage", label: "Damage", traits: ["nonlethal", "phantom"] },
-    { key: "keywords", label: "Keywords", traits: ["archer", "auditory", "divine", "fear", "focus", "illusion", "innate", "kineticist", "magical", "paladin", "scoundrel", "sorcerer", "spell", "sustained", "subtle", "subtleh", "subtlei", "unbound", "unfailing", "unsighted", "visual", "witch", "woven", "lastgasp"] }   // v0.0.522: archer, paladin (the class traits)
+    { key: "keywords", label: "Keywords", traits: ["archer", "auditory", "divine", "fear", "focus", "illusion", "innate", "kineticist", "magical", "paladin", "scoundrel", "sorcerer", "spell", "spellweave", "sustained", "subtle", "subtleh", "subtlei", "unbound", "unfailing", "unsighted", "visual", "witch", "woven", "lastgasp"] }   // v0.0.522: archer, paladin (the class traits)
   ],
   // The Bestiary (book: bestiary.html; v0.0.163, refit by E3 in v0.0.181, re-fitted to pack R by R-bestiary in v0.0.240: book/ruler/bestiary-r.json): an NPC is a role plus a rating for each number.
   //   attr: the Medium Attribute; hb: the Health Base; defense: the Medium Defense; cv: the Combat Value at the party's Stage, one Stage below, two Stages below

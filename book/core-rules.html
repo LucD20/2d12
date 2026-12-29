@@ -463,6 +463,7 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 </tr>
 </tbody>
 </table></div>
+<p>A <a class="xref" href="#split">Split</a> Action is an Arms roll in Weapon mode or a Power roll in Power mode, depending on the mode you choose when you use it.</p>
 <p><strong>A Check, a Save or a DC.</strong> A <strong>Check</strong> is something you try: you choose to act, and roll to see how it goes. A <strong>Save</strong> is something that happens to you: an effect, a hazard or another creature's Action reaches you, and you roll to resist it. When another creature acts against you with a roll of their own (a Shove), you don't roll: they roll against your <a class="xref" href="#attribute-dcs">Attribute DC</a>. What each Attribute's Saves resist: <a class="xref" href="#the-four-attributes">The Four Attributes</a>.</p>
 <p>Damage dice and the <a class="xref" href="#dying">Dying</a> and <a class="xref" href="#shattered">Shattered</a> Tables are <strong>not Rolls</strong>: nothing that changes a Roll (a <span class="kw-boon">Boon</span>, <span class="kw-neg">Doomed</span>, Unconscious) changes them.</p>
 <p>An effect on Actions names their <strong>trait</strong>: "<span class="kw-boon">1 Boon</span> on [<span class="trhl" style="--tc:var(--g-requires)">Weapon</span>] Actions" helps every Action with the <span class="trhl" style="--tc:var(--g-requires)">Weapon</span> trait, whatever it rolls: an Arms Strike with a sword or a [<span class="trhl" style="--tc:var(--g-roll)">Signature</span>] Action with a bow, but not a [<span class="trhl" style="--tc:var(--g-roll)">Power</span>] Action cast empty-handed. An effect that names a Check or a Save applies only to that kind. An effect that names an Attribute and "Rolls" applies to every kind that rolls that Attribute: its Checks, its Saves and its Attribute Actions. "Your Rolls" means all of them.</p>
@@ -2318,6 +2319,10 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <p>These Actions roll your <strong><span class="mod-signature">Signature Modifier</span></strong>: the higher of your Arms Modifier and your <span class="mod-power">Power Modifier</span>, even when they also have the <span class="trhl" style="--tc:var(--g-roll)">Arms</span> or <span class="trhl" style="--tc:var(--g-roll)">Power</span> trait. They keep their other traits: a [<span class="trhl" style="--tc:var(--g-roll)">Signature</span>, <span class="trhl" style="--tc:var(--g-requires)">Weapon</span>] Action still needs a weapon and gets every effect on [<span class="trhl" style="--tc:var(--g-requires)">Weapon</span>] Actions (see <a class="xref" href="#rolls">Rolls</a>).</p>
 <h3 id="spell-paths-and-schools">Spell, Paths and Schools</h3>
 <p>An Action with the <strong>Spell</strong> trait is a spell (see <a class="xref" href="#spells">Spells</a>). It has a <strong>Path</strong> (Fire, Air, Water, Earth, Astral, Death, Nature or Veil) and a <strong>School</strong> (Conjuration, Abjuration, Enchantment, Evocation, Alteration or Thaumaturgy), written with their ranks on the card's bar (<strong>Fire 1 • Evocation 1</strong>) rather than on the traits line; effects that refer to a Path or School trait still match a spell of that Path or School. The Fire Path is not the damage subtype: a Fire spell can deal another subtype, and a Fire Strike of a weapon isn't a spell. <strong>Every [Spell] Action is [<span class="trhl" style="--tc:var(--g-keywords)">Magical</span>], and has the <a class="xref" href="#handle">Handle</a> and <a class="xref" href="#incanted">Incanted</a> traits</strong> unless <a class="xref" href="#subtle">Subtle</a> removes them, whether or not its card writes them. <strong>Innate</strong> spells can be used without their ranks (see <a class="xref" href="#innate">Innate</a>).</p>
+<h3 id="spellweave">Spellweave</h3>
+<p>A <strong>[<span class="trhl" style="--tc:var(--g-keywords)">Spellweave</span>]</strong> Action modifies the next <strong>[Spell]</strong> Action you cast this turn. A casting can only benefit from one [<span class="trhl" style="--tc:var(--g-keywords)">Spellweave</span>] Action: if you use another [<span class="trhl" style="--tc:var(--g-keywords)">Spellweave</span>] Action before casting, it replaces the first.</p>
+<h3 id="split">Split</h3>
+<p>A <strong>Split</strong> Action has two modes, <strong>Weapon</strong> and <strong>Power</strong>, and you choose one each time you use it. In that use, the Action takes the chosen mode's traits and is an Action of that mode for every rule: an [<span class="trhl" style="--tc:var(--g-roll)">Arms</span>, <span class="trhl" style="--tc:var(--g-requires)">Weapon</span>] Action in Weapon mode (it needs a weapon, takes Melee or Ranged from the weapon if not already set, and uses its Distance), and a [<span class="trhl" style="--tc:var(--g-roll)">Power</span>] Action in Power mode (no weapon). The card shows the two modes side by side; everything else (Frequency, cost, target, and trigger) is shared.</p>
 <h3 id="strike">Strike</h3>
 <p>A Strike is an Action with the <span class="trhl" style="--tc:var(--g-kind)">Strike</span> trait: an attack aimed at a creature. You can make at most 3 Strikes per turn. All At-will [<span class="trhl" style="--tc:var(--g-kind)">Strike</span>] Actions share one At-will count: <strong>your second and your third At-will [<span class="trhl" style="--tc:var(--g-kind)">Strike</span>] in a turn are <a class="xref" href="#favored-and-doomed-rolls"><span class="kw-neg">Doomed</span></a></strong>, even if they are different Actions. <span class="kw-boon">Boons</span> and <span class="kw-bane">Banes</span> still add to that roll, but it stays <span class="kw-neg">Doomed</span>: it can't roll Doubles (see <a class="xref" href="#favored-and-doomed-rolls"><span class="kw-pos">Favored</span> and <span class="kw-neg">Doomed</span> Rolls</a>). A Strike made as a Linked Action counts toward neither, unless its Action says otherwise (see <a class="xref" href="#linked-actions">Linked Actions</a>). A [<span class="trhl" style="--tc:var(--g-kind)">Strike</span>] made as a Reaction counts toward the repeats of the turn it is made in only when that turn is yours; in another creature's turn it counts toward neither that turn's repeats nor yours.</p>
 <h3 id="subtle">Subtle</h3>
@@ -2536,7 +2541,7 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 </tr>
 <tr>
 <td><a class="xref" href="#rolls"><strong>Arms roll</strong></a></td>
-<td>An Action with the <span class="trhl" style="--tc:var(--g-roll)">Arms</span> trait and not the <span class="trhl" style="--tc:var(--g-roll)">Signature</span> or <span class="trhl" style="--tc:var(--g-roll)">Save</span> trait. It rolls your Arms Modifier.</td>
+<td>An Action with the <span class="trhl" style="--tc:var(--g-roll)">Arms</span> trait and not the <span class="trhl" style="--tc:var(--g-roll)">Signature</span> or <span class="trhl" style="--tc:var(--g-roll)">Save</span> trait (or a <a class="xref" href="#split">Split</a> Action in Weapon mode). It rolls your Arms Modifier.</td>
 </tr>
 <tr>
 <td><a class="xref" href="#at-will"><strong>At-will</strong></a></td>
@@ -3160,7 +3165,7 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 </tr>
 <tr>
 <td><a class="xref" href="#rolls"><strong>Power roll</strong></a></td>
-<td>An Action with the <span class="trhl" style="--tc:var(--g-roll)">Power</span> trait and not the <span class="trhl" style="--tc:var(--g-roll)">Signature</span> or <span class="trhl" style="--tc:var(--g-roll)">Save</span> trait. It rolls your <span class="mod-power">Power Modifier</span>.</td>
+<td>An Action with the <span class="trhl" style="--tc:var(--g-roll)">Power</span> trait and not the <span class="trhl" style="--tc:var(--g-roll)">Signature</span> or <span class="trhl" style="--tc:var(--g-roll)">Save</span> trait (or a <a class="xref" href="#split">Split</a> Action in Power mode). It rolls your <span class="mod-power">Power Modifier</span>.</td>
 </tr>
 <tr>
 <td><a class="xref" href="#pressed"><strong>Pressed</strong></a></td>
@@ -3429,6 +3434,14 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <tr>
 <td><a class="xref" href="#spells"><strong>Spell</strong></a></td>
 <td>An Action with the Spell trait, a Path and a School; its bar writes the ranks it needs (Fire 1 • Evocation 1).</td>
+</tr>
+<tr>
+<td><a class="xref" href="#spellweave"><strong>Spellweave</strong></a></td>
+<td>A trait: modifies the next [Spell] Action you cast this turn; a casting can only benefit from one [<span class="trhl" style="--tc:var(--g-keywords)">Spellweave</span>] Action.</td>
+</tr>
+<tr>
+<td><a class="xref" href="#split"><strong>Split</strong></a></td>
+<td>A trait: the Action has a Weapon mode and a Power mode, and you choose one each time you use it.</td>
 </tr>
 <tr>
 <td><a class="xref" href="bestiary.html#squads"><strong>Squad</strong></a></td>

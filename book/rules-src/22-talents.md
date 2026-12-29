@@ -40,6 +40,8 @@ A Talent that gives you Actions is followed by their cards.
 
 @@CARD:Footwork Lure@@
 
+@@CARD:Goading Mark@@
+
 ### Magic
 
 @@CARD:Arcane Initiate@@
@@ -48,11 +50,19 @@ A Talent that gives you Actions is followed by their cards.
 
 @@CARD:Reach Spell@@
 
+@@CARD:Veiled Cast@@
+
 ### Domain
+
+Domain Talents reflect a character's homeland, faith, or oath rather than a hard Path prerequisite.
 
 @@CARD:Cold Domain@@
 
 @@CARD:Rime Strike@@
+
+@@CARD:Storm Domain@@
+
+@@CARD:Tempest Strike@@
 
 ## Skill Talents in the Skills Chapter
 

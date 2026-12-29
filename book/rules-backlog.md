@@ -11,6 +11,8 @@ The book is built from `rules-src/` with `build_rules.py` (assets in `rules-asse
 - [x] **Wall rules (2026-12-28):** Chapter 3 `Walls` (`[Wall: Kind, Break]`, `Low` / `Full X` / `Passable`, Threshold + AP escape valve, Collision crash-through + diagram) and `Wall X` area shape (+ diagram); harmonized `Rime Barrier`, `Stone Slab`, and `Ice Pillar`.
 - [x] **Dismiss Basic Action + Unbound trait (2026-12-28):** `Dismiss` (`1 AP`, `[Subtle]`, ends an ongoing spell or `[Magical]` effect you created, no sight/LoE needed) in Chapter 6 + `Unbound` trait in Chapter 7 (blocks `Dismiss` and recasting while active).
 - [ ] **Saved for higher Path ranks / later passes:** **Skating Sheet** (Water Alteration — slick ice where moving creatures can't turn), **Riptide** (Water Enchantment `[Woven]` — moving away costs double, moving away tows `Pulled 1`), and **Lodestone** (Earth Conjuration — magnetized monolith pulling metal-armored/metal creatures).
+- [ ] **Skill rename idea (Lucas, 2026-12-29):** Consider renaming the **Arcana** skill to **Spellcraft** so players don't bring "Arcana = arcane magic only" assumptions from other games (also fits crafting later).
+- [ ] **Elemental reactions design note (Lucas, 2026-12-29):** Elemental reactions should stay relatively rare (likely keyed off traits rather than any matching damage type), while avoiding PF2e's Fire-trait vs. Fire-damage immunity confusion. Keep elemental traits off non-spell Domain Strikes until the elemental reactions pass.
 
 ## THE RULEBOOK AUDIT (Lucas, 2026-12-27: his 136 answers; in the book since v0.1.18)
 

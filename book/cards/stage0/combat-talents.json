@@ -170,6 +170,165 @@
      "text": "Choose one Path and one School you don't already have: you open both at rank 1 (gaining 2 known spells whose ranks you meet; see Chapter 10, Getting Magic). If your class doesn't open a Path or a School, spells you cast using only the Path and School opened by this Talent cost +1 Surge (stacks with armor drawbacks)."
     }
    ]
+  },
+  {
+   "name": "Veiled Cast",
+   "category": "Combat Talent",
+   "level": 2,
+   "talent": {
+    "group": "combat",
+    "theme": "Magic"
+   },
+   "flavor": "You fold the spell into a half-truth: harder to read, easier to land, and gone the moment you fall.",
+   "frequency": "Round",
+   "cost": "1 AP · 1 Surge",
+   "traits": [
+    "focus",
+    "spellweave",
+    "subtle"
+   ],
+   "body": [
+    {
+     "label": "Prerequisite",
+     "text": "Veil 1."
+    },
+    {
+     "label": "Effect",
+     "text": "Modify the next [Spell] Action you cast this turn that makes a roll or calls for a Save and deals non-Phantom damage: you gain 2 Boons on its roll (or targets take 2 Banes on its Save), and its direct damage (not an Overreach cost or Lingering) becomes Phantom damage."
+    }
+   ]
+  },
+  {
+   "name": "Storm Domain",
+   "category": "Combat Talent",
+   "level": 2,
+   "talent": {
+    "group": "combat",
+    "theme": "Domain"
+   },
+   "flavor": "You carry the fury of the squall, drawn from a storm-swept home, a sea oath, or a sky god.",
+   "cost": "Passive",
+   "body": [
+    {
+     "label": "Passive",
+     "text": "You gain the Action [[Tempest Strike]]."
+    }
+   ]
+  },
+  {
+   "name": "Tempest Strike",
+   "category": "Combat Talent",
+   "level": 2,
+   "talent": {
+    "group": "combat",
+    "theme": "Domain"
+   },
+   "flavor": "Lightning cracks along the blow and the shockwave throws everyone nearby off their feet.",
+   "frequency": "Round",
+   "cost": "1 AP · 1 Surge",
+   "traits": [
+    "divine",
+    "melee",
+    "split",
+    "strike"
+   ],
+   "target": "One creature",
+   "body": [
+    {
+     "label": "Effect",
+     "text": "On a Tier 2 or 3, the target is Pushed 2; then every enemy that was adjacent to the target before the Push is Pushed 1, away from the target's starting space."
+    }
+   ],
+   "blocks": [
+    {
+     "heading": "Weapon mode",
+     "distance": "Weapon",
+     "body": [
+      {
+       "label": "Attack",
+       "text": "Arms vs. Armor Defense"
+      },
+      {
+       "label": "Tier 1",
+       "text": "[V] 1[D] El."
+      },
+      {
+       "label": "Tier 2",
+       "text": "[V] 1[W] + [Mod] El."
+      },
+      {
+       "label": "Tier 3",
+       "text": "[V] 1[W] + 1[D] + [Mod] El."
+      }
+     ]
+    },
+    {
+     "heading": "Power mode",
+     "distance": "Reach",
+     "body": [
+      {
+       "label": "Attack",
+       "text": "Power vs. Armor Defense"
+      },
+      {
+       "label": "Tier 1",
+       "text": "[V] 1d4! El."
+      },
+      {
+       "label": "Tier 2",
+       "text": "[V] 1d8! + [Mod] El."
+      },
+      {
+       "label": "Tier 3",
+       "text": "[V] 2d8! + [Mod] El."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Goading Mark",
+   "category": "Combat Talent",
+   "level": 2,
+   "talent": {
+    "group": "combat",
+    "theme": "Tactics"
+   },
+   "flavor": "You dare them to look away, and step in the instant they do.",
+   "frequency": "Round",
+   "cost": "1 AP",
+   "traits": [
+    "appeal",
+    "mind"
+   ],
+   "distance": "6 sq.",
+   "target": "One enemy",
+   "body": [
+    {
+     "label": "Special",
+     "text": "Before you roll, choose how you do it: with a look or a gesture, this Action gains [[Visual]]; with your voice or another noise, it gains [[Auditory]]."
+    },
+    {
+     "label": "Roll",
+     "text": "Appeal or Mind vs. Mind DC"
+    },
+    {
+     "label": "Tier 1",
+     "text": "No effect."
+    },
+    {
+     "label": "Tier 2",
+     "text": "Target is Provoked 1 by you for 1 round."
+    },
+    {
+     "label": "Tier 3",
+     "text": "Target is Provoked 2 by you for 1 round."
+    },
+    {
+     "label": "Effect",
+     "text": "While the target is Provoked by you from this Action, the first time they use an Action against an ally (and not you), you may immediately Advance 2, ending closer to them (0 AP, no Reaction spent)."
+    }
+   ]
   }
  ]
 }

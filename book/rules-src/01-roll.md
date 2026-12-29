@@ -105,6 +105,8 @@ A **Roll** is anything you roll. There are six kinds, and every roll is exactly 
 | **Signature roll** | An Action with the Signature trait, and not the Save trait. It rolls your Signature Modifier. |
 | **Attribute Action** | Any other Action that rolls: it rolls the Attribute Modifier named by its Body, Mind, Appeal or Instinct trait. A roll a card makes with an Attribute inside an Action (Break Free, Tumble, Rouse) is one too, unless the card names a skill ("Medicine Check"). |
 
+A [[Split]] Action is an Arms roll in Weapon mode or a Power roll in Power mode, depending on the mode you choose when you use it.
+
 **A Check, a Save or a DC.** A **Check** is something you try: you choose to act, and roll to see how it goes. A **Save** is something that happens to you: an effect, a hazard or another creature's Action reaches you, and you roll to resist it. When another creature acts against you with a roll of their own (a Shove), you don't roll: they roll against your [[Attribute DCs|Attribute DC]]. What each Attribute's Saves resist: [[The Four Attributes]].
 
 Damage dice and the [[Dying]] and [[Shattered]] Tables are **not Rolls**: nothing that changes a Roll (a Boon, Doomed, Unconscious) changes them.
