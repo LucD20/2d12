@@ -185,3 +185,13 @@ Any caster who meets their ranks can choose these. A class's own spells are in i
 @@CARD:Phantom Double@@
 
 @@CARD:Hollow Siphon@@
+
+@@CARD:Wind Ward@@
+
+@@CARD:Root Anchor@@
+
+@@CARD:Briar Snare@@
+
+@@CARD:Slipstream@@
+
+@@CARD:Veil Wall@@

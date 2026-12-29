@@ -158,7 +158,7 @@
 | [[Moving Closer\|**Moves closer**]] | They enter a square nearer to a creature (you, an ally: whoever the card names) than the square they came from. |
 | [[Moving Within N Squares\|**Moves within N squares**]] | With their own Move Action, they leave a square within N squares of you. Standing up doesn't count. |
 | [[Moving Away\|**Moving away**]] | They enter a square farther from you than the square they came from. |
-| [[Named Boons and Banes\|**Named Boons and Banes**]] | Field, Pressure, Support and Item: up to 2 Boons and 2 Banes of each name. Unnamed ones always add up. A name is written in parentheses: 1 Boon (Support), +1 Speed (Field). |
+| [[Named Boons and Banes\|**Named Boons and Banes**]] | Field, Environment, Pressure, Support and Item: up to 2 Boons and 2 Banes of each name. Unnamed ones always add up. A name is written in parentheses: 1 Boon (Support), +1 Speed (Field). |
 | [[An NPC's armor\|**Natural Armor**]] | A free NPC Feature, written with a material (Natural Armor (Scale)): a creature that wears no armor counts as wearing that material. |
 | [[Your Next Action\|**Next Action**]] | An effect on your next Action with no duration must be used before the end of your turn (your next turn, if you gained it on another creature's), or it is wasted. |
 | [[Armor Categories and Drawbacks\|**Noisy**]] | A Medium and Heavy armor drawback: your Stealth Checks and Hide take 1 Bane. |
@@ -245,7 +245,7 @@
 | [[Squads\|**Squad**]] | Up to 2 Minions that share one place in the turn order (one Initiative roll); each takes their own whole turn. |
 | [[Squeezing\|**Squeezing**]] | Moving through a gap one square narrower than you: Difficult Terrain, and Doomed and Vulnerable if you stop there. |
 | [[Size\|**SR**]] | Size Rank: a creature's Size as a number from 1 (Tiny) to 7 (Titanic). Medium is SR 3. |
-| [[Stacking\|**Stacking**]] | The same effect doesn't stack: only its highest value applies, and each one keeps its own duration; an effect that names its origin counts once for each origin. Bonuses and penalties from different effects add up; named bonuses (Field, Pressure, Support), written +1 Speed (Field), add up to +2 per name; at most 4 either way count on one value; an item's bonus is named Item (to +2, outside the 4); Boons and Banes follow their own limits. |
+| [[Stacking\|**Stacking**]] | The same effect doesn't stack: only its highest value applies, and each one keeps its own duration; an effect that names its origin counts once for each origin. Bonuses and penalties from different effects add up; named bonuses (Field, Environment, Pressure, Support), written +1 Speed (Field), add up to +2 per name; at most 4 either way count on one value; an item's bonus is named Item (to +2, outside the 4); Boons and Banes follow their own limits. |
 | [[Stages\|**Stage**]] | A group of levels: Stage 0 is levels 1-3, Stage 1 levels 4-7, Stage 2 levels 8-11, Stage 3 levels 12-15. Your numbers change only at a new Stage (Modifiers, Health, Defense points, Rally Points, Stage increases; never your Attributes), except your skill points. |
 | [[Stage Increases\|**Stage increase**]] | +1 to an Attribute for its Saves, Attribute Actions and Attribute DC only (never its Checks); two at Stage 1 and two at Stage 3, on different Attributes each time, the same one allowed at both. |
 | [[Staggered\|**Staggered**]] | A condition that names what you can't use: Reactions, a trait or a Frequency (Staggered (Reactions)). |

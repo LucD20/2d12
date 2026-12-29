@@ -586,6 +586,184 @@
      }
     ]
    }
+  },
+  {
+   "name": "Wind Ward",
+   "category": "Spell",
+   "level": 1,
+   "ranks": "Air 1 • Abjuration 1",
+   "flavor": "A brisk ring of crosswinds coils around you, knocking arrows off their line.",
+   "frequency": "Round",
+   "cost": "2 AP",
+   "traits": [
+    "power",
+    "focus",
+    "spell",
+    "sustained"
+   ],
+   "distance": "6 sq.",
+   "target": "You or one ally",
+   "body": [
+    {
+     "label": "Effect",
+     "text": "While sustained, [Ranged] Actions against the target take 1 Bane (Environment). Once a round, when an enemy's [Ranged] roll against the target gets a Tier 1, the target may Evade 1."
+    }
+   ],
+   "overcast": {
+    "school": [
+     "carry"
+    ],
+    "stretches": [
+     {
+      "surge": 1,
+      "text": "while sustained, the target has Aura 1: your allies in the Aura also gain the 1 Bane (Environment) against [Ranged] Actions."
+     }
+    ]
+   }
+  },
+  {
+   "name": "Root Anchor",
+   "category": "Spell",
+   "level": 1,
+   "ranks": "Nature 1 • Abjuration 1",
+   "flavor": "Tough pale roots twine up your boots and brace your stance against the floor.",
+   "frequency": "Round",
+   "cost": "2 AP",
+   "traits": [
+    "power",
+    "focus",
+    "spell",
+    "sustained"
+   ],
+   "distance": "6 sq.",
+   "target": "You or one ally on solid ground",
+   "body": [
+    {
+     "label": "Effect",
+     "text": "When cast and at the start of each of the target's turns while sustained, if they are on solid ground, they gain Guard 2. While sustained and on solid ground, they also have +2 Steadiness and gain 1 Boon on Body Saves."
+    }
+   ],
+   "overcast": {
+    "school": [
+     "carry"
+    ],
+    "stretches": [
+     {
+      "surge": 1,
+      "text": "while sustained and the target is on solid ground, the target has Aura 1: enemies treat the Aura's squares as Difficult Terrain."
+     }
+    ]
+   }
+  },
+  {
+   "name": "Briar Snare",
+   "category": "Spell",
+   "level": 1,
+   "ranks": "Nature 1 • Enchantment 1",
+   "flavor": "Thorny vines erupt from the soil and tighten around anyone who tries to pull free.",
+   "frequency": "Round",
+   "cost": "2 AP",
+   "traits": [
+    "power",
+    "area",
+    "focus",
+    "spell",
+    "sustained"
+   ],
+   "distance": "6 sq.",
+   "area": "1 Emanation",
+   "target": "One square on solid ground",
+   "body": [
+    {
+     "label": "Effect",
+     "text": "While sustained, the Area is Difficult Terrain, and the first time in a turn-cycle a creature tries to leave the Area using their own movement, Evade included (not Forced Movement or Reposition), they must make a Body Save against your Power DC: Tier 1, their movement ends in the square they are leaving and they take [V] 1d4! Pi; Tier 2, they take [V] 1d4! Pi; Tier 3, No effect."
+    }
+   ],
+   "overcast": {
+    "school": [
+     "carry",
+     "safe"
+    ],
+    "stretches": [
+     {
+      "surge": 1,
+      "text": "while sustained, creatures that end their turn in the Area without trying to leave take [V] 1d4! Pi (once per turn-cycle)."
+     }
+    ]
+   }
+  },
+  {
+   "name": "Slipstream",
+   "category": "Spell",
+   "level": 1,
+   "ranks": "Air 1 • Alteration 1",
+   "flavor": "A narrow corridor of rushing air carries allies forward and shoves foes off balance.",
+   "frequency": "Round",
+   "cost": "2 AP",
+   "traits": [
+    "power",
+    "area",
+    "focus",
+    "spell",
+    "sustained"
+   ],
+   "distance": "6 sq.",
+   "area": "Line 5",
+   "body": [
+    {
+     "label": "Effect",
+     "text": "Choose one end of the Line as downwind (the other is upwind). While sustained, moving toward the upwind end inside the Line is Difficult Terrain. Once per movement, when a creature moves from one square of the Line into the next downwind square, they gain 2 extra squares of movement for that movement. Increase the value of any Forced Movement that moves a creature downwind from or through a square of the Line by 1 (once per Forced Movement)."
+    }
+   ],
+   "overcast": {
+    "school": [
+     "carry"
+    ],
+    "stretches": [
+     {
+      "surge": 1,
+      "text": "when you pay 1 AP to sustain this spell on your turn, you may swap which end is downwind."
+     }
+    ]
+   }
+  },
+  {
+   "name": "Veil Wall",
+   "category": "Spell",
+   "level": 1,
+   "ranks": "Veil 1 • Conjuration 1",
+   "flavor": "A solid-looking curtain of stone or mist rises where nothing stands, fooling eye and foot alike.",
+   "frequency": "Round",
+   "cost": "2 AP · 1 Surge",
+   "traits": [
+    "power",
+    "area",
+    "focus",
+    "illusion",
+    "spell",
+    "sustained",
+    "visual"
+   ],
+   "distance": "6 sq.",
+   "area": "Wall 4",
+   "body": [
+    {
+     "label": "Effect",
+     "text": "While sustained, an illusory wall (2 squares tall) rises in the Wall [Wall: Passable] that is [OT: Hidden] for every creature (you included). Before entering a square of the Wall using their own movement, Evade included, a creature makes a Mind Save against your Power DC: Tier 1, their movement ends in the square before the Wall; Tier 2, their movement ends in the square before the Wall, and their next attempt to enter this Wall succeeds automatically; Tier 3, they cross through, and while sustained the Wall is [OT: Obscured] for them instead of [OT: Hidden]."
+    }
+   ],
+   "overcast": {
+    "school": [
+     "carry"
+    ],
+    "stretches": [
+     {
+      "surge": 1,
+      "each": true,
+      "text": "increase the Wall's size by 2 squares."
+     }
+    ]
+   }
   }
  ]
 }

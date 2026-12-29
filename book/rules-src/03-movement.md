@@ -499,7 +499,7 @@ An Emanation around a creature extends that many squares from every square the c
 
 ### Aura
 
-An Aura is an area that **follows its origin**. It extends a number of squares from every square the origin occupies (the same footprint as an Emanation around that creature) and moves with them. It is written with a value, like **Aura 2**, and its Point of Origin is always the creature it belongs to. The origin decides whether they are affected themselves. A creature gains an Aura's effect as soon as they enter the Aura, and loses it when they leave. An Emanation, by contrast, is placed at a target and stays there.
+An Aura is an area that **follows its origin**. It extends a number of squares from every square the origin occupies (the same footprint as an Emanation around that creature) and moves with them. It is written with a value, like **Aura 2**, and its Point of Origin is always the creature it belongs to. The origin decides whether they are affected themselves. A creature gains an Aura's effect as soon as they enter the Aura, and loses it when they leave. An Emanation, by contrast, is placed at a target and stays there. An Emanation placed on a square stays in that place on the map, even if the ground or object there moves.
 
 ### Burst
 

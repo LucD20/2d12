@@ -54,13 +54,14 @@ Each **Boon** adds **1** to your total, and each **Bane** subtracts **1**. Boons
 
 ### Named Boons and Banes
 
-Some Boons and Banes have a **name**: **Field**, **Pressure**, **Support** or **Item**. The card or rule that gives them writes the name in parentheses: 1 Bane (Field), 2 Boons (Support).
+Some Boons and Banes have a **name**: **Field**, **Environment**, **Pressure**, **Support** or **Item**. The card or rule that gives them writes the name in parentheses: 1 Bane (Field), 2 Boons (Support).
 
 Boons with the same name add up to 2, and so do Banes with the same name: any more of that name add nothing. Boons and Banes without a name always add up.
 
 | Name | What it is | For example |
 |---|---|---|
 | **Field** | Where you and the target are, and how well you see it | [[Cover]], [[Flanking]], [[Prone]], [[Senses\|Obscured]], a [[Long]] weapon against an adjacent creature, shooting into a melee |
+| **Environment** | Weather, wind and terrain conditions | High winds, heavy rain, a wind ward, unstable ground |
 | **Pressure** | An effect that hinders you | A zone that hinders your Strikes, a blow that leaves you reeling |
 | **Support** | An effect that helps you | A war cry, a blessing |
 | **Item** | What an item gives you | None yet |
