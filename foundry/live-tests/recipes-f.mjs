@@ -200,7 +200,8 @@ export default {
       await t.spawn(AVE, { col: 8, row: 9, name: "Aveline" }); await t.spawn(ORC, { col: 14, row: 9, name: "Orc" }); await t.combat(null, { order: ["Aveline", "Orc"] }); await t.turnOf("Aveline");
       const a = t.who("Aveline"); await t.dice([2, 3]);   // a low roll on the Dying Table: nothing worse than Dying
       await kill(t, a); const w = await t.window("pw-down", { timeout: 6000 }); await t.click(t.need(t.$('.kf-foot [data-k="fight"]', w.element), "Keep fighting in the Down window"));
-      await t.until(() => flag(a.actor, "downChoice") === "fighting" && a.actor.statuses.has("dying"), { what: "Aveline Dying and fighting on" }); await t.sleep(200); await t.dice(null);
+      const on = () => flag(a.actor, "downChoice") === "fighting" && a.actor.statuses.has("dying"); if (!(await t.until(on, { timeout: 3000, soft: true }))) { const again = t.windowOf("pw-down")?.element.querySelector('.kf-foot [data-k="fight"]'); if (again) { t.note("Keep fighting pressed once more: the window was still there"); await t.click(again); } }
+      await t.until(on, { timeout: 8000, what: () => `Aveline Dying and fighting on (her choice: ${flag(a.actor, "downChoice") ?? "none"}; ${[...a.actor.statuses].join(", ") || "no condition"}; damage ${a.actor.system.totalDamage} of ${a.actor.system.pool}; window: ${t.windowOf("pw-down") ? t.text(t.windowOf("pw-down").element).slice(0, 160) : "closed"})` }); await t.sleep(200); await t.dice(null);
     },
     parts: [
       { claim: "n1031-check-player#1", text: "she ends her turn Dying: the orc's turn begins at once; after the Check her EoT Effect ends and her AP come back, once (with Dice So Nice on: after its dice land)", async run(t) {

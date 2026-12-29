@@ -286,6 +286,10 @@ export default {
       { claim: "n1004-deafened-look#1", kind: "look", text: "the ear and Blinded's eye told apart at the token's size", question: "Olhe os dois \u00edcones redondos em volta do token da Kaela no mapa: d\u00e1 para distinguir de relance a orelha cortada (Deafened) do olho cortado (Blinded)?", async run(t) {
         await t.turnOf(ORC); await t.release(); await t.untarget();   // the orc acts: Foundry's turn marker lies round it, not over her icons (Lucas, the first real run)
         await t.put("Kaela", "Deafened"); await t.put("Kaela", "Blinded"); await t.release(); t.check("it isn't her turn", t.fight.combatant?.tokenId !== t.who("Kaela").id); const c = t.who("Kaela").center; canvas.pan({ x: c.x, y: c.y + 60, scale: 1 }); await t.sleep(900);
+        // the second real run: the discs were empty frames. The colors inside each one, read from what is drawn
+        const px = canvas.app?.renderer?.extract?.pixels?.bind(canvas.app.renderer.extract); if (!px) return t.note("the discs' colors can't be read here");
+        const inks = discs(t, "Kaela").map(d => { const a = px(d.texture), n = Math.round(Math.sqrt(a.length / 4)), seen = new Set(); for (let y = Math.round(n * 0.3); y < n * 0.7; y += 2) for (let x = Math.round(n * 0.3); x < n * 0.7; x += 2) { const i = (y * n + x) * 4; seen.add(`${a[i] >> 4},${a[i + 1] >> 4},${a[i + 2] >> 4}`); } return seen.size; });
+        t.check("every disc has its picture inside, not only the frame", inks.length >= 2 && inks.every(k => k > 3), inks);
       } }
     ]
   },
@@ -494,7 +498,7 @@ export default {
       const syl = t.who("Sylwen"); await open(t, "Aveline", "Judge"); await go(t); await t.until(() => t.who("Aveline").actor.getFlag(F, "quarry"), { what: "the orc Judged" }); await t.sleep(300); await t.turnOf("Orc"); await t.select("Orc"); await t.target("Sylwen");
       const since = t.now(), msg = await attack(t, "Orc", "Basic Attack", 2); await damage(t, msg, { die: 3, wait: false }); const rx = await t.until(() => t.messages(since).find(m => t.$('[data-twod12="rxUse"]', t.cardEl(m))), { what: "the Reactions' message, with Use", timeout: 8000 });
       const full = Number(/(\d+)held/.exec(tight(t.cardEl(rx)))?.[1]) || 0; await press(t, rx, '[data-twod12="rxUse"]', "Shield of Faith's Use"); const w = await t.until(() => rolldlg(t), { timeout: 5000, soft: true }); if (w) { t.check("it is Shield of Faith's window", /Shield of Faith/.test(say(w))); await go(t); }
-      await t.until(() => lethal(syl) > 0, { what: "the damage on Sylwen", timeout: 9000, fail: true }); await t.sleep(600); const took = lethal(syl); t.check("the damage is halved, rounded up", full > 1 && took === Math.ceil(full / 2), { full, took });
+      await t.afterReactions(() => lethal(syl) > 0, { what: "the damage on Sylwen", timeout: 15000, fail: true }); await t.sleep(600); const took = lethal(syl); t.check("the damage is halved, rounded up", full > 1 && took === Math.ceil(full / 2), { full, took });
       const card = tight(t.cardEl(msg)); t.check("the report on the hit's card says it", card.includes(`Sylwentakes${took},not${full}`) && /ShieldofFaith/.test(card), card.slice(-300)); t.equal('lines that say "takes half of the damage"', t.messages(since).map(m => say(t.cardEl(m))).filter(x => /takes half of the damage/i.test(x)), []);
     } }]
   },

@@ -68,11 +68,15 @@ function effectIcons(token) {
   return fx.children.filter(c => c !== fx.bg && c !== fx.overlay && c instanceof PIXI.Sprite && c.texture);
 }
 
-function loadLine(path, token) {
-  if (lineTex.has(path)) return lineTex.get(path);
+/** v0.1.26 (Lucas: "only the frame, empty"): Foundry unloads a picture nobody asked it for in a while, and a held texture then draws nothing. */
+const alive = t => !!t && !t.destroyed && !!t.baseTexture && !t.baseTexture.destroyed && t.baseTexture.valid !== false;
+export function loadLine(path, token) {
+  const held = lineTex.get(path);
+  if (lineTex.has(path) && (held === null || alive(held))) return held;
   lineTex.set(path, null);
   const load = globalThis.foundry?.canvas?.loadTexture ?? globalThis.loadTexture;
-  Promise.resolve(load?.(path)).then(t => { lineTex.set(path, t ?? null); if (t && token && !token.destroyed) sync(token, true); }).catch(() => {});
+  try { (globalThis.foundry?.canvas?.TextureLoader ?? globalThis.TextureLoader)?.pinSource?.(path); } catch (e) { /* loaded again when it is gone */ }
+  Promise.resolve(load?.(path)).then(t => { if (!alive(t)) return void lineTex.delete(path); lineTex.set(path, t); if (token && !token.destroyed) sync(token, true); }).catch(() => lineTex.delete(path));
   return null;
 }
 

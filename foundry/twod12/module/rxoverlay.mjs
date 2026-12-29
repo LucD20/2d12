@@ -126,8 +126,7 @@ function curvedArrow(g, a, z, { bend = 0, color = RED, width = 4, alpha = 1, das
 
 function placePlate(labels, pl, x, y, { prefer = "up", alpha = 1 } = {}) {
   const w = Math.max(40, pl.width || 80), h = Math.max(18, pl.height || 24);
-  const spot = claimPlateSpot("rx", x, prefer === "down" ? y + h / 2 : y - h / 2, w, h, { prefer });
-  pl.position.set(spot.x, spot.y + h / 2);
+  claimPlateSpot("rx", x, prefer === "down" ? y + h / 2 : y - h / 2, w, h, { prefer, label: pl, drop: h / 2 });
   pl.alpha = alpha;
   labels.addChild(pl);
   return pl;

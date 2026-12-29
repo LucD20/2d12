@@ -198,14 +198,22 @@ async function writeInto(msg, state, rolls = [], { replace = false, keepRolls = 
 /** Is this message a card holding its own damage (pack ONE) rather than a damage message? */
 const holdsDamage = msg => { const k = msg.getFlag(F, "cc")?.kind; return k === "attack" || k === "save"; };
 
+/** v0.1.26: why a card kept its old text: it is gone from the chat (nothing to say), it isn't this user's, or an error, which goes to the console (it was
+ *  told as "Only the author of this card or the GM can change it" to the GM too). */
+export function notSaved(msg, e) {
+  if (globalThis.game?.messages?.get && !game.messages.get(msg?.id)) return false;
+  if (!msg?.isAuthor && !game.user?.isGM) ui.notifications.warn("Only the author of this card or the GM can change it.");
+  else { console.error("twod12 | a card could not be changed", e); ui.notifications.error("This card could not be changed (the error is in the console, F12)."); }
+  return false;
+}
 async function save(msg, s) {
   if (holdsDamage(msg)) {
     const cc = msg.getFlag(F, "cc"), next = { ...cc, dmg: dmgModel(s) };
     try { await msg.update({ content: CC.replaceCard(msg.content, cc, next), [`flags.${F}.ccDmg`]: s, [`flags.${F}.cc`]: next }); return true; }
-    catch (e) { ui.notifications.warn("Only the author of this card or the GM can change it."); return false; }
+    catch (e) { return notSaved(msg, e); }
   }
   try { await msg.update({ content: CC.cardContent(dmgModel(s)), [`flags.${F}.ccDmg`]: s, [`flags.${F}.cc`]: dmgModel(s) }); return true; }
-  catch (e) { ui.notifications.warn("Only the author of this card or the GM can change it."); return false; }
+  catch (e) { return notSaved(msg, e); }
 }
 
 /* ---- the choices, asked of the creature's owner (here, or through the socket) ---- */

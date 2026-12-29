@@ -550,7 +550,7 @@ export default {
         await t.select("Ragde"); await pane(t, "init"); const rag = t.who("Ragde"); t.shared.width = t.box("#twod12-hud .hb-por img.tkp").width;
         await rag.doc.update({ "ring.subject.scale": 1.3 }); await soon(t, "his portrait asks for 1.95", () => picSizes(t, "Ragde", "#twod12-hud .hb-por").join() === "1.95", () => picSizes(t, "Ragde", "#twod12-hud .hb-por"));
         t.equal("so do the Order tab and the order over the HUD", [...new Set([...picSizes(t, "Ragde", "#twod12-hud .h3-p-init"), ...picSizes(t, "Ragde", "#twod12-hud .h3-glance")])], [1.95]); t.equal("the others stay", ["Tirza", "Durnik", "Ogre"].map(n => picSizes(t, n, "#twod12-hud .h3-p-init")[0]), [1.5, 1.5, 2]);
-        t.equal("the token on the map has it too", rag.token.document.ring.subject.scale, 1.3);
+        await soon(t, "the token on the map has it too, once Foundry has grown it", () => Math.abs(rag.token.document.ring.subject.scale - 1.3) < 0.001, () => rag.token.document.ring.subject.scale);
       } },
       { claim: "n956-token-size#2", after: "n956-token-size#2", text: "on the screen his portrait is 1.3 times as wide as it was", async run(t) {
         const now = t.box("#twod12-hud .hb-por img.tkp").width; t.check("it has a size", now > 10 && t.shared.width > 10, [t.shared.width, now]); t.near("times as wide", now / t.shared.width, 1.3, 0.03);

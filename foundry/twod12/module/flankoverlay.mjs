@@ -81,9 +81,8 @@ function draw() {
   const FLANKED = MK.GOLD, placed = [];
   const put = (t, x, y) => {
     const w = t.width || 60, h = t.height || 20;
-    const p = MK.claimPlateSpot("flank", x, y, w, h, { prefer: "up" });
+    const p = MK.claimPlateSpot("flank", x, y, w, h, { prefer: "up", label: t });
     placed.push({ x: p.x, y: p.y, w, h });
-    t.position.set(p.x, p.y);
     box.addChild(t);
   };
   const seen = new Set();
@@ -131,7 +130,7 @@ function draw() {
     const cc = centerOf(row.target), rr = (row.target.w ?? canvas.grid.size) * 0.58;
     const nm = label(firstName(seenName(row.target)), "#f0c040", fsz(0.15), 0x1b2433, 0xf0c040);
     nm.anchor.set(0.5); nm.position.set(cc.x, cc.y - rr); box.addChild(nm);
-    MK.claimPlateSpot("flank", cc.x, cc.y - rr, nm.width || 40, nm.height || 14, { prefer: "up" });
+    MK.claimPlateSpot("flank", cc.x, cc.y - rr, nm.width || 40, nm.height || 14, { fixed: true, label: nm });
     placed.push({ x: cc.x, y: cc.y - rr, w: nm.width || 40, h: nm.height || 14 });
     const tt = label(flankedText(row), "#ece3cf", fsz(0.16), MK.PLATE_BG, MK.GOLD, true);
     tt.anchor.set(0.5); put(tt, cc.x, cc.y - rr - (nm.height || 14) - 4);

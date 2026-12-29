@@ -29,10 +29,10 @@ async function build() {
   if (empty || process.argv.includes("--demo")) { files.push("recipes-demo.mjs"); sets.push(await load("recipes-demo.mjs")); }
   const all = {};
   sets.forEach((s, i) => { for (const [id, r] of Object.entries(s)) { if (id in all) problems.push(`${files[i]}: ${id} is in two files`); all[id] = r; } });
-  const { readRecipes } = await import(pathToFileURL(path.join(here, "runner.mjs")).href), book = readRecipes(all); problems.push(...book.wrong);
+  const { readRecipes } = await import(pathToFileURL(path.join(here, "runner.mjs")).href), passed = JSON.parse(read("passed.json")), book = readRecipes(all, passed); problems.push(...book.wrong);
   const body = `const RUNNER = ${wrap("runner.mjs")};\nconst SETS = [\n${files.map(wrap).join(",\n")}\n];\n`;
-  const mark = createHash("sha256").update(body).digest("hex").slice(0, 10);
-  const text = `// Made by foundry/live-tests/build.mjs from runner.mjs and ${files.join(", ")}: don't edit it here.\n${body}export const built = "${mark}";\nexport const recipes = Object.assign({}, ...SETS.map(s => s.default));\nexport const runner = RUNNER;\nexport const start = () => RUNNER.start({ recipes, built });\nexport default start;\n`;
+  const mark = createHash("sha256").update(body + JSON.stringify(passed)).digest("hex").slice(0, 10);
+  const text = `// Made by foundry/live-tests/build.mjs from runner.mjs and ${files.join(", ")}: don't edit it here.\n${body}export const built = "${mark}";\nexport const recipes = Object.assign({}, ...SETS.map(s => s.default));\nexport const runner = RUNNER;\nexport const passed = ${JSON.stringify(passed)};\nexport const start = () => RUNNER.start({ recipes, built, passed });\nexport default start;\n`;
   return { text, mark, book, files };
 }
 
