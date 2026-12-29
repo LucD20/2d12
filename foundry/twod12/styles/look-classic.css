@@ -84,6 +84,8 @@ html.look-classic.twod12-type.twod12-type .twod12.chat.cc .cc-card { border-radi
 html.look-classic.twod12-type.twod12-type .twod12.chat.cc .cc-card .cc-head { background: var(--art-leather) 0 0 / 340px 150px, var(--cl-hide); box-shadow: inset 0 -6px 6px -5px rgba(0,0,0,.6), inset 0 -1px 0 var(--cl-brz); }
 html.look-classic.twod12-type.twod12-type .twod12.chat.cc .cc-card .cc-head[class*="wh-"]::before { display: none; }
 html.look-classic.twod12-type.twod12-type .twod12.chat.cc .cc-card .cc-head :is(.cc-name, button.cc-name) { color: var(--cl-name); } html.look-classic.twod12-type.twod12-type .twod12.chat.cc .cc-card .cc-head :is(.cc-cost, .cc-cost.f-encounter) { color: var(--cl-name-2); }
+/* v0.1.25: the heading is dark leather on both grounds, so its ⚠ has one red (Modern's light red was 2.2 to 1 on it) */
+html.look-classic.twod12-type.twod12-type .twod12.chat.cc .cc-card .cc-head .cc-warn { color: var(--clr-warn-mark); }
 html.look-classic.twod12-type.twod12-type .twod12.chat.cc .cc-card .cc-fq { background-image: var(--cl-facets-s); outline: 1px solid var(--cl-edge); }
 html.look-classic.twod12-type.twod12-type .twod12.chat.cc .cc-card .cc-btn.primary { background: var(--cl-lit), var(--cl-btn); border-color: transparent; box-shadow: var(--cl-raised); border-radius: 1px; color: var(--cl-btn-ink); }
 html.look-classic.twod12-type.twod12-type .twod12.chat.cc .cc-card .cc-btn.primary:hover { filter: brightness(1.18); }

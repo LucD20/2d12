@@ -55,5 +55,5 @@ check("the Setup's button is the move alone, the rest is text", !/\{Advance[^}]*
 const gen = src("module/gen.mjs").match(/s = s\.replace\((\/\\bAdvance.*?straight.*?\/g), (\(m, up, n\) => `.*?`)\);/);
 const line = gen ? "You Advance 5 squares in a straight line toward the target.".replace(eval(gen[1]), eval(gen[2])) : "";
 check("written as a chip and plain words", line === "You @Move[advance|distance:5|line:target] squares in a straight line toward the target.", line);
-check("the ⚠ is a dull red, not muted", /\.cc-warn \{ color: var\(--ui-strike-bg\);(?![^}]*opacity)/.test(src("styles/cards-chat.css")));
+check("the ⚠ is a red of its own, not muted (v0.1.25: a vivid one; its contrast: checklist/n880-warn-mark.mjs)", /\.cc-warn \{ color: var\(--ui-warn-mark\);(?![^}]*opacity)/.test(src("styles/cards-chat.css")));
 if (bad.length) { console.log("FAILED:", bad.join(", ")); process.exitCode = 1; }

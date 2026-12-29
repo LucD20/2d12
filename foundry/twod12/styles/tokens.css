@@ -29,6 +29,7 @@
   --ui-warn-border: #b87a38;
   --ui-warn-bg: rgba(184, 122, 56, 0.12);
   --ui-warn-ink: #e8c391;
+  --ui-warn-mark: #ff5a45;   /* v0.1.25 (Lucas, n880: "um vermelho mais vibrante"): the ⚠ beside a card's name */
 
   /* Flat Semantic Buttons — Consistent Crisp Light Ink, Zero Bevel/Gradient */
   --ui-btn-primary-bg: #7d5b1f;
@@ -213,6 +214,7 @@
   --ui-warn-border: #9e5c14;
   --ui-warn-bg: rgba(158, 92, 20, 0.12);
   --ui-warn-ink: #6e3c09;
+  --ui-warn-mark: #c4140a;
 
   /* Flat Semantic Buttons — Light */
   --ui-btn-primary-bg: #7d5b1f;
