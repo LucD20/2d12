@@ -10,10 +10,10 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | 04-health.md | Chapter 4: Health | core | Part I: Core Rules | 16.0 | 253 |
 | 05-characters.md | Chapter 5: Characters | core | Part II: Characters | 9.5 | 125 |
 | 06-basic-actions.md | Chapter 6: Basic Actions | core | Part III: Reference | 0.9 | 72 |
-| 07-traits.md | Chapter 7: Traits | core | Part III: Reference | 9.1 | 139 |
+| 07-traits.md | Chapter 7: Traits | core | Part III: Reference | 9.4 | 143 |
 | 08-conditions.md | Chapter 8: Conditions | core | Part III: Reference | 14.4 | 162 |
 | 09-glossary.md | Chapter 9: Glossary | core | Part III: Reference | 49.5 | 298 |
-| 10-magic.md | Chapter 10: Magic | core | Part IV: Magic | 10.5 | 180 |
+| 10-magic.md | Chapter 10: Magic | core | Part IV: Magic | 10.8 | 188 |
 | 11-folk.md | Folk | folk |  | 4.1 | 100 |
 | 12-paladin.md | Paladin | paladin |  | 1.7 | 62 |
 | 13-archer.md | Archer | archer |  | 2.3 | 68 |
@@ -236,28 +236,29 @@ Open (to be decided) boxes: 66: "Tend is a playtest version. It will become a Me
 - 34:   ### Divine, Fear, Focus and Magical
 - 38:   ### Firearm
 - 42:   ### Handle
-- 46:   ### Incanted
-- 50:   ### Last Gasp
-- 54:   ### Melee
-- 58:   ### Move
-- 66:   ### Nonlethal
-- 70:   ### Power
-- 74:   ### Projectile
-- 78:   ### Ranged
-- 82:   ### Save
-- 86:   ### Signature
-- 90:   ### Spell, Paths and Schools
-- 94:   ### Strike
-- 98:   ### Subtle
-- 104:   ### Sustained
-- 108:   ### Unfailing
-- 112:   ### Unsighted
-- 116:   ### Visual
-- 120:   ### Weapon
-- 128:   ### Woven
-- 132:   ### Tags
+- 46:   ### Illusion
+- 50:   ### Incanted
+- 54:   ### Last Gasp
+- 58:   ### Melee
+- 62:   ### Move
+- 70:   ### Nonlethal
+- 74:   ### Power
+- 78:   ### Projectile
+- 82:   ### Ranged
+- 86:   ### Save
+- 90:   ### Signature
+- 94:   ### Spell, Paths and Schools
+- 98:   ### Strike
+- 102:   ### Subtle
+- 108:   ### Sustained
+- 112:   ### Unfailing
+- 116:   ### Unsighted
+- 120:   ### Visual
+- 124:   ### Weapon
+- 132:   ### Woven
+- 136:   ### Tags
 
-Open (to be decided) boxes: 136: "The list of Tags (Profane, Beast, Undead...) and what each one covers "
+Open (to be decided) boxes: 140: "The list of Tags (Profane, Beast, Undead...) and what each one covers "
 
 ## 08-conditions.md: Chapter 8: Conditions
 
@@ -308,7 +309,7 @@ Glossary entries (line: term): 6: [Mod]; 7: [W]; 8: [D]; 9: [V], [R]; 10: [Trait
 - 143: ## Magic Outside an Encounter
 - 147: ## The First Spells
 
-Action cards: Fire Bolt (151, Spell 1, At-will); Burning Ground (153, Spell 1, Round); Cinder Stride (155, Spell 1, Round); Fault Line (157, Spell 1, Round); Stonebind Grit (159, Spell 1, Round); Heat Shimmer (161, Spell 1, Round); Mind Needle (163, Spell 1, At-will); Crooked Step (165, Spell 1, Round); Borrowed Pace (167, Spell 1, Round); Frays of Sleep (169, Spell 1, Round); Hoarfrost (171, Spell 1, At-will); Shatter Spear (173, Spell 1, Round); Flash Flood (175, Spell 1, Round); Rime Barrier (177, Spell 1, Round); Brittle Frost (179, Spell 1, Round)
+Action cards: Fire Bolt (151, Spell 1, At-will); Burning Ground (153, Spell 1, Round); Cinder Stride (155, Spell 1, Round); Fault Line (157, Spell 1, Round); Stonebind Grit (159, Spell 1, Round); Heat Shimmer (161, Spell 1, Round); Mind Needle (163, Spell 1, At-will); Crooked Step (165, Spell 1, Round); Borrowed Pace (167, Spell 1, Round); Frays of Sleep (169, Spell 1, Round); Hoarfrost (171, Spell 1, At-will); Shatter Spear (173, Spell 1, Round); Flash Flood (175, Spell 1, Round); Rime Barrier (177, Spell 1, Round); Brittle Frost (179, Spell 1, Round); Twin Sigils (181, Spell 1, Round); Earth Uppercut (183, Spell 1, At-will); Phantom Double (185, Spell 1, Round); Hollow Siphon (187, Spell 1, Round)
 
 Open (to be decided) boxes: 49: "There is no way yet to replace a spell you know. The Talents that open"; 116: "No spell with an Overreach line is written yet."; 140: "No summon is written yet: not the spells, the options or the Minions o"
 

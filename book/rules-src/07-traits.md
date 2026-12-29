@@ -43,6 +43,10 @@ Firearm Actions need a weapon with the Firearm property (see [[Properties]]) and
 
 To use an Action with the Handle trait, you must be able to use your hands (or similar appendages). You also need a **hand free** to make any Action with this trait. Releasing an object costs no AP (Release). **One exception:** stowing an object you hold, or swapping it for another you carry (Interact), needs no free hand: the hand that holds the object does it. With both hands full you can stow one weapon, or swap it for another.
 
+### Illusion
+
+An **Illusion** tricks your senses directly, not just the environment: knowing an Action is an Illusion doesn't stop your eyes or mind from reacting to it. If you know the spell (your ranks in its Path and School are at least the casting's ranks; see [[Casting|Chapter 10]]), you gain **1 Boon** on Saves against it.
+
 ### Incanted
 
 To use an Action with the Incanted trait, you must be able to speak.

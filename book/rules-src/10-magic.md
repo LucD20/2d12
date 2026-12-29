@@ -98,7 +98,7 @@ With ranks above the ones a spell writes, you can cast a stronger version of it.
 - **Echo** (1 Surge): +1 round to every duration the spell writes in rounds.
 - **Safe** (1 Surge): its damage, a [[Lingering]] included, affects only your enemies. Its other effects (terrain, other conditions, movement) still affect every creature. A card can also have Safe without a cost.
 - **Heighten** (1 Surge): for rules that compare ranks, this casting counts as up to **2 ranks higher** in its Path or its School (your choice), never above your own rank in it. Any spell can use Heighten even if its Overcast line doesn't list it. A non-spell magical effect with no printed rank counts as rank 1.
-- **A spell's own stretches** write their price: "**+2 Surge:** ...".
+- **A spell's own stretches** write their price: "**+2 Surge:** ...". A stretch that writes **each** ("**+1 Surge each:** ...") can be bought more than once, with a spare rank and its Surge each time.
 
 **Each stretch needs a rank of its own above the spell's:** in its School for Carry, Echo and Safe, in its Path for the spell's own stretches, and in the chosen Path or School for Heighten. When the spell writes several Paths or Schools, a rank above in any of them will do. You can buy Carry, Echo or Heighten more than once, with a rank and 1 Surge each time.
 
@@ -177,3 +177,11 @@ Any caster who meets their ranks can choose these. A class's own spells are in i
 @@CARD:Rime Barrier@@
 
 @@CARD:Brittle Frost@@
+
+@@CARD:Twin Sigils@@
+
+@@CARD:Earth Uppercut@@
+
+@@CARD:Phantom Double@@
+
+@@CARD:Hollow Siphon@@

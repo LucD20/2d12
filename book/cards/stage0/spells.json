@@ -413,6 +413,179 @@
      }
     ]
    }
+  },
+  {
+   "name": "Twin Sigils",
+   "category": "Spell",
+   "level": 1,
+   "ranks": "Astral 1 • Conjuration 1",
+   "flavor": "Two pale rings of starlight burn into the floor, folding the space between them.",
+   "frequency": "Round",
+   "cost": "2 AP · 1 Surge",
+   "traits": [
+    "power",
+    "focus",
+    "spell"
+   ],
+   "distance": "10 sq.",
+   "body": [
+    {
+     "label": "Effect",
+     "text": "For 2 rounds, you place two linked sigils on unoccupied squares of solid ground within Distance and at most 5 squares apart. Once per movement, when a creature of Size Medium or smaller enters a sigil's square using their own movement (not Forced Movement or Reposition) with at least 1 square of movement left, they may spend 1 square of that movement to teleport to the other sigil's square if it is unoccupied. Casting this spell again ends your earlier sigils."
+    }
+   ],
+   "overcast": {
+    "school": [
+     "carry",
+     "echo"
+    ],
+    "stretches": [
+     {
+      "surge": 1,
+      "each": true,
+      "text": "increase the maximum distance between the two sigils by 2 squares."
+     }
+    ]
+   }
+  },
+  {
+   "name": "Earth Uppercut",
+   "category": "Spell",
+   "level": 1,
+   "ranks": "Earth 1 • Evocation 1",
+   "flavor": "A slab of stone erupts from below to catch your foe under the chin.",
+   "frequency": "At-will",
+   "cost": "1 AP",
+   "traits": [
+    "power",
+    "strike",
+    "spell"
+   ],
+   "distance": "4 sq.",
+   "target": "One creature on solid ground",
+   "body": [
+    {
+     "label": "Special",
+     "text": "Ignores Low cover."
+    },
+    {
+     "label": "Attack",
+     "text": "Power vs. Armor Defense"
+    },
+    {
+     "label": "Tier 1",
+     "text": "[V] 1d4! Bl."
+    },
+    {
+     "label": "Tier 2",
+     "text": "[V] 1d8! Bl."
+    },
+    {
+     "label": "Tier 3",
+     "text": "[V] 1d12! Bl."
+    },
+    {
+     "label": "Critical",
+     "text": "[V] 1d8! Bl."
+    },
+    {
+     "label": "Bloodied",
+     "text": "On a Tier 3, the target also falls Prone."
+    }
+   ],
+   "overcast": {
+    "school": [
+     "carry"
+    ],
+    "stretches": [
+     {
+      "surge": 1,
+      "text": "on a Tier 2 or 3, the target is also Pushed 1."
+     }
+    ]
+   }
+  },
+  {
+   "name": "Phantom Double",
+   "category": "Spell",
+   "level": 1,
+   "ranks": "Veil 1 • Conjuration 1",
+   "flavor": "A shimmering twin steps out of your shadow, blade raised and eyes locked on your foe.",
+   "frequency": "Round",
+   "cost": "2 AP",
+   "traits": [
+    "power",
+    "focus",
+    "illusion",
+    "spell"
+   ],
+   "distance": "6 sq.",
+   "body": [
+    {
+     "label": "Effect",
+     "text": "For 2 rounds, an illusion of you or an ally appears in an unoccupied square within Distance. It is not a creature: it takes no Actions, can't be moved, and doesn't Engage, block movement, or give Cover. For Flanking, it counts as an ally that threatens adjacent enemies it has Line of Effect to. The first time an enemy targets it with an Action or includes its square in an [Area] Action, the double vanishes in mist and that enemy is Pressed 1 (EoT). Casting this spell again ends your earlier double."
+    }
+   ],
+   "overcast": {
+    "school": [
+     "carry",
+     "echo"
+    ],
+    "stretches": [
+     {
+      "surge": 1,
+      "text": "when an enemy's Action causes the double to vanish, that enemy is also Riled 1 (EoT)."
+     }
+    ]
+   }
+  },
+  {
+   "name": "Hollow Siphon",
+   "category": "Spell",
+   "level": 1,
+   "ranks": "Death 1 • Enchantment 1",
+   "flavor": "A cold gray thread drinks the vigor from their wounds and wraps it around you like a shroud.",
+   "frequency": "Round",
+   "cost": "1 AP",
+   "traits": [
+    "power",
+    "save",
+    "focus",
+    "spell",
+    "woven"
+   ],
+   "distance": "6 sq.",
+   "target": "One enemy",
+   "body": [
+    {
+     "label": "Save",
+     "text": "Body"
+    },
+    {
+     "label": "Tier 1",
+     "text": "For 2 rounds, while woven, whenever the target would gain Guard, heal, or use a Rally Point, halve the amount (rounded down), and once a round when they take Vigor damage, you gain Guard 3."
+    },
+    {
+     "label": "Tier 2",
+     "text": "For 2 rounds, while woven, whenever the target would gain Guard, heal, or use a Rally Point, halve the amount (rounded down), and once a round when they take Vigor damage, you gain Guard 2."
+    },
+    {
+     "label": "Tier 3",
+     "text": "No effect."
+    }
+   ],
+   "overcast": {
+    "school": [
+     "carry",
+     "echo"
+    ],
+    "stretches": [
+     {
+      "surge": 1,
+      "text": "you or an ally within Distance gains the Guard instead of only you."
+     }
+    ]
+   }
   }
  ]
 }

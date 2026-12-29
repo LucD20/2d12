@@ -8,7 +8,8 @@ The book is built from `rules-src/` with `build_rules.py` (assets in `rules-asse
 ## ENVIRONMENTAL RULES & SAVED HIGHER-RANK SPELLS (Lucas, 2026-12-28)
 
 - [ ] **Environmental rules (to write):** terrain types (snow, ice, mud, etc.), temperature, winds, and other environmental hazards/conditions.
-- [ ] **Saved for higher Water Path ranks:** **Skating Sheet** (Alteration — slick ice where moving creatures can't turn and skate straight until exiting or hitting an obstacle) and **Riptide** (Enchantment `[Woven]` — moving away from the caster costs double movement, and moving away tows the target `Pulled 1`).
+- [ ] **Wall rules (to write after Illusion is settled):** unified rules for conjured/illusory walls (height, Cover, Line of Effect, corners, climbing/blocking, breaking — covering `Rime Barrier`, `Stone Slab`, `Ice Pillar`, and future wall spells).
+- [ ] **Saved for higher Path ranks / later passes:** **Skating Sheet** (Water Alteration — slick ice where moving creatures can't turn), **Riptide** (Water Enchantment `[Woven]` — moving away costs double, moving away tows `Pulled 1`), and **Lodestone** (Earth Conjuration — magnetized monolith pulling metal-armored/metal creatures).
 
 ## THE RULEBOOK AUDIT (Lucas, 2026-12-27: his 136 answers; in the book since v0.1.18)
 

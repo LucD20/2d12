@@ -112,9 +112,9 @@ def _version_lines(c, v):
     return pre + L
 
 def overcast_text(o):
-    """A spell's Overcast line, written from its data ({ school: [carry, echo, safe], stretches: [{ surge, text, tiers, gives }] }): "Carry, Echo. **+1 Surge:** ..."."""
+    """A spell's Overcast line, written from its data ({ school: [carry, echo, safe], stretches: [{ surge, each, text, tiers, gives }] }): "Carry, Echo. **+1 Surge:** ..."."""
     head = [', '.join(cap(k) for k in o['school']) + '.'] if o.get('school') else []
-    return ' '.join(head + ['**+%s Surge:** %s' % (x['surge'], x['text']) for x in o.get('stretches', [])])
+    return ' '.join(head + ['**+%s Surge%s:** %s' % (x['surge'], ' each' if x.get('each') else '', x['text']) for x in o.get('stretches', [])])
 
 def structure(c):
     """The card in the Structure (card-structure.md, "THE STRUCTURE, WHOLE"): name, escalation, frequency, cost, flavor, traits, distance, area,
