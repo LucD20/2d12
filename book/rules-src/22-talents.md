@@ -22,6 +22,8 @@ A Talent that gives you Actions is followed by their cards.
 
 @@CARD:Ricochet@@
 
+@@CARD:Pinning Fire@@
+
 ### Defense
 
 @@CARD:Shared Burden@@
@@ -36,7 +38,11 @@ A Talent that gives you Actions is followed by their cards.
 
 @@CARD:Opportunity Attack@@
 
+@@CARD:Footwork Lure@@
+
 ### Magic
+
+@@CARD:Arcane Initiate@@
 
 @@CARD:Weapon Infusion@@
 

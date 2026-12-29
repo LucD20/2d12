@@ -112,6 +112,31 @@
   "after": [],
   "passive": false
  },
+ "Arcane Initiate": {
+  "name": "Arcane Initiate",
+  "ranks": null,
+  "escalation": null,
+  "frequency": "Passive",
+  "flavor": "You open a first door into the weave and pull two spells back through it.",
+  "distance": null,
+  "area": null,
+  "target": null,
+  "traits": [],
+  "cost": "Passive",
+  "body": [
+   {
+    "label": "Requirement",
+    "text": "You don't already have this Talent (limit 1 pick in Stage 0)."
+   },
+   {
+    "label": "Effect",
+    "text": "Choose one Path and one School you don't already have: you open both at rank 1 (gaining 2 known spells whose ranks you meet; see Chapter 10, Getting Magic). If your class doesn't open a Path or a School, spells you cast using only the Path and School opened by this Talent cost +1 Surge (stacks with armor drawbacks)."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": true
+ },
  "Armor of Faith": {
   "name": "Armor of Faith",
   "ranks": null,
@@ -3278,6 +3303,48 @@
   "after": [],
   "passive": false
  },
+ "Footwork Lure": {
+  "name": "Footwork Lure",
+  "ranks": null,
+  "escalation": null,
+  "frequency": "Round",
+  "flavor": "A half-step back draws them off balance right into the space you left.",
+  "distance": "Weapon",
+  "area": null,
+  "target": "One creature",
+  "traits": [
+   "arms",
+   "melee",
+   "weapon",
+   "strike"
+  ],
+  "cost": "1 AP",
+  "body": [
+   {
+    "label": "Attack",
+    "text": "Arms vs. Armor Defense"
+   },
+   {
+    "label": "Tier 1",
+    "text": "0."
+   },
+   {
+    "label": "Tier 2",
+    "text": "[V] 1[W] + [Mod]."
+   },
+   {
+    "label": "Tier 3",
+    "text": "[V] 1[W] + 1[D] + [Mod]."
+   },
+   {
+    "label": "Effect",
+    "text": "On a Tier 2 or 3, you may Evade 1; if you do and the target is adjacent to the square you just left, they are Slid 1 into it (for a larger creature, so their space includes that square, if they fit)."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
+ },
  "Frays of Sleep": {
   "name": "Frays of Sleep",
   "ranks": "Astral 1 • Thaumaturgy 1",
@@ -5933,6 +6000,32 @@
    {
     "label": "Overcast",
     "text": "Carry, Echo. **+1 Surge:** when an enemy's Action causes the double to vanish, that enemy is also Riled 1 (EoT)."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
+ },
+ "Pinning Fire": {
+  "name": "Pinning Fire",
+  "ranks": null,
+  "escalation": null,
+  "frequency": "Round",
+  "flavor": "You hold your breath on the killing ground and wait for the first fool to step into it.",
+  "distance": "Weapon (Normal range)",
+  "area": "1 Emanation",
+  "target": "One square",
+  "traits": [
+   "arms",
+   "ranged",
+   "weapon",
+   "area"
+  ],
+  "cost": "1 AP · 1 Surge",
+  "body": [
+   {
+    "label": "Effect",
+    "text": "For 1 round (or until triggered, whichever comes first; ends early if you go Down), the first time an enemy you can target enters or moves within the Area using a [Move] Action or Evade, or would use a [Ranged] or [Spell] Action while in the Area, you may make a Ranged Basic Attack against them (0 AP, no Reaction spent; counts as a Linked Action). On a Tier 2 or 3, if they were moving, their movement ends in that square; otherwise that Action takes 1 Bane (Pressure)."
    }
   ],
   "blocks": [],
