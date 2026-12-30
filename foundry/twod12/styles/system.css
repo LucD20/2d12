@@ -226,6 +226,7 @@ a.twod12-inline.chatbtn i { font-size: 9px; }
 .twod12 .tiereffect input { width: 100%; }
 .twod12 .warnline { color: #b85c20; font-size: 12px; }
 .twod12 [draggable="true"] { cursor: grab; }
+.twod12 a[draggable="true"] { cursor: pointer; }   /* v0.1.30: a button or a link in a card is clicked first (it can still be dragged) */
 /* combat strip */
 /* v0.0.31: short cards, effect settings, combat strip buttons */
 .twod12.chat .ahead.clickable { cursor: pointer; }

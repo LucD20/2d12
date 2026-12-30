@@ -108,16 +108,18 @@ export function playerHtml(list, call, opts = {}, ui = {}) {
   const vis = forPlayer(list), mine = vis.filter(c => c.mine);
   const card = c => {
     const r = rollOf(c, call), s = c.set ?? {}, odd = r.favored !== r.doomed, need = !isRolled(c) && !goesLast(c), why = [];
-    if (ownCheck(c, call)) why.push(`The GM asks you for ${/^[aeiou]/i.test(ATTR_NAMES[r.attr]) ? "an" : "a"} ${ATTR_NAMES[r.attr]} Check`);
+    if (ownCheck(c, call) && s.attrBy !== "player") why.push(`The GM asks you for ${/^[aeiou]/i.test(ATTR_NAMES[r.attr]) ? "an" : "a"} ${ATTR_NAMES[r.attr]} Check`);
     if (r.favored && r.doomed) why.push("Favored and Doomed together: a normal roll");
     else if (odd) why.push(`${r.favored ? "Favored" : "Doomed"}${(r.favored ? s.fav : s.doom) ? " by the GM" : ""}: roll 3d12 and keep the two ${r.favored ? "highest" : "lowest"}`);
     if (Number(s.boons) > 0) why.push(`${count(Number(s.boons), "Boon")} from the GM: +${s.boons}`);
     if (Number(s.banes) > 0) why.push(`${count(Number(s.banes), "Bane")} from the GM: −${s.banes}`);
     why.push(...(c.fx?.chips ?? []));
+    // v0.1.30 (Lucas): the player picks the Attribute of their own roll, and the GM's row shows it; a Check the GM asked of this creature alone holds
+    const pick = need && whoOf(c) === "wait" && !(ownCheck(c, call) && s.attrBy !== "player") ? `<div class="iw-seg ix-pat" role="group" aria-label="Attribute of ${esc(c.name)}">${ATTRS.map(a => `<button type="button" data-act="pattr" data-v="${esc(c.id)}:${a}" ${pressed(a === r.attr)}>${ATTR_NAMES[a]} ${sgn(Number(c.mods?.[a]) || 0)}</button>`).join("")}</div>` : "";
     const act = isRolled(c) ? `<div class="ix-prs"><span class="iw-res">${esc(c.rolled)}</span><span class="ix-t">Your initiative</span></div>` : goesLast(c) ? '<p class="ix-pm">You go last: no roll.</p>' : whoOf(c) === "gm" ? '<p class="ix-pm">The GM rolls for you.</p>' : `<button type="button" class="iw-go ix-pgo" data-act="proll" data-v="${esc(c.id)}">Roll</button>`;
-    return `<div class="ix-you" data-unit data-ids="${esc(c.id)}"><div class="ix-yh">${face(c, "xl")}<div><b class="ix-yn">${esc(c.name)}</b>${need ? `<span class="ix-yc">${ATTR_NAMES[r.attr]} Check: ${odd ? "3d12" : "2d12"} ${r.mod < 0 ? "−" : "+"} ${Math.abs(r.mod)}</span>` : ""}</div></div>${need && why.length ? `<ul class="ix-why">${why.map(w => `<li>${esc(w)}</li>`).join("")}</ul>` : ""}${act}${need && whoOf(c) === "wait" ? '<p class="ix-t">Initiative sets the turn order: a higher total acts sooner.</p>' : ""}</div>`;
+    return `<div class="ix-you" data-unit data-ids="${esc(c.id)}"><div class="ix-yh">${face(c, "xl")}<div><b class="ix-yn">${esc(c.name)}</b>${need ? `<span class="ix-yc">${ATTR_NAMES[r.attr]} Check: ${odd ? "3d12" : "2d12"} ${r.mod < 0 ? "−" : "+"} ${Math.abs(r.mod)}</span>` : ""}</div></div>${need && why.length ? `<ul class="ix-why">${why.map(w => `<li>${esc(w)}</li>`).join("")}</ul>` : ""}${pick}${act}</div>`;
   };
-  const status = c => (isRolled(c) ? "rolled" : goesLast(c) ? "goes last" : whoOf(c) === "gm" ? "the GM rolls" : "still to roll");
+  const status = c => (isRolled(c) ? "rolled" : goesLast(c) ? "goes last" : whoOf(c) === "gm" ? "" : "still to roll");
   const line = (cs, text) => `<div class="ix-pl" tabindex="0" data-unit data-ids="${idsOf(cs)}">${face(cs[0])}<span class="ix-nm">${esc(cs.length > 1 ? `${cs[0].root ?? cs[0].name} ×${cs.length}` : cs[0].name)}</span><span class="ix-t">${text}</span></div>`;
   const party = vis.filter(c => sideOf(c) === "friendly" && !c.mine), hold = opts.npcMode === "afterStart" && !opts.started, foes = new Map();
   for (const c of vis) if (sideOf(c) !== "friendly" && !c.mine) { const k = `${c.base}|${c.root ?? c.name}`; foes.set(k, [...(foes.get(k) ?? []), c]); }

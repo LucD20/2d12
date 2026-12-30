@@ -1564,6 +1564,8 @@ Expect: The player is asked which damage goes, Vigor or Resolve, and Aveline get
 Setup: A player connected with **Aveline (level 1)**, and an encounter with her and two **Goblin Sneak**, one hidden.
 Do: The GM opens Initiative and the player looks at their window.
 Expect: It has one big Roll button and the party. "In sight" leaves out the hidden goblin and doesn't say who has rolled.
+Do: The player presses Body, one of the four Attributes over Roll (v0.1.30).
+Expect: The Check reads Body, and so does the GM's row. A Check that the GM asked of her alone holds: no pick.
 Do: The player presses Roll.
 Expect: Their result replaces the button, and the GM's row for Aveline shows it.
 

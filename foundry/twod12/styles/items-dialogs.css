@@ -2452,6 +2452,7 @@
 .twod12.iwx .ix-yh { display: flex; align-items: center; gap: 11px; } .twod12.iwx .ix-yn { display: block; font: 600 20px/24px var(--ui-font-display); } .twod12.iwx .ix-yc { font-size: 14px; }
 .twod12-type .twod12.iwin.iwx .iw-pic.ix-pic.xl { width: 52px; height: 52px; }
 .twod12.iwx .ix-why { margin: 0; padding: 0; list-style: none; font-size: 13.5px; } .twod12-type .twod12.iwin.iwx .iw-go.iw-go.ix-pgo { width: 100%; height: 42px; font-size: 17px; }
+.twod12-type .twod12.iwin.iwx .ix-pat { width: 100%; } .twod12-type .twod12.iwin.iwx .ix-pat button { flex: 1 1 auto; height: 28px; padding: 0 4px; }
 .twod12.iwx :is(.ix-none, .ix-hold) { padding: 12px; } .twod12.iwx .ix-pm { font-size: 14.5px; font-weight: 600; } .twod12.iwx .ix-prs { display: flex; align-items: center; gap: 9px; } .twod12-type .twod12.iwin.iwx .ix-prs .iw-res { font-size: 22px; line-height: 32px; min-width: 42px; }
 .twod12.iwx .ix-party { border-top: 1px solid var(--ui-hairline); padding: 4px 0; } .twod12.iwx .ix-pl { display: flex; align-items: center; gap: 8px; min-height: 30px; padding: 1px 12px; list-style: none; } .twod12.iwx .ix-pl .ix-nm { flex: 1; min-width: 0; white-space: normal; }
 .twod12-type .twod12.iwx .ix-more { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 6px; width: 100%; padding: 7px 12px; border-top: 1px solid var(--ui-hairline); font-size: 13px; color: var(--ui-mute); cursor: pointer; } .twod12-type .twod12.iwx .ix-more:focus-visible { outline: 2px solid var(--ui-gold); outline-offset: -2px; }
