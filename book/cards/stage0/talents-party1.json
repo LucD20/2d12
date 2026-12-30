@@ -111,7 +111,7 @@
       "body": [
        {
         "label": "Effect",
-        "text": "Your next [Power, Strike] Action this turn can have a Distance of 4 / 8 / 12 sq. instead of its own, loses [Melee] and gains [Ranged], and on a Tier 3 the target is Pushed 1."
+        "text": "On your next [Power, Strike] Action this turn, you can use a Distance of 4 / 8 / 12 sq. instead of its own; if you do, it loses [Melee] and gains [Ranged]. On a Tier 3, the target is Pushed 1."
        }
       ]
      }

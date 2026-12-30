@@ -23,7 +23,7 @@ The Archer is a fast, fragile marksman who wins through movement and multiple sm
 | Level | You gain | You choose |
 |---|---|---|
 | 1 | Weapon Training, Shifting Aim, Darting Blade, Basic Attacks | a Hallmark Action, a Hallmark Reaction, a Skill Talent |
-| 2 | Thrill of the Kill | a Combat Talent, a Survival or Awareness Skill Talent |
+| 2 | Thrill of the Kill | a Combat Talent, a Skill Talent |
 
 ## Level 1
 
@@ -77,6 +77,6 @@ Choose one Skill Talent (see [[Talents]]).
 
 Choose one Combat Talent (see [[Talents]]).
 
-### Survival or Awareness Skill Talent
+### Skill Talent
 
-Choose one Survival or Awareness Skill Talent (see [[Skill Talents]]).
+Choose one Skill Talent, with Survival or Awareness if you can (see [[Skill Talents]]).

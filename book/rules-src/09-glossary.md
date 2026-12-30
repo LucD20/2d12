@@ -49,7 +49,7 @@
 | [[Cone\|**Cone**]] | An area that starts at one square next to you and widens: a Cone 5 covers squares within 5 of you, straight ahead or on a corner. The number in each square of its figure is how far up and down it reaches there. |
 | [[Corners\|**Corners**]] | You can't cut a solid corner: anything solid, such as a wall, a pillar or an object that fills a square, that reaches the corner point where four squares meet. |
 | [[Cover\|**Cover**]] | How well a target is protected: count the blocked corners of their space (for a larger creature, their least-covered square). 1 Bane (Field) for one (or for a creature in the way), 2 for two; three make the roll Doomed. All of this applies only to [Strike] and [Area] Actions; against a [Save] Action with an area or [Ranged], Cover helps the target's Save. |
-| [[Counter\|**Counter**]] | Comparing casting ranks (highest of Path and School, including Heighten; 1 for a non-spell magical effect): you can Counter an effect if your rank is at least its rank (or compare the named ranks, such as Counter (Water vs. Fire)). |
+| [[Counter\|**Counter**]] | A comparison, not an effect (the card says what happens): casting ranks (highest of Path and School, including Heighten; 1 for a non-spell magical effect): you can Counter an effect if your rank is at least its rank (or compare the named ranks, such as Counter (Water vs. Fire)). |
 | [[Crawl\|**Crawl**]] | A Move Action: you move 1 square (1 AP), or 3 squares (2 AP) when your Speed is 5 or higher. It ignores Difficult Terrain. The movement a Prone creature can use. |
 | [[Critical\|**Critical**]] | Doubles on a result that is already Tier 3, a total 20 or more above the DC, or three matching dice on a Favored roll. It adds the Action's Critical row, if it has one; once an encounter, it also raises your Escalation by 1. |
 | [[Daily\|**Daily**]] | Once per Sleep. |
@@ -91,12 +91,12 @@
 | [[End of Encounter\|**EoE**]] | Until the encounter ends. When an encounter ends, every effect in turns or rounds ends with it, and so do Guard and Lingering. |
 | [[End of Turn\|**EoT**]] | Until the end of the turn of the affected creature. |
 | [[Entering a Square\|**Enters a square**]] | A creature's own movement brings them into the square. When you move next to a creature, they have entered nothing. |
-| [[Named Boons and Banes\|**Environment**]] | A named Boon or Bane from weather, ground or the surroundings, such as wind or darkness. Up to 2. |
-| [[Escalation\|**Escalation**]] | A PC's adrenaline, a level from 1 to 6: 1 + the party's Momentum at the start of an encounter, +1 at the start of every round after the first, +1 once an encounter on a Critical. A card that says Escalation N can be used only while it is at least N, and your Escalation die (dE) grows with it. |
+| [[Named Boons and Banes\|**Environment**]] | A named Boon or Bane from weather, ground or the surroundings, such as high winds or heavy rain. Up to 2. |
+| [[Escalation\|**Escalation**]] | A PC's adrenaline, a level from 1 to 6: 1 + the party's Momentum at the start of an encounter, +1 at the start of every round after the first, +1 once an encounter on a Critical, and once on your class's hook from level 2. A card that says Escalation N can be used only while it is at least N, and your Escalation die (dE) grows with it. |
 | [[Evade\|**Evade**]] | Movement that doesn't trigger Reactions, in one piece; not into Difficult Terrain; an ally's space counts as normal terrain. |
 | [[Exhausted\|**Exhausted**]] | A condition with a value: less Speed, Banes on all Rolls, a lower Resolve. |
 | [[Exploding Dice\|**Exploding**]] | A die that shows its highest face and is rolled again: a d12 of a Roll counts the 12 as 11; a damage die written with ! (1d6!) counts its highest face as one less; every weapon's die is one. |
-| [[Exploration Postures\|**Exploration Postures**]] | The focus a PC holds while moving through a risky place (Keep Watch, Search, Keep Low, Study, Cover / Guide, or Prepare); one at a time, switched freely in fiction. |
+| [[Exploration Postures\|**Exploration Postures**]] | The focus a PC holds while moving through a risky place (Keep Watch, Search, Keep Low, Study, Cover / Guide or Prepare); one at a time, switched freely in fiction. |
 | [[Fading\|**Fading**]] | A duration for a condition with a value: it counts down like an effect of that many rounds, its value going down by 1 at each count; at 0 it ends (a trial rule). |
 | [[Favored and Doomed Rolls\|**Favored**]] | A roll of 3d12, keeping the two highest; any pair among the three is Doubles, three of a kind a Critical; Boons and Banes still add to it. Only an effect makes a roll Favored. |
 | [[Divine, Fear, Focus and Magical\|**Fear**]] | A trait with no rules of its own: other rules and features refer to it. |
@@ -169,7 +169,7 @@
 | [[Armor Categories and Drawbacks\|**Noisy**]] | A Medium and Heavy armor drawback: your Stealth Checks and Hide take 1 Bane. |
 | [[Negative Effects\|**Negative effect**]] | An effect that is bad for the creature it is on, even while it changes nothing for them. Every condition is one, except Empowered and Quickened. |
 | [[Non-threatening\|**Non-threatening**]] | A weapon property: the weapon doesn't threaten, so you can't flank with it, unless a feature says otherwise. Fists have it. |
-| [[Objects\|**Objects**]] | Unattended things (doors, crates, pillars, created Walls): not creatures; ignore Resolve, Psychic, Phantom, and conditions (except applicable Lingerings); broken by meeting Threshold (GM can lower Threshold by 1 per hit). |
+| [[Objects\|**Objects**]] | Unattended things (doors, crates, pillars, created Walls): not creatures; ignore Resolve, Psychic, Phantom, and conditions (except applicable Lingerings); broken by meeting Threshold (outside an encounter, repeated blows can do it). |
 | [[Senses\|**Obscured**]] | Your Actions against the creature take 1 Bane (Field); their Actions against you gain 1 Boon (Field) when they perceive you better than you perceive them. |
 | [[Obscuring Terrain\|**Obscuring Terrain [OT]**]] | Terrain that blurs or blocks Sight (smoke, mist, foliage, heat shimmer). Written [OT: Obscured] or [OT: Hidden, In]; affects In, Out and Through by default. Gives no Cover and doesn't block Line of Effect. |
 | [[Rules Language\|**Origin**]] | The creature that uses an effect (the GM, for a trap or a hazard with no creature behind it). Where an Area spreads from is its Point of Origin. |
@@ -177,7 +177,7 @@
 | [[Overcast\|**Overcast**]] | A spell's line of stretches (Carry, Echo, Safe, Heighten, its own): each needs a rank above the spell's own and costs Surge, up to your Escalation minus 1 in a casting. |
 | [[Overreach\|**Overreach**]] | A line on some spells: something more, once a casting, for the price it writes (usually Nonlethal Resolve damage that nothing reduces). |
 | [[Paths\|**Path**]] | What a spell's magic is made of (Fire, Air, Water, Earth, Astral, Death, Nature, Veil): a trait on every spell, with a rank you need. |
-| [[Phantom\|**Phantom**]] | A trait and damage kind: Nonlethal damage that can't be switched to Lethal or ordinary Nonlethal; removed (and Minion ticks restored, unless dead) when the dealer goes Down or when the encounter ends. |
+| [[Phantom\|**Phantom**]] | A trait and damage kind: Nonlethal damage that can't be switched to Lethal or ordinary Nonlethal; removed (and Minion ticks restored, unless dead) when the dealer goes Down or when the encounter ends. A creature that is Down when it ends stays Unconscious. |
 | [[Areas\|**Point of Origin**]] | The place an area spreads from: an Emanation's target, your square for a Line (or the square you choose when it has a Distance), a Burst's corner, your square for a Cone. Line of Effect and Cover for the area are checked from it. |
 | [[Point Out\|**Point Out**]] | A Basic Action (At-will, 1 AP): an ally (Tier 2) or every ally within 10 squares (Tier 3) perceives a creature you perceive better, when that creature is Unsensed to them or Hidden from Hide, if the ally can see you or hear you, as you choose. |
 | [[Arms, Power and Signature Modifiers\|**Power Modifier**]] | One of your class's two Modifier values (+2 or +1 at level 1; it grows at Stages 1 and 3). [Power] Actions roll it. |
@@ -237,9 +237,6 @@
 | [[Trip (property)\|**Trip (property)**]] | A weapon property: you can use the Trip Basic Action while wielding this weapon without needing a free hand. |
 | [[Arms, Power and Signature Modifiers\|**Signature Modifier**]] | The higher of your Arms Modifier and Power Modifier. [Signature] Actions roll it. |
 | [[Rolls\|**Signature roll**]] | An Action with the Signature trait and not the Save trait. It rolls your Signature Modifier. |
-| [[Light and the Site Clock\|**Site Alert**]] | How guarded a hostile site is (Calm, Wary, Alert, Lockdown); rises when the Site Clock hits 0. |
-| [[Light and the Site Clock\|**Site Clock**]] | A visible looping countdown (6 in a Calm site, 3 in Wary or higher) that ticks down by 1 each Site Turn and by at most 1 extra on loud acts or Tier 1 exploration failures. |
-| [[Site Turns\|**Site Turn**]] | A 10-minute exploration unit used only inside hostile or time-pressured sites (moving room-to-room, a Routine Check, an Out-of-Combat Spell, patching up, or resolving an encounter). |
 | [[Size\|**Size**]] | A creature's rank from 1 to 7, and how many squares they occupy. |
 | [[The Skills\|**Skill**]] | One of twelve, each naming two Attributes; your total is your skill points plus one of them. |
 | [[Skill Talents\|**Skill Talent**]] | A Talent of the odd levels: it changes what skill Checks can do outside a fight, never a number. |
@@ -272,7 +269,7 @@
 | [[Subtle\|**Subtle**]] | A Keyword trait: the Action doesn't end Hide. On a spell, it also hides the casting and removes Handle and Incanted. |
 | [[Outcome Tiers\|**Success**]] | A Tier 2 or 3 result. |
 | [[Named Boons and Banes\|**Support**]] | A named Boon from an effect that helps you. Up to 2. |
-| [[Surge\|**Surge**]] | What spells and some Talents spend: in an encounter you start with your Escalation, gain 1 each round after the first and 1 whenever anything else raises your Escalation. You have none outside an encounter. |
+| [[Surge\|**Surge**]] | What spells and some Talents spend: in an encounter you start with your Escalation, gain 1 each round after the first and 1 whenever anything else raises your Escalation. Outside an encounter you have a separate pool, equal to your party's Momentum. |
 | [[Swapping Places\|**Swap squares**]] | Two creatures each enter the square the other left; a Reposition for each, except that a willing creature can be swapped into Hazardous Terrain. |
 | [[Tags\|**Tag**]] | A word on a creature (not an Action) that other rules refer to, such as Profane. A creature, ally or enemy named by a Tag is one with that Tag: "a Goblin ally" is an ally with the Goblin Tag (see [[Tags in a card]]). |
 | [[Talents\|**Talent**]] | A feature any character can take, apart from their class, in the Talent slots of the level list (see [[Playtest Talents]] and [[Skill Talents]]). |

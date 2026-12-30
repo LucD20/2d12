@@ -28,7 +28,7 @@
     },
     {
      "label": "Special",
-     "text": "If you target a square of a solid created [Wall] (created during this encounter), it breaks automatically (no roll), and you may make this Strike against one creature in a square adjacent to the broken square that is farther from you than the broken square (ignoring your weapon's Range for that square and ignoring Cover from the rest of that Wall)."
+     "text": "If you target a square of a solid [Wall] created this encounter, it breaks (no roll). Then you can make this Strike against a creature adjacent to that square and farther from you than it, whatever your weapon's Range; that Wall gives no Cover."
     },
     {
      "label": "Attack",
@@ -61,7 +61,7 @@
     "theme": "Defense"
    },
    "flavor": "You throw yourself into the line of fire and shove your ally clear.",
-   "frequency": "Encounter",
+   "frequency": "Round",
    "cost": "1R · 1 Surge",
    "traits": [
     "move"
@@ -75,7 +75,7 @@
     },
     {
      "label": "Effect",
-     "text": "You Advance up to 2 squares (ignoring Difficult Terrain, without triggering Reactions) into the target's square and Reposition them 1 square into an unoccupied square of your choice; if they can't be moved or you can't fit in their space, you instead move into an unoccupied square adjacent to them (you must be able to reach their square or an unoccupied adjacent square). You become the Action's target in place of that ally (it still resolves against you even if you are outside its Distance or Line of Effect), and reduce that Action's damage to you by 3 (minimum 0)."
+     "text": "You can Advance 1 (it ignores Difficult Terrain and triggers no Reactions). Then, if the target is adjacent, you swap squares with them; if you can't swap, you stay where you are. The Action targets you instead of them, whatever its Distance and Line of Effect, and its damage to you is reduced by 3 (minimum 0)."
     }
    ]
   },
@@ -103,7 +103,7 @@
    "body": [
     {
      "label": "Effect",
-     "text": "For 1 round (until you take this shot or the round ends; ends early if you go Down), when an enemy you can target would enter or move within the Area using a [Move] Action or Evade, or would use a [Ranged] or [Spell] Action while in the Area, you can make a Ranged Basic Attack against them as an Interrupt (0 AP, no Reaction spent; counts as a Linked Action). On a Tier 2 or 3, if they were moving, their movement ends in that square; otherwise that Action takes 1 Bane (Pressure)."
+     "text": "For 1 round, or until you take this shot or go Down: when an enemy you can target would enter or leave a square of the Area with a [Move] Action or an Evade, or would use a [Ranged] or [Spell] Action in the Area, you can make a Ranged Basic Attack against them first (0 AP, a Linked Action; it isn't a Reaction). On a Tier 2 or 3, a moving target stops in the square they are in; any other Action takes 1 Bane (Pressure)."
     }
    ]
   },
@@ -145,7 +145,7 @@
     },
     {
      "label": "Effect",
-     "text": "On a Tier 2 or 3, you may Evade 1; if you do and the target is adjacent to the square you just left, they are Slid 1 into it (for a larger creature, so their space includes that square, if they fit)."
+     "text": "On a Tier 2 or 3, you can Evade 1; if you do and the target is adjacent to the square you just left, they are Slid 1 into it (for a larger creature, so their space includes that square, if they fit)."
     }
    ]
   },
@@ -166,7 +166,7 @@
     },
     {
      "label": "Passive",
-     "text": "Choose one Path or one School you don't already have: you open it at rank 1. Choose one Rank 1 spell with Frequency Round or Turn from that Path or School (even without its other half): you know it as an Encounter spell (its Frequency becomes Encounter)."
+     "text": "Choose one Path or one School you don't already have: you open it at rank 1. Choose one Rank 1 spell with Frequency Round or Turn from that Path or School (even without its other half): you know it as an Encounter spell (its Frequency becomes Encounter). This is the spell that rank gives you."
     }
    ]
   },
@@ -178,7 +178,7 @@
     "group": "combat",
     "theme": "Magic"
    },
-   "flavor": "You fold the spell into a half-truth: harder to read, easier to land, and gone the moment you fall.",
+   "flavor": "You fold the spell into a half-truth: no hand moves, no word is heard, and it lands before anyone looks up.",
    "frequency": "Round",
    "cost": "1 AP · 1 Surge",
    "traits": [
@@ -189,12 +189,8 @@
    "target": "You",
    "body": [
     {
-     "label": "Prerequisite",
-     "text": "Veil 1."
-    },
-    {
      "label": "Effect",
-     "text": "Modify the next [Spell] Action you cast this turn that makes a roll or calls for a Save and deals non-Phantom damage: you gain 2 Boons on its roll (or targets take 2 Banes (Pressure) on its Save), and its direct damage (not an Overreach cost or Lingering) becomes Phantom damage."
+     "text": "The next [Spell] Action you cast this turn gains [Subtle], and you gain 1 Boon on its roll (or its targets take 1 Bane (Pressure) on their Saves)."
     }
    ]
   },
@@ -223,7 +219,7 @@
     "group": "combat",
     "theme": "Domain"
    },
-   "flavor": "Lightning cracks along the blow and the shockwave throws everyone nearby off their feet.",
+   "flavor": "Lightning cracks along the blow and the shockwave hurls everyone nearby back.",
    "frequency": "Round",
    "cost": "1 AP · 1 Surge",
    "traits": [
@@ -250,7 +246,7 @@
       },
       {
        "label": "Tier 1",
-       "text": "[V] 1[D] El."
+       "text": "[V] 1d4! El."
       },
       {
        "label": "Tier 2",
@@ -309,7 +305,7 @@
      "text": "Before you roll, choose how you do it: with a look or a gesture, this Action gains [[Visual]]; with your voice or another noise, it gains [[Auditory]]."
     },
     {
-     "label": "Roll",
+     "label": "Attack",
      "text": "Appeal or Mind vs. Mind DC"
     },
     {
@@ -318,15 +314,15 @@
     },
     {
      "label": "Tier 2",
-     "text": "Target is Provoked 1 by you for 1 round."
+     "text": "The target is Provoked 2 by you (1 round)."
     },
     {
      "label": "Tier 3",
-     "text": "Target is Provoked 2 by you for 1 round."
+     "text": "The target is Provoked 3 by you (1 round)."
     },
     {
      "label": "Effect",
-     "text": "While the target is Provoked by you from this Action, once, after they resolve an Action against an ally (and not you), you can immediately Advance 2, ending closer to them (0 AP, no Reaction spent)."
+     "text": "While the target is Provoked by you from this Action, once, after they resolve an Action against an ally (and not you), you can immediately Advance 3, ending closer to them (0 AP, no Reaction spent)."
     }
    ]
   },
@@ -420,7 +416,7 @@
    "body": [
     {
      "label": "Effect",
-     "text": "For 1 round, you and your allies in the Area gain 1 Boon (Support) on Saves. Once per creature while it lasts, when you or an ally would take damage from an enemy or a hazard while in the Area, reduce that damage by 3 (minimum 0)."
+     "text": "For 1 round, you and your allies in the Area gain 1 Boon (Support) on Saves. Once per creature while it lasts, when you or an ally would take damage from an enemy or a hazard while in the Area, you can reduce that damage by 3 (minimum 0)."
     }
    ]
   }

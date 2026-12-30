@@ -202,7 +202,7 @@
    "body": [
     {
      "label": "Special",
-     "text": "Prone's Bane doesn't apply to this Action. If the target is Prone, Immobilized, or occupies a square of Difficult Terrain on solid ground (not Darkness or a creature's space), use the second damage line instead."
+     "text": "Prone's Bane doesn't apply to this Action. If the target is Prone or Immobilized, or the ground they stand on is Difficult Terrain for them (not from Darkness, a creature's space or a condition), use the damage in parentheses."
     },
     {
      "label": "Attack",
@@ -232,7 +232,7 @@
     "stretches": [
      {
       "surge": 1,
-      "text": "on a Tier 2 or 3, if the target meets the Special condition, they take [V] 1d4! Co more damage."
+      "text": "on a Tier 2 or 3, if you used the damage in parentheses, they take [V] 1d4! Co more damage."
      }
     ]
    }
@@ -277,7 +277,7 @@
     },
     {
      "label": "Effect",
-     "text": "On a Tier 2 or 3, shards burst into a Cone 2 starting from the target's square (any square they occupy if Large or bigger), aimed away from you (your choice of straight or corner when angled): each other creature in the Cone takes [V] 1d4! Co (no roll). If a wall (Low or Full) or solid obstacle occupies the first square of the Cone, the shards rebound into the target for [V] 1d4! Co instead."
+     "text": "On a Tier 2 or 3, shards burst into a Cone 2 from the target's square (any square they occupy if Large or bigger), straight or on a corner, whose first square is farther from you than the target: each other creature in the Cone takes [V] 1d4! Co (no roll). If a wall (Low or Full) or solid obstacle occupies the first square of the Cone, the shards rebound into the target for [V] 1d4! Co instead."
     }
    ],
    "overcast": {
@@ -288,7 +288,7 @@
     "stretches": [
      {
       "surge": 1,
-      "text": "the shards deal [V] 1d6! Co instead of 1d4! Co."
+      "text": "the shards deal [V] 1d10! Co instead of 1d4! Co."
      }
     ]
    }
@@ -311,7 +311,7 @@
    "body": [
     {
      "label": "Effect",
-     "text": "Placed on solid ground (1 square high). Mundane fires in the Area go out, and Hazardous Terrain that deals Fire damage from a spell or magical effect you can Counter (Water vs. Fire) has no effect in the Area's squares while this spell lasts. For 2 rounds, the Area is ankle-deep freezing water: any creature that falls Prone in the Area, or ends their turn Prone in the Area, takes [V] 1d6! Co (once per turn-cycle)."
+     "text": "Placed on solid ground (1 square high). Mundane fires in the Area go out, and Hazardous Terrain that deals Fire damage from a spell or magical effect you can Counter (Water vs. Fire) has no effect in the Area's squares while this spell lasts. For 2 rounds, the Area is ankle-deep freezing water. The water is Hazardous Terrain only for Prone creatures: it affects a creature that falls Prone in the Area or ends their turn Prone in the Area: [V] 1d6! Co. After the water forms, each creature in the Area makes an Instinct Save against your Power DC: Tier 1, Prone; Tier 2, Pushed 1 from the Burst's center; Tier 3, No effect."
     }
    ],
    "overcast": {
@@ -323,7 +323,7 @@
     "stretches": [
      {
       "surge": 1,
-      "text": "after the water forms, each creature in the Area makes an Instinct Save against your Power DC: Tier 1, Prone (and takes the water's damage); Tier 2, Pushed 1 from the Burst's center; Tier 3, No effect."
+      "text": "the Area is also Difficult Terrain while this spell lasts."
      }
     ]
    }
@@ -335,7 +335,7 @@
    "ranks": "Water 1 • Conjuration 1",
    "flavor": "A ridge of jagged, waist-high ice erupts from the ground with a sharp crack.",
    "frequency": "Round",
-   "cost": "2 AP · 1 Surge",
+   "cost": "2 AP",
    "traits": [
     "power",
     "area",
@@ -387,11 +387,11 @@
     },
     {
      "label": "Tier 1",
-     "text": "For 2 rounds, while woven, if the target wears Mail, Scale or Plate, or has the Metal Tag, they gain Weakness Blunt 2, Cold 2; otherwise they gain Weakness Cold 2."
+     "text": "For 2 rounds, while woven, the target has Weakness Cold 2, and Weakness Blunt 2 if they wear Mail, Scale or Plate or have the Metal Tag."
     },
     {
      "label": "Tier 2",
-     "text": "For 2 rounds, while woven, if the target wears Mail, Scale or Plate, or has the Metal Tag, they gain Weakness Blunt 2; otherwise they gain Weakness Cold 1."
+     "text": "For 2 rounds, while woven, the target has Weakness Blunt 2 if they wear Mail, Scale or Plate or have the Metal Tag; otherwise Weakness Cold 1."
     },
     {
      "label": "Tier 3",
@@ -428,7 +428,7 @@
    "body": [
     {
      "label": "Effect",
-     "text": "For 2 rounds, you place two linked sigils on unoccupied squares of solid ground within Distance and at most 5 squares apart. Once per movement, when a creature of Size Medium or smaller enters a sigil's square using their own movement, Evade included (not Forced Movement or Reposition), with at least 1 square of movement left, they can spend 1 square of that movement to teleport to the other sigil's square if it is unoccupied. Casting this spell again ends your earlier sigils."
+     "text": "For 2 rounds, you place two linked sigils on unoccupied squares of solid ground within Distance and at most 5 squares apart. Once per movement, when a creature of Size Medium or smaller enters a sigil's square using their own movement, Evade included (not a Charge, Forced Movement or Reposition), with at least 1 square of movement left, they can spend 1 square of that movement to teleport to the other sigil's square if it is unoccupied."
     }
    ],
    "overcast": {
@@ -521,7 +521,7 @@
    "body": [
     {
      "label": "Effect",
-     "text": "For 2 rounds, an illusion of you or an ally appears in an unoccupied square within Distance. It is not a creature: it takes no Actions, can't be moved, and doesn't Engage, block movement, or give Cover; while a creature shares its square, every other creature is Obscured to them. For Flanking, it counts as an ally that threatens adjacent enemies it has Line of Effect to. Enemies can target it as if it were a creature (its Defenses equal your Power DC, and it automatically gets Tier 1 against Saves). The first time an enemy hits it (Tier 2 or 3) or includes its square in an [Area] Action, the double vanishes in mist and that enemy is Pressed 1 (EoT). Casting this spell again ends your earlier double."
+     "text": "For 2 rounds, an illusion of you or an ally appears in an unoccupied square within Distance. It is not a creature: it takes no Actions, can't be moved, and doesn't Engage, block movement, or give Cover; its square is [OT: Obscured, In, Out]. For Flanking, it counts as an ally that threatens adjacent enemies it has Line of Effect to. Enemies can target it as if it were a creature (its Defenses equal your Power DC, and it automatically gets Tier 1 against Saves). The first time an enemy hits it (Tier 2 or 3) or includes its square in an [Area] Action, the double vanishes in mist and that enemy is Pressed 1 (EoT)."
     }
    ],
    "overcast": {
@@ -532,7 +532,7 @@
     "stretches": [
      {
       "surge": 1,
-      "text": "when an enemy's Action causes the double to vanish, that enemy is also Riled 1 (EoT)."
+      "text": "when an enemy's Action causes the double to vanish, that enemy is also Riled 1 (1 round)."
      }
     ]
    }
@@ -614,7 +614,7 @@
     "stretches": [
      {
       "surge": 1,
-      "text": "while sustained, the target has Aura 1: you and your allies in the Aura also gain the 1 Bane (Environment) against [Ranged] Actions."
+      "text": "while sustained, the target has Aura 1: [Ranged] Actions against you and your allies in the Aura also take 1 Bane (Environment)."
      }
     ]
    }
@@ -674,7 +674,7 @@
    "body": [
     {
      "label": "Effect",
-     "text": "While sustained, the Area is Difficult Terrain, and the first time in a turn-cycle a creature tries to leave the Area using their own movement, Evade included (not Forced Movement or Reposition), they must make a Body Save against your Power DC: Tier 1, their movement ends in the square they are leaving and they take [V] 1d4! Pi; Tier 2, they take [V] 1d4! Pi; Tier 3, No effect."
+     "text": "While sustained, the Area is Difficult Terrain, and the first time each creature tries to leave the Area in a turn-cycle using their own movement, Evade included (not Forced Movement or Reposition), they must make a Body Save against your Power DC: Tier 1, their movement ends in the square they are leaving and they take [V] 1d4! Pi; Tier 2, they take [V] 1d4! Pi; Tier 3, No effect."
     }
    ],
    "overcast": {
@@ -685,7 +685,7 @@
     "stretches": [
      {
       "surge": 1,
-      "text": "while sustained, the Area is [HT: Turn] for creatures that end their turn in it without trying to leave: [V] 1d4! Pi."
+      "text": "while sustained, the Area is [HT: Turn] for creatures that end their turn in it without having tried to leave it that turn: [V] 1d4! Pi."
      }
     ]
    }
@@ -710,7 +710,7 @@
    "body": [
     {
      "label": "Effect",
-     "text": "Choose one end of the Line as downwind (the other is upwind). While sustained, moving toward the upwind end inside the Line is Difficult Terrain. Once per movement, when a creature moves from one square of the Line into the next downwind square, they gain 2 extra squares of movement for that movement. Increase the value of any Forced Movement that moves a creature downwind from or through a square of the Line by 1 (once per Forced Movement; Steadiness still applies normally)."
+     "text": "Choose one end of the Line as downwind (the other is upwind). While sustained, moving from one square of the Line into the next upwind square is Difficult Terrain. Once per movement, when a creature moves from one square of the Line into the next downwind square, they gain 2 extra squares for that movement (1 if it is an Evade), even past their Speed. Increase the value of any Forced Movement that moves a creature downwind from or through a square of the Line by 1 (once per Forced Movement; Steadiness still applies normally)."
     }
    ],
    "overcast": {
@@ -747,7 +747,7 @@
    "body": [
     {
      "label": "Effect",
-     "text": "While sustained, an illusory barrier (2 squares tall) rises in the Area [Wall: Passable] that is [OT: Hidden] for every creature (you included). Before entering a square of the Area using their own movement, Evade included, a creature makes a Mind Save against your Power DC: Tier 1, their movement ends in the square before it; Tier 2, their movement ends in the square before it, and their next attempt to enter succeeds automatically (stepping it down to [OT: Obscured] for them, as Tier 3); Tier 3, they cross through, and while sustained the Area is [OT: Obscured] for them instead of [OT: Hidden]."
+     "text": "While sustained, an illusory barrier (2 squares tall) rises in unoccupied squares of the Area [Wall: Passable] that is [OT: Hidden] for every creature (you included). Before entering a square of the Area using their own movement, Evade included, a creature makes a Mind Save against your Power DC: Tier 1, their movement ends in the square before it; Tier 2, their movement ends in the square before it, and their next attempt to enter succeeds automatically (stepping it down to [OT: Obscured] for them, as Tier 3); Tier 3, they cross through, and while sustained the Area is [OT: Obscured] for them instead of [OT: Hidden]. A creature that got a Tier 3, or whose next attempt succeeded, makes no more Saves against this casting."
     }
    ],
    "overcast": {
@@ -758,7 +758,7 @@
      {
       "surge": 1,
       "each": true,
-      "text": "increase the Wall's size by 2 squares."
+      "text": "Mind Saves against the barrier take 1 Bane (Pressure)."
      }
     ]
    }
@@ -780,7 +780,7 @@
     "spell"
    ],
    "distance": "6 / 12 / 18 sq.",
-   "target": "Two different creatures within Distance, each within 3 squares and Line of Effect of the previous target (Cover is checked from the previous target)",
+   "target": "Two different creatures within Distance, the second within 3 squares and Line of Effect of the first (you need Line of Effect only to the first; Cover is checked from the previous target)",
    "body": [
     {
      "label": "Attack",
@@ -842,11 +842,11 @@
     },
     {
      "label": "Tier 1",
-     "text": "[V] 4 + 1d6! Un; Winded 1 (1 round)."
+     "text": "[V] 5 + 1d6! Un; Winded 1 (1 round)."
     },
     {
      "label": "Tier 2",
-     "text": "[V] 2 + 1d4! Un; Winded 1 (EoT)."
+     "text": "[V] 3 + 1d4! Un; Winded 1 (EoT)."
     },
     {
      "label": "Tier 3",
@@ -865,7 +865,7 @@
     "stretches": [
      {
       "surge": 1,
-      "text": "on a Tier 1, each affected creature is Winded 2 (1 round) instead of Winded 1."
+      "text": "each affected creature with a Tier 1 or 2 is Winded 2 instead of Winded 1."
      }
     ]
    }
@@ -960,7 +960,7 @@
    }
   },
   {
-   "name": "Spell Snag",
+   "name": "Eclipse",
    "category": "Spell",
    "level": 1,
    "ranks": "Astral 1 • Abjuration 1",
@@ -1025,7 +1025,7 @@
    "body": [
     {
      "label": "Interrupt",
-     "text": "An Action's damage would put the target Down."
+     "text": "An Action's damage would bring the target's total damage to their Health Pool or more."
     },
     {
      "label": "Effect",
@@ -1073,7 +1073,7 @@
     },
     {
      "label": "Tier 1",
-     "text": "The target must Evade 1 into an unoccupied space they can move into (not Hazardous Terrain or a Deadly Hazard). If they can't, or if no target of the Strike remains within its Distance and Line of Effect, the Strike is disrupted; otherwise the Strike takes 2 Banes (Pressure)."
+     "text": "The target must Evade 1 into an unoccupied square of your choice that they can enter (not Hazardous Terrain or a Deadly Hazard). If there is none, if they can't Evade, or if no target of the Strike is still within its Distance and Line of Effect, the Strike is disrupted; otherwise the Strike takes 2 Banes (Pressure)."
     },
     {
      "label": "Tier 2",

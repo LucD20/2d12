@@ -35,7 +35,6 @@
    "cost": "1 AP",
    "traits": [
     "power",
-    "ranged",
     "strike",
     "kineticist"
    ],
@@ -274,7 +273,7 @@
     "stretches": [
      {
       "surge": 1,
-      "text": "Raise a **Stone Slab** [Wall: Full 1, 5 or 2 AP] in an empty square of the Line (a second one on the 3 AP Version; it ends with the Line)."
+      "text": "Raise a **Stone Slab** [Wall: Full 1, 5 or 2 AP] in an empty square of the Line (a second one on the 3 AP Version, and both stay; it ends with the Line)."
      }
     ]
    }
@@ -361,7 +360,7 @@
    }
   },
   {
-   "name": "Elemental Surge",
+   "name": "Gates Thrown Wide",
    "category": "Kineticist Feature",
    "level": 2,
    "flavor": "The elements answer harder when you push the Gate wide.",
@@ -369,7 +368,7 @@
    "body": [
     {
      "label": "Passive",
-     "text": "Once an encounter, when one of your [Kineticist] Actions or a spell of your active Gate's Path affects 2 or more enemies, or you use [[Channel Elements]] to switch to a different active Gate, your Escalation increases by 1."
+     "text": "Once an encounter, after one of your [Kineticist] Actions or a spell of your active Gate's Path damages, moves or gives a condition to 2 or more enemies, or after you use [[Channel Elements]] to switch to a different active Gate, your Escalation increases by 1."
     }
    ]
   }

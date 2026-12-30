@@ -5,6 +5,29 @@ Not found here? The finished sections (no open item, before 2026-12-06) were mov
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
 
+## LEVEL 2: THE REVIEW APPLIED (Lucas, 2026-12-30: "Apply and start fixing")
+
+His answers and the numbers: `book/level2-review/README.md`; each fix's reason: the report named.
+
+- [x] **The five picks:** Weaponmaster keeps six Fundamentals and the third at level 2; Crooked Step 1d10!; Bear the Blow 3 Guard; Elemental Blast (Earth) without [Ranged]; Blood Bloom's Lingering stays 1 Surge.
+- [x] **Spell Snag is now Eclipse,** the general counterspell. Decision 99 amended.
+- [x] **Prepare costs its AP** (Chapter 12). **Site Turns and the Site Clock** left the chapter: `ideas/site-turns.md`.
+- [x] **Walls, Cover, areas, objects** (Chapter 3, report 1): one use's areas stay together; lowering Cover; a creature Action can target a wall square; crashing through; Unbreakable; a Wall can't shut a creature in.
+- [x] **A creature Down at the end of a fight stays Unconscious,** Phantom damage included (Chapter 4).
+- [x] **The class's hook** (Chapter 2): once an encounter, +1 Escalation, from level 2. Unchecked Power fires after the spell; Coven's Due only on Saves; Elemental Surge is now Gates Thrown Wide.
+- [x] **Magic** (Chapter 10, report 2): Counter is a comparison; you learn whether you can Counter before you react; Out-of-Combat Spells don't use spells known; the outside pool is cut, never refilled, when Momentum falls; what a lasting one keeps in a fight.
+- [x] **New spells** (reports 4, 5): Flash Flood saves when cast; Mirror Flicker's square is the caster's choice; Slipstream gives an Evade 1; Rime Barrier has no Surge cost; Veil Wall needs unoccupied squares and its stretch is a Bane; Phantom Double's square is [OT: Obscured, In, Out]; Grave Toll +1; Shatter Spear's stretch 1d10!. Small wordings in eight more.
+- [x] **Combat Talents** (report 6): Interpose is Round, and a swap; Goading Mark Provoked 2 / 3, Advance 3; Veiled Cast gives [Subtle] and 1 Boon, no Prerequisite; Tempest Strike's Tier 1; Pinning Fire's timing; Arcane Initiate's spell is the rank's spell.
+- [x] **Fundamentals:** Cutting Feint's Bane lasts 1 round; Iron Grit works on Shake Off, Break Free and Stand.
+- [x] **Out-of-Combat Spells** (report 8): "until you complete a Sleep"; Camp Alarm's Check; Makeshift Gear 0 Surge.
+- [x] **Not logged before, accepted:** Cinder Stride is Alteration and its Resistance lasts the round; Opportunity Attack without Stand and [Mod]; Thrill of the Kill since your last turn; Frays of Sleep's Hindered 1 and Bane; Burning Ground's Lingering 2 Surge, Heartfire's 1.
+- [ ] **A Fire, Evocation spell for Kaela** (Lucas: "we can create another for Kaela"). The draft, Backdraft: `level2-review/README.md`. Waiting on his yes.
+- [ ] **A counterspell for each Path** (Lucas), Eclipse staying the general one.
+- [ ] **A Fire Reaction spell** (decision 136 wants one): a Fire Sorcerer has none, and nothing at rank 1 to spend Surge on.
+- [ ] **More Skill Talents and Out-of-Combat Spells:** at level 2 some builds choose from one, or from none new.
+- [ ] **Scoundrel and Weaponmaster have no card that reads Escalation,** so their hook gives only Surge.
+- [ ] **Object Thresholds** by material (his candidate of 2026-11-09: 5 / 10 / 20 / 40); **the rank of a creature's non-spell magic** (1 for now).
+
 ## ENVIRONMENTAL RULES & SAVED HIGHER-RANK SPELLS (Lucas, 2026-12-28)
 
 - [ ] **Environmental rules (to write):** terrain types (snow, ice, mud, etc.), temperature, winds, and other environmental hazards/conditions.
@@ -103,7 +126,7 @@ His "Proposed" to each unless his words are given. The number is the question's.
 
 - [x] **(the book, Chapter 14; Foundry v0.0.991)** **Blood for Blood** makes a **[Melee]** Basic attack (Lucas: "should be a [melee] basic attack"): the javelin can't answer.
 - [x] **Shield of Faith with the Judged orc behind a pillar: as written.** You need Line of Effect to the target (the ally) and to perceive the attacker; hearing is enough, within 10 squares. Without Line of Effect to the attacker it isn't Provoked (Chapter 2, A Reaction's Target).
-- [ ] **Stone Blood is a passive in disguise** (Lucas: "no tactical advantage not to use it [...] We need to change it"). Its Guard lasts until the encounter ends, so waiting gains nothing. Claude's proposal: the Guard lasts 1 round, so the player picks the hit that starts a dangerous round; its number priced then.
+- [x] **(2026-12-30: 1R, kept by Lucas: "we dont want 'fake passives'")** **Stone Blood is a passive in disguise** (Lucas: "no tactical advantage not to use it [...] We need to change it"). Its Guard lasts until the encounter ends, so waiting gains nothing. Claude's proposal: the Guard lasts 1 round, so the player picks the hit that starts a dangerous round; its number priced then.
 - [ ] **The 0R and 0 AP pass** (Lucas: "see if they are just 'fake passives'"). Fake: Stone Blood, Take Aim. Near: Rooted Line, Push Through. Real: Quick Study, Never the Same Way Twice, Light Step, Unbound Mind, Reckoning, Judge, Weapon Infusion, Oath of Burden, Bear the Blow. Automatic already: Dying Flare, Kindling. **When (Lucas, 2026-12-25):** after the Ruler and the playtests are done.
 - [x] **(v0.1.4)** **An [Auditory] trait** (Lucas, on Needling Word), with [Visual] and Deafened: the section below.
 - [x] **Should Feint be Instinct too?** (Lucas) No: "Others keep as is" (2026-12-25). It stays Mind.

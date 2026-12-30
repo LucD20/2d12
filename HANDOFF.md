@@ -14,7 +14,7 @@ Read `CLAUDE.md` first, then this file, then `MASTER-PLAN.md` (the order of what
 
 ## Waiting on Lucas
 
-- `pack-level2-review` (level 2, new spells): `book/level2-review/README.md`; tests red, not for `main`.
+- `pack-level2-review` (level 2, new spells): the book is done; next Foundry (`foundry-backlog.md`, LEVEL 2). Tests red, not for `main`.
 - The Ruler's packs 6 to 10 (the SIM): build them or not (`book/ruler/stop-1.md`, the end).
 - The live runner's last 2 player parts (`foundry/to-test.md`; the 88 old tests: `foundry/test-reset/README.md`); rules on a stretch (backlog).
 - The Kineticist's Air Gate: drafts paused until he works on them (`book/cards/kineticist-air-gate.md`).

@@ -15,7 +15,7 @@
    "body": [
     {
      "label": "Duration",
-     "text": "Lasting (until your next Sleep)."
+     "text": "Lasting (until you complete a Sleep)."
     },
     {
      "label": "Effect",
@@ -23,11 +23,11 @@
     },
     {
      "label": "Check",
-     "text": "Craft DC 13 (you or an ally helping you set the ward rolls). On a Tier 2 or 3, the ward alerts only you silently instead of ringing aloud."
+     "text": "Craft DC 13 (you or an ally helping you set the ward rolls). On a Tier 2 or 3, you choose: the ward rings aloud, or it alerts only you, silently, and wakes you."
     },
     {
      "label": "+1 Surge",
-     "text": "If the Check gets a Tier 2 or 3, the ward silently alerts your allies in the warded area too."
+     "text": "A silent alert also reaches your allies in the warded area and wakes them."
     },
     {
      "label": "Abjuration 3",
@@ -48,7 +48,7 @@
    "body": [
     {
      "label": "Duration",
-     "text": "Lasting (until your next Sleep)."
+     "text": "Lasting (until you complete a Sleep)."
     },
     {
      "label": "Effect",
@@ -85,7 +85,7 @@
     },
     {
      "label": "+1 Surge",
-     "text": "Duration becomes until your next Sleep, or affect up to 6 willing creatures you touch."
+     "text": "Duration becomes until you complete a Sleep, or affect up to 6 willing creatures you touch."
     },
     {
      "label": "Water 3",
@@ -147,7 +147,7 @@
     },
     {
      "label": "Earth 3",
-     "text": "Base duration becomes until your next Sleep (a midair pin still lasts 10 minutes)."
+     "text": "Base duration becomes until you complete a Sleep (a midair pin still lasts 10 minutes)."
     }
    ]
   },
@@ -164,7 +164,7 @@
    "body": [
     {
      "label": "Duration",
-     "text": "Lasting (until your next Sleep)."
+     "text": "Lasting (until you complete a Sleep)."
     },
     {
      "label": "Effect",
@@ -193,7 +193,7 @@
    "body": [
     {
      "label": "Duration",
-     "text": "Lasting (until your next Sleep)."
+     "text": "Lasting (until you complete a Sleep)."
     },
     {
      "label": "Effect",
@@ -222,11 +222,11 @@
    "body": [
     {
      "label": "Duration",
-     "text": "Lasting (until your next Sleep)."
+     "text": "Lasting (until you complete a Sleep)."
     },
     {
      "label": "Effect",
-     "text": "You drape a 2 by 2 square space within Reach (such as an alcove, doorway, or camp spot) in cool dusk. Light inside from mundane sources or rank 1 spells doesn't spill past the edge, and harsh daylight outside softens to cool shade within. It contains light only (not sound or smoke), isn't invisibility, and doesn't make a Rest safe by itself: anyone approaching with a light or peering directly in sees the shrouded space normally."
+     "text": "You drape a 2 by 2 square space within Reach (such as an alcove, doorway, or camp spot) in cool dusk. Inside is Dim light. Light inside from mundane sources or rank 1 spells doesn't spill past the edge, and harsh daylight outside softens to cool shade within. It contains light only (not sound or smoke), isn't invisibility, and doesn't make a Rest safe by itself: anyone approaching with a light or peering directly in sees the shrouded space normally."
     },
     {
      "label": "+1 Surge",
@@ -274,7 +274,7 @@
    "level": 1,
    "ranks": "Conjuration 1",
    "flavor": "Borrowed timber and iron answer your hand, stamped with your mark.",
-   "cost": "10 minutes · 1 Surge",
+   "cost": "10 minutes · 0 Surge",
    "traits": [
     "spell"
    ],
@@ -293,7 +293,7 @@
     },
     {
      "label": "Conjuration 3",
-     "text": "Duration becomes until your next Sleep."
+     "text": "Duration becomes until you complete a Sleep."
     }
    ]
   },
@@ -310,7 +310,7 @@
    "body": [
     {
      "label": "Duration",
-     "text": "Lasting (until your next Sleep)."
+     "text": "Lasting (until you complete a Sleep)."
     },
     {
      "label": "Effect",
@@ -380,7 +380,7 @@
     },
     {
      "label": "Alteration 3",
-     "text": "Duration becomes until your next Sleep. A tacky hold bears a person's weight (such as sticking a plank to a wall as a makeshift step) and takes a DC 16 Athletics Check to pull loose."
+     "text": "Duration becomes until you complete a Sleep. A tacky hold bears a person's weight (such as sticking a plank to a wall as a makeshift step) and takes a DC 16 Athletics Check to pull loose."
     }
    ]
   },
@@ -397,7 +397,7 @@
    "body": [
     {
      "label": "Duration",
-     "text": "Lasting (until your next Sleep)."
+     "text": "Lasting (until you complete a Sleep)."
     },
     {
      "label": "Effect",

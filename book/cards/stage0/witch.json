@@ -151,7 +151,7 @@
     },
     {
      "label": "Strained",
-     "text": "On Tier 3, the target's Low, Medium or High Cover against you and your allies' Actions is reduced by 1 level (EoT)."
+     "text": "On Tier 3, the target's Low, Medium or High Cover against your Actions and your allies' Actions is reduced by 1 level (EoT)."
     }
    ],
    "overcast": {
@@ -189,7 +189,7 @@
     },
     {
      "label": "Tier 1",
-     "text": "For 2 rounds, the first time on each of the target's turns they move with an Action, they take [R] 1d6! Ps or fall Prone after their first square and the Action ends, as they choose."
+     "text": "For 2 rounds, the first time on each of the target's turns they move with an Action, they choose one: they take [R] 1d10! Ps, or they fall Prone after their first square and the Action ends."
     },
     {
      "label": "Tier 2",
@@ -321,7 +321,7 @@
    "body": [
     {
      "label": "Passive",
-     "text": "Once an encounter, when an enemy gets a Tier 1 on a Save against one of your [Witch] Actions, or on any roll or Save while suffering from a condition or ongoing effect from one of your [Witch] Actions, your Escalation increases by 1."
+     "text": "Once an encounter, when an enemy gets a Tier 1 on a Save against one of your [Witch] Actions, your Escalation increases by 1."
     }
    ]
   }

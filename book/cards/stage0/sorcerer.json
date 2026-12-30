@@ -149,7 +149,7 @@
    "body": [
     {
      "label": "Heat dice",
-     "text": "1d6! for each Fireblood stack you have when you cast it, added to the damage of Tier 2 and Tier 3. Casting Heartfire doesn't spend your stacks. Stacks that Stoke releases into this casting are spent, so they give no heat dice."
+     "text": "1d6! Fi for each Fireblood stack you have when you cast it, added to the damage of Tier 2 and Tier 3. Casting Heartfire doesn't spend your stacks. Stacks that Stoke releases into this casting are spent, so they give no heat dice."
     },
     {
      "label": "Attack",
@@ -269,7 +269,7 @@
    "body": [
     {
      "label": "Passive",
-     "text": "Once an encounter, when you Overcast or Overreach a spell, or one of your [Spell] Actions damages 2 or more enemies, your Escalation increases by 1."
+     "text": "Once an encounter, after you resolve a spell you Overcast or Overreached, or a [Spell] Action that damaged 2 or more enemies, your Escalation increases by 1."
     }
    ]
   }

@@ -104,7 +104,7 @@
    "body": [
     {
      "label": "Passive",
-     "text": "You can use [[Feint]] at your Melee weapon's melee Range if greater, and you may roll your **Signature Modifier** instead of Mind; on a Tier 2 or 3, the target also takes 1 Bane (Pressure) on their next [Strike] Action against you."
+     "text": "You can use [[Feint]] at your Melee weapon's melee Range if greater, and you can roll your **Signature Modifier** instead of Mind; on a Tier 2 or 3, the target also takes 1 Bane (Pressure) on their next [Strike] Action against you (1 round)."
     }
    ]
   },
@@ -117,7 +117,7 @@
    "body": [
     {
      "label": "Passive",
-     "text": "When you use [[Shake Off]], the Save gains 1 Boon, and on a Tier 2 or 3 the target gains 2 Guard."
+     "text": "When you use [[Shake Off]], [[Break Free]] or [[Stand]], you gain 2 Guard. Shake Off's Save also gains 1 Boon."
     }
    ]
   },

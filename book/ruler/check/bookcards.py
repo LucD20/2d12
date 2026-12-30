@@ -841,7 +841,6 @@ BY_HAND = [
     ("Quick Shots|version=1|weapon=Hunting Bow",
      ["V 2 + 1d6! Pi", "V 5 + 3d4! Pi", "V 10 + 4d4! Pi", "-"]),
     ("Snap Shot|weapon=Recurve Bow", ["V 2 Pi", "V 1 + 1d4! Pi", "V 3 + 1d6! Pi", "-"]),
-    ("Trick Shots|version=2|weapon=Recurve Bow", ["-", "V 2 Pi", "V 2 Pi", "-"]),
     ("Volley|weapon=Recurve Bow", ["V 2 Pi", "V 4 + 2d4! Pi", "V 5 + 3d6! Pi", "-"]),
     ("Smite|weapon=Longsword|escalation=3",
      ["R 3d6! Ho", "V 8 + 1d4! Sl / R 3d6! Ho", "V 11 + 1d6! Sl / R 4d6! Ho", "-"]),

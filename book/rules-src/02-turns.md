@@ -460,7 +460,8 @@ An effect marked **Toggle** lasts until you switch it off. Using its Action agai
 - **Start:** you start every encounter at **Escalation 1 + your party's [[Momentum]]**.
 - **Rounds:** at the start of every round after the first, if you aren't Unconscious, your Escalation increases by 1. While Unconscious, you keep the Escalation you have.
 - **Critical:** once an encounter, when you score a [[Critical]] on one of your Actions, your Escalation increases by 1.
-- **At most 6:** you can't have more than 6 Escalation, unless a feature says so. A Critical that happens while your Escalation is already 6 does nothing, and it isn't used up for the encounter.
+- **Your class's hook:** at level 2, your class gives you one more event that, once an encounter, increases your Escalation by 1.
+- **At most 6:** you can't have more than 6 Escalation, unless a feature says so. A Critical or a hook that happens while your Escalation is already 6 does nothing, and it isn't used up for the encounter.
 - **The end:** when the encounter ends, your Escalation goes back to 1, and the Actions that need it can't be used.
 
 An Action whose card says **Escalation N** can be used only while your Escalation is at least N. Some cards grow with your Escalation.

@@ -44,7 +44,7 @@ There are six Schools.
 
 Your class, or a Talent, **opens** Paths and Schools for you, at rank 1 each.
 
-**You know one spell for each rank you have,** in Paths and Schools together: with Fire 2 and Evocation 1, you know three. Each time you gain a rank, choose a spell whose ranks you meet; if there is none, the choice waits until there is one. Spells a class or a feature gives you by name, such as an [[Innate]] spell, don't count toward this number.
+**You know one spell for each rank you have,** in Paths and Schools together: with Fire 2 and Evocation 1, you know three. Each time you gain a rank, choose a spell whose ranks you meet; if there is none, the choice waits until there is one. Spells a class or a feature gives you by name, such as an [[Innate]] spell, don't count toward this number. Neither do [[Out-of-Combat Spells]]: a feature gives you those, and this choice can't be one.
 
 > [!tbd]
 > There is no way yet to replace a spell you know.
@@ -109,15 +109,15 @@ With ranks above the ones a spell writes, you can cast a stronger version of it.
 
 ### Counter
 
-To **Counter** a spell or magical effect, this casting's rank (the highest of its Path and School ranks, including Heighten) must be at least the target effect's rank (including any Heighten the target effect used, or 1 for a non-spell magical effect with no printed rank). If a card names specific ranks, such as **Counter (Water vs. Fire)**, compare those ranks instead.
+**Counter** is a comparison, not an effect: the card says what happens. You can Counter a spell or magical effect when this casting's rank (the highest of its Path and School ranks, including Heighten) is at least the target effect's rank (including any Heighten the target effect used, or 1 for a non-spell magical effect with no printed rank). If a card names specific ranks, such as **Counter (Water vs. Fire)**, compare those ranks instead.
 
-When a Reaction checks whether you can Counter a spell, if you know the spell (your ranks in its Path and School are at least its base ranks), you learn whether you can Counter it and how much Heighten is needed before deciding to react.
+When you could react to a casting with a Reaction that Counters, you learn whether you can Counter it and how much Heighten you need, even if you don't know the spell. If you can't Counter it, you can't use the Reaction.
 
 ## Overreach
 
 A few spells have an **Overreach** line: something more, for a price. You can use it once in a casting, and you choose to before any roll. The line writes the whole price, usually exploding Nonlethal Resolve damage.
 
-You pay after the casting and every Reaction to it are resolved, even if the spell did nothing. This damage ignores [[Guard]], and nothing reduces it.
+You pay after the casting and every Reaction to it are resolved, even if the spell did nothing. This damage ignores [[Guard]], and nothing reduces it. If it makes you Strained, the spell you just cast isn't ended by it.
 
 ## Held Magic
 
@@ -145,7 +145,7 @@ A **summon** is a creature that one of your spells brings to fight for you. The 
 
 ## Magic Outside an Encounter
 
-Combat spells can't be cast outside an encounter, and **Out-of-Combat Spells** can't be cast during an encounter. Only Out-of-Combat Spells and **Small Magic** work outside an encounter.
+A spell that isn't an **Out-of-Combat Spell** can't be cast outside an encounter, and an Out-of-Combat Spell can't be cast during an encounter. Only Out-of-Combat Spells and **Small Magic** work outside an encounter.
 
 ### Qualifying and Casting
 
@@ -155,7 +155,7 @@ Casting takes **10 minutes** unless the card says otherwise. A casting is notice
 
 ### Surge Outside an Encounter
 
-Outside an encounter, you have an out-of-combat Surge pool equal to your party's **[[Momentum]]** (0 to 4). It refills to your Momentum whenever the party overcomes an encounter or scene that would grant Momentum (even if Momentum is already 4), and drops to match Momentum whenever Momentum falls (such as after a Rest, Sleep, retreat, or a PC going Down).
+Outside an encounter, you have an out-of-combat Surge pool equal to your party's **[[Momentum]]** (0 to 4). It refills to your Momentum whenever the party overcomes an encounter or scene that would grant Momentum (even if Momentum is already 4), and when Momentum falls below the Surge you hold, you lose the difference.
 
 An Out-of-Combat Spell prints its Surge cost (0 to 3); armor drawbacks don't apply outside an encounter, and Surge is spent whether a Check succeeds or fails. Out-of-Combat Spells have no Overcast ladders: a printed **+N Surge** option costs only that Surge (no spare rank needed), while higher-rank lines unlock automatically once you meet the printed rank.
 
@@ -163,7 +163,7 @@ An Out-of-Combat Spell prints its Surge cost (0 to 3); armor drawbacks don't app
 
 You can maintain at most **one lasting Out-of-Combat Spell** at a time: casting a second lasting one ends the first, unless a spell says its effect stays permanently. A lasting Out-of-Combat Spell is not Held Magic (it doesn't end when an encounter starts or ends, when you cast a [Woven] spell, or when you become Bloodied, Strained, or Down).
 
-Out-of-Combat Spells are not meant for combat encounters: they never grant combat bonuses, Cover, Walls, or encounter terrain effects. The GM may allow a physical or navigational effect already in place to remain as part of the scene (such as a vine bridge from [[Briar-Weave]] or a [[Waymark]]), and the GM has the final say.
+When an encounter starts, a lasting Out-of-Combat Spell keeps its light, the breathing it gives and the objects it made or moved. It gives no Boon, Bane, Guard, Cover, Wall or terrain, and it stops no creature's movement. No Out-of-Combat Spell makes a [[Rest]] safe by itself.
 
 ### Small Magic
 
@@ -175,9 +175,9 @@ Every Path you have opened gives you its **Small Magic** at no cost for roleplay
 | **Air** | Stir a breeze, dry a cloak, carry a whisper across a quiet room. |
 | **Water** | Chill or clean a cup of water, freeze a thimble of ice, shake rain from your gear. |
 | **Earth** | Dust off boots, leave a chalk mark on stone, lift a pebble to your hand. |
-| **Astral** | Trace a faint glowing sign in the air, sense whether an object in hand is magical (not what it does), make ink dry instantly. |
+| **Astral** | Trace a faint glowing sign in the air, make ink dry instantly, set a coin slowly spinning. |
 | **Death** | Dim a nearby candle, chill the air in your square, preserve a cut flower or scrap of meat for a day. |
-| **Nature** | Open a bud, calm a nervous pet, scent the air with herbs or pine. |
+| **Nature** | Open a bud, coax a fallen leaf green again, scent the air with herbs or pine. |
 | **Veil** | Shift the color of a ribbon or sleeve, hum a faint phantom note, conjure a palm-sized illusion that vanishes on touch. |
 
 ### Out-of-Combat Spells
@@ -270,7 +270,7 @@ Any caster who meets their ranks can choose these. A class's own spells are in i
 
 @@CARD:Stone Aegis@@
 
-@@CARD:Spell Snag@@
+@@CARD:Eclipse@@
 
 @@CARD:Death's Reprieve@@
 

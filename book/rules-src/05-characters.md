@@ -54,11 +54,11 @@ At level 1, every class's list gives you one Skill Talent. Besides what the list
 
 ### Talents
 
-A **Talent** is a feature any character can take, apart from their class. The level list has two kinds of slots, one at each level: **Skill Talents** (for skills, out of combat) at odd levels and **Talents** at even levels.
+A **Talent** is a feature any character can take, apart from their class. The level list has two kinds of slots, one at each level: **Skill Talents** (for skills, out of combat) at odd levels and **Talents** at even levels. Your class can give you one more at another level.
 
 **Skill Talents** change what your skill Checks can do outside a fight: how they work, and how they are written, is in [[Skill Talents]].
 
-Every Talent has a **category**, written on its card (**Combat Talent**, **Skill Talent**). A card that names a category means the Talents of that category you have: "one of your Combat Talents".
+Every Talent has a **category**, written on its card (**Combat Talent**, **Skill Talent**). A card that names a category means the Talents of that category you have: "one of your Combat Talents". Some Talents cost [[Surge]]: every PC has it, casters or not.
 
 > [!tbd]
 > Only the first Combat Talents (the [[Playtest Talents]] document) and the first [[Skill Talents]] are written for now. **Every other Talent slot stays empty.**

@@ -68,7 +68,7 @@ Each Path has a usual damage and a usual condition; any spell can use another. [
 - **A casting is always noticed.** Everyone who can perceive you knows who is casting and on whom. [97, 100] **[write]**
 - **Subtle** on a spell hides the casting. What the spell does is still seen, though most Subtle spells show nothing. [97, 100] The first sentence is **[in: 7]**. Whether Subtle (I) or (H) hides anything is unsaid; as written, only full Subtle does.
 - **Knowing what is cast.** With the spell's Path at its rank or higher you know its Path; with its School, its School; with both, the spell. No roll. [97, 98, 100] It takes no Action **[A]**. **[write]**
-- **Nothing counters a casting.** A counterspell is a Talent. [99] **[write]**
+- **A counterspell is a spell:** Eclipse is the general one, and each Path gets its own later. [99, amended 2026-12-30]
 - **[Ranged] and [Melee].** A spell follows the ranged rules only if its card has [Ranged]. With neither trait it is cast freely while you are Engaged. Neither needs a weapon. [77, 108] **[in]**
 - **Range bands.** A spell meant to reach far prints three numbers, usually **6 / 12 / 18**. One number is a normal range only. [138] **[in]**
 - **Save spells follow Chapter 1.** The DC is your Power DC and doesn't move. Your own Boons don't apply; each Bane you have left gives every target 1 Boon on its Save; if your roll would be Doomed, their Saves are Favored. Your Senses count when the spell has no area (Lucas, 2026-12-24). **[in: 1]** It replaces 88 and 100. [148]
