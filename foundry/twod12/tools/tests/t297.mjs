@@ -47,10 +47,10 @@ const actSrc = fs.readFileSync(ROOT + "module/actions.mjs", "utf8");
 const riSrc = fs.readFileSync(ROOT + "module/rollinput.mjs", "utf8");
 console.log("pushCoverChanges wired:", actSrc.includes("no Cover to raise") && actSrc.includes("no Cover to lower"), "| rollinput preserves active & tone:", riSrc.includes("active: !!n.active, tone: n.tone"));
 
-console.log("--- 3. Inline buttons in Footwork (Hands Busy) and Basic Actions");
-const fw = [...C.docs, ...C.deprecatedDocs.filter(d => C.REMOVED_B5.includes(d.name))].find(d => d.type === "action" && d.name === "Footwork");
-const hb = fw?.system?.versions?.find(v => v.mode === "Hands Busy")?.effects ?? "";
-console.log("Hands Busy inline:", hb.includes("use the @Use[Interact|ap:0|label:Interact] or @Use[Reload|ap:0|label:Reload] Action"), "| no (free) tail:", !hb.includes("(free)"));
+console.log("--- 3. Inline @Use buttons from convertEffects");
+const { convertEffects } = await import(ROOTURL + "module/gen.mjs");
+const hb = convertEffects("You can use the [[Interact]] or [[Reload]] Action for 0 AP.");
+console.log("convertEffects @Use:", hb.includes("Interact") && hb.includes("Reload"), "| no (free) tail:", !hb.includes("(free)"));
 
 console.log("--- 4. Setup plain text after Setup movement finishes");
 console.log("Circling Shot:", JSON.stringify(SU.setupFor("You @Move[evade|distance:1].", true)));
@@ -58,14 +58,14 @@ console.log("Strafe:", JSON.stringify(SU.setupFor("You @Move[advance|distance:sp
 console.log("Ricochet:", JSON.stringify(SU.setupFor("You must @Move[advance|distance:2|must:yes|still:yes]{Advance 2}.", true)));
 console.log("Labeled:", JSON.stringify(SU.setupFor("You @Move[evade|distance:1|label:Evade 1].", true)));
 
-console.log("--- 5. RollWindow state preserved for setupLater (forceTier), moveToken unthreatened, Grabbed cascade, Brace full 1 Emanation");
+console.log("--- 5. RollWindow state preserved for setupLater (forceTier), moveToken unthreatened, Grabbed cascade, Zone full Emanation");
 const rwSrc = fs.readFileSync(ROOT + "module/rollwindow.mjs", "utf8");
 const mvSrc = fs.readFileSync(ROOT + "module/move.mjs", "utf8");
 const fxSrc = fs.readFileSync(ROOT + "module/effects.mjs", "utf8");
 const cdSrc = fs.readFileSync(ROOT + "module/conditions.mjs", "utf8");
-const brace = [...C.docs, ...C.deprecatedDocs.filter(d => C.REMOVED_B5.includes(d.name))].find(d => d.type === "effect" && d.name === "Brace");
+const cg = C.docs.find(d => d.type === "effect" && d.name === "Consecrated Ground");
 console.log("rollwindow returns state:", rwSrc.includes("{ ...RD.result(this.inp, this.st), state: this.st }"));
 const unSrc = fs.readFileSync(ROOT + "module/unthreatened.mjs", "utf8");   // v0.0.829: the check left move.mjs; a move is checked once, in updateToken
 console.log("updateToken unthreatened hook:", unSrc.includes('Hooks.on("updateToken"') && unSrc.includes("changes.x ?? doc.x") && unSrc.includes("checkUnthreatenedEffects(ov)") && !mvSrc.includes("checkUnthreatenedEffects"));
 console.log("Grabbed cascade guard:", fxSrc.includes("twod12Cascade: true") && cdSrc.includes("options?.twod12Cascade"));
-console.log("Brace includes caster square (no ring):", !brace?.system?.zone?.ring);
+console.log("Consecrated Ground includes center square (no ring):", !cg?.system?.zone?.ring);

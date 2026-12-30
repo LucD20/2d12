@@ -69,9 +69,6 @@ console.log("Tumble:", BASIC_ACTIONS.tumble.traits.join(","), "| AP:", BASIC_ACT
 console.log("Trip:", BASIC_ACTIONS.trip.traits.join(","), "| AP:", BASIC_ACTIONS.trip.versions.map(v => v.ap).join("/"));
 console.log("Shove:", BASIC_ACTIONS.shove.traits.join(","), "| AP:", BASIC_ACTIONS.shove.versions.map(v => v.ap).join("/"));
 console.log("Haul:", BASIC_ACTIONS.haul.traits.join(","), "| vs:", BASIC_ACTIONS.haul.vs);
-const cmd = docOf("action", "Commandment");
-const kneel = cmd.system.versions.find(v => v.mode === "Kneel");
-console.log("Kneel:", "T1:", kneel?.x1, "| T2:", kneel?.x2, "| T3:", kneel?.x3);
 
 console.log("--- v0.0.481 fixes: Drawing Light Bloodied Slide choice, attack card state lines, Steady Draw ledger & exploded flat, PC Basic Attack section");
 const CC = await import(ROOTURL + "module/chatcards.mjs");

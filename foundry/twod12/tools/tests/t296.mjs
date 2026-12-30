@@ -70,13 +70,11 @@ delete globalThis.canvas;
 console.log("--- 8. Compendium & NPC cards check");
 const doc = n => CN.allDocs.find(d => d.name === n);
 // the Bestiary's rebuild (2026-11-25): Rally the Tribe's Boon left with the old Ogre Chieftain; its place: the new Ogre's Crack the Ground zone
-const brace = doc("Brace"), courage = doc("Courage"), crackFx = CN.allDocs.find(d => d.name === "Crack the Ground" && d.type === "effect");
-console.log("Brace zone:", brace?.system?.where, brace?.system?.zone?.ring, brace?.system?.zone?.inside?.find(r => r.row === "difficultTerrain")?.affects,
-  "| Courage aura:", courage?.system?.rules?.[0]?.ruleType, courage?.system?.rules?.[0]?.size,
-  "| Crack the Ground zone:", crackFx?.system?.where, crackFx?.system?.zone?.inside?.find(r => r.row === "difficultTerrain")?.affects, !!crackFx?.system?.zone?.inside?.find(r => r.row === "difficultTerrain")?.alsoOrigin, crackFx?.system?.ends?.duration?.until);
+const crackFx = CN.allDocs.find(d => d.name === "Crack the Ground" && d.type === "effect");
+console.log("Crack the Ground zone:", crackFx?.system?.where, crackFx?.system?.zone?.inside?.find(r => r.row === "difficultTerrain")?.affects, !!crackFx?.system?.zone?.inside?.find(r => r.row === "difficultTerrain")?.alsoOrigin, crackFx?.system?.ends?.duration?.until);
 const npcActs = CN.actors.filter(a => ["Goblin Sneak", "Orc Warrior", "Grave Wisp", "Ogre Chieftain"].includes(a.name))
   .flatMap(a => a.items.filter(i => i.type === "action" && !i.flags?.twod12?.basic).map(i => `${i.name}:${i.system.automation}`));
 console.log("playtest NPC actions:", npcActs.join(", "));
-const pcGold = ["Darting Blade", "Quick Shots", "Footwork", "Spotter", "Hold the Line", "Commandment", "Circling Shot", "Seizing Cut", "Thwart Cut"]
+const pcGold = ["Darting Blade", "Quick Shots", "Circling Shot", "Seizing Cut", "Thwart Cut"]
   .map(n => `${n}:${doc(n)?.system?.automation}`);
 console.log("upgraded L1 PC cards:", pcGold.join(", "));

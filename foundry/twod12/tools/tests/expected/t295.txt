@@ -31,7 +31,6 @@ Tumble: appeal,chain,instinct,move | AP: 1/2 | special ends: true
 Trip: body,handle,instinct | AP: 1/2
 Shove: body,handle | AP: 1/2
 Haul: body,handle | vs: body
-Kneel: T1: @Condition[prone] | T2: @Condition[hindered|eot] | T3: No effect.
 --- v0.0.481 fixes: Drawing Light Bloodied Slide choice, attack card state lines, Steady Draw ledger & exploded flat, PC Basic Attack section
 Drawing Light gold & moveAltFor: gold | Bloodied T2 pull-> slid | not bloodied-> ""
 attackCardHtml renders after-tier Strained line: true

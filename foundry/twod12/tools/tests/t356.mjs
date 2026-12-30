@@ -101,9 +101,7 @@ console.log("--- 3. All 20 canonical Conditions + called-out removal + Spotter d
   const stBlock = tw.slice(tw.indexOf("CONFIG.statusEffects = ["), tw.indexOf("].map(([id, img])"));
   console.log("called-out gone from twod12.mjs:", !stBlock.includes('"called-out"'), "| gone from statuspal.mjs:", !SP.STATUS_GROUPS.some(g => g.ids.includes("called-out")));
   const spotter = ["Called-Out", "Find the Gap", "Keep Low"];
-  console.log("Spotter 3 in REMOVED_B5:", spotter.every(n => CN.REMOVED_B5.includes(n)), "| not in active docs:", spotter.every(n => !CN.docs.some(d => d.name === n)));
-  const co = CN.deprecatedDocs.find(d => d.name === "Called-Out");
-  console.log("deprecated Called-Out uses canonical senses.perceivedShift -1:", co?.system?.rules?.[0]?.ruleType === "senses" && co?.system?.rules?.[0]?.perceivedShift === -1);
+  console.log("Spotter 3 removed from active & deprecated docs:", spotter.every(n => !CN.docs.some(d => d.name === n) && !CN.deprecatedDocs.some(d => d.name === n)));
 }
 
 console.log("--- 4. General sense.perceiveShift in senses.mjs");

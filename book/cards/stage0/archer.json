@@ -1,912 +1,713 @@
 {
- "_about": "The Archer's Stage 0 cards in the card Structure (book/cards/card-structure.md), decided with Lucas on 2026-11-16 (book/cards/archer-redesign.md). THE BOOK reads these in the place of the cards of the same name in ../archer.json; Foundry reads these since pack F3 (v0.0.411; load.mjs loadFoundryCards, each card's `foundry` block); the ruler still reads ../archer.json until its own pass. The trait key 'projectile' is the renamed 'shot'. Format: see ../stage0/paladin.json.",
- "structure": 2,
- "cards": [
-  {
-   "name": "Shifting Aim",
-   "category": "Archer Feature",
-   "level": 1,
-   "flavor": "You never loose twice from the same spot: a step to the side, and the line is clean again.",
-   "cost": "Passive",
-   "body": [
+  "_about": "The Archer's Stage 0 cards in the card Structure (book/cards/card-structure.md), decided with Lucas on 2026-11-16 (book/cards/archer-redesign.md). THE BOOK reads these in the place of the cards of the same name in ../archer.json; Foundry reads these since pack F3 (v0.0.411; load.mjs loadFoundryCards, each card's `foundry` block); the ruler still reads ../archer.json until its own pass. The trait key 'projectile' is the renamed 'shot'. Format: see ../stage0/paladin.json.",
+  "structure": 2,
+  "cards": [
     {
-     "label": "Passive",
-     "text": "Your [Ranged, Strike] Actions gain 1 Boon (Field) if you have left your square this turn and have made no [Strike] Action since."
-    }
-   ],
-   "foundry": {
-    "img": "icons/svg/target.svg",
-    "rules": [
-     {
-      "ruleType": "rolls",
-      "whoseRolls": "theirs",
-      "boonsAndBanes": {
-       "boons": 1,
-       "named": "field"
-      },
-      "when": [
-       "action:trait:ranged",
-       "action:trait:strike",
-       "self:moved-since-strike"
-      ]
-     },
-     {
-      "ruleType": "changesAction",
-      "what": "startingMastery",
-      "masteryProperty": "projectile",
-      "masteryValue": 5
-     }
-    ],
-    "automationNote": "the Field Boon in the roll dialog when you have left your square during the turn in progress (yours or another creature's, for a Reaction's shot) since your last [Strike] Action: tracked from your token's moves. With it, the Archer's Starting Mastery: 5 with one Projectile weapon (the Mastery tab's choice; book, Mastery).",
-    "automation": "gold"
-   }
-  },
-  {
-   "name": "Darting Blade",
-   "category": "Archer Feature",
-   "level": 1,
-   "flavor": "You shift the bow to one hand, open a foe with the knife, and are gone before it turns.",
-   "frequency": "Round",
-   "cost": "2 AP",
-   "body": [
-    {
-     "label": "Setup",
-     "text": "You draw a [[Light (property)|Light]] weapon."
-    },
-    {
-     "label": "Special",
-     "text": "You make this Strike with a Light weapon you hold."
-    },
-    {
-     "label": "Attack",
-     "text": "Arms vs. Armor Defense"
-    },
-    {
-     "label": "Tier 1",
-     "text": "[V] [Mod]."
-    },
-    {
-     "label": "Tier 2",
-     "text": "[V] 1[W] + [Mod]."
-    },
-    {
-     "label": "Tier 3",
-     "text": "[V] 1[W] + [Mod]; Staggered (Reactions) (EoT)."
-    },
-    {
-     "label": "Effect",
-     "text": "You Evade 2, then can stow the Light weapon you've drawn."
-    }
-   ],
-   "traits": [
-    "arms",
-    "weapon",
-    "melee",
-    "strike",
-    "archer"
-   ],
-   "distance": "Reach",
-   "target": "One creature",
-   "foundry": {
-    "img": "icons/svg/sword.svg",
-    "folder": "Archer",
-    "automationNote": "draws a carried Light weapon with Setup, makes the Strike (only a Light weapon fits), applies Staggered (EoT) on Tier 3, runs Evade 2, and prompts to stow the drawn weapon afterward.",
-    "weaponNeeds": "light",
-    "automation": "gold",
-    "version": {
-     "sub": [
-      [
-       "@Move[evade|distance:2]",
-       "@Move[evade|distance:2|stow:drawn]"
-      ]
-     ]
-    }
-   }
-  },
-  {
-   "name": "Steady Draw",
-   "category": "Archer Feature",
-   "level": 1,
-   "_note": "2026-11-22 (Lucas, the core rework batch 3, `cards/basic-attacks-redesign.md`): the Archer's line on the shared Basic Attack (above the roll: it changes the damage). 2026-11-25 (Lucas, batch 5: \"A, apply it to Steady Draw\"): the Archer tests dE, a Special once an encounter on a Tier 2 or 3 for the Reaction Point (his sketch: \"you can use 1R when you roll Tier 2 or 3 on this Action to deal 2dE\").",
-   "flavor": "A rattled foe holds still for a heartbeat, and when the arrow finds its mark you let the next fly before it can move.",
-   "cost": "Passive",
-   "body": [
-    {
-     "label": "Passive",
-     "text": "Your [Projectile, Ranged] [[Basic Attack]] gains, above its Attack line: **Strained:** On a Tier 3, this Action deals 1[D] more. **Special:** Once an encounter, when this Action gets a Tier 2 or 3, you can spend 1 AP to deal [[Escalation die|2dE]] more to the target, as the weapon's damage (its pool and subtype)."
-    }
-   ],
-   "foundry": {
-    "img": "icons/svg/target.svg",
-    "folder": "Archer",
-    "automation": "gold",
-    "rules": [
-     {
-      "ruleType": "changesAction",
-      "what": "actionLine",
-      "cardLine": "strainedBefore",
-      "line": "Once an encounter, when this Action gets a Tier 2 or 3, you can spend 1 AP to deal 2dE more to the target, as the weapon's damage (its pool and subtype).",
-      "extraDice": 1,
-      "extraDiceTier": 3,
-      "spendAp": 1,
-      "spendForDice": "2dE",
-      "spendTiers": [
-       2,
-       3
+      "name": "Shifting Aim",
+      "category": "Archer Feature",
+      "level": 1,
+      "flavor": "You never loose twice from the same spot: a step to the side, and the line is clean again.",
+      "cost": "Passive",
+      "body": [
+        {
+          "label": "Passive",
+          "text": "Your [Ranged, Strike] Actions gain 1 Boon (Field) if you have left your square this turn and have made no [Strike] Action since."
+        }
       ],
-      "when": [
-       "action:name:basic-attack",
-       "action:trait:projectile",
-       "action:trait:ranged"
-      ]
-     }
-    ],
-    "automationNote": "on the Tier 3 of your Basic Attack with a [Projectile, Ranged] weapon against a target already Strained when you roll, its damage rolls 1[D] more; the roll dialog's chip \"1 AP: 2dE more on a Tier 2 or 3\" (off until ticked, once an encounter): on a Tier 2 or 3 it spends 1 AP and adds your Escalation die twice to the damage (d4 at Escalation 1 and 2 ... d12 at 6); on a Tier 1 nothing is spent."
-   }
-  },
-  {
-   "name": "Harrying Shot",
-   "category": "Archer Feature",
-   "level": 1,
-   "_note": "2026-11-22 (Lucas, the core rework batch 3, `cards/basic-attacks-redesign.md`): the Archer's Power Basic attack (no [Mod] in its damage, Lucas). 2026-12-15 (Lucas): Attack changed to Power vs. Instinct; damage split into [V] Pi + [R] Ps.",
-   "flavor": "You loose a shot meant to rattle, close enough that they flinch.",
-   "frequency": "At-will",
-   "cost": "1 AP",
-   "body": [
-    {
-     "label": "Attack",
-     "text": "Power vs. Instinct DC"
-    },
-    {
-     "label": "Tier 1",
-     "text": "[R] 1d4! Ps."
-    },
-    {
-     "label": "Tier 2",
-     "text": "[V] 1d4! Pi + [R] 1d4! Ps."
-    },
-    {
-     "label": "Tier 3",
-     "text": "[V] 1d6! Pi + [R] 1d4! Ps."
-    },
-    {
-     "label": "Critical",
-     "text": "[V] 1d4! Pi + [R] 1d4! Ps."
-    },
-    {
-     "label": "Bloodied",
-     "text": "On a Tier 3, the target is Daunted of you (EoT)."
-    }
-   ],
-   "traits": [
-    "power",
-    "ranged",
-    "strike",
-    "archer"
-   ],
-   "distance": "10 sq.",
-   "target": "One creature",
-   "foundry": {
-    "img": "icons/svg/target.svg",
-    "folder": "Archer",
-    "automation": "gold",
-    "basicAttack": true,
-    "automationNote": "the damage (Piercing Vigor and Psychic Resolve, each with its own Resist and Weak); its Critical row; the Bloodied line's Daunted after the damage lands on a Bloodied target on a Tier 3."
-   }
-  },
-  {
-   "name": "Quick Shots",
-   "category": "Archer Hallmark Action",
-   "level": 1,
-   "flavor": "You loose arrow after arrow into one foe before the first has landed.",
-   "frequency": "Round",
-   "cost": "2 or 3 AP",
-   "body": [
-    {
-     "label": "Attack",
-     "text": "Arms vs. Armor Defense"
-    }
-   ],
-   "traits": [
-    "arms",
-    "weapon",
-    "ranged",
-    "projectile",
-    "strike",
-    "archer"
-   ],
-   "distance": "Weapon",
-   "target": "One creature",
-   "foundry": {
-    "img": "icons/svg/target.svg",
-    "folder": "Archer",
-    "automationNote": "1d6! / 2[W] / 3[W] by Tier (3 AP: 1d6! / 3[W] / 4[W] and Hindered (EoT) on the target); on a Critical, the Basic Attack by its button on the card (no AP; a Linked Action, so it isn't a repeat).",
-    "automation": "gold"
-   },
-   "blocks": [
-    {
-     "heading": "2 AP",
-     "body": [
-      {
-       "label": "Tier 1",
-       "text": "[V] 1d6! + [Mod]."
-      },
-      {
-       "label": "Tier 2",
-       "text": "[V] 2[W] + [Mod]."
-      },
-      {
-       "label": "Tier 3",
-       "text": "[V] 3[W] + [Mod]."
-      },
-      {
-       "label": "Critical",
-       "text": "You make a [Projectile, Ranged] [[Basic Attack]]."
+      "foundry": {
+        "img": "icons/svg/target.svg",
+        "rules": [
+          {
+            "ruleType": "rolls",
+            "whoseRolls": "theirs",
+            "boonsAndBanes": {
+              "boons": 1,
+              "named": "field"
+            },
+            "when": [
+              "action:trait:ranged",
+              "action:trait:strike",
+              "self:moved-since-strike"
+            ]
+          },
+          {
+            "ruleType": "changesAction",
+            "what": "startingMastery",
+            "masteryProperty": "projectile",
+            "masteryValue": 5
+          }
+        ],
+        "automationNote": "the Field Boon in the roll dialog when you have left your square during the turn in progress (yours or another creature's, for a Reaction's shot) since your last [Strike] Action: tracked from your token's moves. With it, the Archer's Starting Mastery: 5 with one Projectile weapon (the Mastery tab's choice; book, Mastery).",
+        "automation": "gold"
       }
-     ],
-     "foundry": {
-      "critical": "You make a [Projectile, Ranged] @Use[Basic Attack|ap:0|label:Basic Attack]."
-     }
     },
     {
-     "heading": "3 AP",
-     "body": [
-      {
-       "label": "",
-       "text": "As the 2 AP Version, but Tier 2 is [V] 3[W] + [Mod] and Tier 3 is [V] 4[W] + [Mod]."
-      },
-      {
-       "label": "Effect",
-       "text": "The target is Hindered (EoT)."
-      }
-     ],
-     "foundry": {
-      "critical": "You make a [Projectile, Ranged] @Use[Basic Attack|ap:0|label:Basic Attack].",
-      "tiers": [
-       "[V] 1d6! + [Mod]",
-       "[V] 3[W] + [Mod]",
-       "[V] 4[W] + [Mod]"
-      ]
-     }
-    }
-   ]
-  },
-  {
-   "name": "Strafe",
-   "category": "Archer Hallmark Action",
-   "level": 1,
-   "flavor": "You run to a better angle and put an arrow into each of up to three foes.",
-   "frequency": "Round",
-   "cost": "2 AP",
-   "body": [
-    {
-     "label": "Setup",
-     "text": "You Advance."
-    },
-    {
-     "label": "Attack",
-     "text": "Arms vs. Armor Defense"
-    },
-    {
-     "label": "Tier 1",
-     "text": "[V] [Mod]."
-    },
-    {
-     "label": "Tier 2",
-     "text": "[V] 1[W] + [Mod]."
-    },
-    {
-     "label": "Tier 3",
-     "text": "[V] 1[W] + [Mod]; Pushed 1."
-    }
-   ],
-   "traits": [
-    "arms",
-    "weapon",
-    "ranged",
-    "projectile",
-    "strike",
-    "archer"
-   ],
-   "distance": "Weapon",
-   "target": "Three creatures",
-   "foundry": {
-    "img": "icons/svg/target.svg",
-    "folder": "Archer",
-    "automationNote": "the Setup's Advance (the button), then up to three creatures, a roll each, Pushed 1 on a Tier 3.",
-    "automation": "gold"
-   }
-  },
-  {
-   "name": "Slip Away",
-   "category": "Archer Hallmark Reaction",
-   "level": 1,
-   "flavor": "Your foe's turn ends with it standing over you, and by the time it looks down you are gone, a different weapon in your hand.",
-   "traits": [
-    "archer"
-   ],
-   "frequency": "Turn",
-   "cost": "1R",
-   "body": [
-    {
-     "label": "Trigger",
-     "text": "An enemy ends their turn adjacent to you."
-    },
-    {
-     "label": "Effect",
-     "text": "You Evade 1. Then you can use [[Interact]] to swap the weapon you hold for another you carry."
-    }
-   ],
-   "target": "The triggering creature",
-   "foundry": {
-    "img": "icons/svg/wing.svg",
-    "folder": "Archer",
-    "trigger": {
-     "moment": "turnEnd",
-     "when": [
-      "user:enemy",
-      {
-       "atMost": [
-        "user:distance",
-        1
-       ]
-      }
-     ]
-    },
-    "reactsTo": "user",
-    "automationNote": "offered by itself in the Reactions message when an enemy ends their turn adjacent to you (after everything at the end of its turn); Use: the Evade 1 starts by itself, and the Interact to swap weapons waits on your HUD as a granted use (free; Cancel skips it).",
-    "automation": "gold",
-    "version": {
-     "fx": {
-      "all": [
-       "{{fx:Slip Away (Interact)}}"
-      ]
-     }
-    }
-   }
-  },
-  {
-   "name": "Snap Shot",
-   "category": "Archer Hallmark Reaction",
-   "level": 1,
-   "flavor": "A foe lunges for you; you give it one step of ground and an arrow for the trouble.",
-   "frequency": "Round",
-   "cost": "1R",
-   "body": [
-    {
-     "label": "Interrupt",
-     "text": "The target would enter a square adjacent to you."
-    },
-    {
-     "label": "Setup",
-     "text": "You Evade 1."
-    },
-    {
-     "label": "Attack",
-     "text": "Arms vs. Armor Defense"
-    },
-    {
-     "label": "Tier 1",
-     "text": "[V] [Mod]."
-    },
-    {
-     "label": "Tier 2",
-     "text": "[V] 1[W]."
-    },
-    {
-     "label": "Tier 3",
-     "text": "[V] 1[W] + [Mod]."
-    }
-   ],
-   "traits": [
-    "arms",
-    "weapon",
-    "ranged",
-    "projectile",
-    "strike",
-    "archer"
-   ],
-   "distance": "Weapon",
-   "target": "One enemy",
-   "foundry": {
-    "img": "icons/svg/target.svg",
-    "folder": "Archer",
-    "trigger": {
-     "moment": "entering",
-     "when": [
-      "user:enemy",
-      {
-       "atMost": [
-        "user:distance",
-        1
-       ]
-      }
-     ]
-    },
-    "reactsTo": "user",
-    "automationNote": "offered by itself in the Reactions message when an enemy would enter a square adjacent to you (Move back: it stops before that square), once a round; Use: the Setup's Evade 1 (the bottom bar, optional), then the shot (Tier 1 [V] [Mod], Tier 2 [V] 1[W], Tier 3 [V] 1[W] + [Mod]).",
-    "automation": "silver"
-   }
-  },
-  {
-   "name": "Footwork",
-   "category": "Archer Art",
-   "level": 1,
-   "flavor": "You are never where you were a breath ago: a long sidestep, a run through the press, or a step with your hands already busy.",
-   "frequency": "Round",
-   "cost": "1 AP",
-   "blocks": [
-    {
-     "heading": "Sidestep",
-     "target": "You",
-     "body": [
-      {
-       "label": "Effect",
-       "text": "You Evade 3."
-      }
-     ]
-    },
-    {
-     "heading": "Weave",
-     "target": "You",
-     "traits": [
-      "move"
-     ],
-     "body": [
-      {
-       "label": "Effect",
-       "text": "You Advance. During this Advance, Difficult Terrain doesn't slow you, and you can move through the squares of unwilling creatures (you can't end in one)."
-      }
-     ],
-     "foundry": {
-      "sub": [
-       [
-        "@Move[advance|distance:speed]",
-        "@Move[advance|distance:speed|terrain:ignore]"
-       ]
-      ]
-     }
-    },
-    {
-     "heading": "Hands Busy",
-     "target": "You",
-     "body": [
-      {
-       "label": "Effect",
-       "text": "You Evade 1, and before or after it you use the Interact or Reload Action."
-      }
-     ],
-     "foundry": {
-      "sub": [
-       [
-        "Interact",
-        "@Use[Interact|ap:0|label:Interact]"
-       ],
-       [
-        "Reload",
-        "@Use[Reload|ap:0|label:Reload]"
-       ]
-      ]
-     }
-    }
-   ],
-   "foundry": {
-    "img": "icons/svg/wing.svg",
-    "folder": "Archer",
-    "automation": "gold",
-    "automationNote": "the Mode's pick; Sidestep's Evade 3; Weave's Advance ignores Difficult Terrain and moves through unwilling creatures; Hands Busy's Evade 1 plus free Interact or Reload buttons."
-   }
-  },
-  {
-   "name": "Trick Shots",
-   "category": "Archer Art",
-   "level": 1,
-   "flavor": "You put the arrow where it will do something other than wound: through a cloak, past an ear, square on a shield.",
-   "frequency": "Round",
-   "cost": "1 AP",
-   "body": [
-    {
-     "label": "Attack",
-     "text": "Arms vs. Armor Defense"
-    }
-   ],
-   "traits": [
-    "arms",
-    "weapon",
-    "ranged",
-    "projectile",
-    "strike"
-   ],
-   "distance": "Weapon",
-   "target": "One creature",
-   "blocks": [
-    {
-     "heading": "Pin",
-     "body": [
-      {
-       "label": "Tier 2 or 3",
-       "text": "[V] [Mod]; Hindered (1 round)."
-      }
-     ]
-    },
-    {
-     "heading": "Startle",
-     "body": [
-      {
-       "label": "Tier 2 or 3",
-       "text": "[V] [Mod]; Vulnerable 1 (EoT)."
-      }
-     ]
-    },
-    {
-     "heading": "Knock Back",
-     "body": [
-      {
-       "label": "Tier 2",
-       "text": "[V] [Mod]; Pushed 1."
-      },
-      {
-       "label": "Tier 3",
-       "text": "[V] [Mod]; Pushed 2."
-      }
-     ]
-    }
-   ],
-   "foundry": {
-    "img": "icons/svg/target.svg",
-    "folder": "Archer",
-    "automation": "gold",
-    "automationNote": "the Mode's pick, the shot and each Mode's Tier 2 or 3 (Hindered, Vulnerable 1, the Pushes)."
-   }
-  },
-  {
-   "name": "Spotter",
-   "category": "Archer Art",
-   "level": 1,
-   "flavor": "You read the field the way others read a page: where a foe hides, where the gap in its cover is, where you yourself are hardest to hit.",
-   "frequency": "Round",
-   "cost": "1 AP",
-   "blocks": [
-    {
-     "heading": "Call Out",
-     "body": [
-      {
-       "label": "Effect",
-       "text": "Your allies perceive the target one step better than they do: Hidden as Obscured, Obscured as Clear; Unsensed stays Unsensed (1 round)."
-      }
-     ],
-     "distance": "10 sq.",
-     "target": "One creature you perceive",
-     "foundry": {
-      "fx": {
-       "all": [
-        "{{fx:Called-Out}}"
-       ]
-      }
-     }
-    },
-    {
-     "heading": "Find the Gap",
-     "target": "You",
-     "body": [
-      {
-       "label": "Effect",
-       "text": "Your next [Ranged, Strike] Action this turn ignores the Banes of far and maximum range, and counts each target's Cover as one level lower (Total Cover stays Total)."
-      }
-     ],
-     "foundry": {
-      "fx": {
-       "all": [
-        "{{fx:Find the Gap}}"
-       ]
-      }
-     }
-    },
-    {
-     "heading": "Keep Low",
-     "target": "You",
-     "body": [
-      {
-       "label": "Effect",
-       "text": "Against each creature you have Cover from, your Cover is one level higher, up to High (1 round)."
-      }
-     ],
-     "foundry": {
-      "fx": {
-       "all": [
-        "{{fx:Keep Low}}"
-       ]
-      }
-     }
-    }
-   ],
-   "foundry": {
-    "img": "icons/svg/eye.svg",
-    "folder": "Archer",
-    "automation": "gold",
-    "automationNote": "the Mode's pick; Call Out (enemies perceive target one step better, 1 round); Find the Gap (ignores far/max range Banes and lowers Cover 1 level, Total stays Total); Keep Low (raises your Cover 1 level up to High, 1 round)."
-   }
-  },
-  {
-   "name": "Lean and Loose",
-   "category": "Archer Escalation Passive",
-   "level": 1,
-   "flavor": "A wall is a quiver's best friend: you are out, the arrow is gone, and you are back.",
-   "escalation": 2,
-   "cost": "Passive",
-   "body": [
-    {
-     "label": "Passive",
-     "text": "The [[Lean]] Action costs you 0 AP."
-    }
-   ],
-   "foundry": {
-    "img": "icons/svg/eye.svg",
-    "rules": [
-     {
-      "ruleType": "changesAction",
-      "what": "apCost",
-      "toAp": 0,
-      "when": [
-       "action:name:lean",
-       {
-        "equals": [
-         "action:ap",
-         1
-        ]
-       },
-       {
-        "atLeast": [
-         "self:escalation",
-         2
-        ]
-       }
-      ]
-     }
-    ],
-    "automationNote": "Lean costs 0 AP while your Escalation is 2 or more.",
-    "automation": "gold"
-   }
-  },
-  {
-   "name": "Blade and Bow",
-   "category": "Archer Escalation Passive",
-   "level": 1,
-   "flavor": "Arrow, knife, arrow: each sets up the next.",
-   "escalation": 2,
-   "cost": "Passive",
-   "body": [
-    {
-     "label": "Passive",
-     "text": "Once on each of your turns, when you use a [Melee, Strike] Action after a [Ranged, Strike] Action this turn, or a [Ranged, Strike] Action after a [Melee, Strike] Action this turn, it gains 1 Boon."
-    }
-   ],
-   "foundry": {
-    "img": "icons/svg/sword.svg",
-    "automationNote": "Not automated yet: add the Boon by hand, once on each of your turns, on a [Melee, Strike] Action after a [Ranged, Strike] one this turn (or the reverse), while your Escalation is 2 or more. Its rule waits for a fact the engine doesn't have (the last Strike's traits).",
-    "automation": "bronze"
-   }
-  },
-  {
-   "name": "Thrill of the Kill",
-   "category": "Archer Feature",
-   "level": 2,
-   "flavor": "One of yours drops, and your blood is up.",
-   "cost": "Passive",
-   "body": [
-    {
-     "label": "Passive",
-     "text": "Once an encounter, when an enemy you have damaged since the start of your most recent turn goes Down, your Escalation increases by 1."
-    }
-   ],
-   "foundry": {
-    "img": "icons/svg/blood.svg",
-    "rules": [
-     {
-      "ruleType": "atMoment",
-      "moment": "stateChange",
-      "when": [
-       "target:enemy",
-       "target:becomes:down",
-       "self:damaged:target"
+      "name": "Darting Blade",
+      "category": "Archer Feature",
+      "level": 1,
+      "flavor": "You shift the bow to one hand, open a foe with the knife, and are gone before it turns.",
+      "frequency": "Round",
+      "cost": "2 AP",
+      "body": [
+        {
+          "label": "Setup",
+          "text": "You draw a [[Light (property)|Light]] weapon."
+        },
+        {
+          "label": "Special",
+          "text": "You make this Strike with a Light weapon you hold."
+        },
+        {
+          "label": "Attack",
+          "text": "Arms vs. Armor Defense"
+        },
+        {
+          "label": "Tier 1",
+          "text": "[V] [Mod]."
+        },
+        {
+          "label": "Tier 2",
+          "text": "[V] 1[W] + [Mod]."
+        },
+        {
+          "label": "Tier 3",
+          "text": "[V] 1[W] + [Mod]; Staggered (Reactions) (EoT)."
+        },
+        {
+          "label": "Effect",
+          "text": "You Evade 2, then can stow the Light weapon you've drawn."
+        }
       ],
-      "does": "raisesEscalation"
-     }
-    ],
-    "automationNote": "raises Escalation +1 (once per encounter) when an enemy you have damaged since the start of your most recent turn goes Down (by hand: narrow from whole-encounter self:damaged:target).",
-    "automation": "gold"
-   }
-  },
-  {
-   "name": "Volley",
-   "category": "Archer Encounter Action",
-   "level": 2,
-   "flavor": "You send a flight of arrows high, and they come down on everything standing in one patch of ground.",
-   "frequency": "Encounter",
-   "cost": "2 AP",
-   "body": [
-    {
-     "label": "Attack",
-     "text": "Arms vs. Armor Defense"
+      "traits": [
+        "arms",
+        "weapon",
+        "melee",
+        "strike",
+        "archer"
+      ],
+      "distance": "Reach",
+      "target": "One creature",
+      "foundry": {
+        "img": "icons/svg/sword.svg",
+        "folder": "Archer",
+        "automationNote": "draws a carried Light weapon with Setup, makes the Strike (only a Light weapon fits), applies Staggered (EoT) on Tier 3, runs Evade 2, and prompts to stow the drawn weapon afterward.",
+        "weaponNeeds": "light",
+        "automation": "gold",
+        "version": {
+          "sub": [
+            [
+              "@Move[evade|distance:2]",
+              "@Move[evade|distance:2|stow:drawn]"
+            ]
+          ]
+        }
+      }
     },
     {
-     "label": "Tier 1",
-     "text": "[V] [Mod]."
+      "name": "Steady Draw",
+      "category": "Archer Feature",
+      "level": 1,
+      "_note": "2026-11-22 (Lucas, the core rework batch 3, `cards/basic-attacks-redesign.md`): the Archer's line on the shared Basic Attack (above the roll: it changes the damage). 2026-11-25 (Lucas, batch 5: \"A, apply it to Steady Draw\"): the Archer tests dE, a Special once an encounter on a Tier 2 or 3 for the Reaction Point (his sketch: \"you can use 1R when you roll Tier 2 or 3 on this Action to deal 2dE\").",
+      "flavor": "A rattled foe holds still for a heartbeat, and when the arrow finds its mark you let the next fly before it can move.",
+      "cost": "Passive",
+      "body": [
+        {
+          "label": "Passive",
+          "text": "Your [Projectile, Ranged] [[Basic Attack]] gains, above its Attack line: **Strained:** On a Tier 3, this Action deals 1[D] more. **Special:** Once an encounter, when this Action gets a Tier 2 or 3, you can spend 1 AP to deal [[Escalation die|2dE]] more to the target, as the weapon's damage (its pool and subtype)."
+        }
+      ],
+      "foundry": {
+        "img": "icons/svg/target.svg",
+        "folder": "Archer",
+        "automation": "gold",
+        "rules": [
+          {
+            "ruleType": "changesAction",
+            "what": "actionLine",
+            "cardLine": "strainedBefore",
+            "line": "Once an encounter, when this Action gets a Tier 2 or 3, you can spend 1 AP to deal 2dE more to the target, as the weapon's damage (its pool and subtype).",
+            "extraDice": 1,
+            "extraDiceTier": 3,
+            "spendAp": 1,
+            "spendForDice": "2dE",
+            "spendTiers": [
+              2,
+              3
+            ],
+            "when": [
+              "action:name:basic-attack",
+              "action:trait:projectile",
+              "action:trait:ranged"
+            ]
+          }
+        ],
+        "automationNote": "on the Tier 3 of your Basic Attack with a [Projectile, Ranged] weapon against a target already Strained when you roll, its damage rolls 1[D] more; the roll dialog's chip \"1 AP: 2dE more on a Tier 2 or 3\" (off until ticked, once an encounter): on a Tier 2 or 3 it spends 1 AP and adds your Escalation die twice to the damage (d4 at Escalation 1 and 2 ... d12 at 6); on a Tier 1 nothing is spent."
+      }
     },
     {
-     "label": "Tier 2",
-     "text": "[V] 2[W] + [Mod]; Hindered (EoT)."
+      "name": "Harrying Shot",
+      "category": "Archer Feature",
+      "level": 1,
+      "_note": "2026-11-22 (Lucas, the core rework batch 3, `cards/basic-attacks-redesign.md`): the Archer's Power Basic attack (no [Mod] in its damage, Lucas). 2026-12-15 (Lucas): Attack changed to Power vs. Instinct; damage split into [V] Pi + [R] Ps.",
+      "flavor": "You loose a shot meant to rattle, close enough that they flinch.",
+      "frequency": "At-will",
+      "cost": "1 AP",
+      "body": [
+        {
+          "label": "Attack",
+          "text": "Power vs. Instinct DC"
+        },
+        {
+          "label": "Tier 1",
+          "text": "[R] 1d4! Ps."
+        },
+        {
+          "label": "Tier 2",
+          "text": "[V] 1d4! Pi + [R] 1d4! Ps."
+        },
+        {
+          "label": "Tier 3",
+          "text": "[V] 1d6! Pi + [R] 1d4! Ps."
+        },
+        {
+          "label": "Critical",
+          "text": "[V] 1d4! Pi + [R] 1d4! Ps."
+        },
+        {
+          "label": "Bloodied",
+          "text": "On a Tier 3, the target is Daunted of you (EoT)."
+        }
+      ],
+      "traits": [
+        "power",
+        "ranged",
+        "strike",
+        "archer"
+      ],
+      "distance": "10 sq.",
+      "target": "One creature",
+      "foundry": {
+        "img": "icons/svg/target.svg",
+        "folder": "Archer",
+        "automation": "gold",
+        "basicAttack": true,
+        "automationNote": "the damage (Piercing Vigor and Psychic Resolve, each with its own Resist and Weak); its Critical row; the Bloodied line's Daunted after the damage lands on a Bloodied target on a Tier 3."
+      }
     },
     {
-     "label": "Tier 3",
-     "text": "[V] 3[W] + [Mod]; Hindered (EoT)."
-    },
-    {
-     "label": "Critical",
-     "text": "The target is Prone."
-    },
-    {
-     "label": "Effect",
-     "text": "You Evade 2."
-    }
-   ],
-   "traits": [
-    "arms",
-    "weapon",
-    "ranged",
-    "projectile",
-    "area",
-    "strike",
-    "archer"
-   ],
-   "distance": "Weapon (Normal range)",
-   "area": "3 Burst",
-   "target": "All creatures in the Area",
-   "foundry": {
-    "img": "icons/svg/target.svg",
-    "folder": "Archer",
-    "areaCfg": {
-     "targets": "all"
-    },
-    "automationNote": "the Burst within your weapon's range, a roll per creature, 2[W] / 3[W] and Hindered by Tier, Prone on a Critical, then the Evade 2 (the button).",
-    "version": {
-     "after": "@Condition[prone|crit:yes]"
-    },
-    "automation": "gold"
-   }
-  },
-  {
-   "name": "Covering Fire",
-   "category": "Archer Encounter Action",
-   "level": 2,
-   "flavor": "You keep the arrows coming down on one stretch of ground, and nobody crosses it without paying.",
-   "frequency": "Encounter",
-   "cost": "2 AP",
-   "body": [
-    {
-     "label": "Effect",
-     "text": "For 2 rounds, the Area is Difficult Terrain and [[Hazardous Terrain]] for enemies [HT: Entering, Turn, Movement]: [V] damage equal to 2 + your Arms Modifier, of your weapon's subtype."
-    }
-   ],
-   "traits": [
-    "arms",
-    "weapon",
-    "ranged",
-    "projectile",
-    "area",
-    "archer"
-   ],
-   "distance": "Weapon (Normal range)",
-   "area": "3 Burst",
-   "foundry": {
-    "img": "icons/svg/target.svg",
-    "folder": "Archer",
-    "areaCfg": {
-     "targets": "all",
-     "keep": true,
-     "rounds": 2
-    },
-    "automationNote": "the Zone (2 rounds): Difficult Terrain and Hazardous Terrain for enemies (Entering, Turn, Movement): [V] 2 + your Arms Modifier, Pierce (another subtype by hand).",
-    "version": {
-     "fx": {
-      "all": [
-       "{{fx:Covering Fire}}"
+      "name": "Quick Shots",
+      "category": "Archer Hallmark Action",
+      "level": 1,
+      "flavor": "You loose arrow after arrow into one foe before the first has landed.",
+      "frequency": "Round",
+      "cost": "2 or 3 AP",
+      "body": [
+        {
+          "label": "Attack",
+          "text": "Arms vs. Armor Defense"
+        }
+      ],
+      "traits": [
+        "arms",
+        "weapon",
+        "ranged",
+        "projectile",
+        "strike",
+        "archer"
+      ],
+      "distance": "Weapon",
+      "target": "One creature",
+      "foundry": {
+        "img": "icons/svg/target.svg",
+        "folder": "Archer",
+        "automationNote": "1d6! / 2[W] / 3[W] by Tier (3 AP: 1d6! / 3[W] / 4[W] and Hindered (EoT) on the target); on a Critical, the Basic Attack by its button on the card (no AP; a Linked Action, so it isn't a repeat).",
+        "automation": "gold"
+      },
+      "blocks": [
+        {
+          "heading": "2 AP",
+          "body": [
+            {
+              "label": "Tier 1",
+              "text": "[V] 1d6! + [Mod]."
+            },
+            {
+              "label": "Tier 2",
+              "text": "[V] 2[W] + [Mod]."
+            },
+            {
+              "label": "Tier 3",
+              "text": "[V] 3[W] + [Mod]."
+            },
+            {
+              "label": "Critical",
+              "text": "You make a [Projectile, Ranged] [[Basic Attack]]."
+            }
+          ],
+          "foundry": {
+            "critical": "You make a [Projectile, Ranged] @Use[Basic Attack|ap:0|label:Basic Attack]."
+          }
+        },
+        {
+          "heading": "3 AP",
+          "body": [
+            {
+              "label": "",
+              "text": "As the 2 AP Version, but Tier 2 is [V] 3[W] + [Mod] and Tier 3 is [V] 4[W] + [Mod]."
+            },
+            {
+              "label": "Effect",
+              "text": "The target is Hindered (EoT)."
+            }
+          ],
+          "foundry": {
+            "critical": "You make a [Projectile, Ranged] @Use[Basic Attack|ap:0|label:Basic Attack].",
+            "tiers": [
+              "[V] 1d6! + [Mod]",
+              "[V] 3[W] + [Mod]",
+              "[V] 4[W] + [Mod]"
+            ]
+          }
+        }
       ]
-     }
     },
-    "automation": "gold"
-   }
-  },
-  {
-   "name": "Clear Lines",
-   "category": "Archer Escalation Passive",
-   "level": 2,
-   "flavor": "Your friends have learned where not to stand, and you have learned to shoot past their ears.",
-   "escalation": 4,
-   "cost": "Passive",
-   "body": [
     {
-     "label": "Passive",
-     "text": "Your allies give your targets no Cover, and your [Ranged] Actions take no Field Bane for a target Engaged with one of your allies."
-    }
-   ],
-   "foundry": {
-    "img": "icons/svg/target.svg",
-    "automationNote": "your allies give your targets no Cover, and no Field Bane for a target Engaged with an ally, while your Escalation is 4 or more.",
-    "automation": "gold"
-   }
-  },
-  {
-   "name": "Opening Shot",
-   "category": "Archer Escalation Passive",
-   "level": 2,
-   "flavor": "Your arrow staggers the foe, and your ally's blade is already coming.",
-   "escalation": 4,
-   "cost": "Passive",
-   "body": [
+      "name": "Strafe",
+      "category": "Archer Hallmark Action",
+      "level": 1,
+      "flavor": "You run to a better angle and put an arrow into each of up to three foes.",
+      "frequency": "Round",
+      "cost": "2 AP",
+      "body": [
+        {
+          "label": "Setup",
+          "text": "You Advance."
+        },
+        {
+          "label": "Attack",
+          "text": "Arms vs. Armor Defense"
+        },
+        {
+          "label": "Tier 1",
+          "text": "[V] [Mod]."
+        },
+        {
+          "label": "Tier 2",
+          "text": "[V] 1[W] + [Mod]."
+        },
+        {
+          "label": "Tier 3",
+          "text": "[V] 1[W] + [Mod]; Pushed 1."
+        }
+      ],
+      "traits": [
+        "arms",
+        "weapon",
+        "ranged",
+        "projectile",
+        "strike",
+        "archer"
+      ],
+      "distance": "Weapon",
+      "target": "Three creatures",
+      "foundry": {
+        "img": "icons/svg/target.svg",
+        "folder": "Archer",
+        "automationNote": "the Setup's Advance (the button), then up to three creatures, a roll each, Pushed 1 on a Tier 3.",
+        "automation": "gold"
+      }
+    },
     {
-     "label": "Passive",
-     "text": "Once a round, when you get a Tier 3 with a [Ranged, Strike] Action against a creature, one ally who threatens them can spend 1R to make a Basic Attack against them."
-    }
-   ],
-   "foundry": {
-    "img": "icons/svg/target.svg",
-    "automationNote": "on a Tier 3 of a [Ranged, Strike] Action, a line on the card names the allies who threaten the target; the ally's Basic Attack (1R) by hand, once a round.",
-    "automation": "bronze"
-   }
-  },
-  {
-   "name": "One More Arrow",
-   "category": "Archer Escalation Passive",
-   "level": 3,
-   "flavor": "By now your hands move faster than you can think: there is always one more arrow in the air.",
-   "escalation": 6,
-   "cost": "Passive",
-   "body": [
+      "name": "Slip Away",
+      "category": "Archer Hallmark Reaction",
+      "level": 1,
+      "flavor": "Your foe's turn ends with it standing over you, and by the time it looks down you are gone, a different weapon in your hand.",
+      "traits": [
+        "archer"
+      ],
+      "frequency": "Turn",
+      "cost": "1R",
+      "body": [
+        {
+          "label": "Trigger",
+          "text": "An enemy ends their turn adjacent to you."
+        },
+        {
+          "label": "Effect",
+          "text": "You Evade 1. Then you can use [[Interact]] to swap the weapon you hold for another you carry."
+        }
+      ],
+      "target": "The triggering creature",
+      "foundry": {
+        "img": "icons/svg/wing.svg",
+        "folder": "Archer",
+        "trigger": {
+          "moment": "turnEnd",
+          "when": [
+            "user:enemy",
+            {
+              "atMost": [
+                "user:distance",
+                1
+              ]
+            }
+          ]
+        },
+        "reactsTo": "user",
+        "automationNote": "offered by itself in the Reactions message when an enemy ends their turn adjacent to you (after everything at the end of its turn); Use: the Evade 1 starts by itself, and the Interact to swap weapons waits on your HUD as a granted use (free; Cancel skips it).",
+        "automation": "gold",
+        "version": {
+          "fx": {
+            "all": [
+              "{{fx:Slip Away (Interact)}}"
+            ]
+          }
+        }
+      }
+    },
     {
-     "label": "Passive",
-     "text": "Once on each of your turns, when a [Strike] Action of yours deals [W] on a Tier, it deals 1[W] more to each creature on that Tier."
-    }
-   ],
-   "foundry": {
-    "img": "icons/svg/target.svg",
-    "automationNote": "the first [Strike] that deals [W] on each of your turns deals 1[W] more (the damage roll), while your Escalation is 6.",
-    "automation": "gold"
-   }
-  },
-  {
-   "name": "Fleet",
-   "category": "Archer Escalation Passive",
-   "level": 3,
-   "flavor": "Nothing on this field is as fast as you are now.",
-   "escalation": 6,
-   "cost": "Passive",
-   "body": [
+      "name": "Snap Shot",
+      "category": "Archer Hallmark Reaction",
+      "level": 1,
+      "flavor": "A foe lunges for you; you give it one step of ground and an arrow for the trouble.",
+      "frequency": "Round",
+      "cost": "1R",
+      "body": [
+        {
+          "label": "Interrupt",
+          "text": "The target would enter a square adjacent to you."
+        },
+        {
+          "label": "Setup",
+          "text": "You Evade 1."
+        },
+        {
+          "label": "Attack",
+          "text": "Arms vs. Armor Defense"
+        },
+        {
+          "label": "Tier 1",
+          "text": "[V] [Mod]."
+        },
+        {
+          "label": "Tier 2",
+          "text": "[V] 1[W]."
+        },
+        {
+          "label": "Tier 3",
+          "text": "[V] 1[W] + [Mod]."
+        }
+      ],
+      "traits": [
+        "arms",
+        "weapon",
+        "ranged",
+        "projectile",
+        "strike",
+        "archer"
+      ],
+      "distance": "Weapon",
+      "target": "One enemy",
+      "foundry": {
+        "img": "icons/svg/target.svg",
+        "folder": "Archer",
+        "trigger": {
+          "moment": "entering",
+          "when": [
+            "user:enemy",
+            {
+              "atMost": [
+                "user:distance",
+                1
+              ]
+            }
+          ]
+        },
+        "reactsTo": "user",
+        "automationNote": "offered by itself in the Reactions message when an enemy would enter a square adjacent to you (Move back: it stops before that square), once a round; Use: the Setup's Evade 1 (the bottom bar, optional), then the shot (Tier 1 [V] [Mod], Tier 2 [V] 1[W], Tier 3 [V] 1[W] + [Mod]).",
+        "automation": "silver"
+      }
+    },
     {
-     "label": "Passive",
-     "text": "Each Evade of yours moves you 1 more square, and your Evades can enter Difficult Terrain."
+      "name": "Lean and Loose",
+      "category": "Archer Escalation Passive",
+      "level": 1,
+      "flavor": "A wall is a quiver's best friend: you are out, the arrow is gone, and you are back.",
+      "escalation": 2,
+      "cost": "Passive",
+      "body": [
+        {
+          "label": "Passive",
+          "text": "The [[Lean]] Action costs you 0 AP."
+        }
+      ],
+      "foundry": {
+        "img": "icons/svg/eye.svg",
+        "rules": [
+          {
+            "ruleType": "changesAction",
+            "what": "apCost",
+            "toAp": 0,
+            "when": [
+              "action:name:lean",
+              {
+                "equals": [
+                  "action:ap",
+                  1
+                ]
+              },
+              {
+                "atLeast": [
+                  "self:escalation",
+                  2
+                ]
+              }
+            ]
+          }
+        ],
+        "automationNote": "Lean costs 0 AP while your Escalation is 2 or more.",
+        "automation": "gold"
+      }
+    },
+    {
+      "name": "Blade and Bow",
+      "category": "Archer Escalation Passive",
+      "level": 1,
+      "flavor": "Arrow, knife, arrow: each sets up the next.",
+      "escalation": 2,
+      "cost": "Passive",
+      "body": [
+        {
+          "label": "Passive",
+          "text": "Once on each of your turns, when you use a [Melee, Strike] Action after a [Ranged, Strike] Action this turn, or a [Ranged, Strike] Action after a [Melee, Strike] Action this turn, it gains 1 Boon."
+        }
+      ],
+      "foundry": {
+        "img": "icons/svg/sword.svg",
+        "automationNote": "Not automated yet: add the Boon by hand, once on each of your turns, on a [Melee, Strike] Action after a [Ranged, Strike] one this turn (or the reverse), while your Escalation is 2 or more. Its rule waits for a fact the engine doesn't have (the last Strike's traits).",
+        "automation": "bronze"
+      }
+    },
+    {
+      "name": "Thrill of the Kill",
+      "category": "Archer Feature",
+      "level": 2,
+      "flavor": "One of yours drops, and your blood is up.",
+      "cost": "Passive",
+      "body": [
+        {
+          "label": "Passive",
+          "text": "Once an encounter, when an enemy you have damaged since the start of your most recent turn goes Down, your Escalation increases by 1."
+        }
+      ],
+      "foundry": {
+        "img": "icons/svg/blood.svg",
+        "rules": [
+          {
+            "ruleType": "atMoment",
+            "moment": "stateChange",
+            "when": [
+              "target:enemy",
+              "target:becomes:down",
+              "self:damaged:target"
+            ],
+            "does": "raisesEscalation"
+          }
+        ],
+        "automationNote": "raises Escalation +1 (once per encounter) when an enemy you have damaged since the start of your most recent turn goes Down (by hand: narrow from whole-encounter self:damaged:target).",
+        "automation": "gold"
+      }
+    },
+    {
+      "name": "Volley",
+      "category": "Archer Encounter Action",
+      "level": 2,
+      "flavor": "You send a flight of arrows high, and they come down on everything standing in one patch of ground.",
+      "frequency": "Encounter",
+      "cost": "2 AP",
+      "body": [
+        {
+          "label": "Attack",
+          "text": "Arms vs. Armor Defense"
+        },
+        {
+          "label": "Tier 1",
+          "text": "[V] [Mod]."
+        },
+        {
+          "label": "Tier 2",
+          "text": "[V] 2[W] + [Mod]; Hindered (EoT)."
+        },
+        {
+          "label": "Tier 3",
+          "text": "[V] 3[W] + [Mod]; Hindered (EoT)."
+        },
+        {
+          "label": "Critical",
+          "text": "The target is Prone."
+        },
+        {
+          "label": "Effect",
+          "text": "You Evade 2."
+        }
+      ],
+      "traits": [
+        "arms",
+        "weapon",
+        "ranged",
+        "projectile",
+        "area",
+        "strike",
+        "archer"
+      ],
+      "distance": "Weapon (Normal range)",
+      "area": "3 Burst",
+      "target": "All creatures in the Area",
+      "foundry": {
+        "img": "icons/svg/target.svg",
+        "folder": "Archer",
+        "areaCfg": {
+          "targets": "all"
+        },
+        "automationNote": "the Burst within your weapon's range, a roll per creature, 2[W] / 3[W] and Hindered by Tier, Prone on a Critical, then the Evade 2 (the button).",
+        "version": {
+          "after": "@Condition[prone|crit:yes]"
+        },
+        "automation": "gold"
+      }
+    },
+    {
+      "name": "Covering Fire",
+      "category": "Archer Encounter Action",
+      "level": 2,
+      "flavor": "You keep the arrows coming down on one stretch of ground, and nobody crosses it without paying.",
+      "frequency": "Encounter",
+      "cost": "2 AP",
+      "body": [
+        {
+          "label": "Effect",
+          "text": "For 2 rounds, the Area is Difficult Terrain and [[Hazardous Terrain]] for enemies [HT: Entering, Turn, Movement]: [V] damage equal to 2 + your Arms Modifier, of your weapon's subtype."
+        }
+      ],
+      "traits": [
+        "arms",
+        "weapon",
+        "ranged",
+        "projectile",
+        "area",
+        "archer"
+      ],
+      "distance": "Weapon (Normal range)",
+      "area": "3 Burst",
+      "foundry": {
+        "img": "icons/svg/target.svg",
+        "folder": "Archer",
+        "areaCfg": {
+          "targets": "all",
+          "keep": true,
+          "rounds": 2
+        },
+        "automationNote": "the Zone (2 rounds): Difficult Terrain and Hazardous Terrain for enemies (Entering, Turn, Movement): [V] 2 + your Arms Modifier, Pierce (another subtype by hand).",
+        "version": {
+          "fx": {
+            "all": [
+              "{{fx:Covering Fire}}"
+            ]
+          }
+        },
+        "automation": "gold"
+      }
+    },
+    {
+      "name": "Clear Lines",
+      "category": "Archer Escalation Passive",
+      "level": 2,
+      "flavor": "Your friends have learned where not to stand, and you have learned to shoot past their ears.",
+      "escalation": 4,
+      "cost": "Passive",
+      "body": [
+        {
+          "label": "Passive",
+          "text": "Your allies give your targets no Cover, and your [Ranged] Actions take no Field Bane for a target Engaged with one of your allies."
+        }
+      ],
+      "foundry": {
+        "img": "icons/svg/target.svg",
+        "automationNote": "your allies give your targets no Cover, and no Field Bane for a target Engaged with an ally, while your Escalation is 4 or more.",
+        "automation": "gold"
+      }
+    },
+    {
+      "name": "Opening Shot",
+      "category": "Archer Escalation Passive",
+      "level": 2,
+      "flavor": "Your arrow staggers the foe, and your ally's blade is already coming.",
+      "escalation": 4,
+      "cost": "Passive",
+      "body": [
+        {
+          "label": "Passive",
+          "text": "Once a round, when you get a Tier 3 with a [Ranged, Strike] Action against a creature, one ally who threatens them can spend 1R to make a Basic Attack against them."
+        }
+      ],
+      "foundry": {
+        "img": "icons/svg/target.svg",
+        "automationNote": "on a Tier 3 of a [Ranged, Strike] Action, a line on the card names the allies who threaten the target; the ally's Basic Attack (1R) by hand, once a round.",
+        "automation": "bronze"
+      }
+    },
+    {
+      "name": "One More Arrow",
+      "category": "Archer Escalation Passive",
+      "level": 3,
+      "flavor": "By now your hands move faster than you can think: there is always one more arrow in the air.",
+      "escalation": 6,
+      "cost": "Passive",
+      "body": [
+        {
+          "label": "Passive",
+          "text": "Once on each of your turns, when a [Strike] Action of yours deals [W] on a Tier, it deals 1[W] more to each creature on that Tier."
+        }
+      ],
+      "foundry": {
+        "img": "icons/svg/target.svg",
+        "automationNote": "the first [Strike] that deals [W] on each of your turns deals 1[W] more (the damage roll), while your Escalation is 6.",
+        "automation": "gold"
+      }
+    },
+    {
+      "name": "Fleet",
+      "category": "Archer Escalation Passive",
+      "level": 3,
+      "flavor": "Nothing on this field is as fast as you are now.",
+      "escalation": 6,
+      "cost": "Passive",
+      "body": [
+        {
+          "label": "Passive",
+          "text": "Each Evade of yours moves you 1 more square, and your Evades can enter Difficult Terrain."
+        }
+      ],
+      "foundry": {
+        "img": "icons/svg/wing.svg",
+        "rules": [
+          {
+            "ruleType": "changesAction",
+            "what": "evadeSquares",
+            "squares": 1,
+            "when": [
+              {
+                "atLeast": [
+                  "self:escalation",
+                  6
+                ]
+              }
+            ]
+          }
+        ],
+        "automationNote": "each Evade button moves you 1 more square while your Escalation is 6; entering Difficult Terrain with an Evade by hand.",
+        "automation": "silver"
+      }
     }
-   ],
-   "foundry": {
-    "img": "icons/svg/wing.svg",
-    "rules": [
-     {
-      "ruleType": "changesAction",
-      "what": "evadeSquares",
-      "squares": 1,
-      "when": [
-       {
-        "atLeast": [
-         "self:escalation",
-         6
-        ]
-       }
-      ]
-     }
-    ],
-    "automationNote": "each Evade button moves you 1 more square while your Escalation is 6; entering Difficult Terrain with an Evade by hand.",
-    "automation": "silver"
-   }
-  }
- ]
+  ]
 }

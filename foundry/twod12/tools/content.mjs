@@ -331,24 +331,6 @@ add("effects", "effect", "Covering Fire (+1 Defense)", "icons/svg/shield.svg", f
   [{ ruleType: "stats", stat: "defense", defense: "every", amount: 1, countsAs: "bonus" }]
 ), "Archer");
 add("effects", "effect", "Covering Fire", "icons/svg/target.svg", { description: "<p>The covered ground (2 rounds): Difficult Terrain and Hazardous Terrain for enemies (Entering, Turn, Movement): [V] 2 + the origin's Weapon Modifier.</p>", where: "onMap", zone: { area: "fromAction", shape: "emanation", size: 2, inside: [{ row: "hazardousTerrain", affects: "enemies", patterns: ["entering", "turn", "movement"], damage: [{ dice: "2 + @origin.wpn", pool: "B", subtype: "W" }] }, { row: "difficultTerrain", affects: "enemies" }], outlineColor: "#c0603a", fillColor: "#c0603a" }, ends: { duration: { until: "rounds", rounds: 2 } } }, "Archer");
-// Leftover Spotter effects (moved to DEPRECATED in Pack 2; kept in deprecatedDocs for machinery tests, authored with canonical rules)
-add("effects", "effect", "Called-Out", "icons/svg/eye.svg", fxSys(
-  "<p>For 1 round, this creature's enemies perceive them one step better: Hidden as Obscured, Obscured as Clear (Spotter, Call Out).</p>",
-  [{ ruleType: "senses", perceivedShift: -1, perceivedBy: "enemies", exceptOrigin: true }],
-  { ends: { duration: { until: "rounds", rounds: 1 } } }
-), "Archer");
-add("effects", "effect", "Find the Gap", "icons/svg/target.svg", fxSys(
-  "<p>Your next [Ranged, Strike] Action this turn ignores the Banes of far and maximum range, and counts each target's Cover as one level lower, Total stays Total (Spotter, Find the Gap).</p>",
-  [
-    { ruleType: "rolls", whoseRolls: "theirs", ignores: { oneCoverLevel: true, rangeBanes: "all" }, when: ["action:trait:ranged", "action:trait:strike"] }
-  ],
-  { ends: { duration: { until: "endOfTurn" }, theyUseAction: { when: ["action:trait:ranged", "action:trait:strike"] } }, appliedToUser: true }
-), "Archer");
-add("effects", "effect", "Keep Low", "icons/svg/shield.svg", fxSys(
-  "<p>For 1 round, against each creature you have Cover from, your Cover is one level higher, up to High (Spotter, Keep Low).</p>",
-  [{ ruleType: "rolls", whoseRolls: "theirs", raisesOwnCover: true }],
-  { ends: { duration: { until: "rounds", rounds: 1 } }, appliedToUser: true }
-), "Archer");
 // v0.0.831 (the second playtest set, 2026-12-18; book, Chapter 14, "Ash Priest"): Sermon of Ash's Aura gives this to the priest and its allies inside
 add("effects", "effect", "Sermon of Ash (Boon on Saves)", "icons/svg/aura.svg", fxSys(
   "<p>1 Boon on Saves while inside the Ash Priest's Aura (Sermon of Ash).</p>",
@@ -700,32 +682,6 @@ FX("Consecrated Ground (1 Bane)", "icons/svg/sun.svg", fxSys(
   ]
 ));
 FX("Consecrated Ground", "icons/svg/sun.svg", { description: "<p>The consecrated ground (3 rounds): Difficult Terrain for enemies; you and your allies who start a turn in it gain Guard equal to 2 + your Power Modifier.</p>", where: "onMap", zone: { area: "fromAction", shape: "emanation", size: 2, inside: [{ row: "difficultTerrain", affects: "enemies" }, { row: "gainsGuard", affects: "allies", alsoOrigin: true, amount: "@origin.pow + 2" }], outlineColor: "#d4a62a", fillColor: "#d4a62a" }, ends: { duration: { until: "rounds", rounds: 3 } } });
-FX("Kindle (Bright light 3)", "icons/svg/light.svg", fxSys(
-  "<p>You shed Bright light 3 (Dim light 3 more), EoE (Lantern of Faith, Kindle).</p>",
-  [
-    { ruleType: "senses", light: { bright: 3, dim: 3, color: "#ffd27a", alpha: 0.2, animation: { type: "sunburst", speed: 2, intensity: 3 } } }
-  ],
-  { ends: { duration: { until: "endOfEncounter" } }, appliedToUser: true }
-));
-FX("Reveal (Bright light 1)", "icons/svg/light.svg", fxSys(
-  "<p>The creature sheds Bright light 1 (Dim light 1 more) for 1 round (Lantern of Faith, Reveal).</p>",
-  [
-    { ruleType: "senses", light: { bright: 1, dim: 1, color: "#ffd27a", alpha: 0.2, animation: { type: "sunburst", speed: 2, intensity: 3 } } }
-  ],
-  { ends: { duration: { until: "rounds", rounds: 1 } } }
-));
-FX("Brace", "icons/svg/statue.svg", { description: "<p>For 1 round, the squares in a 1 Emanation around where you stood are Difficult Terrain for enemies (Hold the Line, Brace). They stay where they are if you move.</p>", where: "onMap", zone: { area: "setHere", shape: "emanation", size: 1, inside: [{ row: "difficultTerrain", affects: "enemies" }], outlineColor: "#9aa3ad", fillColor: "#9aa3ad" }, ends: { duration: { until: "rounds", rounds: 1 } } });
-FX("Courage (ignore Daunted)", "icons/svg/aura.svg", fxSys(
-  "<p>You ignore the Daunted condition while inside Courage's Aura.</p>",
-  [{ ruleType: "rolls", whoseRolls: "theirs", ignores: { conditions: ["daunted"] } }]
-));
-FX("Courage", "icons/svg/aura.svg", fxSys(
-  "<p>For 1 round, an Aura 3 around you: you and your allies in it ignore the Daunted condition (Commandment, Courage).</p>",
-  [
-    { ruleType: "aura", size: 3, inside: [{ row: "givesEffect", affects: "allies", alsoOrigin: true, effect: { uuid: uuidOf("effects", "Courage (ignore Daunted)") } }], outlineColor: "#d4a62a", fillColor: "#d4a62a" }
-  ],
-  { ends: { duration: { until: "rounds", rounds: 1 } }, appliedToUser: true }
-));
 
 // Effects the Paladin's cards apply
 FX("Divine Power (1 Bane)", "icons/svg/degen.svg", fxSys(
@@ -1179,9 +1135,7 @@ for (const d of docs) if (d.type === "feature" && (/escalation/i.test(d.system.c
 // cards" folders), the Talents (set aside in the book) and what they grant, the placeholder weapons and their Techniques, the test Zone, Divine
 // Connection, the Bandit Thug (not in the book). They are written to foundry/deprecated/ (tools/dump-deprecated.mjs; Foundry's own data, ready to
 // import) and kept here as deprecatedDocs / deprecatedActors for the tests of the machinery they exercised.
-export const REMOVED_B5 = ["Lantern of Faith", "Hold the Line", "Commandment", "Footwork", "Trick Shots", "Spotter",
-  "Kindle (Bright light 3)", "Reveal (Bright light 1)", "Brace", "Courage (ignore Daunted)", "Courage",
-  "Called-Out", "Find the Gap", "Keep Low",
+export const REMOVED_B5 = [
   "Armor of Faith", "Roving Judgment", "Weight of Judgment", "Tireless Vigil", "Reckoning", "Hallowed Stance",
   "Lean and Loose", "Blade and Bow", "Clear Lines", "Opening Shot", "One More Arrow", "Fleet"];
 export const DEPRECATED = {

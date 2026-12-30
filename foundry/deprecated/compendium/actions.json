@@ -8,8 +8,7 @@
    "category": "Sharpshooter",
    "level": 1,
    "traits": [
-    "focus",
-    "self"
+    "focus"
    ],
    "frequency": "round",
    "distance": "self",
@@ -23,7 +22,7 @@
      "x1": "",
      "x2": "",
      "x3": "",
-     "effects": "You gain 1 Boon on your next [Ranged, Shot, Strike, Weapon] Action.",
+     "effects": "You gain 1 Boon on your next [Ranged, Projectile, Strike, Weapon] Action.",
      "fx": {
       "all": [
        {
@@ -45,7 +44,7 @@
      "x1": "",
      "x2": "",
      "x3": "",
-     "effects": "You gain 2 Boons on your next [Ranged, Shot, Strike, Weapon] Action.",
+     "effects": "You gain 2 Boons on your next [Ranged, Projectile, Strike, Weapon] Action.",
      "fx": {
       "all": [
        {
@@ -58,8 +57,7 @@
       "t3": []
      }
     }
-   ],
-   "flavor": "You slow your breath and let the world narrow to one point."
+   ]
   },
   "flags": {}
  },
@@ -73,7 +71,7 @@
    "level": 1,
    "traits": [
     "divine",
-    "magic"
+    "power"
    ],
    "frequency": "round",
    "targets": "One / one / two creatures",
@@ -185,8 +183,7 @@
       "t3": []
      }
     }
-   ],
-   "flavor": "You name a foe, and your god listens."
+   ]
   },
   "flags": {}
  },
@@ -200,7 +197,7 @@
    "level": 1,
    "traits": [
     "divine",
-    "magic"
+    "power"
    ],
    "frequency": "turn",
    "reaction": true,
@@ -311,8 +308,7 @@
      },
      "critical": "The target is Vulnerable 1 for 1 round."
     }
-   ],
-   "flavor": "The hand that strikes the faithful is burned for its trouble."
+   ]
   },
   "flags": {}
  },
@@ -326,7 +322,7 @@
    "level": 1,
    "traits": [
     "divine",
-    "magic"
+    "power"
    ],
    "frequency": "round",
    "targets": "One / two creatures",
@@ -366,8 +362,7 @@
       "t3": []
      }
     }
-   ],
-   "flavor": "You call them out, and they cannot look away."
+   ]
   },
   "flags": {}
  },
@@ -659,8 +654,7 @@
      "mode": "power",
      "critical": "The target is Pushed 3."
     }
-   ],
-   "flavor": "They struck you. Your god strikes back."
+   ]
   },
   "flags": {}
  },
@@ -697,8 +691,7 @@
       "t3": []
      }
     }
-   ],
-   "flavor": "Your voice carries further than the fight."
+   ]
   },
   "flags": {}
  },
@@ -712,7 +705,7 @@
    "level": 1,
    "traits": [
     "divine",
-    "magic"
+    "power"
    ],
    "frequency": "round",
    "escalation": 2,
@@ -758,8 +751,7 @@
       "t3": []
      }
     }
-   ],
-   "flavor": "The verdict is not yours to give, only to deliver."
+   ]
   },
   "flags": {}
  },
@@ -855,8 +847,7 @@
       "t3": []
      }
     }
-   ],
-   "flavor": "You make a small piece of the world your god's, and it holds."
+   ]
   },
   "flags": {}
  },
@@ -870,7 +861,7 @@
    "level": 1,
    "traits": [
     "ranged",
-    "shot",
+    "projectile",
     "strike",
     "weapon"
    ],
@@ -898,8 +889,7 @@
       "t3": []
      }
     }
-   ],
-   "flavor": "You loose before they take the second step."
+   ]
   },
   "flags": {}
  },
@@ -913,7 +903,7 @@
    "level": 1,
    "traits": [
     "ranged",
-    "shot",
+    "projectile",
     "strike",
     "weapon"
    ],
@@ -991,8 +981,7 @@
       "t3": []
      }
     }
-   ],
-   "flavor": "A shot at the knee is worth two in the chest."
+   ]
   },
   "flags": {}
  },
@@ -1005,10 +994,10 @@
    "category": "Archer Feature",
    "level": 1,
    "traits": [
-    "focus",
-    "self"
+    "focus"
    ],
    "frequency": "round",
+   "distance": "self",
    "versions": [
     {
      "ap": 1,
@@ -1027,8 +1016,7 @@
       "t3": []
      }
     }
-   ],
-   "flavor": "You see the gap in the wall, and the shot goes through it."
+   ]
   },
   "flags": {}
  },
@@ -1042,7 +1030,7 @@
    "level": 1,
    "traits": [
     "ranged",
-    "shot",
+    "projectile",
     "weapon"
    ],
    "frequency": "round",
@@ -1066,8 +1054,7 @@
       "t3": []
      }
     }
-   ],
-   "flavor": "They keep their heads down while your friends close in."
+   ]
   },
   "flags": {}
  },
@@ -1080,8 +1067,7 @@
    "category": "Archer Escalation",
    "level": 1,
    "traits": [
-    "focus",
-    "self"
+    "focus"
    ],
    "frequency": "round",
    "distance": "self",
@@ -1096,7 +1082,7 @@
      "x1": "",
      "x2": "",
      "x3": "",
-     "effects": "Your next [Shot, Strike] gains 1 Boon, and all of the weapon's ranges increase by 5.",
+     "effects": "Your next [Projectile, Strike] gains 1 Boon, and all of the weapon's ranges increase by 5.",
      "fx": {
       "all": [],
       "t1": [],
@@ -1104,8 +1090,7 @@
       "t3": []
      }
     }
-   ],
-   "flavor": "Breathe in. Breathe out. Loose."
+   ]
   },
   "flags": {}
  },
@@ -1118,8 +1103,7 @@
    "category": "Archer Escalation",
    "level": 1,
    "traits": [
-    "focus",
-    "self"
+    "focus"
    ],
    "frequency": "round",
    "distance": "self",
@@ -1134,7 +1118,7 @@
      "x1": "",
      "x2": "",
      "x3": "",
-     "effects": "Your next [Shot, Strike] is Favored and @Condition[empowered|value:2], and ignores Cover.",
+     "effects": "Your next [Projectile, Strike] is Favored and @Condition[empowered|value:2], and ignores Cover.",
      "fx": {
       "all": [],
       "t1": [],
@@ -1142,8 +1126,7 @@
       "t3": []
      }
     }
-   ],
-   "flavor": "The arrow has already landed. You have only to release it."
+   ]
   },
   "flags": {}
  },
@@ -1156,6 +1139,7 @@
    "category": "Weapon Technique",
    "level": 0,
    "traits": [
+    "arms",
     "melee",
     "strike",
     "weapon"
@@ -1228,6 +1212,7 @@
    "category": "Weapon Technique",
    "level": 0,
    "traits": [
+    "arms",
     "melee",
     "strike",
     "weapon"
@@ -1300,6 +1285,7 @@
    "category": "Weapon Technique",
    "level": 0,
    "traits": [
+    "arms",
     "melee",
     "strike",
     "weapon"
@@ -1372,6 +1358,7 @@
    "category": "Weapon Technique",
    "level": 0,
    "traits": [
+    "arms",
     "melee",
     "strike",
     "weapon"
@@ -1421,7 +1408,7 @@
      ],
      "x1": "",
      "x2": "",
-     "x3": "its next [Strike] Action takes 1 Pressure Bane (EoT).",
+     "x3": "its next [Strike] Action takes 1 Bane (Pressure) (EoT).",
      "effects": "",
      "fx": {
       "all": [],
@@ -1444,6 +1431,7 @@
    "category": "Weapon Technique",
    "level": 0,
    "traits": [
+    "arms",
     "melee",
     "strike",
     "weapon"
@@ -1516,6 +1504,7 @@
    "category": "Weapon Technique",
    "level": 0,
    "traits": [
+    "arms",
     "melee",
     "strike",
     "weapon"
@@ -1588,6 +1577,7 @@
    "category": "Weapon Technique",
    "level": 0,
    "traits": [
+    "arms",
     "melee",
     "strike",
     "weapon"
@@ -1660,6 +1650,7 @@
    "category": "Weapon Technique",
    "level": 0,
    "traits": [
+    "arms",
     "melee",
     "strike",
     "weapon"
@@ -1732,8 +1723,9 @@
    "category": "Weapon Technique",
    "level": 0,
    "traits": [
+    "arms",
+    "projectile",
     "ranged",
-    "shot",
     "strike",
     "weapon"
    ],
@@ -1805,8 +1797,9 @@
    "category": "Weapon Technique",
    "level": 0,
    "traits": [
+    "arms",
+    "projectile",
     "ranged",
-    "shot",
     "strike",
     "weapon"
    ],
@@ -1879,7 +1872,8 @@
    "category": "Weapon Technique",
    "level": 0,
    "traits": [
-    "gun",
+    "arms",
+    "firearm",
     "ranged",
     "strike",
     "weapon"
@@ -1952,7 +1946,8 @@
    "category": "Weapon Technique",
    "level": 0,
    "traits": [
-    "gun",
+    "arms",
+    "firearm",
     "ranged",
     "strike",
     "weapon"
@@ -2026,8 +2021,8 @@
    "level": 1,
    "traits": [
     "area",
+    "arms",
     "melee",
-    "self",
     "strike",
     "weapon"
    ],
@@ -2138,9 +2133,7 @@
   "system": {
    "category": "Combat Talent",
    "level": 1,
-   "traits": [
-    "self"
-   ],
+   "traits": [],
    "targets": "",
    "distance": "self",
    "frequency": "encounter",
@@ -2182,6 +2175,7 @@
    "category": "Brawler",
    "level": 1,
    "traits": [
+    "arms",
     "melee",
     "strike",
     "weapon"
@@ -2257,6 +2251,7 @@
    "category": "Kickboxer",
    "level": 1,
    "traits": [
+    "arms",
     "melee",
     "strike",
     "weapon"
@@ -2332,6 +2327,7 @@
    "category": "Combat Talent",
    "level": 1,
    "traits": [
+    "arms",
     "ranged",
     "strike",
     "weapon"
@@ -2378,6 +2374,7 @@
    "category": "Mobility Talent",
    "level": 1,
    "traits": [
+    "arms",
     "melee",
     "strike",
     "weapon"
@@ -2464,8 +2461,7 @@
    "level": 0,
    "traits": [
     "divine",
-    "magic",
-    "self"
+    "power"
    ],
    "targets": "",
    "distance": "self",
@@ -2598,281 +2594,6 @@
   "flags": {}
  },
  {
-  "name": "Lantern of Faith",
-  "type": "action",
-  "img": "icons/svg/light.svg",
-  "folder": "Paladin",
-  "system": {
-   "category": "Paladin Art",
-   "level": 1,
-   "traits": [
-    "divine"
-   ],
-   "targets": "",
-   "distance": "self",
-   "frequency": "round",
-   "versions": [
-    {
-     "ap": 1,
-     "noTiers": true,
-     "t1": [],
-     "t2": [],
-     "t3": [],
-     "x1": "",
-     "x2": "",
-     "x3": "",
-     "effects": "You shed @Book[Bright]{Bright light} 3 (EoE).",
-     "fx": {
-      "all": [
-       {
-        "uuid": "Compendium.twod12.effects.Item.WsTXi2ccSQzPpQyQ",
-        "mode": "auto"
-       }
-      ],
-      "t1": [],
-      "t2": [],
-      "t3": []
-     },
-     "mode": "Kindle"
-    },
-    {
-     "ap": 1,
-     "noTiers": true,
-     "t1": [],
-     "t2": [],
-     "t3": [],
-     "x1": "",
-     "x2": "",
-     "x3": "",
-     "effects": "The target sheds @Book[Bright]{Bright light} 1 (1 round).",
-     "fx": {
-      "all": [
-       {
-        "uuid": "Compendium.twod12.effects.Item.rYGpAASaODuivvQ2",
-        "mode": "auto"
-       }
-      ],
-      "t1": [],
-      "t2": [],
-      "t3": []
-     },
-     "mode": "Reveal",
-     "modeDistance": "5",
-     "modeTargets": "One creature you perceive"
-    },
-    {
-     "ap": 1,
-     "noTiers": false,
-     "t1": [],
-     "t2": [],
-     "t3": [],
-     "x1": "@Condition[half-blinded|eot]{Half-Blinded (EoT)}",
-     "x2": "@Condition[half-blinded|eot]{Half-Blinded (EoT)}",
-     "x3": "No effect.",
-     "effects": "",
-     "fx": {
-      "all": [],
-      "t1": [],
-      "t2": [],
-      "t3": []
-     },
-     "mode": "Glare",
-     "orTiers": "12",
-     "tiersWritten": "12",
-     "modeTraits": [
-      "magic",
-      "save"
-     ],
-     "modeDistance": "5",
-     "modeTargets": "One enemy you can see",
-     "modeVs": "instinct"
-    }
-   ],
-   "flavor": "You call your god's light: around you, onto a foe, or into a foe's eyes.",
-   "structure": true,
-   "automation": "gold",
-   "automationNote": "the Mode's pick; Kindle and Reveal light the token (an effect); Glare's Instinct Save and Half-Blinded (EoT)."
-  },
-  "flags": {}
- },
- {
-  "name": "Hold the Line",
-  "type": "action",
-  "img": "icons/svg/statue.svg",
-  "folder": "Paladin",
-  "system": {
-   "category": "Paladin Art",
-   "level": 1,
-   "traits": [],
-   "targets": "",
-   "distance": "self",
-   "frequency": "round",
-   "versions": [
-    {
-     "ap": 1,
-     "noTiers": true,
-     "t1": [],
-     "t2": [],
-     "t3": [],
-     "x1": "",
-     "x2": "",
-     "x3": "",
-     "effects": "The squares adjacent to you now are Difficult Terrain for enemies (1 round). They stay where they are if you move.",
-     "fx": {
-      "all": [
-       {
-        "uuid": "Compendium.twod12.effects.Item.izjEIErljLTIY8O1",
-        "mode": "auto"
-       }
-      ],
-      "t1": [],
-      "t2": [],
-      "t3": []
-     },
-     "mode": "Brace"
-    },
-    {
-     "ap": 1,
-     "noTiers": true,
-     "t1": [],
-     "t2": [],
-     "t3": [],
-     "x1": "",
-     "x2": "",
-     "x3": "",
-     "effects": "You and the target @Swap[]{swap squares}. Each of you is moved by a Reposition.",
-     "fx": {
-      "all": [],
-      "t1": [],
-      "t2": [],
-      "t3": []
-     },
-     "mode": "Trade Places",
-     "modeDistance": "reach",
-     "modeTargets": "One willing ally of your Size"
-    },
-    {
-     "ap": 1,
-     "noTiers": true,
-     "t1": [],
-     "t2": [],
-     "t3": [],
-     "x1": "",
-     "x2": "",
-     "x3": "",
-     "effects": "@Move[reposition|distance:2] the target.",
-     "fx": {
-      "all": [],
-      "t1": [],
-      "t2": [],
-      "t3": []
-     },
-     "mode": "Rescue",
-     "modeDistance": "reach",
-     "modeTargets": "One willing ally"
-    }
-   ],
-   "flavor": "You plant yourself where the fight is worst: you crowd the ground at your feet, trade places with an ally, or carry one clear.",
-   "structure": true,
-   "automation": "gold",
-   "automationNote": "the Mode's pick; Brace places a fixed 1-round Zone on the adjacent squares (Difficult Terrain for enemies; stays put if you move); Trade Places (Swap button, Size checked); Rescue's Reposition 2."
-  },
-  "flags": {}
- },
- {
-  "name": "Commandment",
-  "type": "action",
-  "img": "icons/svg/sound.svg",
-  "folder": "Paladin",
-  "system": {
-   "category": "Paladin Art",
-   "level": 1,
-   "traits": [
-    "divine"
-   ],
-   "targets": "",
-   "distance": "self",
-   "frequency": "round",
-   "versions": [
-    {
-     "ap": 1,
-     "noTiers": true,
-     "t1": [],
-     "t2": [],
-     "t3": [],
-     "x1": "",
-     "x2": "",
-     "x3": "",
-     "effects": "The target is @Condition[taunted|rounds:1]{Taunted} by you (1 round).",
-     "fx": {
-      "all": [],
-      "t1": [],
-      "t2": [],
-      "t3": []
-     },
-     "after": "@Condition[taunted|rounds:1]",
-     "mode": "Challenge",
-     "modeDistance": "5",
-     "modeTargets": "One enemy"
-    },
-    {
-     "ap": 1,
-     "noTiers": true,
-     "t1": [],
-     "t2": [],
-     "t3": [],
-     "x1": "",
-     "x2": "",
-     "x3": "",
-     "effects": "An @Book[Aura]{Aura} 3 around you (1 round): you and your allies in it ignore the Daunted condition.",
-     "fx": {
-      "all": [
-       {
-        "uuid": "Compendium.twod12.effects.Item.Xv8OlOd0MYAxGBBx",
-        "mode": "auto"
-       }
-      ],
-      "t1": [],
-      "t2": [],
-      "t3": []
-     },
-     "mode": "Courage"
-    },
-    {
-     "ap": 1,
-     "noTiers": false,
-     "t1": [],
-     "t2": [],
-     "t3": [],
-     "x1": "@Condition[prone]",
-     "x2": "@Condition[hindered|eot]",
-     "x3": "No effect.",
-     "effects": "",
-     "fx": {
-      "all": [],
-      "t1": [],
-      "t2": [],
-      "t3": []
-     },
-     "mode": "Kneel",
-     "tiersWritten": "12",
-     "modeTraits": [
-      "magic",
-      "save"
-     ],
-     "modeDistance": "5",
-     "modeTargets": "One enemy",
-     "modeVs": "appeal"
-    }
-   ],
-   "flavor": "You speak with your god's authority: you call a foe to face you, steady the hearts around you, or order a foe to its knees.",
-   "structure": true,
-   "automation": "gold",
-   "automationNote": "the Mode's pick; Challenge's Taunted (1 round); Kneel's Appeal Save (Prone on Tier 1, Hindered on Tier 2); Courage Aura 3 (1 round) ignoring Daunted's Banes and movement limit."
-  },
-  "flags": {}
- },
- {
   "name": "Reckoning",
   "type": "action",
   "img": "icons/svg/sun.svg",
@@ -2883,9 +2604,8 @@
    "traits": [
     "area",
     "divine",
-    "magic",
-    "save",
-    "self"
+    "power",
+    "save"
    ],
    "targets": "All enemies in the Area",
    "frequency": "encounter",
@@ -2928,327 +2648,6 @@
    "structure": true,
    "automation": "gold",
    "automationNote": "the Setup's Advance (the button), then the Emanation around you, the Pushes one by one and the Appeal Save: Daunted of you (1 round) on a Tier 1 or 2."
-  },
-  "flags": {}
- },
- {
-  "name": "Footwork",
-  "type": "action",
-  "img": "icons/svg/wing.svg",
-  "folder": "Archer",
-  "system": {
-   "category": "Archer Art",
-   "level": 1,
-   "traits": [],
-   "targets": "",
-   "distance": "self",
-   "frequency": "round",
-   "versions": [
-    {
-     "ap": 1,
-     "noTiers": true,
-     "t1": [],
-     "t2": [],
-     "t3": [],
-     "x1": "",
-     "x2": "",
-     "x3": "",
-     "effects": "You @Move[evade|distance:3].",
-     "fx": {
-      "all": [],
-      "t1": [],
-      "t2": [],
-      "t3": []
-     },
-     "mode": "Sidestep"
-    },
-    {
-     "ap": 1,
-     "noTiers": true,
-     "t1": [],
-     "t2": [],
-     "t3": [],
-     "x1": "",
-     "x2": "",
-     "x3": "",
-     "effects": "You @Move[advance|distance:speed|terrain:ignore]{Advance}. During this Advance, Difficult Terrain doesn't slow you, and you can move through the squares of unwilling creatures (you can't end in one).",
-     "fx": {
-      "all": [],
-      "t1": [],
-      "t2": [],
-      "t3": []
-     },
-     "mode": "Weave",
-     "modeTraits": [
-      "move"
-     ]
-    },
-    {
-     "ap": 1,
-     "noTiers": true,
-     "t1": [],
-     "t2": [],
-     "t3": [],
-     "x1": "",
-     "x2": "",
-     "x3": "",
-     "effects": "You @Move[evade|distance:1], and before or after it you use the @Use[Interact|ap:0|label:Interact] or @Use[Reload|ap:0|label:Reload] Action (1A).",
-     "fx": {
-      "all": [],
-      "t1": [],
-      "t2": [],
-      "t3": []
-     },
-     "mode": "Hands Busy"
-    }
-   ],
-   "flavor": "You are never where you were a breath ago: a long sidestep, a run through the press, or a step with your hands already busy.",
-   "structure": true,
-   "automation": "gold",
-   "automationNote": "the Mode's pick; Sidestep's Evade 3; Weave's Advance ignores Difficult Terrain and moves through unwilling creatures; Hands Busy's Evade 1 plus free Interact or Reload buttons."
-  },
-  "flags": {}
- },
- {
-  "name": "Trick Shots",
-  "type": "action",
-  "img": "icons/svg/target.svg",
-  "folder": "Archer",
-  "system": {
-   "category": "Archer Art",
-   "level": 1,
-   "traits": [
-    "ranged",
-    "shot",
-    "strike",
-    "weapon"
-   ],
-   "targets": "One creature",
-   "distance": "weapon",
-   "frequency": "round",
-   "versions": [
-    {
-     "ap": 1,
-     "noTiers": false,
-     "t1": [],
-     "t2": [
-      {
-       "pool": "B",
-       "useW": false,
-       "wCount": 1,
-       "useD": false,
-       "dCount": 1,
-       "dice": "",
-       "useAt": true,
-       "subtype": ""
-      }
-     ],
-     "t3": [
-      {
-       "pool": "B",
-       "useW": false,
-       "wCount": 1,
-       "useD": false,
-       "dCount": 1,
-       "dice": "",
-       "useAt": true,
-       "subtype": ""
-      }
-     ],
-     "x1": "No effect.",
-     "x2": "@Condition[hindered|rounds:1]",
-     "x3": "@Condition[hindered|rounds:1]",
-     "effects": "",
-     "fx": {
-      "all": [],
-      "t1": [],
-      "t2": [],
-      "t3": []
-     },
-     "mode": "Pin",
-     "orTiers": "23",
-     "tiersWritten": "23"
-    },
-    {
-     "ap": 1,
-     "noTiers": false,
-     "t1": [],
-     "t2": [
-      {
-       "pool": "B",
-       "useW": false,
-       "wCount": 1,
-       "useD": false,
-       "dCount": 1,
-       "dice": "",
-       "useAt": true,
-       "subtype": ""
-      }
-     ],
-     "t3": [
-      {
-       "pool": "B",
-       "useW": false,
-       "wCount": 1,
-       "useD": false,
-       "dCount": 1,
-       "dice": "",
-       "useAt": true,
-       "subtype": ""
-      }
-     ],
-     "x1": "No effect.",
-     "x2": "@Condition[vulnerable|value:1|eot]",
-     "x3": "@Condition[vulnerable|value:1|eot]",
-     "effects": "",
-     "fx": {
-      "all": [],
-      "t1": [],
-      "t2": [],
-      "t3": []
-     },
-     "mode": "Startle",
-     "orTiers": "23",
-     "tiersWritten": "23"
-    },
-    {
-     "ap": 1,
-     "noTiers": false,
-     "t1": [],
-     "t2": [
-      {
-       "pool": "B",
-       "useW": false,
-       "wCount": 1,
-       "useD": false,
-       "dCount": 1,
-       "dice": "",
-       "useAt": true,
-       "subtype": ""
-      }
-     ],
-     "t3": [
-      {
-       "pool": "B",
-       "useW": false,
-       "wCount": 1,
-       "useD": false,
-       "dCount": 1,
-       "dice": "",
-       "useAt": true,
-       "subtype": ""
-      }
-     ],
-     "x1": "No effect.",
-     "x2": "@Move[pushed|distance:1]",
-     "x3": "@Move[pushed|distance:2]",
-     "effects": "",
-     "fx": {
-      "all": [],
-      "t1": [],
-      "t2": [],
-      "t3": []
-     },
-     "mode": "Knock Back",
-     "tiersWritten": "23"
-    }
-   ],
-   "flavor": "You put the arrow where it will do something other than wound: through a cloak, past an ear, square on a shield.",
-   "structure": true,
-   "automation": "gold",
-   "automationNote": "the Mode's pick, the shot and each Mode's Tier 2 or 3 (Hindered, Vulnerable 1, the Pushes)."
-  },
-  "flags": {}
- },
- {
-  "name": "Spotter",
-  "type": "action",
-  "img": "icons/svg/eye.svg",
-  "folder": "Archer",
-  "system": {
-   "category": "Archer Art",
-   "level": 1,
-   "traits": [],
-   "targets": "",
-   "distance": "self",
-   "frequency": "round",
-   "versions": [
-    {
-     "ap": 1,
-     "noTiers": true,
-     "t1": [],
-     "t2": [],
-     "t3": [],
-     "x1": "",
-     "x2": "",
-     "x3": "",
-     "effects": "Your allies perceive the target one step better than they do: Hidden as Obscured, Obscured as Clear; Unsensed stays Unsensed (1 round).",
-     "fx": {
-      "all": [
-       {
-        "uuid": "Compendium.twod12.effects.Item.62yZEA2gzI3jYAJy",
-        "mode": "auto"
-       }
-      ],
-      "t1": [],
-      "t2": [],
-      "t3": []
-     },
-     "mode": "Call Out",
-     "modeDistance": "10",
-     "modeTargets": "One creature you perceive"
-    },
-    {
-     "ap": 1,
-     "noTiers": true,
-     "t1": [],
-     "t2": [],
-     "t3": [],
-     "x1": "",
-     "x2": "",
-     "x3": "",
-     "effects": "Your next [Ranged, Strike] Action this turn ignores the Banes of far and maximum range, and counts each target's Cover as one level lower (Total Cover stays Total).",
-     "fx": {
-      "all": [
-       {
-        "uuid": "Compendium.twod12.effects.Item.NDDj4hjhji1MM3yw",
-        "mode": "auto"
-       }
-      ],
-      "t1": [],
-      "t2": [],
-      "t3": []
-     },
-     "mode": "Find the Gap"
-    },
-    {
-     "ap": 1,
-     "noTiers": true,
-     "t1": [],
-     "t2": [],
-     "t3": [],
-     "x1": "",
-     "x2": "",
-     "x3": "",
-     "effects": "Against each creature you have Cover from, your Cover is one level higher, up to High (1 round).",
-     "fx": {
-      "all": [
-       {
-        "uuid": "Compendium.twod12.effects.Item.HppcjwQdBHGUQUR4",
-        "mode": "auto"
-       }
-      ],
-      "t1": [],
-      "t2": [],
-      "t3": []
-     },
-     "mode": "Keep Low"
-    }
-   ],
-   "flavor": "You read the field the way others read a page: where a foe hides, where the gap in its cover is, where you yourself are hardest to hit.",
-   "structure": true,
-   "automation": "gold",
-   "automationNote": "the Mode's pick; Call Out (enemies perceive target one step better, 1 round); Find the Gap (ignores far/max range Banes and lowers Cover 1 level, Total stays Total); Keep Low (raises your Cover 1 level up to High, 1 round)."
   },
   "flags": {}
  }
