@@ -149,7 +149,7 @@ def report(parsed, doc_html):
     names = {}
     for fn, c in cards: names.setdefault(c['name'].lower(), []).append(f'{fn}:{c["line"]}')
     check('Action cards with the same name', [f'{k}: ' + ', '.join(v) for k, v in names.items() if len(v) > 1])
-    check('Action cards without a Frequency (Talents and Features may have none)', [f'{fn}:{c["line"]} {c["name"]}' for fn, c in cards if not c['freq'] and c['cost'] != 'Passive' and not re.search(r'Talent|Feature|Blessing|Escalation', c['cat'])])
+    check('Action cards without a Frequency (Talents and Features may have none)', [f'{fn}:{c["line"]} {c["name"]}' for fn, c in cards if not c['freq'] and c['cost'] != 'Passive' and not re.search(r'Talent|Feature|Blessing|Escalation|Out-of-Combat', c['cat'])])
     # the names of the examples (README: "Names in the examples"): only these, he/him or she/her as listed; a name is not repeated before all are used
     NAMES = {n: 'he' for n in 'Dave Jared Zack Nari Drak Wes John Steven Mark Jacob Chris Lonny Nick Will Philip Peter Paul Victor'.split()}; NAMES.update({'Krysta': 'she', 'Lana': 'she'})
     OLD = ('Kai', 'Mara', 'Rin', 'Tor')   # names that were in the book before the list

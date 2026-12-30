@@ -10,10 +10,10 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | 04-health.md | Chapter 4: Health | core | Part I: Core Rules | 16.8 | 255 |
 | 05-characters.md | Chapter 5: Characters | core | Part II: Characters | 9.5 | 125 |
 | 06-basic-actions.md | Chapter 6: Basic Actions | core | Part III: Reference | 0.9 | 74 |
-| 07-traits.md | Chapter 7: Traits | core | Part III: Reference | 10.8 | 159 |
+| 07-traits.md | Chapter 7: Traits | core | Part III: Reference | 10.9 | 159 |
 | 08-conditions.md | Chapter 8: Conditions | core | Part III: Reference | 14.4 | 162 |
 | 09-glossary.md | Chapter 9: Glossary | core | Part III: Reference | 52.3 | 311 |
-| 10-magic.md | Chapter 10: Magic | core | Part IV: Magic | 11.5 | 215 |
+| 10-magic.md | Chapter 10: Magic | core | Part IV: Magic | 15.0 | 254 |
 | 11-folk.md | Folk | folk |  | 4.1 | 100 |
 | 12-paladin.md | Paladin | paladin |  | 2.0 | 77 |
 | 13-archer.md | Archer | archer |  | 2.6 | 83 |
@@ -315,9 +315,14 @@ Glossary entries (line: term): 6: [Mod]; 7: [W]; 8: [D]; 9: [V], [R]; 10: [Trait
 - 122: ## Held Magic
 - 134: ## Summons
 - 146: ## Magic Outside an Encounter
-- 150: ## The First Spells
+- 150:   ### Qualifying and Casting
+- 156:   ### Surge Outside an Encounter
+- 162:   ### One Lasting Spell
+- 166:   ### Small Magic
+- 181:   ### Out-of-Combat Spells
+- 189: ## The First Spells
 
-Action cards: Fire Bolt (154, Spell 1, At-will); Burning Ground (156, Spell 1, Round); Cinder Stride (158, Spell 1, Round); Fault Line (160, Spell 1, Round); Stonebind Grit (162, Spell 1, Round); Heat Shimmer (164, Spell 1, Round); Mind Needle (166, Spell 1, At-will); Crooked Step (168, Spell 1, Round); Borrowed Pace (170, Spell 1, Round); Frays of Sleep (172, Spell 1, Round); Hoarfrost (174, Spell 1, At-will); Shatter Spear (176, Spell 1, Round); Flash Flood (178, Spell 1, Round); Rime Barrier (180, Spell 1, Round); Brittle Frost (182, Spell 1, Round); Twin Sigils (184, Spell 1, Round); Earth Uppercut (186, Spell 1, At-will); Phantom Double (188, Spell 1, Round); Hollow Siphon (190, Spell 1, Round); Wind Ward (192, Spell 1, Round); Root Anchor (194, Spell 1, Round); Briar Snare (196, Spell 1, Round); Slipstream (198, Spell 1, Round); Veil Wall (200, Spell 1, Round); Arc Lightning (202, Spell 1, Round); Grave Toll (204, Spell 1, Round); False Omen (206, Spell 1, Round); Stone Aegis (208, Spell 1, Round); Spell Snag (210, Spell 1, Round); Death's Reprieve (212, Spell 1, Round); Mirror Flicker (214, Spell 1, Round)
+Action cards: Camp Alarm (183, Out-of-Combat Spell 1); Ember Hearth (185, Out-of-Combat Spell 1); Whispering Wind (187, Out-of-Combat Spell 1); Fire Bolt (193, Spell 1, At-will); Burning Ground (195, Spell 1, Round); Cinder Stride (197, Spell 1, Round); Fault Line (199, Spell 1, Round); Stonebind Grit (201, Spell 1, Round); Heat Shimmer (203, Spell 1, Round); Mind Needle (205, Spell 1, At-will); Crooked Step (207, Spell 1, Round); Borrowed Pace (209, Spell 1, Round); Frays of Sleep (211, Spell 1, Round); Hoarfrost (213, Spell 1, At-will); Shatter Spear (215, Spell 1, Round); Flash Flood (217, Spell 1, Round); Rime Barrier (219, Spell 1, Round); Brittle Frost (221, Spell 1, Round); Twin Sigils (223, Spell 1, Round); Earth Uppercut (225, Spell 1, At-will); Phantom Double (227, Spell 1, Round); Hollow Siphon (229, Spell 1, Round); Wind Ward (231, Spell 1, Round); Root Anchor (233, Spell 1, Round); Briar Snare (235, Spell 1, Round); Slipstream (237, Spell 1, Round); Veil Wall (239, Spell 1, Round); Arc Lightning (241, Spell 1, Round); Grave Toll (243, Spell 1, Round); False Omen (245, Spell 1, Round); Stone Aegis (247, Spell 1, Round); Spell Snag (249, Spell 1, Round); Death's Reprieve (251, Spell 1, Round); Mirror Flicker (253, Spell 1, Round)
 
 Open (to be decided) boxes: 49: "There is no way yet to replace a spell you know."; 143: "No summon is written yet: not the spells, the options or the Minions o"
 

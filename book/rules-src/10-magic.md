@@ -84,7 +84,7 @@ Every PC has **Surge**; spells and some Talents spend it.
 - **Start:** you start every encounter with Surge equal to your Escalation (see [[Escalation]]). Medium and Heavy armor raise the Surge cost of spells (see [[Armor Categories and Drawbacks]]).
 - **Gaining:** at the start of every round after the first, if you aren't Unconscious, you gain 1 Surge. You also gain 1 whenever a Critical or any other effect raises your Escalation; a raise that does nothing because your Escalation is already 6 gives none.
 - **Spending:** spending Surge doesn't lower your Escalation. An Action that costs Surge writes the cost beside its AP or Reaction cost ("2 AP · 1 Surge", "1R · 1 Surge", "0R · 1 Surge"), and each spell stretch has its own (see [[Overcast]]).
-- **The end:** your Surge is gone when the encounter ends.
+- **The end:** your encounter Surge is gone when the encounter ends (outside an encounter, see [[Magic Outside an Encounter]]).
 
 **Zenith spells.** A spell with the **Encounter Zenith** or **Daily Zenith** Frequency spends one of your [[Zenith]] uses of that kind. A Zenith spell may also print a Surge cost beside its AP, and you still pay Surge to [[Overcast]] it.
 
@@ -145,7 +145,46 @@ A **summon** is a creature that one of your spells brings to fight for you. The 
 
 ## Magic Outside an Encounter
 
-You can't cast spells outside an encounter, and you have no Surge there.
+Combat spells can't be cast outside an encounter, and **Out-of-Combat Spells** can't be cast during an encounter. Only Out-of-Combat Spells and **Small Magic** work outside an encounter.
+
+### Qualifying and Casting
+
+An Out-of-Combat Spell prints **one Path or one School** with its minimum rank (such as **Fire 1** or **Abjuration 1**), or both. You can cast an Out-of-Combat Spell you know whose ranks you meet; a Kineticist's open Gates let them cast Out-of-Combat Spells of those Paths without meeting School requirements and without an active Gate. A **Rare** Out-of-Combat Spell can't be chosen at level-up: the GM hands it out as a discovery or reward. Casting outside an encounter never grants [[Mastery]].
+
+Casting takes **10 minutes** unless the card says otherwise. A casting is noticed unless it has [[Subtle]]. Any skill Check called for by an Out-of-Combat Spell is always **rolled** (never Routine), and a failed Check follows [[Trying Again]].
+
+### Surge Outside an Encounter
+
+Outside an encounter, you have an out-of-combat Surge pool equal to your party's **[[Momentum]]** (0 to 4). It refills to your Momentum whenever the party overcomes an encounter or scene that would grant Momentum (even if Momentum is already 4), and drops to match Momentum whenever Momentum falls (such as after a Rest, Sleep, retreat, or a PC going Down).
+
+An Out-of-Combat Spell prints its Surge cost (0 to 3); armor drawbacks don't apply outside an encounter, and Surge is spent whether a Check succeeds or fails. Out-of-Combat Spells have no Overcast ladders: a printed **+N Surge** option costs only that Surge (no spare rank needed), while higher-rank lines unlock automatically once you meet the printed rank.
+
+### One Lasting Spell
+
+You can maintain at most **one lasting Out-of-Combat Spell** at a time: casting a second lasting one ends the first, unless a spell says its effect stays permanently. A lasting Out-of-Combat Spell is not Held Magic (it doesn't end when an encounter starts or ends, when you cast a [Woven] spell, or when you become Bloodied, Strained, or Down). Lasting Out-of-Combat Spells change circumstances (light, warmth, warning, routes), never combat numbers (no bonuses to rolls, Defenses, damage, Guard, or Boons in an encounter).
+
+### Small Magic
+
+Every Path you have opened gives you its **Small Magic** at no cost for roleplay. Small Magic is flavor only: it never grants a Boon, replaces a Check, distracts a wary creature, or affects an encounter. Any light it makes is cosmetic only (enough to read a page in your hand; it never creates Bright or Dim light on the map or lifts Darkness, Obscured, or Hidden).
+
+| Path | Small Magic |
+|---|---|
+| **Fire** | Light or snuff a candle or tinder, warm a cup, send up sparks. |
+| **Air** | Stir a breeze, dry a cloak, carry a whisper across a quiet room. |
+| **Water** | Chill or clean a cup of water, freeze a thimble of ice, shake rain from your gear. |
+| **Earth** | Dust off boots, leave a chalk mark on stone, lift a pebble to your hand. |
+| **Astral** | Trace a faint glowing sign in the air, sense whether an object in hand is magical (not what it does), make ink dry instantly. |
+| **Death** | Dim a nearby candle, chill the air in your square, preserve a cut flower or scrap of meat for a day. |
+| **Nature** | Open a bud, calm a nervous pet, scent the air with herbs or pine. |
+| **Veil** | Shift the color of a ribbon or sleeve, hum a faint phantom note, conjure a palm-sized illusion that vanishes on touch. |
+
+### Out-of-Combat Spells
+
+@@CARD:Camp Alarm@@
+
+@@CARD:Ember Hearth@@
+
+@@CARD:Whispering Wind@@
 
 ## The First Spells
 

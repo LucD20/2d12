@@ -16,6 +16,7 @@ The book is built from `rules-src/` with `build_rules.py` (assets in `rules-asse
 - [ ] **Anti-`[Focus]` triggers (Lucas, 2026-12-29):** Add abilities, reactions, and enemy actions that trigger on or disrupt `[Focus]` Actions (covering spells, Sustain, Basic Actions, and Focus Talents).
 - [ ] **`Arcane Initiate II` (Stage 1+ upgrade, Lucas, 2026-12-29):** Opens the other half (School or Path) of the spell picked with `Arcane Initiate` at rank 1, restores that spell to its normal Frequency, and learns 1 more Rank 1 spell whose ranks you meet.
 - [ ] **`Mortal` / `Deathly` damage kind idea (Lucas, 2026-12-29):** Possible future damage kind alongside `Nonlethal` and `Phantom`: if a creature goes Down with 50% or more of their damage as Mortal damage, they die immediately.
+- [ ] **Spreading / around-corners Area type (Lucas, 2026-12-29):** New area shape that spreads around corners but is stopped by solid walls and closed doors (for fog, gas, `Camp Alarm`, etc.) — design after OOC spells.
 
 ## THE RULEBOOK AUDIT (Lucas, 2026-12-27: his 136 answers; in the book since v0.1.18)
 

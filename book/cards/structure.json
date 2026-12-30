@@ -1092,6 +1092,45 @@
   "after": [],
   "passive": false
  },
+ "Camp Alarm": {
+  "name": "Camp Alarm",
+  "ranks": "Abjuration 1",
+  "escalation": null,
+  "frequency": null,
+  "flavor": "An invisible thread of warning loops the camp, waiting for a stranger's boot.",
+  "distance": null,
+  "area": null,
+  "target": null,
+  "traits": [
+   "spell"
+  ],
+  "cost": "1 hour · 0 Surge",
+  "body": [
+   {
+    "label": "Duration",
+    "text": "Lasting (until your next Sleep)."
+   },
+   {
+    "label": "Effect",
+    "text": "You ward a camp or room up to 10 squares from you (spreading around corners, stopped by solid walls and closed doors). When any Small or larger creature you didn't designate enters the warded area, it rings a loud chime audible throughout the area and nearby, waking anyone asleep nearby and alerting the intruder too."
+   },
+   {
+    "label": "Check",
+    "text": "Craft DC 13 (you or an ally helping you set the ward rolls). On a Tier 2 or 3, the ward alerts only you silently instead of ringing aloud."
+   },
+   {
+    "label": "+1 Surge",
+    "text": "If the Check gets a Tier 2 or 3, the ward silently alerts your allies in the warded area too."
+   },
+   {
+    "label": "Abjuration 3",
+    "text": "Casting time becomes 10 minutes."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
+ },
  "Censer Smoke": {
   "name": "Censer Smoke",
   "ranks": "Fire 1 • Thaumaturgy 1",
@@ -2853,6 +2892,41 @@
   "blocks": [],
   "after": [],
   "passive": true
+ },
+ "Ember Hearth": {
+  "name": "Ember Hearth",
+  "ranks": "Fire 1",
+  "escalation": null,
+  "frequency": null,
+  "flavor": "A steady ember wakes without wood or smoke and keeps the dark at bay.",
+  "distance": null,
+  "area": null,
+  "target": null,
+  "traits": [
+   "spell"
+  ],
+  "cost": "10 minutes · 0 Surge",
+  "body": [
+   {
+    "label": "Duration",
+    "text": "Lasting (until your next Sleep)."
+   },
+   {
+    "label": "Effect",
+    "text": "You kindle a steady, smokeless, fuel-free fire in a square you touch. It sheds Bright light 4 (Dim light 8) and keeps a camp warm against mundane cold, and doesn't make a Rest safe by itself."
+   },
+   {
+    "label": "+1 Surge",
+    "text": "For 1 hour, the fire burns hot enough to soften metal or stone held in the fire for a Craft Check without a forge."
+   },
+   {
+    "label": "Fire 3",
+    "text": "You can shrink the fire into a lantern or onto a torch and carry it with you while it lasts (it deals no damage and isn't a weapon)."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
  },
  "Ember Toss": {
   "name": "Ember Toss",
@@ -9757,6 +9831,41 @@
   "blocks": [],
   "after": [],
   "passive": true
+ },
+ "Whispering Wind": {
+  "name": "Whispering Wind",
+  "ranks": "Air 1 · Rare",
+  "escalation": null,
+  "frequency": null,
+  "flavor": "Your words ride the draft across hills and alleys until they find the ear you named.",
+  "distance": null,
+  "area": null,
+  "target": null,
+  "traits": [
+   "spell"
+  ],
+  "cost": "10 minutes · 1 Surge",
+  "body": [
+   {
+    "label": "Duration",
+    "text": "Instant."
+   },
+   {
+    "label": "Effect",
+    "text": "Needs no Line of Effect, but requires an open path of air (cracks, gaps, and open windows count; sealed rooms block it). Speak up to 15 words: the wind carries your voice to a creature you have met within 1 mile. They hear your voice and can immediately speak up to 15 words carried back to you. If they are out of range, in a sealed space, or unable to hear, no reply returns and you don't learn why."
+   },
+   {
+    "label": "+1 Surge",
+    "text": "Reach up to 10 miles, or sense the general direction and weather where the recipient is."
+   },
+   {
+    "label": "Air 3",
+    "text": "Casting time becomes 1 minute."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
  },
  "Wind Ward": {
   "name": "Wind Ward",
