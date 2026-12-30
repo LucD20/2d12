@@ -664,8 +664,9 @@ function rowState(r, i, ev) {
   if (!r.among) return row;
   // v0.0.995: its user picks one of these; until then it has no target
   const cut = { halve: ["B", "M"], halveVigor: ["B"] }[r.item.system.heldDamage] ?? null, sides = new Set(r.among.map(x => x.target?.side));
-  row.ask = cut ? "Who takes half?" : `Which ${sides.size === 1 ? { ally: "ally", enemy: "enemy" }[[...sides][0]] ?? "creature" : "creature"}?`;
-  row.opts = r.among.map(x => optState(x, cut));
+  const less = heldLessOf(r.item);
+  row.ask = cut ? "Who takes half?" : less ? `Who takes ${less} less?` : `Which ${sides.size === 1 ? { ally: "ally", enemy: "enemy" }[[...sides][0]] ?? "creature" : "creature"}?`;
+  row.opts = r.among.map(x => optState(x, cut, less));
   return { ...row, ...NO_TARGET };
 }
 const NO_TARGET = { targetUuid: "", targetActorUuid: "", targetName: "", targetImg: "", targetDisp: 0, subjectUuid: "" };
@@ -681,11 +682,12 @@ export function stateWord(actor, a, ig = 0) {
   return [at(0, s.bdt) ? "Bloodied" : "", at(1, s.mdt) ? "Strained" : ""].filter(Boolean).join(" and ");
 }
 /** One creature a Reaction can be used for: its target, what waits on it, and what would be left of it (cut: the pools this Reaction halves). */
-function optState(x, cut) {
+function optState(x, cut, less = 0) {
   const t = faceOf(x.target) ?? {}, a = x.ev?.held ?? { B: { l: 0, n: 0 }, M: { l: 0, n: 0 } }, b = cloneHeld(a);
   if (cut) halveHeld(b, cut);
+  if (less) lowerHeld(b, [{ n: less }]);
   return { targetUuid: x.target.token?.document?.uuid ?? x.target.actor.uuid, targetActorUuid: x.target.actor.uuid, targetName: fightName(x.target), targetImg: t.img ?? "", targetDisp: t.disp ?? 0,
-    subjectUuid: x.subject?.actor?.uuid ?? "", why: x.why || "", held: bTotal(a), ...(x.ev?.landed ? { took: x.ev.landed.dealt } : {}), ...(cut ? { after: bTotal(b) } : {}), state: x.why ? "" : x.ev?.landed ? x.ev.landed.state : stateWord(x.subject?.actor, b, x.ev?.ig) };
+    subjectUuid: x.subject?.actor?.uuid ?? "", why: x.why || "", held: bTotal(a), ...(x.ev?.landed ? { took: x.ev.landed.dealt } : {}), ...(cut || less ? { after: bTotal(b) } : {}), state: x.why ? "" : x.ev?.landed ? x.ev.landed.state : stateWord(x.subject?.actor, b, x.ev?.ig) };
 }
 /** Pure (v0.0.995): the creature picked for a waiting Reaction becomes its target. n: its place in opts (one that can be picked). False when it can't. */
 export function pickOption(r, n) {
@@ -1473,8 +1475,8 @@ export const subtypesOf = a => (a?.subs ? [...new Set(["B", "M"].flatMap(p => Ob
 /**
  * The damage is about to land (applyToActor): the Interrupts of the moment damage (stage 7b), held until answered. Q1 (Lucas, 2026-12-14): only when
  * some of it would reach the Health (the Guard and a reduction counted: reaches); the Reactions that ask what it would make of the creature are
- * asked once Guard is counted (becomesMoment). What a used one does to it is its heldDamage (halve, halveVigor, shareHalf, shareHalfUnresisted). from: { uuid (the
- * creature dealing it), strike, tier, traits, direct }. Resolves to { half, halfBy, vigorHalf, vigorBy, id, gained, never, split }.
+ * asked once Guard is counted (becomesMoment). What a used one does to it is its heldDamage (halve, halveVigor, shareHalf, shareHalfUnresisted) and its heldLess. from: { uuid (the
+ * creature dealing it), strike, tier, traits, direct }. Resolves to { half, halfBy, vigorHalf, vigorBy, id, gained, never, split, less }.
  */
 export async function damageMoment(actor, a, from, reaches, { shared = false, gate = null } = {}) {
   if (!reaches) { if (gate) await gate(null); return {}; }
@@ -1505,17 +1507,28 @@ async function oneDamage({ actor, a, from, shared }) {
   const base = { kind: from?.strike ? "strike" : "damage", label: from?.strike ? "Strike" : "Damage", face: faceOf(user ?? subject), target: faceOf(subject), held: bTotal(a), ...cardOf(from) };
   return openMoment({ moment: "damage", point: "interrupt", noBecomes: true, user, targets: [subject], source: damageSource(from, shared), damage: { pools: poolsOf(a), subtypes: subtypesOf(a) }, hold: true, plain, lead: plain, base });
 }
+/** Pure (v0.1.32): how much a used Interrupt lowers the damage it holds (`heldLess`). */
+export const heldLessOf = item => Math.max(0, Math.trunc(Number(item?.system?.heldLess)) || 0);
+/**
+ * Pure (v0.1.32; book, Chapter 4, Guard, "The order"): the held buckets lowered by each of these reductions, one after the other (they add up), changed
+ * in place. less: [{ uuid, name, n }]; first: the pool lowered first (the damaged creature's choice). Returns [{ uuid, name, n, v (what it took off) }].
+ */
+export function lowerHeld(a, less, first = "B") {
+  return (less ?? []).map(x => { const r = absorbGuard(x.n, a, 0, first); a.B = r.a.B; a.M = r.a.M; return { ...x, v: r.taken }; });
+}
 /** What the used Interrupts do to the damage they hold (each Reaction's heldDamage; the first of each kind). */
 async function heldOf(res) {
   let split = null, halfBy = "", vigorBy = "", halfUuid = "", vigorUuid = "";
+  const less = [];
   for (const u of (res?.used ?? []).filter(x => x.ok)) {
     let it = null; try { const d = await fromUuid(u.actorUuid); it = (d?.documentName === "Actor" ? d : d?.actor)?.items?.get?.(u.itemId) ?? null; } catch (e) { it = null; }
     const h = it?.system?.heldDamage;
     if (h === "halve" && !halfBy) { halfBy = it.name; halfUuid = u.actorUuid ?? ""; }   // v0.0.885: who halved it (the Encounter Log credits it)
     if (h === "halveVigor" && !vigorBy) { vigorBy = it.name; vigorUuid = u.actorUuid ?? ""; }
-    if (["shareHalf", "shareHalfUnresisted"].includes(h) && !split) split = { actorUuid: u.actorUuid, by: it.name, unresisted: h === "shareHalfUnresisted" };
+    if (["shareHalf", "shareHalfUnresisted"].includes(h) && !split) split = { actorUuid: u.actorUuid, by: it.name, unresisted: h === "shareHalfUnresisted", less: heldLessOf(it) };
+    else if (heldLessOf(it)) less.push({ uuid: u.actorUuid ?? "", name: it.name, n: heldLessOf(it) });
   }
-  return { half: !!halfBy, halfBy, halfUuid, vigorHalf: !!vigorBy, vigorBy, vigorUuid, split };
+  return { half: !!halfBy, halfBy, halfUuid, vigorHalf: !!vigorBy, vigorBy, vigorUuid, split, less };
 }
 /**
  * v0.0.771 (stage 7b): the damage, once the Guard is counted, would make the creature Bloodied, Strained or Down (becomes): the Interrupts of the
@@ -1529,7 +1542,7 @@ export async function becomesMoment(actor, a, from, becomes, subtypes = subtypes
   const plain = `<b>${nameOf(subject)}</b> would ${words}`;
   const base = { kind: "down", label: from?.strike ? "Strike" : "Damage", face: faceOf(user ?? subject), target: faceOf(subject), held: bTotal(a), ...cardOf(from) };
   const res = await openMoment({ moment: "damage", point: "interrupt", onlyBecomes: true, user, targets: [{ ...subject, becomes }], source: damageSource(from), damage: { pools: poolsOf(a), subtypes }, hold: true, plain, lead: `${plain} (${bTotal(a)} damage)`, base });
-  return { id: res.id ?? "", never: !!res.never };
+  return { id: res.id ?? "", never: !!res.never, less: (await heldOf(res)).less };   // v0.1.32: "would go Down": the damage lowered (Death's Reprieve)
 }
 /** v0.0.347: the id of the latest of the last few messages that matches (the card a Trigger answers), or "". */
 function lastCardId(test) { const list = game.messages?.contents ?? []; for (let k = list.length - 1; k >= Math.max(0, list.length - 8); k--) { try { if (test(list[k])) return list[k].id; } catch (e) { /* next */ } } return ""; }

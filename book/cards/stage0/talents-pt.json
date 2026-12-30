@@ -239,7 +239,8 @@
     "reactsTo": "target",
     "heldDamage": "shareHalfUnresisted",
     "automation": "gold",
-    "automationNote": "offered by itself in the Reactions message when an Action's damage would land on your Bound Ally while they are adjacent to you (the damage waits); Use splits the damage by subtype (yours rounded up): your part takes your Weakness and Guard but not your Resistance or Immunity, the rest goes to the ally with all of their own. Damage with no Action behind it (a Collision, Lingering) doesn't offer it. By hand: your part reduced by 3."
+    "automationNote": "offered by itself in the Reactions message when an Action's damage would land on your Bound Ally while they are adjacent to you (the damage waits); Use splits the damage by subtype (yours rounded up): your part takes your Weakness and Guard but not your Resistance or Immunity, the rest goes to the ally with all of their own. Damage with no Action behind it (a Collision, Lingering) doesn't offer it. Your part is 3 less, after your Weakness and before your Guard.",
+    "heldLess": 3
    }
   },
   {

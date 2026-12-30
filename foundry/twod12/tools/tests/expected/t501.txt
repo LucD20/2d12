@@ -1,6 +1,6 @@
 --- lists
-corpus: 246 hosts and shapes, 315 rules, 81 endings, 17 row sets, 0 Reactions | 26 roll contexts | 48650 answers, 192 distinct
-shipped: 137 hosts with 199 rules; 110 ending parts on 70 hosts; 16 rows on 12 Zones
+corpus: 247 hosts and shapes, 317 rules, 82 endings, 17 row sets, 0 Reactions | 26 roll contexts | 48652 answers, 192 distinct
+shipped: 138 hosts with 201 rules; 111 ending parts on 71 hosts; 16 rows on 12 Zones
 --- parity with v0.0.744's readers (frozen)
 --   gateWhyNot: the old matcher is gone; its frozen answers are asked again in the new shapes (t504)
 --   gateClause: replaced by the words table (t506; 4.6 row 9)

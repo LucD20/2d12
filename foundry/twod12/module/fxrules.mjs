@@ -88,6 +88,8 @@ export const HELD_EFFECTS = { preventOne: "One of them isn't put on (you choose)
 /** v0.0.899 (Not One Step): what a movement Reaction's roll does to the movement it answers (system.disruptsMove; moment.mjs disruptsAt). */
 export const DISRUPTS_MOVE = { t2: "On a Tier 2 or 3, their movement ends", t3: "On a Tier 3, their movement ends" };
 export const HELD_DAMAGE = { halve: "The creature takes half (rounded up)", halveVigor: "The creature takes half of the Vigor part (rounded up)", shareHalf: "Half to you (rounded up)", shareHalfUnresisted: "Half to you (rounded up), past your Resistance and Immunity" };   // v0.0.775: "lands" (Dying Flare's, v0.0.640) left: its own fall is a Last Gasp Trigger, after the damage
+/** v0.1.32 (`heldLess`): how much a used Interrupt lowers the damage it holds, in words; with a share (Bear the Blow) it is its user's part. */
+export const heldLessW = s => `${String(s?.heldDamage ?? "").startsWith("shareHalf") ? "Your part is" : "The damage is"} ${Math.max(0, Math.trunc(Number(s?.heldLess)) || 0)} less (minimum 0)`;
 /* v0.0.774 (stage 7d): a Reaction's trigger in words. A term on the creature (`user`) or the target says whose it is ("the creature is an enemy"),
    since its family's words ("an enemy") don't; a trait of the Action behind it reads "with a [Strike] Action". mode "line" (the listing's line)
    or "said" (the sentence's tail). The words are frozen by t524. */
@@ -2182,6 +2184,11 @@ export function itemIssueList(sys, ctx = {}) {
   add("chain", chainIssues(sys, { host: ctx.host ?? "action" }));   // v0.0.783 ([Chain])
   add("area", areaWhenIssues(sys, { host: ctx.host ?? "action" }));   // v0.0.891 (Censer Smoke)
   if (sys?.heldDamage && !HELD_DAMAGE[sys.heldDamage]) add("heldDamage", [`"heldDamage": "${sys.heldDamage}" isn't a value here`]);
+  // v0.1.32: a number the damage is lowered by: read on an Interrupt at the damage alone (moment.mjs heldLessOf)
+  if (sys?.heldLess) {
+    if (!(Number.isInteger(sys.heldLess) && sys.heldLess > 0)) add("heldLess", [`"heldLess": ${JSON.stringify(sys.heldLess)} isn't a whole number above 0`]);
+    else if (!(sys.reaction || sys.reactionUse) || sys.reactionKind !== "interrupt" || sys.trigger?.moment !== "damage") add("heldLess", ["only an Interrupt at the damage lowers it"]);
+  }
   if (sys?.disruptsMove) {   // v0.0.899 (Not One Step)
     if (!DISRUPTS_MOVE[sys.disruptsMove]) add("disruptsMove", [`"disruptsMove": "${sys.disruptsMove}" isn't a value here`]);
     else if (!(sys.reaction || sys.reactionUse) || !["movement", "entering"].includes(sys.trigger?.moment)) add("disruptsMove", ["only a Reaction at a movement (movement or entering) ends one"]);

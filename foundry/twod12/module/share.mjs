@@ -107,7 +107,7 @@ export const weakOnly = mods => ({ resist: {}, immune: [], weak: { ...(mods?.wea
 const total = a => a.B.l + a.B.n + a.M.l + a.M.n;
 
 /**
- * The held damage of `subject` is split with the Reaction's user (split: { actorUuid, by }). opts: the applyToActor options ({ comps, factor,
+ * The held damage of `subject` is split with the Reaction's user (split: { actorUuid, by, unresisted, less }). opts: the applyToActor options ({ comps, factor,
  * from, nl }: the card's components when it has them). `a` is changed in place to the subject's part; the user's part is applied to the user.
  * Returns { mine, theirs } (the totals before Guard) or null.
  */
@@ -125,9 +125,13 @@ export async function applySplit(subject, a, split, opts = {}) {
   } else {   // a damage with no components (an old card's Apply): the held buckets, already past the subject's Resistance
     const s = splitBuckets(a); mine = s.first; theirs = s.rest; how = " (split after the ally's Resistance: this damage has no types)";
   }
+  // v0.1.32 (Bear the Blow: "Your part is reduced by 3"): the Reaction's heldLess, on its user's part
+  const less = Math.max(0, Number(split.less) || 0), was = total(mine);
+  if (less) { const { absorbGuard } = await import("./guard.mjs"); mine = absorbGuard(less, mine).a; }
+  const off = was - total(mine);
   a.B = theirs.B; a.M = theirs.M; delete a.subs;   // v0.0.797: the split changed the pools: a later halving halves the buckets
   const { sysLine } = await import("./sysmsg.mjs"), esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-  try { await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: user }), content: sysLine("fa-people-arrows", `<b>${esc(split.by || "The Reaction")}</b>: <b>${esc(user.name)}</b> takes <b>${total(mine)}</b> of the damage (half, rounded up${split.unresisted ? "; no Resistance or Immunity on it" : ""}), <b>${esc(subject.name)}</b> the other <b>${total(theirs)}</b>${how}.`, "fxm") }); } catch (e) { /* no line */ }
+  try { await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: user }), content: sysLine("fa-people-arrows", `<b>${esc(split.by || "The Reaction")}</b>: <b>${esc(user.name)}</b> takes <b>${total(mine)}</b> of the damage (half, rounded up${split.unresisted ? "; no Resistance or Immunity on it" : ""}${off ? `; ${off} less` : ""}), <b>${esc(subject.name)}</b> the other <b>${total(theirs)}</b>${how}.`, "fxm") }); } catch (e) { /* no line */ }
   if (total(mine) > 0) { const D = await import("./damage.mjs"); await D.applyToActor(user, mine, { announce: true, from: opts.from ?? null, shared: true, landed: opts.landed ?? null, tick: opts.tick, tickCuts: [...(opts.tickCuts ?? []), "half"] }); }
   return { mine: total(mine), theirs: total(theirs) };
 }

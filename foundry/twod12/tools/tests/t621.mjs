@@ -38,7 +38,7 @@ console.log("its card:", M.answersCard(held, act, 2000), "| another Action's:", 
 console.log("--- 4. wired");
 const cc = src("module/ccdamage.mjs"), dm = src("module/damage.mjs"), ac = src("module/actions.mjs"), tw = src("module/twod12.mjs"), mo = src("module/moment.mjs");
 console.log("each Apply names its card:", (cc.match(/await applyRow\(s, (i|k)/g) ?? []).length === (cc.match(/await applyRow\(s, (i|k)[^)]*msgId: msg\.id/g) ?? []).length, dm.includes("msgId: msg?.id"), "| the attack names its own:", ac.includes('msgId: cmsg?.id ?? ""'), "| drawn with every message:", tw.includes("renderReports(msg, html, canPan)"), "| the GM writes for others:", mo.includes('data.type === "rxReport"'));
-console.log("each cut has its Reaction:", (dm.match(/cuts\.push\(/g) ?? []).length === 4, "| the old card is gone:", !/rx-done|rxFold|chainSummaryHtml|twod12-rx-chain/.test(mo + src("module/stackpanel.mjs") + src("module/theme.mjs") + src("styles/stack.css")));
+console.log("each cut has its Reaction:", (dm.match(/cuts\.push\(/g) ?? []).length === 5, "| the old card is gone:", !/rx-done|rxFold|chainSummaryHtml|twod12-rx-chain/.test(mo + src("module/stackpanel.mjs") + src("module/theme.mjs") + src("styles/stack.css")));
 
 console.log("--- 5. v0.0.932 (the audit)");
 console.log("undone:", line(R.reportHtml({ id: "u", done: true, hold: true, base: { ...smash, undone: true }, rows: [row(0, "Durgan", "Shield of Faith", { out: { blocked: 7 } })] })), "| Undo and a new factor mark it:", /undoReports\(msg, actor\.uuid\)[\s\S]{0,140}if \(kind === "ccUndo"\)/.test(cc));

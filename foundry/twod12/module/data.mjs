@@ -517,6 +517,7 @@ export class ActionData extends foundry.abstract.TypeDataModel {
       // over the moment's facts) }; {} none. Who it is used on (fxrules.mjs REACTS_TO) and what a used Interrupt does to the damage it holds (HELD_DAMAGE)
       trigger: new ObjectField(), reactsTo: choice({ user: "The triggering creature", target: "The creature it is done to", self: "You", pick: "A creature you pick", group: "You and each ally" }, "user"),
       heldDamage: choice({ "": "None", halve: "The creature takes half (rounded up)", halveVigor: "The creature takes half of the Vigor part (rounded up)", shareHalf: "Half to you (rounded up)", shareHalfUnresisted: "Half to you (rounded up), past your Resistance and Immunity" }, ""),
+      heldLess: int(0, 0),   // v0.1.32 (Lucas: "Build the damage cut"): a used Interrupt lowers the damage it holds by this much (minimum 0); with a share, its user's part
       // v0.0.899 (Lucas, 2026-12-21, the Pyre Guard's Not One Step, "build the movement stop"): a movement Reaction whose roll, on this Tier or
       // more, disrupts the triggering creature's movement (book, Chapter 2, Disrupting Actions): it ends in the square where the Reaction came
       disruptsMove: choice({ "": "None", t2: "On a Tier 2 or 3, its movement ends", t3: "On a Tier 3, its movement ends" }, ""),

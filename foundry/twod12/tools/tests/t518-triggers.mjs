@@ -12,6 +12,10 @@ export const TRIGGERS = {
   "Steel Rebound": ["damage", ["source:trait:melee", "source:trait:strike", "source:direct", "target:is:self"], "user"],
   "Stone Blood": ["damage", ["source:trait:melee", "source:trait:strike", "source:direct", "target:is:self"], "self"],
   "Bulwark of Faith": ["damage", ["source:trait:strike", "source:direct", "user:enemy", "target:ally"], "target"],
+  // v0.1.32: the three that came with heldLess
+  "Death's Reprieve": ["damage", ["source:direct", "target:ally", "target:becomes:down"], "target"],
+  "Hearth's Warmth": ["damage", ["target:is:self", { not: "user:ally" }], "self"],
+  "Interposed Blow": ["damage", ["source:direct", "user:enemy", "target:is:self"], "self"],
   "Shield of Faith": ["damage", ["source:trait:strike", "source:direct", "user:mark:judge", "target:ally"], "target", "halve"],
   "Bear the Blow": ["damage", ["source:direct", "target:mark:bound", { atMost: ["target:distance", 1] }], "target", "shareHalfUnresisted"],
   "Drop & Absorb": ["damage", ["source:trait:strike", "source:direct", "target:is:self", "damage:pool:vigor", { not: "self:condition:prone" }], "self", "halveVigor"],

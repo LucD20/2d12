@@ -9,6 +9,17 @@ real Foundry (a size, a drag, a sound, a second screen): `live-tests/` does it t
 
 ## Tested by code
 
+### n1039-damage-cut · v0.1.32 · A Reaction that lowers the damage
+Setup: A fight with an **Orc Warrior**, **Durgan (level 1)**, **Aveline (level 1)** and **Kaela (level 1)**, who has **Stone Aegis** and **Death's Reprieve** (Actions compendium).
+Do: Hit Durgan with the orc's Strike for 15, and use Stone Aegis in the Reactions window.
+Expect: Durgan takes 10, and the report says 5 were taken off. With Guard 6, 4 land. With Shield of Faith too, the half comes first.
+Do: Hit Durgan and Aveline with one Strike, and use Stone Aegis.
+Expect: The window asks which of them, with what each would take after it.
+Do: Bring Durgan to 5 from Down, hit them for 10, and use Death's Reprieve.
+Expect: It is offered only now. 2 land, and Durgan stays up.
+Do: Drop **Hearthward (Boon)** on Durgan and hit them twice, using Hearth's Warmth.
+Expect: The first hit is 3 less; the second is whole.
+
 ### n1038-level2-cards · v0.1.31 · Level 2's spells, Talents and Features on a creature
 Setup: A fight with **Kaela (level 1)**, **Durnik Hearthguard (level 1)** (Plate) and an **Orc Warrior**. The Effects are in the Effects compendium.
 Do: Drop **Brittle Frost (Tier 2)** on Durnik, then on Kaela (Cloth).
@@ -218,7 +229,7 @@ Expect: Her row is struck, "Too far", and can't be picked.
 Do: Do it again with Kaela's Guard above the damage.
 Expect: Only Durgan is asked about, as before.
 Do: Hit Durgan and Aveline with one Area, and use Bear the Blow. Then undo Aveline's own damage.
-Expect: Aveline keeps the half she took for Durgan.
+Expect: Aveline keeps the part she took for Durgan: the half, 3 less.
 
 ### n994-hidden-names · v0.0.994 · A hidden name stays hidden in the turn order
 Setup: A started fight with **Durgan (level 1)**, an **Orc Warrior** whose token shows its name to nobody, and an **Ogre Chieftain** whose token shows it on a hover. Two clients.

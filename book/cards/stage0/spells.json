@@ -1275,7 +1275,7 @@
     "img": "icons/svg/shield.svg",
     "folder": "Spells",
     "automation": "silver",
-    "automationNote": "offered by itself when an enemy's [Strike] Action would damage you or an ally (the damage waits); its 1 Surge. By hand: the 5 less damage, the Steadiness, and that the target stands on solid ground. Its Overcast (not at Affinity 1).",
+    "automationNote": "offered by itself when an enemy's [Strike] Action would damage you or an ally (the damage waits); its 1 Surge; Use takes 5 off that damage, after Resistance and a half, before Guard. By hand: the Steadiness, and that the target stands on solid ground. Its Overcast (not at Affinity 1).",
     "trigger": {
      "moment": "damage",
      "when": [
@@ -1290,7 +1290,8 @@
       }
      ]
     },
-    "reactsTo": "target"
+    "reactsTo": "target",
+    "heldLess": 5
    }
   },
   {
@@ -1394,8 +1395,18 @@
    "foundry": {
     "img": "icons/svg/unconscious.svg",
     "folder": "Spells",
-    "automation": "bronze",
-    "automationNote": "its cost and its 1 Surge. By hand: when to use it (it is not offered by itself), the 8 less damage, and Winded. Its Overcast (not at Affinity 1)."
+    "automation": "silver",
+    "automationNote": "offered by itself when an Action's damage would make an ally within 10 squares go Down (the damage waits, their Guard counted); its 1 Surge; Use takes 8 off that damage. By hand: Winded 1, if it kept them up. Its Overcast (not at Affinity 1).",
+    "trigger": {
+     "moment": "damage",
+     "when": [
+      "source:direct",
+      "target:ally",
+      "target:becomes:down"
+     ]
+    },
+    "reactsTo": "target",
+    "heldLess": 8
    }
   },
   {

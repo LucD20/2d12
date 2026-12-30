@@ -72,7 +72,7 @@ console.log("--- a Save's damage split: the ally's Resistance after the split");
   await H.put(user, H.effect("HB Fireproof", [H.rule("stats", { stat: "resistance", subtype: "Fi", amount: 2 })], {}));
   const mine = async unresisted => (await S.applySplit(ally, B(6), { actorUuid: user.uuid, by: "HB Shield", unresisted }, { comps: [{ pool: "B", sub: "Fi", total: 9, formula: "9" }] })).mine, got = [await mine(false), await mine(true)];
   check("the sharer's Resistance 2: 5 - 2 = 3 of it, or all 5 on a card that says so", got.join() === "3,5", got);
-  const held = n => (K.rawItem(n, "actions") ?? K.rawItem(n))?.system?.heldDamage;
+  const held = n => (K.rawItem(n, "actions") ?? K.actor("Ash Templar").items.find(i => i.name === n))?.system?.heldDamage;   // Shield the Faithful is on its NPC alone
   check("Shield the Faithful: with it; Bear the Blow: without", held("Shield the Faithful") === "shareHalf" && held("Bear the Blow") === "shareHalfUnresisted", [held("Shield the Faithful"), held("Bear the Blow")]);
 }
 done();

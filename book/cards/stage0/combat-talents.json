@@ -88,7 +88,7 @@
     "img": "icons/svg/shield.svg",
     "folder": "Talents (playtest)",
     "automation": "silver",
-    "automationNote": "offered by itself when an enemy uses an Action against an ally within 2 squares (held); its 1 Surge and the Advance 1 button. By hand: that the Action has no Area and doesn't target you too, the swap, the Action's new target (you), and the 3 less damage.",
+    "automationNote": "offered by itself when an enemy uses an Action against an ally within 2 squares (held); its 1 Surge, the Advance 1 button, and the Interpose Effect on you until the end of the turn: when that enemy's damage would land on you, the Reactions window offers Interposed Blow (0R, 3 less). By hand: that the Action has no Area and doesn't target you too, the swap, and the Action's new target (you).",
     "trigger": {
      "moment": "actionUse",
      "when": [
@@ -99,7 +99,14 @@
       "target:ally"
      ]
     },
-    "reactsTo": "target"
+    "reactsTo": "target",
+    "version": {
+     "fx": {
+      "all": [
+       "{{fx:Interpose}}"
+      ]
+     }
+    }
    }
   },
   {
@@ -531,8 +538,8 @@
    "foundry": {
     "img": "icons/svg/fire-shield.svg",
     "folder": "Talents (playtest)",
-    "automation": "silver",
-    "automationNote": "its 1 Surge and the 1 Emanation Zone (1 round): you and your allies in it gain 1 Boon (Support) on Saves. By hand: the 3 less damage, once for each creature.",
+    "automation": "gold",
+    "automationNote": "its 1 Surge and the 1 Emanation Zone (1 round): you and your allies in it gain 1 Boon (Support) on Saves, and Hearth's Warmth (0R, once each): offered when damage from an enemy or a hazard would land on them, 3 less.",
     "areaCfg": {
      "targets": "allies",
      "keep": true,

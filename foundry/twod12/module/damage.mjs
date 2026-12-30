@@ -66,6 +66,8 @@ export async function applyToActor(actor, a, opts = {}) {
   // v0.0.275 (pack RX-2): the Reactions message's ids, so the result (the final damage, what the protection took off) is written into it
   const rxIds = [], cuts = [];   // v0.0.930: what each Reaction took off, for the report ({ uuid, name, v, how })
   let rxGained = 0, rxReduce = 0;
+  // v0.1.32: what each used Reaction's heldLess took off, for the Reactions report (cuts) and the damage's ledger
+  const lowered = list => { for (const x of list ?? []) { cuts.push({ uuid: x.uuid, name: x.name, v: x.v, how: "less" }); if (x.v > 0 && opts.report) (opts.report.mods ??= []).push({ kind: "reduce", label: x.name, v: x.v, ...(x.uuid ? { byUuid: x.uuid } : {}) }); } };
   const tickCuts = [...(opts.tickCuts ?? (Number(opts.factor) < 1 ? ["half"] : []))];   // the audit, R3-003: a Minion loses fewer ticks to damage halved or split
   if (M && a.B.l + a.B.n + a.M.l + a.M.n > 0) {
     try {
@@ -84,6 +86,7 @@ export async function applyToActor(actor, a, opts = {}) {
       if (r.half) tickCuts.push("half");
       if (r.vigorHalf) { const off = M.halveHeld(a, ["B"]); cuts.push({ uuid: r.vigorUuid, name: r.vigorBy, v: off, how: "halfVigor" }); halfMod(off, r.vigorBy, r.vigorUuid); }
       if (r.half) { const off = M.halveHeld(a); cuts.push({ uuid: r.halfUuid, name: r.halfBy, v: off, how: "half" }); halfMod(off, r.halfBy, r.halfUuid); }
+      lowered(M.lowerHeld(a, r.less, opts.guardFirst === "M" ? "M" : "B"));   // v0.1.32 (Stone Aegis): after the half, before the Guard
     } catch (e) { console.warn("twod12 | moment", e); }
   }
   const d = actor.system.damage, upd = {}, early = {};
@@ -121,11 +124,11 @@ export async function applyToActor(actor, a, opts = {}) {
   if (Object.keys(early).length) await writeDamage(actor, early);
   // v0.0.771 (the Effect redesign, stage 7b): what the damage would make of the creature once the Guard is counted (Bloodied, Strained, Down):
   // the Interrupts whose terms ask it are offered now (v0.0.775: not the creature's own fall, a Last Gasp Trigger once it lands); nothing is saved by them (the old "would go Down" stop left with its moment)
-  let downing = false;
+  let downing = false; const cuts2 = [];   // cuts2: what the Reactions to "would go Down" took off
   // the Bestiary's rebuild: a Minion's ticks are counted before its "would go Down" moment (its Pool is its ticks)
-  const tickUpd = actor.system?.isMinion ? await minionTicksOf(actor, a, { ...opts, tickCuts }).catch(e => { console.warn("twod12 | a Minion's ticks", e); return {}; }) : {};
+  let tickUpd = actor.system?.isMinion ? await minionTicksOf(actor, a, { ...opts, tickCuts }).catch(e => { console.warn("twod12 | a Minion's ticks", e); return {}; }) : {};
   // the audit, F1-003: a Minion's state from its ticks, before and after this damage (roundrules.mjs minionState, as its sheet reads it)
-  const tickState = actor.system?.isMinion ? await minionStates(actor.system, a, tickUpd) : null;
+  let tickState = actor.system?.isMinion ? await minionStates(actor.system, a, tickUpd) : null;
   try {
     downing = !!M?.wouldGoDown(actor, a);
     const s0 = actor.system ?? {}, dd = actor.system.damage ?? {}, sum = (x, y) => (Number(dd[x]) || 0) + (Number(dd[y]) || 0);
@@ -134,6 +137,12 @@ export async function applyToActor(actor, a, opts = {}) {
     const becomes = M ? M.becameSet(now, will, downing) : new Set();
     const dm = becomes.size ? await M.becomesMoment(actor, a, from, becomes, subtypes) : null;
     if (dm?.id) rxIds[1] = dm.id;
+    // v0.1.32 (Death's Reprieve): the damage lowered by a Reaction to what it would make of the creature; a Minion loses its ticks or none (its damage at 0)
+    if (dm?.less?.length) {
+      if (actor.system?.isMinion) { const n = dm.less.reduce((t, x) => t + x.n, 0); if (Number(a.ticksFrom) - n <= 0) { for (const p of ["B", "M"]) for (const k of ["l", "n"]) a[p][k] = 0; a.ticks = 0; tickUpd = {}; tickState = await minionStates(actor.system, a, tickUpd); } cuts2.push(...dm.less.map(x => ({ uuid: x.uuid, name: x.name, v: Math.min(x.n, Number(a.ticksFrom) || 0), how: "less" }))); }
+      else { const was = cuts.length; lowered(M.lowerHeld(a, dm.less, opts.guardFirst === "M" ? "M" : "B")); cuts2.push(...cuts.splice(was)); }
+      downing = !!M?.wouldGoDown(actor, a);
+    }
   } catch (e) { console.warn("twod12 | moment", e); }
   Object.assign(upd, tickUpd);   // the Bestiary's rebuild: a Minion's tickBy and the Actions that ticked it
   const add = (k, amt) => { if (amt) upd[`system.damage.${k}`] = (upd[`system.damage.${k}`] ?? d[k]) + amt; };
@@ -152,7 +161,7 @@ export async function applyToActor(actor, a, opts = {}) {
   if (Object.keys(upd).length && from?.uuid && game.combat?.started) { try { const s = await fromUuid(from.uuid), by = (s?.documentName === "Actor" ? s : s?.actor)?.uuid; if (by && by !== actor.uuid) await noteHurtBy(actor, by); } catch (e) { /* not kept */ } }
   if (Object.keys(upd).length) await writeDamage(actor, upd, { twod12CardDmg: true, ...(opts.crit ? { twod12Crit: true } : {}) });   // v0.0.934: a Critical's own hit on the token (floattext.mjs)
   // v0.0.275: the result into the Reactions message(s): the final damage, and what the Reactions' protection took off (a reduction, a Guard)
-  if (rxIds.some(Boolean)) { try { const final = a.B.l + a.B.n + a.M.l + a.M.n; await M.noteLanded(rxIds[0], { actorUuid: actor.uuid, final, blocked: Math.min(rxGained, (cuts.some(c => !c.how) ? 0 : Number(a.reduced) || 0) + (Number(g.taken) || 0)), cuts }); if (rxIds[1]) await M.noteLanded(rxIds[1], { final }); } catch (e) { console.warn("twod12 | moment", e); } }
+  if (rxIds.some(Boolean)) { try { const final = a.B.l + a.B.n + a.M.l + a.M.n; await M.noteLanded(rxIds[0], { actorUuid: actor.uuid, final, blocked: Math.min(rxGained, (cuts.some(c => !c.how) ? 0 : Number(a.reduced) || 0) + (Number(g.taken) || 0)), cuts }); if (rxIds[1]) await M.noteLanded(rxIds[1], { final, cuts: cuts2 }); } catch (e) { console.warn("twod12 | moment", e); } }
   // v0.0.272: the damage landed: the Triggers of these moments are offered now (they hold nothing)
   // v0.1.9: with other creatures of the same Action (opts.landed: ccdamage.mjs applyRows), once all of its damage has landed
   try { const x = { actor, dealt: a.B.l + a.B.n + a.M.l + a.M.n, from, wentDown: downing, extra: { pools: poolsDealt, subtypes, state: stateAfter, before: stateBefore } }; if (opts.landed) opts.landed.push(x); else M?.landedMoments([x]); } catch (e) { console.warn("twod12 | moment", e); }

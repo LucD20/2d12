@@ -110,9 +110,9 @@ await reset();
     for (const x of st.rows) if (x !== r && x.state === "wait") await click(st, "rxPass", x.i);
     await click(st, "rxUse", r.i, r.opts ? r.opts.findIndex(o => o.targetName === "Durgan" && !o.why) : undefined); await over;
     const all = lost(ave), card = K.messages.find(m => m.id === msg.id) ?? msg;
-    check("she takes hers and half of Durgan's", lost(dur) === 7 && all === 8 + card.getFlag("twod12", "ccDmg").rows[1].applied.took.B, { dur: lost(dur), ave: all });
+    check("she takes hers and half of Durgan's, 3 less (v0.1.32: her part alone)", lost(dur) === 7 && all === 5 + card.getFlag("twod12", "ccDmg").rows[1].applied.took.B, { dur: lost(dur), ave: all });
     await CD.ccDamageClick("ccUndo", { dataset: { row: "1" } }, card);
-    check("undoing her own row leaves the half she took for him", lost(ave) === 8, lost(ave));
+    check("undoing her own row leaves the part she took for him", lost(ave) === 5, lost(ave));
   } else await over;
 }
 check("the map's ring takes the click of its token only", /hitArea = new PIXI\.Rectangle/.test(src("module/rxpick.mjs")) && !/holdTokenClicks/.test(src("module/rxpick.mjs")));
