@@ -60,9 +60,12 @@ export function combineRolls(rolls) {
 /** Show 3D dice for several rolls at the same time. Rolls are already evaluated, so this only animates. */
 export async function showDice(rolls) {
   if (!game.dice3d) return;
-  const list = rolls.filter(Boolean);
-  try { const one = combineRolls(list); if (one) await game.dice3d.showForRoll(one, game.user, true); }
-  catch (e) { await Promise.all(list.map(r => game.dice3d.showForRoll(r, game.user, true))); }
+  const list = rolls.filter(Boolean); let clock;
+  const thrown = (async () => {
+    try { const one = combineRolls(list); if (one) await game.dice3d.showForRoll(one, game.user, true); }
+    catch (e) { await Promise.all(list.map(r => game.dice3d.showForRoll(r, game.user, true))); }
+  })();
+  try { await Promise.race([thrown, new Promise(res => { clock = setTimeout(res, 20000); })]); } finally { clearTimeout(clock); }   // the roll never hangs on its 3D dice
 }
 
 /**

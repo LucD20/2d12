@@ -97,6 +97,12 @@ const paid = (t, h, n) => t.until(() => step(h).undo === n, { what: `${n} moveme
 function dsn(t) { const d = game.dice3d; if (!d || (typeof d.isEnabled === "function" && !d.isEnabled())) t.skip("Dice So Nice is off (Manage Modules, then its settings, Enable 3D dice): turn it on and run this test again"); return d; }
 /** Its throws as they start and land, beside these hooks: [{ hook, at, args }]. */
 const dsnLog = (t, more = []) => t.hooks(["diceSoNiceRollStart", "diceSoNiceRollComplete", ...more], a => a);
+/** When each throw a system asks for by itself (showForRoll, with no message) has stopped: [{ at, shown }]. Its diceSoNiceRollComplete comes for a message's throw alone (its ThrowPipeline.js), so a Save's has none. */
+function dsnThrows(t) {
+  const d = game.dice3d, ends = [], real = d?.showForRoll, own = !!d && Object.hasOwn(d, "showForRoll"); if (typeof real !== "function") return ends;
+  d.showForRoll = function (...a) { const p = real.apply(this, a); Promise.resolve(p).then(shown => { ends.push({ at: t.now(), shown: shown !== false }); }, () => {}); return p; };
+  t.onCleanup(() => { if (own) d.showForRoll = real; else delete d.showForRoll; }); return ends;
+}
 /** Does its wait for a message with no throw on answer at all? Told in the report: the system waits for it with no limit of its own (inline.mjs, ccdamage.mjs). */
 async function dsnWaitAnswers(t, d) {
   const m = await ChatMessage.create({ content: "no dice" }), at = t.now(), r = await Promise.race([Promise.resolve(d.waitFor3DAnimationByMessageID(m.id)).then(() => "answered"), t.sleep(10000).then(() => "")]);
@@ -120,7 +126,8 @@ function fileOf(files, b) {
   return b ? files.find(f => f.buffer && f.buffer.length === b.length && some(f.buffer) === some(b))?.name ?? "" : "";
 }
 /** The guitar on, its files loaded, and everything the page plays written down: [{ at, what: "file" (the guitar) | "cue" (the
- *  system's own) | "other" (not the system's audio: Foundry's or a module's) | "down", name }]; others(): what "other" and the cues were, for the report. */
+ *  system's own) | "other" (not the system's audio: Foundry's or a module's) | "down", name }]; others(): what "other" and the cues were, for the report.
+ *  The 3D dice's own rattle (Dice So Nice's sound files) is no sound of the system's nor of Foundry's: it is left out. */
 async function listen(t, { sounds = "guitar", anim = true } = {}) {
   const files = await guitarFiles(t);
   if (anim && globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) t.skip("this computer asks for reduced motion, so the system shows no roll animation");
@@ -131,9 +138,12 @@ async function listen(t, { sounds = "guitar", anim = true } = {}) {
   const log = [], asked = [], play = game.audio?.play, own = Object.hasOwn(game.audio ?? {}, "play");   // Foundry's AudioHelper#play: the sounds it was asked for, by name
   if (typeof play === "function") { try { game.audio.play = function (src, ...a) { asked.push(String(src?.src ?? src)); return play.call(this, src, ...a); }; } catch (e) { t.note("AudioHelper#play can't be listened to"); } t.onCleanup(() => { if (own) game.audio.play = play; else delete game.audio.play; }); }
   const spy = (C, k, f) => { const P = globalThis[C]?.prototype; if (!P?.[k]) return; const own = Object.hasOwn(P, k), real = P[k]; P[k] = function (...a) { try { f(this, a); } catch (e) { /* only a diary */ } return real.apply(this, a); }; t.onCleanup(() => { if (own) P[k] = real; else delete P[k]; }); };
-  spy("AudioBufferSourceNode", "start", n => { const name = fileOf(files, n.buffer); log.push({ at: t.now(), what: n.context !== ctx ? "other" : name ? "file" : "cue", name, long: n.buffer?.duration }); });
+  const rattles = [], DSN = /modules\/dice-so-nice\//, SP = globalThis.foundry?.audio?.Sound?.prototype, sndPlay = SP?.play;   // what a Dice So Nice sound plays: its buffer, or its length
+  if (typeof sndPlay === "function") { SP.play = function (...a) { try { if (DSN.test(String(this.src))) rattles.push({ buffer: this.buffer ?? null, long: this.duration }); } catch (e) { /* only a diary */ } return sndPlay.apply(this, a); }; t.onCleanup(() => { SP.play = sndPlay; }); }
+  const rattle = x => !!x.buffer && rattles.some(r => r.buffer === x.buffer || (r.long > 0 && Math.abs(r.long - x.long) < 0.002));
+  spy("AudioBufferSourceNode", "start", n => { const name = fileOf(files, n.buffer); log.push({ at: t.now(), what: n.context !== ctx ? "other" : name ? "file" : "cue", name, long: n.buffer?.duration, buffer: n.buffer }); });
   spy("OscillatorNode", "start", n => log.push({ at: t.now(), what: n.context !== ctx ? "other" : "cue", name: "" })); spy("AudioParam", "setTargetAtTime", (n, a) => { if (a[0] === 0) log.push({ at: t.now(), what: "down", name: "" }); });
-  return { log, files, others: () => [...log.filter(x => x.what === "cue" || x.what === "other").map(x => `${x.what === "cue" ? "a cue of the system" : "not the system's"}${x.long ? `, ${x.long.toFixed(2)} s` : ""}`), ...asked.map(s => `Foundry was asked for ${s}`)], names: () => log.filter(x => x.what === "file").map(x => x.name), ringOf: n => files.find(f => f.name === n)?.ring ?? 0 };
+  return { log, files, others: () => [...log.filter(x => x.what === "cue" || (x.what === "other" && !rattle(x))).map(x => `${x.what === "cue" ? "a cue of the system" : "not the system's"}${x.long ? `, ${x.long.toFixed(2)} s` : ""}`), ...asked.map(s => `Foundry was asked for ${s}`)], names: () => log.filter(x => x.what === "file").map(x => x.name), ringOf: n => files.find(f => f.name === n)?.ring ?? 0 };
 }
 /** One attack with the Basic Attack, with these d12s; nothing is clicked while the tally runs (a click skips it). Answers { fade, gone, msg }: the times its bar began to fade and left. */
 async function attack(t, by, on, faces, { tally = true } = {}) {
@@ -466,9 +476,9 @@ export default {
       } },
       { claim: "dsn-effects-wait#2", fresh: true, text: "Tirza's Hexing Stare: the Effect of a failed Save comes on the orc, with Dice So Nice on only after the Save's dice have landed", async run(t) {
         await t.turnOf("Tirza"); await t.select("Tirza"); await t.target("Orc"); const { window: u } = await t.use("Tirza", "Hexing Stare", { wait: 5000 }); if (u) await t.click(t.need(t.$('[data-act="roll"]', u.element), "its Use button")); const m = await t.until(() => lastWith("saveCard"), { what: "Hexing Stare's Save card" }); await t.sleep(300);
-        const on = !!game.dice3d && (typeof game.dice3d.isEnabled !== "function" || game.dice3d.isEnabled()), h = dsnLog(t, ["createActiveEffect"]); await t.click(t.need(t.cardEl(m).querySelector('[data-twod12="saveRoll"]'), "the Save's Roll")); await rollIn(t, await t.window("rolldlg"), [2, 3]);
+        const on = !!game.dice3d && (typeof game.dice3d.isEnabled !== "function" || game.dice3d.isEnabled()), h = dsnLog(t, ["createActiveEffect"]), ends = dsnThrows(t); await t.click(t.need(t.cardEl(m).querySelector('[data-twod12="saveRoll"]'), "the Save's Roll")); await rollIn(t, await t.window("rolldlg"), [2, 3]);
         const riled = () => h.find(x => x.hook === "createActiveEffect" && /^Riled/.test(x.args[0]?.name ?? "")); await t.until(riled, { what: "Riled on the orc", timeout: 12000, fail: true }); t.check("the orc is Riled", [...t.who("Orc").actor.effects].some(e => /^Riled/.test(e.name)));
-        if (!on) t.skip("Dice So Nice is off (Manage Modules, then its settings, Enable 3D dice): turn it on and run this test again"); const land = h.find(x => x.hook === "diceSoNiceRollComplete"); t.check("Riled comes after the dice have landed", land && riled().at >= land.at - 20, h.map(x => [x.hook, Math.round(x.at)]));
+        if (!on) t.skip("Dice So Nice is off (Manage Modules, then its settings, Enable 3D dice): turn it on and run this test again"); if (ends.length && !ends.some(x => x.shown)) t.skip("Dice So Nice showed no dice for this Save (its settings hide them)"); t.check("Riled comes after the dice have landed", ends.length > 0 && riled().at >= ends[0].at - 20, { log: h.map(x => [x.hook, Math.round(x.at)]), landed: ends.map(x => Math.round(x.at)) });
       } }
     ]
   },
@@ -514,7 +524,7 @@ export default {
         const e = await listen(t); await attack(t, "Orc", "Aveline", [6, 9]); const l = e.names(); t.check("notes and a riff", l.length > 2 && /\/tier\d$/.test(l.at(-1)), l); t.check("all of them the enemies' set", l.length > 0 && l.every(n => n.startsWith("enemies/")), l); const same = NAMES.filter(n => { const [h, x] = SETS.map(s => e.files.find(f => f.name === `${s}/${n}`)?.buffer); return h && x && fileOf([{ name: "x", buffer: h }], x); }); t.equal("no file is the same in both sets", same, []);
       } },
       { claim: "n935-guitar#3", text: "the roll animation off: the result's riff alone, no notes and no bar; with Dice So Nice on, not before its dice stop", async run(t) {
-        const e = await listen(t, { anim: false }), h = dsnLog(t), on = !!game.dice3d && (typeof game.dice3d.isEnabled !== "function" || game.dice3d.isEnabled()), bar = t.appears(".ra-anchor"); await attack(t, "Aveline", "Orc", [10, 11], { tally: false }); if (on) await t.until(() => e.names().length, { timeout: 8000, soft: true }); const l = e.names();
+        const e = await listen(t, { anim: false }), h = dsnLog(t), on = !!game.dice3d && (typeof game.dice3d.isEnabled !== "function" || game.dice3d.isEnabled()), bar = t.appears(".ra-anchor"); await attack(t, "Aveline", "Orc", [10, 11], { tally: false }); if (on) await t.until(() => e.names().length, { timeout: 15000, soft: true }); const l = e.names();
         t.check("one riff, the result's", l.length === 1 && /^heroes\/(tier\d|crit)$/.test(l[0]), l); t.equal("nothing else sounds", e.others(), []); t.check("no bar", bar.at === null); if (!on) t.skip("Dice So Nice is off (Manage Modules, then its settings, Enable 3D dice): turn it on and run this test again"); const land = h.find(x => x.hook === "diceSoNiceRollComplete"); t.check("it plays after the 3D dice stop", land && e.log.find(x => x.what === "file")?.at >= land.at - 20, h.map(x => [x.hook, Math.round(x.at)]));
       } },
       { claim: "n935-guitar#4", timeout: 45000, text: "on this page: Hit and collision sounds off, not a sound; Steel and leather, the old cues and no guitar", async run(t) {

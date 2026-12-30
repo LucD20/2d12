@@ -311,6 +311,7 @@ export async function world({ settings = {} } = {}) {
   const say = console.warn, err = console.error, quiet = f => (...a) => { if (!a.some(x => NOISE.test(String(x)))) f.apply(console, a); }; console.warn = quiet(say); console.error = quiet(err);
   await K.mod("twod12"); for (const h of ["init", "setup", "ready"]) { Hooks.callAll(h); await pause(40); }
   await pause(120);
+  if (Number(process.env.DSN)) dice3d(K, Number(process.env.DSN));
   const HUD = await K.mod("hud"), CAR = await K.mod("carousel"), C = await K.mod("combat");
   const B = made = { elsewhere, K, C, HUD, CAR, faces, drawn, words, pause, Ev, El,
     mod: K.mod, $: (s, r = document) => r.querySelector(s), $$: (s, r = document) => r.querySelectorAll(s), text: e => (e?.textContent ?? "").replace(/\s+/g, " ").trim(),
@@ -497,4 +498,14 @@ export function rollSheets(dir) {
     let m = /^border-(top|bottom|left)-color$/.exec(p); if (m) return colorIn(r(p) ?? r("border-color") ?? r(`border-${m[1]}`) ?? r("border")); if (p === "background-color") return r(p) ?? (/^(#|rgb)/.test((r("background") ?? "").split(/,(?![^(]*\))/).at(-1).trim()) ? colorIn((r("background") ?? "").split(/,(?![^(]*\))/).at(-1)) : ""); if (p === "background-image") return (r("background") ?? "").split(/,(?![^(]*\))/).filter(x => /gradient|url/.test(x)).join(", ").replace(/\s+/g, " ").trim() || "none";
     if (p === "color") { for (let e = el; e?.nodeType === 1; e = e.parentNode) { const v = own(e, e === el ? pseudo : "").color; if (v) return solve(e, v); } return "#000000"; } if (p === "opacity") return r(p) ?? "1"; if (p === "animation-name") return (r("animation") ?? "none").split(" ")[0]; if (p === "animation-timing-function") return r(p) ?? /(step-end|steps\([^)]*\)|ease[\w-]*|linear|cubic-bezier\([^)]*\))/.exec(r("animation") ?? "")?.[1] ?? "ease"; if (p === "transform") return pseudo && /rotate/.test(r("transform") ?? "") ? "matrix(0.913, -0.406, 0.406, 0.913, 0, 0)" : r(p) ?? "none"; if (p === "width" && pseudo) return `${(el.offsetWidth || 38) + 8}px`; return r(p) ?? ""; };
   return (el, pseudo) => { const ps = String(pseudo ?? "").replace(/:/g, ""); return new Proxy({}, { get: (t, k) => (k === "getPropertyValue" ? n => get(el, ps, n) : typeof k === "string" ? get(el, ps, k) : undefined) }); };
+}
+
+/** DSN=3000: a stand-in for Dice So Nice, as its ThrowPipeline.js and Dice3D.js do it (6.4.6, 7.1.0): one throw after another, each this long; diceSoNiceRollStart for
+ *  each throw, diceSoNiceRollComplete only for a message's; the wait answers at once for a message that isn't being thrown. */
+function dice3d(K, ms) {
+  let line = Promise.resolve(); const had = new WeakMap(), count = m => m.rolls?.length ?? 0;
+  const show = (roll, user, sync, users, blind, id = null) => (line = line.then(async () => { Hooks.callAll("diceSoNiceRollStart", id, { roll }); await new Promise(r => setTimeout(r, ms)); return true; }));
+  game.dice3d = { isEnabled: () => true, showForRoll: show, waitFor3DAnimationByMessageID: async id => { await null; const m = game.messages.get(id); if (!m?._dice3danimating) return true; return new Promise(r => { const k = Hooks.on("diceSoNiceRollComplete", x => { if (x === id) { Hooks.off("diceSoNiceRollComplete", k); r(true); } }); }); } };
+  const thrown = m => { const n = count(m); if (n <= (had.get(m) ?? 0)) return; had.set(m, n); m._dice3danimating = (m._dice3danimating ?? 0) + 1; show(m.rolls.at(-1), null, false, null, false, m.id).then(() => { if (!--m._dice3danimating) delete m._dice3danimating; Hooks.callAll("diceSoNiceRollComplete", m.id, []); }); };
+  Hooks.on("createChatMessage", thrown); Hooks.on("updateChatMessage", thrown);
 }

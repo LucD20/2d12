@@ -37,15 +37,15 @@ differ):
 
 ## With players
 
-### live-run · v0.1.27 · The live runner's parts for Dice So Nice
+### live-run · v0.1.28 · The live runner's parts for Dice So Nice
 Setup: A new, empty world of this version with Dice So Nice on: only you connected, no fight begun. Make a Script macro with the text of `foundry/live-tests/macro.js`.
 Do: Run the macro and press "Rodar tudo". Keep this tab in front until it stops.
-Expect: 5 parts, about 1 minute, in its own scene, no questions. It puts everything back at the end.
+Expect: 3 parts, about 1 minute, in its own scene, no questions. It puts everything back at the end.
 Do: Press "Copiar relatório" and paste it to Claude.
 Expect: A line for each test. What is red goes to Claude; every id with no red is done.
-Rev: 5
+Rev: 6
 
-### live-run-player · v0.1.27 · The live runner's parts for a second screen
+### live-run-player · v0.1.28 · The live runner's parts for a second screen
 Setup: The same macro (Dice So Nice may be off). Make a user with the role Player and log it in from another browser or a private window. Keep the GM's tab in front.
 Do: Run the macro, press "Com jogador" and do what it asks on each screen.
 Expect: 17 short parts. The report has a line for each, to paste to Claude.

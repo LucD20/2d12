@@ -48,7 +48,7 @@
   "n971-follow-through": ["#flow"],
   "n974-woven-seal": ["#1", "#flow"],
   "n976-quick-study": ["#flow"],
-  "n977-assess": ["#1.2", "#flow"],
+  "n977-assess": ["#1.2", "#flow", "#1"],
   "n1026-stoke-pick": ["#1"],
   "n1004-deafened-look": ["#flow", "#1", "#1 look"],
   "fx10-own-fire": ["#flow", "#1"],
@@ -67,7 +67,7 @@
   "ash-priest": ["#flow", "#2"],
   "n890-priest": ["#1", "#5", "#3"],
   "ash-templar": ["#flow"],
-  "n892-templar": ["#flow", "#3", "#5", "#6"],
+  "n892-templar": ["#flow", "#5", "#6"],
   "n948-half-line": ["#flow"],
   "n902-howl": ["#3"],
   "n934-classic-hit": ["#1", "#2", "#3", "#4", "#5", "#1 look", "#4 look"],
@@ -82,9 +82,9 @@
   "chain-order": ["#1", "#3"],
   "chain-begin": ["#1", "#2", "#3"],
   "chain-gm": ["#flow"],
-  "dsn-effects-wait": ["#1", "#2"],
+  "dsn-effects-wait": ["#1", "#2", "#3"],
   "fx10-players": ["#1", "#2"],
   "n935-guitar": ["#1", "#2", "#4", "#1 look", "#2 look"],
   "n938-stoke-resolves": ["#1"],
-  "n1031-check-player": ["#1", "#2"]
+  "n1031-check-player": ["#1", "#2", "#dsn"]
 }
