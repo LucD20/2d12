@@ -2,7 +2,7 @@
 
 import { hoverOf, deleteEffects } from "./util.mjs";
 import { onceKey, onceBlocked, markOnce, markSpent } from "./automation.mjs";
-import { rulesOfType, effectEnds, shortName, flagOf, rollFacts, useFactsOf, againstFacts, forTarget, testRule, ruleHolds, hostFacts, namesOf, diceOf, twinSeen } from "./rulequery.mjs";
+import { rulesOfType, effectEnds, shortName, flagOf, rollFacts, useFactsOf, againstFacts, forTarget, testRule, ruleHolds, hostFacts, namesOf, diceOf, effectOriginActor, twinSeen } from "./rulequery.mjs";
 import { whyNotWords } from "./fxrules.mjs";
 import { testWhen } from "./facts.mjs";   // v0.0.750 (the Effect redesign, stage 5): the readers on the stored `when`
 
@@ -102,7 +102,7 @@ export async function useTheirs(target, bonuses) {
 }
 /**
  * v0.0.864 (Lucas, 2026-12-19, "Build E4 and E6"; E6, Frays of Sleep): what makes this creature's damage lower on this roll: its `rolls` rules
- * (whoseRolls "theirs") with lessDamage whose roll terms hold. [{ effect, dice }]; actions.mjs rollDamage rolls each once and takes it off the damage.
+ * (whoseRolls "theirs") with lessDamage whose roll terms hold. [{ effect, dice, by: who gave the Effect }]; actions.mjs rollDamage rolls each once and takes it off the damage.
  * v0.1.3: roll: what the roll is (damageRollFacts); "once a round" gives its key (once), and roll.kept are the keys this same damage used already
  * (it is rolled again).
  */
@@ -114,7 +114,8 @@ export function collectLessDamage(actor, traits, roll = {}) {
     if (!ruleHolds(r, facts ??= damageRollFacts(actor, traits, roll), e, ["roll", "target"])) continue;
     const once = r.oncePer === "round" ? onceKey(e, "l", i) : "";
     if (once && onceBlocked(actor, once) && !roll.kept?.includes(once)) continue;
-    out.push({ effect: shortName(e.name), dice: diceOf(r.lessDamage.dice, { actor, effect: e }), ...(once ? { once } : {}) });
+    const by = effectOriginActor(e);
+    out.push({ effect: shortName(e.name), dice: diceOf(r.lessDamage.dice, { actor, effect: e }), ...(by && by !== actor ? { by: by.uuid } : {}), ...(once ? { once } : {}) });
   }
   return out;
 }

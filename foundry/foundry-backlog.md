@@ -92,7 +92,7 @@ He approved all 19 fixes. How to build each, its files, risks and tests: `book/a
 
 ## FOUND IN FIGHT 4'S LOG (2026-12-28, v0.1.23)
 
-- [ ] **A hit lowered to 0 leaves no line in the Encounter Log.** Frays of Sleep takes 3 off the dice before the card (`actions.mjs`, `lessComps`), so the raw damage is 0 and `enclog.mjs` `logDamageCard` writes nothing. Orc Warrior 1's Tier 2 on Tirza in round 3 has no damage and may be this; the Damage button not pressed would look the same. Wanted: a "0 damage" line, and what the Effect took off counted as reduced.
+- [x] **(v0.1.28: the line, and what the Effect took off counted as reduced; test n1037)** **A hit lowered to 0 left no line in the Encounter Log.** Frays of Sleep takes 3 off the dice before the card (`actions.mjs`, `lessComps`), so the raw damage is 0 and `enclog.mjs` `logDamageCard` writes nothing. Orc Warrior 1's Tier 2 on Tirza in round 3 has no damage and may be this; the Damage button not pressed would look the same. Wanted: a "0 damage" line, and what the Effect took off counted as reduced.
 - [x] **(2026-12-30, the Ruler only)** **The Ruler stopped on the audit's new card texts.** The 55 cards were read again and their notes updated; every check passes. Two numbers changed because the words did: Smite's Vulnerable 1 now counts (3 damage), and halved damage takes half of a Minion's ticks. One error fixed on the way: Hammer Then Beak on two creatures counted its two blows twice.
 
 ## FOUND IN FIGHT 3'S LOG (2026-12-26, v0.1.7)

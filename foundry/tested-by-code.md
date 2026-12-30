@@ -9,6 +9,13 @@ real Foundry (a size, a drag, a sound, a second screen): `live-tests/` does it t
 
 ## Tested by code
 
+### n1037-lowered-line · v0.1.28 · A hit lowered to 0 keeps its line in the log
+Setup: A fight with **Tirza (level 1)** and an **Orc Warrior** under her Frays of Sleep.
+Do: Hit Tirza with Hamstringing Axe for 3 damage or less, and open the Encounter Log.
+Expect: Its line reads "takes 0 damage", with the raw damage and Frays of Sleep's part.
+Do: Hit her for more than 3.
+Expect: The line has the damage she took, the raw damage 3 higher, and Frays of Sleep.
+
 ### n1036-gm-begins · v0.1.25 · Only the GM begins
 Setup: A fight with **Tobin (level 1)**, whose player is connected, and a creature with an Action at the start of the encounter.
 Do: Look at the Start of the Encounter card as the player, before the GM's Begin.

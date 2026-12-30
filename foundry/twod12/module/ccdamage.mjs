@@ -127,7 +127,7 @@ export async function postCcDamage({ actor = null, title, groups, targets = [], 
     const ta = actorOf(t.uuid), pre = { b: !!ta?.system?.bloodied, s: !!ta?.system?.strained };
     return { uuid: t.uuid, name: t.name, tier: t.tier ?? groups[g]?.tier ?? 0, crit: !!t.crit, g, mods: groups[g]?.safe ? [] : p.mods, choice: p.choice, applied: null, pre, ...(ig ? { ig } : {}) };
   });
-  const gs = groups.map((g, i) => ({ conds: g.conds ?? [], move: g.move ?? "", critMove: g.critMove ?? "", tier: g.tier ?? 0, crit: !!g.crit, ...(g.safe ? { safe: true } : {}), comps: g.comps.map(c => ({ pool: c.pool || "B", sub: c.sub ?? "", nl: c.nl, total: Number(c.total) || 0, formula: c.formula ?? "", dice: c.dice ?? [], kind: c.kind ?? "", src: c.src ?? "", emp: c.emp ?? 0, label: c.label ?? "" })), fx: g.fx ?? [], riders: g.riders ?? [], rows: rows.map((r, k) => (r.g === i ? k : -1)).filter(k => k >= 0) }));
+  const gs = groups.map((g, i) => ({ conds: g.conds ?? [], move: g.move ?? "", critMove: g.critMove ?? "", tier: g.tier ?? 0, crit: !!g.crit, ...(g.safe ? { safe: true } : {}), ...(g.lower?.length && !g.safe ? { lower: g.lower } : {}), comps: g.comps.map(c => ({ pool: c.pool || "B", sub: c.sub ?? "", nl: c.nl, total: Number(c.total) || 0, formula: c.formula ?? "", dice: c.dice ?? [], kind: c.kind ?? "", src: c.src ?? "", emp: c.emp ?? 0, label: c.label ?? "" })), fx: g.fx ?? [], riders: g.riders ?? [], rows: rows.map((r, k) => (r.g === i ? k : -1)).filter(k => k >= 0) }));
   const state = { name: title, nl: !!nl, groups: gs, rows, originUuid, originMod, after, areaPoint, strike: !!strike, indirect: !!indirect, ...(ignoresGuard ? { ignoresGuard: true } : {}), ...(igTraits ? { igTraits: [...igTraits] } : {}), srcId, escalation: !!escalation, note, noNl: !!noNl, save: !!save, traits: [...(traits ?? [])], ...(Number.isFinite(Number(ap)) && ap !== null && ap !== "" ? { ap: Number(ap) } : {}), ...(Number(echo) > 0 ? { echo: Number(echo) } : {}), ...(safe ? { safe: true } : {}), ...(extras?.length ? { extras: [...extras] } : {}), ...(logAt ? { logAt } : {}), ...(actLog ? { actLog } : {}), lines: lines && Object.values(lines).some(x => String(x ?? "").trim()) ? { ...lines } : null };   // v0.0.334: save: from a Save Action (its chain runs on the Tiers the damage landed: 1 and 2)
   const first = gs[0];
   let da = null;
@@ -312,8 +312,10 @@ async function applyRow(s, i, factor = 1, { ask = true, rerun = false, msgId = "
   const origin = { ...E.originInfo(s.originUuid), ...E.echoRounds(s.echo), ...E.safeOnly(s.safe), srcName: s.name ?? "", escalation: !!s.escalation, ...(Number.isFinite(s.originMod) ? { mod: s.originMod } : {}), ...(s.traits?.length ? { traits: [...s.traits] } : {}),
     cause: { actionName: s.name ?? "", tier: Number(r.tier) || 0, ap: s.ap ?? null, traits: [...(s.traits ?? [])] } };   // v0.0.742: the context of what it gives (this row's Tier)   // v0.0.612: the source Action's traits stay on the effects it gives (a Lingering's own damage: Unburnt)
   const rawPre = (await import("./share.mjs")).groupComps(comps, factor).reduce((sum, g) => sum + g.total, 0);   // v0.0.797: each subtype halved on its own
+  // v0.1.28 (fight 4: a hit with no line): what an Effect took off the roll before the card (Frays of Sleep, actions.mjs) is raw damage too, and reduced
+  const lowered = (g.lower ?? []).map(x => ({ ...x, kind: "reduce", v: Math.ceil(x.v * factor) })), low = lowered.reduce((n, x) => n + x.v, 0);
   let dmgLogId = "";
-  if (took.B + took.M > 0 || rawPre > 0) {
+  if (took.B + took.M > 0 || rawPre + low > 0) {
     let src = null; try { src = s.originUuid ? await fromUuid(s.originUuid) : null; } catch (e) { src = null; }
     const netTot = took.B + took.M;
     // v0.0.532 (playtest 11: "the Grave Wisp's row: Raw 15, Net 21"): a Weakness adds to the damage (its Weak Holy 3 on two Drawing Lights): the
@@ -321,11 +323,12 @@ async function applyRow(s, i, factor = 1, { ask = true, rerun = false, msgId = "
     // v0.0.582 (playtest 8's report: "Goblin Sneak 1 takes 2 Vigor (raw 9, −7)", Reduced 7 and Attempted 450%): a Minion's ticks are no reduction:
     // its line counts the ticks it lost, Raw and Net alike, and keeps the damage that removed them as a note
     const minion = Number.isFinite(took.ticks);
-    const rawLog = minion ? netTot : Math.max(rawPre, a.B + a.M);
+    const rawLog = minion ? netTot : Math.max(rawPre, a.B + a.M) + low;
     const redBy = minion ? 0 : Math.max(0, rawLog - netTot);
-    const redParts = (report.mods ?? []).filter(m => m.v).map(m => `${m.label} −${m.v}`);
+    const cuts = [...(minion ? [] : lowered), ...(report.mods ?? [])];
+    const redParts = cuts.filter(m => m.v).map(m => `${m.label} −${m.v}`);
     if (a.B + a.M < rawPre) redParts.unshift(`Resistance −${rawPre - (a.B + a.M)}`);
-    const protMod = (report.mods ?? []).find(m => m.byUuid) ?? (report.mods ?? []).find(m => /^Judge \((.+)\)$/.test(m.label));
+    const protMod = cuts.find(m => m.byUuid) ?? cuts.find(m => /^Judge \((.+)\)$/.test(m.label));
     let protActor = null;
     if (protMod?.byUuid) { try { const d = await fromUuid(protMod.byUuid); protActor = d?.actor ?? d ?? null; } catch (e) { protActor = null; } }
     else if (protMod) { const m = /^Judge \((.+)\)$/.exec(protMod.label); protActor = m ? (game.actors?.find?.(x => x.name === m[1]) ?? null) : null; }
@@ -337,7 +340,7 @@ async function applyRow(s, i, factor = 1, { ask = true, rerun = false, msgId = "
     if (!src) console.warn(`[twod12 B14] a damage line with no source creature: "${s.name}" on ${actor.name} (originUuid: "${s.originUuid ?? ""}"); the Encounter Log writes it as "?"`);
     const ig0 = ig, hadGuard = guard0 > 0;   // v0.0.859 (pricing): what the line notes
     const named = (g.comps ?? []).filter(c => c.label && c.kind !== "A" && Number(c.total) > 0).map(c => ({ name: c.label, n: Number(c.total) || 0 }));
-    try { dmgLogId = (await enclog.logDamageCard({ act: s.actLog ?? "", ig: hadGuard ? ig0 : 0, named, origin: src, target: actor, v: took.B, r: took.M, raw: rawLog, reducedBy: redBy, reducedSource: protActor, reducedNote: redParts.join(", "), ally: isAlly, note: g.crit ? "Critical" : "", extras: s.extras ?? [], mods: report.mods ?? [], ...(minion ? { ticks: took.ticks, ticksFrom: Math.max(rawPre, a.B + a.M) } : {}), ...enclog.explodedOf(g.comps), countDice: s.rows.findIndex(x => x.g === r.g) === i, at: s.logAt ?? null })) || "";   /* v0.0.631: logAt, a Lingering's turn */ } catch (e) { console.warn("twod12 | encounter dmg log", e); }
+    try { dmgLogId = (await enclog.logDamageCard({ act: s.actLog ?? "", ig: hadGuard ? ig0 : 0, named, origin: src, target: actor, v: took.B, r: took.M, raw: rawLog, reducedBy: redBy, reducedSource: protActor, reducedNote: redParts.join(", "), ally: isAlly, note: g.crit ? "Critical" : "", extras: s.extras ?? [], mods: cuts, ...(minion ? { ticks: took.ticks, ticksFrom: Math.max(rawPre, a.B + a.M) } : {}), ...enclog.explodedOf(g.comps), countDice: s.rows.findIndex(x => x.g === r.g) === i, at: s.logAt ?? null })) || "";   /* v0.0.631: logAt, a Lingering's turn */ } catch (e) { console.warn("twod12 | encounter dmg log", e); }
     if (netTot > 0) {
       try { await (await import("./damagelog.mjs")).logDamage({ originUuid: s.originUuid ?? "", originName: src?.name ?? s.name ?? "", targetName: r.name, targetUuid: r.uuid ?? "", amount: netTot }); } catch (e) { console.warn("twod12 | damage log", e); }
       try { await D.applyDownEffects({ ...s, fx: g.fx }, actor, r.uuid); } catch (e) { console.warn("twod12 | Down effects", e); }

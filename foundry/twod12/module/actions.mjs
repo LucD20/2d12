@@ -2657,16 +2657,18 @@ export async function rollDamage(message, { again = false, fresh = false, extras
     const move = (await import("./inline.mjs")).tierMoveThen(xt) ? String(xt) : "";
     const critMove = critRow.applied && (await import("./inline.mjs")).tierMoveThen(version.critical) ? String(version.critical) : "";   // the audit, C1-010: the Critical row's own, one movement with the Tier's
     // v0.0.864 (E6, Frays of Sleep): the damage made lower by the user's own Effects (each rolled once, never below 0)
-    let lessComps = comps;
+    let lessComps = comps; const lower = [], sumOf = cs => cs.reduce((n, c) => n + (Number(c.total) || 0), 0);   // v0.1.28: what each took off, for the Encounter Log
     for (const l of less) {
       try {
         if (l.once) lessUsed.add(l.once);
         const roll = await rollOnce(`less ${tier} ${l.effect} ${l.dice}`, async () => { const x = await new Roll(String(l.dice)).evaluate(); if (/\dd\d/i.test(String(l.dice))) rolls.push(x); return x; });   // v0.0.982: a flat number (3) shows no dice
+        const was = sumOf(lessComps);
         lessComps = lowerDamage(lessComps, roll.total);
+        if (was > sumOf(lessComps)) lower.push({ label: l.effect, v: was - sumOf(lessComps), ...(l.by ? { byUuid: l.by } : {}) });
         riderHtml.push(`<span class="fxname">${esc(l.effect)}</span>: ${esc(String(roll.total))} less damage`);
       } catch (e) { console.warn("twod12 | less damage", e); }
     }
-    return { comps: lessComps, fx, chip, rolls, riders: riderHtml, conds, move, critMove };
+    return { comps: lessComps, lower, fx, chip, rolls, riders: riderHtml, conds, move, critMove };
   };
   const byHandNames = [...(steadyName ? [steadyName] : []), ...keep.hand.filter(h => h?.dice).map(h => `${h.name || "Extra damage"}, by hand`)];   // v0.0.764: named in the encounter log
   if (f.results?.length) {
@@ -2691,7 +2693,7 @@ export async function rollDamage(message, { again = false, fresh = false, extras
       const { postCcDamage } = await import("./ccdamage.mjs");   // v0.0.283: one group per Tier (damage rolled once per Tier), the rider written once under it
       const entries = [...byKey.entries()].map(([k, { t, crit, d }]) => [k, t, d, crit]).sort((a, b) => b[1] - a[1] || b[3] - a[3]);
       const keys = entries.map(e => e[0]);
-      const groups = entries.map(([, t, d, crit]) => ({ tier: t, crit, comps: d.comps, fx: d.fx, riders: d.riders, conds: d.conds, move: d.move, critMove: d.critMove }));
+      const groups = entries.map(([, t, d, crit]) => ({ tier: t, crit, comps: d.comps, fx: d.fx, riders: d.riders, conds: d.conds, move: d.move, critMove: d.critMove, lower: d.lower }));
       const gOf = rows.map(r => keys.indexOf(r.tk));
       // v0.0.426 (the audit; book, Chapter 8, Empowered: "If the Action damages several creatures, you choose which one takes it"): one die, for one
       // creature: the first one hit (its own group, so the others on its Tier don't take it)
@@ -2727,7 +2729,7 @@ export async function rollDamage(message, { again = false, fresh = false, extras
     const chosenNames = chosen.length ? [...new Set((f.held ?? []).filter(b => chosen.includes(b.once)).map(b => b.effect || b.label || b.name).filter(Boolean))] : [];
     // v0.0.246: the Version's "After the damage" chips run once the damage is applied (an Effects row: on Tier 2 or 3)
     const { postCcDamage } = await import("./ccdamage.mjs");   // v0.0.283 (pack chat-cards): the new damage message
-    await postCcDamage({ actor, title: item.name, lines: mergedStateLines, groups: [{ tier: f.tier, crit: !!f.crit, comps: d.comps, fx: d.fx, riders: d.riders, conds: d.conds, move: d.move, critMove: d.critMove }], targets: (f.targets ?? []).map(t => ({ ...t, tier: f.tier, crit: !!f.crit, g: 0 })), rolls: d.rolls, nl: !!f.nl, originUuid: f.actorUuid, originMod: f.attrVal, after: f.tier >= 2 ? chainOf(f, version) : "",   /* the after-chain holds Tier 2-3 riders (Club's Push): it keeps its gate */ areaPoint: f.areaPoint ?? null, strike: (f.traits ?? []).includes("strike"), igTraits: f.igTraits ?? null, actLog: f.logId ?? "", traits: f.traits ?? [], ap: f.ap, echo: f.echo ?? 0, safe: !!f.safe, srcId: message.id, into: message, replace: again, fresh, escalation: !!f.escalation, extras: [...chosenNames, ...byHandNames] });   // v0.0.272: a Strike's damage (the "would damage an ally" moment)
+    await postCcDamage({ actor, title: item.name, lines: mergedStateLines, groups: [{ tier: f.tier, crit: !!f.crit, comps: d.comps, fx: d.fx, riders: d.riders, conds: d.conds, move: d.move, critMove: d.critMove, lower: d.lower }], targets: (f.targets ?? []).map(t => ({ ...t, tier: f.tier, crit: !!f.crit, g: 0 })), rolls: d.rolls, nl: !!f.nl, originUuid: f.actorUuid, originMod: f.attrVal, after: f.tier >= 2 ? chainOf(f, version) : "",   /* the after-chain holds Tier 2-3 riders (Club's Push): it keeps its gate */ areaPoint: f.areaPoint ?? null, strike: (f.traits ?? []).includes("strike"), igTraits: f.igTraits ?? null, actLog: f.logId ?? "", traits: f.traits ?? [], ap: f.ap, echo: f.echo ?? 0, safe: !!f.safe, srcId: message.id, into: message, replace: again, fresh, escalation: !!f.escalation, extras: [...chosenNames, ...byHandNames] });   // v0.0.272: a Strike's damage (the "would damage an ally" moment)
   }
   if (empUsed && !hadEmp) await markEmpoweredUsed(actor);
   // v0.1.3 (R18): "once a round, less damage" is used by the damage it lowered; the card keeps its key for "Roll the damage again" and a Retarget
