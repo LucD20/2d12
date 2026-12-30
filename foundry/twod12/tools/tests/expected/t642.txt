@@ -20,4 +20,4 @@ the Token HUD's palette, on: Foundry prone {"active":false}
 --- a condition's sheet
 painted: systems/twod12/icons/conditions/painted/hindered.svg | the header: true | never saved over its own: true
 --- the Overcast
-each +N Surge set in, the School's stretches not: st-ov: Carry. | st-ov more: +2 Su true
+each +N Surge set in, the School's stretches not: st-ov: Carry. | st-ov more: +1 Su true

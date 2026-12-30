@@ -1,13 +1,13 @@
-// foundry/to-test.md, n945-overcast-tier (v0.0.945): "Blood Bloom's +2 Surge".
+// foundry/to-test.md, n945-overcast-tier (v0.0.945): "Blood Bloom's +1 Surge".
 // Setup: In combat, give Kaela (level 1) Fire 2 and enough Surge, and target two Orc Warriors.
 // Do: Use Blood Bloom and open Overcast in the roll dialog.
 // Expect: The stretch shows a Lingering button, never "@Condition[...".
 // Do: Hover the Lingering button and click it.
 // Expect: The click doesn't choose the stretch.
-// Do: Choose +2 Surge.
+// Do: Choose +1 Surge.
 // Expect: The dialog's Tier 1 line also shows Lingering; Tiers 2 and 3 don't.
 // Do: Cast.
-// Expect: 2 Surge are spent.
+// Expect: 1 Surge is spent.
 // Do: Roll the Saves and apply the damage.
 // Expect: An orc with a Tier 1 takes the damage and gets Lingering without another click. An orc with a Tier 2 or 3 doesn't get it.
 // Run on the whole system started (_x-d.mjs): the real roll window, the area placed by a click on the map, the real Save card, its own buttons.
@@ -37,7 +37,7 @@ check("a click on the Lingering button doesn't choose the stretch", !!chip && af
 check("a click on the stretch chooses it", pushed?.join() === "path:0", pushed);
 check("chosen, Tier 1's line also has a Lingering button, after its damage", !/Lingering/.test(before[0]) && /2d4! \+ 2 Fi.*Lingering/.test(after[0]) && given[0]?.length === 1 && /^Lingering/.test(given[0][0]), { before: before[0], after: after[0], given });
 check("chosen, the lines of Tiers 2 and 3 have no Lingering", /1d4! \+ 2 Fi/.test(after[1]) && /Vigor 2 Fi/.test(after[2]) && !/Lingering/.test(after[1] + after[2]), after.slice(1));
-check("the cast spends 2 Surge (4 becomes 2)", kaela.system.surge === 2, kaela.system.surge);
+check("the cast spends 1 Surge (4 becomes 3)", kaela.system.surge === 3, kaela.system.surge);
 
 const msg = r.msgs.find(m => m.getFlag(F, "saveCard")) ?? null;
 T.dice(1, 2, 6, 7, 11, 9);   // with Instinct +1 against DC 13: 4, 14, 21

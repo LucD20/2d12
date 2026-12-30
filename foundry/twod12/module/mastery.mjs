@@ -66,12 +66,12 @@ export function magicKind(k) {
 export const openedMagic = actor => [["path", "paths"], ["school", "schools"]].flatMap(([kind, set]) => Object.keys(TWOD12[set]).filter(k => Number(actor?.system?.magic?.[set]?.[k]) > 0)
   .map(k => ({ key: masteryKey(magicMasteryName(kind, k)), name: magicMasteryName(kind, k) })));
 /** What a step unlocks for this Mastery, in words. */
-export const stepWords = (key, step) => { const g = magicKind(key); return g ? `${g.label} rank ${rankOfMastery(step)}` : STEP_TEXT[step]; };
+export const stepWords = (key, step) => { const g = magicKind(key); return g ? `${g.label} Affinity ${rankOfMastery(step)}` : STEP_TEXT[step]; };
 /** What was reached between two values, said in the chat (""; a new rank also gives a spell: Chapter 10, Getting Magic). */
 export function reachedText(key, before, after) {
   const got = MASTERY_STEPS.filter(s => before < s && after >= s);
   if (!got.length) return ".";
-  return `: ${got.map(s => `<b>${stepWords(key, s)}</b>${magicKind(key) ? "" : " unlocked"}`).join(", ")}!${magicKind(key) ? " Choose a new spell whose ranks you meet." : ""}`;
+  return `: ${got.map(s => `<b>${stepWords(key, s)}</b>${magicKind(key) ? "" : " unlocked"}`).join(", ")}!${magicKind(key) ? " Choose a new spell whose Affinities you meet." : ""}`;
 }
 /** The next step a value is working toward ("" past the last). */
 export const nextStep = v => MASTERY_STEPS.find(s => s > v) ?? null;

@@ -1,0 +1,24 @@
+--- 1. Channel Elements: a Mode for each Gate, asked at the start of an encounter for 0 AP
+  Modes: Earth Gate, Fire Gate | grant: [{"ruleType":"atMoment","moment":"encounterStart","does":"offersAction","action":{"name":"Channel Elements"},"apCost":0,"id":"r1"}]
+ok   its Modes give the Earth Gate and the Fire Gate
+ok   Judge's grant: itself at encounterStart, 0 AP
+ok   the two Gates share one exclusiveGroup, at most 1
+ok   the Earth Gate no longer ends on any use of Channel Elements
+--- 2. Elemental Blast: one card per Gate, locked to its active Gate
+  Earth: 3 [kineticist, power, ranged, strike] | req: Your Earth Gate is active. | rules: [{"ruleType":"limits","blocksActions":true,"when":["action:name:elemental-blast-earth",{"not":"self:effect:living-stone-earth-gate"}],"id":"r1"}]
+  Fire: 4 / 8 / 12 sq. [kineticist, power, ranged, strike] | req: Your Fire Gate is active. | rules: [{"ruleType":"limits","blocksActions":true,"when":["action:name:elemental-blast-fire",{"not":"self:effect:fire-gate"}],"id":"r1"}]
+ok   Earth 3 sq. (Earth Gate lock), Fire [Ranged] 4 / 8 / 12 (Fire Gate lock)
+--- 3. A cost that adds Surge
+ok   Frays of Sleep's Version spends 1 Surge; Fire Bolt none
+ok   the Version schema stores it
+--- 4. Mind Needle's own rule on the Cover check
+  Mind Needle vs Low: ["Mind Needle"] | another Action vs Low: [] | Mind Needle vs Medium: []
+ok   Mind Needle ignores Low Cover, only on its own roll, not Medium
+--- 5. Opportunity Attack and Living Stone are offered
+  Opportunity Attack: interrupt on movement, used on user | issues: []
+ok   Opportunity Attack: an Interrupt whose trigger reads
+  Living Stone: interrupt on damage, used on self | issues: []
+ok   Living Stone: an Interrupt whose trigger reads
+--- 6. Stonebind Grit's Steadiness
+  Steadiness 3: 3 | Stonebind Grit 2: 1 | 1: 2
+ok   its value lowers Steadiness

@@ -3,8 +3,8 @@ hasCard: true | Undo < Card < adjrow: false | single Card button: 0
 --- 2. Roll Dialog notices: active/na and boon/bane classes
 active bane: true | na bane: false | active boon: true
 pushCoverChanges wired: true | rollinput preserves active & tone: true
---- 3. Inline @Use buttons from convertEffects
-convertEffects @Use: true | no (free) tail: true
+--- 3. Inline @Use button on a shipped card
+Opportunity Attack inline: true | no (free) tail: true
 --- 4. Setup plain text after Setup movement finishes
 Circling Shot: "You Evade 1."
 Strafe: "You Advance."

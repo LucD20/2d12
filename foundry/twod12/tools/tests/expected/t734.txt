@@ -34,7 +34,7 @@ ok   Body by its Power Modifier (effect)
 ok   Body by its value (effect): nothing
 ok   Body by 1 (effect): nothing
 ok   Overcast Rank by its value (effect)
-       "amount": "@value" can't be read here: a change of Overcast Rank is a number
+       "amount": "@value" can't be read here: a change of Overcast Affinity is a number
 ok   Overcast Rank by 1 (effect): nothing
      the help under the amount: Speed: @origin.pow, @value | an Attribute: @value | an Overcast Rank: no formula
 --- 4. a second Hazardous Terrain row

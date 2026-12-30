@@ -36,7 +36,7 @@ import { effectPolarity, effectWhat, hasCore, shadowed, rulesOfType } from "./ru
 /** The Senses the sheet writes: its own, with no Hearing while a rule says it can't hear (v0.1.7, Deafened). */
 const sensesNow = a => ({ ...(a?.system?.senses ?? {}), ...(rulesOfType(a, "senses").some(x => x.rule.hearing === "cantHear") ? { hearing: 0 } : {}) });
 import { allyToHelp, HELPS } from "./helpally.mjs";   // v0.0.999: Break Free on an ally; v0.1.0: Stand too
-import { PATH_KEYS, SCHOOL_KEYS, actorMagicRanks, spellFloor, formatSpellRanks, parseSpellRanksFull, spellEligibility, classMagicPlan, isSpellAction } from "./magic.mjs";
+import { PATH_KEYS, SCHOOL_KEYS, actorMagicRanks, spellFloor, formatSpellRanks, circleTip, parseSpellRanksFull, spellEligibility, classMagicPlan, isSpellAction } from "./magic.mjs";
 
 const designerOn = () => { try { return game.settings.get("twod12", "designerMode") === true; } catch (e) { return false; } };
 /** Pure (v0.0.597): a Minion's ticks as boxes, the ones left first: [{ on }], one a tick (at least 1, at most 12). */
@@ -335,7 +335,7 @@ export async function pcModel(sheet, ctx) {
     const spElig = spRanks && !npc ? spellEligibility(a, it.ranks, { innate: !!it.traits?.has?.("innate"), pathOnly: Boolean(classMagicPlan(cls)?.pathOnly) }) : null;
     return {
       id: i.id, name: i.name, sub: subs.join(" \u00b7 "), fav: favs.includes(i.id), section: sec, lines: rowLines({ frequency: effectiveFrequency(it), reaction, strike: !!it.traits?.has?.("strike") || i.getFlag(F, "basic") === "opportunityAttack" }),   // Opportunity Attack makes a Weapon Attack: a Strike
-      spellRanks: spRanks, spellUnmet: Boolean(spElig && !spElig.ok),
+      spellRanks: spRanks, circleTip: circleTip(it.ranks), spellUnmet: Boolean(spElig && !spElig.ok),
       aps,   // v0.1.24: each cost stamp opens the window at its own cost
       cost: pillTxt,   // v0.0.298: costPill already writes "AP" (an NPC's read "2 AP AP")
       fc: (SHEET_FREQ[reaction ? "reaction" : sec] ?? SHEET_FREQ[effectiveFrequency(it)] ?? SHEET_FREQ.atwill).color,   // v0.0.302: this line had been joined into the comment above (v0.0.298), so the pills had no color
@@ -528,7 +528,7 @@ export async function pcModel(sheet, ctx) {
   const mastery = (masteryRows(a) ?? []).map(m => {
     const owned = a.itemTypes.weapon.filter(w => !isFists(w) && groupOf(w).toLowerCase() === m.name.toLowerCase());
     // v0.0.412 (book, Mastery): the unlocks at 10 (the Technique), 20, 30, 45 and 60
-    const marks = m.steps.map(x => [x.s, magicKind(m.key) ? x.text.replace(/^.*(?=rank )/, "") : x.s === TECHNIQUE_AT ? "Technique" : ""]).map(([v, t]) => ({ at: Math.round((v / 60) * 1000) / 10, l: `${v}${t ? ` ${t}` : ""}`, t: `${v}: ${t || "to be decided"}` }));
+    const marks = m.steps.map(x => [x.s, magicKind(m.key) ? x.text.replace(/^.*(?=Affinity )/, "") : x.s === TECHNIQUE_AT ? "Technique" : ""]).map(([v, t]) => ({ at: Math.round((v / 60) * 1000) / 10, l: `${v}${t ? ` ${t}` : ""}`, t: `${v}: ${t || "to be decided"}` }));
     const nextV = [TECHNIQUE_AT, 20, 30, 45, 60].find(v => v > m.value) ?? 60;
     const one = name => ({ name, value: m.value, next: nextV, pct: Math.min(100, Math.round((m.value / 60) * 1000) / 10), marks, muted: false });
     return { key: m.key, name: m.name, rows: owned.length ? owned.map(w => one(w.name)) : [{ ...one(m.name), muted: true }] };

@@ -3,13 +3,13 @@
 // Do: Set Path: Fire to 9. In a combat with an Orc Warrior, cast Fire Bolt and use Basic Attack, then end it as overcome (a normal encounter).
 // Expect: The window offers the weapon, Path: Fire and School: Evocation.
 // Do: Choose Path: Fire.
-// Expect: The chat says that Kaela gains 1 Path: Fire Mastery (10): "Fire rank 2! Choose a new spell whose ranks you meet."
+// Expect: The chat says that Kaela gains 1 Path: Fire Mastery (10): "Fire Affinity 2! Choose a new spell whose Affinities you meet."
 // Do: Open her Spells tab.  Expect: It reads Fire 2.
 import { magicKit, aim, use, check, done } from "./_c-magic.mjs";
 const K = await magicKit();
 const MA = await K.mod("mastery");
 const ka = K.actor("Kaela (level 1)"), orc = K.actor("Orc Warrior");
-const STEPS = "10 rank 2 20 rank 3 30 rank 4 45 rank 5 60 rank 6", flat = t => t.replace(/\s+/g, " ");
+const STEPS = "10 Affinity 2 20 Affinity 3 30 Affinity 4 45 Affinity 5 60 Affinity 6", flat = t => t.replace(/\s+/g, " ");
 const tab = flat(await K.tab(ka, "mastery")), block = n => tab.slice(tab.indexOf(n)).slice(0, 160);
 check("the Mastery tab lists Path: Fire with the rank each step gives (10 rank 2 ... 60 rank 6; the sheet's template drawn from its model)", tab.includes("Path: Fire") && block("Path: Fire").includes(STEPS), tab.slice(0, 600));
 check("and School: Evocation, the same", tab.includes("School: Evocation") && block("School: Evocation").includes(STEPS), tab.slice(0, 600));
@@ -35,7 +35,7 @@ for (let i = 0; i < 40 && K.messages.length < n0 + 2; i++) await K.ash.settle(30
 const last = asked.at(-1);
 check("ended as Overcome, a normal encounter: the window offers the weapon (Dirk), Path: Fire and School: Evocation", asked[0]?.want === "overcome" && asked[1]?.want === "yes" && last?.want === "path-fire" && [...last.opts].sort().join() === "Dirk,Path: Fire,School: Evocation", asked);
 const said = K.messages.slice(n0).map(m => flat(K.text(m.content)));
-check('the chat says "Kaela gains 1 Path: Fire Mastery (10): Fire rank 2! Choose a new spell whose ranks you meet."', said.some(t => t.replace(/ ([!:.])/g, "$1").includes("Kaela gains 1 Path: Fire Mastery (10): Fire rank 2! Choose a new spell whose ranks you meet.")), said);
+check('the chat says "Kaela gains 1 Path: Fire Mastery (10): Fire Affinity 2! Choose a new spell whose Affinities you meet."', said.some(t => t.replace(/ ([!:.])/g, "$1").includes("Kaela gains 1 Path: Fire Mastery (10): Fire Affinity 2! Choose a new spell whose Affinities you meet.")), said);
 const spells = flat(await K.tab(ka, "spells"));
 check("her Spells tab reads Fire 2", /\bFire 2\b/.test(spells) && !/\bFire 1\b/.test(spells), spells.slice(0, 300));
 done();

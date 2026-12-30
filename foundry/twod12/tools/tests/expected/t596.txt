@@ -1,0 +1,24 @@
+--- 1. A Line with a Distance (pure)
+ok   Line 4 straight: the Point of Origin, then 3 squares
+ok   Line 6 straight: 6 squares
+ok   aimed past the end or short of it: the same squares
+ok   diagonal: every second diagonal counts 2 (Line 4: 3 squares after the start's 0)
+ok   aimed at its own square: nothing
+ok   half within: 2 of 4 is enough, 1 of 4 isn't, 3 of 5 is, 2 of 5 isn't
+ok   no squares: not placed
+--- 2. The bar
+ok   first click: choose the Point of Origin, Set origin on
+ok   aimed too far: how many squares are within
+ok   a Line with no Distance is as before
+--- 3. The placing (source)
+ok   template: a Line gets its Distance now
+ok   template: two clicks, Esc goes back, the half rule
+ok   template: a region rebuilds it from its flag (atPoint)
+--- 4. @Place in:area
+ok   the user's newest area of that Action
+ok   another's, another Action's: none
+ok   objects: the squares of the area, empty; it goes with its area
+--- 5. The data
+ok   the Stone Slab: solid, breaks at 5
+ok   Fault Line: 4 sq. Distance, the 3 AP Effect and the Overcast have the button, the 2 AP hasn't
+all ok

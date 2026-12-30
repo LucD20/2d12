@@ -4,7 +4,7 @@ const K = await rag();
 const B = await K.mod("bonus");
 const t = K.actor("Tirza (level 1)"), v = K.version(t, "Frays of Sleep");
 const f1 = K.byUuid(v.fx.t1[0].uuid), f2 = K.byUuid(v.fx.t2[0].uuid);
-check("Tier 1: Frays of Sleep (2 rounds) and Exhausted 1 (2 rounds); Tier 2: Frays of Sleep (1 round)", f1.system.ends.duration.rounds === 2 && /@Condition\[exhausted\|value:1\|rounds:2\]/.test(v.x1) && f2.system.ends.duration.rounds === 1 && !/exhausted/.test(v.x2), { x1: v.x1, x2: v.x2 });
+check("Tier 1: Frays of Sleep (2 rounds) and Hindered 1 (2 rounds); Tier 2: Frays of Sleep (1 round)", f1.system.ends.duration.rounds === 2 && /@Condition\[hindered\|value:1\|rounds:2\]/.test(v.x1) && f2.system.ends.duration.rounds === 1 && !/hindered/.test(v.x2), { x1: v.x1, x2: v.x2 });
 const orc = K.actor("Orc Warrior"), sp = orc.system.moveSpeed;
 await K.put(orc, f1, t);
 await K.give(orc, "Exhausted", { value: 1, rounds: 2, origin: t });

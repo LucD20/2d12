@@ -1,0 +1,69 @@
+--- every key of the schema has a field on its sheet, or words in itemkeys.mjs
+ok   action: 100 keys
+ok   feature: 19 keys
+ok   talent: 21 keys
+ok   weapon: 23 keys
+ok   armor: 9 keys
+ok   gear: 8 keys
+ok   effect: 19 keys
+ok   folk: 20 keys
+ok   class: 55 keys
+--- every shipped item, as text and back
+FAIL more than 900 of them, no error [1109,["Arc Lightning: a Chain Action's roll must be a chip or a Save (a card roll can't be chained yet)."]]
+ok   saved with nothing typed: nothing is written
+  warnings: none
+--- the check
+  a whole Action: ok
+  a key misspelled: Line 11: "noOfHandBane" isn't a key of an Action. The nearest is "noOffhandBane".
+  in a Version: Line 5: "surg" isn't a key of a Version. The nearest is "surge".
+  a text for a number: Line 4: "ap" is a number.
+  half an AP: Line 4: "ap" is a whole number.
+  a value outside the list: Line 11: "hourly" isn't a value of "frequency": none, atwill, turn, round, encounter, daily.
+  a trait that isn't one: Line 2: "meelee" isn't a value of "traits". The nearest is "melee".
+  a list written as one value: Line 2: "traits" is a list: [ … ]
+  what the system writes: Line 2: The system writes "autoHover": leave it out.
+  an old key: Line 2: Nothing reads "repertoire" any more: leave it out.
+  not read as JSON: Line 3: Not an Action yet.
+  the same key twice: Line 3: "category" is written twice.
+  a key that does nothing: warning, line 11: "engagedOk" does nothing on an Action without [Ranged].
+  a rule's own issue, on its line: Line 14: "wen" isn't a key of stats.
+  two rules with one id: Line 9: Two rules have the id "a".
+  a key named as an object's own: Line 2: "constructor" isn't a key of an Action.
+--- Save
+ok   a key taken out goes back to its default
+ok   a key left as it was isn't written, nor what the system keeps
+ok   a map of keys is replaced whole (its old keys go)
+ok   a new rule gets an id
+ok   a class's new section gets an id
+--- what it offers
+ok   a value's list, by what is typed
+ok   the keys with no field come first, with their words
+ok   a key's place offers keys
+ok   the list: what is written, what can be added, Save on
+ok   a locked compendium: read only, no Save, nothing to add
+--- the Magic part of the Class sheet
+  Sorcerer: Fire Bloodline: Magic Starts with Always Chooses Paths 1 at Affinity 1 Fire - Schools 1 at Affinity 1 - 1: any School Spells 2 known - from its Paths and Schools
+  Witch: Magic Starts with Always Chooses Paths 1 at Affinity 1 - 1: any Path Schools 2 at Affinity 1 - 2: any School Spells 3 known - from its Paths and Schools
+  Kineticist: Magic Starts with Always Chooses Paths 2 or 1 at Affinity 1 - from its Gates: Earth, Fire Schools none : its spells need only their Path Spells 2 or 1 known - from its Gates
+  Paladin: none
+  Kineticist, Edit: Magic None Paths only Paths 2 or 1 at Affinity 1, from its Gates: Earth, Fire Spells 2 or 1 known, from its Gates
+ok   Paladin, Edit: None is lit, no list
+ok   turned on: 1 Path, 1 School, any of them, a Spells section of 2
+ok   the Magic step reads it
+ok   two it always has: the number grows to 2
+ok   one it can't choose isn't one it always has
+ok   every one again: none is named
+ok   the last one stays, and the number with it
+ok   Spells: 3
+ok   a School fewer: not below 1 (Paths only is the button for that)
+ok   Paths only: no School
+ok   None: the class as it was
+ok   a class with Gates: None and back, no Spells section made
+--- a rule on an Action that names another Action
+  Gap Thrust, only with Assess: warning: it is on an Action and read only for that Action, never for Assess ("action:name:assess")
+ok   its own name, either of two with its own, or not another: no warning
+ok   on a Feature: no warning
+ok   the rule's { } says it too, and saves
+--- the Class sheet's Escalation line speaks to you (v0.1.14)
+ok   a Strike misses you; an enemy you damaged
+VERDICT auto-fail (36 ok, 1 failed, 0 for Lucas's eyes)

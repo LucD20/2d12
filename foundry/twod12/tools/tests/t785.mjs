@@ -40,7 +40,7 @@ b = await burn(slowed, { echo: 1 }); check("Echo: an Effect in rounds that the a
 
 console.log("--- Echo on a spell with two durations: Cinder Stride");
 await kaela.createEmbeddedDocuments("Item", [JSON.parse(JSON.stringify(K.rawItem("Cinder Stride")))]);
-await kaela.update({ "system.magic": { paths: { fire: 3 }, schools: { evocation: 3 } }, "system.escalation": 3 });
+await kaela.update({ "system.magic": { paths: { fire: 3 }, schools: { evocation: 3, alteration: 3 } }, "system.escalation": 3 });
 const cb = CB.combatantOf(kaela, c); cb.token.object = kaela.token.object;
 const stride = async click => {
   await K.round(c, c.round + 1); K.ash.turnOf(kaela); await CB.setAP(cb, 4); await kaela.update({ "system.surge": 5 }); await kaela.token.update({ x: 200, y: 500 }, { twod12Move: "undo" }); await cb.unsetFlag("twod12", "trail");

@@ -28,5 +28,5 @@ const pack = name => DEP("actions").find(d => slug(d.name) === name).system;
 const oa = (await import("./oa-card.mjs")).OA, cut = pack("cut-through");   // v0.0.407: the set-aside card
 console.log("Opportunity Attack:", oa.reactionKind, "|", oa.triggerText, "| reaction:", oa.reaction);
 console.log("Cut Through's Setup:", cut.setup.slice(0, 48));
-const bl = DEP("effects").find(d => d.name === "Bloodlust").system.settings, fx = { ...bl.find(st => st.type === "boonbane"), empowered: bl.find(st => st.type === "damagestep")?.empowered };   // Empowered is its own setting since v0.0.126
+const bl = DEP("effects").find(d => d.name === "Bloodlust").system.rules, fx = { boons: bl.find(r => r.boonsAndBanes?.boons)?.boonsAndBanes.boons, all: bl[0].when.map(t => t.split(":").at(-1)), empowered: bl.find(r => r.empowered)?.empowered.amount };   // v0.1.31: its rules[] (the old settings are gone)   // Empowered is its own setting since v0.0.126
 console.log("Bloodlust (effect): Empowered", fx.empowered, "| Enfeebled", fx.enfeebled ?? "(none)", "| boons", fx.boons, "| for", JSON.stringify(fx.all));

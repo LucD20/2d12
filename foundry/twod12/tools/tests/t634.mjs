@@ -13,7 +13,7 @@ const bloom = K.item("Blood Bloom", "actions"), rows = M.overcastRows(bloom), te
 
 console.log("--- a stretch on its Tier");
 check("the button's key is lingering", /@Condition\[lingering\|dmg:1d4/.test(text) && !/bleed/.test(text), text);
-check("one stretch a line", rows.length === 2 && rows[0] === "Carry." && rows[1].startsWith("+2 Surge: "), rows);
+check("one stretch a line", rows.length === 2 && rows[0] === "Carry." && rows[1].startsWith("+1 Surge: "), rows);
 const tiersOf = n => M.overcastOfAction(K.item(n, "actions")).path.map(p => p.tiers.join()).join("|"), st = M.overcastOfAction(bloom).path[0];
 check("Blood Bloom's adds to Tier 1, Heartfire's to Tier 3, Fire Bolt's to none", tiersOf("Blood Bloom") === "1" && tiersOf("Heartfire") === "3" && tiersOf("Fire Bolt") === "", [tiersOf("Blood Bloom"), tiersOf("Heartfire"), tiersOf("Fire Bolt")]);
 const w = M.withStretches(v, [st]);

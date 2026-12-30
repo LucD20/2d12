@@ -277,7 +277,7 @@ export function warnings(inp, st) {
   if (inp.freqWhy && !v?.noFrequency) out.push(inp.freqWhy);   // v0.0.872: a Version that doesn't count toward the Frequency (noFrequency) isn't warned
   if (inp.spell && !inp.spell.innate) {
     const elig = inp.spell.elig ?? spellEligibility(inp.spell.actorRanks, inp.spell.parsed, { innate: inp.spell.innate });
-    if (!elig.ok && elig.missing?.length) out.push(`Missing rank: ${elig.missing.join(", ")}`);
+    if (!elig.ok && elig.missing?.length) out.push(`Missing Affinity: ${elig.missing.join(", ")}`);
   }
   out.push(...(inp.blocked ?? []));
   for (const c of liveCreatures(inp, st)) if (c.blocked) out.push(`${c.name}: ${c.blocked}`);
@@ -875,7 +875,7 @@ export function dialogHtml(inp, st) {
   const bar = `<footer class="rd-bar">${modes}${noRoll ? "" : targetBtn(inp)}${liveFormula}<span class="rd-bar-act${ag || (inp.attrs?.list?.length > 2 && !noRoll) ? " rd-many" : ""}">${spenderHtml}${goBtns}</span></footer>${why ? `<div class="rd-why" role="status">${esc(why)}</div>` : ""}${inp.hideDef ? '<div class="rd-pview">Enemy Defenses hidden by the GM</div>' : ""}`;
   const spellWarn = inp.spell && !inp.spell.innate ? (() => {
     const elig = inp.spell.elig ?? spellEligibility(inp.spell.actorRanks, inp.spell.parsed, { innate: inp.spell.innate });
-    return !elig.ok && elig.missing?.length ? [`Missing rank: ${elig.missing.join(", ")}`] : [];
+    return !elig.ok && elig.missing?.length ? [`Missing Affinity: ${elig.missing.join(", ")}`] : [];
   })() : [];
   // v0.1.25 (Lucas): with one Version nothing is struck, so the window says that its AP are missing
   const noAp = (inp.versions ?? []).length === 1 && v?.disabled ? [v.why || "Not enough AP"] : [];

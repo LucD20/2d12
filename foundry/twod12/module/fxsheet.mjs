@@ -41,7 +41,7 @@ const help = t => `<p class="fr-help">${t}</p>`;
 const tiersRow = (f, list) => [1, 2, 3].map(t => `<span class="fr-tog${(list ?? []).includes(t) ? " on" : ""}" data-fr="tier" data-f="${f}" data-v="${t}" role="switch" aria-checked="${(list ?? []).includes(t)}" tabindex="0"><span class="box"></span>T${t}</span>`).join("");
 const SUBS = () => Object.entries(TWOD12.subtypes ?? {}).map(([k, v]) => [k, k ? v : "None"]);
 const DMG_SUBS = () => [...SUBS().slice(0, 1), ["W", "The weapon's"], ...SUBS().slice(1)];   // v0.0.345: Extra damage of the weapon's subtype (Marked Quarry)
-const NAMES = [["", "n/a"], ["field", "Field"], ["pressure", "Pressure"], ["support", "Support"], ["item", "Item"]];
+const NAMES = [["", "n/a"], ["field", "Field"], ["environment", "Environment"], ["pressure", "Pressure"], ["support", "Support"], ["item", "Item"]];
 const cap = s => String(s ?? "").replace(/^./, c => c.toUpperCase());
 
 /** v0.0.750 (stage 5): a `when` in its words, read-only (stage 6 edits it). */
@@ -66,7 +66,7 @@ const chipRow = (f, list, opts, addLabel = "+ add") => {
 export { PART_NEW };
 const lastKey = f => String(f).split(".").pop().replace(/^\d+$/, "");
 const DEF = () => [["every", "every Defense"], ["armor", "Armor (AD)"], ["ward", "Ward (WD)"], ["body", "Vs. Body"], ["mind", "Vs. Mind"], ["appeal", "Vs. Appeal"], ["instinct", "Vs. Instinct"], ["steadiness", "Steadiness (being moved)"]];
-const STATS = [["material", "Material"], ["coverGiven", "Cover Given"], ["sizeRank", "Size Rank"], ["surgeStart", "Starting Surge"], ["overcastRank", "Overcast Rank"], ["defense", "Defense"], ["speed", "Speed"], ["guard", "Guard"], ["rally", "Rally Points"], ["resistance", "Resistance"], ["weakness", "Weakness"], ["immunity", "Immunity"], ["frequencyUses", "Frequency Uses"], ["attributes", "Attributes"]];
+const STATS = [["material", "Material"], ["coverGiven", "Cover Given"], ["sizeRank", "Size Rank"], ["surgeStart", "Starting Surge"], ["overcastRank", "Overcast Affinity"], ["defense", "Defense"], ["speed", "Speed"], ["guard", "Guard"], ["rally", "Rally Points"], ["resistance", "Resistance"], ["weakness", "Weakness"], ["immunity", "Immunity"], ["frequencyUses", "Frequency Uses"], ["attributes", "Attributes"]];
 const COUNTS = [["bonus", "A bonus"], ["increase", "An increase"]];
 const MOMENT_LABELS = { turnStart: "Start of each of their turns", turnEnd: "End of each of their turns", encounterStart: "Start of each encounter", damage: "When they deal damage", stateChange: "When a creature becomes Bloodied or Strained, or goes Down", actionUse: "After they use an Action", actionRoll: "When an Action's roll gets its Tier", effectGain: "When a creature gains an Effect" };   // v0.0.771 (stage 7b): the one list
 const DOES_LABELS = { damage: "Damage", givesEffect: "Gives an Effect", postsMessage: "Message", offersAction: "Offers an Action", raisesEscalation: "+1 Escalation", copiesApplied: "Gains the same" };
@@ -106,7 +106,7 @@ export const FIELDS = {
     subtype: r => sel("subtype", r.subtype ?? "", SUBS().map(([k, v]) => [k, k ? v : "Choose a type"]), "Damage type"),
     attributes: r => chipRow("attributes", r.attributes ?? [], Object.entries(TWOD12.attributes ?? {}), "+ Attribute"),
     material: r => seg("material", r.material ?? "cloth", Object.entries(TWOD12.armorMaterials ?? {}), "w"),   // v0.0.851 (M3)
-    fromRank: r => `<span class="fr-m">once its rank is</span> ${step("fromRank", r.fromRank ?? 2, 1, 10)} <span class="fr-m">or higher</span>`,   // v0.0.939
+    fromRank: r => `<span class="fr-m">once it is</span> ${step("fromRank", r.fromRank ?? 2, 1, 10)} <span class="fr-m">or higher</span>`,   // v0.0.939
     coverLevel: r => seg("coverLevel", r.coverLevel ?? "medium", Object.entries(R.COVER_GIVEN), "w"),   // v0.0.869 (E15)
     frequency: r => seg("frequency", r.frequency, [["round", "Own Round Actions twice"], ["encounter", "Own Encounter Actions again"]], "w"),
     amount: r => (r.stat === "rally" || r.stat === "guard" ? text("amount", r.amount, "2 + @origin.pow", "wide") : amount("amount", r.amount, r.stat === "speed" ? -20 : -4, r.stat === "speed" ? 20 : ["resistance", "weakness"].includes(r.stat) ? 20 : 4)) + (r.stat === "overcastRank" ? "" : help(`Formulas: ${r.stat === "attributes" ? "" : "<code>@origin.pow</code>, "}<code>@value</code>`)),   // v0.1.3 (R13): what each reads

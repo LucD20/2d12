@@ -1,0 +1,34 @@
+--- the short form of a Weapon Action's Distance
+ok   a Thrown weapon in hand and thrown
+ok   a melee weapon
+ok   a Reach 2 Long weapon
+ok   a bow
+ok   thrown for a [Ranged] Action
+ok   an NPC's text is kept
+ok   a spell's Distance is kept
+ok   Self is kept
+ok   the dash is kept
+--- each distinct Range once
+ok   two Dirks: once
+ok   a sword and a Dirk: the shared Range once, in order
+ok   a Dirk and a bow
+ok   a sword and a bow
+ok   two Arming Swords: once
+ok   a weapon the Action can't use (no text) is left out
+ok   none: empty
+--- the main hand first
+ok   the off hand's weapon listed first goes after the main hand's
+ok   a weapon not in hand goes last
+ok   the order inside a rank is kept
+ok   a weapon in both hands first
+--- the HUD line's CSS: the name keeps its floor, the Distance is the part cut
+ok   the name has a min-width above 0
+ok   the name keeps its width (no shrink) up to a cap
+ok   a granted line's name is not capped
+ok   the Distance can shrink
+ok   the Distance is cut with an ellipsis
+ok   the HUD line reads every weapon it could use (hud.mjs hudActionDistance)
+ok   the sheet's row reads the main hand's weapon
+ok   the roll dialog's order is the same rule
+
+all passed

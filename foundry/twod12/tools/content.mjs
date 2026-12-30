@@ -753,16 +753,19 @@ add("effects", "effect", "Burning Ground", "icons/svg/fire.svg", { description: 
 // v0.0.613 (Sorcerer S28 to S33; book, Chapter 3, Trail): Cinder Stride's Trail, a Zone of the shape "trail" (the squares its user left during the
 // Advance, one area): 2 rounds, Hazardous Terrain for every creature [HT] Entering and Turn, [V] 2 Fi (its user too: Unburnt makes a Fire Sorcerer immune,
 // the Zone keeps the Action's traits). The card's @Move[advance|...|trail:...] places it once the Advance ends (trail.mjs).
-add("effects", "effect", "Cinder Stride (Trail)", "icons/svg/fire.svg", { description: "<p>Your Trail burns (2 rounds): Hazardous Terrain for every creature [HT: Entering, Turn]: [V] 2 Fi, once a turn-cycle, one area however many squares it has.</p>", where: "onMap", zone: { area: "setHere", shape: "trail", size: 1, inside: [{ row: "hazardousTerrain", affects: "everyone", alsoOrigin: true, patterns: ["entering", "turn"], damage: [{ dice: "2", pool: "B", subtype: "Fi" }] }], outlineColor: "#e8582a", fillColor: "#e8582a" }, ends: { duration: { until: "rounds", rounds: 2 } } }, "Spells");
+add("effects", "effect", "Cinder Stride (Trail)", "icons/svg/fire.svg", { description: "<p>Your Trail burns (2 rounds): Hazardous Terrain for every creature [HT: Entering, Turn]: [V] 2 Fi, once a turn-cycle, one area however many squares it has.</p>", where: "onMap", zone: { area: "setHere", shape: "trail", size: 1, inside: [{ row: "hazardousTerrain", affects: "everyone", alsoOrigin: true, patterns: ["entering", "turn"], damage: [{ dice: "2", pool: "B", subtype: "Fi" }] }], outlineColor: "#e8582a", fillColor: "#e8582a" }, ends: { duration: { until: "rounds", rounds: 2 }, originPlacesAgain: true } }, "Spells");
 // v0.0.613 (Sorcerer S32, S33): Cinder Mantle, on the user (1 round): its own Guard 2 + Power (a per-source Guard Effect, v0.0.610: it ends when that
 // Guard reaches 0, so the Resistance ends once you have lost as much Guard as the Mantle gave) and Fire Resistance 2 + Power; it ends too when a higher
 // Guard is applied (Ends: higher Guard).
 add("effects", "effect", "Cinder Mantle", "icons/svg/fire-shield.svg", fxSys(
-  "<p>Guard equal to 2 + your Power Modifier, and Fire Resistance equal to 2 + your Power Modifier while that Guard lasts (1 round). It ends when that Guard is gone, or when you gain a higher Guard than it from another effect.</p>",
-  [
-    { ruleType: "stats", stat: "guard", amount: "2 + @origin.pow" },
-    { ruleType: "stats", stat: "resistance", subtype: "Fi", amount: "2 + @origin.pow" }
-  ],
+  "<p>Fire Resistance equal to 2 + your Power Modifier (1 round).</p>",
+  [{ ruleType: "stats", stat: "resistance", subtype: "Fi", amount: "2 + @origin.pow" }],
+  { ends: { duration: { until: "rounds", rounds: 1 } }, appliedToUser: true }
+), "Spells");
+// v0.1.31 (level 2's review): the Resistance no longer ends with the Guard, so the Guard is an Effect of its own
+add("effects", "effect", "Cinder Mantle (Guard)", "icons/svg/fire-shield.svg", fxSys(
+  "<p>Guard equal to 2 + your Power Modifier (1 round). It ends when that Guard is gone, or when you gain a higher Guard than it from another effect.</p>",
+  [{ ruleType: "stats", stat: "guard", amount: "2 + @origin.pow" }],
   { ends: { duration: { until: "rounds", rounds: 1 }, theyGainHigherGuard: true }, appliedToUser: true }
 ), "Spells");
 // v0.0.612 (Sorcerer S31, Lucas: "A for both"; the book, Sorcerer: Fire Bloodline): the Fireblood stacks are a valued Effect on the Sorcerer

@@ -15,7 +15,7 @@ const witch = copy("Witch", "classes"), w = await W.open(witch), q = x => w.elem
 /** The Magic part's table as read: { Paths: "...", Schools: "...", Spells: "..." } (Starts with | Always | Chooses). */
 const magic = () => Object.fromEntries(w.element.querySelectorAll("table.is-st tr").filter(r => ["Paths", "Schools", "Spells"].includes(words(r.querySelector("th")))).map(r => [words(r.querySelector("th")), r.querySelectorAll("td").map(words).join(" | ")]));
 const read = magic(), box = (act, v) => q(`[data-action="magicClick"][data-act="${act}"][data-set="paths"][data-value="${v}"]`), more = () => q('[data-action="magicClick"][data-act="step"][data-set="paths"][data-d="1"]'), n = () => words(more()?.parentElement.querySelector(".n"));
-check("read: 1 Path to choose, none always", read.Paths === "1 at rank 1 | \u2014 | 1: any Path", read);
+check("read: 1 Path to choose, none always", read.Paths === "1 at Affinity 1 | \u2014 | 1: any Path", read);
 await press(q('[data-action="toggleEdit"]'));
 const before = [n(), box("always", "veil")?.checked];
 await press(more()); const after1 = n(); await press(box("always", "veil") ?? w.element); await settle();
@@ -23,7 +23,7 @@ check("in Edit the Paths' number goes from 1 to 2 at the click", before[0] === "
 check("and Veil's Always has is ticked at the click, the other Paths' not", before[1] === false && box("always", "veil").checked && w.element.querySelectorAll('[data-act="always"][data-set="paths"]').filter(b => b.checked).length === 1, [before, box("always", "veil")?.checked]);
 check("the class has them", witch.system.magic.paths === 2 && [...witch.system.magic.startPaths].join() === "veil", witch.system.magic);
 const doneBtn = q('[data-action="toggleEdit"]'), says = words(doneBtn); await press(doneBtn);
-check("Done shows 2 Paths, always Veil, and 1 to choose", says === "Done" && magic().Paths === "2 at rank 1 | Veil | 1: any Path", [says, magic()]);
+check("Done shows 2 Paths, always Veil, and 1 to choose", says === "Done" && magic().Paths === "2 at Affinity 1 | Veil | 1: any Path", [says, magic()]);
 
 console.log("--- 2. Gap Thrust as text");
 const gap = copy("Gap Thrust", "actions"), g = await W.open(gap), c = x => g.element.querySelector(`[data-itemcode] ${x}`);

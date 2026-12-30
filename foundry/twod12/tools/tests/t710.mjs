@@ -112,7 +112,8 @@ console.log("--- after an Action and at an encounter's start: Fireblood, Shimmer
   await fire(); check("never more than 3", value(ka, FB) === 3 && named(ka, FB).length === 1, value(ka, FB));
 }
 {
-  const [ka, orc] = await scene("Kaela (level 1)", "Orc Warrior");
+  const [ka, orc, c] = await scene("Kaela (level 1)", "Orc Warrior");
+  await endTurn(c);   // v0.1.31: on their own turn
   await E.createEffect(orc, K.item("Shimmering Heat", "effects"), { ...E.originInfo(ka.uuid), cause: { actionName: "Heat Shimmer", tier: 2, ap: 1, traits: ["fire", "spell"] } });
   const ba = [...orc.itemTypes.action].find(i => i.system.traits.has("strike")), n0 = K.messages.length;
   const n = await AU.applyAfterActionDamage(orc, ba, 1, { traits: ba.system.traits, moved: false }), card = K.messages.slice(n0).find(m => m.flags.twod12?.ccDmg);

@@ -6,7 +6,7 @@
 const V = "versions[].", S = "levels[].sections[].";
 export const HIDDEN = {
   action: {
-    "ranks": ["the Path and School ranks a spell needs, on its bar"],
+    "ranks": ["the Path and School Affinities a spell needs, on its bar"],
     "skill": ["the skill its Check adds"],
     "rollLabel": ["the name of its roll line on the card"],
     "structure": ["written as the book's cards: no [Mod] is added to a Tier by itself"],

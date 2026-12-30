@@ -1,0 +1,22 @@
+ok   the order: ["A x B y z w","1:A"]
+ok   two empty places, each after a creature still to act: [[4,"y"],[2,"z"]]
+ok   x acts now; A waits, frozen, 1 AP less: ["x B y A z w","1:x",true,3]
+Swap Initiative 1 AP A an empty place x acts now with 4 AP . A keeps 3 AP , frozen until slot 4.
+ok   one turn each, and the new place in the next round too: "1:x 1:B 1:y 1:A 1:z 1:w 2:x 2:B"
+ok   a new turn, with its AP back: ["2:A",4,false]
+ok   its old place, earlier, isn't offered; the last one is: [[2,"z"]]
+--- what isn't offered
+ok   each side has as many places as the larger: ["A x y",[[2,"x"]]]
+ok   not an enemy group's: []
+ok   another place: refused: ["A x y","1:A",4]
+--- the dead
+ok   a dead ally's place (4) has nobody alive before it: nothing to gain, so nothing offered: []
+ok   and refused: "1:A"
+ok   a dead ally's place, once somebody acts before it: [[2,"x"]]
+ok   the dead one takes the place it leaves: ["1:x","B x A y"]
+ok   dead ones between are passed over: [[[4,"y"],[2,"z"]]]
+ok   y acts next, not the dead: ["1:y","x B y A z w"]
+--- a squad goes together
+ok   the squad's empty places: [[4,"A"],[2,"B"]]
+ok   both wait: ["1:A","A B m m2 D"]
+all ok

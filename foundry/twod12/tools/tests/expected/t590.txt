@@ -1,0 +1,12 @@
+--- 1. Heat Haze
+ok   its 0 AP doesn't count toward the Encounter Frequency; its 1 AP does
+ok   its card says so
+ok   the schema and cardgen have it
+--- 2. Used
+ok   its use keeps the Frequency
+ok   no spent-Frequency warning on the 0 AP; the 1 AP keeps it
+ok   the dialog's input: the warning apart, not in blocked
+ok   the dialog's foot reads it by Version
+--- 3. The v0.0.870 fix
+ok   the dialog's Versions carry noArea and noFrequency
+all ok

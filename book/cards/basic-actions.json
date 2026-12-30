@@ -320,7 +320,8 @@
       "versions": [
         { "ap": 1, "effects": "End one ongoing spell or [Magical] effect you created, including Lingering or conditions from your spells (needs no sight or Line of Effect). The whole effect ends for every creature, enemies included, unless its card says otherwise. You can't Dismiss an [Unbound] effect." }
       ],
-      "notes": "Held magic ([Woven] and [Sustained] spells) can still be ended on your turn for 0 AP (Chapter 10, Held Magic)."
+      "notes": "Held magic ([Woven] and [Sustained] spells) can still be ended on your turn for 0 AP (Chapter 10, Held Magic).",
+      "foundry": { "basic": "dismiss", "automation": "bronze", "automationNote": "the AP. By hand: end the effect (its Zone's or Effect's own button, or the GM).", "img": "icons/svg/cancel.svg" }
     },
     {
       "name": "Drop Prone",

@@ -81,8 +81,13 @@ console.log(`  Shimmering Heat: ${shR.map(r => FR.sentence(r)).join(" ")}`);
 check("its rule has no issues", shR.every(r => !FR.ruleIssues(r).length), shR.map(r => FR.ruleIssues(r)));
 const gob = creature("Goblin", "npc", [applied(sh)]);
 const hits = moved => AUT.afterUseRules(gob, null, "damage", { traits: ["strike", "melee"], paid: 1, name: "basic-attack", moved }).length;
+const mine = { id: "cg", actor: gob, initiative: 1 }, other = { id: "cx", actor: creature("Orc", "npc", []), initiative: 2 };
+const turnIs = x => { globalThis.game.combat = { id: "cb", round: 1, turn: x === mine ? 1 : 0, started: true, combatants: [other, mine], turns: [other, mine], combatant: x, getFlag: () => null }; };
+turnIs(other); check("outside its own turn: none (v0.1.31)", hits(false) === 0);
+turnIs(mine);
 console.log(`  a Strike that didn't move it: ${hits(false)} | an Action that moved it: ${hits(true)} | not told: ${hits(null)}`);
 check("it deals its damage after a non-moving Action only", hits(false) === 1 && hits(true) === 0 && hits(null) === 0);
+globalThis.game.combat = null;
 
 console.log("--- 6. what moved the user (actions.mjs movesUser) and the damage path");
 const src = f => fs.readFileSync(new URL(`module/${f}`, ROOTURL), "utf8");

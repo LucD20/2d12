@@ -56,7 +56,7 @@ export const PART_NEW = {
 };
 const theirs = r => r.whoseRolls !== "againstThem";
 const amountW = a => R.formulaWords(String(a ?? ""));
-const STAT_W = { material: "Material worn (Natural Armor)", coverGiven: "Cover given (in the way)", sizeRank: "Size Rank (for Requirements)", surgeStart: "Starting Surge", overcastRank: "Rank for Overcast", defense: "Defense", speed: "Speed", guard: "Guard", rally: "Rally Points", attributes: "Attributes", frequencyUses: "Frequency uses", resistance: "Resistance", weakness: "Weakness", immunity: "Immunity" };
+const STAT_W = { material: "Material worn (Natural Armor)", coverGiven: "Cover given (in the way)", sizeRank: "Size Rank (for Requirements)", surgeStart: "Starting Surge", overcastRank: "Affinity for Overcast", defense: "Defense", speed: "Speed", guard: "Guard", rally: "Rally Points", attributes: "Attributes", frequencyUses: "Frequency uses", resistance: "Resistance", weakness: "Weakness", immunity: "Immunity" };
 const DEF_W = { every: "every Defense", armor: "Armor Defense", ward: "Ward Defense", body: "the Body Defense", mind: "the Mind Defense", appeal: "the Appeal Defense", instinct: "the Instinct Defense", steadiness: "Steadiness" };
 const COUNT_W = { bonus: "a bonus", increase: "an increase", setTo: "set to the number", atMost: "at most the number" };
 const HOW_W = { moreAtTurnStart: "at the start of each of their turns", regainsLess: "when they regain AP at the end of their turn", losesNow: "now, once" };
@@ -94,7 +94,7 @@ export const TYPE_LINES = {
     L("material", "counts as", "The material", { pre: true, head: true, applies: r => r.stat === "material", words: r => `wearing ${slugLabel("material", r.material)}` }),
     L("coverLevel", "gives", "The cover it gives", { pre: true, head: true, applies: r => r.stat === "coverGiven", words: r => `${(R.COVER_GIVEN[r.coverLevel] ?? r.coverLevel).replace(/^./, c => c.toLowerCase())} to the creatures behind them` }),   // v0.0.869 (E15)
     L("attributes", "which", "Which Attributes", { pre: true, head: true, applies: r => r.stat === "attributes", words: r => (r.attributes ?? []).map(a => slugLabel("attribute", a)).join(" and ") || "choose the Attributes" }),
-    L("fromRank", "limit", "From a rank on", { applies: r => r.stat === "overcastRank", seed: () => ({ fromRank: 2 }), words: r => `once its rank is ${r.fromRank} or higher` }),   // v0.0.939
+    L("fromRank", "limit", "From an Affinity on", { applies: r => r.stat === "overcastRank", seed: () => ({ fromRank: 2 }), words: r => `once it is ${r.fromRank} or higher` }),   // v0.0.939
     L("frequency", "gives", "Which Frequency", { pre: true, head: true, applies: r => r.stat === "frequencyUses", words: r => (r.frequency === "encounter" ? "their Encounter Actions a second time" : "their Round Actions twice a round") }),
     L("amount", "value", "The amount", { head: true, applies: needsAmount, words: r => (r.stat === "rally" ? `each Rally Point heals ${amountW(r.amount)} more` : amountW(r.amount)) }),
     L("countsAs", "counts as", "Counts as", { head: true, applies: r => ["defense", "speed"].includes(r.stat), words: r => COUNT_W[r.countsAs] ?? r.countsAs }),

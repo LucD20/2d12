@@ -20,8 +20,8 @@ check("Kaela: Fire 1, Evocation 1", M.actorMagicRanks(ka).paths.fire === 1 && M.
 await MA.setMastery(ka, "path-fire", 10, "Path: Fire");
 await MA.setMastery(ka, "path-water", 30, "Path: Water");
 check("10 Mastery with Fire: Fire 2; a Path not opened stays closed", M.actorMagicRanks(ka).paths.fire === 2 && M.actorMagicRanks(ka).paths.water === 0, M.actorMagicRanks(ka));
-check("the Mastery tab lists her Path and School with the ranks", MA.masteryRows(ka).some(r => r.key === "path-fire" && r.nextText === "Fire rank 3") && MA.masteryRows(ka).some(r => r.key === "school-evocation" && r.nextText === "Evocation rank 2"));
-check("the words when a rank is reached", MA.reachedText("path-fire", 9, 10) === ": <b>Fire rank 2</b>! Choose a new spell whose ranks you meet." && MA.reachedText("dirk", 9, 10) === ": <b>Weapon Technique</b> unlocked!" && MA.reachedText("dirk", 3, 4) === ".");
+check("the Mastery tab lists her Path and School with the ranks", MA.masteryRows(ka).some(r => r.key === "path-fire" && r.nextText === "Fire Affinity 3") && MA.masteryRows(ka).some(r => r.key === "school-evocation" && r.nextText === "Evocation Affinity 2"));
+check("the words when a rank is reached", MA.reachedText("path-fire", 9, 10) === ": <b>Fire Affinity 2</b>! Choose a new spell whose Affinities you meet." && MA.reachedText("dirk", 9, 10) === ": <b>Weapon Technique</b> unlocked!" && MA.reachedText("dirk", 3, 4) === ".");
 const orc = K.actor("Orc Warrior");
 K.place(ka, 0, 0); K.place(orc, 3, 0); const combat = K.combat(ka, orc);
 await MA.masteryAfterCast(ka, K.own(ka, "Fire Bolt", "action"));

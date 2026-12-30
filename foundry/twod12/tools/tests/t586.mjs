@@ -60,7 +60,7 @@ check("Weapon on a [Melee] Action: its threat, Reach 2 included", M.distanceReac
 console.log("--- 5. Opportunity Attack");
 const pk = fs.readdirSync(new URL("packs/_source/", ROOTURL)).flatMap(d => { try { return fs.readdirSync(new URL(`packs/_source/${d}/`, ROOTURL)).map(f => `packs/_source/${d}/${f}`); } catch (e) { return []; } });
 const oa = pk.map(f => { try { return JSON.parse(src(f)); } catch (e) { return null; } }).find(d => d?.name === "Opportunity Attack" && d?.system?.trigger);
-check("its trigger: movement, or Stand", oa && JSON.stringify(oa.system.trigger) === JSON.stringify(OA), oa?.system?.trigger);
+check("its trigger: movement alone (v0.1.31: the card lost Stand)", oa && JSON.stringify(oa.system.trigger) === JSON.stringify({ moment: OA.moment, when: OA.when }), oa?.system?.trigger);
 check("no adjacent-only term (its Distance, Weapon, says how far)", oa && !JSON.stringify(oa.system.trigger).includes("user:distance") && /^weapon$/i.test(oa.system.distance));
 check("Gold", oa?.system?.automation === "gold");
 check("Stand's slug is stand", (await import(ROOTURL + "module/facts.mjs")).actionSlugOf({ flags: { twod12: { basic: "stand" } } }) === "stand");

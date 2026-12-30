@@ -1,5 +1,6 @@
-hover texts left: 30
+hover texts left: 32
   module/actioncard.mjs: data-tooltip="${esc(b.why)}"` : ""}><button type="button" class="ap-vb
+  module/actioncard.mjs: data-tooltip="${esc(circleTip(it.ranks))}">${esc(formatSpellRanks(it.r
   module/actions.mjs: data-tooltip="${esc(m.why ?? "")}"><i class="fa-solid ${esc(m.icon ?? 
   module/actions.mjs: data-tooltip="${esc(n.why ?? "")}"><i class="fa-solid ${esc(n.icon ?? 
   module/carousel.mjs: data-tooltip="${esc(st.swapWhy)}"` : ` aria-label="${st.swapping ? "Cl
@@ -24,6 +25,7 @@ hover texts left: 30
   module/trackerview.mjs: data-tooltip="${esc(tip)}" aria-label="${esc(tip)}">${icon ? fa(icon) 
   templates/actor-sheet-pc.hbs: data-tooltip="Unloaded: Reload first (1 AP)" aria-label="{{name}}: unl
   templates/actor-sheet-pc.hbs: data-tooltip="{{#if ../off}}{{../offWhy}}{{else}}{{why}}{{/if}}{{#unle
+  templates/actor-sheet-pc.hbs: data-tooltip="{{circleTip}}">{{spellRanks}}</span>{{/if}}{{#if fav}}<i
   templates/actor-sheet-pc.hbs: data-tooltip="{{tip}}">{{#if ticks}}{{#each cells}}<i class="tc{{#if o
   templates/actor-sheet-pc.hbs: data-tooltip="{{keepOff}}"{{/if}}>Keep fighting</button>
   templates/actor-sheet-pc.hbs: data-tooltip="{{collapseOff}}"{{/if}}>{{collapseWord}}</button>

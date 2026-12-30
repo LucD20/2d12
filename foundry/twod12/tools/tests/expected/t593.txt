@@ -1,0 +1,40 @@
+--- 1. The rules
+ok   distance keeps plus and bandsPlus; setTo is normalized; ifShorter kept
+ok   setTo from "4 / 8 / 12 sq."
+ok   a bare distance rule is +1
+ok   traits from comma strings, an unknown trait dropped
+ok   another what keeps none of them
+ok   no issue
+  "Their [Spell] Actions have +3 sq. Distance (or +2 sq. to each range band)." | "Distance +3"
+  "Their [Power] [Strike] Actions have a Distance of 4 / 8 / 12 sq. if theirs is shorter." | "Distance 4/8/12 (if shorter)"
+  "Their [Power] [Strike] Actions gain [Melee] and lose [Ranged]." | "+Melee −Ranged"
+ok   their sentences
+ok   their labels
+ok   the editor: its lines and controls
+--- 2. The Distance
+ok   in squares or not
+ok   +3 to one number, +2 to each band
+ok   Thrown: 3 becomes 4/8/12; 20 stays
+ok   Reach: set to 2 even when longer; Reach, Self and Weapon unchanged
+--- 3. The view
+ok   Reach's view: 2 sq., [Melee] not [Ranged], marked
+ok   Reach Spell on an Area placed within 6: the Distance and within +3
+ok   optional: both Distances, the longer one too
+ok   optional: its own until it is chosen
+ok   nothing to choose: no optional rule, the same Distance, or Reach
+ok   nothing to change: no view
+--- 4. On the actor
+  {"distance":[{"ruleType":"changesAction","what":"distance","setTo":"2","when":["action:trait:power","action:trait:strike"],"id":"rmyam15vrbmu"}],"gains":["melee"],"loses":["ranged"]} | {"distance":[],"gains":[],"loses":[]}
+ok   a [Power, Strike] Action answers both rules
+ok   a [Spell] Action answers neither
+--- 5. actions.mjs
+ok   the view after the Mode and the Version without an Area
+ok   the warning: Power or [Spell], no weapon, never a block
+--- 6. The cards
+ok   Reach Spell's Effect
+ok   Weapon Infusion (Reach)
+ok   Weapon Infusion (Thrown) lasts through its Action (its Push is read with the damage)
+ok   Weapon Infusion (Thrown): Distance and the Push line
+ok   Reach Spell's Action applies it
+ok   Weapon Infusion: a Mode per form, each with its Effect
+all ok

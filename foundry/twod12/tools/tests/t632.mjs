@@ -45,7 +45,7 @@ check("the press is watched from the start", /^import "\.\/artcard\.mjs";/m.test
 console.log("--- the Witch");
 check("no seal on the Witch herself", /w\.uuid === doc\.actor\?\.uuid/.test(src("module/mark.mjs")));
 const x1 = JSON.stringify(packItem("actions", "Borrowed Pace").system.versions);
-check("Borrowed Pace's Tier 1 gives no Condition by itself", x1.includes("Prone or Hindered") && !/@Condition\[/.test(x1), x1);
+check("Borrowed Pace's Tier 1 gives no Condition by itself", x1.includes("makes you Hindered") && !/@Condition\[/.test(x1), x1);
 
 console.log("--- Speed");
 const SM = await mod("speedmods"), SB = await mod("statbreak"), MP = await mod("movepay");

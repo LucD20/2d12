@@ -355,7 +355,7 @@ const ref = v => { const o = {}; if (isObj(v)) { if (v.uuid) o.uuid = String(v.u
 const flag = (x, k) => { if (x[k]) x[k] = true; else delete x[k]; };
 const part = (x, k, fn) => { if (isObj(x[k])) x[k] = fn(x[k]); else delete x[k]; };
 const oneOf = (v, list, d) => (list.includes(v) ? v : d);
-const NAMED = ["field", "pressure", "support", "item"];
+const NAMED = ["field", "environment", "pressure", "support", "item"];
 const msgOf = m => ({ to: m?.to === "everyone" ? "everyone" : "ownersAndGm", text: String(m?.text ?? "") });
 const effectValueOf = v => { const o = { how: oneOf(v.how, ["raiseTo", "raiseBy", "halfLevel"], "raiseTo") }; if (o.how !== "halfLevel") o.amount = clamp(v.amount ?? 1, 1, 20) || 1; if (clamp(v.max, 0, 20) > 0) o.max = clamp(v.max, 0, 20); return o; };
 const bbOf = b => ({ boons: clamp(b.boons, 0, 5), banes: clamp(b.banes, 0, 5), favored: !!b.favored, doomed: !!b.doomed, named: oneOf(b.named, NAMED, ""), timesValue: !!b.timesValue });
@@ -1520,7 +1520,7 @@ export const TYPES = {
       if (r.stat === "coverGiven") return `They give ${COVER_GIVEN[r.coverLevel] ?? r.coverLevel} (instead of Low cover) to the creatures behind them${gc}${esc0}.`;   // v0.0.869 (E15)
       if (r.stat === "guard") return typeof amount === "number" ? `They gain ⟦a:Guard ${amount}⟧${gc}${esc0}.` : `They gain ⟦a:Guard⟧ equal to ${formulaWords(amount)}${gc}${esc0}.`;
       if (r.stat === "frequencyUses" && freqNames(r).length) return `Their ${orJoin(freqNames(r).map(n => `⟦a:${n}⟧`))} can be used ${r.frequency === "encounter" ? "a second time each encounter" : "twice per turn-cycle"}${whenOf(r).length > 1 ? gc : ""}${esc0}.`;   // v0.0.939
-      if (r.stat === "overcastRank") return `They count as ${plural(Math.trunc(Number(amount)) || 0, "rank")} higher${overW(r)} for ⟦a:Overcast⟧${r.fromRank > 1 ? `, once its rank is ${r.fromRank} or higher` : ""}${gc}${esc0}.`;   // v0.0.939
+      if (r.stat === "overcastRank") return `Their Affinity counts as ${Math.trunc(Number(amount)) || 0} higher${overW(r)} for ⟦a:Overcast⟧${r.fromRank > 1 ? `, once it is ${r.fromRank} or higher` : ""}${gc}${esc0}.`;   // v0.0.939
       if (r.stat === "frequencyUses") return `${cap(T().freqMore?.[r.frequency] ?? "")}${gc}${esc0}.`;
       if (r.stat === "surgeStart") { const n = Number(amount); return typeof amount === "number" ? `Starting ⟦a:Surge⟧ in each encounter is ${Math.abs(n)} ${n < 0 ? "lower (minimum 0)" : "higher"}${gc}${esc0}.` : `Starting ⟦a:Surge⟧ in each encounter changes by ${formulaWords(String(amount))}${gc}${esc0}.`; }
       // v0.0.793 (P4; Foot Combat Harness): a Size Rank higher for the Requirements of the Actions made against them (actions.mjs requirementProblem's
@@ -1560,7 +1560,7 @@ export const TYPES = {
     label(r, ctx) {
       if (r.stat === "guard") return `Guard ${formulaWords(String(r.amount ?? "")).replace(/the origin's /g, "")}`;
       if (r.stat === "frequencyUses" && freqNames(r).length) return `${freqNames(r).join(", ")}: ${r.frequency === "encounter" ? "twice an encounter" : "twice a turn-cycle"}`;   // v0.0.939
-      if (r.stat === "overcastRank") return `Overcast rank +${Math.trunc(Number(r.amount)) || 0}`;
+      if (r.stat === "overcastRank") return `Overcast Affinity +${Math.trunc(Number(r.amount)) || 0}`;
       if (r.stat === "frequencyUses") return r.frequency === "encounter" ? "Own Encounter Actions a second time" : "Own Round Actions twice per turn-cycle";
       if (r.stat === "rally") return "Rally Points heal more";
       if (r.stat === "material") return `Counts as wearing ${T().armorMaterials?.[r.material] ?? r.material}`;
@@ -2108,7 +2108,7 @@ function idleIssues(r, host, rung = false) {
   if (r.ruleType === "stats" && r.stat === "defense" && r.countsAs === "setTo") out.push("a Defense can't be set to a number, only raised or lowered: use \"bonus\" or \"increase\"");   // v0.1.5: defense.mjs ruleParts
   if (r.ruleType === "stats" && isFormula(r.amount)) {
     if (r.stat === "attributes" && !formulaIssue(r.amount) && !resolve(r.amount, { value: 2 }, { missing: "fail" }).ok) out.push(`"amount": "${r.amount}" can't be read here: an Attribute's change is a number or @value`);   // attrmods.mjs
-    if (r.stat === "overcastRank" && !formulaIssue(r.amount)) out.push(`"amount": "${r.amount}" can't be read here: a change of Overcast Rank is a number`);   // rulequery.mjs overcastRanks
+    if (r.stat === "overcastRank" && !formulaIssue(r.amount)) out.push(`"amount": "${r.amount}" can't be read here: a change of Overcast Affinity is a number`);   // rulequery.mjs overcastRanks
   }
   if (r.ruleType === "actionPoints" && r.how === "losesNow") { if (on) fromEffect("AP lost now come"); else if (when) out.push("its \"when\" isn't read: the AP are lost once, when the Effect is applied"); }   // conditions.mjs dazeOnApply
   out.push(...rollIssues(r), ...momentIssues(r));

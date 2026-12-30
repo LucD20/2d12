@@ -21,6 +21,7 @@ ok   insideFor: 60 pairs answer as frozen
   gateWhyNot: 4.7: Armor of Faith and Blade and Bow are by hand (automationNote); an empty block was nothing, so it is no rule
   gateWhyNot: 7b: a moment's terms (who, whose mark, what it becomes) are read when the moment opens, not on a roll
   gateWhyNot: decision 6: a target's state is tested once per target (the old gate left it open when the card drew it as a line)
+  gateWhyNot: v0.1.31 (level 2's review): the Guard is an Effect of its own
   insideFor: 2.6 (4.6 row 10): a number that isn't there (no AP, no cause) makes the comparison unknown, so its not is too
   matches: 2.2: a rule with no term holds on every roll (the frozen contexts lacked the old `__roll` marker the roller added)
   matches: 4.6 row 8 (decision 8b): a rule that names an Action (Cornered's Shove) is tested on every roll's list: the other rolls don't hold it
@@ -28,4 +29,5 @@ ok   insideFor: 60 pairs answer as frozen
   originOk: 4.6 row 1 (decision 8): a rule that names its origin and has none is off
   originOk: 4.7: Armor of Faith and Blade and Bow are by hand (automationNote); an empty block was nothing, so it is no rule
   originOk: decision 6: against the bearer, each one who rolls is asked alone (the old list asked whether any of them was the origin)
+  resistApplies: v0.1.31 (level 2's review): the Guard is an Effect of its own
 all ok

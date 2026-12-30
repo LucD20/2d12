@@ -1,0 +1,25 @@
+--- 1. The rules
+ok   a Speed cap keeps atMost; a Defense can't
+ok   effectGain and copiesApplied are kept
+ok   no issues
+  "Every Speed can't exceed the origin's Speed." | "When the origin gains Prone or Hindered: they gain the same, for as long." | "+1 bonus to every Speed (Support), while the creature it is aimed at is faster than them."
+ok   the cap's sentence
+ok   the copy's sentence and label
+ok   the Special's sentence
+ok   a cap is a debuff
+--- 2. The Speed
+ok   the target's Speed 7 is capped at the caster's 5
+ok   a slower target keeps its Speed
+ok   the caster gone: no cap
+ok   the target is faster (7, before the cap): the caster has +1 (6)
+ok   the cap follows the caster's Speed with its +1 (6)
+ok   a target as fast as the caster: no +1
+--- 3. The copy
+ok   the caster gains Prone: the target copies it
+ok   Hindered too; Dazed not
+ok   another creature gaining Prone: no copy; the holder itself: none
+ok   a copy keeps the duration and isn't copied again; createEffect calls it
+--- 4. The data
+ok   2 rounds, ending when the caster goes Down or becomes Bloodied or Strained
+ok   Tier 1: Bound and Pace; Tier 2: the cap and Pace; Tier 3: none
+all ok

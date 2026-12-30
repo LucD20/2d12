@@ -205,7 +205,7 @@ export const PARTY1_CARDS = [
       { label: "Tier 3", text: "No effect." }
     ],
     overcast: { school: ["carry"], stretches: [{ surge: 1, text: "While the target is Riled by this spell, Obscured doesn't apply to your Actions against them." }] },
-    foundry: { img: "icons/svg/eye.svg", folder: "Witch (Playtest)", automation: "gold", automationNote: "the Mind Save, then Riled 2 (Tier 1) or Riled 1 (Tier 2) for 1 round. Its Overcast (not usable at rank 1)." }
+    foundry: { img: "icons/svg/eye.svg", folder: "Witch (Playtest)", automation: "gold", automationNote: "the Mind Save, then Riled 2 (Tier 1) or Riled 1 (Tier 2) for 1 round. Its Overcast (not usable at Affinity 1)." }
   },
   {
     name: "Lay a Hex",
@@ -275,11 +275,11 @@ export const PARTY1_CARDS = [
       { label: "Tier 2", text: "[R] 1d6! Ps." },
       { label: "Tier 3", text: "[R] 2d6! Ps." },
       { label: "Critical", text: "Riled 1 (EoT)." },
-      { label: "Strained", text: "On Tier 3, the target's Low, Medium or High Cover against you and your allies' Actions is reduced by 1 level (EoT)." }
+      { label: "Strained", text: "On Tier 3, the target's Low, Medium or High Cover against your Actions and your allies' Actions is reduced by 1 level (EoT)." }
     ],
     overcast: { school: ["carry"], stretches: [{ surge: 1, text: "Also ignores Medium Cover." }] },
-    foundry: { img: "icons/svg/lightning.svg", folder: "Spells", rules: [{ ruleType: "rolls", whoseRolls: "theirs", ignores: { lowCover: true }, when: ["action:name:mind-needle"] }], automation: "gold", automationNote: "the attack (Low Cover ignored), the damage by Tier, its Critical's Riled 1 (EoT); Strained, on Tier 3, Mind Needle (Exposed) on the target: their Cover 1 level lower against you and your allies' Actions (EoT; v0.0.863). Its Overcast (not usable at rank 1).",
-      stateLines: { strained: "On Tier 3, the target's Low, Medium or High Cover against you and your allies' Actions is @Effect[{{fx:Mind Needle (Exposed)}}|who:targets|on:3]{reduced by 1 level} (EoT)." } }
+    foundry: { img: "icons/svg/lightning.svg", folder: "Spells", rules: [{ ruleType: "rolls", whoseRolls: "theirs", ignores: { lowCover: true }, when: ["action:name:mind-needle"] }], automation: "gold", automationNote: "the attack (Low Cover ignored), the damage by Tier, its Critical's Riled 1 (EoT); Strained, on Tier 3, Mind Needle (Exposed) on the target: their Cover 1 level lower against you and your allies' Actions (EoT; v0.0.863). Its Overcast (not usable at Affinity 1).",
+      stateLines: { strained: "On Tier 3, the target's Low, Medium or High Cover against your Actions and your allies' Actions is @Effect[{{fx:Mind Needle (Exposed)}}|who:targets|on:3]{reduced by 1 level} (EoT)." } }
 
   },
   {
@@ -296,7 +296,7 @@ export const PARTY1_CARDS = [
     target: "One enemy",
     body: [
       { label: "Save", text: "Instinct" },
-      { label: "Tier 1", text: "For 2 rounds, the first time on each of the target's turns they move with an Action, they take [R] 1d6! Ps or fall Prone after their first square and the Action ends, as they choose." },
+      { label: "Tier 1", text: "For 2 rounds, the first time on each of the target's turns they move with an Action, they choose one: they take [R] 1d10! Ps, or they fall Prone after their first square and the Action ends." },
       { label: "Tier 2", text: "As Tier 1, for 1 round." },
       { label: "Tier 3", text: "The target's next movement with an Action costs 1 extra square to start (EoT)." }
     ],
@@ -320,11 +320,11 @@ export const PARTY1_CARDS = [
       { label: "Save", text: "Appeal" },
       { label: "Tier 1", text: "For 2 rounds, while woven, the target's Speed can't exceed yours (without this spell's bonus). Whenever an enemy's Action makes you Prone, the target falls Prone; whenever one makes you Hindered, the target gains the same Hindered (until yours ends or the spell ends)." },
       { label: "Tier 2", text: "For 2 rounds, while woven, the target's Speed can't exceed yours (without this spell's bonus)." },
-      { label: "Tier 3", text: "No effect." },
+      { label: "Tier 3", text: "No effect (the spell isn't held [Woven])." },
       { label: "Special", text: "While woven, if the target's Speed (before this spell limits it) is higher than yours (without this bonus), you have +1 Speed (Support)." }
     ],
-    overcast: { school: ["carry", "echo"], stretches: [{ surge: 1, text: "While woven, once a round after the target finishes moving with an Action, you may Evade 1." }] },
-    foundry: { img: "icons/svg/wing.svg", folder: "Spells", version: { sub: [["@Condition[hindered]", "Hindered"]], fx: { t1: ["{{fx:Borrowed Pace (Bound)}}", "{{fx:Borrowed Pace (Pace)}}"], t2: ["{{fx:Borrowed Pace}}", "{{fx:Borrowed Pace (Pace)}}"] } }, automation: "silver", automationNote: "the Appeal Save; the target's Speed can't exceed yours (without this bonus), and on Tier 1 they gain Prone or Hindered when an enemy's Action gives you one; you have +1 Speed (Support) while they are faster than you; 2 rounds, ending when you go Down or become Bloodied or Strained. Casting another [Woven] spell ends it (v0.0.937), and so does End it in the HUD's Situational tab (v0.0.974). By hand: the Overcast's Evade." }
+    overcast: { school: ["carry", "echo"], stretches: [{ surge: 1, text: "While woven, once a round after the target finishes moving with an Action, you can Evade 1." }] },
+    foundry: { img: "icons/svg/wing.svg", folder: "Spells", version: { sub: [["@Condition[hindered]", "Hindered"], ["@Condition[prone]", "Prone"]], fx: { t1: ["{{fx:Borrowed Pace (Bound)}}", "{{fx:Borrowed Pace (Pace)}}"], t2: ["{{fx:Borrowed Pace}}", "{{fx:Borrowed Pace (Pace)}}"] } }, automation: "silver", automationNote: "the Appeal Save; the target's Speed can't exceed yours (without this bonus), and on Tier 1 they gain Prone or Hindered when an enemy's Action gives you one; you have +1 Speed (Support) while they are faster than you; 2 rounds, ending when you go Down or become Bloodied or Strained. Casting another [Woven] spell ends it (v0.0.937), and so does End it in the HUD's Situational tab (v0.0.974). By hand: the Overcast's Evade." }
   },
   {
     name: "Frays of Sleep",
@@ -345,7 +345,7 @@ export const PARTY1_CARDS = [
       { label: "Tier 3", text: "[R] 1d4! Ps." }
     ],
     overcast: { school: ["carry", "echo"], stretches: [{ surge: 1, text: "The target can't use Evade while this spell lasts (EoT on Tier 3)." }] },
-    foundry: { img: "icons/svg/sleep.svg", folder: "Spells", version: { fx: { t1: ["{{fx:Frays of Sleep (2 rounds)}}"], t2: ["{{fx:Frays of Sleep (1 round)}}"] } }, automation: "gold", automationNote: "its 1 Surge, paid on use (refused without it); the Mind Save, the Resolve Psychic damage by Tier; v0.0.864: the target's [Strike] Actions deal 3 less damage, not below 0 (Frays of Sleep, 2 rounds on a Tier 1, 1 round on a Tier 2); Tier 1 also gives Hindered 1 and 1 Bane on all Rolls for 2 rounds. Its Overcast (not usable at rank 1)." }
+    foundry: { img: "icons/svg/sleep.svg", folder: "Spells", version: { sub: [["@Condition[hindered|value:1]", "@Condition[hindered|value:1|rounds:2]"]], fx: { t1: ["{{fx:Frays of Sleep (2 rounds)}}"], t2: ["{{fx:Frays of Sleep (1 round)}}"] } }, automation: "gold", automationNote: "its 1 Surge, paid on use (refused without it); the Mind Save, the Resolve Psychic damage by Tier; v0.0.864: the target's [Strike] Actions deal 3 less damage, not below 0 (Frays of Sleep, 2 rounds on a Tier 1, 1 round on a Tier 2); Tier 1 also gives Hindered 1 and 1 Bane on all Rolls for 2 rounds. Its Overcast (not usable at Affinity 1)." }
   },
   {
     name: "Reach Spell",
@@ -399,7 +399,7 @@ export const PARTY1_CARDS = [
     structure: 2,
     flavor: "Behind each door, an element leans its weight and waits.",
     body: [
-      { label: "Passive", text: "Each open Gate gives you rank 1 in its elemental Path and lets you cast spells of that Path without meeting their School requirements. You can cast the spells of a Gate's Path only while that Gate is active; spells you already cast keep running if you switch Gates." }
+      { label: "Passive", text: "Each open Gate gives you Affinity 1 in its elemental Path and lets you cast spells of that Path without meeting their School requirements. You can cast the spells of a Gate's Path only while that Gate is active; spells you already cast keep running if you switch Gates." }
     ],
     foundry: { img: "icons/svg/aura.svg", folder: "Kineticist (Playtest)", bookless: true, rules: [
       { ruleType: "limits", blocksActions: true, when: ["action:trait:spell", "action:path:earth", { not: "self:effect:living-stone-earth-gate" }] },
@@ -415,13 +415,13 @@ export const PARTY1_CARDS = [
     structure: 2,
     flavor,
     body: [
-      { label: "Passive", text: `You gain +1 starting Surge, count as 1 rank higher in the ${gate} Path for Overcast once its rank is 2 or higher, and gain 2 uses per encounter of ${act}.` }
+      { label: "Passive", text: `You gain +1 starting Surge, your Affinity in the ${gate} Path counts as 1 higher for Overcast once it is 2 or higher, and gain 2 uses per encounter of ${act}.` }
     ],
     foundry: { img: "icons/svg/fire.svg", folder: "Kineticist (Playtest)", bookless: true, rules: [
       { ruleType: "stats", stat: "surgeStart", amount: 1 },
       { ruleType: "stats", stat: "overcastRank", amount: 1, fromRank: 2, when: [`action:path:${gate.toLowerCase()}`] },
       { ruleType: "stats", stat: "frequencyUses", frequency: "encounter", when: [`action:name:${act.toLowerCase().replace(/ /g, "-")}`] }
-    ], automation: "gold", automationNote: `the starting Surge, 1 rank more in the ${gate} Path when an Overcast's stretches are counted (once its rank is 2 or higher), and ${act}'s second use in an encounter.` }
+    ], automation: "gold", automationNote: `the starting Surge, 1 Affinity more in the ${gate} Path when an Overcast's stretches are counted (once it is 2 or higher), and ${act}'s second use in an encounter.` }
   })),
   {
     name: "Elemental Blast (Earth)",
@@ -530,7 +530,7 @@ export const PARTY1_CARDS = [
     flavor: "The ground splits along a jagged seam and heaves upward.",
     frequency: "Round",
     cost: "2 or 3 AP",
-    traits: ["power", "save", "area", "focus", "spell"],
+    traits: ["power", "save", "area", "spell"],
     distance: "4 sq.",
     target: "All creatures in the Area",
     body: [{ label: "Save", text: "Body" }],
@@ -559,7 +559,7 @@ export const PARTY1_CARDS = [
         foundry: { fx: { all: ["{{fx:Fault Line}}"] }, sub: [["Stone Slab", "@Place[{{npc:Stone Slab}}|in:area|defense:action]{Stone Slab}"]] }
       }
     ],
-    overcast: { school: ["echo", "safe"], stretches: [{ surge: 1, text: "Raise a @Place[{{npc:Stone Slab}}|in:area|defense:action]{Stone Slab} in an empty square of the Line (a second one on the 3 AP Version)." }] },
+    overcast: { school: ["echo", "safe"], stretches: [{ surge: 1, text: "Raise a @Place[{{npc:Stone Slab}}|in:area|defense:action]{Stone Slab} in an empty square of the Line (a second one on the 3 AP Version, and both stay; it ends with the Line)." }] },
     foundry: { img: "icons/svg/ruins.svg", folder: "Spells", areaCfg: { targets: "all", keep: true, rounds: 2 }, automation: "gold", automationNote: "Body Save, damage, Prone and the 2-round Difficult Terrain Line run automatically; the Line starts on a square within 4; the Stone Slab buttons place each slab in the Line (the Overcast's Surge is paid by hand)." }
   },
   {
@@ -581,8 +581,8 @@ export const PARTY1_CARDS = [
       { label: "Tier 3", text: "No effect." },
       { label: "Effect", text: "One square the target occupies, chosen by you, on solid ground becomes Difficult Terrain (2 rounds)." }
     ],
-    overcast: { school: ["carry", "echo"], stretches: [{ surge: 1, text: "Target a second enemy adjacent to the first and within Distance." }] },
-    foundry: { img: "icons/svg/net.svg", folder: "Spells", version: { sub: [["Hindered and Steadiness −2 (2 rounds)", "@Condition[hindered|rounds:2]{Hindered} and @Effect[{{fx:Stonebind Grit}}|who:targets|value:2|rounds:2]{Steadiness −2} (2 rounds)"], ["Hindered and Steadiness −1 (1 round)", "@Condition[hindered|rounds:1]{Hindered} and @Effect[{{fx:Stonebind Grit}}|who:targets|value:1|rounds:1]{Steadiness −1} (1 round)"], ["One square the target occupies, chosen by you, on solid ground becomes Difficult Terrain (2 rounds).", "One square the target occupies, chosen by you, on solid ground becomes @Template[emanation|distance:0|at:target|one:yes|difficult:yes|rounds:2|quick:yes]{Difficult Terrain} (2 rounds)."]] }, automation: "gold", automationNote: "the Body Save, then Hindered and Steadiness −2 (2 rounds) on a Tier 1, Hindered and Steadiness −1 (1 round) on a Tier 2; v0.0.864: the button on its Effect makes the target's square Difficult Terrain (2 rounds). Its Overcast (not usable at rank 1)." }
+    overcast: { school: ["carry", "echo"], stretches: [{ surge: 1, text: "Target a second creature adjacent to the first and within Distance." }] },
+    foundry: { img: "icons/svg/net.svg", folder: "Spells", version: { sub: [["Hindered and Steadiness −2 (2 rounds)", "@Condition[hindered|rounds:2]{Hindered} and @Effect[{{fx:Stonebind Grit}}|who:targets|value:2|rounds:2]{Steadiness −2} (2 rounds)"], ["Hindered and Steadiness −1 (1 round)", "@Condition[hindered|rounds:1]{Hindered} and @Effect[{{fx:Stonebind Grit}}|who:targets|value:1|rounds:1]{Steadiness −1} (1 round)"], ["One square the target occupies, chosen by you, on solid ground becomes Difficult Terrain (2 rounds).", "One square the target occupies, chosen by you, on solid ground becomes @Template[emanation|distance:0|at:target|one:yes|difficult:yes|rounds:2|quick:yes]{Difficult Terrain} (2 rounds)."]] }, automation: "gold", automationNote: "the Body Save, then Hindered and Steadiness −2 (2 rounds) on a Tier 1, Hindered and Steadiness −1 (1 round) on a Tier 2; v0.0.864: the button on its Effect makes the target's square Difficult Terrain (2 rounds). Its Overcast (not usable at Affinity 1)." }
   },
   {
     name: "Heat Shimmer",
@@ -600,7 +600,7 @@ export const PARTY1_CARDS = [
       { label: "Effect", text: "For 1 round, the Area is [OT: Obscured], and whenever a creature inside it spends AP on an Action on their turn during which they don't leave their square, they take [V] 2 Fi after the Action resolves." }
     ],
     overcast: { school: ["carry", "echo", "safe"] },
-    foundry: { img: "icons/svg/aura.svg", folder: "Spells", areaCfg: { targets: "all", keep: true, rounds: 1 }, version: { fx: { all: ["{{fx:Heat Shimmer}}"] } }, automation: "gold", automationNote: "the 2 Burst Zone (1 round): [OT: Obscured] for everyone; a creature inside it has Shimmering Heat, and after they spend AP on an Action on their turn during which they don't leave their square, a [V] 2 Fi damage card targets them. By hand: its Overcast (not at rank 1)." }
+    foundry: { img: "icons/svg/aura.svg", folder: "Spells", areaCfg: { targets: "all", keep: true, rounds: 1 }, version: { fx: { all: ["{{fx:Heat Shimmer}}"] } }, automation: "gold", automationNote: "the 2 Burst Zone (1 round): [OT: Obscured] for everyone; a creature inside it has Shimmering Heat, and after they spend AP on an Action on their turn during which they don't leave their square, a [V] 2 Fi damage card targets them. By hand: its Overcast (not at Affinity 1)." }
   },
   {
     name: "Weapon Infusion",
@@ -617,7 +617,7 @@ export const PARTY1_CARDS = [
     // [Power, Strike] Action ends. Draft text: "Your next [Power, Strike] Action this turn takes a weapon form—choose one: Reach (...); or Thrown (...)."
     blocks: [
       { heading: "Reach", body: [{ label: "Effect", text: "Your next [Power, Strike] Action this turn has a Distance of 2 sq., loses [Ranged] and gains [Melee]." }], foundry: { fx: { all: ["{{fx:Weapon Infusion (Reach)}}"] } } },
-      { heading: "Thrown", body: [{ label: "Effect", text: "Your next [Power, Strike] Action this turn can have a Distance of 4 / 8 / 12 sq. instead of its own, loses [Melee] and gains [Ranged], and on a Tier 3 the target is Pushed 1." }], foundry: { fx: { all: ["{{fx:Weapon Infusion (Thrown)}}"] }, sub: [["@Move[pushed|distance:1]", "Pushed 1"]] /* no button here: the Push is on the next Action's card */ } }
+      { heading: "Thrown", body: [{ label: "Effect", text: "On your next [Power, Strike] Action this turn, you can use a Distance of 4 / 8 / 12 sq. instead of its own; if you do, it loses [Melee] and gains [Ranged]. On a Tier 3, the target is Pushed 1." }], foundry: { fx: { all: ["{{fx:Weapon Infusion (Thrown)}}"] }, sub: [["@Move[pushed|distance:1]", "Pushed 1"]] /* no button here: the Push is on the next Action's card */ } }
     ],
     foundry: { img: "icons/svg/sword.svg", folder: "Kineticist (Playtest)", automation: "silver", automationNote: "the form's pick (a Version); its Effect on you until your next [Power, Strike] Action this turn ends: Reach sets the Distance to 2 sq. and swaps [Ranged] for [Melee]; Thrown asks whether the Action has a Distance of 4 / 8 / 12 sq. or its own, and adds a Push 1 button to the card. By hand: press the Push only on Tier 3." }
   }
@@ -647,13 +647,13 @@ export function registerParty1Classes({ add, sec, U }) {
   });
 
   add("classes", "class", "Witch", "icons/svg/eye.svg", {
-    description: "<p>A hexer and debuff caster who opens one Path and two Schools at rank 1, sustaining curses with Hold the Hex and punishing afflicted foes with Feed on Misery. (Playtest draft: level 1 only.)</p>",
+    description: "<p>A hexer and debuff caster who opens one Path and two Schools at Affinity 1, sustaining curses with Hold the Hex and punishing afflicted foes with Feed on Misery. (Playtest draft: level 1 only.)</p>",
     category: "Class",
     flavor: "One crooked look is enough to unravel them.",
     choiceA: ["mind", "appeal"], choiceB: ["body", "instinct"],
     healthHigh: 24, healthLow: 12, stepHigh1: 0, stepLow1: 0, stepHigh2: 0, stepLow2: 0, stepHigh3: 0, stepLow3: 0, bodyMult: 0, mindMult: 0, rallyMod: 5,
     modHigh: 2, modLow: 1, modOrder: "power", defensePoints: 1, speedMod: 0, features: [],
-    magic: { paths: 1, schools: 2 },   // book: one Path and two Schools at rank 1
+    magic: { paths: 1, schools: 2 },   // book: one Path and two Schools at Affinity 1
     repertoire: [], escPassives: [], escActives: [],
     levels: [
       {
@@ -669,7 +669,7 @@ export function registerParty1Classes({ add, sec, U }) {
   });
 
   add("classes", "class", "Kineticist", "icons/svg/fire.svg", {
-    description: "<p><strong>Complexity:</strong> ★★★★☆ (High)</p><p>The Kineticist fights in stances. At the start of an encounter you open one of your Gates with Channel Elements, which turns on its Gate Feature, its Elemental Blast, and the spells of that element. Dual Gate Kineticists switch Gates mid-fight to change posture, while Single Gate Kineticists commit to one element for extra Surge, stronger Overcast, and a second use of their Gate's Encounter ability.</p><h3>Gates</h3><p>A Kineticist opens Gates to the elements. Each Gate gives you rank 1 in its elemental Path (Earth, Fire, Air, or Water) and lets you cast spells of that Path without meeting their School requirements. Choose one:</p><ul><li><strong>Dual Gate:</strong> Open two Gates.</li><li><strong>Single Gate:</strong> Open one Gate. You gain +1 starting Surge, count as 1 rank higher in that Path for Overcast once its rank is 2 or higher, and gain 2 uses per encounter of that Gate's Encounter Action.</li></ul><p>You know one spell for each Gate you open.</p><h3>Channeling</h3><p>Channel Elements activates one of your open Gates until the end of the encounter. While a Gate is active, you can use its Gate Feature, its Elemental Blast, and spells of that Gate's Path.</p>",
+    description: "<p><strong>Complexity:</strong> ★★★★☆ (High)</p><p>The Kineticist fights in stances. At the start of an encounter you open one of your Gates with Channel Elements, which turns on its Gate Feature, its Elemental Blast, and the spells of that element. Dual Gate Kineticists switch Gates mid-fight to change posture, while Single Gate Kineticists commit to one element for extra Surge, stronger Overcast, and a second use of their Gate's Encounter ability.</p><h3>Gates</h3><p>A Kineticist opens Gates to the elements. Each Gate gives you Affinity 1 in its elemental Path (Earth, Fire, Air, or Water) and lets you cast spells of that Path without meeting their School requirements. Choose one:</p><ul><li><strong>Dual Gate:</strong> Open two Gates.</li><li><strong>Single Gate:</strong> Open one Gate. You gain +1 starting Surge, count as 1 Affinity higher in that Path for Overcast once it is 2 or higher, and gain 2 uses per encounter of that Gate's Encounter Action.</li></ul><p>You know one spell for each Gate you open.</p><h3>Channeling</h3><p>Channel Elements activates one of your open Gates until the end of the encounter. While a Gate is active, you can use its Gate Feature, its Elemental Blast, and spells of that Gate's Path.</p>",
     category: "Class",
     flavor: "You open inner Gates to pull earth, fire, air, or water straight into the fight.",
     choiceA: ["body", "instinct"], choiceB: ["mind", "appeal"],
@@ -686,7 +686,7 @@ export function registerParty1Classes({ add, sec, U }) {
           // Gate gives its Elemental Blast and Gate Feature and offers its spells: two are chosen with Dual Gate, one with Single Gate (v0.0.937: one for each rank)
           sec("kin1gates", "Gates", "groups", { pick: 2, pickTitle: "Spells", note: "Air and Water are not written yet",
             modes: [{ id: "dual", name: "Dual Gate", groups: 2, text: "two Gates." },
-              { id: "single", name: "Single Gate", groups: 1, pick: 1, text: "one Gate, and with it 1 more starting Surge, 1 rank higher in that Path for Overcast once its rank is 2 or higher, and 2 uses an encounter of its Encounter Action." }],
+              { id: "single", name: "Single Gate", groups: 1, pick: 1, text: "one Gate, and with it 1 more starting Surge, 1 Affinity higher in that Path for Overcast once it is 2 or higher, and 2 uses an encounter of its Encounter Action." }],
             groups: [{ id: "earth", name: "Earth", grants: U(["Elemental Blast (Earth)", "Living Stone"]), byMode: { single: U(["Single Gate (Earth)"]) }, items: U(["Fault Line", "Stonebind Grit"]) }, { id: "fire", name: "Fire", grants: U(["Elemental Blast (Fire)", "Heat Haze"]), byMode: { single: U(["Single Gate (Fire)"]) }, items: U(["Heat Shimmer"]) }],
             quick: U(["Fault Line", "Heat Shimmer"]) }),
           sec("kin1skill", "Skill Talent", "talent")
@@ -757,8 +757,8 @@ export function registerParty1Effects({ add, fxSys, track = () => {} }) {
   // v0.0.863 (Lucas, 2026-12-18, "Build E1 to E3"; E3): Mind Needle's Strained line, on the target: its Cover is 1 level lower against the
   // Actions of the creatures it is an enemy of, its origin's excepted (automation.mjs coverLoweredOn)
   add("effects", "effect", "Mind Needle (Exposed)", "icons/svg/lightning.svg", fxSys(
-    "<p>Your Cover against the Actions of its origin's allies is reduced by 1 level (EoT).</p>",
-    [{ ruleType: "rolls", whoseRolls: "againstThem", ignores: { oneCoverLevel: true }, when: ["user:enemy", { not: "user:is:origin" }] }],
+    "<p>Your Cover against the Actions of its origin and their allies is reduced by 1 level (EoT).</p>",
+    [{ ruleType: "rolls", whoseRolls: "againstThem", ignores: { oneCoverLevel: true }, when: ["user:enemy"] }],
     { negative: true, ends: { duration: { until: "endOfTurn" } } }), "Spells");
   track();
 
@@ -802,14 +802,14 @@ export function registerParty1Effects({ add, fxSys, track = () => {} }) {
       { row: "obscuringTerrain", affects: "everyone", alsoOrigin: true, level: "obscured", directions: ["in", "out", "through"] },
       { row: "givesEffect", affects: "everyone", alsoOrigin: true, effect: { uuid: uuidOf("effects", "Shimmering Heat"), name: "Shimmering Heat" } }   // v0.0.788
     ], outlineColor: "#d9822b", fillColor: "#d9822b" },
-    ends: { duration: { until: "rounds", rounds: 1 } }
+    ends: { duration: { until: "rounds", rounds: 1 }, originPlacesAgain: true }
   }, "Spells");
   track();
 
   // v0.0.788 (Lucas, "Approve all"): what Heat Shimmer's Zone gives a creature inside it: the actionUse moment's damage after a non-moving Action
   add("effects", "effect", "Shimmering Heat", "icons/svg/fire.svg", fxSys(
     "<p>While you are inside Heat Shimmer: whenever you spend AP on an Action on your turn during which you don't leave your square, you take [V] 2 Fi after it resolves.</p>",
-    [{ ruleType: "atMoment", moment: "actionUse", does: "damage", dice: "2", pool: "B", subtype: "Fi", when: [{ not: "action:moved-user" }, { atLeast: ["action:paid", 1] }, "self:own-turn", "user:is:self"] }], { negative: true }
+    [{ ruleType: "atMoment", moment: "actionUse", does: "damage", dice: "2", pool: "B", subtype: "Fi", when: [{ not: "action:moved-user" }, { atLeast: ["action:paid", 1] }, "user:is:self", "self:own-turn"] }], { negative: true }
   ), "Spells");
   track();
 
@@ -825,7 +825,7 @@ export function registerParty1Effects({ add, fxSys, track = () => {} }) {
     description: "<p>Ruptured earth (2 rounds): Difficult Terrain for every creature.</p>",
     where: "onMap",
     zone: { area: "fromAction", shape: "line", size: 4, inside: [{ row: "difficultTerrain", affects: "everyone", alsoOrigin: true }], outlineColor: "#8b6d4b", fillColor: "#8b6d4b" },
-    ends: { duration: { until: "rounds", rounds: 2 } }
+    ends: { duration: { until: "rounds", rounds: 2 }, originPlacesAgain: true }
   }, "Spells");
   track();
 
@@ -896,11 +896,11 @@ export function registerParty1Effects({ add, fxSys, track = () => {} }) {
     { ends: WOVEN, ifAppliedAgain: HELD, appliedToUser: true }), "Spells");
   track();
   // v0.0.864 (Lucas, 2026-12-19, "Build E4 and E6"; E6): Frays of Sleep's "the target's [Strike] Actions deal 3 less damage (min 0)" (v0.0.982, Lucas: "-3 damage is better"; it was 1d6), 2 rounds
-  // on a Tier 1 (with its Exhausted 1), 1 round on a Tier 2
+  // on a Tier 1 (with its Hindered 1 and its Bane), 1 round on a Tier 2
   for (const [name, rounds] of [["Frays of Sleep (2 rounds)", 2], ["Frays of Sleep (1 round)", 1]]) {
     add("effects", "effect", name, "icons/svg/sleep.svg", fxSys(
-      `<p>Your [Strike] Actions deal 3 less damage, not below 0 (${rounds} round${rounds === 1 ? "" : "s"}).</p>`,
-      [{ ruleType: "rolls", whoseRolls: "theirs", when: ["action:trait:strike"], lessDamage: { dice: "3" } }],
+      `<p>Your [Strike] Actions deal 3 less damage, not below 0${rounds === 2 ? ", and you take 1 Bane on all Rolls" : ""} (${rounds} round${rounds === 1 ? "" : "s"}).</p>`,
+      [{ ruleType: "rolls", whoseRolls: "theirs", when: ["action:trait:strike"], lessDamage: { dice: "3" } }, ...(rounds === 2 ? [{ ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { banes: 1 } }] : [])],
       { negative: true, ends: { duration: { until: "rounds", rounds } } }
     ), "Spells");
     track();

@@ -1,0 +1,14 @@
+ok   Blinded has a rolls rule that Dooms
+ok   the rule has no issue
+  the Basic Attack (Doomed): holds
+ok   the Basic Attack (Doomed)
+  Seek (Doomed): holds
+ok   Seek (Doomed)
+  an Athletics Check, no Action (Doomed): holds
+ok   an Athletics Check, no Action (Doomed)
+  a Body Save (not Doomed): fails
+ok   a Body Save (not Doomed)
+  Break Free (Unsighted: not Doomed): fails
+ok   Break Free (Unsighted: not Doomed)
+ok   Break Free carries [Unsighted]
+ok   Unsighted is an Action trait with a hover text, in Keywords

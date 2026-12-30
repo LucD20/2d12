@@ -181,9 +181,9 @@ function magicHtml(m) {
     if (!g) return "";
     const tr = (k, a, b, c) => `<tr><th>${k}</th><td><b>${esc(a)}</b></td><td>${esc(b) || "&mdash;"}</td><td class="mg-w">${esc(c) || "&mdash;"}</td></tr>`;
     const row = set => { const S = SETS[set], all = S.all(), n = g.plan[S.n], fixed = g.plan[S.fixed], from = g.plan[S.from], left = n - fixed.length;
-      return tr(S.many, `${n} at rank 1`, join(fixed.map(k => all[k]), "and"), left > 0 ? `${left}: ${from.length === Object.keys(all).length ? `any ${S.one}` : join(from.filter(k => !fixed.includes(k)).map(k => all[k]), "or")}` : ""); };
+      return tr(S.many, `${n} at Affinity 1`, join(fixed.map(k => all[k]), "and"), left > 0 ? `${left}: ${from.length === Object.keys(all).length ? `any ${S.one}` : join(from.filter(k => !fixed.includes(k)).map(k => all[k]), "or")}` : ""); };
     const none = '<tr><th>Schools</th><td colspan="3"><b>none</b>: its spells need only their Path</td></tr>';
-    const body = gates ? tr("Paths", `${gates.n} at rank 1`, "", each) + (g.plan.pathOnly ? none : "") + tr("Spells", `${gates.spells} known`, "", `from its ${gates.title}`)
+    const body = gates ? tr("Paths", `${gates.n} at Affinity 1`, "", each) + (g.plan.pathOnly ? none : "") + tr("Spells", `${gates.spells} known`, "", `from its ${gates.title}`)
       : row("paths") + (g.plan.pathOnly ? none : row("schools")) + tr("Spells", `${g.spells} known`, "", g.plan.pathOnly ? "from its Paths" : "from its Paths and Schools");
     return `${head}<table class="is-st"><thead><tr><th></th><th>Starts with</th><th>Always</th><th>Chooses</th></tr></thead><tbody>${body}</tbody></table>`;
   }
@@ -192,9 +192,9 @@ function magicHtml(m) {
   const step = (set, n, w) => `<span class="is-step">${[[-1, "&minus;", "Fewer"], [1, "+", "More"]].map(([d, sym, t], i) => `${i ? `<span class="n">${n}</span>` : ""}<button type="button" class="is-sb" data-action="magicClick" data-act="step" data-set="${set}" data-d="${d}" aria-label="${t} ${w}">${sym}</button>`).join("")}</span>`;
   const col = set => { const S = SETS[set], all = S.all(), can = g.plan[S.from], always = g.plan[S.fixed];
     const tick = (act, k, on, w) => `<label class="is-chk"><input type="checkbox" data-action="magicClick" data-act="${act}" data-set="${set}" data-value="${k}"${on ? " checked" : ""} aria-label="${esc(all[k])}: ${w}"><i aria-hidden="true"></i></label>`;
-    return `<div class="mg-col"><div class="mg-hd"><b>${S.many}</b>${step(set, g.plan[S.n], S.many)}<span class="is-mu">at rank 1</span></div><table class="is-st"><thead><tr><th></th><th>Can choose</th><th>Always has</th></tr></thead><tbody>${
+    return `<div class="mg-col"><div class="mg-hd"><b>${S.many}</b>${step(set, g.plan[S.n], S.many)}<span class="is-mu">at Affinity 1</span></div><table class="is-st"><thead><tr><th></th><th>Can choose</th><th>Always has</th></tr></thead><tbody>${
       Object.entries(all).map(([k, l]) => `<tr class="${can.includes(k) ? "" : "mg-no"}"><th>${esc(l)}</th><td>${tick("can", k, can.includes(k), "can choose")}</td><td>${tick("always", k, always.includes(k), "always has")}</td></tr>`).join("")}</tbody></table></div>`; };
-  const body = !g ? "" : gates ? ruledHtml([{ k: "Paths", html: esc(`${gates.n} at rank 1, ${each}`) }, { k: "Spells", html: esc(`${gates.spells} known, from its ${gates.title}`) }], { wide: true })
+  const body = !g ? "" : gates ? ruledHtml([{ k: "Paths", html: esc(`${gates.n} at Affinity 1, ${each}`) }, { k: "Spells", html: esc(`${gates.spells} known, from its ${gates.title}`) }], { wide: true })
     : `<div class="mg-cols">${col("paths")}${g.plan.pathOnly ? "" : col("schools")}</div><div class="mg-hd"><b>Spells</b>${step("spells", g.spells, "spells")}<span class="is-mu">known at level 1</span></div>`;
   return `${head}<div class="mg-kind">${kinds}</div>${body}`;
 }

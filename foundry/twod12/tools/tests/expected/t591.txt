@@ -1,0 +1,24 @@
+--- 1. The rule
+ok   kept
+ok   another what has no modifier
+ok   no issue
+  "Shove or Trip can roll the Signature Modifier instead, against a Defense the Action lists (the user chooses)." | "Shove or Trip: rolls Signature"
+ok   its sentence and label
+ok   the editor: its line and control
+--- 2. Read
+ok   Shove and Trip: [signature]
+ok   another Action, or no rule: []
+--- 3. The roll and its Defense
+ok   the listed Defenses: Shove Body, Trip Body or Instinct, a vs-less Action its own
+ok   Trip with Signature vs. Instinct: the Signature Modifier, nothing added to the damage
+ok   a Defense the Action doesn't list, or an Attribute pick: null
+ok   defenseOf: the chosen Defense, not the Signature Attribute
+ok   actions.mjs: the source from the rule, the Roll buttons, the title and the card's Defense
+ok   the Signature trait's tooltip says nothing is added to the damage (book, Chapter 7)
+--- 4. No free hand
+ok   a rule's Shove and Trip properties count
+ok   without them: no
+--- 5. Brutish Grip
+ok   its three rules
+ok   rated Gold
+all ok

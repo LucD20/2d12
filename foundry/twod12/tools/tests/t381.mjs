@@ -42,13 +42,13 @@ console.log("a Zone of the shape trail:", FX.normZone({ src: "here", shape: "tra
 
 console.log("--- 3. the compendium");
 const doc = n => C.allDocs.find(d => d.name === n);
-const stride = doc("Cinder Stride"), trail = doc("Cinder Stride (Trail)"), mantle = doc("Cinder Mantle");
+const stride = doc("Cinder Stride"), trail = doc("Cinder Stride (Trail)"), mantle = doc("Cinder Mantle"), mGuard = doc("Cinder Mantle (Guard)");   // v0.1.31: two Effects, the Resistance no longer ends with the Guard
 const v = stride.system.versions[0], uuidOf = d => C.uuidOf("effects", d.name);
-console.log("Cinder Stride:", v.ap, "AP | its Advance arms the Trail:", v.effects.includes(`trail:${uuidOf(trail)}]`), "| applied on use: Cinder Mantle only:", JSON.stringify(v.fx.all.map(x => x.uuid === uuidOf(mantle))), "| traits:", stride.system.traits.join(","));
+console.log("Cinder Stride:", v.ap, "AP | its Advance arms the Trail:", v.effects.includes(`trail:${uuidOf(trail)}]`), "| applied on use: Cinder Mantle and its Guard:", JSON.stringify(v.fx.all.map(x => [uuidOf(mantle), uuidOf(mGuard)].includes(x.uuid))), "| traits:", stride.system.traits.join(","));
 const z = trail.system.zone, ht = z.inside.find(r => r.row === "hazardousTerrain");
 console.log("the Trail's Zone:", trail.system.where, z.shape, "| HT:", !!ht, ht.affects, ht.alsoOrigin, JSON.stringify(FX.htPatterns(ht)), JSON.stringify(ht.damage), "| ends:", trail.system.ends.duration?.until, trail.system.ends.duration?.rounds);
-const mr = mantle.system.rules, guard = mr.find(r => r.stat === "guard"), res = mr.find(r => r.stat === "resistance");
-console.log("Cinder Mantle: Guard", guard?.amount, "| Resist", res?.stat, res?.subtype, res?.amount, "| on its user:", mantle.system.appliedToUser, "| ends:", mantle.system.ends.duration?.until, mantle.system.ends.duration?.rounds, "| higher Guard:", !!mantle.system.ends.theyGainHigherGuard);
+const mr = [...mGuard.system.rules, ...mantle.system.rules], guard = mr.find(r => r.stat === "guard"), res = mr.find(r => r.stat === "resistance");
+console.log("Cinder Mantle: Guard", guard?.amount, "| Resist", res?.stat, res?.subtype, res?.amount, "| on its user:", mantle.system.appliedToUser, "| ends:", mantle.system.ends.duration?.until, mantle.system.ends.duration?.rounds, "| higher Guard:", !!mGuard.system.ends.theyGainHigherGuard);
 
 console.log("--- 4. the wiring");
 const mv = src("module/move.mjs"), act = src("module/actions.mjs"), tpl = src("module/template.mjs"), main = src("module/twod12.mjs"), zn = src("module/zone.mjs");

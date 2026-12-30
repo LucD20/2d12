@@ -1235,7 +1235,7 @@
      }
     },
     "automation": "gold",
-    "automationNote": "the 1 Burst Zone (2 rounds): [OT: Obscured] for every creature without Fire Resistance or Immunity (the Zone's row reads target:resists:fire for each viewer). By hand: its Overcast (the acolyte casts at rank 1, so it has none)."
+    "automationNote": "the 1 Burst Zone (2 rounds): [OT: Obscured] for every creature without Fire Resistance or Immunity (the Zone's row reads target:resists:fire for each viewer). By hand: its Overcast (the acolyte has Affinity 1, so it has none)."
    }
   },
   {

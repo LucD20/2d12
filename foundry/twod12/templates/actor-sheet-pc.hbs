@@ -10,7 +10,7 @@
 <div class="ar ps2-oa{{#if off}} off{{/if}}{{#if open}} open{{/if}}{{#if basicAtk}} basicatk{{/if}}" data-item-id="{{id}}">
   <div class="ps2-bar" data-action="toggleCard">
     <span class="ps2-sts">{{> stamps}}</span>
-    <a class="ps-nm" role="button" tabindex="0" aria-expanded="{{#if open}}true{{else}}false{{/if}}">{{name}}</a>{{{auto}}}{{#if spellRanks}}<span class="ps2-ranks{{#if spellUnmet}} unmet{{/if}}">{{spellRanks}}</span>{{/if}}{{#if fav}}<i class="fa-solid fa-star ps-fav" aria-label="Favorite"></i>{{/if}}{{#if sub}}<span class="ps2-sub">{{sub}}</span>{{/if}}
+    <a class="ps-nm" role="button" tabindex="0" aria-expanded="{{#if open}}true{{else}}false{{/if}}">{{name}}</a>{{{auto}}}{{#if spellRanks}}<span class="ps2-ranks{{#if spellUnmet}} unmet{{/if}}" data-tooltip="{{circleTip}}">{{spellRanks}}</span>{{/if}}{{#if fav}}<i class="fa-solid fa-star ps-fav" aria-label="Favorite"></i>{{/if}}{{#if sub}}<span class="ps2-sub">{{sub}}</span>{{/if}}
     <span class="ps2-dv">{{bar.dist}}{{#if bar.dist}}{{#if bar.vs}} &middot; {{/if}}{{/if}}{{#if bar.vs}}<b>{{bar.vs}}</b>{{/if}}</span>
     {{#if showFq}}<span class="ps2-fq">{{bar.fqWord}}</span>{{/if}}
   </div>

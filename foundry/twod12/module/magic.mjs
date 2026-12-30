@@ -61,6 +61,15 @@ export function formatSpellRanks(ranks) {
   return [...(r.paths ?? []), ...(r.schools ?? [])].map(x => `${x.label} ${x.rank}`).join(" · ");
 }
 
+/** Pure (v0.1.31; Lucas, 2026-12-30: "apply Circle and Affinity"): a spell's Circle, the higher of the Path and School numbers it writes (0: none written).
+ *  A caster's number is their Affinity; the data keeps its old key, `ranks`. */
+export const circleOf = ranks => { const r = parseSpellRanksFull(ranks); return Math.max(0, ...[...r.paths, ...r.schools].map(x => x.rank)); };
+/** Its words for a tooltip: "Circle 1. Needs Fire Affinity 1 and Evocation Affinity 1." ("" without ranks). */
+export function circleTip(ranks) {
+  const r = parseSpellRanksFull(ranks), all = [...r.paths, ...r.schools].map(x => `${x.label} Affinity ${x.rank}`);
+  return all.length ? `Circle ${circleOf(ranks)}. Needs ${all.length > 1 ? `${all.slice(0, -1).join(", ")} and ${all.at(-1)}` : all[0]}.` : "";
+}
+
 /** Pure (v0.0.952): a spell's Overcast as the roll window reads it: { school: ["carry", ...], path: [{ id, surge, text, tiers, gives }] }. */
 export function overcastOfAction(actionOrSys) {
   const ov = (actionOrSys?.system ?? actionOrSys)?.overcast ?? {}, have = new Set(ov.school ?? []);
@@ -135,7 +144,7 @@ export function overcastState(overcast, elig, { pickedSchool = [], pickedPath = 
   // a Path-only caster pays every stretch with the same spare Path ranks
   const usedPath = pathChosen.length + (elig.pathOnly ? schoolChosen.length : 0);
   const schoolBy = elig.pathOnly ? { first: firstPath, used: usedPath, slots: elig.pathSlots, word: "Path" } : { first: firstSchool, used: schoolChosen.length, slots: elig.schoolSlots, word: "School" };
-  const whyNot = (by, surge) => (by.used >= by.slots ? (by.first ? `Needs ${by.first.label} ${by.first.rank + by.used + 1}` : `Needs higher ${by.word} rank`)
+  const whyNot = (by, surge) => (by.used >= by.slots ? (by.first ? `Needs ${by.first.label} ${by.first.rank + by.used + 1}` : `Needs a higher ${by.word} Affinity`)
     : cap !== null && extraSurge + surge > cap ? `At most ${cap} Surge on stretches now` : surgeLeft < surge ? `Needs ${surge} Surge` : "");
   const schoolRows = schoolList.flatMap(k => {
     const info = SCHOOL_STRETCHES[k], mine = schoolIds.filter(x => base(x) === k), rankLabel = schoolBy.first ? `${schoolBy.first.label} ${schoolBy.first.rank + 1}` : "";
@@ -354,6 +363,6 @@ export function magicPaneHtml(plan, mst, allSpells, cards = {}, { attr = "data-c
     const on = mst.spells.includes(sp.uuid);
     // the outline's row (its picture, its name, its Frequency), as every list of cards to choose; the click chooses or drops it and shows its card
     return olRow({ ...sp, sub: sp.fq ? "" : sp.ranks }, { attrs: `${attr}="mspell" data-v="${escHtml(sp.uuid)}" aria-pressed="${on}"`, sel: sp.uuid === view, mark: on ? "on" : "off" });
-  }).join("") + (b.short ? `<p class="mu">You know ${b.knows} spells, but only ${b.spellMax} ${b.spellMax === 1 ? "is" : "are"} written for these ranks.</p>` : "") : '<p class="mu">No spells match these ranks.</p>';
+  }).join("") + (b.short ? `<p class="mu">You know ${b.knows} spells, but only ${b.spellMax} ${b.spellMax === 1 ? "is" : "are"} written for these Affinities.</p>` : "") : '<p class="mu">No spells match these Affinities.</p>';
   return `${className ? `<div class="hd"><h2>${escHtml(className)} <small>Magic</small></h2></div>` : ""}<div class="cols lv mg-cols"><div class="left">${olHead({ n: "Paths", as: `<b>${b.pathSpent} / ${b.pathMax}</b>`, flat: true })}<div class="mg-rgrid">${pathCells}</div>${schoolBlock}${olHead({ n: "Spells", as: `<b>${b.spellSpent} / ${b.spellMax}</b>`, flat: true })}<div class="ol-rows">${spellRows}</div></div><div class="ol-card mg-preview">${cards[view] ?? ""}</div></div>`;
 }

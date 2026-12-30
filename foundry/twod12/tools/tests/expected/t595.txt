@@ -1,0 +1,23 @@
+--- 1. The rule
+ok   chargeLine keeps minSquares and throughDifficult
+ok   a bare one asks 2 squares; limits 1 to 10; another what keeps neither
+ok   no issue
+  "Charge needs only 2 squares and can pass through Difficult Terrain (at its usual cost)." | "Min 2 sq., Through DT"
+ok   its sentence and label
+ok   the editor: its line and control
+--- 2. The fact action:via
+ok   viaView marks it, once; no via: the item itself
+ok   its marks carry __via
+ok   the Basic Attack from the Charge's card has both lines; the plain one none
+  "Adds to Basic Attack, used from their Charge: On Tier 2 or 3, the target is Pushed 1."
+  "Their Basic Attack, used from their Charge, on its Bloodied line: On Tier 3, the target is Prone."
+ok   their sentences say it next to the Action
+--- 3. The Charge
+ok   on the Charge: 2 squares, through Difficult Terrain; none: neither; the Advance: neither
+ok   move.mjs: the Charge's flag takes the fewer squares and allowDt
+ok   chargepick.mjs: the line with allowDt; its minimum by squares moved, its maximum by the movement spent
+ok   the card button's use carries its card's Action; the card's flag keeps it; its damage lines read it
+ok   the Charge card has no has(Battering Charge) (the deprecated card's Speed + 2 and Empowered)
+--- 4. The card
+ok   Battering Charge's rules
+all ok

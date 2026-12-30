@@ -10,7 +10,7 @@ check("the HUD's right-click draws this card, with the ranks asked for (source t
 /** The card as the HUD draws it, in its parts: the ranks line right after the Flavor, the trait words, the Overcast's lines. */
 async function card(actor, name) {
   const html = await AC.buildActionCard(K.own(actor, name, "action"), { actor, ranks: true }), blocks = [...html.matchAll(/<div class="(st-flavor|st-ranks|st-traits|st-grid)"/g)].map(m => m[1]);
-  const part = c => new RegExp(`<div class="${c}">(.*?)</div>`, "s").exec(html)?.[1] ?? "";
+  const part = c => new RegExp(`<div class="${c}"[^>]*>(.*?)</div>`, "s").exec(html)?.[1] ?? "";
   return { html, blocks, ranks: K.text(part("st-ranks")), traits: [...part("st-traits").matchAll(/<span>([^<]*)<\/span>/g)].map(m => m[1]), over: [...html.matchAll(/<span class="st-ov(?: more)?">(.*?)<\/span>(?=<span class="st-ov(?: more)?">|<\/span><\/div>)/gs)].map(m => K.text(m[1])) };
 }
 const under = c => c.blocks[0] === "st-flavor" && c.blocks[1] === "st-ranks" && c.blocks[2] === "st-traits";
@@ -20,7 +20,7 @@ for (const look of ["modern", "classic"]) { K.setting("look", look); both[look] 
 const c = both.modern;
 check('Blood Bloom: "Fire 1 · Evocation 1" on its own line right under the Flavor', c.ranks === "Fire 1 · Evocation 1" && under(c), { ranks: c.ranks, blocks: c.blocks });
 check("no Magical and no Ranged among its traits", c.traits.length > 0 && !c.traits.some(t => /magical|ranged/i.test(t)), c.traits);
-check("its Overcast: Carry, then the +2 Surge on a line of its own", c.over.length === 2 && c.over[0] === "Carry." && /^\+2 Surge: each creature with a Tier 1/.test(c.over[1]), c.over);
+check("its Overcast: Carry, then the +1 Surge on a line of its own", c.over.length === 2 && c.over[0] === "Carry." && /^\+1 Surge: each creature with a Tier 1/.test(c.over[1]), c.over);
 check("Classic draws the same card", both.classic.html === c.html);
 const css = src("styles/items-dialogs.css").replace(/\/\*[\s\S]*?\*\//g, ""), classic = src("styles/look-classic.css").replace(/\/\*[\s\S]*?\*\//g, "");
 check("a second Overcast line starts a new line in both looks (the stylesheet; Classic changes neither line)", /\.st-l \.st-ov \+ \.st-ov \{[^}]*display: block/.test(css) && !/st-ov|st-ranks/.test(classic));

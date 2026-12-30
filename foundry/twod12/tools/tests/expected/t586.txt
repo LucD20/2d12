@@ -27,7 +27,7 @@ ok   effectGain, the mark's fall and the squares of a movement read it too
 ok   a square of a movement holds only within its Distance
 ok   Weapon on a [Melee] Action: its threat, Reach 2 included
 --- 5. Opportunity Attack
-ok   its trigger: movement, or Stand
+ok   its trigger: movement alone (v0.1.31: the card lost Stand)
 ok   no adjacent-only term (its Distance, Weapon, says how far)
 ok   Gold
 ok   Stand's slug is stand

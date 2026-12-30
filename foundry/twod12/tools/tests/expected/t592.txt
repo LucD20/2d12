@@ -1,0 +1,28 @@
+--- 1. Categories
+ok   Combat and Skill
+ok   the book says it (Chapter 5, Talents)
+--- 2. The rules
+ok   rollChoice keeps always; useOption its options and oncePer rest
+ok   useOption from a string, and an unknown option dropped
+ok   another what keeps none of them
+ok   no issue
+  "The chosen Talent uses the Signature Modifier for its rolls and DCs." | "Chosen Talent: always rolls Signature"
+  "Once a day, before rolling the chosen Talent, choose one: it gains the Unfailing trait; or it costs 1 AP less (a Version of 2 AP or more; a 1R Reaction costs 0R)." | "Daily: Unfailing or 1 AP less"
+ok   their sentences
+ok   the editor: its lines and controls
+--- 3. The chosen Talent
+ok   itemIdMarks: the Action and its Talent
+ok   a Rest offers the Combat Talents only
+ok   the chosen Talent's Action rolls Signature (always), the other Arms
+ok   its DC uses it (11 + 3)
+ok   no choice made: unknown, so the rule doesn't hold
+--- 4. Once a day
+ok   offered for the chosen Talent, not the other
+ok   used since the last Rest: none; after a Rest: again
+ok   1 AP less: 2 AP to 1, 1 AP stays, a 1R Reaction to 0R
+ok   actions.mjs: asked once before the roll, Unfailing in the use's traits, the AP paid, stamped when paid
+ok   a Rest and a Rough Rest count (restCount); a Rest asks the choice
+--- 5. Combat Hallmark
+ok   its rules and its category to choose from
+ok   Thaugrim's pregen doesn't have it (v0.0.936: a level 2 Feature, switched off) and has no Combat Talent
+all ok

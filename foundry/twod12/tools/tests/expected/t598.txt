@@ -1,0 +1,39 @@
+--- 1. Hide: the combat's tokens only
+ok   a started combat on this scene: its tokens
+ok   no combat, or one on another scene: every token counts
+ok   hideCandidates skips a token out of the fight
+--- 2. Two @Use of one Action, Blunt then Pierce
+ok   both buttons stay (their settings differ)
+ok   the same button twice: one
+--- 3. The card's ⚠
+ok   no warning: nothing
+ok   a warning: the icon, its reason on hover and as its label
+ok   the attack card carries them
+ok   the mark draws what the use's checks said, no card name in it
+--- 4. The Evade waits for the damage and the Down stack
+ok   a card with no damage: at once
+ok   the damage not rolled or not applied: it waits
+ok   applied, a Down stack still open: it waits
+ok   applied and the stack done: it starts
+ok   useAction starts it through startAfterLanding
+--- 5. A sheet's own theme
+ok   the window's option first, then the core flags
+ok   none: "" (the Applications' scheme decides)
+--- 6. Distance: Weapon (1 sq.)
+  "Weapon (1 sq.)" | no weapon: "Weapon"
+ok   a PC's Weapon Action with its weapon: Weapon (1 sq.)
+ok   with no weapon: Weapon
+ok   the HUD reads the weapons the sheet reads (v0.0.944: every one that fits, main hand first)
+--- 7. Hammer Then Beak: two granted uses on the Situational tab
+ok   the keys are kept on a grant of uses
+ok   not on another grant
+ok   a bad subtype goes
+ok   the granted use carries them
+ok   its use: the subtype and the weapon
+ok   a grant that waits on the HUD is no row of the card
+ok   the Effect: Blunt, then Pierce, on the user, until the end of the turn
+ok   the card applies it, no buttons in its text
+--- 8. A damaging Tier's @Effect chips (Boss Punch)
+ok   they land with its damage, and the Critical row's
+ok   a clicked who:targets chip takes its card's targets
+all ok

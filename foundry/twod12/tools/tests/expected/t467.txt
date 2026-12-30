@@ -1,0 +1,21 @@
+--- a square's name (the book's diagrams: a column letter, a row number)
+top-left: A1 | E4: E4 | column 27: AA1 | Large: F6-G7 | 2 up: E4 (2 up) | 1 down: E4 (1 down) | gridless: "" | no grid: ""
+--- the lines
+Advance 5 (E4 to H6)
+Advance 1 | no squares: Evade 1
+Goblin Pushed 2 (F4 to H4)
+Positions: Durgan C3, Ogre F6-G7
+--- a turn: pieces of one Advance, one undone
+the short text:
+Round 1
+Positions: Ogre A1-B2, Kaela J9.
+Ogre - Advance 7 (2A) (A1-B2 to H2-I3); Crushing Grip vs Kaela T2.
+Kaela - Evade 1 (J9 to K9).
+the report's log:
+## Turn-by-Turn Log
+### Round 1
+- Positions: Ogre A1-B2, Kaela J9.
+- Ogre: Advance 7 (2A) (A1-B2 to H2-I3); Crushing Grip vs Kaela T2.
+- Kaela: Evade 1 (J9 to K9).
+--- wired
+a drag's squares (from its undo record): true | a Charge's: false | a forced movement's: false | an undo strikes the line: true | the round's positions: true | once a round, by the active GM: true

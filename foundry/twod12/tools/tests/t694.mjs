@@ -14,18 +14,18 @@ const wipe = async a => { for (const e of [...a.effects]) await e.delete(); };
 const by = a => a.effects.map(e => (e.origin === strong.uuid ? "strong" : "weak"));
 
 console.log("--- 1. the shipped Cinder Mantle (Guard and Fire Resistance of 2 + the caster's Power) from Power 1 and Power 4");
-const mantle = K.item("Cinder Mantle");
+const mantle = K.item("Cinder Mantle"), mGuard = K.item("Cinder Mantle (Guard)");   // v0.1.31: the Guard is an Effect of its own
 for (const order of [[weak, strong], [strong, weak]]) {
-  for (const o of order) await put(orc, mantle, { origin: o });
+  for (const o of order) { await put(orc, mantle, { origin: o }); await put(orc, mGuard, { origin: o }); }
   say(`${order[0] === weak ? "the weaker" : "the stronger"} first: Fire Resistance`, fire(orc), 6);
   say("  Guard", Number(orc.system.guard), 6);
   await wipe(orc);
 }
 {
-  await put(orc, mantle, { origin: strong });
+  await put(orc, mGuard, { origin: strong });
   const e = orc.effects.contents?.[0] ?? orc.effects.find(() => true);
   await e.update({ "flags.twod12.guardLeft": 0 });
-  await put(orc, mantle, { origin: weak });
+  await put(orc, mGuard, { origin: weak });
   say("the stronger one's Guard is used up, the weaker caster gives theirs: the Guard counts, and the higher Guard ends the first, as the card says", [by(orc), RQ.maxGuardOf(orc)], [["weak"], 3]);
   await wipe(orc);
 }

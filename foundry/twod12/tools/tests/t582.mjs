@@ -41,9 +41,10 @@ const v = a => RQ.creatureView(a);
 console.log(`  guard: ${v(plain).guard} / ${v(guarded).guard} | any condition: ${v(plain).condition("any")} / ${v(conded).condition("any")}`);
 check("the view reads Guard and any condition", v(plain).guard === 0 && v(guarded).guard === 4 && !v(plain).condition("any") && !!v(conded).condition("any"));
 
-console.log("--- 2. Vicious Swing: 2 extra damage against a target with Guard (the Action's pool and subtype)");
+console.log("--- 2. 2 extra damage against a target with Guard (Vicious Swing's old line; since v0.1.31 a rule of this test, the card lost it)");
 const vsDoc = read("actions", "Vicious Swing", "action"), vsTalent = read("features", "Vicious Swing", "talent");
-check("the rule is the Action's only (the Talent grants it)", (vsDoc.system.rules ?? []).length === 1 && !(vsTalent.system.rules ?? []).length);
+check("the shipped card has no rule any more", !(vsDoc.system.rules ?? []).length && !(vsTalent.system.rules ?? []).length);
+vsDoc.system.rules = [{ id: "r1", ruleType: "rolls", whoseRolls: "theirs", extraDamage: [{ dice: "2", asAction: true }], when: ["action:name:vicious-swing", { atLeast: ["target:guard", 1] }] }];
 const thaug = creature("Thaugrim", { type: "character", items: [item(vsDoc, "action")] });
 const vsTraits = new Set([...vsDoc.system.traits, "__action", "__name:Vicious Swing"]), vsVersion = vsDoc.system.versions[0];
 const vs = (t, traits = vsTraits) => BO.collectBonuses(thaug, traits, 2, { target: t, version: vsVersion }).filter(b => b.effect === "Vicious Swing");
@@ -65,7 +66,7 @@ check("nothing on a Tier that deals no damage", !fomOn(conded, 2, noDmg).length)
 console.log(`  its words: ${FR.partSummary(FR.normRule(fom.system.rules[0]), "extraDamage")}`);
 check("its words say the Action's", /the Action's/.test(FR.partSummary(FR.normRule(fom.system.rules[0]), "extraDamage")));
 
-console.log("--- 4. Mind Needle (Exposed): the target's Cover 1 level lower against the origin's allies");
+console.log("--- 4. Mind Needle (Exposed): the target's Cover 1 level lower against its enemies, its origin too (v0.1.31)");
 const ex = read("effects", "Mind Needle (Exposed)", "effect");
 const orc = creature("Orc", { effects: [applied(ex, "Actor.Tirza")] });
 const traits = new Set(["power", "ranged", "strike"]);
@@ -74,7 +75,7 @@ const ES = await import(ROOTURL + "module/escalation.mjs");
 ES.setMapGate("side", (a, b) => (a === friend ? "ally" : "enemy"));
 const lowered = r => AU.coverLoweredOn(orc, r, traits);
 console.log(`  Ragde: ${JSON.stringify(lowered(ally))} | the Orc's ally: ${JSON.stringify(lowered(friend))} | Tirza (its origin): ${JSON.stringify(lowered(self))} | no target: ${JSON.stringify(AU.coverLoweredOn(null, ally, traits))}`);
-check("an enemy of the bearer lowers its Cover; its origin and its allies don't", lowered(ally).length === 1 && !lowered(self).length && !lowered(friend).length);
+check("an enemy of the bearer lowers its Cover, its origin too; its allies don't", lowered(ally).length === 1 && lowered(self).length === 1 && !lowered(friend).length);
 check("no bearer: nothing", !AU.coverLoweredOn(null, ally, traits).length);
 check("its rule is valid and ends at the end of the turn", !FR.ruleIssues(FR.normRule(ex.system.rules[0])).length && FR.normEnds(ex.system.ends).duration?.until === "endOfTurn");
 check("Mind Needle's Strained line applies it on Tier 3", /@Effect\[[^\]]*Item\.[^|\]]+\|who:targets\|on:3\]/.test(mn.system.stateLines?.strained ?? ""), mn.system.stateLines);

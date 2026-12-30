@@ -521,7 +521,7 @@ Expect: The goblin gains Mind Needle (Exposed) until the end of the turn.
 Do: Roll **Ragde (level 1)**'s Elemental Blast at it.
 Expect: His roll shows Low Cover (one level lower, naming Mind Needle (Exposed)).
 Do: Roll Tirza's Mind Needle at it again.
-Expect: Her own roll still sees Medium Cover.
+Expect: Her own roll sees Low Cover too.
 Rev: 1
 
 ### n863-feed-on-misery · v0.0.942 · Feed on Misery adds 1d4! once a round
@@ -539,7 +539,7 @@ Expect: The window has the line.
 Rev: 3
 
 ### n864-frays-less-damage · v0.0.982 · Frays of Sleep weakens every Strike, and Exhausted works on an NPC
-Setup: With **Tirza (level 1)**, cast Frays of Sleep on an **Orc Warrior** until it gets Tier 1 on its Mind Save.
+Setup: With **Tirza (level 1)**, cast Frays of Sleep on an **Orc Warrior** until it gets Tier 1 on its Mind Save, and give the orc Exhausted 1.
 Do: Open the orc's sheet and click Speed.
 Expect: The breakdown lists "Exhausted −1" under the Base, and the total is the Speed shown.
 Do: Click Speed on its Token HUD.
@@ -624,7 +624,7 @@ Expect: It lists Path: Fire and School: Evocation with the rank each step gives.
 Do: Set Path: Fire to 9. In a combat with an **Orc Warrior**, cast Fire Bolt and use Basic Attack, then end it as overcome (a normal encounter).
 Expect: The window offers the weapon, Path: Fire and School: Evocation.
 Do: Choose Path: Fire.
-Expect: The chat says that Kaela gains 1 Path: Fire Mastery (10): "Fire rank 2! Choose a new spell whose ranks you meet."
+Expect: The chat says that Kaela gains 1 Path: Fire Mastery (10): "Fire Affinity 2! Choose a new spell whose Affinities you meet."
 Do: Open her Spells tab.
 Expect: It reads Fire 2.
 
@@ -673,8 +673,8 @@ Rev: 1
 Setup: Create a **Kineticist** with Single Gate and Fire. In combat with the Fire Gate active.
 Do: Use Heat Haze's 1 AP Version three times.
 Expect: The second use in the encounter has no warning. The third is marked spent and warns "Used twice this encounter".
-Do: As the GM, set Fire to rank 2 and open Heat Shimmer's roll window at Escalation 4.
-Expect: It lets you buy one stretch more with Fire than rank 2 alone gives.
+Do: As the GM, set Fire to Affinity 2 and open Heat Shimmer's roll window at Escalation 4.
+Expect: It lets you buy one stretch more with Fire than Affinity 2 alone gives.
 Rev: 1
 
 ### n936-weaponmaster · v0.0.936 · Follow-Through and the Weaponmaster's lines
@@ -1023,16 +1023,16 @@ Expect: The party cards show with the Order pane at their right.
 Do: Turn "Show the Action HUD" off.
 Expect: The strip at the top comes back.
 
-### n945-overcast-tier · v0.0.945 · Blood Bloom's +2 Surge
+### n945-overcast-tier · v0.0.945 · Blood Bloom's +1 Surge
 Setup: In combat, give **Kaela (level 1)** Fire 2 and enough Surge, and target two **Orc Warriors**.
 Do: Use Blood Bloom and open Overcast in the roll dialog.
 Expect: The stretch shows a Lingering button, never "@Condition[...".
 Do: Hover the Lingering button and click it.
 Expect: The click doesn't choose the stretch.
-Do: Choose +2 Surge.
+Do: Choose +1 Surge.
 Expect: The dialog's Tier 1 line also shows Lingering; Tiers 2 and 3 don't.
 Do: Cast.
-Expect: 2 Surge are spent.
+Expect: 1 Surge is spent.
 Do: Roll the Saves and apply the damage.
 Expect: An orc with a Tier 1 takes the damage and gets Lingering without another click. An orc with a Tier 2 or 3 doesn't get it.
 
@@ -1365,7 +1365,7 @@ Expect: It costs 1 AP. Tirza's own token shows no seal.
 Do: Use Crooked Step on the Acolyte until it fails its Save.
 Expect: While the curse lasts, the Acolyte's token shows a violet seal with Tirza's picture, like Judge's mark. It goes when the curse ends.
 Do: Read Crooked Step's Tier 3.
-Expect: "The target's next [Move] Action costs 1 extra square to start (EoT)."
+Expect: "The target's next movement with an Action costs 1 extra square to start (EoT)."
 Do: Have an **Ash Acolyte** go Down (Kindling) and hover its burning square.
 Expect: The tooltip says "Hazardous Terrain [HT: Entering]".
 

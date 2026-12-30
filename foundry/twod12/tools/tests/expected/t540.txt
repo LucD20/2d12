@@ -26,8 +26,9 @@ ok   the card's rules have no issues
 ok   actionUse pairs with damage
   Heat Shimmer's rows: ⟦h:OT: Obscured⟧ Sight is Obscured for every creature. Creatures inside, and Ragde, gain ⟦a:Shimmering Heat⟧.
 ok   Heat Shimmer's Zone gives Shimmering Heat to every creature inside, its origin too
-  Shimmering Heat: After they use an Action that didn't move them: they take ⟦d:V:2 [V]⟧ ⟦s:Fi⟧ damage.
+  Shimmering Heat: After they use an Action that didn't move them that costs 1 AP or more: they take ⟦d:V:2 [V]⟧ ⟦s:Fi⟧ damage, on their own turn.
 ok   its rule has no issues
+ok   outside its own turn: none (v0.1.31)
   a Strike that didn't move it: 1 | an Action that moved it: 0 | not told: 0
 ok   it deals its damage after a non-moving Action only
 --- 6. what moved the user (actions.mjs movesUser) and the damage path

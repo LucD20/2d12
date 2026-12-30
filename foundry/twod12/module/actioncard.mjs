@@ -23,7 +23,7 @@ import { spendCant, priceTail } from "./price.mjs";
 /** v0.1.15: the title bar says the Surge and the Effect a card spends when its Versions have no heading to say it (one Version). */
 const oneTail = s => ((s.versions ?? []).length === 1 ? priceTail(s.versions[0], { surge: true }) : "");
 import { costPill } from "./sheetmodel.mjs";
-import { formatSpellRanks } from "./magic.mjs";
+import { formatSpellRanks, circleTip } from "./magic.mjs";
 import { esc, wash } from "./util.mjs";
 import { mainHandFirst } from "./loadout.mjs";
 import { heldFirst, weaponsFor } from "./fists.mjs";
@@ -202,7 +202,7 @@ export async function buildActionCard(item, { actor = null, use = true, short = 
   if (!live && oneBtn) live = `<div class="st-live st-only">${oneBtn}</div>`;
   const rank = it.automation && !short ? `<span class="st-auto">${autoChip(it.automation, it.automationNote)} ${esc(TWOD12.automationRanks?.[it.automation] ?? "")}</span>` : "";
   const traits = it.traits?.size ? traitWords(it.traits) : "";
-  const ranksHtml = ranks && it.ranks ? `<div class="st-ranks">${esc(formatSpellRanks(it.ranks) || it.ranks)}</div>` : "";
+  const ranksHtml = ranks && it.ranks ? `<div class="st-ranks" data-tooltip="${esc(circleTip(it.ranks))}">${esc(formatSpellRanks(it.ranks) || it.ranks)}</div>` : "";
   return `<div class="twod12 acard d2 st${short ? " st-short" : ""}" data-card-item="${esc(item.id ?? "")}">
     ${it.flavor && !short ? `<div class="st-flavor">${esc(it.flavor)}</div>` : ""}
     ${ranksHtml}${traits || rank ? `<div class="st-traits">${traits}${rank}</div>` : ""}

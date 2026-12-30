@@ -24,8 +24,8 @@ check("the seal has Tirza's picture", !!tirza.prototypeToken.texture.src && s[0]
 let while_ = true, ends = 0; for (; ends < 8 && T.names(aco).some(n => /Crooked Step/.test(n)); ends++) { while_ &&= T.seals(aco).length === 1; await T.end(); }
 check("the seal stays while the curse lasts, and goes when it ends", while_ && ends > 1 && ends < 8 && T.seals(aco).length === 0, { ends, left: T.names(aco), seals: T.seals(aco).length });
 const t3 = K.text(msg?.content).split("T3 ")[1]?.split("–")[0] ?? K.text(cast.wins[0]?.html).split("Tier 3 ")[1];
-note(`Older than the code (v0.1.14): Crooked Step's Tier 3 now reads "The target's next [Move] Action costs 1 extra square to start (EoT)."`);
-check("Crooked Step's Tier 3: the target's next [Move] Action costs 1 extra square to start (EoT)", /The target's next \[ Move \] Action costs 1 extra square to start \(EoT\)/.test(K.text(cast.wins[0]?.html)), t3);
+note(`Older than the code (v0.1.14): Crooked Step's Tier 3 now reads "The target's next movement with an Action costs 1 extra square to start (EoT)."`);
+check("Crooked Step's Tier 3: the target's next movement with an Action costs 1 extra square to start (EoT)", /The target's next movement with an Action costs 1 extra square to start \(EoT\)/.test(K.text(cast.wins[0]?.html)), t3);
 
 const th = K.actor("Thaugrim (level 1)"), fallen = K.actor("Ash Acolyte");
 await T.fight([th, 2, 2], [fallen, 3, 2]); T.aim(th, fallen);

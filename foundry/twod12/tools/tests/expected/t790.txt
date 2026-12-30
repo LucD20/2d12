@@ -1,0 +1,17 @@
+--- the damage's groups
+ok   an ally's group has no damage and keeps the rest of its Tier
+ok   nobody left on a group: it goes
+ok   nobody spared: as it was
+--- Fault Line
+[{"rows":2,"ally":[2,"Prone"],"foe":[2,"Prone"],"html":" Fault Line Round · 2 AP Power Save Area Spell Body Save · DC 13 T1 Durgan (level 1) T1 Orc Warrior T1 2 Bl ; @Condition[prone] Fault Line 1d8! 2 2 Vigor Blunt 2 T2 Vigor 1d6! Bl T3 Vigor 1d4! Bl ✓ T1 Durgan (level 1) 5 Undo Vigor Blunt 1d8! 2 2 Takes 2 3 2 2 1 1 +2 Body Total 5 ✓ T1 Orc Warrior 5 Undo Vigor Blunt 1d8! 2 2 Takes 2 3 2 2 1 1 +2 Body Total 5 "},{"rows":2,"safe":true,"ally":[0,"Prone"],"foe":[1,"Prone"],"html":" Fault Line Round · 2 AP Power Save Area Spell Overcast (+1 Surge): Safe (enemies only) Body Save · DC 13 T1 Durgan (level 1) T1 Orc Warrior T1 1 Bl ; @Condition[prone] Fault Line 1d8! 1 1 Vigor Blunt 1 T2 Vigor 1d6! Bl T3 Vigor 1d4! Bl ✓ T1 Durgan (level 1) 5 Undo No damage. 3 1 1 2 2 +2 Body Total 5 ✓ T1 Orc Warrior 5 Undo Vigor Blunt 1d8! 1 1 Takes 1 3 1 1 2 2 +2 Body Total 5 "}]
+ok   without Safe both take it
+ok   Safe: the enemy takes it, the ally only falls Prone
+--- a Lingering
+@Condition[lingering|dmg:1d4|pool:V|sub:Fi|attrs:bo/in]{Lingering} [V] 1d4 Fi (Bo/In)
+ok   given by a Safe card: to the enemy only
+ok   a Condition that is no Lingering reaches both
+ok   the stretch chosen is the area's; one that names a Tier isn't
+[["",""],["Lingering [V] 1d4 Fi (Bo/In)","Lingering [V] 1d4 Fi (Bo/In)"],["","Lingering [V] 1d4 Fi (Bo/In)"]]
+ok   the fire gives it when it is bought
+ok   with Safe, to the enemy only
+VERDICT auto-pass (10 ok, 0 failed, 0 for Lucas's eyes)
