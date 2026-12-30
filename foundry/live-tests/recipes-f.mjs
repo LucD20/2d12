@@ -244,7 +244,7 @@ export default {
       { claim: "n1031-check-player#1", kind: "player", fresh: true, text: "the player ends her turn: their page rolls the Check, the orc's turn has begun, the EoT Effect ends and the AP come back once", async run(t) {
         const p = await seat(t, "Aveline");
         await dyingTurn(t, async (log, a) => {
-          await t.ask(`${PJ}selecione a Aveline e termine o turno dela (End Turn, ou Shift+Q). O turno do Orc começou logo, e o Body Check dela foi rolado?`);
+          await t.ask(`${PJ}selecione a Aveline e termine o turno dela (botão Next, ou Shift+Q). O turno do Orc começou logo, e o Body Check dela foi rolado? (Se abrir lá uma janela com Keep fighting, aperte esse botão antes do OK aqui.)`);
           await t.until(() => log().some(x => x.what === "ap"), { what: "her AP back", timeout: 10000, fail: true }); await t.sleep(500); const l = log(), at = w => l.find(x => x.what === w)?.at ?? NaN, n = w => l.filter(x => x.what === w).length;
           t.equal("the Check is the player's roll, once", l.filter(x => x.what === "check").map(x => x.by), [p.id]); t.equal("it is the orc's turn", t.fight.combatant.tokenId, t.who("Orc").id);
           t.check("the EoT Effect ended once, after the Check", n("eot") === 1 && at("eot") >= at("check"), l); t.check("the AP came back once, after that", n("ap") === 1 && at("ap") >= at("eot"), l);
@@ -253,7 +253,7 @@ export default {
       { claim: "n1031-check-player#2", kind: "player", fresh: true, text: "after 1 hour the player, not the GM, is asked which damage goes; she gets up with 1 Health left", async run(t) {
         const a = t.who("Aveline"), pool = a.actor.system.pool; await unconscious(t, a); await seat(t, "Aveline"); await t.clock(3600); await t.sleep(800);
         t.check("the GM is not asked", !t.$$("button").some(b => /^Vigor damage$/.test(words(b)) && !b.closest(".chat-log, #chat"))); t.check("she still lies there until the player answers", a.actor.statuses.has("unconscious"), statuses(a));
-        await t.ask(`${PJ}apareceu a pergunta "Vigor damage" ou "Resolve damage", inteira na tela? Se sim, aperte Resolve damage lá e depois OK aqui.`);
+        await t.ask(`${PJ}apareceu a pergunta "Vigor damage" ou "Resolve damage", inteira na tela? Se sim, aperte Resolve damage lá, em até 2 minutos, e depois OK aqui.`);
         await t.until(() => !a.actor.statuses.has("unconscious"), { what: "Aveline awake", timeout: 4000, fail: true }); const s = a.actor.system; t.equal("she has 1 Health left, off her Resolve", [s.pool - s.totalDamage, s.damage.bodyLethal, s.damage.mindLethal], [1, pool - 8, 7]);
       } }
     ]
@@ -344,7 +344,7 @@ export default {
       } },
       { claim: "chain-save#2", kind: "player", fresh: true, text: "the player gets the Save windows of their own creatures, one at a time and in order; the GM gets the others'", async run(t) {
         await seat(t, "Aveline", "Durgan"); await startChain(t, "Ogre", "Test Save Chain", ["Aveline", "Durgan", "Sylwen"]); await press(t, "begin"); await t.sleep(900); t.equal("no Save window opened on the GM's page", rollWindows().map(titleOf), []);
-        await t.ask(`${PJ}abriu uma janela só, "Body Save: Aveline"? Aperte Roll nela; depois abre a do Durgan, aperte Roll também. Aí aperte OK aqui.`);
+        await t.ask(`${PJ}abriu uma janela só, "Body Save: Aveline"? Aperte Roll nela; depois abre a do Durgan, aperte Roll também. Aí aperte OK aqui. (Se um Critical parar a corrente antes, aperte Pular.)`);
         const c = await cardWhen(t, x => x.st.rows.filter(r => r.state === "done" || r.state === "stop").length >= 2 || x.st.cur === -2, "the player's two Saves on it", 5000);
         t.check("their results are on the GM's card", c.rows.slice(0, 2).every(r => /T\d/.test(r.words)) || /stopped at 1/.test(c.head), c.rows.map(r => r.words)); if (c.st.cur !== -2) t.check("now the GM gets Sylwen's, whose player isn't there", /Sylwen/.test(titleOf(await t.window("rolldlg"))), rollWindows().map(titleOf)); else t.note("a Critical Save stopped the chain before Sylwen's");
       } }
@@ -430,7 +430,7 @@ export default {
       { claim: "chain-begin#1", kind: "player", fresh: true, text: "the GM presses Begin: every window opens on Tobin's player's screen only, one after another, and their rolls reach the GM's card", async run(t) {
         const p = await seat(t, "Tobin"); await startChain(t, "Tobin", "Tumble", LINKS); await t.ask(`${PJ}no card Tumble, clique em Appeal. O botão ficou marcado, sem nenhum Begin no card do jogador?`); t.equal("the player's choice is on the GM's Begin", words(button(t, "begin")), "Begin: Appeal"); await press(t, "begin"); await t.sleep(900); const here = t.appears(".application.rolldlg"); t.equal("no roll window on the GM's page", rollWindows().map(titleOf), []);
         await t.ask(`${PJ}abriu uma janela só, inteira na tela, "Appeal roll vs Orc" com "(link 1 of 3)", e com 1 Bane (▼1 Off Balance)? Ainda não role.`);
-        await t.ask(`${PJ}aperte Roll. Abriu em seguida a do Goblin, "(link 2 of 3)", sem Bane? Role essa e a próxima; depois aperte OK aqui.`);
+        await t.ask(`${PJ}aperte Roll. Abriu em seguida a do Goblin, "(link 2 of 3)", sem Bane? Role essa e a próxima; depois aperte OK aqui. (Se a corrente parar num Tier 1, "The chain stops", aperte OK também: isso está certo.)`);
         const c = await cardWhen(t, x => x.st.cur === -2, "over", 5000), did = c.st.order.map(i => c.st.rows.find(r => r.i === i)).filter(r => ["done", "stop"].includes(r.state)); t.check("the rolls are on the GM's card", did.length === 3 || did.at(-1)?.state === "stop", c.rows.map(r => r.words)); t.check("each with its total against that creature's Appeal DC", did.every(r => Number.isFinite(r.total) && r.dc === 11 + t.who(r.name).actor.system.attributes.appeal), did.map(r => [r.name, r.total, r.dc]));
         t.check("the player rolled them", allMessages().filter(m => authorId(m) === p.id && /Appeal/.test(m.content)).length >= did.length, allMessages().map(authorId)); t.check("the GM never got a window", here.at === null, "a roll window opened on the GM's page");
       } }
@@ -499,7 +499,7 @@ export default {
       } },
       { claim: "fx10-players#1", kind: "player", fresh: true, text: "a Tier 1 from the player's screen raises the orc's Escalation by 1, by the GM's page; once in the fight", async run(t) {
         const p = await seat(t, "Thaugrim", "Kaela"), o = t.who("Orc"), e0 = o.actor.system.escalation, ups = t.hooks("updateActor", a => ({ id: a[0]?.uuid, esc: a[1]?.system?.escalation, by: a[3] })); await banesAgainst(t, o, 5);   // the player's dice can't be set from here: with 5 Banes a Tier 1 is more likely than not
-        await t.setAP("Thaugrim", 4); await t.ask(`${PJ}selecione o Thaugrim, mire no Orc e use Basic Attack até sair um Tier 1. Saiu? (Se acabar o AP, aperte Não OK.)`); await t.sleep(700); if (o.actor.system.escalation === e0 && !allMessages().some(m => authorId(m) === p.id && (flag(m, "cc")?.rows ?? []).some(r => r.tier === 1))) t.skip("no Tier 1 came from the player: run it again"); const mine = ups.filter(x => x.args.id === o.actor.uuid && x.args.esc !== undefined);
+        await t.setAP("Thaugrim", 4); await t.ask(`${PJ}selecione o Thaugrim, mire no Orc e use Basic Attack até sair um Tier 1. Saiu? (Se acabar o AP antes, aperte Pular.)`); await t.sleep(700); if (o.actor.system.escalation === e0 && !allMessages().some(m => authorId(m) === p.id && (flag(m, "cc")?.rows ?? []).some(r => r.tier === 1))) t.skip("no Tier 1 came from the player: run it again"); const mine = ups.filter(x => x.args.id === o.actor.uuid && x.args.esc !== undefined);
         t.equal("the orc's Escalation is 1 higher", o.actor.system.escalation, e0 + 1); t.equal("the GM's page wrote it, once", mine.map(x => x.args.by), [game.user.id]); t.check("the player made the attack", allMessages().some(m => authorId(m) === p.id), allMessages().map(authorId));
       } },
       { claim: "fx10-players#2", kind: "player", fresh: true, text: "Cinder Stride from the player's screen: the Trail is made and drawn on both screens", async run(t) {
@@ -538,7 +538,7 @@ export default {
       { claim: "n935-guitar#4", kind: "player", timeout: 45000, text: "each window keeps its own choice of sounds: with this page silent, the player's plays the guitar, then nothing with its sounds off", async run(t) {
         await seat(t); await t.setting("combatSfx", false);
         await t.ask(`${PJ}abra 2d12 Settings, aba Me, Sound: escolha Guitar em Roll sounds, deixe Hit and collision sounds ligado, salve e clique uma vez no mapa. Pronto? (O próximo ataque sai sozinho, com o GM mudo.)`); await t.sleep(400); const a = await attack(t, "Aveline", "Orc", [7, 9], { tally: false }); t.check("the attack was made", !!flag(a.msg, "rollAnim") || !!a.msg, "no card came"); await t.sleep(2500); await t.ask("Você ouviu a guitarra? (Só a janela do jogador estava com som.)");
-        await t.ask(`${PJ}agora desligue Hit and collision sounds e salve. Pronto? (Vem outro ataque.)`); await t.setAP("Aveline", 4); await t.sleep(400); await attack(t, "Aveline", "Orc", [7, 9], { tally: false }); await t.sleep(2500); await t.ask("Desta vez ficou em silêncio?"); await t.ask(`${PJ}volte Roll sounds e Hit and collision sounds como estavam e salve. Pronto?`);
+        await t.ask(`${PJ}agora desligue Hit and collision sounds e salve. Pronto? (Vem outro ataque.)`); await t.setAP("Aveline", 4); await t.sleep(400); await attack(t, "Aveline", "Orc", [7, 9], { tally: false }); await t.sleep(2500); await t.ask("Desta vez ficou sem guitarra e sem som de golpe? (O barulho dos dados 3D não conta.)"); await t.ask(`${PJ}volte Roll sounds e Hit and collision sounds como estavam e salve. Pronto?`);
       } }
     ]
   }
