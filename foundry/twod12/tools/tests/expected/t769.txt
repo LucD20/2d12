@@ -1,0 +1,6 @@
+ok   the collection works (documents, options)
+ok   each option newer than v0.1.31 has its row in foundry/effects-options.md
+ok   each row says when, what is nearest, why that isn't enough, who uses it, and the review
+ok   what a row calls nearest exists
+ok   no row for an option that is gone
+VERDICT auto-pass (5 ok, 0 failed, 0 for Lucas's eyes)

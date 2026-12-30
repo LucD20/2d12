@@ -163,6 +163,11 @@ Nothing in `hud.mjs` names a cause or an Action: the cause says what it offers, 
      3. A new **`CORE_BEHAVIORS`** entry (only if truly irreducible spatial/subsystem state).
      4. A new **11th `RULE_TYPES`** entry (last resort — requires strong justification).
    - Wait for Lucas to confirm the design before implementing.
+3. **The second look (Lucas, 2026-12-30: "so this doesnt get in way in the future"; v0.1.32 and v0.1.34 had each added an option that repeated an older one).** Each extension is reviewed twice by an agent that didn't design it, `.claude/agents/effects-reviewer.md`:
+   - **Stage A, before Lucas is asked:** can what exists do it, alone, combined or with one more value? Give the agent the cards and the proposal. Lucas gets the proposal with the review's verdict in it.
+   - **Stage B, before the commit:** the diff, for options that repeat another, old ones left behind, and hardcoded names or numbers. Fix what it finds, or tell Lucas why not.
+   - An AI that can't start an agent does the same file's steps itself, as a separate pass, and says so in the report.
+4. **Every new option has a row in `foundry/effects-options.md`:** what is nearest to it, why that isn't enough, who uses it. t769 collects every option from the code and the cards, and fails on one with no row.
 
 ---
 
