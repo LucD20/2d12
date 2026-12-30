@@ -22,7 +22,9 @@ His answers and the numbers: `book/level2-review/README.md`; each fix's reason: 
 - [x] **Out-of-Combat Spells** (report 8): "until you complete a Sleep"; Camp Alarm's Check; Makeshift Gear 0 Surge.
 - [x] **Not logged before, accepted:** Cinder Stride is Alteration and its Resistance lasts the round; Opportunity Attack without Stand and [Mod]; Thrill of the Kill since your last turn; Frays of Sleep's Hindered 1 and Bane; Burning Ground's Lingering 2 Surge, Heartfire's 1.
 - [x] **A Fire, Evocation spell for Kaela: Backdraft** (Chapter 10; Lucas: the Evade "must end farther away from where you started").
-- [ ] **The Ruler's two notes** (`level2-review/10-ruler.md`): Flash Flood's Tier 2 also deals 1d4!; Veiled Cast at 0 AP. Waiting on Lucas.
+- [x] **Flash Flood's Tier 2 also deals [V] 1d4! Co** (Lucas: "Ok."; 4.7 a creature, was 3.4: `level2-review/10-ruler.md`).
+- [ ] **Veiled Cast is weak for 1 AP and 1 Surge** (Lucas: "Not sure on making it 0AP... Ideas?").
+- [ ] **Is Guard overused?** (Lucas, 2026-12-30). It doesn't stack, so each new source is worth less beside the others.
 - [ ] **A counterspell for each Path** (Lucas), Eclipse staying the general one.
 - [ ] **A Fire Reaction spell** (decision 136 wants one): a Fire Sorcerer has none, and nothing at rank 1 to spend Surge on.
 - [ ] **More Skill Talents and Out-of-Combat Spells:** at level 2 some builds choose from one, or from none new.

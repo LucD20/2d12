@@ -167,7 +167,7 @@
   "Wolf: Hit and Run (Feature)": {"print":"245131dc47","needs":["map"],"why":"Evade 1 after Bite."},
   "Backdraft": {"print":"94f24a7224","needs":["map"],"why":"Priced: its damage. Not priced: the Evade 1 after it, and that a Cone 2 needs them close.","damage":true},
   "Shatter Spear": {"print":"ef4cafbca4","needs":["map"],"why":"Priced: the target. Not priced: the shards, 1d4! (or 1d10! for 1 Surge) to each other creature in the Cone on a Tier 2 or 3, or to the target when a wall is behind them.","damage":true},
-  "Flash Flood": {"print":"e07bd249be","needs":["map","condition","fight"],"why":"Not priced: Prone on a Tier 1 of its Save (then the water's 1d6!), Pushed 1, and the water for anyone Prone in it for 2 rounds.","damage":true},
+  "Flash Flood": {"print":"6440ee234b","needs":["map","condition","fight"],"why":"Not priced: Prone on a Tier 1 of its Save (then the water's 1d6!), Pushed 1 and 1d4! on a Tier 2, and the water for anyone Prone in it for 2 rounds.","damage":true},
   "Rime Barrier": {"print":"3b24d617dd","needs":["map"],"why":"A Low wall of 3 squares: Medium Cover and Difficult Terrain to cross."},
   "Brittle Frost": {"print":"ac895d2909","needs":["turn","fight"],"why":"Weakness: 2 (or 1) more on each Cold or Blunt hit, for 2 rounds."},
   "Twin Sigils": {"print":"b1d8536e8a","needs":["map"],"why":"Saves movement, for every creature."},

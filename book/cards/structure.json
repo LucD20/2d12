@@ -3400,7 +3400,7 @@
   "body": [
    {
     "label": "Effect",
-    "text": "Placed on solid ground (1 square high). Mundane fires in the Area go out, and Hazardous Terrain that deals Fire damage from a spell or magical effect you can Counter (Water vs. Fire) has no effect in the Area's squares while this spell lasts. For 2 rounds, the Area is ankle-deep freezing water. The water is Hazardous Terrain only for Prone creatures: it affects a creature that falls Prone in the Area or ends their turn Prone in the Area: [V] 1d6! Co. After the water forms, each creature in the Area makes an Instinct Save against your Power DC: Tier 1, Prone; Tier 2, Pushed 1 from the Burst's center; Tier 3, No effect."
+    "text": "Placed on solid ground (1 square high). Mundane fires in the Area go out, and Hazardous Terrain that deals Fire damage from a spell or magical effect you can Counter (Water vs. Fire) has no effect in the Area's squares while this spell lasts. For 2 rounds, the Area is ankle-deep freezing water. The water is Hazardous Terrain only for Prone creatures: it affects a creature that falls Prone in the Area or ends their turn Prone in the Area: [V] 1d6! Co. After the water forms, each creature in the Area makes an Instinct Save against your Power DC: Tier 1, Prone; Tier 2, [V] 1d4! Co and Pushed 1 from the Burst's center; Tier 3, No effect."
    },
    {
     "label": "Overcast",
