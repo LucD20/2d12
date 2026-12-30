@@ -86,14 +86,8 @@ Point Blank
 Thunderclap
 #
 # 2026-11-25, the core rework batch 5 (Lucas: "Lets remove the Arts, lets reduce bloat for now. I might bring them back later but not yet";
-# "Remove arts, remove escalation passives"): the six Arts, the Escalation 2, 4 and 6 Passives, and Reckoning (an Apex candidate). Foundry has them
-# in foundry/deprecated/ (tools/content.mjs REMOVED_B5).
-Lantern of Faith
-Hold the Line
-Commandment
-Footwork
-Trick Shots
-Spotter
+# "Remove arts, remove escalation passives"): the Escalation 2, 4 and 6 Passives, and Reckoning (an Apex candidate). The six Class Arts
+# (Lantern of Faith, Hold the Line, Commandment, Footwork, Trick Shots, Spotter) were archived as text in book/cards/set-aside/class-arts.md (2026-12-30).
 Armor of Faith
 Roving Judgment
 Weight of Judgment
@@ -107,20 +101,16 @@ Opening Shot
 One More Arrow
 Fleet
 #
-# 2026-12-23, the new class pages (pack-kineticist-doc): written as text on their class's page (Basic Attacks, Fundamentals), or a level 2 card
-# taken off the page while only level 1 is written (Swing and a Miss). Foundry still uses the cards.
+# 2026-12-23, the new class pages (pack-kineticist-doc): written as text on their class's page (Basic Attacks, Fundamentals). Foundry still uses the cards.
 Low Blow
 Steady Draw
 Fundamentals
 Sworn Blade
-Swing and a Miss
 #
-# 2026-12-23, the classes' levels above 1, until level 1 is done (rules-src/set-aside/class-levels-above-1.md):
-Kindled Wrath
+# 2026-12-23, the classes' levels above 2, until level 3 is done (rules-src/set-aside/class-levels-above-1.md):
 Bulwark of Faith
 Consecrated Ground
 Word of Radiance
-Thrill of the Kill
 Volley
 Covering Fire
 Combat Hallmark

@@ -23,6 +23,7 @@ The Weaponmaster is a frontline martial fighter built around maneuvers and weapo
 | Level | You gain | You choose |
 |---|---|---|
 | 1 | Weapon Training, Follow-Through, Basic Attacks | two Fundamentals, a Skill Talent |
+| 2 | Battle Rhythm | a Combat Talent, a Fundamental |
 
 ## Level 1
 
@@ -53,6 +54,24 @@ Your [[Basic Attack]] gains, above its Attack line: **Bloodied:** You may roll a
 
 @@CARD:Second Wind@@
 
+@@CARD:Cutting Feint@@
+
+@@CARD:Iron Grit@@
+
 ### Skill Talent
 
 Choose one Skill Talent (see [[Talents]]).
+
+## Level 2
+
+### Battle Rhythm
+
+@@CARD:Battle Rhythm@@
+
+### Combat Talent
+
+Choose one Combat Talent (see [[Talents]]).
+
+### Fundamental
+
+Choose one additional Fundamental from [[Fundamentals]] above.

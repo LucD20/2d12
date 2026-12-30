@@ -32,7 +32,7 @@ for (const it of acts) {
 }
 console.log(`Actions: ${acts.length} | lines missing from a face: ${missing.length ? missing.join("; ") : "none"}`);
 console.log("e.g. Smite:", CM.modelLabels(CM.cardModel(acts.find(a => a.name === "Smite"))).join(" | "));
-console.log("e.g. Lantern of Faith (Modes):", CM.modelLabels(CM.cardModel(acts.find(a => a.name === "Lantern of Faith"))).join(" | "));
+console.log("e.g. Channel Elements (Modes):", CM.modelLabels(CM.cardModel(acts.find(a => a.name === "Channel Elements"))).join(" | "));
 
 console.log("--- 2. the same lines as the book's card (book/cards/structure.json)");
 const book = JSON.parse(fs.readFileSync(ROOT + "../../book/cards/structure.json", "utf8"));

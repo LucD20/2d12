@@ -1,969 +1,809 @@
 {
- "_about": "The Paladin's Stage 0 cards in the card Structure of 2026-11-16 (book/cards/card-structure.md). THE BOOK reads these in the place of the cards of the same name in ../paladin.json; Foundry reads these since pack F2 (v0.0.409; load.mjs loadFoundryCards, each card's `foundry` block: its automation; a block's `foundry` is its Version's, a one-Version card's is `foundry.version`); the ruler still reads ../paladin.json until its own pass. Format: name, category and level (data, not printed), flavor, traits, escalation, frequency, cost (the bar's text: '2 AP', '1R', '1 or 2 AP', 'Passive'), distance, area, target, body (labeled lines in play order: {label, text}), blocks (a Version or a Mode: heading, traits only it has, its own distance / target, its body).",
- "structure": 2,
- "cards": [
-  {
-   "name": "Judge",
-   "category": "Paladin Feature",
-   "level": 1,
-   "flavor": "You pronounce a foe guilty before your god, and holy light marks it for your blows.",
-   "frequency": "At-will",
-   "cost": "0 or 1 AP",
-   "body": [
+  "_about": "The Paladin's Stage 0 cards in the card Structure of 2026-11-16 (book/cards/card-structure.md). THE BOOK reads these in the place of the cards of the same name in ../paladin.json; Foundry reads these since pack F2 (v0.0.409; load.mjs loadFoundryCards, each card's `foundry` block: its automation; a block's `foundry` is its Version's, a one-Version card's is `foundry.version`); the ruler still reads ../paladin.json until its own pass. Format: name, category and level (data, not printed), flavor, traits, escalation, frequency, cost (the bar's text: '2 AP', '1R', '1 or 2 AP', 'Passive'), distance, area, target, body (labeled lines in play order: {label, text}), blocks (a Version or a Mode: heading, traits only it has, its own distance / target, its body).",
+  "structure": 2,
+  "cards": [
     {
-     "label": "Judged",
-     "text": "Judged is not a condition: it ends only when the creature goes Down, when you Judge another creature, or with the encounter. A creature Judged by you counts as Profane for you. Multiple Paladins can Judge the same creature: the creature is Judged by each of them."
-    }
-   ],
-   "traits": [
-    "divine",
-    "paladin"
-   ],
-   "target": "An enemy you can see",
-   "blocks": [
-    {
-     "heading": "0 AP",
-     "body": [
-      {
-       "label": "Special",
-       "text": "You can use this only at the start of an encounter, or as a Reaction (0R; Trigger: the creature you Judged goes Down)."
-      },
-      {
-       "label": "Effect",
-       "text": "The target is Judged by you (EoE)."
-      }
-     ]
-    },
-    {
-     "heading": "1 AP",
-     "body": [
-      {
-       "label": "Effect",
-       "text": "The target is Judged by you (EoE). If another creature was Judged by you, they no longer are."
-      }
-     ]
-    }
-   ],
-   "foundry": {
-    "img": "icons/svg/eye.svg",
-    "folder": "Paladin",
-    "automation": "gold",
-    "marksTarget": true,
-    "markKind": "judge",
-    "automationNote": "the mark (the ring on the token), Profane for you (Smite's and Word of Radiance's d8s, your Profane rules); the 0 AP use at the start of an encounter (a row of the start stack, its question in the Situational tab) and the 0R when the creature you Judged goes Down (a Reaction: the Reaction prompt, then \"Which creature?\" in the Situational tab; Staggered warns).",
-    "reactionUse": true,
-    "trigger": {"moment":"stateChange","when":["target:mark:judge","target:becomes:down"]},
-    "reactsTo": "pick",
-    "rules": [
-     {
-      "ruleType": "atMoment",
-      "moment": "encounterStart",
-      "does": "offersAction",
-      "action": {
-       "name": "Judge"
-      }
-     }
-    ]
-   }
-  },
-  {
-   "name": "Smite",
-   "category": "Paladin Feature",
-   "level": 1,
-   "flavor": "Holy light gathers on your weapon as the fight wears on, and you bring all of it down in one blow.",
-   "frequency": "Encounter",
-   "cost": "2 or 3 AP",
-   "body": [
-    {
-     "label": "Smite dice",
-     "text": "[R] 1d6! Ho for each Escalation you have, at most 4 dice. Against a Profane creature they are 1d8!s."
-    },
-    {
-     "label": "Attack",
-     "text": "Signature vs. Armor Defense"
-    }
-   ],
-   "traits": [
-    "signature",
-    "weapon",
-    "strike",
-    "divine",
-    "unfailing",
-    "paladin"
-   ],
-   "distance": "Weapon",
-   "target": "One creature",
-   "foundry": {
-    "img": "icons/svg/sun.svg",
-    "folder": "Paladin",
-    "automation": "gold",
-    "automationNote": "the Smite dice by your Escalation (up to 4, 1 more on a Tier 3), d8s against a Profane creature (Judged by you, or the Profane Tag); the 3 AP Version: 1 more Smite die on every Tier (on top of the 4) and Afterglow (Bright light 2 and Vulnerable 1, 1 round) on the target once it lands."
-   },
-   "blocks": [
-    {
-     "heading": "2 AP",
-     "body": [
-      {
-       "label": "Tier 1",
-       "text": "Your Smite dice."
-      },
-      {
-       "label": "Tier 2",
-       "text": "[V] 1[W] + [Mod] + your Smite dice."
-      },
-      {
-       "label": "Tier 3",
-       "text": "[V] 1[W] + [Mod] + your Smite dice + 1 more Smite die."
-      }
-     ],
-     "foundry": {
-      "diceRule": "smite",
-      "tiers": [
-       "[R] 1d6! Ho",
-       "[V] 1[W] + [Mod] + [R] 1d6! Ho",
-       "[V] 1[W] + [Mod] + [R] 2d6! Ho"
-      ]
-     }
-    },
-    {
-     "heading": "3 AP",
-     "body": [
-      {
-       "label": "",
-       "text": "As the 2 AP Version, with 1 more Smite die on every Tier (on top of the 4)."
-      },
-      {
-       "label": "Effect",
-       "text": "The target sheds Bright light 2 and is Vulnerable 1 (1 round)."
-      }
-     ],
-     "foundry": {
-      "diceRule": "smite",
-      "tiers": [
-       "[R] 2d6! Ho",
-       "[V] 1[W] + [Mod] + [R] 2d6! Ho",
-       "[V] 1[W] + [Mod] + [R] 3d6! Ho"
+      "name": "Judge",
+      "category": "Paladin Feature",
+      "level": 1,
+      "flavor": "You pronounce a foe guilty before your god, and holy light marks it for your blows.",
+      "frequency": "At-will",
+      "cost": "0 or 1 AP",
+      "body": [
+        {
+          "label": "Judged",
+          "text": "Judged is not a condition: it ends only when the creature goes Down, when you Judge another creature, or with the encounter. A creature Judged by you counts as Profane for you. Multiple Paladins can Judge the same creature: the creature is Judged by each of them."
+        }
       ],
-      "fx": {
-       "all": [
-        "{{fx:Afterglow}}"
-       ]
-      }
-     }
-    }
-   ]
-  },
-  {
-   "name": "Sworn Blade",
-   "category": "Paladin Feature",
-   "level": 1,
-   "_note": "2026-11-22 (Lucas, the core rework batch 3, `cards/basic-attacks-redesign.md`): the Paladin's line on the shared Basic Attack.",
-   "flavor": "Each blow you swear by turns a shaken foe where you want it.",
-   "cost": "Passive",
-   "body": [
-    {
-     "label": "Passive",
-     "text": "Your [[Basic Attack]] gains, after its Tiers: **Strained:** You can Slide the target 1."
-    }
-   ],
-   "foundry": {
-    "img": "icons/svg/sword.svg",
-    "folder": "Paladin",
-    "automation": "gold",
-    "rules": [
-     {
-      "ruleType": "changesAction",
-      "what": "actionLine",
-      "cardLine": "strained",
-      "line": "You can @Move[slid|distance:1]{Slide the target 1}.",
-      "when": [
-       "action:name:basic-attack"
-      ]
-     }
-    ],
-    "automationNote": "on your Basic Attack, after its damage lands on a Strained target, the Slide 1 runs (you can decline it)."
-   }
-  },
-  {
-   "name": "Drawing Light",
-   "category": "Paladin Feature",
-   "level": 1,
-   "_note": "2026-11-22 (Lucas, the core rework batch 3, `cards/basic-attacks-redesign.md`): the Paladin's Power Basic attack (no [Mod] in its damage, Lucas).",
-   "flavor": "A cord of light catches them and hauls them toward you.",
-   "frequency": "At-will",
-   "cost": "1 AP",
-   "body": [
-    {
-     "label": "Attack",
-     "text": "Power vs. Ward Defense"
-    },
-    {
-     "label": "Tier 1",
-     "text": "[R] 1d4! Ho."
-    },
-    {
-     "label": "Tier 2",
-     "text": "[R] 1d8! Ho; Pulled 1."
-    },
-    {
-     "label": "Tier 3",
-     "text": "[R] 2d6! Ho; Pulled 2."
-    },
-    {
-     "label": "Critical",
-     "text": "[R] 1d10! Ho."
-    },
-    {
-     "label": "Bloodied",
-     "text": "You can Slide the target that distance instead of pulling it."
-    },
-    {
-     "label": "Special",
-     "text": "This Action isn't Doomed for being Engaged."
-    }
-   ],
-   "traits": [
-    "divine",
-    "magical",
-    "power",
-    "ranged",
-    "strike",
-    "paladin"
-   ],
-   "distance": "5 sq.",
-   "target": "One creature",
-   "foundry": {
-    "img": "icons/svg/light.svg",
-    "folder": "Paladin",
-    "automation": "gold",
-    "basicAttack": true,
-    "engagedOk": true,
-    "automationNote": "the damage, the Pull, and the Bloodied Pull-or-Slide choice; its Critical row's 1d10!; not Doomed for being Engaged."
-   }
-  },
-  {
-   "name": "Binding Light",
-   "category": "Paladin Hallmark Action",
-   "level": 1,
-   "flavor": "Your blow lands wreathed in light that roots your foe where it stands.",
-   "frequency": "Round",
-   "cost": "2 or 3 AP",
-   "body": [
-    {
-     "label": "Attack",
-     "text": "Signature vs. Armor Defense"
-    }
-   ],
-   "traits": [
-    "signature",
-    "weapon",
-    "strike",
-    "divine",
-    "paladin"
-   ],
-   "distance": "Weapon",
-   "target": "One creature",
-   "foundry": {
-    "img": "icons/svg/net.svg",
-    "folder": "Paladin",
-    "automation": "gold",
-    "automationNote": "the damage, then Immobilized on a Tier 2 or 3 once it lands: 1 round at 2 AP, until the target Breaks Free at 3 AP."
-   },
-   "blocks": [
-    {
-     "heading": "2 AP",
-     "body": [
-      {
-       "label": "Tier 1",
-       "text": "[R] 1d6 Ho."
-      },
-      {
-       "label": "Tier 2",
-       "text": "[V] 1[W] + [Mod] + [R] 1d6 Ho; Immobilized (1 round)."
-      },
-      {
-       "label": "Tier 3",
-       "text": "[V] 1[W] + [Mod] + [R] 1d8 Ho; Immobilized (1 round)."
-      }
-     ]
-    },
-    {
-     "heading": "3 AP",
-     "body": [
-      {
-       "label": "",
-       "text": "As the 2 AP Version, but the Immobilized lasts until the target Breaks Free."
-      }
-     ],
-     "foundry": {
-      "tiers": [
-       "[R] 1d6 Ho",
-       "[V] 1[W] + [Mod] + [R] 1d6 Ho; Immobilized (until they Break Free)",
-       "[V] 1[W] + [Mod] + [R] 1d8 Ho; Immobilized (until they Break Free)"
-      ]
-     }
-    }
-   ]
-  },
-  {
-   "name": "Lay On Hands",
-   "category": "Paladin Hallmark Action",
-   "level": 1,
-   "flavor": "You stride to an ally's side and lay a hand on them, and a skin of pale light settles over them.",
-   "frequency": "Round",
-   "cost": "1 or 2 AP",
-   "body": [
-    {
-     "label": "Setup",
-     "text": "You Advance 5 squares in a straight line toward the target."
-    }
-   ],
-   "traits": [
-    "divine",
-    "focus",
-    "paladin"
-   ],
-   "distance": "Reach",
-   "target": "One willing ally",
-   "blocks": [
-    {
-     "heading": "1 AP",
-     "body": [
-      {
-       "label": "Effect",
-       "text": "The target gains Guard equal to 4 + your Power Modifier."
-      }
-     ],
-     "foundry": {
-      "after": "@Guard[4+pow]"
-     }
-    },
-    {
-     "heading": "2 AP",
-     "body": [
-      {
-       "label": "Effect",
-       "text": "The target gains Guard equal to 4 + your Power Modifier and can use 1 Rally Point."
-      }
-     ],
-     "foundry": {
-      "after": "@Guard[4+pow]"
-     }
-    }
-   ],
-   "foundry": {
-    "img": "icons/svg/regen.svg",
-    "folder": "Paladin",
-    "automation": "silver",
-    "automationNote": "the Setup's Advance 5 (straight line toward the target by hand), Guard (4 + Pow) step button, and at 2 AP the optional Rally Point chip."
-   }
-  },
-  {
-   "name": "Shield of Faith",
-   "category": "Paladin Hallmark Reaction",
-   "level": 1,
-   "flavor": "You raise a hand, and a pane of light takes half the blow your judged foe aims at a friend, and pulls its eye to you.",
-   "frequency": "Turn",
-   "cost": "1R",
-   "body": [
-    {
-     "label": "Interrupt",
-     "text": "The creature you Judged would damage the target with a [Strike] Action."
-    },
-    {
-     "label": "Effect",
-     "text": "The target takes half of that damage, and the triggering creature is Provoked 1 by you (1 round)."
-    }
-   ],
-   "traits": [
-    "divine",
-    "focus",
-    "paladin"
-   ],
-   "distance": "5 sq.",
-   "target": "One ally",
-   "foundry": {
-    "img": "icons/svg/shield.svg",
-    "folder": "Paladin",
-    "automation": "gold",
-    "trigger": {"moment":"damage","when":["source:trait:strike","source:direct","user:mark:judge","target:ally"]},
-    "reactsTo": "target",
-    "heldDamage": "halve",
-    "automationNote": "offered by itself in the Reactions message when the creature you Judged would damage an ally within 5 squares with a Strike (the damage waits); Use: the ally takes half of it, rounded up (after their Resistance, before reductions and Guard), and the attacker is Taunted by you (1 round).",
-    "version": {
-     "after": "@Condition[provoked|value:1|rounds:1|to:trigger]",
-     "sub": [
-      [
-       "@Condition[provoked|value:1|rounds:1]{Provoked 1}",
-       "@Condition[provoked|value:1|rounds:1|to:trigger]{Provoked 1}"
-      ]
-     ]
-    }
-   }
-  },
-  {
-   "name": "Rebuke",
-   "category": "Paladin Hallmark Reaction",
-   "level": 1,
-   "flavor": "You raise a hand and a flash of holy light sears the foe that moves against you; its next blow comes slower through the glare.",
-   "frequency": "Turn",
-   "cost": "1R",
-   "body": [
-    {
-     "label": "Trigger",
-     "text": "An enemy within 2 squares of you moves."
-    },
-    {
-     "label": "Effect",
-     "text": "[R] 2 + 1d6! Ho, and the target is Pressed 1 (EoT)."
-    }
-   ],
-   "traits": [
-    "divine",
-    "focus",
-    "paladin"
-   ],
-   "target": "The triggering creature",
-   "foundry": {
-    "img": "icons/svg/sun.svg",
-    "folder": "Paladin",
-    "automation": "gold",
-    "trigger": {"moment":"movement","when":["user:enemy",{"atMost":["user:distance",2]}]},
-    "reactsTo": "user",
-    "automationNote": "offered by itself in the Reactions message when an enemy within 2 squares moves (they leave a square within 2 with their own Move Action; standing up doesn't count); Use: [R] 2 + 1d6! Holy on them and Pressed 1 (EoT).",
-    "version": {
-     "after": "@Damage[2+1d6![mind,holy]] @Condition[pressed|value:1|eot]",
-     "sub": [
-      [
-       "[R] 2 + 1d6! Ho",
-       "@Damage[2+1d6![mind,holy]]{[R] 2 + 1d6! Ho}"
+      "traits": [
+        "divine",
+        "paladin"
       ],
-      [
-       "Pressed 1 (EoT)",
-       "@Condition[pressed|value:1|eot]{Pressed 1 (EoT)}"
-      ]
-     ]
-    }
-   }
-  },
-  {
-   "name": "Lantern of Faith",
-   "category": "Paladin Art",
-   "level": 1,
-   "flavor": "You call your god's light: around you, onto a foe, or into a foe's eyes.",
-   "frequency": "Round",
-   "cost": "1 AP",
-   "traits": [
-    "divine"
-   ],
-   "blocks": [
-    {
-     "heading": "Kindle",
-     "target": "You",
-     "body": [
-      {
-       "label": "Effect",
-       "text": "You shed [[Bright|Bright light]] 3 (EoE)."
-      }
-     ],
-     "foundry": {
-      "fx": {
-       "all": [
-        "{{fx:Kindle (Bright light 3)}}"
-       ]
-      }
-     }
-    },
-    {
-     "heading": "Reveal",
-     "body": [
-      {
-       "label": "Effect",
-       "text": "The target sheds [[Bright|Bright light]] 1 (1 round)."
-      }
-     ],
-     "distance": "5 sq.",
-     "target": "One creature you perceive",
-     "foundry": {
-      "fx": {
-       "all": [
-        "{{fx:Reveal (Bright light 1)}}"
-       ]
-      }
-     }
-    },
-    {
-     "heading": "Glare",
-     "traits": [
-      "power",
-      "save"
-     ],
-     "body": [
-      {
-       "label": "Save",
-       "text": "Instinct"
-      },
-      {
-       "label": "Tier 1 or 2",
-       "text": "[[Half-Blinded]] (EoT)."
-      }
-     ],
-     "distance": "5 sq.",
-     "target": "One enemy you can see"
-    }
-   ],
-   "foundry": {
-    "img": "icons/svg/light.svg",
-    "folder": "Paladin",
-    "automation": "gold",
-    "automationNote": "the Mode's pick; Kindle and Reveal light the token (an effect); Glare's Instinct Save and Half-Blinded (EoT)."
-   }
-  },
-  {
-   "name": "Hold the Line",
-   "category": "Paladin Art",
-   "level": 1,
-   "flavor": "You plant yourself where the fight is worst: you crowd the ground at your feet, trade places with an ally, or carry one clear.",
-   "frequency": "Round",
-   "cost": "1 AP",
-   "blocks": [
-    {
-     "heading": "Brace",
-     "body": [
-      {
-       "label": "Effect",
-       "text": "The squares adjacent to you now are Difficult Terrain for enemies (1 round). They stay where they are if you move."
-      }
-     ],
-     "foundry": {
-      "fx": {
-       "all": [
-        "{{fx:Brace}}"
-       ]
-      }
-     }
-    },
-    {
-     "heading": "Trade Places",
-     "body": [
-      {
-       "label": "Effect",
-       "text": "You and the target swap squares. Each of you is moved by a Reposition."
-      }
-     ],
-     "distance": "Reach",
-     "target": "One willing ally of your Size"
-    },
-    {
-     "heading": "Rescue",
-     "body": [
-      {
-       "label": "Effect",
-       "text": "Reposition 2 the target."
-      }
-     ],
-     "distance": "Reach",
-     "target": "One willing ally"
-    }
-   ],
-   "foundry": {
-    "img": "icons/svg/statue.svg",
-    "folder": "Paladin",
-    "automation": "gold",
-    "automationNote": "the Mode's pick; Brace places a fixed 1-round Zone on the adjacent squares (Difficult Terrain for enemies; stays put if you move); Trade Places (Swap button, Size checked); Rescue's Reposition 2."
-   }
-  },
-  {
-   "name": "Commandment",
-   "category": "Paladin Art",
-   "level": 1,
-   "flavor": "You speak with your god's authority: you call a foe to face you, steady the hearts around you, or order a foe to its knees.",
-   "frequency": "Round",
-   "cost": "1 AP",
-   "traits": [
-    "divine"
-   ],
-   "blocks": [
-    {
-     "heading": "Challenge",
-     "body": [
-      {
-       "label": "Effect",
-       "text": "The target is Provoked 1 by you (1 round)."
-      }
-     ],
-     "distance": "5 sq.",
-     "target": "One enemy",
-     "foundry": {
-      "after": "@Condition[provoked|value:1|rounds:1]"
-     }
-    },
-    {
-     "heading": "Courage",
-     "target": "You and your allies in the Aura",
-     "body": [
-      {
-       "label": "Effect",
-       "text": "An [[Aura]] 3 around you (1 round): you and your allies in it ignore the Daunted condition."
-      }
-     ],
-     "foundry": {
-      "fx": {
-       "all": [
-        "{{fx:Courage}}"
-       ]
-      }
-     }
-    },
-    {
-     "heading": "Kneel",
-     "traits": [
-      "power",
-      "save"
-     ],
-     "body": [
-      {
-       "label": "Save",
-       "text": "Appeal"
-      },
-      {
-       "label": "Tier 1",
-       "text": "Prone."
-      },
-      {
-       "label": "Tier 2",
-       "text": "Hindered (EoT)."
-      }
-     ],
-     "distance": "5 sq.",
-     "target": "One enemy"
-    }
-   ],
-   "foundry": {
-    "img": "icons/svg/sound.svg",
-    "folder": "Paladin",
-    "automation": "gold",
-    "automationNote": "the Mode's pick; Challenge's Provoked 1 (1 round); Kneel's Appeal Save (Prone on Tier 1, Hindered on Tier 2); Courage Aura 3 (1 round) ignoring Daunted's Banes and movement limit."
-   },
-   "_note": "2026-11-22 (Lucas, the core rework batch 3, `cards/basic-attacks-redesign.md`): Kneel's Prone only on a Tier 1 (it landed 77 to 81%), Hindered (EoT) on a Tier 2."
-  },
-  {
-   "name": "Armor of Faith",
-   "category": "Paladin Escalation Passive",
-   "level": 1,
-   "flavor": "Each time you answer for an ally, your god's light settles on you like mail.",
-   "escalation": 2,
-   "cost": "Passive",
-   "body": [
-    {
-     "label": "Passive",
-     "text": "When you use a [Divine] Reaction (not Judge's 0R), you gain Guard equal to 1 + your Power Modifier."
-    }
-   ],
-   "foundry": {
-    "img": "icons/svg/shield.svg",
-    "automation": "bronze",
-    "automationNote": "Not automated yet: gain the Guard (1 + your Power Modifier, the higher kept) by hand each time you use a [Divine] Reaction, while your Escalation is 2 or more. Its rule waits for a moment the engine doesn't have (a Reaction used)."
-   }
-  },
-  {
-   "name": "Roving Judgment",
-   "category": "Paladin Escalation Passive",
-   "level": 1,
-   "flavor": "Your eye passes from one guilty foe to the next, and your god's attention follows it.",
-   "escalation": 2,
-   "cost": "Passive",
-   "body": [
-    {
-     "label": "Passive",
-     "text": "The 1 AP use of Judge costs you 0 AP."
-    }
-   ],
-   "foundry": {
-    "img": "icons/svg/eye.svg",
-    "automation": "gold",
-    "automationNote": "Judge's 1 AP Version costs 0 AP while your Escalation is 2 or more.",
-    "rules": [
-     {
-      "ruleType": "changesAction",
-      "what": "apCost",
-      "toAp": 0,
-      "when": [
-       "action:name:judge",
-       {
-        "equals": [
-         "action:ap",
-         1
+      "target": "An enemy you can see",
+      "blocks": [
+        {
+          "heading": "0 AP",
+          "body": [
+            {
+              "label": "Special",
+              "text": "You can use this only at the start of an encounter, or as a Reaction (0R; Trigger: the creature you Judged goes Down)."
+            },
+            {
+              "label": "Effect",
+              "text": "The target is Judged by you (EoE)."
+            }
+          ]
+        },
+        {
+          "heading": "1 AP",
+          "body": [
+            {
+              "label": "Effect",
+              "text": "The target is Judged by you (EoE). If another creature was Judged by you, they no longer are."
+            }
+          ]
+        }
+      ],
+      "foundry": {
+        "img": "icons/svg/eye.svg",
+        "folder": "Paladin",
+        "automation": "gold",
+        "marksTarget": true,
+        "markKind": "judge",
+        "automationNote": "the mark (the ring on the token), Profane for you (Smite's and Word of Radiance's d8s, your Profane rules); the 0 AP use at the start of an encounter (a row of the start stack, its question in the Situational tab) and the 0R when the creature you Judged goes Down (a Reaction: the Reaction prompt, then \"Which creature?\" in the Situational tab; Staggered warns).",
+        "reactionUse": true,
+        "trigger": {
+          "moment": "stateChange",
+          "when": [
+            "target:mark:judge",
+            "target:becomes:down"
+          ]
+        },
+        "reactsTo": "pick",
+        "rules": [
+          {
+            "ruleType": "atMoment",
+            "moment": "encounterStart",
+            "does": "offersAction",
+            "action": {
+              "name": "Judge"
+            }
+          }
         ]
-       },
-       {
-        "atLeast": [
-         "self:escalation",
-         2
+      }
+    },
+    {
+      "name": "Smite",
+      "category": "Paladin Feature",
+      "level": 1,
+      "flavor": "Holy light gathers on your weapon as the fight wears on, and you bring all of it down in one blow.",
+      "frequency": "Encounter",
+      "cost": "2 or 3 AP",
+      "body": [
+        {
+          "label": "Smite dice",
+          "text": "[R] 1d6! Ho for each Escalation you have, at most 4 dice. Against a Profane creature they are 1d8!s."
+        },
+        {
+          "label": "Attack",
+          "text": "Signature vs. Armor Defense"
+        }
+      ],
+      "traits": [
+        "signature",
+        "weapon",
+        "strike",
+        "divine",
+        "unfailing",
+        "paladin"
+      ],
+      "distance": "Weapon",
+      "target": "One creature",
+      "foundry": {
+        "img": "icons/svg/sun.svg",
+        "folder": "Paladin",
+        "automation": "gold",
+        "automationNote": "the Smite dice by your Escalation (up to 4, 1 more on a Tier 3), d8s against a Profane creature (Judged by you, or the Profane Tag); the 3 AP Version: 1 more Smite die on every Tier (on top of the 4) and Afterglow (Bright light 2 and Vulnerable 1, 1 round) on the target once it lands."
+      },
+      "blocks": [
+        {
+          "heading": "2 AP",
+          "body": [
+            {
+              "label": "Tier 1",
+              "text": "Your Smite dice."
+            },
+            {
+              "label": "Tier 2",
+              "text": "[V] 1[W] + [Mod] + your Smite dice."
+            },
+            {
+              "label": "Tier 3",
+              "text": "[V] 1[W] + [Mod] + your Smite dice + 1 more Smite die."
+            }
+          ],
+          "foundry": {
+            "diceRule": "smite",
+            "tiers": [
+              "[R] 1d6! Ho",
+              "[V] 1[W] + [Mod] + [R] 1d6! Ho",
+              "[V] 1[W] + [Mod] + [R] 2d6! Ho"
+            ]
+          }
+        },
+        {
+          "heading": "3 AP",
+          "body": [
+            {
+              "label": "",
+              "text": "As the 2 AP Version, with 1 more Smite die on every Tier (on top of the 4)."
+            },
+            {
+              "label": "Effect",
+              "text": "The target sheds Bright light 2 and is Vulnerable 1 (1 round)."
+            }
+          ],
+          "foundry": {
+            "diceRule": "smite",
+            "tiers": [
+              "[R] 2d6! Ho",
+              "[V] 1[W] + [Mod] + [R] 2d6! Ho",
+              "[V] 1[W] + [Mod] + [R] 3d6! Ho"
+            ],
+            "fx": {
+              "all": [
+                "{{fx:Afterglow}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sworn Blade",
+      "category": "Paladin Feature",
+      "level": 1,
+      "_note": "2026-11-22 (Lucas, the core rework batch 3, `cards/basic-attacks-redesign.md`): the Paladin's line on the shared Basic Attack.",
+      "flavor": "Each blow you swear by turns a shaken foe where you want it.",
+      "cost": "Passive",
+      "body": [
+        {
+          "label": "Passive",
+          "text": "Your [[Basic Attack]] gains, after its Tiers: **Strained:** You can Slide the target 1."
+        }
+      ],
+      "foundry": {
+        "img": "icons/svg/sword.svg",
+        "folder": "Paladin",
+        "automation": "gold",
+        "rules": [
+          {
+            "ruleType": "changesAction",
+            "what": "actionLine",
+            "cardLine": "strained",
+            "line": "You can @Move[slid|distance:1]{Slide the target 1}.",
+            "when": [
+              "action:name:basic-attack"
+            ]
+          }
+        ],
+        "automationNote": "on your Basic Attack, after its damage lands on a Strained target, the Slide 1 runs (you can decline it)."
+      }
+    },
+    {
+      "name": "Drawing Light",
+      "category": "Paladin Feature",
+      "level": 1,
+      "_note": "2026-11-22 (Lucas, the core rework batch 3, `cards/basic-attacks-redesign.md`): the Paladin's Power Basic attack (no [Mod] in its damage, Lucas).",
+      "flavor": "A cord of light catches them and hauls them toward you.",
+      "frequency": "At-will",
+      "cost": "1 AP",
+      "body": [
+        {
+          "label": "Attack",
+          "text": "Power vs. Ward Defense"
+        },
+        {
+          "label": "Tier 1",
+          "text": "[R] 1d4! Ho."
+        },
+        {
+          "label": "Tier 2",
+          "text": "[R] 1d8! Ho; Pulled 1."
+        },
+        {
+          "label": "Tier 3",
+          "text": "[R] 2d6! Ho; Pulled 2."
+        },
+        {
+          "label": "Critical",
+          "text": "[R] 1d10! Ho."
+        },
+        {
+          "label": "Bloodied",
+          "text": "You can Slide the target that distance instead of pulling it."
+        },
+        {
+          "label": "Special",
+          "text": "This Action isn't Doomed for being Engaged."
+        }
+      ],
+      "traits": [
+        "divine",
+        "magical",
+        "power",
+        "ranged",
+        "strike",
+        "paladin"
+      ],
+      "distance": "5 sq.",
+      "target": "One creature",
+      "foundry": {
+        "img": "icons/svg/light.svg",
+        "folder": "Paladin",
+        "automation": "gold",
+        "basicAttack": true,
+        "engagedOk": true,
+        "automationNote": "the damage, the Pull, and the Bloodied Pull-or-Slide choice; its Critical row's 1d10!; not Doomed for being Engaged."
+      }
+    },
+    {
+      "name": "Binding Light",
+      "category": "Paladin Hallmark Action",
+      "level": 1,
+      "flavor": "Your blow lands wreathed in light that roots your foe where it stands.",
+      "frequency": "Round",
+      "cost": "2 or 3 AP",
+      "body": [
+        {
+          "label": "Attack",
+          "text": "Signature vs. Armor Defense"
+        }
+      ],
+      "traits": [
+        "signature",
+        "weapon",
+        "strike",
+        "divine",
+        "paladin"
+      ],
+      "distance": "Weapon",
+      "target": "One creature",
+      "foundry": {
+        "img": "icons/svg/net.svg",
+        "folder": "Paladin",
+        "automation": "gold",
+        "automationNote": "the damage, then Immobilized on a Tier 2 or 3 once it lands: 1 round at 2 AP, until the target Breaks Free at 3 AP."
+      },
+      "blocks": [
+        {
+          "heading": "2 AP",
+          "body": [
+            {
+              "label": "Tier 1",
+              "text": "[R] 1d6 Ho."
+            },
+            {
+              "label": "Tier 2",
+              "text": "[V] 1[W] + [Mod] + [R] 1d6 Ho; Immobilized (1 round)."
+            },
+            {
+              "label": "Tier 3",
+              "text": "[V] 1[W] + [Mod] + [R] 1d8 Ho; Immobilized (1 round)."
+            }
+          ]
+        },
+        {
+          "heading": "3 AP",
+          "body": [
+            {
+              "label": "",
+              "text": "As the 2 AP Version, but the Immobilized lasts until the target Breaks Free."
+            }
+          ],
+          "foundry": {
+            "tiers": [
+              "[R] 1d6 Ho",
+              "[V] 1[W] + [Mod] + [R] 1d6 Ho; Immobilized (until they Break Free)",
+              "[V] 1[W] + [Mod] + [R] 1d8 Ho; Immobilized (until they Break Free)"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lay On Hands",
+      "category": "Paladin Hallmark Action",
+      "level": 1,
+      "flavor": "You stride to an ally's side and lay a hand on them, and a skin of pale light settles over them.",
+      "frequency": "Round",
+      "cost": "1 or 2 AP",
+      "body": [
+        {
+          "label": "Setup",
+          "text": "You Advance 5 squares in a straight line toward the target."
+        }
+      ],
+      "traits": [
+        "divine",
+        "focus",
+        "paladin"
+      ],
+      "distance": "Reach",
+      "target": "One willing ally",
+      "blocks": [
+        {
+          "heading": "1 AP",
+          "body": [
+            {
+              "label": "Effect",
+              "text": "The target gains Guard equal to 4 + your Power Modifier."
+            }
+          ],
+          "foundry": {
+            "after": "@Guard[4+pow]"
+          }
+        },
+        {
+          "heading": "2 AP",
+          "body": [
+            {
+              "label": "Effect",
+              "text": "The target gains Guard equal to 4 + your Power Modifier and can use 1 Rally Point."
+            }
+          ],
+          "foundry": {
+            "after": "@Guard[4+pow]"
+          }
+        }
+      ],
+      "foundry": {
+        "img": "icons/svg/regen.svg",
+        "folder": "Paladin",
+        "automation": "silver",
+        "automationNote": "the Setup's Advance 5 (straight line toward the target by hand), Guard (4 + Pow) step button, and at 2 AP the optional Rally Point chip."
+      }
+    },
+    {
+      "name": "Shield of Faith",
+      "category": "Paladin Hallmark Reaction",
+      "level": 1,
+      "flavor": "You raise a hand, and a pane of light takes half the blow your judged foe aims at a friend, and pulls its eye to you.",
+      "frequency": "Turn",
+      "cost": "1R",
+      "body": [
+        {
+          "label": "Interrupt",
+          "text": "The creature you Judged would damage the target with a [Strike] Action."
+        },
+        {
+          "label": "Effect",
+          "text": "The target takes half of that damage, and the triggering creature is Provoked 1 by you (1 round)."
+        }
+      ],
+      "traits": [
+        "divine",
+        "focus",
+        "paladin"
+      ],
+      "distance": "5 sq.",
+      "target": "One ally",
+      "foundry": {
+        "img": "icons/svg/shield.svg",
+        "folder": "Paladin",
+        "automation": "gold",
+        "trigger": {
+          "moment": "damage",
+          "when": [
+            "source:trait:strike",
+            "source:direct",
+            "user:mark:judge",
+            "target:ally"
+          ]
+        },
+        "reactsTo": "target",
+        "heldDamage": "halve",
+        "automationNote": "offered by itself in the Reactions message when the creature you Judged would damage an ally within 5 squares with a Strike (the damage waits); Use: the ally takes half of it, rounded up (after their Resistance, before reductions and Guard), and the attacker is Taunted by you (1 round).",
+        "version": {
+          "after": "@Condition[provoked|value:1|rounds:1|to:trigger]",
+          "sub": [
+            [
+              "@Condition[provoked|value:1|rounds:1]{Provoked 1}",
+              "@Condition[provoked|value:1|rounds:1|to:trigger]{Provoked 1}"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "Rebuke",
+      "category": "Paladin Hallmark Reaction",
+      "level": 1,
+      "flavor": "You raise a hand and a flash of holy light sears the foe that moves against you; its next blow comes slower through the glare.",
+      "frequency": "Turn",
+      "cost": "1R",
+      "body": [
+        {
+          "label": "Trigger",
+          "text": "An enemy within 2 squares of you moves."
+        },
+        {
+          "label": "Effect",
+          "text": "[R] 2 + 1d6! Ho, and the target is Pressed 1 (EoT)."
+        }
+      ],
+      "traits": [
+        "divine",
+        "focus",
+        "paladin"
+      ],
+      "target": "The triggering creature",
+      "foundry": {
+        "img": "icons/svg/sun.svg",
+        "folder": "Paladin",
+        "automation": "gold",
+        "trigger": {
+          "moment": "movement",
+          "when": [
+            "user:enemy",
+            {
+              "atMost": [
+                "user:distance",
+                2
+              ]
+            }
+          ]
+        },
+        "reactsTo": "user",
+        "automationNote": "offered by itself in the Reactions message when an enemy within 2 squares moves (they leave a square within 2 with their own Move Action; standing up doesn't count); Use: [R] 2 + 1d6! Holy on them and Pressed 1 (EoT).",
+        "version": {
+          "after": "@Damage[2+1d6![mind,holy]] @Condition[pressed|value:1|eot]",
+          "sub": [
+            [
+              "[R] 2 + 1d6! Ho",
+              "@Damage[2+1d6![mind,holy]]{[R] 2 + 1d6! Ho}"
+            ],
+            [
+              "Pressed 1 (EoT)",
+              "@Condition[pressed|value:1|eot]{Pressed 1 (EoT)}"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "Armor of Faith",
+      "category": "Paladin Escalation Passive",
+      "level": 1,
+      "flavor": "Each time you answer for an ally, your god's light settles on you like mail.",
+      "escalation": 2,
+      "cost": "Passive",
+      "body": [
+        {
+          "label": "Passive",
+          "text": "When you use a [Divine] Reaction (not Judge's 0R), you gain Guard equal to 1 + your Power Modifier."
+        }
+      ],
+      "foundry": {
+        "img": "icons/svg/shield.svg",
+        "automation": "bronze",
+        "automationNote": "Not automated yet: gain the Guard (1 + your Power Modifier, the higher kept) by hand each time you use a [Divine] Reaction, while your Escalation is 2 or more. Its rule waits for a moment the engine doesn't have (a Reaction used)."
+      }
+    },
+    {
+      "name": "Roving Judgment",
+      "category": "Paladin Escalation Passive",
+      "level": 1,
+      "flavor": "Your eye passes from one guilty foe to the next, and your god's attention follows it.",
+      "escalation": 2,
+      "cost": "Passive",
+      "body": [
+        {
+          "label": "Passive",
+          "text": "The 1 AP use of Judge costs you 0 AP."
+        }
+      ],
+      "foundry": {
+        "img": "icons/svg/eye.svg",
+        "automation": "gold",
+        "automationNote": "Judge's 1 AP Version costs 0 AP while your Escalation is 2 or more.",
+        "rules": [
+          {
+            "ruleType": "changesAction",
+            "what": "apCost",
+            "toAp": 0,
+            "when": [
+              "action:name:judge",
+              {
+                "equals": [
+                  "action:ap",
+                  1
+                ]
+              },
+              {
+                "atLeast": [
+                  "self:escalation",
+                  2
+                ]
+              }
+            ]
+          }
         ]
-       }
-      ]
-     }
-    ]
-   }
-  },
-  {
-   "name": "Kindled Wrath",
-   "category": "Paladin Feature",
-   "level": 2,
-   "flavor": "An ally's blood on the ground, and your god's anger is yours.",
-   "cost": "Passive",
-   "body": [
-    {
-     "label": "Passive",
-     "text": "Once an encounter, when an ally becomes Bloodied or goes Down, your Escalation increases by 1."
-    }
-   ],
-   "foundry": {
-    "img": "icons/svg/fire.svg",
-    "automation": "gold",
-    "rules": [
-     {
-      "ruleType": "atMoment",
-      "moment": "stateChange",
-      "when": ["target:ally",{"or":["target:becomes:bloodied","target:becomes:down"]}],
-      "does": "raisesEscalation"
-     }
-    ]
-   }
-  },
-  {
-   "name": "Bulwark of Faith",
-   "category": "Paladin Encounter Action",
-   "level": 2,
-   "flavor": "You step into the blow meant for them, and your god holds the line with you.",
-   "frequency": "Encounter",
-   "cost": "1R",
-   "body": [
-    {
-     "label": "Interrupt",
-     "text": "An enemy's [Strike] Action would damage the target."
+      }
     },
     {
-     "label": "Effect",
-     "text": "The target gains Guard equal to what one of their Rally Points heals, before the damage. After the damage, they are Slid 1."
-    }
-   ],
-   "traits": [
-    "divine",
-    "focus",
-    "paladin"
-   ],
-   "distance": "5 sq.",
-   "target": "One ally",
-   "foundry": {
-    "img": "icons/svg/shield.svg",
-    "folder": "Paladin",
-    "automation": "gold",
-    "trigger": {"moment":"damage","when":["source:trait:strike","source:direct","user:enemy","target:ally"]},
-    "reactsTo": "target",
-    "automationNote": "offered by itself in the Reactions message when an enemy's Strike would damage an ally within 5 squares (the damage waits); Use gives the Guard (one of their Rally Points) before it lands, then Slides them 1 after.",
-    "version": {
-     "after": "@Guard[rally] @Pause[After the damage] @Move[slid|distance:1]"
-    }
-   }
-  },
-  {
-   "name": "Consecrated Ground",
-   "category": "Paladin Encounter Action",
-   "level": 2,
-   "flavor": "You drive your weapon into the earth and the ground around it shines: your foes wade through it, and your allies stand firmer on it.",
-   "frequency": "Encounter",
-   "cost": "2 AP",
-   "body": [
-    {
-     "label": "Effect",
-     "text": "For 3 rounds, the Area is Difficult Terrain for enemies. Whenever you or an ally starts a turn in the Area, that creature gains Guard equal to 2 + your Power Modifier."
-    }
-   ],
-   "traits": [
-    "area",
-    "divine",
-    "paladin"
-   ],
-   "distance": "8 sq.",
-   "area": "2 Emanation",
-   "foundry": {
-    "img": "icons/svg/sun.svg",
-    "folder": "Paladin",
-    "automation": "gold",
-    "areaCfg": {
-     "targets": "all",
-     "keep": true,
-     "rounds": 3
-    },
-    "automationNote": "the Zone (3 rounds): Difficult Terrain for enemies, and you and your allies who start a turn in it gain Guard equal to 2 + your Power Modifier.",
-    "version": {
-     "fx": {
-      "all": [
-       "{{fx:Consecrated Ground}}"
-      ]
-     }
-    }
-   }
-  },
-  {
-   "name": "Word of Radiance",
-   "category": "Paladin Encounter Action",
-   "level": 2,
-   "flavor": "You speak a single word of your god, and light bursts from you: your foes burn in it and stagger back.",
-   "frequency": "Encounter",
-   "cost": "2 AP",
-   "body": [
-    {
-     "label": "Save",
-     "text": "Appeal"
+      "name": "Kindled Wrath",
+      "category": "Paladin Feature",
+      "level": 2,
+      "flavor": "An ally's blood on the ground, and your god's anger is yours.",
+      "cost": "Passive",
+      "body": [
+        {
+          "label": "Passive",
+          "text": "Once an encounter, when an ally becomes Bloodied or goes Down, your Escalation increases by 1."
+        }
+      ],
+      "foundry": {
+        "img": "icons/svg/fire.svg",
+        "automation": "gold",
+        "rules": [
+          {
+            "ruleType": "atMoment",
+            "moment": "stateChange",
+            "when": [
+              "target:ally",
+              {
+                "or": [
+                  "target:becomes:bloodied",
+                  "target:becomes:down"
+                ]
+              }
+            ],
+            "does": "raisesEscalation"
+          }
+        ]
+      }
     },
     {
-     "label": "Tier 1",
-     "text": "[R] 3d6 Ho; Pushed 3."
+      "name": "Bulwark of Faith",
+      "category": "Paladin Encounter Action",
+      "level": 2,
+      "flavor": "You step into the blow meant for them, and your god holds the line with you.",
+      "frequency": "Encounter",
+      "cost": "1R",
+      "body": [
+        {
+          "label": "Interrupt",
+          "text": "An enemy's [Strike] Action would damage the target."
+        },
+        {
+          "label": "Effect",
+          "text": "The target gains Guard equal to what one of their Rally Points heals, before the damage. After the damage, they are Slid 1."
+        }
+      ],
+      "traits": [
+        "divine",
+        "focus",
+        "paladin"
+      ],
+      "distance": "5 sq.",
+      "target": "One ally",
+      "foundry": {
+        "img": "icons/svg/shield.svg",
+        "folder": "Paladin",
+        "automation": "gold",
+        "trigger": {
+          "moment": "damage",
+          "when": [
+            "source:trait:strike",
+            "source:direct",
+            "user:enemy",
+            "target:ally"
+          ]
+        },
+        "reactsTo": "target",
+        "automationNote": "offered by itself in the Reactions message when an enemy's Strike would damage an ally within 5 squares (the damage waits); Use gives the Guard (one of their Rally Points) before it lands, then Slides them 1 after.",
+        "version": {
+          "after": "@Guard[rally] @Pause[After the damage] @Move[slid|distance:1]"
+        }
+      }
     },
     {
-     "label": "Tier 2",
-     "text": "[R] 2d6 Ho; Pushed 2."
+      "name": "Consecrated Ground",
+      "category": "Paladin Encounter Action",
+      "level": 2,
+      "flavor": "You drive your weapon into the earth and the ground around it shines: your foes wade through it, and your allies stand firmer on it.",
+      "frequency": "Encounter",
+      "cost": "2 AP",
+      "body": [
+        {
+          "label": "Effect",
+          "text": "For 3 rounds, the Area is Difficult Terrain for enemies. Whenever you or an ally starts a turn in the Area, that creature gains Guard equal to 2 + your Power Modifier."
+        }
+      ],
+      "traits": [
+        "area",
+        "divine",
+        "paladin"
+      ],
+      "distance": "8 sq.",
+      "area": "2 Emanation",
+      "foundry": {
+        "img": "icons/svg/sun.svg",
+        "folder": "Paladin",
+        "automation": "gold",
+        "areaCfg": {
+          "targets": "all",
+          "keep": true,
+          "rounds": 3
+        },
+        "automationNote": "the Zone (3 rounds): Difficult Terrain for enemies, and you and your allies who start a turn in it gain Guard equal to 2 + your Power Modifier.",
+        "version": {
+          "fx": {
+            "all": [
+              "{{fx:Consecrated Ground}}"
+            ]
+          }
+        }
+      }
     },
     {
-     "label": "Tier 3",
-     "text": "[R] 1d6 Ho; Pushed 1."
+      "name": "Word of Radiance",
+      "category": "Paladin Encounter Action",
+      "level": 2,
+      "flavor": "You speak a single word of your god, and light bursts from you: your foes burn in it and stagger back.",
+      "frequency": "Encounter",
+      "cost": "2 AP",
+      "body": [
+        {
+          "label": "Save",
+          "text": "Appeal"
+        },
+        {
+          "label": "Tier 1",
+          "text": "[R] 3d6 Ho; Pushed 3."
+        },
+        {
+          "label": "Tier 2",
+          "text": "[R] 2d6 Ho; Pushed 2."
+        },
+        {
+          "label": "Tier 3",
+          "text": "[R] 1d6 Ho; Pushed 1."
+        },
+        {
+          "label": "Special",
+          "text": "Against a Profane creature, the damage dice are d8s."
+        }
+      ],
+      "traits": [
+        "power",
+        "save",
+        "area",
+        "divine",
+        "paladin"
+      ],
+      "area": "2 Emanation",
+      "target": "All enemies in the Area",
+      "foundry": {
+        "img": "icons/svg/sun.svg",
+        "folder": "Paladin",
+        "automation": "gold",
+        "areaCfg": {
+          "targets": "enemies",
+          "center": true
+        },
+        "automationNote": "the Emanation around you, the Appeal Save and the damage of each enemy (d8s against a Profane one), then the Pushes one by one from you (3 / 2 / 1 by the Tier).",
+        "version": {
+          "diceRule": "profane",
+          "after": "@Move[pushed|distance:1|t1:3|t2:2|t3:1|pick:yes|from:area]"
+        }
+      }
     },
     {
-     "label": "Special",
-     "text": "Against a Profane creature, the damage dice are d8s."
+      "name": "Weight of Judgment",
+      "category": "Paladin Escalation Passive",
+      "level": 2,
+      "flavor": "Your judgment hangs on your foe like a chain, and its steps drag.",
+      "escalation": 4,
+      "cost": "Passive",
+      "body": [
+        {
+          "label": "Passive",
+          "text": "A creature Judged by you has their Speed reduced by 2 (to a minimum of 1)."
+        }
+      ],
+      "foundry": {
+        "img": "icons/svg/downgrade.svg",
+        "automation": "bronze",
+        "automationNote": "the Speed of the creature you Judged: by hand (its Speed reduced by 2, to a minimum of 1)."
+      }
+    },
+    {
+      "name": "Tireless Vigil",
+      "category": "Paladin Escalation Passive",
+      "level": 2,
+      "flavor": "The longer the fight lasts, the less escapes you: your guard is on two allies at once.",
+      "escalation": 4,
+      "cost": "Passive",
+      "body": [
+        {
+          "label": "Passive",
+          "text": "When you regain AP, you also gain 1 AP that pays only for [Divine] Reactions. If you haven't spent it when your next turn starts, you lose it."
+        }
+      ],
+      "foundry": {
+        "img": "icons/svg/eye.svg",
+        "automation": "silver",
+        "automationNote": "the AP only for [Divine] Reactions, gained when you regain AP while your Escalation is 4 or more and lost when your turn starts (the diamond on the HUD); that it pays only for [Divine] Reactions: by hand."
+      }
+    },
+    {
+      "name": "Reckoning",
+      "category": "Paladin Escalation Action",
+      "level": 3,
+      "flavor": "You stride among your foes, and your god's light breaks from you and throws them back.",
+      "escalation": 6,
+      "frequency": "Encounter",
+      "cost": "0 AP",
+      "body": [
+        {
+          "label": "Setup",
+          "text": "You Advance."
+        },
+        {
+          "label": "Effect",
+          "text": "Each target is Pushed 2."
+        },
+        {
+          "label": "Save",
+          "text": "Appeal"
+        },
+        {
+          "label": "Tier 1 or 2",
+          "text": "Daunted of you (1 round)."
+        }
+      ],
+      "traits": [
+        "power",
+        "save",
+        "area",
+        "divine"
+      ],
+      "area": "2 Emanation",
+      "target": "All enemies in the Area",
+      "foundry": {
+        "img": "icons/svg/sun.svg",
+        "folder": "Paladin",
+        "automation": "gold",
+        "areaCfg": {
+          "targets": "enemies",
+          "center": true
+        },
+        "automationNote": "the Setup's Advance (the button), then the Emanation around you, the Pushes one by one and the Appeal Save: Daunted of you (1 round) on a Tier 1 or 2.",
+        "version": {
+          "after": "@Move[pushed|distance:2|pick:yes|from:area] @Condition[daunted|rounds:1]"
+        }
+      }
+    },
+    {
+      "name": "Hallowed Stance",
+      "category": "Paladin Escalation Passive",
+      "level": 3,
+      "flavor": "Your god's light carries you: wherever you are needed, you are already there.",
+      "escalation": 6,
+      "cost": "Passive",
+      "body": [
+        {
+          "label": "Passive",
+          "text": "Once on your turn, a [Divine] Action you use gains \"Setup: You Advance 3.\""
+        }
+      ],
+      "foundry": {
+        "img": "icons/svg/statue.svg",
+        "automation": "silver",
+        "automationNote": "a [Divine] Action you use shows \"Setup: You Advance 3\" with its button while your Escalation is 6 or more; once on your turn: by hand."
+      }
     }
-   ],
-   "traits": [
-    "power",
-    "save",
-    "area",
-    "divine",
-    "paladin"
-   ],
-   "area": "2 Emanation",
-   "target": "All enemies in the Area",
-   "foundry": {
-    "img": "icons/svg/sun.svg",
-    "folder": "Paladin",
-    "automation": "gold",
-    "areaCfg": {
-     "targets": "enemies",
-     "center": true
-    },
-    "automationNote": "the Emanation around you, the Appeal Save and the damage of each enemy (d8s against a Profane one), then the Pushes one by one from you (3 / 2 / 1 by the Tier).",
-    "version": {
-     "diceRule": "profane",
-     "after": "@Move[pushed|distance:1|t1:3|t2:2|t3:1|pick:yes|from:area]"
-    }
-   }
-  },
-  {
-   "name": "Weight of Judgment",
-   "category": "Paladin Escalation Passive",
-   "level": 2,
-   "flavor": "Your judgment hangs on your foe like a chain, and its steps drag.",
-   "escalation": 4,
-   "cost": "Passive",
-   "body": [
-    {
-     "label": "Passive",
-     "text": "A creature Judged by you has their Speed reduced by 2 (to a minimum of 1)."
-    }
-   ],
-   "foundry": {
-    "img": "icons/svg/downgrade.svg",
-    "automation": "bronze",
-    "automationNote": "the Speed of the creature you Judged: by hand (its Speed reduced by 2, to a minimum of 1)."
-   }
-  },
-  {
-   "name": "Tireless Vigil",
-   "category": "Paladin Escalation Passive",
-   "level": 2,
-   "flavor": "The longer the fight lasts, the less escapes you: your guard is on two allies at once.",
-   "escalation": 4,
-   "cost": "Passive",
-   "body": [
-    {
-     "label": "Passive",
-     "text": "When you regain AP, you also gain 1 AP that pays only for [Divine] Reactions. If you haven't spent it when your next turn starts, you lose it."
-    }
-   ],
-   "foundry": {
-    "img": "icons/svg/eye.svg",
-    "automation": "silver",
-    "automationNote": "the AP only for [Divine] Reactions, gained when you regain AP while your Escalation is 4 or more and lost when your turn starts (the diamond on the HUD); that it pays only for [Divine] Reactions: by hand."
-   }
-  },
-  {
-   "name": "Reckoning",
-   "category": "Paladin Escalation Action",
-   "level": 3,
-   "flavor": "You stride among your foes, and your god's light breaks from you and throws them back.",
-   "escalation": 6,
-   "frequency": "Encounter",
-   "cost": "0 AP",
-   "body": [
-    {
-     "label": "Setup",
-     "text": "You Advance."
-    },
-    {
-     "label": "Effect",
-     "text": "Each target is Pushed 2."
-    },
-    {
-     "label": "Save",
-     "text": "Appeal"
-    },
-    {
-     "label": "Tier 1 or 2",
-     "text": "Daunted of you (1 round)."
-    }
-   ],
-   "traits": [
-    "power",
-    "save",
-    "area",
-    "divine"
-   ],
-   "area": "2 Emanation",
-   "target": "All enemies in the Area",
-   "foundry": {
-    "img": "icons/svg/sun.svg",
-    "folder": "Paladin",
-    "automation": "gold",
-    "areaCfg": {
-     "targets": "enemies",
-     "center": true
-    },
-    "automationNote": "the Setup's Advance (the button), then the Emanation around you, the Pushes one by one and the Appeal Save: Daunted of you (1 round) on a Tier 1 or 2.",
-    "version": {
-     "after": "@Move[pushed|distance:2|pick:yes|from:area] @Condition[daunted|rounds:1]"
-    }
-   }
-  },
-  {
-   "name": "Hallowed Stance",
-   "category": "Paladin Escalation Passive",
-   "level": 3,
-   "flavor": "Your god's light carries you: wherever you are needed, you are already there.",
-   "escalation": 6,
-   "cost": "Passive",
-   "body": [
-    {
-     "label": "Passive",
-     "text": "Once on your turn, a [Divine] Action you use gains \"Setup: You Advance 3.\""
-    }
-   ],
-   "foundry": {
-    "img": "icons/svg/statue.svg",
-    "automation": "silver",
-    "automationNote": "a [Divine] Action you use shows \"Setup: You Advance 3\" with its button while your Escalation is 6 or more; once on your turn: by hand."
-   }
-  }
- ]
+  ]
 }

@@ -3,15 +3,15 @@ hasCard: true | Undo < Card < adjrow: false | single Card button: 0
 --- 2. Roll Dialog notices: active/na and boon/bane classes
 active bane: true | na bane: false | active boon: true
 pushCoverChanges wired: true | rollinput preserves active & tone: true
---- 3. Inline buttons in Footwork (Hands Busy) and Basic Actions
-Hands Busy inline: true | no (free) tail: true
+--- 3. Inline @Use buttons from convertEffects
+convertEffects @Use: true | no (free) tail: true
 --- 4. Setup plain text after Setup movement finishes
 Circling Shot: "You Evade 1."
 Strafe: "You Advance."
 Ricochet: "You must Advance 2."
 Labeled: "You Evade 1."
---- 5. RollWindow state preserved for setupLater (forceTier), moveToken unthreatened, Grabbed cascade, Brace full 1 Emanation
+--- 5. RollWindow state preserved for setupLater (forceTier), moveToken unthreatened, Grabbed cascade, Zone full Emanation
 rollwindow returns state: true
 updateToken unthreatened hook: true
 Grabbed cascade guard: true
-Brace includes caster square (no ring): true
+Consecrated Ground includes center square (no ring): true

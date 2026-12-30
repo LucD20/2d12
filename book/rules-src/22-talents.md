@@ -4,25 +4,29 @@
 A **Talent** is a choice any character can make, apart from their class. How you take Talents, their categories and the slots of the level list are in [[Talents|Chapter 5]].
 
 > [!note]
-> **A playtest document.** Only the Talents of the playtest PCs are written, all Combat Talents. Every number is provisional until the playtest.
+> **A playtest document.** These are the first Combat Talents written for the playtest. Every number is provisional until the playtest.
 
 ## Combat Talents
 
 A Talent that gives you Actions is followed by their cards.
 
-@@CARD:Opportunity Attack@@
+### Melee
 
 @@CARD:Vicious Swing@@
 
-@@CARD:Weapon Infusion@@
+@@CARD:Sundering Blow@@
 
-@@CARD:Reach Spell@@
+@@CARD:Cleave Through@@
+
+### Ranged
 
 @@CARD:Take Aim@@
 
-@@CARD:Cold Domain@@
+@@CARD:Ricochet@@
 
-@@CARD:Rime Strike@@
+@@CARD:Pinning Fire@@
+
+### Defense
 
 @@CARD:Shared Burden@@
 
@@ -30,7 +34,43 @@ A Talent that gives you Actions is followed by their cards.
 
 @@CARD:Bear the Blow@@
 
-@@CARD:Ricochet@@
+@@CARD:Interpose@@
+
+@@CARD:Defy@@
+
+### Tactics
+
+@@CARD:Opportunity Attack@@
+
+@@CARD:Footwork Lure@@
+
+@@CARD:Goading Mark@@
+
+### Magic
+
+@@CARD:Arcane Initiate@@
+
+@@CARD:Weapon Infusion@@
+
+@@CARD:Reach Spell@@
+
+@@CARD:Veiled Cast@@
+
+### Domain
+
+Domain Talents reflect a character's homeland, faith or oath, and have no Path prerequisite.
+
+@@CARD:Cold Domain@@
+
+@@CARD:Rime Strike@@
+
+@@CARD:Storm Domain@@
+
+@@CARD:Tempest Strike@@
+
+@@CARD:Hearth Domain@@
+
+@@CARD:Hearthward@@
 
 ## Skill Talents in the Skills Chapter
 

@@ -24,7 +24,7 @@ console.log("a Save Action switches to Nonlethal with 1 Boon on each Save:", boo
 console.log("the book is silent on NPC Escalation (Lucas, 2026-11-25: \"They might have\"; Elite Escalation gone):", !/escalation/i.test(ch14) && !/NPCs? ha(ve|s) no Escalation/.test(ch2) && !ch2.includes("Elite Escalation"));
 console.log("Break Free is shown in Chapter 6:", book("rules-src/06-basic-actions.md").includes("@@CARD:Break Free@@"));
 const pal = book("cards/stage0/paladin.json");
-console.log("Courage is an Aura 3; Brace's squares are fixed; Judge's 1 AP is clear:", pal.includes("An [[Aura]] 3 around you (1 round)") && pal.includes("The squares adjacent to you now are Difficult Terrain") && pal.includes("If another creature was Judged by you, they no longer are."));
+console.log("Judge's 1 AP is clear:", pal.includes("If another creature was Judged by you, they no longer are."));
 
 console.log("v0.0.432: a rider happens whatever damage is dealt:", book("rules-src/01-roll.md").includes("**A rider happens whatever damage is dealt:**") && !book("rules-src/01-roll.md").includes("only if the Action deals that damage"));
 

@@ -140,7 +140,6 @@
     "power",
     "ranged",
     "strike",
-    "focus",
     "innate",
     "sorcerer",
     "spell"
@@ -162,11 +161,11 @@
     },
     {
      "label": "Tier 2",
-     "text": "[V] 1d8! + [Mod] + your heat dice Fi."
+     "text": "[V] 1d8! + [Mod] Fi, plus your heat dice."
     },
     {
      "label": "Tier 3",
-     "text": "[V] 2d8! + [Mod] + your heat dice Fi."
+     "text": "[V] 2d8! + [Mod] Fi, plus your heat dice."
     }
    ],
    "overcast": {
@@ -175,7 +174,7 @@
     ],
     "stretches": [
      {
-      "surge": 2,
+      "surge": 1,
       "text": "on a Tier 3, the target also gains Lingering [V] 1d4 Fi (Bo/In).",
       "tiers": [
        3
@@ -211,7 +210,6 @@
     "power",
     "save",
     "area",
-    "focus",
     "innate",
     "sorcerer",
     "spell"
@@ -243,7 +241,7 @@
     ],
     "stretches": [
      {
-      "surge": 2,
+      "surge": 1,
       "text": "each creature with a Tier 1 also gains Lingering [V] 1d4 Fi (Bo/In).",
       "tiers": [
        1
@@ -261,6 +259,19 @@
     },
     "automationNote": "the 2 Burst placed within 8, every creature in it saves (Instinct against your Power DC), its damage by Tier with your Power Modifier. Stoke's dice go to the creature you choose before the Saves. Its Overcast, once chosen, is on Tier 1."
    }
+  },
+  {
+   "name": "Unchecked Power",
+   "category": "Sorcerer Feature",
+   "level": 2,
+   "flavor": "Letting the magic run hot only feeds the fire.",
+   "cost": "Passive",
+   "body": [
+    {
+     "label": "Passive",
+     "text": "Once an encounter, when you Overcast or Overreach a spell, or one of your [Spell] Actions damages 2 or more enemies, your Escalation increases by 1."
+    }
+   ]
   }
  ]
 }

@@ -14,7 +14,7 @@ const card = n => all.find(x => x.name === n && x.type === "action");
 const tiers = (n, k = 0) => { const v = card(n).system.versions[k]; return [1, 2, 3].map(t => (v[`t${t}`] ?? []).map(i => (i.useW ? `${i.wCount}W` : "") + (i.useD ? `${i.dCount}D` : "") + (i.dice || "") + (i.useAt ? "Mod" : "") + (i.subtype ? ` ${i.subtype}` : "")).join(" + ") || "-").join(" / "); };
 
 console.log("--- [Mod] as the card writes it (a Structure card), none added by the roll; none shown for an NPC");
-console.log("Smite:", tiers("Smite"), "| Trick Shots (Pin):", tiers("Trick Shots"), "| Seizing Cut:", tiers("Seizing Cut"), "| Quick Shots:", tiers("Quick Shots"));
+console.log("Smite:", tiers("Smite"), "| Seizing Cut:", tiers("Seizing Cut"), "| Quick Shots:", tiers("Quick Shots"));
 console.log("the Basic Attack writes its own [Mod] on all three Tiers (core rework batch 3):", tiers("Basic Attack"));
 const { rollSource } = await import(ROOTURL + "module/rollsource.mjs");
 const pc = { weaponMod: 2, signatureMod: 3, attributes: {} }, npc = { ...pc, modSource: "role" };
@@ -27,7 +27,7 @@ console.log("a written [Mod] takes the weapon's type:", src("module/actions.mjs"
 console.log("--- the card's own \"Tier 2 or 3\" / \"Tier 1 or 2\"");
 const { tierLines } = await import(ROOTURL + "module/cardmodel.mjs");
 console.log("written 23, damage:", JSON.stringify(tierLines(["&mdash;", "Mod | Hindered", "Mod | Hindered"], false, false, "23")), "| written 12, a Save:", JSON.stringify(tierLines(["a", "a", "No effect."], true, true, "12")));
-console.log("Trick Shots' Pin carries it:", card("Trick Shots").system.versions[0].orTiers, "| not written: three lines:", tierLines(["&mdash;", "x", "x"], false, false).length);
+console.log("Break Free carries it:", card("Break Free").system.versions[0].orTiers, "| not written: three lines:", tierLines(["&mdash;", "x", "x"], false, false).length);
 
 console.log("--- Lingering, Shake Off, Empowered");
 const { endsWithEncounter } = await import(ROOTURL + "module/automation.mjs");
@@ -52,9 +52,9 @@ console.log("--- the Paladin");
 console.log("Rebuke measured on the squares the enemy left; Shield of Faith not against an ally's Strike:", src("module/moment.mjs").includes('{ moment: "movement", user: { actor, token: tok, at: left } }') && src("module/moment.mjs").includes("const tDist = target.actor.uuid === actor.uuid ? 0 : (to === \"user\" && user ? user.distance : dist(target));")   /* v0.0.771: the mover's distance on the squares it left; Shield of Faith's user:mark:judge (an enemy) is a term */);
 const S = src("module/states.mjs");
 console.log("Kindled Wrath: Bloodied or Down, the ally's name:", S.includes("words.filter(w => JSON.stringify(r.when ?? []).includes(`target:becomes:${w.toLowerCase()}`))"));
-const rescue = JSON.stringify(card("Hold the Line").system.versions), relocate = JSON.stringify(card("Relocate")?.system?.versions ?? []);
+const relocate = JSON.stringify(card("Relocate")?.system?.versions ?? []);
 // v0.0.520 (the cleanup audit, B2-021; book, Chapter 3, Reposition: every Reposition stays within your Reach): move.mjs holds every one (choosePath)
-console.log("every Reposition held within Reach (move.mjs), Relocate's card writes nothing more:", (src("module/move.mjs") + src("module/forcedmove.mjs")).includes("if (repo && globalThis.canvas?.tokens?.get?.(origin?.id)) withinReach = true;") && !relocate.includes("reach:yes") && !rescue.includes("reach:yes"));
+console.log("every Reposition held within Reach (move.mjs), Relocate's card writes nothing more:", (src("module/move.mjs") + src("module/forcedmove.mjs")).includes("if (repo && globalThis.canvas?.tokens?.get?.(origin?.id)) withinReach = true;") && !relocate.includes("reach:yes"));
 console.log("dead Hallowed Stance Setup hook retired; range waits for Setup movement:", src("module/cardlines.mjs").includes('top.splice(at, 0, { label: "Setup", html: setupHtml })') && A.includes("String(it.setup ?? \"\").includes(\"@Move\")"));
 
 console.log("--- the rest");

@@ -1,5 +1,50 @@
 [
  {
+  "name": "Dagger",
+  "type": "weapon",
+  "img": "icons/svg/sword.svg",
+  "folder": "",
+  "system": {
+   "traits": [
+    "light",
+    "melee",
+    "thrown"
+   ],
+   "hands": 1,
+   "subtype": "Pi",
+   "subtypes": [
+    "Pi"
+   ],
+   "shieldValue": 0,
+   "range": "1",
+   "thrownRange": "4/8/12",
+   "damage": {
+    "t1": {
+     "pool": "B",
+     "count": 0,
+     "die": "",
+     "mod": 0
+    },
+    "t2": {
+     "pool": "B",
+     "count": 1,
+     "die": "d4",
+     "mod": 2
+    },
+    "t3": {
+     "pool": "B",
+     "count": 1,
+     "die": "d4",
+     "mod": 4
+    }
+   },
+   "actions": [
+    "Compendium.twod12.actions.Item.dXheBU6OO01Y6apz"
+   ]
+  },
+  "flags": {}
+ },
+ {
   "name": "Handaxe",
   "type": "weapon",
   "img": "icons/svg/sword.svg",
@@ -12,6 +57,10 @@
    ],
    "hands": 1,
    "subtype": "Sl",
+   "subtypes": [
+    "Sl"
+   ],
+   "shieldValue": 0,
    "range": "1",
    "thrownRange": "4/8/12",
    "damage": {
@@ -52,6 +101,10 @@
    ],
    "hands": 2,
    "subtype": "Sl",
+   "subtypes": [
+    "Sl"
+   ],
+   "shieldValue": 0,
    "range": "1",
    "thrownRange": "",
    "damage": {
@@ -91,6 +144,10 @@
    ],
    "hands": 1,
    "subtype": "Bl",
+   "subtypes": [
+    "Bl"
+   ],
+   "shieldValue": 0,
    "range": "1",
    "thrownRange": "",
    "damage": {
@@ -131,6 +188,10 @@
    ],
    "hands": 2,
    "subtype": "Bl",
+   "subtypes": [
+    "Bl"
+   ],
+   "shieldValue": 0,
    "range": "1",
    "thrownRange": "",
    "damage": {
@@ -171,6 +232,10 @@
    ],
    "hands": 1,
    "subtype": "Pi",
+   "subtypes": [
+    "Pi"
+   ],
+   "shieldValue": 0,
    "range": "1",
    "thrownRange": "4/8/12",
    "damage": {
@@ -212,6 +277,10 @@
    ],
    "hands": 2,
    "subtype": "Pi",
+   "subtypes": [
+    "Pi"
+   ],
+   "shieldValue": 0,
    "range": "3",
    "thrownRange": "",
    "damage": {
@@ -252,6 +321,10 @@
    ],
    "hands": 1,
    "subtype": "Pi",
+   "subtypes": [
+    "Pi"
+   ],
+   "shieldValue": 0,
    "range": "1",
    "thrownRange": "",
    "damage": {
@@ -293,6 +366,10 @@
    ],
    "hands": 1,
    "subtype": "Pi",
+   "subtypes": [
+    "Pi"
+   ],
+   "shieldValue": 0,
    "range": "6/12/24",
    "thrownRange": "",
    "damage": {
@@ -335,6 +412,10 @@
    ],
    "hands": 2,
    "subtype": "Pi",
+   "subtypes": [
+    "Pi"
+   ],
+   "shieldValue": 0,
    "range": "10/20/40",
    "thrownRange": "",
    "damage": {
@@ -376,6 +457,10 @@
    ],
    "hands": 1,
    "subtype": "Pi",
+   "subtypes": [
+    "Pi"
+   ],
+   "shieldValue": 0,
    "range": "5/10/20",
    "thrownRange": "",
    "damage": {
@@ -418,6 +503,10 @@
    ],
    "hands": 2,
    "subtype": "Pi",
+   "subtypes": [
+    "Pi"
+   ],
+   "shieldValue": 0,
    "range": "10/20/40",
    "thrownRange": "",
    "damage": {

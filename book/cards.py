@@ -112,9 +112,13 @@ def _version_lines(c, v):
     return pre + L
 
 def overcast_text(o):
-    """A spell's Overcast line, written from its data ({ school: [carry, echo, safe], stretches: [{ surge, text, tiers, gives }] }): "Carry, Echo. **+1 Surge:** ..."."""
+    """A spell's Overcast line, written from its data ({ school: [carry, echo, safe], stretches: [{ surge, each, text, tiers, gives }] }): "Carry, Echo. **+1 Surge:** ..."."""
     head = [', '.join(cap(k) for k in o['school']) + '.'] if o.get('school') else []
-    return ' '.join(head + ['**+%s Surge:** %s' % (x['surge'], x['text']) for x in o.get('stretches', [])])
+    return ' '.join(head + ['**+%s Surge%s:** %s' % (x['surge'], ' each' if x.get('each') else '', x['text']) for x in o.get('stretches', [])])
+
+def overreach_text(o):
+    """A spell's Overreach line, written from its data ({ cost, text }): "**[R] 1d6! Nonlethal:** ..."."""
+    return '**%s:** %s' % (o['cost'], o['text'])
 
 def structure(c):
     """The card in the Structure (card-structure.md, "THE STRUCTURE, WHOLE"): name, escalation, frequency, cost, flavor, traits, distance, area,
@@ -125,6 +129,9 @@ def structure(c):
     s['passive'] = s['cost'] == 'Passive'
     if c.get('structure') == 2:
         s.update(body=c.get('body', []), blocks=c.get('blocks', []), after=c.get('after', []))   # after (2026-12-02): the lines below the blocks (Burning Ground's Special)
+        if c.get('overreach'):
+            k = 'after' if s['blocks'] or s['after'] else 'body'
+            s[k] = s[k] + [_line('Overreach', overreach_text(c['overreach']))]
         if c.get('overcast'):   # its line is the card's last one
             k = 'after' if s['blocks'] or s['after'] else 'body'
             s[k] = s[k] + [_line('Overcast', overcast_text(c['overcast']))]

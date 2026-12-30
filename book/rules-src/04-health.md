@@ -25,7 +25,7 @@ Vigor and Resolve are not separate pools. All damage reduces the same Health Poo
 Record every point of damage as:
 
 - **Vigor** or **Resolve** (see [[Damage Types]])
-- **Lethal** or **Nonlethal**
+- **Lethal**, **Nonlethal** or **Phantom** (tracked per dealer; see [[Phantom]])
 
 Damage is **Lethal** unless an Action or effect says it is Nonlethal. Lethal and Nonlethal damage both count toward the thresholds and toward your total damage. They never cancel or convert each other. Damage keeps accumulating after you are Down.
 
@@ -42,6 +42,8 @@ An Action's damage can come in several **instances**: each part with its own poo
 ### Lethal and Nonlethal
 
 A [Nonlethal] Action can deal Lethal damage by taking a Bane, and any other Action can deal Nonlethal damage by taking a Bane as well. A [[Save Actions|Save Action]] doesn't roll, so it switches the other way: every creature that makes their Save gains **1 Boon** on it. An Action with no roll and no Save switches at no cost, when you use it. A [[Lingering]], [[Hazardous Terrain]] and a [[Collision]] can't switch.
+
+**Phantom damage.** **Phantom** damage (from a [[Phantom]] Action or marked **Phantom** on a damage line) is Nonlethal damage that can't be switched to Lethal or ordinary Nonlethal. It counts as Nonlethal damage for [[Going Down]], and an Action's [Phantom] trait never makes its own [[Overreach]] cost Phantom. Phantom damage is removed when the creature that dealt it goes Down, and any left is removed when the encounter ends. Removing it ends Bloodied, Strained and Down (see [[Getting Back Up]]) just like healing, but never revives a dead creature and never undoes Wounds or broken Held Magic. Against a [[Minions|Minion]], ticks removed by Phantom damage are restored when the creature that dealt it goes Down or when the encounter ends, unless the Minion is dead.
 
 ## Going Down
 

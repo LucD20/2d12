@@ -17,7 +17,6 @@ Read `CLAUDE.md` first, then this file, then `MASTER-PLAN.md` (the order of what
 - The Ruler's packs 6 to 10 (the SIM): build them or not (`book/ruler/stop-1.md`, the end).
 - The live runner's Dice So Nice and player parts (`foundry/to-test.md`; the 88 old tests: `foundry/test-reset/README.md`); rules on a stretch (backlog).
 - The Kineticist's Air Gate: drafts paused until he works on them (`book/cards/kineticist-air-gate.md`).
-- The shared Encounter and Daily uses (Zenith): his open answers (`book/rules-backlog.md`, "SHARED ENCOUNTER AND DAILY USES").
 - Magic: `magic-rules-draft.md`, 12.
 - Much later: disarming a weapon (`book/bestiary-design.md`). Not yet: Bloodied / Strained cards, NPC Dominant Damage at Down (`book/rules-backlog.md`).
 

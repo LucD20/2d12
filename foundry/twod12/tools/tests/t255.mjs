@@ -21,7 +21,8 @@ const by = n => fc.find(c => c.name === n);
 console.log("Judge (two blocks, Special first):", JSON.stringify(by("Judge").versions.map(v => [v.ap, v.effects.slice(0, 40)])));
 console.log("Rebuke (Save, Tier 1 or 2, Effect):", JSON.stringify(by("Rebuke").versions[0]), by("Rebuke").vs, by("Rebuke").trigger);
 console.log("Binding Light's Tier 1 is damage (the final period dropped):", by("Binding Light").versions[0].tiers[0]);
-console.log("Lantern of Faith's Modes:", by("Lantern of Faith").versions.map(v => `${v.mode}${v.modeTraits ? `[${v.modeTraits}]` : ""}${v.modeDistance ? ` ${v.modeDistance}` : ""}${v.modeTargets ? ` (${v.modeTargets})` : ""}${v.modeVs ? ` vs ${v.modeVs}` : ""}`).join(" | "));
+const modeCard = L.fromStructure({ name: "Sample Art", category: "Art", traits: ["divine"], cost: "1 AP", distance: "Self", blocks: [{ heading: "Kindle", target: "You", body: [{ label: "Effect", text: "You shed light." }] }, { heading: "Glare", traits: ["power", "save"], distance: "5 sq.", target: "One enemy you can see", body: [{ label: "Save", text: "Instinct" }, { label: "Tier 1", text: "Blinded (EoT)." }] }] });
+console.log("Modes from Structure:", modeCard.versions.map(v => `${v.mode}${v.modeTraits ? `[${v.modeTraits}]` : ""}${v.modeDistance ? ` ${v.modeDistance}` : ""}${v.modeTargets ? ` (${v.modeTargets})` : ""}${v.modeVs ? ` vs ${v.modeVs}` : ""}`).join(" | "));
 console.log("Smite's Foundry tiers and dice rule:", by("Smite").versions[0].tiers.join(" / "), "|", by("Smite").versions[0].foundry?.diceRule, "| no foundry.tiers left on the Version:", by("Smite").versions[0].foundry?.tiers === undefined);
 console.log("a Passive is a Feature's text:", by("Armor of Faith").text, "| its rung:", by("Armor of Faith").escalation);
 

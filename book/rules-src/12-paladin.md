@@ -23,6 +23,7 @@ You hold ground in the thick of the fight and build toward a heavy burst when th
 | Level | You gain | You choose |
 |---|---|---|
 | 1 | Judge, Smite, Basic Attacks | a Hallmark Action, a Hallmark Reaction, a Skill Talent |
+| 2 | Kindled Wrath | a Combat Talent, a Religion Skill Talent |
 
 ## Level 1
 
@@ -59,3 +60,17 @@ Your [[Basic Attack]] gains, after its Tiers: **Strained:** You can Slide the ta
 ### Skill Talent
 
 Choose one Skill Talent (see [[Talents]]).
+
+## Level 2
+
+### Kindled Wrath
+
+@@CARD:Kindled Wrath@@
+
+### Combat Talent
+
+Choose one Combat Talent (see [[Talents]]).
+
+### Religion Skill Talent
+
+Choose one Religion Skill Talent (see [[Skill Talents]]).

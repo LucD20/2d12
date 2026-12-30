@@ -43,6 +43,10 @@ Firearm Actions need a weapon with the Firearm property (see [[Properties]]) and
 
 To use an Action with the Handle trait, you must be able to use your hands (or similar appendages). You also need a **hand free** to make any Action with this trait. Releasing an object costs no AP (Release). **One exception:** stowing an object you hold, or swapping it for another you carry (Interact), needs no free hand: the hand that holds the object does it. With both hands full you can stow one weapon, or swap it for another.
 
+### Illusion
+
+An **Illusion** tricks your senses directly: knowing an Action is an Illusion doesn't stop your eyes or mind from reacting to it. If you noticed the casting and know the spell (your ranks in its Path and School are at least the casting's ranks; see [[Casting|Chapter 10]]), you gain **1 Boon** on Saves against it, and its rolls against you take **1 Bane**. Being told an Action is an Illusion doesn't grant this.
+
 ### Incanted
 
 To use an Action with the Incanted trait, you must be able to speak.
@@ -67,6 +71,10 @@ You can't end your movement in another creature's space, and you can't enter an 
 
 These Actions deal Nonlethal damage by default. A [Nonlethal] Action can deal [[Lethal and Nonlethal|Lethal damage]] by taking a Bane.
 
+### Phantom
+
+These Actions deal [[Lethal and Nonlethal|Phantom damage]]: Nonlethal damage that can't be switched to Lethal or ordinary Nonlethal, and is removed when the creature that dealt it goes Down or when the encounter ends.
+
 ### Power
 
 These Actions roll your **Power Modifier**.
@@ -89,7 +97,15 @@ These Actions roll your **Signature Modifier**: the higher of your Arms Modifier
 
 ### Spell, Paths and Schools
 
-An Action with the **Spell** trait is a spell (see [[Spells]]). It has a **Path** (Fire, Air, Water, Earth, Astral, Death, Nature or Veil) and a **School** (Conjuration, Abjuration, Enchantment, Evocation, Alteration or Thaumaturgy), written with their ranks on the card's bar (**Fire 1 • Evocation 1**) rather than on the traits line; effects that refer to a Path or School trait still match a spell of that Path or School. The Fire Path is not the damage subtype: a Fire spell can deal another subtype, and a Fire Strike of a weapon isn't a spell. **Every [Spell] Action is [Magical], and has the [[Handle]] and [[Incanted]] traits** unless [[Subtle]] removes them, whether or not its card writes them. **Innate** spells can be used without their ranks (see [[Innate]]).
+An Action with the **Spell** trait is a spell (see [[Spells]]). It has a **Path** (Fire, Air, Water, Earth, Astral, Death, Nature or Veil) and a **School** (Conjuration, Abjuration, Enchantment, Evocation, Alteration or Thaumaturgy), written with their ranks on the card's bar (**Fire 1 • Evocation 1**) rather than on the traits line; an [[Magic Outside an Encounter|Out-of-Combat Spell]] prints one Path, one School, or both. Effects that refer to a Path or School trait still match a spell of that Path or School. The Fire Path is not the damage subtype: a Fire spell can deal another subtype, and a Fire Strike of a weapon isn't a spell. **Every [Spell] Action is [Magical], and has the [[Handle]] and [[Incanted]] traits** unless [[Subtle]] removes them, whether or not its card writes them. **Innate** spells can be used without their ranks (see [[Innate]]).
+
+### Spellweave
+
+A **[Spellweave]** Action modifies the next **[Spell]** Action you cast this turn. A casting can only benefit from one [Spellweave] Action: if you use another [Spellweave] Action before casting, it replaces the first.
+
+### Split
+
+A **Split** Action has two modes, **Weapon** and **Power**, and you choose one each time you use it. In that use, the Action takes the chosen mode's traits and is an Action of that mode for every rule: an [Arms, Weapon] Action in Weapon mode (it needs a weapon, takes Melee or Ranged from the weapon if not already set, and uses its Distance), and a [Power] Action in Power mode (no weapon). The card shows the two modes side by side; everything else (Frequency, cost, target, and trigger) is shared.
 
 ### Strike
 
@@ -97,7 +113,7 @@ A Strike is an Action with the Strike trait: an attack aimed at a creature. You 
 
 ### Subtle
 
-A Subtle Action doesn't draw attention: using it doesn't end [[Hiding|Hide]], while any Action without this trait ends Hide against every creature once it is resolved. [[Assess]], [[Hide]], [[Lean]], [[Seek]] and [[Sneak]] are Subtle. [[Interact]] can be: see its card.
+A Subtle Action doesn't draw attention: using it doesn't end [[Hiding|Hide]], while any Action without this trait ends Hide against every creature once it is resolved. [[Assess]], [[Dismiss]], [[Hide]], [[Lean]], [[Seek]] and [[Sneak]] are Subtle. [[Interact]] can be: see its card.
 
 On a **[Spell]** Action, **Subtle** removes both **[Handle]** and **[Incanted]** (and hides the casting). **Subtle (I)** removes only **[Incanted]**, and **Subtle (H)** removes only **[Handle]**.
 
@@ -105,9 +121,13 @@ On a **[Spell]** Action, **Subtle** removes both **[Handle]** and **[Incanted]**
 
 A [Sustained] spell lasts while you pay 1 AP for it on each of your turns (see [[Held Magic]]).
 
+### Unbound
+
+An **[Unbound]** effect can't be ended with [[Dismiss]], and you can't cast or use the Action that created it again while your earlier [Unbound] effect is still active. It lasts its full duration unless broken or ended by another effect.
+
 ### Unfailing
 
-When the roll of an Unfailing Action gets a Tier 1, that use doesn't count toward the Action's Frequency: you can use it again, but not this turn. You still spend its AP, and its Tier 1 still happens. An Encounter Action with Unfailing that gets a Tier 1 is still unspent this encounter.
+When the roll of an Unfailing Action gets a Tier 1, that use doesn't count toward the Action's Frequency: you can use it again, but not this turn. You still spend its AP and other costs, and its Tier 1 still happens. An Encounter Action with Unfailing that gets a Tier 1 is still unspent this encounter.
 
 ### Unsighted
 
@@ -115,7 +135,7 @@ An Unsighted Action doesn't need sight: while you are [[Blinded]], its Rolls are
 
 ### Visual
 
-A [Visual] Action works by being seen. It can't target or affect a creature that can't see you, such as one that is [[Blinded]], or one you are Hidden or Unsensed to (see [[Senses]]). It still needs [[Line of Effect]], unless the Action says otherwise.
+A [Visual] Action works by being seen. It can't target or affect a creature that can't see you (or the effect, if it is placed on the map), such as one that is [[Blinded]], or one to whom you (or the effect) are Hidden or Unsensed (see [[Senses]]). It still needs [[Line of Effect]], unless the Action says otherwise.
 
 ### Weapon
 
@@ -131,8 +151,8 @@ You can hold one [Woven] spell at a time (see [[Held Magic]]).
 
 ### Tags
 
-Creatures have **Tags** instead of traits: words that other rules refer to, such as **Profane**. A creature's Tags are listed in their stat block. Like traits with no rule of their own, a Tag does nothing by itself.
+Creatures have **Tags** instead of traits: words that other rules refer to, such as **Profane** or **Metal**. A creature's Tags are listed in their stat block. Like traits with no rule of their own, a Tag does nothing by itself.
 
 > [!tbd]
-> The list of Tags (Profane, Beast, Undead...) and what each one covers is not written yet.
+> The list of Tags (Profane, Metal, Beast, Undead...) and what each one covers is not written yet.
 

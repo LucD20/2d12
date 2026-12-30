@@ -52,7 +52,7 @@
     "stretches": [
      {
       "surge": 1,
-      "text": "another creature within the spell's normal range and 2 squares of the target is also a target (the same roll)."
+      "text": "another creature within the spell's normal range and 2 squares of the target takes [V] 1d4! Fi on a Tier 2 or [V] 1d6! Fi on a Tier 3 (no Critical or Bloodied)."
      }
     ]
    },
@@ -88,7 +88,7 @@
      "keep": true,
      "rounds": 2
     },
-    "automationNote": "the Zone (2 rounds): Hazardous Terrain for every creature [HT: Entering, Turn], [V] 2 + 1d6! Fi a hit, once a turn-cycle, one roll for the creatures it affects at once; the 3 AP Version a 2 Burst, also Difficult Terrain while it burns; placing it again ends your earlier one. Its Overcast (not at rank 1): the Lingering goes to each creature the fire affects, and Safe leaves it and the damage to enemies."
+    "automationNote": "the Zone (2 rounds): Hazardous Terrain for every creature [HT: Entering, Turn], [V] 2 + 1d6! Fi a hit, once a turn-cycle, one roll for the creatures it affects at once; the 3 AP Version a 2 Burst, also Difficult Terrain; placing it again ends your earlier one. Its Overcast (not at rank 1): the Lingering goes to each creature the fire affects, and Safe leaves it and the damage to enemies."
    },
    "blocks": [
     {
@@ -114,7 +114,7 @@
      "body": [
       {
        "label": "Effect",
-       "text": "For 2 rounds, the Area is Hazardous Terrain for every creature [HT: Entering, Turn]: [V] 2 + 1d6! Fi. The Area is also Difficult Terrain for every creature while it burns."
+       "text": "For 2 rounds, the Area is Hazardous Terrain for every creature [HT: Entering, Turn]: [V] 2 + 1d6! Fi, and while it is Hazardous Terrain, it is Difficult Terrain."
       }
      ],
      "foundry": {
@@ -126,12 +126,6 @@
      }
     }
    ],
-   "after": [
-    {
-     "label": "Special",
-     "text": "When you use Burning Ground again, your earlier one ends; a creature it already affected this turn-cycle isn't affected again."
-    }
-   ],
    "overcast": {
     "school": [
      "carry",
@@ -140,7 +134,7 @@
     ],
     "stretches": [
      {
-      "surge": 1,
+      "surge": 2,
       "text": "a creature the fire affects also gains Lingering [V] 1d4 Fi (Bo/In).",
       "gives": "Lingering [V] 1d4 Fi (Bo/In)"
      }
@@ -151,12 +145,12 @@
    "name": "Cinder Stride",
    "category": "Spell",
    "level": 1,
-   "ranks": "Fire 1 • Evocation 1",
+   "ranks": "Fire 1 • Alteration 1",
    "flavor": "You run, and the ground catches where your feet leave it; the heat clings to you like a cloak.",
    "frequency": "Round",
    "cost": "2 AP",
    "traits": [
-    "focus",
+    "power",
     "move",
     "spell"
    ],
@@ -164,7 +158,7 @@
    "body": [
     {
      "label": "Effect",
-     "text": "You [[Advance]]; your [[Trail]] is Hazardous Terrain for 2 rounds [HT: Entering, Turn]: [V] 2 Fi. You gain **Cinder Mantle** (1 round): Guard equal to 2 + your Power Modifier, and Fire Resistance equal to 2 + your Power Modifier while that Guard lasts. If you already have a higher Guard, the Resistance ends once you have lost as much Guard as the Mantle gave. If you gain a higher Guard than your current Guard from another effect while the Mantle lasts, the Resistance ends."
+     "text": "You [[Advance]]; your [[Trail]] is Hazardous Terrain for 2 rounds [HT: Entering, Turn]: [V] 2 Fi. You gain **Cinder Mantle** (1 round): Guard equal to 2 + your Power Modifier and Fire Resistance equal to 2 + your Power Modifier."
     }
    ],
    "overcast": {
@@ -177,15 +171,929 @@
     "img": "icons/svg/fire.svg",
     "folder": "Spells",
     "automation": "silver",
-    "automationNote": "the Advance starts on use (its movement bar; the card's Advance button too), then the Trail is placed from the squares you left once it ends (its free squares used up, End movement, or the turn's end; Move back takes squares off): a Zone of 2 rounds, Hazardous Terrain [HT: Entering, Turn] [V] 2 Fi, one area; Unburnt keeps you immune. Cinder Mantle on you: its own Guard 2 + Power and Fire Resistance 2 + Power, 1 round; it ends when its Guard reaches 0 or a higher Guard is applied. By hand: its Overcast (not at rank 1).",
+    "automationNote": "the Advance starts on use (its movement bar; the card's Advance button too), then the Trail is placed from the squares you left once it ends (its free squares used up, End movement, or the turn's end; Move back takes squares off): a Zone of 2 rounds, Hazardous Terrain [HT: Entering, Turn] [V] 2 Fi, one area; Unburnt keeps you immune. Cinder Mantle on you: Guard 2 + Power and Fire Resistance 2 + Power, 1 round. By hand: its Overcast (not at rank 1).",
     "version": {
-     "text": "You @Move[advance|distance:speed|trail:{{fx:Cinder Stride (Trail)}}]{Advance}; your Trail (the squares you leave) is Hazardous Terrain for 2 rounds [HT: Entering, Turn]: [V] 2 Fi, placed when the Advance ends. You gain Cinder Mantle (1 round): its own Guard (2 + your Power Modifier), and Fire Resistance 2 + your Power Modifier while that Guard lasts; it ends when that Guard is gone or when you gain a higher Guard.",
+     "text": "You @Move[advance|distance:speed|trail:{{fx:Cinder Stride (Trail)}}]{Advance}; your Trail (the squares you leave) is Hazardous Terrain for 2 rounds [HT: Entering, Turn]: [V] 2 Fi, placed when the Advance ends. You gain Cinder Mantle (1 round): Guard 2 + your Power Modifier and Fire Resistance 2 + your Power Modifier.",
      "fx": {
       "all": [
        "{{fx:Cinder Mantle}}"
       ]
      }
     }
+   }
+  },
+  {
+   "name": "Hoarfrost",
+   "category": "Spell",
+   "level": 1,
+   "ranks": "Water 1 • Evocation 1",
+   "flavor": "Frost snaps across their boots and bites harder when they can't keep their footing.",
+   "frequency": "At-will",
+   "cost": "1 AP",
+   "traits": [
+    "power",
+    "ranged",
+    "strike",
+    "focus",
+    "spell"
+   ],
+   "distance": "6 / 12 / 18 sq.",
+   "target": "One creature",
+   "body": [
+    {
+     "label": "Special",
+     "text": "Prone's Bane doesn't apply to this Action. If the target is Prone, Immobilized, or occupies a square of Difficult Terrain on solid ground (not Darkness or a creature's space), use the second damage line instead."
+    },
+    {
+     "label": "Attack",
+     "text": "Power vs. Armor Defense"
+    },
+    {
+     "label": "Tier 1",
+     "text": "[V] 1d4! Co (or [V] 1d6! Co)."
+    },
+    {
+     "label": "Tier 2",
+     "text": "[V] 1d8! Co (or [V] 1d10! Co)."
+    },
+    {
+     "label": "Tier 3",
+     "text": "[V] 1d8! + 1d4! Co (or [V] 2d8! Co)."
+    },
+    {
+     "label": "Critical",
+     "text": "[V] 1d8! Co (or [V] 1d10! Co)."
+    }
+   ],
+   "overcast": {
+    "school": [
+     "carry"
+    ],
+    "stretches": [
+     {
+      "surge": 1,
+      "text": "on a Tier 2 or 3, if the target meets the Special condition, they take [V] 1d4! Co more damage."
+     }
+    ]
+   }
+  },
+  {
+   "name": "Shatter Spear",
+   "category": "Spell",
+   "level": 1,
+   "ranks": "Water 1 • Evocation 1",
+   "flavor": "A lance of clear ice drives through your foe and bursts into a fan of shards behind them.",
+   "frequency": "Round",
+   "cost": "2 AP",
+   "traits": [
+    "power",
+    "ranged",
+    "strike",
+    "focus",
+    "spell"
+   ],
+   "distance": "6 / 12 / 18 sq.",
+   "target": "One creature",
+   "body": [
+    {
+     "label": "Attack",
+     "text": "Power vs. Armor Defense"
+    },
+    {
+     "label": "Tier 1",
+     "text": "[V] 1d4! Co."
+    },
+    {
+     "label": "Tier 2",
+     "text": "[V] 1d8! + [Mod] Co."
+    },
+    {
+     "label": "Tier 3",
+     "text": "[V] 2d6! + [Mod] Co."
+    },
+    {
+     "label": "Critical",
+     "text": "[V] 1d8! Co."
+    },
+    {
+     "label": "Effect",
+     "text": "On a Tier 2 or 3, shards burst into a Cone 2 starting from the target's square (any square they occupy if Large or bigger), aimed away from you (your choice of straight or corner when angled): each other creature in the Cone takes [V] 1d4! Co (no roll). If a wall (Low or Full) or solid obstacle occupies the first square of the Cone, the shards rebound into the target for [V] 1d4! Co instead."
+    }
+   ],
+   "overcast": {
+    "school": [
+     "carry",
+     "safe"
+    ],
+    "stretches": [
+     {
+      "surge": 1,
+      "text": "the shards deal [V] 1d6! Co instead of 1d4! Co."
+     }
+    ]
+   }
+  },
+  {
+   "name": "Flash Flood",
+   "category": "Spell",
+   "level": 1,
+   "ranks": "Water 1 • Alteration 1",
+   "flavor": "Freezing water wells up from the ground, drowning embers and biting at anyone knocked down.",
+   "frequency": "Round",
+   "cost": "2 AP",
+   "traits": [
+    "power",
+    "area",
+    "spell"
+   ],
+   "distance": "6 sq.",
+   "area": "2 Burst",
+   "body": [
+    {
+     "label": "Effect",
+     "text": "Placed on solid ground (1 square high). Mundane fires in the Area go out, and Hazardous Terrain that deals Fire damage from a spell or magical effect you can Counter (Water vs. Fire) has no effect in the Area's squares while this spell lasts. For 2 rounds, the Area is ankle-deep freezing water: any creature that falls Prone in the Area, or ends their turn Prone in the Area, takes [V] 1d6! Co (once per turn-cycle)."
+    }
+   ],
+   "overcast": {
+    "school": [
+     "carry",
+     "echo",
+     "safe"
+    ],
+    "stretches": [
+     {
+      "surge": 1,
+      "text": "after the water forms, each creature in the Area makes an Instinct Save against your Power DC: Tier 1, Prone (and takes the water's damage); Tier 2, Pushed 1 from the Burst's center; Tier 3, No effect."
+     }
+    ]
+   }
+  },
+  {
+   "name": "Rime Barrier",
+   "category": "Spell",
+   "level": 1,
+   "ranks": "Water 1 • Conjuration 1",
+   "flavor": "A ridge of jagged, waist-high ice erupts from the ground with a sharp crack.",
+   "frequency": "Round",
+   "cost": "2 AP · 1 Surge",
+   "traits": [
+    "power",
+    "area",
+    "focus",
+    "spell"
+   ],
+   "distance": "6 sq.",
+   "area": "Wall 3",
+   "body": [
+    {
+     "label": "Effect",
+     "text": "For 2 rounds, ice rises in the Area [Wall: Low, 5 or 1 AP]."
+    }
+   ],
+   "overcast": {
+    "school": [
+     "carry",
+     "echo"
+    ],
+    "stretches": [
+     {
+      "surge": 1,
+      "text": "each square that is broken or cleared becomes Difficult Terrain until the spell ends."
+     }
+    ]
+   }
+  },
+  {
+   "name": "Brittle Frost",
+   "category": "Spell",
+   "level": 1,
+   "ranks": "Water 1 • Enchantment 1",
+   "flavor": "Pale rime creeps over iron and hide alike until the next blow cracks it open.",
+   "frequency": "Round",
+   "cost": "1 AP",
+   "traits": [
+    "power",
+    "save",
+    "focus",
+    "spell",
+    "woven"
+   ],
+   "distance": "6 sq.",
+   "target": "One enemy",
+   "body": [
+    {
+     "label": "Save",
+     "text": "Body"
+    },
+    {
+     "label": "Tier 1",
+     "text": "For 2 rounds, while woven, if the target wears Mail, Scale or Plate, or has the Metal Tag, they gain Weakness Blunt 2, Cold 2; otherwise they gain Weakness Cold 2."
+    },
+    {
+     "label": "Tier 2",
+     "text": "For 2 rounds, while woven, if the target wears Mail, Scale or Plate, or has the Metal Tag, they gain Weakness Blunt 2; otherwise they gain Weakness Cold 1."
+    },
+    {
+     "label": "Tier 3",
+     "text": "No effect."
+    }
+   ],
+   "overcast": {
+    "school": [
+     "carry",
+     "echo"
+    ],
+    "stretches": [
+     {
+      "surge": 1,
+      "text": "on a Tier 2, apply Tier 1's Weaknesses instead."
+     }
+    ]
+   }
+  },
+  {
+   "name": "Twin Sigils",
+   "category": "Spell",
+   "level": 1,
+   "ranks": "Astral 1 • Conjuration 1",
+   "flavor": "Two pale rings of starlight burn into the floor, folding the space between them.",
+   "frequency": "Round",
+   "cost": "2 AP · 1 Surge",
+   "traits": [
+    "power",
+    "focus",
+    "spell"
+   ],
+   "distance": "10 sq.",
+   "body": [
+    {
+     "label": "Effect",
+     "text": "For 2 rounds, you place two linked sigils on unoccupied squares of solid ground within Distance and at most 5 squares apart. Once per movement, when a creature of Size Medium or smaller enters a sigil's square using their own movement, Evade included (not Forced Movement or Reposition), with at least 1 square of movement left, they can spend 1 square of that movement to teleport to the other sigil's square if it is unoccupied. Casting this spell again ends your earlier sigils."
+    }
+   ],
+   "overcast": {
+    "school": [
+     "carry",
+     "echo"
+    ],
+    "stretches": [
+     {
+      "surge": 1,
+      "each": true,
+      "text": "increase the maximum distance between the two sigils by 2 squares."
+     }
+    ]
+   }
+  },
+  {
+   "name": "Earth Uppercut",
+   "category": "Spell",
+   "level": 1,
+   "ranks": "Earth 1 • Evocation 1",
+   "flavor": "A slab of stone erupts from below to catch your foe under the chin.",
+   "frequency": "At-will",
+   "cost": "1 AP",
+   "traits": [
+    "power",
+    "strike",
+    "spell"
+   ],
+   "distance": "4 sq.",
+   "target": "One creature on solid ground",
+   "body": [
+    {
+     "label": "Special",
+     "text": "Ignores Low Cover."
+    },
+    {
+     "label": "Attack",
+     "text": "Power vs. Armor Defense"
+    },
+    {
+     "label": "Tier 1",
+     "text": "[V] 1d4! Bl."
+    },
+    {
+     "label": "Tier 2",
+     "text": "[V] 1d8! Bl."
+    },
+    {
+     "label": "Tier 3",
+     "text": "[V] 1d12! Bl."
+    },
+    {
+     "label": "Critical",
+     "text": "[V] 1d8! Bl."
+    },
+    {
+     "label": "Bloodied",
+     "text": "On a Tier 3, the target also falls Prone."
+    }
+   ],
+   "overcast": {
+    "school": [
+     "carry"
+    ],
+    "stretches": [
+     {
+      "surge": 1,
+      "text": "on a Tier 2 or 3, the target is also Pushed 1."
+     }
+    ]
+   }
+  },
+  {
+   "name": "Phantom Double",
+   "category": "Spell",
+   "level": 1,
+   "ranks": "Veil 1 • Conjuration 1",
+   "flavor": "A shimmering twin steps out of your shadow, blade raised and eyes locked on your foe.",
+   "frequency": "Round",
+   "cost": "2 AP",
+   "traits": [
+    "power",
+    "focus",
+    "illusion",
+    "spell",
+    "visual"
+   ],
+   "distance": "6 sq.",
+   "body": [
+    {
+     "label": "Effect",
+     "text": "For 2 rounds, an illusion of you or an ally appears in an unoccupied square within Distance. It is not a creature: it takes no Actions, can't be moved, and doesn't Engage, block movement, or give Cover; while a creature shares its square, every other creature is Obscured to them. For Flanking, it counts as an ally that threatens adjacent enemies it has Line of Effect to. Enemies can target it as if it were a creature (its Defenses equal your Power DC, and it automatically gets Tier 1 against Saves). The first time an enemy hits it (Tier 2 or 3) or includes its square in an [Area] Action, the double vanishes in mist and that enemy is Pressed 1 (EoT). Casting this spell again ends your earlier double."
+    }
+   ],
+   "overcast": {
+    "school": [
+     "carry",
+     "echo"
+    ],
+    "stretches": [
+     {
+      "surge": 1,
+      "text": "when an enemy's Action causes the double to vanish, that enemy is also Riled 1 (EoT)."
+     }
+    ]
+   }
+  },
+  {
+   "name": "Hollow Siphon",
+   "category": "Spell",
+   "level": 1,
+   "ranks": "Death 1 • Enchantment 1",
+   "flavor": "A cold gray thread drinks the vigor from their wounds and wraps it around you like a shroud.",
+   "frequency": "Round",
+   "cost": "1 AP",
+   "traits": [
+    "power",
+    "save",
+    "focus",
+    "spell",
+    "woven"
+   ],
+   "distance": "6 sq.",
+   "target": "One enemy",
+   "body": [
+    {
+     "label": "Save",
+     "text": "Body"
+    },
+    {
+     "label": "Tier 1",
+     "text": "For 2 rounds, while woven, whenever the target would gain Guard, heal, or use a Rally Point, halve the amount (rounded down), and once a round when they take Vigor damage, you gain Guard 3."
+    },
+    {
+     "label": "Tier 2",
+     "text": "For 2 rounds, while woven, whenever the target would gain Guard, heal, or use a Rally Point, halve the amount (rounded down), and once a round when they take Vigor damage, you gain Guard 2."
+    },
+    {
+     "label": "Tier 3",
+     "text": "No effect."
+    }
+   ],
+   "overcast": {
+    "school": [
+     "carry",
+     "echo"
+    ],
+    "stretches": [
+     {
+      "surge": 1,
+      "text": "you or an ally within Distance of you (chosen each time it triggers) gains the Guard instead of only you."
+     }
+    ]
+   }
+  },
+  {
+   "name": "Wind Ward",
+   "category": "Spell",
+   "level": 1,
+   "ranks": "Air 1 • Abjuration 1",
+   "flavor": "A brisk ring of crosswinds coils around you, knocking arrows off their line.",
+   "frequency": "Round",
+   "cost": "1 AP",
+   "traits": [
+    "power",
+    "focus",
+    "spell",
+    "sustained"
+   ],
+   "distance": "6 sq.",
+   "target": "You or one ally",
+   "body": [
+    {
+     "label": "Effect",
+     "text": "While sustained, [Ranged] Actions against the target take 1 Bane (Environment). Once per turn-cycle, when an enemy's [Ranged] roll against the target gets a Tier 1, the target can Evade 1."
+    }
+   ],
+   "overcast": {
+    "school": [
+     "carry"
+    ],
+    "stretches": [
+     {
+      "surge": 1,
+      "text": "while sustained, the target has Aura 1: you and your allies in the Aura also gain the 1 Bane (Environment) against [Ranged] Actions."
+     }
+    ]
+   }
+  },
+  {
+   "name": "Root Anchor",
+   "category": "Spell",
+   "level": 1,
+   "ranks": "Nature 1 • Abjuration 1",
+   "flavor": "Tough pale roots twine up your boots and brace your stance against the floor.",
+   "frequency": "Round",
+   "cost": "2 AP",
+   "traits": [
+    "power",
+    "focus",
+    "spell",
+    "sustained"
+   ],
+   "distance": "6 sq.",
+   "target": "You or one ally on solid ground",
+   "body": [
+    {
+     "label": "Effect",
+     "text": "When cast and at the start of each of the target's turns while sustained, if they are on solid ground, they gain Guard 3. While sustained and on solid ground, they also have +2 Steadiness and gain 1 Boon on Body Saves."
+    }
+   ],
+   "overcast": {
+    "school": [
+     "carry"
+    ],
+    "stretches": [
+     {
+      "surge": 1,
+      "text": "while sustained and the target is on solid ground, the target has Aura 1: enemies treat the Aura's squares as Difficult Terrain."
+     }
+    ]
+   }
+  },
+  {
+   "name": "Briar Snare",
+   "category": "Spell",
+   "level": 1,
+   "ranks": "Nature 1 • Enchantment 1",
+   "flavor": "Thorny vines erupt from the soil and tighten around anyone who tries to pull free.",
+   "frequency": "Round",
+   "cost": "2 AP",
+   "traits": [
+    "power",
+    "area",
+    "focus",
+    "spell",
+    "sustained"
+   ],
+   "distance": "6 sq.",
+   "area": "1 Emanation",
+   "target": "One square on solid ground",
+   "body": [
+    {
+     "label": "Effect",
+     "text": "While sustained, the Area is Difficult Terrain, and the first time in a turn-cycle a creature tries to leave the Area using their own movement, Evade included (not Forced Movement or Reposition), they must make a Body Save against your Power DC: Tier 1, their movement ends in the square they are leaving and they take [V] 1d4! Pi; Tier 2, they take [V] 1d4! Pi; Tier 3, No effect."
+    }
+   ],
+   "overcast": {
+    "school": [
+     "carry",
+     "safe"
+    ],
+    "stretches": [
+     {
+      "surge": 1,
+      "text": "while sustained, the Area is [HT: Turn] for creatures that end their turn in it without trying to leave: [V] 1d4! Pi."
+     }
+    ]
+   }
+  },
+  {
+   "name": "Slipstream",
+   "category": "Spell",
+   "level": 1,
+   "ranks": "Air 1 • Alteration 1",
+   "flavor": "A narrow corridor of rushing air carries allies forward and shoves foes off balance.",
+   "frequency": "Round",
+   "cost": "2 AP",
+   "traits": [
+    "power",
+    "area",
+    "focus",
+    "spell",
+    "sustained"
+   ],
+   "distance": "6 sq.",
+   "area": "Line 5",
+   "body": [
+    {
+     "label": "Effect",
+     "text": "Choose one end of the Line as downwind (the other is upwind). While sustained, moving toward the upwind end inside the Line is Difficult Terrain. Once per movement, when a creature moves from one square of the Line into the next downwind square, they gain 2 extra squares of movement for that movement. Increase the value of any Forced Movement that moves a creature downwind from or through a square of the Line by 1 (once per Forced Movement; Steadiness still applies normally)."
+    }
+   ],
+   "overcast": {
+    "school": [
+     "carry"
+    ],
+    "stretches": [
+     {
+      "surge": 1,
+      "text": "when you pay 1 AP to sustain this spell on your turn, you can swap which end is downwind."
+     }
+    ]
+   }
+  },
+  {
+   "name": "Veil Wall",
+   "category": "Spell",
+   "level": 1,
+   "ranks": "Veil 1 • Conjuration 1",
+   "flavor": "A solid-looking curtain of stone or mist rises where nothing stands, fooling eye and foot alike.",
+   "frequency": "Round",
+   "cost": "2 AP · 1 Surge",
+   "traits": [
+    "power",
+    "area",
+    "focus",
+    "illusion",
+    "spell",
+    "sustained",
+    "visual"
+   ],
+   "distance": "6 sq.",
+   "area": "Wall 4",
+   "body": [
+    {
+     "label": "Effect",
+     "text": "While sustained, an illusory barrier (2 squares tall) rises in the Area [Wall: Passable] that is [OT: Hidden] for every creature (you included). Before entering a square of the Area using their own movement, Evade included, a creature makes a Mind Save against your Power DC: Tier 1, their movement ends in the square before it; Tier 2, their movement ends in the square before it, and their next attempt to enter succeeds automatically (stepping it down to [OT: Obscured] for them, as Tier 3); Tier 3, they cross through, and while sustained the Area is [OT: Obscured] for them instead of [OT: Hidden]."
+    }
+   ],
+   "overcast": {
+    "school": [
+     "carry"
+    ],
+    "stretches": [
+     {
+      "surge": 1,
+      "each": true,
+      "text": "increase the Wall's size by 2 squares."
+     }
+    ]
+   }
+  },
+  {
+   "name": "Arc Lightning",
+   "category": "Spell",
+   "level": 1,
+   "ranks": "Air 1 • Evocation 1",
+   "flavor": "A jagged arc leaps from one foe to the next, snapping back up your arm if you force it farther.",
+   "frequency": "Round",
+   "cost": "2 AP",
+   "traits": [
+    "power",
+    "ranged",
+    "chain",
+    "strike",
+    "focus",
+    "spell"
+   ],
+   "distance": "6 / 12 / 18 sq.",
+   "target": "Two different creatures within Distance, each within 3 squares and Line of Effect of the previous target (Cover is checked from the previous target)",
+   "body": [
+    {
+     "label": "Attack",
+     "text": "Power vs. Armor Defense"
+    },
+    {
+     "label": "Tier 1",
+     "text": "[V] 1d4! El; the chain stops."
+    },
+    {
+     "label": "Tier 2",
+     "text": "[V] 1d6! + [Mod] El."
+    },
+    {
+     "label": "Tier 3",
+     "text": "[V] 1d10! + [Mod] El."
+    },
+    {
+     "label": "Critical",
+     "text": "[V] 1d6! El."
+    }
+   ],
+   "overreach": {
+    "cost": "[R] 1d6! Nonlethal",
+    "text": "Target three different creatures within Distance (each within 3 squares and Line of Effect of the previous target, with Cover checked from the previous target), and the chain doesn't stop on a Tier 1."
+   },
+   "overcast": {
+    "school": [
+     "carry"
+    ],
+    "stretches": [
+     {
+      "surge": 1,
+      "text": "increase the maximum distance between linked targets to 5 squares."
+     }
+    ]
+   }
+  },
+  {
+   "name": "Grave Toll",
+   "category": "Spell",
+   "level": 1,
+   "ranks": "Death 1 • Evocation 1",
+   "flavor": "A hollow bell rings in their chest, sapping their breath, and yours if you strike it too hard.",
+   "frequency": "Round",
+   "cost": "2 AP",
+   "traits": [
+    "power",
+    "save",
+    "focus",
+    "spell"
+   ],
+   "distance": "6 sq.",
+   "target": "One enemy",
+   "body": [
+    {
+     "label": "Save",
+     "text": "Body"
+    },
+    {
+     "label": "Tier 1",
+     "text": "[V] 4 + 1d6! Un; Winded 1 (1 round)."
+    },
+    {
+     "label": "Tier 2",
+     "text": "[V] 2 + 1d4! Un; Winded 1 (EoT)."
+    },
+    {
+     "label": "Tier 3",
+     "text": "[V] 3 Un."
+    }
+   ],
+   "overreach": {
+    "cost": "[R] 1d6! Nonlethal",
+    "text": "The spell becomes a 1 Emanation around the target (the target and every other creature in the Area roll the Save)."
+   },
+   "overcast": {
+    "school": [
+     "carry",
+     "echo"
+    ],
+    "stretches": [
+     {
+      "surge": 1,
+      "text": "on a Tier 1, each affected creature is Winded 2 (1 round) instead of Winded 1."
+     }
+    ]
+   }
+  },
+  {
+   "name": "False Omen",
+   "category": "Spell",
+   "level": 1,
+   "ranks": "Veil 1 • Thaumaturgy 1",
+   "flavor": "A rapid cascade of visions of their own ruin fractures their nerve.",
+   "frequency": "Round",
+   "cost": "2 AP",
+   "traits": [
+    "power",
+    "save",
+    "phantom",
+    "focus",
+    "illusion",
+    "spell"
+   ],
+   "distance": "6 sq.",
+   "target": "One creature",
+   "body": [
+    {
+     "label": "Save",
+     "text": "Mind"
+    },
+    {
+     "label": "Tier 1",
+     "text": "[R] 3d4! Ps; Daunted of you (1 round)."
+    },
+    {
+     "label": "Tier 2",
+     "text": "[R] 2d4! Ps; Daunted of you (EoT)."
+    },
+    {
+     "label": "Tier 3",
+     "text": "[R] 1d4! Ps."
+    }
+   ],
+   "overreach": {
+    "cost": "[R] 1d6! Nonlethal",
+    "text": "Target two creatures within Distance, and on a Tier 1 each target is also Staggered (Reactions) (EoT)."
+   },
+   "overcast": {
+    "school": [
+     "carry",
+     "echo"
+    ],
+    "stretches": [
+     {
+      "surge": 1,
+      "text": "on a Tier 1 or 2, each affected creature's next Save before the end of their next turn takes 1 Bane (Pressure)."
+     }
+    ]
+   }
+  },
+  {
+   "name": "Stone Aegis",
+   "category": "Spell",
+   "level": 1,
+   "ranks": "Earth 1 • Abjuration 1",
+   "flavor": "A slab of rough stone snaps up from the floor to catch the blow.",
+   "frequency": "Round",
+   "cost": "1R · 1 Surge",
+   "traits": [
+    "power",
+    "spell"
+   ],
+   "distance": "6 sq.",
+   "target": "You or one ally on solid ground",
+   "body": [
+    {
+     "label": "Interrupt",
+     "text": "An enemy's [Strike] Action would damage the target."
+    },
+    {
+     "label": "Effect",
+     "text": "Reduce that Action's damage to the target by 5 (minimum 0), and the target gains +2 Steadiness against that Action."
+    }
+   ],
+   "overcast": {
+    "school": [
+     "carry"
+    ],
+    "stretches": [
+     {
+      "surge": 1,
+      "text": "reduce that damage by 8 instead of 5."
+     }
+    ]
+   }
+  },
+  {
+   "name": "Spell Snag",
+   "category": "Spell",
+   "level": 1,
+   "ranks": "Astral 1 • Abjuration 1",
+   "flavor": "You hook a strand of their casting and yank it off course.",
+   "frequency": "Round",
+   "cost": "2R · 1 Surge",
+   "traits": [
+    "power",
+    "focus",
+    "spell"
+   ],
+   "distance": "8 sq.",
+   "target": "One creature",
+   "body": [
+    {
+     "label": "Interrupt",
+     "text": "The target would cast a spell you notice that you can Counter."
+    },
+    {
+     "label": "Attack",
+     "text": "Power vs. Action DC"
+    },
+    {
+     "label": "Tier 1",
+     "text": "The spell still happens, but its roll takes 1 Bane (Pressure), or its targets gain 1 Boon on their Saves against it. If the spell has no roll and no Save, the target is Riled 1 (1 round)."
+    },
+    {
+     "label": "Tier 2",
+     "text": "Cancel all Overcast stretches on the spell (their Surge is still spent; if cancelling Carry puts a target outside the spell's base Distance, the spell is disrupted). The spell's roll also takes 1 Bane (Pressure), or its targets gain 1 Boon on their Saves against it (2 Banes or 2 Boons instead if it had no Overcast stretches); if it has no roll and no Save, the target is Dazed 1."
+    },
+    {
+     "label": "Tier 3",
+     "text": "The spell is disrupted."
+    }
+   ],
+   "overcast": {
+    "school": [
+     "carry"
+    ],
+    "stretches": [
+     {
+      "surge": 1,
+      "text": "gain 1 Boon on this roll."
+     }
+    ]
+   }
+  },
+  {
+   "name": "Death's Reprieve",
+   "category": "Spell",
+   "level": 1,
+   "ranks": "Death 1 • Abjuration 1",
+   "flavor": "A cold hand catches their spirit at the threshold and shoves it back into their chest.",
+   "frequency": "Round",
+   "cost": "2R · 1 Surge",
+   "traits": [
+    "power",
+    "spell"
+   ],
+   "distance": "10 sq.",
+   "target": "One ally",
+   "body": [
+    {
+     "label": "Interrupt",
+     "text": "An Action's damage would put the target Down."
+    },
+    {
+     "label": "Effect",
+     "text": "Reduce that damage by 8 (minimum 0). If this keeps the target from going Down, they are Winded 1 (1 round)."
+    }
+   ],
+   "overcast": {
+    "school": [
+     "carry"
+    ],
+    "stretches": [
+     {
+      "surge": 1,
+      "text": "reduce that damage by 12 instead of 8."
+     }
+    ]
+   }
+  },
+  {
+   "name": "Mirror Flicker",
+   "category": "Spell",
+   "level": 1,
+   "ranks": "Veil 1 • Abjuration 1",
+   "flavor": "For a heartbeat the mark stands a pace to the left, and the blade chases the ghost.",
+   "frequency": "Round",
+   "cost": "2R · 1 Surge",
+   "traits": [
+    "power",
+    "save",
+    "focus",
+    "illusion",
+    "spell",
+    "visual"
+   ],
+   "distance": "6 sq.",
+   "target": "One enemy",
+   "body": [
+    {
+     "label": "Interrupt",
+     "text": "The target uses a [Strike] Action against you or an ally."
+    },
+    {
+     "label": "Save",
+     "text": "Mind"
+    },
+    {
+     "label": "Tier 1",
+     "text": "The target must Evade 1 into an unoccupied space they can move into (not Hazardous Terrain or a Deadly Hazard). If they can't, or if no target of the Strike remains within its Distance and Line of Effect, the Strike is disrupted; otherwise the Strike takes 2 Banes (Pressure)."
+    },
+    {
+     "label": "Tier 2",
+     "text": "The Strike takes 1 Bane (Pressure)."
+    },
+    {
+     "label": "Tier 3",
+     "text": "No effect."
+    }
+   ],
+   "overcast": {
+    "school": [
+     "carry"
+    ],
+    "stretches": [
+     {
+      "surge": 1,
+      "text": "on a Tier 2, the Strike takes 2 Banes (Pressure) instead of 1."
+     }
+    ]
    }
   }
  ]

@@ -24,6 +24,7 @@ The Fire Sorcerer is a ranged caster who builds and releases heat. Casting fire 
 | Level | You gain | You choose |
 |---|---|---|
 | 1 | Fireblood, Stoke, Unburnt | a Hallmark Action, two spells, a Skill Talent |
+| 2 | Unchecked Power | a Combat Talent, an Out-of-Combat Spell |
 
 ## Level 1
 
@@ -53,3 +54,17 @@ Your bloodline's own spells have the [[Innate]] trait, so you can cast them rega
 ### Skill Talent
 
 Choose one Skill Talent (see [[Talents]]).
+
+## Level 2
+
+### Unchecked Power
+
+@@CARD:Unchecked Power@@
+
+### Combat Talent
+
+Choose one Combat Talent (see [[Talents]]).
+
+### Out-of-Combat Spell
+
+Choose one Out-of-Combat Spell whose ranks you meet (see [[Spells]]).

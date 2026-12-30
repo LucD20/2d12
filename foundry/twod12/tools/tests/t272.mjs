@@ -11,7 +11,7 @@ const all = [...C.docs, ...C.deprecatedDocs.filter(d => C.REMOVED_B5.includes(d.
 const card = n => all.find(x => x.name === n && x.type === "action");
 const v0 = n => card(n).system.versions[0];
 console.log("Effect above the roll:", ["Reckoning"].map(n => `${n} ${!!v0(n).effectFirst}`).join(", "));
-console.log("Tiers written:", `Knock Back ${card("Trick Shots").system.versions.find(v => v.mode === "Knock Back")?.tiersWritten}`, `| Basic Attack ${v0("Basic Attack").tiersWritten ?? "(all)"}`);
+console.log("Tiers written:", `Reckoning ${v0("Reckoning").tiersWritten}`, `| Basic Attack ${v0("Basic Attack").tiersWritten ?? "(all)"}`);
 const { BASIC_ACTIONS } = await import(ROOTURL + "module/basic.mjs");
 console.log("Basic Actions' Specials:", `Basic Attack ${JSON.stringify(BASIC_ACTIONS.basicWeaponAttack.lines?.map(l => l.label))}`, `| Steel Yourself special ${!!BASIC_ACTIONS.rally.special}`);
 const M = src("module/cardmodel.mjs");

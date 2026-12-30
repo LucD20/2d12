@@ -23,6 +23,7 @@ The Scoundrel is a frontline skirmisher built around stacking Boons: the more yo
 | Level | You gain | You choose |
 |---|---|---|
 | 1 | Weapon Training, Dirty Fighting, Gang Up, Basic Attacks | a Hallmark Action, a Hallmark Reaction, a Skill Talent |
+| 2 | Swing and a Miss | a Combat Talent, a Skill Talent |
 
 ## Level 1
 
@@ -63,3 +64,17 @@ Your [[Basic Attack]] gains, above its Attack line: **Bloodied/Strained:** You c
 ### Skill Talent
 
 Choose one Skill Talent (see [[Talents]]).
+
+## Level 2
+
+### Swing and a Miss
+
+@@CARD:Swing and a Miss@@
+
+### Combat Talent
+
+Choose one Combat Talent (see [[Talents]]).
+
+### Skill Talent
+
+Choose one Skill Talent (see [[Skill Talents]]).

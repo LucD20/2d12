@@ -93,7 +93,7 @@ Each Path has a usual damage and a usual condition; any spell can use another. [
 | A spell's own stretch | its printed price [104] |
 | Your first spell each turn in Heavy armor | 1 more |
 
-- **Encounter and Daily spells, the Zenith.** Decided: they share uses ("1 Encounter Zenith"), whichever spell you pick for it; there is no cap on how many you know; no Talent grants uses. Open: the counts by Stage, casting the same one twice, and whether a Zenith also costs Surge (Lucas, 2026-12-22: "we will decide this later"). [139; `rules-backlog.md`, "SHARED ENCOUNTER AND DAILY USES"] **[tbd]**
+- **Encounter and Daily Zeniths.** Decided (2026-12-28): shared uses per class (not by Stage); high-level Talents may add uses after playtesting; repeats allowed; no cap on known Zeniths; some Zenith spells also print a Surge cost; Zeniths start at level 3 and no existing level 1 card becomes one. [139; `rules-backlog.md`, "SHARED ENCOUNTER AND DAILY USES"] **[in: 2, 10]**
 
 ---
 
@@ -189,7 +189,7 @@ The five questions of 2026-12-22 are answered (decisions 144 to 151). Left:
 1. **Spells known: settled** (159, in the book): one for each rank you have, in Paths and Schools together.
 2. **Spells outside an encounter** (146): how many, and his idea for them, in their own session. Section 10 stands until then.
 3. **One name:** the spells outside an encounter. Candidates: the end of `magic-design.md`.
-4. **The Zenith's** open points (section 4), later on his word.
+4. **The Zenith: settled** (2026-12-28, in Chapters 2 and 10).
 
 Only 2 holds back a part of the chapter (section 10). The rest can be written with a `[!tbd]`.
 
@@ -201,9 +201,9 @@ Only 2 holds back a part of the chapter (section 10). The rest can be written wi
 |---|---|
 | Kineticist | A spare Path rank pays any stretch |
 | 1 | Poison; a Resistance or an Immunity that names Lingering (`decided.md`, section 5, item 5) |
-| 2 | The order of a turn's start; [Woven] and [Sustained] in the list of durations; the Zenith; a summon's place in the order |
+| 2 | The order of a turn's start; [Woven] and [Sustained] in the list of durations; a summon's place in the order |
 | 4 | False damage |
-| 5 | Magic Talents; the Zenith's counts by Stage |
+| 5 | Magic Talents |
 | 7 | [Woven], [Sustained]; [Spell] brings Magical too; whether a card that prints only Handle or only Incanted drops the other (three spells of Chapter 14 do) |
 | 8 | Charmed, confusion |
 | 14 | An NPC caster's Surge |
@@ -230,5 +230,5 @@ Only 2 holds back a part of the chapter (section 10). The rest can be written wi
 ## 15. Before writing the chapter
 
 - **The new class pages are in `main`** (2026-12-23). Chapter 10's "The First Spells" holds the seven spells of the Kineticist and the Witch, the class pages link to that heading (keep it), and a Kineticist casts only the active Gate's spells. Foundry follows in its own pack.
-- **The spell cards are placeholders. [84]** The chapter's rules don't lean on one. Two cards in use don't fit the rules as written: Cinder Stride isn't [Power] (section 1), and Mind Needle is [Innate] but stands among spells anyone can choose.
+- **The spell cards are placeholders. [84]** The chapter's rules don't lean on one.
 - **Not designed:** the list of outside spells and the small magic, Magic Talents (seeds: the record's 5l), bringing back the dead, Blood. The flavor waits in the record's 5p. [96]

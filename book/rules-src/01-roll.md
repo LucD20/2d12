@@ -54,13 +54,14 @@ Each **Boon** adds **1** to your total, and each **Bane** subtracts **1**. Boons
 
 ### Named Boons and Banes
 
-Some Boons and Banes have a **name**: **Field**, **Pressure**, **Support** or **Item**. The card or rule that gives them writes the name in parentheses: 1 Bane (Field), 2 Boons (Support).
+Some Boons and Banes have a **name**: **Field**, **Environment**, **Pressure**, **Support** or **Item**. The card or rule that gives them writes the name in parentheses: 1 Bane (Field), 2 Boons (Support).
 
 Boons with the same name add up to 2, and so do Banes with the same name: any more of that name add nothing. Boons and Banes without a name always add up.
 
 | Name | What it is | For example |
 |---|---|---|
 | **Field** | Where you and the target are, and how well you see it | [[Cover]], [[Flanking]], [[Prone]], [[Senses\|Obscured]], a [[Long]] weapon against an adjacent creature, shooting into a melee |
+| **Environment** | Weather, wind and terrain conditions | High winds, heavy rain, a wind ward, unstable ground |
 | **Pressure** | An effect that hinders you | A zone that hinders your Strikes, a blow that leaves you reeling |
 | **Support** | An effect that helps you | A war cry, a blessing |
 | **Item** | What an item gives you | None yet |
@@ -103,6 +104,8 @@ A **Roll** is anything you roll. There are six kinds, and every roll is exactly 
 | **Power roll** | An Action with the Power trait, and not the Signature or Save trait. It rolls your Power Modifier. |
 | **Signature roll** | An Action with the Signature trait, and not the Save trait. It rolls your Signature Modifier. |
 | **Attribute Action** | Any other Action that rolls: it rolls the Attribute Modifier named by its Body, Mind, Appeal or Instinct trait. A roll a card makes with an Attribute inside an Action (Break Free, Tumble, Rouse) is one too, unless the card names a skill ("Medicine Check"). |
+
+A [[Split]] Action is an Arms roll in Weapon mode or a Power roll in Power mode, depending on the mode you choose when you use it, unless it has the Save or Signature trait.
 
 **A Check, a Save or a DC.** A **Check** is something you try: you choose to act, and roll to see how it goes. A **Save** is something that happens to you: an effect, a hazard or another creature's Action reaches you, and you roll to resist it. When another creature acts against you with a roll of their own (a Shove), you don't roll: they roll against your [[Attribute DCs|Attribute DC]]. What each Attribute's Saves resist: [[The Four Attributes]].
 
@@ -150,7 +153,7 @@ The three values are what happens on its Tier 1 / Tier 2 / Tier 3 result: here 1
 
 An Action with the **Save** trait doesn't roll: each target rolls the Save the card names (its roll line says, for example, **Save: Instinct**). The DC comes from the Action's other traits: **11 + your Arms Modifier** for an [Arms, Save] Action, **11 + your Power Modifier** for a [Power, Save] Action, **11 + your Signature Modifier** for a [Save, Signature] Action, and for a [Save] Action that rolls an Attribute (such as [Body, Save]), **11 + that Attribute** (with two Attribute traits, the one you choose). These are your **Power DC**, your **Arms DC**, your **Signature DC** and the DC of an Attribute (your **Body DC**): a rule or a card can name one ("an Appeal Save against your Power DC").
 
-The tiers are the target's result: **Tier 1 is the worst for them**. A line for two Tiers is written **Tier 1 or 2**.
+The tiers are the target's result: **Tier 1 is the worst for them**. A line for two Tiers is written **Tier 1 or 2**. When an Action without the Save trait calls for a Save as part of a secondary effect, an Overcast, or an Overreach, that Save still follows the rules for [Save] Actions (such as Cover and Blinded) for that Save only.
 
 A [Save] Action has no Critical for you (a target's own Save can be one: see [[Saves]]). What would change your roll changes the target's Save instead, turned around:
 
@@ -260,6 +263,7 @@ Actions are written as cards. Every card has the same structure, from top to bot
 
 | Label | What the line is |
 |---|---|
+| **Prerequisite** | What you must have to take the Talent or feature; distinct from Requirement, which is checked when you use the Action. |
 | **Requirement** | What must be true to use the card (see [[Requirements]]). |
 | **Interrupt**, **Trigger** | The moment a [[Reactions\|Reaction]] answers. |
 | **Setup** | What happens before the rest of the Action (see [[Setup]]). |

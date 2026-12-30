@@ -9,9 +9,7 @@
    "level": 1,
    "talents": 2,
    "description": "<p>Select 1 Talent and 1 Talent with the Divine trait. (Retired in the rules; kept here to test Talent slots.)</p>",
-   "flavor": "Your bond with your god opens new paths.",
    "rules": [],
-   "rulesOn": true,
    "autoHover": ""
   },
   "flags": {}
@@ -25,9 +23,7 @@
    "category": "Paladin Feature",
    "level": 1,
    "description": "<p>At the start of each encounter, choose one ally. While you are within 3 squares of them, you and they gain 1 Boon on Saves. (Not automated: choose the ally and add the Boon by hand.)</p>",
-   "flavor": "Your watchful presence protects one soul above all.",
    "rules": [],
-   "rulesOn": true,
    "autoHover": ""
   },
   "flags": {}
@@ -41,9 +37,7 @@
    "category": "Paladin Feature",
    "level": 1,
    "description": "<p>When you heal an ally with Lay On Hands, your next Smite is Empowered 2. It is used up by that Smite. (Not automated.)</p>",
-   "flavor": "Mercy shown is mercy returned.",
    "rules": [],
-   "rulesOn": true,
    "autoHover": ""
   },
   "flags": {}
@@ -57,86 +51,35 @@
    "category": "Paladin Escalation",
    "level": 1,
    "description": "<p>While your Escalation is 2 or more, you and your allies in an Aura 3 around you gain 1 Boon on Saves against [Fear] Actions.</p>",
-   "settings": [
-    {
-     "type": "aura",
-     "auraSize": 3,
-     "auraWho": "allies",
-     "auraSelf": true,
-     "auraOutline": "#d4a62a",
-     "auraFill": "#d4a62a",
-     "fxUuid": "Compendium.twod12.effects.Item.Ibbi8Z9Uj1uuXOpX",
-     "minEscalation": 2
-    }
-   ],
-   "flavor": "Your watch does not end when the fighting starts.",
-   "escalationPassive": true,
    "rules": [
     {
-     "size": "3",
-     "inside": {
-      "carry": {
-       "on": true,
-       "who": "allies",
-       "self": true,
-       "fx": "Compendium.twod12.effects.Item.Ibbi8Z9Uj1uuXOpX",
-       "fxName": ""
-      },
-      "carry2": {
-       "who": "enemies",
-       "on": false,
-       "self": false,
-       "fx": "",
-       "fxName": ""
-      },
-      "heal": {
-       "on": false,
-       "who": "allies",
-       "self": true,
-       "formula": "1d4"
-      },
-      "ht": {
-       "gives": {
-        "on": false,
-        "fx": "",
-        "fxName": ""
-       },
-       "on": false,
-       "who": "all",
-       "self": false,
-       "entering": true,
-       "turn": true,
-       "movement": false,
-       "list": [
-        {
-         "dice": "1d6",
-         "pool": "B",
-         "sub": ""
-        }
-       ]
-      },
-      "diff": {
-       "on": false,
-       "who": "all",
-       "self": false
-      },
-      "guard": {
-       "on": false,
-       "self": false,
-       "who": "allies",
-       "formula": "@origin.pow"
+     "id": "r0",
+     "ruleType": "aura",
+     "size": 3,
+     "inside": [
+      {
+       "row": "givesEffect",
+       "affects": "allies",
+       "alsoOrigin": true,
+       "effect": {
+        "uuid": "Compendium.twod12.effects.Item.Ibbi8Z9Uj1uuXOpX"
+       }
       }
-     },
-     "show": true,
-     "outline": "#d4a62a",
-     "fill": "#d4a62a",
-     "id": "m0",
-     "kind": "aura",
-     "minEsc": 2
+     ],
+     "outlineColor": "#d4a62a",
+     "fillColor": "#d4a62a",
+     "when": [
+      {
+       "atLeast": [
+        "self:escalation",
+        2
+       ]
+      }
+     ]
     }
    ],
-   "rulesOn": true,
-   "autoHover": "Aura 3: Allies inside, and this creature, gain Divine Vigil (Boon against Fear). (while its Escalation is 2 or more)."
+   "escalationPassive": true,
+   "autoHover": "Aura 3: Allies inside, and this creature, gain Divine Vigil (Boon against Fear) (while their Escalation is 2 or more)."
   },
   "flags": {}
  },
@@ -149,10 +92,8 @@
    "category": "Paladin Escalation",
    "level": 1,
    "description": "<p>While your Escalation is 2 or more, when an ally within 5 squares becomes Bloodied, you gain 1 Boon on your next [Strike] Action. (Not automated.)</p>",
-   "flavor": "Every wound your friends take is written in the ledger.",
    "escalationPassive": true,
    "rules": [],
-   "rulesOn": true,
    "autoHover": ""
   },
   "flags": {}
@@ -166,29 +107,15 @@
    "category": "Archer Feature",
    "level": 1,
    "description": "<p>Choose one Projectile weapon, such as a bow or a crossbow. You start with **3 Mastery** with it, so its Weapon Technique is unlocked (see Mastery).</p>",
-   "settings": [
-    {
-     "type": "mastery",
-     "mstTrait": "projectile",
-     "mstValue": 3
-    }
-   ],
-   "flavor": "One weapon has been in your hands longer than any other.",
    "rules": [
     {
-     "mode": "mastery",
-     "weapon": "fists",
-     "wprop": "thrown",
-     "gl": "loses",
-     "prop": "nonthreatening",
-     "mprop": "projectile",
-     "mval": 3,
-     "id": "m0",
-     "kind": "weap",
-     "minEsc": 0
+     "id": "r0",
+     "ruleType": "changesAction",
+     "what": "startingMastery",
+     "masteryProperty": "projectile",
+     "masteryValue": 3
     }
    ],
-   "rulesOn": true,
    "autoHover": "Choose one weapon with the property Projectile: it starts at 3 Mastery."
   },
   "flags": {}
@@ -201,11 +128,9 @@
   "system": {
    "category": "Archer Escalation",
    "level": 1,
-   "description": "<p>While your Escalation is 2 or more, if you have not left your square since the start of your last turn, gain 1 Boon on [Shot, Strike] Actions until you leave your square.</p>",
-   "flavor": "The shot is worth waiting for.",
+   "description": "<p>While your Escalation is 2 or more, if you have not left your square since the start of your last turn, gain 1 Boon on [Projectile, Strike] Actions until you leave your square.</p>",
    "escalationPassive": true,
    "rules": [],
-   "rulesOn": true,
    "autoHover": ""
   },
   "flags": {}
@@ -224,7 +149,6 @@
    "automation": "bronze",
    "automationNote": "apply the Challenged effect from the compendium.",
    "rules": [],
-   "rulesOn": true,
    "autoHover": ""
   },
   "flags": {}
@@ -240,101 +164,31 @@
    "group": "combat",
    "theme": "Great Weapon",
    "description": "<p>When a [Melee, Strike, Weapon] Action you make with a Two-handed weapon deals damage on a Tier 3, it deals 2 more.</p>",
-   "settings": [
+   "rules": [
     {
-     "type": "bonusdamage",
-     "dmg": "2",
-     "dmgPool": "B",
-     "dmgSub": "",
-     "tiers": [
-      "t3"
+     "ruleType": "rolls",
+     "whoseRolls": "theirs",
+     "extraDamage": [
+      {
+       "dice": "2",
+       "pool": "B",
+       "tiers": [
+        3
+       ]
+      }
      ],
-     "text": "",
-     "fxUuid": "",
-     "all": [
-      "melee",
-      "strike",
-      "weapon",
-      "__twohanded"
+     "when": [
+      "action:trait:melee",
+      "action:trait:strike",
+      "action:trait:weapon",
+      "weapon:property:two-handed"
      ],
-     "any": [],
-     "none": []
+     "id": "r1"
     }
    ],
    "flavor": "Every swing carries the whole weight of the steel.",
    "automation": "gold",
-   "rules": [
-    {
-     "dir": "by",
-     "filter": {
-      "all": [
-       "melee",
-       "strike",
-       "weapon",
-       "__twohanded"
-      ],
-      "any": [],
-      "not": []
-     },
-     "attrs": [],
-     "from": [],
-     "vs": "any",
-     "uses": "every",
-     "sees": false,
-     "origin": "",
-     "bb": {
-      "on": false,
-      "boons": 0,
-      "banes": 0,
-      "name": "",
-      "byValue": false
-     },
-     "emp": {
-      "on": false,
-      "mode": "set",
-      "emp": 0,
-      "enf": 0
-     },
-     "dmg": {
-      "on": true,
-      "list": [
-       {
-        "dice": "2",
-        "pool": "B",
-        "sub": "",
-        "tiers": [
-         3
-        ],
-        "fx": "",
-        "fxName": "",
-        "text": ""
-       }
-      ]
-     },
-     "ign": {
-      "on": false,
-      "low": false,
-      "medium": false,
-      "high": false,
-      "range": "none",
-      "engaged": false,
-      "engagedTarget": false,
-      "coverLower": false,
-      "coverHigher": false,
-      "daunted": false
-     },
-     "note": {
-      "on": false,
-      "title": "",
-      "text": ""
-     },
-     "id": "m0",
-     "kind": "act",
-     "minEsc": 0
-    }
-   ],
-   "rulesOn": true,
-   "autoHover": "Their Rolls with [Melee, Strike, Weapon, Two-handed weapon] Actions: an extra 2 [V] damage on T3."
+   "autoHover": "Their [Melee, Strike, Weapon] Actions with a Two-handed weapon: +2 [V] damage on T3."
   },
   "flags": {}
  },
@@ -361,7 +215,6 @@
    "flavor": "You spin, and everything within reach feels the blade.",
    "automation": "gold",
    "rules": [],
-   "rulesOn": true,
    "autoHover": ""
   },
   "flags": {}
@@ -381,7 +234,6 @@
    "flavor": "The red haze settles, and you stop caring about pain.",
    "automation": "gold",
    "rules": [],
-   "rulesOn": true,
    "autoHover": ""
   },
   "flags": {}
@@ -400,31 +252,19 @@
    "actions": [
     "Compendium.twod12.actions.Item.lhig5RC8fK2Wj7LA"
    ],
-   "settings": [
+   "rules": [
     {
-     "type": "weaponprop",
-     "wpWhich": "fists",
-     "wpProp": "nonthreatening"
+     "ruleType": "changesAction",
+     "what": "weaponProperty",
+     "weapons": "fists",
+     "gainsOrLoses": "loses",
+     "property": "nonthreatening",
+     "id": "r1"
     }
    ],
    "flavor": "Your hands have won more fights than any blade.",
    "automation": "mithril",
-   "rules": [
-    {
-     "mode": "prop",
-     "weapon": "fists",
-     "wprop": "thrown",
-     "gl": "loses",
-     "prop": "nonthreatening",
-     "mprop": "projectile",
-     "mval": 3,
-     "id": "m0",
-     "kind": "weap",
-     "minEsc": 0
-    }
-   ],
-   "rulesOn": true,
-   "autoHover": "Its Fists don't have the property Non-threatening."
+   "autoHover": "Their Fists don't have the property Non-threatening."
   },
   "flags": {}
  },
@@ -452,7 +292,6 @@
    "flavor": "Your legs hit as hard as your fists.",
    "automation": "gold",
    "rules": [],
-   "rulesOn": true,
    "autoHover": ""
   },
   "flags": {}
@@ -474,7 +313,6 @@
    "automation": "mithril",
    "automationNote": "the Weapon Attack with its Boon as a granted use (the card's button); Low cover gives it no Bane (the effect's Ignores cover setting).",
    "rules": [],
-   "rulesOn": true,
    "autoHover": ""
   },
   "flags": {}
@@ -490,90 +328,22 @@
    "group": "combat",
    "theme": "Marksman",
    "description": "<p>With a @Book[Projectile]{Projectile} weapon, your far range has no Bane and your maximum range has 1 Bane instead of 2.</p>",
-   "settings": [
+   "rules": [
     {
-     "type": "ignore",
-     "ignoreRule": "rangeBane",
-     "all": [
-      "shot"
+     "ruleType": "rolls",
+     "whoseRolls": "theirs",
+     "ignores": {
+      "rangeBanes": "one"
+     },
+     "when": [
+      "action:trait:projectile"
      ],
-     "any": [],
-     "none": []
+     "id": "r1"
     }
    ],
    "flavor": "You pull a little further, and the arrow flies a little truer.",
    "automation": "gold",
-   "rules": [
-    {
-     "dir": "by",
-     "filter": {
-      "all": [
-       "shot"
-      ],
-      "any": [],
-      "not": []
-     },
-     "attrs": [],
-     "from": [],
-     "vs": "any",
-     "uses": "every",
-     "sees": false,
-     "origin": "",
-     "bb": {
-      "on": false,
-      "boons": 0,
-      "banes": 0,
-      "name": "",
-      "byValue": false
-     },
-     "emp": {
-      "on": false,
-      "mode": "set",
-      "emp": 0,
-      "enf": 0
-     },
-     "dmg": {
-      "on": false,
-      "list": [
-       {
-        "dice": "1d4",
-        "pool": "B",
-        "sub": "",
-        "tiers": [
-         1,
-         2,
-         3
-        ],
-        "fx": "",
-        "fxName": "",
-        "text": ""
-       }
-      ]
-     },
-     "ign": {
-      "on": true,
-      "low": false,
-      "medium": false,
-      "high": false,
-      "range": "one",
-      "engaged": false,
-      "engagedTarget": false,
-      "coverLower": false,
-      "coverHigher": false,
-      "daunted": false
-     },
-     "note": {
-      "on": false,
-      "title": "",
-      "text": ""
-     },
-     "id": "m0",
-     "kind": "act",
-     "minEsc": 0
-    }
-   ],
-   "rulesOn": true,
-   "autoHover": "Their Rolls with [Projectile] Actions: ignore one range Bane."
+   "autoHover": "Their [Projectile] Actions ignore one range Bane."
   },
   "flags": {}
  },
@@ -588,90 +358,22 @@
    "group": "combat",
    "theme": "Marksman",
    "description": "<p>Your [Ranged] Actions don't take the Banes for being Engaged.</p>",
-   "settings": [
+   "rules": [
     {
-     "type": "ignore",
-     "ignoreRule": "engagedSelf",
-     "all": [
-      "ranged"
+     "ruleType": "rolls",
+     "whoseRolls": "theirs",
+     "ignores": {
+      "engagedBane": true
+     },
+     "when": [
+      "action:trait:ranged"
      ],
-     "any": [],
-     "none": []
+     "id": "r1"
     }
    ],
    "flavor": "They are in your face. You are still calm.",
    "automation": "gold",
-   "rules": [
-    {
-     "dir": "by",
-     "filter": {
-      "all": [
-       "ranged"
-      ],
-      "any": [],
-      "not": []
-     },
-     "attrs": [],
-     "from": [],
-     "vs": "any",
-     "uses": "every",
-     "sees": false,
-     "origin": "",
-     "bb": {
-      "on": false,
-      "boons": 0,
-      "banes": 0,
-      "name": "",
-      "byValue": false
-     },
-     "emp": {
-      "on": false,
-      "mode": "set",
-      "emp": 0,
-      "enf": 0
-     },
-     "dmg": {
-      "on": false,
-      "list": [
-       {
-        "dice": "1d4",
-        "pool": "B",
-        "sub": "",
-        "tiers": [
-         1,
-         2,
-         3
-        ],
-        "fx": "",
-        "fxName": "",
-        "text": ""
-       }
-      ]
-     },
-     "ign": {
-      "on": true,
-      "low": false,
-      "medium": false,
-      "high": false,
-      "range": "none",
-      "engaged": true,
-      "engagedTarget": false,
-      "coverLower": false,
-      "coverHigher": false,
-      "daunted": false
-     },
-     "note": {
-      "on": false,
-      "title": "",
-      "text": ""
-     },
-     "id": "m0",
-     "kind": "act",
-     "minEsc": 0
-    }
-   ],
-   "rulesOn": true,
-   "autoHover": "Their Rolls with [Ranged] Actions: ignore the Engaged Bane."
+   "autoHover": "Their [Ranged] Actions ignore the Engaged Bane."
   },
   "flags": {}
  },
@@ -688,7 +390,6 @@
    "flavor": "Nothing slows you down once you start running.",
    "automation": "gold",
    "rules": [],
-   "rulesOn": true,
    "autoHover": ""
   },
   "flags": {}
@@ -708,7 +409,6 @@
    "flavor": "You drive through the line without stopping, and strike as you pass.",
    "automation": "silver",
    "rules": [],
-   "rulesOn": true,
    "autoHover": ""
   },
   "flags": {}
@@ -725,7 +425,7 @@
    "theme": "Divine",
    "traits": [
     "divine",
-    "magic"
+    "power"
    ],
    "description": "<p>Pick one blessing from the list below, related to a god you follow. You gain its Action. (More blessings will be added.)</p>",
    "choiceLabel": "Choose a blessing",
@@ -736,7 +436,6 @@
    "flavor": "A small gift from the god you follow.",
    "automation": "gold",
    "rules": [],
-   "rulesOn": true,
    "autoHover": ""
   },
   "flags": {}
@@ -771,7 +470,6 @@
    "flavor": "You lay a hand on the steel and bless it for what comes next.",
    "automation": "none",
    "rules": [],
-   "rulesOn": true,
    "autoHover": ""
   },
   "flags": {}
@@ -801,7 +499,6 @@
    "automation": "bronze",
    "automationNote": "ending the effect (the Rally Point button works).",
    "rules": [],
-   "rulesOn": true,
    "autoHover": ""
   },
   "flags": {}
@@ -826,7 +523,6 @@
    "flavor": "You have studied your craft longer than most.",
    "automation": "none",
    "rules": [],
-   "rulesOn": true,
    "autoHover": ""
   },
   "flags": {}
@@ -841,21 +537,11 @@
    "level": 1,
    "description": "<p>When you use a [Divine] Reaction (not Judge's 0R), you gain Guard equal to 1 + your Power Modifier.</p>",
    "flavor": "Each time you answer for an ally, your god's light settles on you like mail.",
-   "automation": "gold",
-   "automationNote": "the Guard (1 + Pow, the higher kept) each time you use a [Divine] Reaction, while your Escalation is 2 or more.",
-   "hooks": [
-    {
-     "kind": "reactionGuard",
-     "traits": [
-      "divine"
-     ],
-     "formula": "1+pow"
-    }
-   ],
+   "automation": "bronze",
+   "automationNote": "Not automated yet: gain the Guard (1 + your Power Modifier, the higher kept) by hand each time you use a [Divine] Reaction, while your Escalation is 2 or more. Its rule waits for a moment the engine doesn't have (a Reaction used).",
    "escalationPassive": true,
    "escalationRung": 2,
    "rules": [],
-   "rulesOn": true,
    "autoHover": ""
   },
   "flags": {}
@@ -869,22 +555,35 @@
    "category": "Paladin Escalation Passive",
    "level": 1,
    "description": "<p>The 1 AP use of Judge costs you 0 AP.</p>",
+   "rules": [
+    {
+     "ruleType": "changesAction",
+     "what": "apCost",
+     "toAp": 0,
+     "when": [
+      "action:name:judge",
+      {
+       "equals": [
+        "action:ap",
+        1
+       ]
+      },
+      {
+       "atLeast": [
+        "self:escalation",
+        2
+       ]
+      }
+     ],
+     "id": "r1"
+    }
+   ],
    "flavor": "Your eye passes from one guilty foe to the next, and your god's attention follows it.",
    "automation": "gold",
    "automationNote": "Judge's 1 AP Version costs 0 AP while your Escalation is 2 or more.",
-   "hooks": [
-    {
-     "kind": "apCost",
-     "markKind": "judge",
-     "ap": 1,
-     "cost": 0
-    }
-   ],
    "escalationPassive": true,
    "escalationRung": 2,
-   "rules": [],
-   "rulesOn": true,
-   "autoHover": ""
+   "autoHover": "Judge costs 0 AP instead of 1 AP (while their Escalation is 2 or more)."
   },
   "flags": {}
  },
@@ -896,14 +595,13 @@
   "system": {
    "category": "Paladin Escalation Passive",
    "level": 2,
-   "description": "<p>A creature Judged by you has its Speed reduced by 2 (to a minimum of 1).</p>",
+   "description": "<p>A creature Judged by you has their Speed reduced by 2 (to a minimum of 1).</p>",
    "flavor": "Your judgment hangs on your foe like a chain, and its steps drag.",
    "automation": "bronze",
    "automationNote": "the Speed of the creature you Judged: by hand (its Speed reduced by 2, to a minimum of 1).",
    "escalationPassive": true,
    "escalationRung": 4,
    "rules": [],
-   "rulesOn": true,
    "autoHover": ""
   },
   "flags": {}
@@ -916,20 +614,13 @@
   "system": {
    "category": "Paladin Escalation Passive",
    "level": 2,
-   "description": "<p>You gain 1 more Reaction Point when you regain AP. It pays only for [Divine] Reactions.</p>",
+   "description": "<p>When you regain AP, you also gain 1 AP that pays only for [Divine] Reactions. If you haven't spent it when your next turn starts, you lose it.</p>",
    "flavor": "The longer the fight lasts, the less escapes you: your guard is on two allies at once.",
    "automation": "silver",
-   "automationNote": "the second Reaction Point while your Escalation is 4 or more; that it pays only for [Divine] Reactions: by hand.",
-   "hooks": [
-    {
-     "kind": "rapMore",
-     "n": 1
-    }
-   ],
+   "automationNote": "the AP only for [Divine] Reactions, gained when you regain AP while your Escalation is 4 or more and lost when your turn starts (the diamond on the HUD); that it pays only for [Divine] Reactions: by hand.",
    "escalationPassive": true,
    "escalationRung": 4,
    "rules": [],
-   "rulesOn": true,
    "autoHover": ""
   },
   "flags": {}
@@ -946,19 +637,9 @@
    "flavor": "Your god's light carries you: wherever you are needed, you are already there.",
    "automation": "silver",
    "automationNote": "a [Divine] Action you use shows \"Setup: You Advance 3\" with its button while your Escalation is 6 or more; once on your turn: by hand.",
-   "hooks": [
-    {
-     "kind": "setupAdvance",
-     "traits": [
-      "divine"
-     ],
-     "n": 3
-    }
-   ],
    "escalationPassive": true,
    "escalationRung": 6,
    "rules": [],
-   "rulesOn": true,
    "autoHover": ""
   },
   "flags": {}
@@ -972,22 +653,35 @@
    "category": "Archer Escalation Passive",
    "level": 1,
    "description": "<p>The @Book[Lean]{Lean} Action costs you 0 AP.</p>",
+   "rules": [
+    {
+     "ruleType": "changesAction",
+     "what": "apCost",
+     "toAp": 0,
+     "when": [
+      "action:name:lean",
+      {
+       "equals": [
+        "action:ap",
+        1
+       ]
+      },
+      {
+       "atLeast": [
+        "self:escalation",
+        2
+       ]
+      }
+     ],
+     "id": "r1"
+    }
+   ],
    "flavor": "A wall is a quiver's best friend: you are out, the arrow is gone, and you are back.",
    "automation": "gold",
    "automationNote": "Lean costs 0 AP while your Escalation is 2 or more.",
-   "hooks": [
-    {
-     "kind": "apCost",
-     "basic": "leaning",
-     "ap": 1,
-     "cost": 0
-    }
-   ],
    "escalationPassive": true,
    "escalationRung": 2,
-   "rules": [],
-   "rulesOn": true,
-   "autoHover": ""
+   "autoHover": "Lean costs 0 AP instead of 1 AP (while their Escalation is 2 or more)."
   },
   "flags": {}
  },
@@ -1001,18 +695,11 @@
    "level": 1,
    "description": "<p>Once on each of your turns, when you use a [Melee, Strike] Action after a [Ranged, Strike] Action this turn, or a [Ranged, Strike] Action after a [Melee, Strike] Action this turn, it gains 1 Boon.</p>",
    "flavor": "Arrow, knife, arrow: each sets up the next.",
-   "automation": "gold",
-   "automationNote": "the Boon in the roll dialog, once on each of your turns, on a [Melee, Strike] after a [Ranged, Strike] (or the reverse) this turn, while your Escalation is 2 or more.",
-   "hooks": [
-    {
-     "kind": "alternateBoon",
-     "boons": 1
-    }
-   ],
+   "automation": "bronze",
+   "automationNote": "Not automated yet: add the Boon by hand, once on each of your turns, on a [Melee, Strike] Action after a [Ranged, Strike] one this turn (or the reverse), while your Escalation is 2 or more. Its rule waits for a fact the engine doesn't have (the last Strike's traits).",
    "escalationPassive": true,
    "escalationRung": 2,
    "rules": [],
-   "rulesOn": true,
    "autoHover": ""
   },
   "flags": {}
@@ -1029,15 +716,9 @@
    "flavor": "Your friends have learned where not to stand, and you have learned to shoot past their ears.",
    "automation": "gold",
    "automationNote": "your allies give your targets no Cover, and no Field Bane for a target Engaged with an ally, while your Escalation is 4 or more.",
-   "hooks": [
-    {
-     "kind": "clearLines"
-    }
-   ],
    "escalationPassive": true,
    "escalationRung": 4,
    "rules": [],
-   "rulesOn": true,
    "autoHover": ""
   },
   "flags": {}
@@ -1050,19 +731,13 @@
   "system": {
    "category": "Archer Escalation Passive",
    "level": 2,
-   "description": "<p>Once a round, when you get a Tier 3 with a [Ranged, Strike] Action against a creature, one ally who threatens it can spend 1R to make a Basic Attack (1A) against it.</p>",
+   "description": "<p>Once a round, when you get a Tier 3 with a [Ranged, Strike] Action against a creature, one ally who threatens them can spend 1R to make a Basic Attack against them.</p>",
    "flavor": "Your arrow staggers the foe, and your ally's blade is already coming.",
    "automation": "bronze",
    "automationNote": "on a Tier 3 of a [Ranged, Strike] Action, a line on the card names the allies who threaten the target; the ally's Basic Attack (1R) by hand, once a round.",
-   "hooks": [
-    {
-     "kind": "openingShot"
-    }
-   ],
    "escalationPassive": true,
    "escalationRung": 4,
    "rules": [],
-   "rulesOn": true,
    "autoHover": ""
   },
   "flags": {}
@@ -1079,16 +754,9 @@
    "flavor": "By now your hands move faster than you can think: there is always one more arrow in the air.",
    "automation": "gold",
    "automationNote": "the first [Strike] that deals [W] on each of your turns deals 1[W] more (the damage roll), while your Escalation is 6.",
-   "hooks": [
-    {
-     "kind": "moreW",
-     "n": 1
-    }
-   ],
    "escalationPassive": true,
    "escalationRung": 6,
    "rules": [],
-   "rulesOn": true,
    "autoHover": ""
   },
   "flags": {}
@@ -1102,20 +770,28 @@
    "category": "Archer Escalation Passive",
    "level": 3,
    "description": "<p>Each Evade of yours moves you 1 more square, and your Evades can enter Difficult Terrain.</p>",
+   "rules": [
+    {
+     "ruleType": "changesAction",
+     "what": "evadeSquares",
+     "squares": 1,
+     "when": [
+      {
+       "atLeast": [
+        "self:escalation",
+        6
+       ]
+      }
+     ],
+     "id": "r1"
+    }
+   ],
    "flavor": "Nothing on this field is as fast as you are now.",
    "automation": "silver",
    "automationNote": "each Evade button moves you 1 more square while your Escalation is 6; entering Difficult Terrain with an Evade by hand.",
-   "hooks": [
-    {
-     "kind": "evadeMore",
-     "n": 1
-    }
-   ],
    "escalationPassive": true,
    "escalationRung": 6,
-   "rules": [],
-   "rulesOn": true,
-   "autoHover": ""
+   "autoHover": "Evade moves +1 square (while their Escalation is 6 or more)."
   },
   "flags": {}
  }

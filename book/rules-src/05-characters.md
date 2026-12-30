@@ -50,7 +50,7 @@ Each class has a **level list**: what you gain at each level (Features, Actions 
 At level 1, every class's list gives you one Skill Talent. Besides what the list gives, you have your skill points, two Knowledge subjects and your folk feature.
 
 > [!tbd]
-> Only level 1 is in the book for now.
+> Levels 1 and 2 are in the book for now.
 
 ### Talents
 
@@ -61,7 +61,7 @@ A **Talent** is a feature any character can take, apart from their class. The le
 Every Talent has a **category**, written on its card (**Combat Talent**, **Skill Talent**). A card that names a category means the Talents of that category you have: "one of your Combat Talents".
 
 > [!tbd]
-> Only two groups of Talents are written: the playtest PCs' Talents (the [[Playtest Talents]] document) and the first Skill Talents ([[Skill Talents]]). **Every other Talent slot stays empty.**
+> Only the first Combat Talents (the [[Playtest Talents]] document) and the first [[Skill Talents]] are written for now. **Every other Talent slot stays empty.**
 
 ### Stages
 

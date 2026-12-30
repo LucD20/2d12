@@ -11,12 +11,12 @@
    "frequency": "Round",
    "cost": "1 AP",
    "traits": [
-    "witch",
     "power",
     "save",
     "focus",
+    "innate",
     "spell",
-    "innate"
+    "witch"
    ],
    "distance": "6 sq.",
    "target": "One enemy",
@@ -37,7 +37,18 @@
      "label": "Tier 3",
      "text": "No effect."
     }
-   ]
+   ],
+   "overcast": {
+    "school": [
+     "carry"
+    ],
+    "stretches": [
+     {
+      "surge": 1,
+      "text": "While the target is Riled by this spell, Obscured doesn't apply to your Actions against them."
+     }
+    ]
+   }
   },
   {
    "name": "Lay a Hex",
@@ -140,7 +151,7 @@
     },
     {
      "label": "Strained",
-     "text": "On Tier 3, the target's Low, Medium or High Cover against your allies' Actions is reduced by 1 level (EoT)."
+     "text": "On Tier 3, the target's Low, Medium or High Cover against you and your allies' Actions is reduced by 1 level (EoT)."
     }
    ],
    "overcast": {
@@ -178,15 +189,15 @@
     },
     {
      "label": "Tier 1",
-     "text": "The first [Move] Action the target uses on their turn costs 1 extra AP, or they fall Prone after their first square and the Action ends, as the target chooses (2 rounds)."
+     "text": "For 2 rounds, the first time on each of the target's turns they move with an Action, they take [R] 1d6! Ps or fall Prone after their first square and the Action ends, as they choose."
     },
     {
      "label": "Tier 2",
-     "text": "As Tier 1, but 1 round."
+     "text": "As Tier 1, for 1 round."
     },
     {
      "label": "Tier 3",
-     "text": "The target's next [Move] Action costs 1 extra square to start (EoT)."
+     "text": "The target's next movement with an Action costs 1 extra square to start (EoT)."
     }
    ],
    "overcast": {
@@ -197,7 +208,7 @@
     "stretches": [
      {
       "surge": 1,
-      "text": "Before the target falls Prone from this curse, you can Slide them 1."
+      "text": "Before the target falls Prone from this spell, you can Slide them 1."
      }
     ]
    }
@@ -226,29 +237,30 @@
     },
     {
      "label": "Tier 1",
-     "text": "While you hold this spell, the target's Speed can't exceed yours, and whenever you become Prone or Hindered, the target gains the same condition, for as long as yours lasts (2 rounds)."
+     "text": "For 2 rounds, while woven, the target's Speed can't exceed yours (without this spell's bonus). Whenever an enemy's Action makes you Prone, the target falls Prone; whenever one makes you Hindered, the target gains the same Hindered (until yours ends or the spell ends)."
     },
     {
      "label": "Tier 2",
-     "text": "While you hold this spell, the target's Speed can't exceed yours (2 rounds)."
+     "text": "For 2 rounds, while woven, the target's Speed can't exceed yours (without this spell's bonus)."
     },
     {
      "label": "Tier 3",
-     "text": "No effect."
+     "text": "No effect (the spell isn't held [Woven])."
     },
     {
      "label": "Special",
-     "text": "While you hold this spell and the target's Speed (before this spell limits it) is higher than yours (without this bonus), you have +1 Speed (Support)."
+     "text": "While woven, if the target's Speed (before this spell limits it) is higher than yours (without this bonus), you have +1 Speed (Support)."
     }
    ],
    "overcast": {
     "school": [
-     "carry"
+     "carry",
+     "echo"
     ],
     "stretches": [
      {
       "surge": 1,
-      "text": "Whenever the target uses a [Move] Action while held, you may Evade 1 (once per round)."
+      "text": "While woven, once a round after the target finishes moving with an Action, you can Evade 1."
      }
     ]
    }
@@ -276,11 +288,11 @@
     },
     {
      "label": "Tier 1",
-     "text": "[R] 2d6! Ps; the target's [Strike] Actions deal 3 less damage (min 0) and the target is Exhausted 1 (2 rounds)."
+     "text": "[R] 2d6! Ps; for 2 rounds, the target's [Strike] Actions deal 3 less damage to each target (minimum 0), and the target is Hindered 1 and takes 1 Bane on all Rolls."
     },
     {
      "label": "Tier 2",
-     "text": "[R] 1d8! Ps; the target's [Strike] Actions deal 3 less damage (min 0) (1 round)."
+     "text": "[R] 1d8! Ps; for 1 round, the target's [Strike] Actions deal 3 less damage to each target (minimum 0)."
     },
     {
      "label": "Tier 3",
@@ -295,10 +307,23 @@
     "stretches": [
      {
       "surge": 1,
-      "text": "Target can't use Evade while the spell lasts."
+      "text": "The target can't use Evade while this spell lasts (EoT on Tier 3)."
      }
     ]
    }
+  },
+  {
+   "name": "Coven's Due",
+   "category": "Witch Feature",
+   "level": 2,
+   "flavor": "Every stumble under your curse sharpens your grip on the fight.",
+   "cost": "Passive",
+   "body": [
+    {
+     "label": "Passive",
+     "text": "Once an encounter, when an enemy gets a Tier 1 on a Save against one of your [Witch] Actions, or on any roll or Save while suffering from a condition or ongoing effect from one of your [Witch] Actions, your Escalation increases by 1."
+    }
+   ]
   }
  ]
 }

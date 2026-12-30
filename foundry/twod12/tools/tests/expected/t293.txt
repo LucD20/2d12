@@ -39,7 +39,7 @@ its square blocks Line of Effect, its walls only movement; a line to it isn't bl
 --- Shared Burden
 Oath of Burden marks: true bound | words: is the Bound Ally of | ring gold: d2a75a judge red: b3261e
 its own place: T1 | Judge's: Q
-Bear the Blow: true interrupt {"moment":"damage","when":["source:direct","target:mark:bound",{"atMost":["target:distance",1]}]} target shareHalfUnresisted | 0R: 0 | its chain: @Guard[1|self:yes]
+Bear the Blow: true interrupt {"moment":"damage","when":["source:direct","target:mark:bound",{"atMost":["target:distance",1]}]} target shareHalfUnresisted | 0R: 1 | its chain: @Guard[1|self:yes]
 split by type (9 Sl, 5 Ho, 1): [["B","Sl",5],["M","H",3],["B","",1]] [["B","Sl",4],["M","H",2]] | nothing made or lost: true
 with Half first: [3,2,1] | buckets: {"first":{"B":{"l":3,"n":0},"M":{"l":0,"n":2}},"rest":{"B":{"l":2,"n":0},"M":{"l":0,"n":1}}} | no Resistance or Immunity on yours: {"resist":{},"immune":[],"weak":{"Co":2}}
 buckets keep Nonlethal: {"B":{"l":4,"n":4},"M":{"l":0,"n":0}}
@@ -52,7 +52,7 @@ who it can reach (2 squares, Line of Effect from the target, not the user or an 
 --- the book's rules
 Break Free's Check: {"attr":"instinct","mod":3,"dc":15} | a tie is Body: body | an old Immobilized (immobileDc): 14 | none stored: 13
 it rolls (actions.mjs): true | Gold: gold | no Immobilized DC left in the code: true
-EoE: Lasts until EoE. | true | Kindle: true
+EoE: Lasts until EoE. | true | Fire Gate: true
 [Melee]'s text: These Actions target creatures in close combat. Normally uses your Reach as the Distance.
 --- v0.0.476 (Lucas's checklist on v0.0.475)
 the squares are clicked on the map, no button each: true | one Cancel: 1 | Enter never picks a square: true

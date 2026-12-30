@@ -60,10 +60,10 @@ console.log(`${same} of ${acts.length} the same | not: ${diff.join("; ")}`);
 console.log("  (Divine Retribution is a Split Action: two Versions per cost; Hide has no Version and gets one; v0.0.409: an Art's Modes are not in the text format yet)");
 
 console.log("--- filling an Action keeps what the text doesn't hold");
-// v0.0.409 (pack F2): the old Smite (Effects on each Version, 3 AP steps) left with pack R's Paladin; Lantern of Faith's Effects and Bulwark of Faith's steps
-const lan = acts.find(d => d.name === "Lantern of Faith").system, back = G.cardSystem(G.parseCard(G.cardText("Lantern of Faith", lan)), lan).system;
+// v0.0.409 (pack F2): Smite's Effects (3 AP Afterglow) and Bulwark of Faith's steps
+const smi = acts.find(d => d.name === "Smite").system, back = G.cardSystem(G.parseCard(G.cardText("Smite", smi)), smi).system;
 const bw = acts.find(d => d.name === "Bulwark of Faith").system, bwb = G.cardSystem(G.parseCard(G.cardText("Bulwark of Faith", bw)), bw).system;
-console.log("Lantern of Faith: its Effects kept:", back.versions.map(x => x.fx.all.length).join(","), "| Bulwark of Faith's steps kept:", bwb.versions[0].after === bw.versions[0].after);
+console.log("Smite: its Effects kept:", back.versions.map(x => x.fx.all.length).join(","), "| Bulwark of Faith's steps kept:", bwb.versions[0].after === bw.versions[0].after);
 const shove = acts.find(d => d.name === "Shove").system, sb = G.cardSystem(G.parseCard(G.cardText("Shove", shove)), shove).system;
 console.log("Shove (not written with Lucas yet): its buttons stay buttons, no steps added:", sb.versions.every(x => !x.after) && sb.versions.some(x => /@Move\[/.test(`${x.x2}${x.x3}`)));
 

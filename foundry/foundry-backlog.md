@@ -6,6 +6,16 @@ Current version: **v0.1.28**. Tests: `node tools/tests/run.mjs` (723 tests; test
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
+## PACK-ZENITH PARSER BACKLOG (2026-12-29, holistic audit)
+
+Foundry card parser / data-model items deferred from `pack-zenith`:
+
+- [ ] **`Wall` area in `cardgen.mjs`:** support `Wall N` area parsing and map-placement shape (chain of contiguous squares).
+- [ ] **`overreach`:** parse and render `overreach` (`cost` + `text`) on spell cards, and apply its unreduced Nonlethal Resolve cost after resolution.
+- [ ] **Repeatable Overcast stretches (`"each": true`):** allow buying an Overcast stretch marked `"each": true` more than once per casting (Twin Sigils, Veil Wall).
+- [ ] **`Hoarfrost` parenthetical damage:** parse conditional alternate damage lines (`[V] 1d4! Co (or [V] 1d6! Co).`) in `cardgen.mjs` / `load.mjs`.
+- [ ] **`Spell Snag` `Action DC`:** support `Power vs. Action DC` as a roll target in `cardgen.mjs` / roll resolution.
+
 ## FOUND BY THE TEST RESET (2026-12-28, on v0.1.23; the 14 bugs fixed in v0.1.24, `pack-test-reset`; not tried in Foundry)
 
 Each one in full (what, where, how to see it, how sure): `test-reset/bugs-<group>.md`. Seen by the headless tests, not in Foundry. The ids in brackets are the tests that were red.
@@ -204,7 +214,7 @@ He approved all 19 fixes. How to build each, its files, risks and tests: `book/a
 - [x] **(v0.0.980, 981)** **Senses on a [Save] Action with no area, and Cover when it is [Ranged]** (`book/rules-backlog.md`, SENSES AND [SAVE] ACTIONS WITH A TARGET).
 - [x] **(v0.0.982)** **Frays of Sleep: 3 less damage**, and a card's "(1 round)" and "(2 rounds)" Effects are one effect (they added up).
 - [x] **(v0.0.978)** **Rules text (book first):** Riled loses "Its twin, for Body and Instinct, is Winded."; Dwarves don't take Bulky from Heavy armor (only Bulky).
-- [ ] **Pyre Burst used twice:** Lucas retests; nothing changed. **Fault Line's strength:** still discussed.
+- [ ] **Pyre Burst used twice:** Lucas retests; nothing changed. **Fault Line's strength:** damage trimmed to `[V] 1d8! / 1d6! / 1d4! Bl` on `pack-zenith` (book + `party1-playtest.mjs`).
 
 ## PLACES IN THE TURN ORDER (Lucas, 2026-12-24; in the book, Chapter 2; the places built in v0.1.21)
 

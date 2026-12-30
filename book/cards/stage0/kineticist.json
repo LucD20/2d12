@@ -34,9 +34,10 @@
    "frequency": "At-will",
    "cost": "1 AP",
    "traits": [
-    "kineticist",
     "power",
-    "strike"
+    "ranged",
+    "strike",
+    "kineticist"
    ],
    "distance": "3 sq.",
    "target": "One creature",
@@ -207,9 +208,8 @@
    "cost": "2 or 3 AP",
    "traits": [
     "power",
-    "area",
     "save",
-    "focus",
+    "area",
     "spell"
    ],
    "distance": "4 sq.",
@@ -227,11 +227,11 @@
      "body": [
       {
        "label": "Tier 1",
-       "text": "[V] 2 + 1d6! Bl; Prone."
+       "text": "[V] 1d8! Bl; Prone."
       },
       {
        "label": "Tier 2",
-       "text": "[V] 2 + 1d4! Bl."
+       "text": "[V] 1d6! Bl."
       },
       {
        "label": "Tier 3",
@@ -249,11 +249,11 @@
      "body": [
       {
        "label": "Tier 1",
-       "text": "[V] 2 + 1d6! Bl; Prone."
+       "text": "[V] 1d8! Bl; Prone."
       },
       {
        "label": "Tier 2",
-       "text": "[V] 2 + 1d4! Bl."
+       "text": "[V] 1d6! Bl."
       },
       {
        "label": "Tier 3",
@@ -261,7 +261,7 @@
       },
       {
        "label": "Effect",
-       "text": "The Line becomes Difficult Terrain (2 rounds), plus raise a **Stone Slab** in one empty square of the Line (it ends with the Line; blocks movement and Line of Effect, gives Cover like a wall; its Defenses are your Power DC; breaks if one Action deals 5+ damage)."
+       "text": "For 2 rounds, the Line becomes Difficult Terrain, and you raise a **Stone Slab** [Wall: Full 1, 5 or 2 AP] in one empty square of the Line (it ends with the Line)."
       }
      ]
     }
@@ -274,7 +274,7 @@
     "stretches": [
      {
       "surge": 1,
-      "text": "Raise a second **Stone Slab** in another empty square of the Line."
+      "text": "Raise a **Stone Slab** [Wall: Full 1, 5 or 2 AP] in an empty square of the Line (a second one on the 3 AP Version; it ends with the Line)."
      }
     ]
    }
@@ -314,17 +314,18 @@
     },
     {
      "label": "Effect",
-     "text": "The square the target occupies becomes Difficult Terrain (2 rounds)."
+     "text": "One square the target occupies, chosen by you, on solid ground becomes Difficult Terrain (2 rounds)."
     }
    ],
    "overcast": {
     "school": [
-     "carry"
+     "carry",
+     "echo"
     ],
     "stretches": [
      {
       "surge": 1,
-      "text": "Also affects one enemy adjacent to the target."
+      "text": "Target a second creature adjacent to the first and within Distance."
      }
     ]
    }
@@ -348,15 +349,29 @@
    "body": [
     {
      "label": "Effect",
-     "text": "For 1 round, the Area is **[OT: Obscured]**, and whenever a creature inside it uses an Action that doesn't move them, they take **[V] 2 Fi** after the Action resolves (once, its Linked Actions included)."
+     "text": "For 1 round, the Area is [OT: Obscured], and whenever a creature inside it spends AP on an Action on their turn during which they don't leave their square, they take [V] 2 Fi after the Action resolves."
     }
    ],
    "overcast": {
     "school": [
      "carry",
-     "echo"
+     "echo",
+     "safe"
     ]
    }
+  },
+  {
+   "name": "Elemental Surge",
+   "category": "Kineticist Feature",
+   "level": 2,
+   "flavor": "The elements answer harder when you push the Gate wide.",
+   "cost": "Passive",
+   "body": [
+    {
+     "label": "Passive",
+     "text": "Once an encounter, when one of your [Kineticist] Actions or a spell of your active Gate's Path affects 2 or more enemies, or you use [[Channel Elements]] to switch to a different active Gate, your Escalation increases by 1."
+    }
+   ]
   }
  ]
 }

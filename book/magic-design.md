@@ -723,7 +723,7 @@ His words: "there is a lot of notes that are more of designing notes than for pl
 
 **Costs and reach.**
 - Most spells cost no Surge; a stronger one costs 1 to 3 (69). Only spells spend Surge at Stage 0; martial classes get uses from class upgrades, from level 4 (68).
-- Encounter and Daily spells will share their uses, the Zenith. Not decided: the uses at each Stage, and whether these spells also cost Surge (139).
+- Encounter and Daily Zeniths share uses per class (starting at level 3); repeats allowed; some Zenith spells also print a Surge cost (139; Lucas, 2026-12-28). **Written** (Chapters 2, 10).
 - A spell meant to reach far prints three distances, usually 6 / 12 / 18, and has [Ranged] (138, 156).
 
 **Summons.** One Summon spell for each Path, each Path 1 • Conjuration 1 (44, 62).

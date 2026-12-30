@@ -47,7 +47,7 @@ Your class, or a Talent, **opens** Paths and Schools for you, at rank 1 each.
 **You know one spell for each rank you have,** in Paths and Schools together: with Fire 2 and Evocation 1, you know three. Each time you gain a rank, choose a spell whose ranks you meet; if there is none, the choice waits until there is one. Spells a class or a feature gives you by name, such as an [[Innate]] spell, don't count toward this number.
 
 > [!tbd]
-> There is no way yet to replace a spell you know. The Talents that open a Path or a School are not written yet.
+> There is no way yet to replace a spell you know.
 
 ### Ranks
 
@@ -69,7 +69,7 @@ A spell with the **Innate** trait can be cast without its ranks. It is still a s
 
 **A casting is noticed.** Every creature that can perceive you knows that you are casting, and on whom. The same goes for a spell with an Area or with no target. **Subtle** hides the casting; whatever the spell does can still be seen.
 
-**Knowing the spell.** When you notice a casting, you know the spell's Path if your rank in it is at least the one the spell writes, and its School the same way. If you meet every rank, you know which spell it is. This takes no roll and no Action. Noticing a casting doesn't let you stop it: only an Action or a Talent that says so does.
+**Knowing the spell.** When you notice a casting, you know the spell's Path if your rank in it is at least the casting's, and its School the same way. If you meet every rank, you know which spell it is. This takes no roll and no Action. Noticing a casting doesn't let you stop it: only an Action or a Talent that says so does.
 
 ### Spells and Range
 
@@ -79,12 +79,14 @@ A spell follows the rules for [Ranged] Actions (Doomed while [[Engaged]], the Pr
 
 ## Surge
 
-Every PC has **Surge**, but only spells spend it.
+Every PC has **Surge**; spells and some Talents spend it.
 
-- **Start:** you start every encounter with Surge equal to your Escalation (see [[Escalation]]). Medium and Heavy armor lower it (see [[Armor Categories and Drawbacks]]).
+- **Start:** you start every encounter with Surge equal to your Escalation (see [[Escalation]]). Medium and Heavy armor raise the Surge cost of spells (see [[Armor Categories and Drawbacks]]).
 - **Gaining:** at the start of every round after the first, if you aren't Unconscious, you gain 1 Surge. You also gain 1 whenever a Critical or any other effect raises your Escalation; a raise that does nothing because your Escalation is already 6 gives none.
-- **Spending:** spending Surge doesn't lower your Escalation. A spell that costs Surge writes the cost beside its AP ("2 AP · 1 Surge"), and each stretch has its own (see [[Overcast]]).
-- **The end:** your Surge is gone when the encounter ends.
+- **Spending:** spending Surge doesn't lower your Escalation. An Action that costs Surge writes the cost beside its AP or Reaction cost ("2 AP · 1 Surge", "1R · 1 Surge", "0R · 1 Surge"), and each spell stretch has its own (see [[Overcast]]).
+- **The end:** your encounter Surge is gone when the encounter ends (outside an encounter, see [[Magic Outside an Encounter]]).
+
+**Zenith spells.** A spell with the **Encounter Zenith** or **Daily Zenith** Frequency spends one of your [[Zenith]] uses of that kind. A Zenith spell may also print a Surge cost beside its AP, and you still pay Surge to [[Overcast]] it.
 
 **An NPC that casts spells** has no Escalation. Unless their entry says otherwise, they start an encounter with 1 Surge and gain 1 at the start of every round after the first.
 
@@ -95,14 +97,21 @@ With ranks above the ones a spell writes, you can cast a stronger version of it.
 - **Carry** (1 Surge): +2 squares to the spell's Distance, in every range band it has.
 - **Echo** (1 Surge): +1 round to every duration the spell writes in rounds.
 - **Safe** (1 Surge): its damage, a [[Lingering]] included, affects only your enemies. Its other effects (terrain, other conditions, movement) still affect every creature. A card can also have Safe without a cost.
-- **A spell's own stretches** write their price: "**+2 Surge:** ...".
+- **Heighten** (1 Surge): for rules that compare ranks, this casting counts as up to **2 ranks higher** in its Path or its School (your choice), never above your own rank in it. Any spell can use Heighten even if its Overcast line doesn't list it.
+- **A spell's own stretches** write their price: "**+2 Surge:** ...". A stretch that writes **each** ("**+1 Surge each:** ...") can be bought more than once, with a spare rank and its Surge each time.
 
-**Each stretch needs a rank of its own above the spell's:** in its School for Carry, Echo and Safe, in its Path for the spell's own stretches. When the spell writes several Paths or Schools, a rank above in any of them will do. You can buy Carry or Echo more than once, with a rank and 1 Surge each time.
+**Each stretch needs a rank of its own above the spell's:** in its School for Carry, Echo and Safe, in its Path for the spell's own stretches, and in the chosen Path or School for Heighten. When the spell writes several Paths or Schools, a rank above in any of them will do. You can buy Carry, Echo or Heighten more than once, with a rank and 1 Surge each time.
 
 **The most you can spend.** In one casting, you can spend Surge on stretches up to your **Escalation minus 1**. The cost printed beside the spell's AP doesn't count. An NPC uses the number of the round in place of their Escalation.
 
 > [!example]
-> Lana has Fire 2 and Evocation 2 and casts [[Fire Bolt]] (Fire 1 • Evocation 1). She has one rank to spare in each: one for Carry, and one for the bolt's own stretch, a second target. Each costs 1 Surge. At Escalation 3 she can spend 2 on stretches, so she buys both. At Escalation 2 she would have to choose.
+> Lana has Fire 2 and Evocation 2 and casts [[Fire Bolt]] (Fire 1 • Evocation 1). She has one rank to spare in each: one for Carry, and one for the bolt's own stretch, a splash on a nearby creature. Each costs 1 Surge. At Escalation 3 she can spend 2 on stretches, so she buys both. At Escalation 2 she would have to choose.
+
+### Counter
+
+To **Counter** a spell or magical effect, this casting's rank (the highest of its Path and School ranks, including Heighten) must be at least the target effect's rank (including any Heighten the target effect used, or 1 for a non-spell magical effect with no printed rank). If a card names specific ranks, such as **Counter (Water vs. Fire)**, compare those ranks instead.
+
+When a Reaction checks whether you can Counter a spell, if you know the spell (your ranks in its Path and School are at least its base ranks), you learn whether you can Counter it and how much Heighten is needed before deciding to react.
 
 ## Overreach
 
@@ -110,12 +119,9 @@ A few spells have an **Overreach** line: something more, for a price. You can us
 
 You pay after the casting and every Reaction to it are resolved, even if the spell did nothing. This damage ignores [[Guard]], and nothing reduces it.
 
-> [!tbd]
-> No spell with an Overreach line is written yet.
-
 ## Held Magic
 
-[Woven] and [Sustained] spells stay only while you **hold** them.
+[Woven] and [Sustained] spells stay only while you **hold** them. On a card, **while woven** and **while sustained** mean while you hold that spell.
 
 - **Woven.** You can hold one [Woven] spell at a time: casting another ends the first. It lasts as long as its card says, or until the encounter ends if it doesn't say.
 - **Sustained.** A [Sustained] spell lasts 1 round. On each of your turns after the one you cast it in, you can pay **1 AP**, once, to make it last 1 more round. You can pay at any point of the turn, or with the AP you regain at its end (see [[Action Points]]): if you still haven't paid then, the spell ends, whatever rounds it has left. Paying is not an Action. You can hold as many [Sustained] spells as you can pay for.
@@ -139,7 +145,70 @@ A **summon** is a creature that one of your spells brings to fight for you. The 
 
 ## Magic Outside an Encounter
 
-You can't cast spells outside an encounter, and you have no Surge there.
+Combat spells can't be cast outside an encounter, and **Out-of-Combat Spells** can't be cast during an encounter. Only Out-of-Combat Spells and **Small Magic** work outside an encounter.
+
+### Qualifying and Casting
+
+An Out-of-Combat Spell prints **one Path or one School** with its minimum rank (such as **Fire 1** or **Abjuration 1**), or both. You can cast an Out-of-Combat Spell you know whose ranks you meet; a Kineticist's open Gates let them cast Out-of-Combat Spells of those Paths without meeting School requirements and without an active Gate. A **Lost** Out-of-Combat Spell can't be chosen at level-up: the GM hands it out as a discovery or reward. Casting outside an encounter never grants [[Mastery]].
+
+Casting takes **10 minutes** unless the card says otherwise. A casting is noticed unless it has [[Subtle]]. Any skill Check called for by an Out-of-Combat Spell is always **rolled** (never Routine), and a failed Check follows [[Trying Again]].
+
+### Surge Outside an Encounter
+
+Outside an encounter, you have an out-of-combat Surge pool equal to your party's **[[Momentum]]** (0 to 4). It refills to your Momentum whenever the party overcomes an encounter or scene that would grant Momentum (even if Momentum is already 4), and drops to match Momentum whenever Momentum falls (such as after a Rest, Sleep, retreat, or a PC going Down).
+
+An Out-of-Combat Spell prints its Surge cost (0 to 3); armor drawbacks don't apply outside an encounter, and Surge is spent whether a Check succeeds or fails. Out-of-Combat Spells have no Overcast ladders: a printed **+N Surge** option costs only that Surge (no spare rank needed), while higher-rank lines unlock automatically once you meet the printed rank.
+
+### One Lasting Spell
+
+You can maintain at most **one lasting Out-of-Combat Spell** at a time: casting a second lasting one ends the first, unless a spell says its effect stays permanently. A lasting Out-of-Combat Spell is not Held Magic (it doesn't end when an encounter starts or ends, when you cast a [Woven] spell, or when you become Bloodied, Strained, or Down).
+
+Out-of-Combat Spells are not meant for combat encounters: they never grant combat bonuses, Cover, Walls, or encounter terrain effects. The GM may allow a physical or navigational effect already in place to remain as part of the scene (such as a vine bridge from [[Briar-Weave]] or a [[Waymark]]), and the GM has the final say.
+
+### Small Magic
+
+Every Path you have opened gives you its **Small Magic** at no cost for roleplay. Small Magic is flavor only: it never grants a Boon, replaces a Check, distracts a wary creature, or affects an encounter. Any light it makes is cosmetic only (enough to read a page in your hand; it never creates Bright or Dim light on the map or lifts Darkness, Obscured, or Hidden).
+
+| Path | Small Magic |
+|---|---|
+| **Fire** | Light or snuff a candle or tinder, warm a cup, send up sparks. |
+| **Air** | Stir a breeze, dry a cloak, carry a whisper across a quiet room. |
+| **Water** | Chill or clean a cup of water, freeze a thimble of ice, shake rain from your gear. |
+| **Earth** | Dust off boots, leave a chalk mark on stone, lift a pebble to your hand. |
+| **Astral** | Trace a faint glowing sign in the air, sense whether an object in hand is magical (not what it does), make ink dry instantly. |
+| **Death** | Dim a nearby candle, chill the air in your square, preserve a cut flower or scrap of meat for a day. |
+| **Nature** | Open a bud, calm a nervous pet, scent the air with herbs or pine. |
+| **Veil** | Shift the color of a ribbon or sleeve, hum a faint phantom note, conjure a palm-sized illusion that vanishes on touch. |
+
+### Out-of-Combat Spells
+
+@@CARD:Camp Alarm@@
+
+@@CARD:Ember Hearth@@
+
+@@CARD:Tide's Breath@@
+
+@@CARD:Thistledown@@
+
+@@CARD:Lodestone Anchor@@
+
+@@CARD:Briar-Weave@@
+
+@@CARD:Waymark@@
+
+@@CARD:Shadow-Curtain@@
+
+@@CARD:Phantom Prop@@
+
+@@CARD:Makeshift Gear@@
+
+@@CARD:Light-Stone@@
+
+@@CARD:Searing-Etch@@
+
+@@CARD:Resin & Slick@@
+
+@@CARD:Mind-Slate@@
 
 ## The First Spells
 
@@ -164,3 +233,45 @@ Any caster who meets their ranks can choose these. A class's own spells are in i
 @@CARD:Borrowed Pace@@
 
 @@CARD:Frays of Sleep@@
+
+@@CARD:Hoarfrost@@
+
+@@CARD:Shatter Spear@@
+
+@@CARD:Flash Flood@@
+
+@@CARD:Rime Barrier@@
+
+@@CARD:Brittle Frost@@
+
+@@CARD:Twin Sigils@@
+
+@@CARD:Earth Uppercut@@
+
+@@CARD:Phantom Double@@
+
+@@CARD:Hollow Siphon@@
+
+@@CARD:Wind Ward@@
+
+@@CARD:Root Anchor@@
+
+@@CARD:Briar Snare@@
+
+@@CARD:Slipstream@@
+
+@@CARD:Veil Wall@@
+
+@@CARD:Arc Lightning@@
+
+@@CARD:Grave Toll@@
+
+@@CARD:False Omen@@
+
+@@CARD:Stone Aegis@@
+
+@@CARD:Spell Snag@@
+
+@@CARD:Death's Reprieve@@
+
+@@CARD:Mirror Flicker@@

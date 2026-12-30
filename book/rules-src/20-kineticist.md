@@ -24,6 +24,7 @@ The Kineticist fights in stances. At the start of an encounter you activate one 
 | Level | You gain | You choose |
 |---|---|---|
 | 1 | Channel Elements, your open Gates' Elemental Blast and Gate Feature | Dual or Single Gate, one spell for each Gate, a Skill Talent |
+| 2 | Elemental Surge | a Combat Talent, an Out-of-Combat Spell |
 
 ## Level 1
 
@@ -53,6 +54,20 @@ You know **one spell for each Gate** you opened (see [[Getting Magic]]): choose 
 ### Skill Talent
 
 Choose one Skill Talent (see [[Talents]]).
+
+## Level 2
+
+### Elemental Surge
+
+@@CARD:Elemental Surge@@
+
+### Combat Talent
+
+Choose one Combat Talent (see [[Talents]]).
+
+### Out-of-Combat Spell
+
+Choose one Out-of-Combat Spell of one of your open Gates' Paths (see [[Spells]]).
 
 ## The Gates
 

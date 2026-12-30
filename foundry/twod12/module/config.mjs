@@ -26,6 +26,7 @@ const actionTraits = sortObj({
   mind: "Mind",
   move: "Move",
   nonlethal: "Nonlethal",
+  phantom: "Phantom",
   paladin: "Paladin",   // v0.0.522: the class trait of every Paladin Action
   ranged: "Ranged",
   save: "Save",
@@ -35,10 +36,11 @@ const actionTraits = sortObj({
   strike: "Strike",
   unsighted: "Unsighted",   // v0.0.815 (the book, Chapter 7): needs no sight, so Blinded doesn't Doom its Rolls
   visual: "Visual",   // v0.1.4 (the book, Chapter 7): works by being seen
+  unbound: "Unbound",
   unfailing: "Unfailing",   // v0.0.453 (playtest 6; the book, Chapter 7): a Tier 1 doesn't spend its Frequency
   weapon: "Weapon",
   // the book, 2026-12-01 (magic's playtest trial, Chapter 10; the Sorcerer); 2026-12-15: Path and School live on the bar (TWOD12.paths / TWOD12.schools), not in actionTraits
-  innate: "Innate", kineticist: "Kineticist", scoundrel: "Scoundrel", sorcerer: "Sorcerer", spell: "Spell", sustained: "Sustained", witch: "Witch", woven: "Woven"
+  illusion: "Illusion", innate: "Innate", kineticist: "Kineticist", scoundrel: "Scoundrel", sorcerer: "Sorcerer", spell: "Spell", spellweave: "Spellweave", sustained: "Sustained", witch: "Witch", woven: "Woven"
 });
 const weaponTraits = sortObj({ barehanded: "Barehanded", concealable: "Concealable", firearm: "Firearm", light: "Light", long: "Long", melee: "Melee", strung: "Strung", nonthreatening: "Non-threatening", projectile: "Projectile", puncture: "Puncture", ranged: "Ranged", relocate: "Relocate", reload: "Reload", shield: "Shield", shove: "Shove", thrown: "Thrown", tool: "Tool", trip: "Trip", twohanded: "Two-handed", unassuming: "Unassuming", vicious: "Vicious" });
 
@@ -144,6 +146,7 @@ export const TWOD12 = {
     "Goblin",   // the Bestiary's rebuild (2026-11-25): the Goblin Sneak's Tag (Shriek and Scatter keys on it)
     "Holy",
     "Humanoid",
+    "Metal",
     "Ogre",   // the Bestiary's rebuild: the Ogre Chieftain's Tag
     "Ooze",
     "Plant",
@@ -158,6 +161,7 @@ export const TWOD12 = {
     light: "A small melee weapon held in one hand: in your off hand it takes 1 Bane instead of 2 (Hands). Some Actions need one (Darting Blade).",
     strung: "Held in one hand and drawn with the other: [Strike, Weapon] Actions with it take 3 Banes while your other hand holds something. Never the off-hand Banes.",
     nonlethal: "Deals Nonlethal damage by default. Taking a Bane makes it deal Lethal damage instead.",
+    phantom: "Deals Phantom damage: Nonlethal damage that can't be switched to Lethal or ordinary Nonlethal; removed (and Minion ticks restored, unless dead) when the dealer goes Down or when the encounter ends.",
     body: "Rolls Body.",
     mind: "Rolls Mind.",
     appeal: "Rolls Appeal.",
@@ -168,7 +172,7 @@ export const TWOD12 = {
     subtleh: "On a [Spell], removes Handle only.",
     subtlei: "On a [Spell], removes Incanted only.",
     signature: "Rolls your Signature Modifier (the higher of Arms and Power). It keeps its other traits: with Weapon it still needs a weapon.",   // v0.0.873: the book (Chapter 7); nothing is added to the damage
-    split: "Two modes, Weapon and Power: choose one each time you use it. In that mode it takes the mode's trait and is an Action of that mode for every rule (a Weapon Action needs a weapon; a Power Action doesn't). Frequency, target, trigger and Critical are shared; the damage and traits are the mode's.",
+    split: "Two modes, Weapon and Power: choose one each time you use it. In that mode it takes the mode's traits and is an Action of that mode for every rule (an Arms, Weapon Action in Weapon mode; a Power Action in Power mode). Frequency, cost, target, and trigger are shared.",
     fear: "No rules of its own: other features refer to it.",
     archer: "A class trait: an Archer Action, one the Archer class gives. No rules of its own: other rules, Features and Talents refer to it.",   // v0.0.522
     paladin: "A class trait: a Paladin Action, one the Paladin class gives. No rules of its own: other rules, Features and Talents refer to it.",
@@ -179,12 +183,15 @@ export const TWOD12 = {
     woven: "Held magic: you hold one [Woven] spell at a time (casting another ends the first). It ends when you become Bloodied or Strained, go Down, or the encounter ends; you can end it on your turn for 0 AP.",
     sustained: "Held magic: it lasts 1 round. Once on each of your later turns, 1 AP makes it last 1 more round. It ends when you become Bloodied or Strained, go Down, or the encounter ends.",
     spell: "A spell (Chapter 10): a Power Action with a Path and a School on its bar. Has Magical, and Handle and Incanted unless Subtle removes them.",
+    spellweave: "Modifies the next [Spell] Action you cast this turn. A casting can only benefit from one [Spellweave] Action: using another before casting replaces the first.",
+    illusion: "Tricks your senses directly: knowing an Action is an Illusion doesn't stop your eyes or mind from reacting to it. If you noticed the casting and know the spell (your Path and School ranks meet the casting's), you gain 1 Boon on Saves against it and its rolls against you take 1 Bane; being told doesn't grant this.",
     innate: "A spell you can use without its ranks; it still counts as a spell of its Path and School.",
     lastgasp: "A Reaction that answers your own fall (You go Down): it happens by itself as you go Down, even if you die or fall Unconscious, unless you can't use it then (Staggered (Reactions), its Frequency spent); it needn't perceive the creature that took you Down. Assess reveals it.",
     auditory: "Works by being heard. It can't target or affect a creature that can't hear you, such as one that is Deafened or Unconscious (Hearing: 10 squares, stopped by a thick wall). It still needs Line of Effect, unless the Action says otherwise.",
-    visual: "Works by being seen. It can't target or affect a creature that can't see you, such as one that is Blinded, or one you are Hidden or Unsensed to. It still needs Line of Effect, unless the Action says otherwise.",
+    visual: "Works by being seen. It can't target or affect a creature that can't see you (or the effect, if it is placed on the map), such as one that is Blinded, or one to whom you (or the effect) are Hidden or Unsensed. It still needs Line of Effect, unless the Action says otherwise.",
     unsighted: "Needs no sight: while you are Blinded, its Rolls aren't Doomed by Blinded (still Doomed against a creature Hidden to you). Saves need no trait.",
-    unfailing: "When its roll gets a Tier 1, that use doesn't count toward its Frequency: you can use it again, but not this turn. You still spend its AP, and its Tier 1 still happens.",
+    unbound: "Can't be ended with Dismiss, and you can't use the Action that created it again while your earlier Unbound effect is still active.",
+    unfailing: "When its roll gets a Tier 1, that use doesn't count toward its Frequency: you can use it again, but not this turn. You still spend its AP and other costs, and its Tier 1 still happens.",
     focus: "Requires concentration. This is not a mechanic by itself, but some features affect your ability to concentrate.",
     weapon:
       "Requires a weapon you wield: the Action deals its damage ([W]) and uses its properties, Mastery and Techniques. It doesn't decide the roll: Arms, Power or Signature does.",   // v0.0.541
@@ -212,7 +219,7 @@ export const TWOD12 = {
   grantOnChoices: { "": "never", t1: "a Tier 1 or more", t2: "a Tier 2 or more", t3: "a Tier 3", crit: "a Critical", all: "any result" },
   coverLevels: { low: "Low", medium: "Medium", high: "High" },   // v0.0.266 (Lucas, Aim): the "Ignores cover" setting's levels
   // v0.0.301 (PACK BB; book Ch. 1, Named Boons and Banes): the names that carry a limit of 2 (none: they always add up)
-  bbNames: { "": "no name", field: "Field", pressure: "Pressure", support: "Support", item: "Item" },
+  bbNames: { "": "no name", field: "Field", environment: "Environment", pressure: "Pressure", support: "Support", item: "Item" },
   // TWOD12.effectSettings retired in v0.0.606 (Pack 2): the ten rule types (TYPES in fxrules.mjs) are the single source of truth.
   // v0.0.243 (pack R): the moments a class's Escalation hook names (once an encounter, +1 Escalation): Kindled Wrath, Thrill of the Kill.
   // v0.0.320 (pack AU part 2; book, Chapter 1 Resist, Weak and Immune; Bestiary, Elite Escalation): the kinds of a Resist setting, and the extra uses
@@ -230,7 +237,7 @@ export const TWOD12 = {
     { key: "attack", label: "Attack", names: ["Basic Attack", "Charge", "Raise Shield", "Reload", "Weapon Attack"] },
     { key: "movement", label: "Movement", names: ["Advance", "Break Free", "Climb", "Crawl", "Drop Prone", "Evade", "Sneak", "Stand", "Tumble"] },
     { key: "control", label: "Control", names: ["Demoralize", "Feint", "Grab", "Haul", "Relocate", "Shove", "Trip"] },
-    { key: "utility", label: "Utility", names: ["Assess", "Hide", "Interact", "Lean", "Leaning", "Point Out", "Regrip", "Release", "Rouse", "Seek", "Shake Off", "Steel Yourself", "Tend"] }   // v0.0.513: the Hide package
+    { key: "utility", label: "Utility", names: ["Assess", "Dismiss", "Hide", "Interact", "Lean", "Leaning", "Point Out", "Regrip", "Release", "Rouse", "Seek", "Shake Off", "Steel Yourself", "Tend"] }   // v0.0.513: the Hide package
   ],
   // v0.0.514 (Lucas on v0.0.513: "The Basic tab on the HUD is very cluttered, lets try to make 5 columns ... aiming to keep the same amount of actions per
   // column"): the HUD's Basic tab in five groups of five or six (the sheet keeps basicGroups); a Basic Action in none goes to the last one
@@ -239,7 +246,7 @@ export const TWOD12 = {
     { key: "movement", label: "Movement", names: ["Advance", "Break Free", "Climb", "Crawl", "Drop Prone", "Evade", "Stand", "Tumble"] },
     { key: "control", label: "Control", names: ["Demoralize", "Feint", "Grab", "Haul", "Relocate", "Shove", "Trip"] },
     { key: "stealth", label: "Stealth", names: ["Hide", "Lean", "Leaning", "Point Out", "Seek", "Sneak"] },
-    { key: "utility", label: "Utility", names: ["Assess", "Interact", "Rouse", "Shake Off", "Steel Yourself", "Tend"] }
+    { key: "utility", label: "Utility", names: ["Assess", "Dismiss", "Interact", "Rouse", "Shake Off", "Steel Yourself", "Tend"] }
   ],
   // v0.0.189 (Lucas, after Draw Steel's Codex): how much of a card Foundry does for you, as a chip on the card. "" shows nothing.
   // v0.0.355 (PACK ACTION-SHEET; the audit's D21, D22): the highest Escalation, read by the Action sheet's Escalation field and a rule's "Works"
@@ -275,8 +282,8 @@ export const TWOD12 = {
     { key: "roll", label: "Roll", traits: ["appeal", "arms", "body", "instinct", "mind", "power", "save", "signature", "split"] },
     { key: "requires", label: "Requires", traits: ["firearm", "handle", "incanted", "melee", "projectile", "ranged", "weapon"] },   // v0.0.541: Weapon only needs a weapon
     { key: "kind", label: "Kind", traits: ["area", "chain", "move", "strike"] },
-    { key: "damage", label: "Damage", traits: ["nonlethal"] },
-    { key: "keywords", label: "Keywords", traits: ["archer", "auditory", "divine", "fear", "focus", "innate", "kineticist", "magical", "paladin", "scoundrel", "sorcerer", "spell", "sustained", "subtle", "subtleh", "subtlei", "unfailing", "unsighted", "visual", "witch", "woven", "lastgasp"] }   // v0.0.522: archer, paladin (the class traits)
+    { key: "damage", label: "Damage", traits: ["nonlethal", "phantom"] },
+    { key: "keywords", label: "Keywords", traits: ["archer", "auditory", "divine", "fear", "focus", "illusion", "innate", "kineticist", "magical", "paladin", "scoundrel", "sorcerer", "spell", "spellweave", "sustained", "subtle", "subtleh", "subtlei", "unbound", "unfailing", "unsighted", "visual", "witch", "woven", "lastgasp"] }   // v0.0.522: archer, paladin (the class traits)
   ],
   // The Bestiary (book: bestiary.html; v0.0.163, refit by E3 in v0.0.181, re-fitted to pack R by R-bestiary in v0.0.240: book/ruler/bestiary-r.json): an NPC is a role plus a rating for each number.
   //   attr: the Medium Attribute; hb: the Health Base; defense: the Medium Defense; cv: the Combat Value at the party's Stage, one Stage below, two Stages below

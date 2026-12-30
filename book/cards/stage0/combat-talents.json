@@ -1,0 +1,428 @@
+{
+ "_about": "Stage 0 Combat Talents (Level 2 pass, 2026-12-29). Organized into 6 named groups: Melee, Ranged, Defense, Tactics, Magic, Domain. Read by book/rules-src/22-talents.md.",
+ "structure": 2,
+ "cards": [
+  {
+   "name": "Sundering Blow",
+   "category": "Combat Talent",
+   "level": 2,
+   "talent": {
+    "group": "combat",
+    "theme": "Melee"
+   },
+   "flavor": "You drive your weapon straight through the barrier and into whoever was hiding behind it.",
+   "frequency": "Round",
+   "cost": "2 AP · 1 Surge",
+   "traits": [
+    "arms",
+    "melee",
+    "weapon",
+    "strike"
+   ],
+   "distance": "Weapon",
+   "target": "One creature or one square of a solid [Wall]",
+   "body": [
+    {
+     "label": "Requirement",
+     "text": "You wield a Melee weapon that deals Blunt damage."
+    },
+    {
+     "label": "Special",
+     "text": "If you target a square of a solid created [Wall] (created during this encounter), it breaks automatically (no roll), and you may make this Strike against one creature in a square adjacent to the broken square that is farther from you than the broken square (ignoring your weapon's Range for that square and ignoring Cover from the rest of that Wall)."
+    },
+    {
+     "label": "Attack",
+     "text": "Arms vs. Armor Defense"
+    },
+    {
+     "label": "Tier 1",
+     "text": "[V] 1d4!."
+    },
+    {
+     "label": "Tier 2",
+     "text": "[V] 1[W] + 1[D] + [Mod]."
+    },
+    {
+     "label": "Tier 3",
+     "text": "[V] 1[W] + 2[D] + [Mod]; Pushed 2."
+    },
+    {
+     "label": "Critical",
+     "text": "[V] 1d10!; Prone."
+    }
+   ]
+  },
+  {
+   "name": "Interpose",
+   "category": "Combat Talent",
+   "level": 2,
+   "talent": {
+    "group": "combat",
+    "theme": "Defense"
+   },
+   "flavor": "You throw yourself into the line of fire and shove your ally clear.",
+   "frequency": "Encounter",
+   "cost": "1R · 1 Surge",
+   "traits": [
+    "move"
+   ],
+   "distance": "2 sq.",
+   "target": "One ally",
+   "body": [
+    {
+     "label": "Interrupt",
+     "text": "An enemy uses an Action with no [Area] trait that targets the target and not you."
+    },
+    {
+     "label": "Effect",
+     "text": "You Advance up to 2 squares (ignoring Difficult Terrain, without triggering Reactions) into the target's square and Reposition them 1 square into an unoccupied square of your choice; if they can't be moved or you can't fit in their space, you instead move into an unoccupied square adjacent to them (you must be able to reach their square or an unoccupied adjacent square). You become the Action's target in place of that ally (it still resolves against you even if you are outside its Distance or Line of Effect), and reduce that Action's damage to you by 3 (minimum 0)."
+    }
+   ]
+  },
+  {
+   "name": "Pinning Fire",
+   "category": "Combat Talent",
+   "level": 2,
+   "talent": {
+    "group": "combat",
+    "theme": "Ranged"
+   },
+   "flavor": "You hold your breath on the killing ground and wait for the first fool to step into it.",
+   "frequency": "Round",
+   "cost": "1 AP · 1 Surge",
+   "traits": [
+    "arms",
+    "ranged",
+    "weapon",
+    "area",
+    "focus"
+   ],
+   "distance": "Weapon (Normal range)",
+   "area": "1 Emanation",
+   "target": "One square",
+   "body": [
+    {
+     "label": "Effect",
+     "text": "For 1 round (until you take this shot or the round ends; ends early if you go Down), when an enemy you can target would enter or move within the Area using a [Move] Action or Evade, or would use a [Ranged] or [Spell] Action while in the Area, you can make a Ranged Basic Attack against them as an Interrupt (0 AP, no Reaction spent; counts as a Linked Action). On a Tier 2 or 3, if they were moving, their movement ends in that square; otherwise that Action takes 1 Bane (Pressure)."
+    }
+   ]
+  },
+  {
+   "name": "Footwork Lure",
+   "category": "Combat Talent",
+   "level": 2,
+   "talent": {
+    "group": "combat",
+    "theme": "Tactics"
+   },
+   "flavor": "A half-step back draws them off balance right into the space you left.",
+   "frequency": "Round",
+   "cost": "1 AP",
+   "traits": [
+    "arms",
+    "melee",
+    "weapon",
+    "strike"
+   ],
+   "distance": "Weapon",
+   "target": "One creature",
+   "body": [
+    {
+     "label": "Attack",
+     "text": "Arms vs. Armor Defense"
+    },
+    {
+     "label": "Tier 1",
+     "text": "0."
+    },
+    {
+     "label": "Tier 2",
+     "text": "[V] 1[W] + [Mod]."
+    },
+    {
+     "label": "Tier 3",
+     "text": "[V] 1[W] + [Mod]."
+    },
+    {
+     "label": "Effect",
+     "text": "On a Tier 2 or 3, you may Evade 1; if you do and the target is adjacent to the square you just left, they are Slid 1 into it (for a larger creature, so their space includes that square, if they fit)."
+    }
+   ]
+  },
+  {
+   "name": "Arcane Initiate",
+   "category": "Combat Talent",
+   "level": 2,
+   "talent": {
+    "group": "combat",
+    "theme": "Magic"
+   },
+   "flavor": "You open a first door into the weave and bring one spell back through it.",
+   "cost": "Passive",
+   "body": [
+    {
+     "label": "Prerequisite",
+     "text": "You don't already have this Talent (limit 1 pick in Stage 0)."
+    },
+    {
+     "label": "Passive",
+     "text": "Choose one Path or one School you don't already have: you open it at rank 1. Choose one Rank 1 spell with Frequency Round or Turn from that Path or School (even without its other half): you know it as an Encounter spell (its Frequency becomes Encounter)."
+    }
+   ]
+  },
+  {
+   "name": "Veiled Cast",
+   "category": "Combat Talent",
+   "level": 2,
+   "talent": {
+    "group": "combat",
+    "theme": "Magic"
+   },
+   "flavor": "You fold the spell into a half-truth: harder to read, easier to land, and gone the moment you fall.",
+   "frequency": "Round",
+   "cost": "1 AP · 1 Surge",
+   "traits": [
+    "focus",
+    "spellweave",
+    "subtle"
+   ],
+   "target": "You",
+   "body": [
+    {
+     "label": "Prerequisite",
+     "text": "Veil 1."
+    },
+    {
+     "label": "Effect",
+     "text": "Modify the next [Spell] Action you cast this turn that makes a roll or calls for a Save and deals non-Phantom damage: you gain 2 Boons on its roll (or targets take 2 Banes (Pressure) on its Save), and its direct damage (not an Overreach cost or Lingering) becomes Phantom damage."
+    }
+   ]
+  },
+  {
+   "name": "Storm Domain",
+   "category": "Combat Talent",
+   "level": 2,
+   "talent": {
+    "group": "combat",
+    "theme": "Domain"
+   },
+   "flavor": "You carry the fury of the squall, drawn from a storm-swept home, a sea oath, or a sky god.",
+   "cost": "Passive",
+   "body": [
+    {
+     "label": "Passive",
+     "text": "You gain the Action [[Tempest Strike]]."
+    }
+   ]
+  },
+  {
+   "name": "Tempest Strike",
+   "category": "Combat Talent",
+   "level": 2,
+   "talent": {
+    "group": "combat",
+    "theme": "Domain"
+   },
+   "flavor": "Lightning cracks along the blow and the shockwave throws everyone nearby off their feet.",
+   "frequency": "Round",
+   "cost": "1 AP · 1 Surge",
+   "traits": [
+    "divine",
+    "melee",
+    "split",
+    "strike"
+   ],
+   "target": "One creature",
+   "body": [
+    {
+     "label": "Effect",
+     "text": "On a Tier 2 or 3, the target is Pushed 2; then every enemy that was adjacent to the target before the Push is Pushed 1, away from the target's starting space."
+    }
+   ],
+   "blocks": [
+    {
+     "heading": "Weapon mode",
+     "distance": "Weapon",
+     "body": [
+      {
+       "label": "Attack",
+       "text": "Arms vs. Armor Defense"
+      },
+      {
+       "label": "Tier 1",
+       "text": "[V] 1[D] El."
+      },
+      {
+       "label": "Tier 2",
+       "text": "[V] 1[W] + [Mod] El."
+      },
+      {
+       "label": "Tier 3",
+       "text": "[V] 1[W] + 1[D] + [Mod] El."
+      }
+     ]
+    },
+    {
+     "heading": "Power mode",
+     "distance": "Reach",
+     "body": [
+      {
+       "label": "Attack",
+       "text": "Power vs. Armor Defense"
+      },
+      {
+       "label": "Tier 1",
+       "text": "[V] 1d4! El."
+      },
+      {
+       "label": "Tier 2",
+       "text": "[V] 1d8! + [Mod] El."
+      },
+      {
+       "label": "Tier 3",
+       "text": "[V] 2d8! + [Mod] El."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Goading Mark",
+   "category": "Combat Talent",
+   "level": 2,
+   "talent": {
+    "group": "combat",
+    "theme": "Tactics"
+   },
+   "flavor": "You dare them to look away, and step in the instant they do.",
+   "frequency": "Round",
+   "cost": "1 AP",
+   "traits": [
+    "appeal",
+    "mind"
+   ],
+   "distance": "6 sq.",
+   "target": "One enemy",
+   "body": [
+    {
+     "label": "Special",
+     "text": "Before you roll, choose how you do it: with a look or a gesture, this Action gains [[Visual]]; with your voice or another noise, it gains [[Auditory]]."
+    },
+    {
+     "label": "Roll",
+     "text": "Appeal or Mind vs. Mind DC"
+    },
+    {
+     "label": "Tier 1",
+     "text": "No effect."
+    },
+    {
+     "label": "Tier 2",
+     "text": "Target is Provoked 1 by you for 1 round."
+    },
+    {
+     "label": "Tier 3",
+     "text": "Target is Provoked 2 by you for 1 round."
+    },
+    {
+     "label": "Effect",
+     "text": "While the target is Provoked by you from this Action, once, after they resolve an Action against an ally (and not you), you can immediately Advance 2, ending closer to them (0 AP, no Reaction spent)."
+    }
+   ]
+  },
+  {
+   "name": "Cleave Through",
+   "category": "Combat Talent",
+   "level": 2,
+   "talent": {
+    "group": "combat",
+    "theme": "Melee"
+   },
+   "flavor": "The momentum of the kill carries your blade straight into the next foe.",
+   "frequency": "Round",
+   "cost": "0R · 1 Surge",
+   "traits": [],
+   "target": "You",
+   "body": [
+    {
+     "label": "Trigger",
+     "text": "On your turn, your [Melee, Strike] Action puts an enemy Down."
+    },
+    {
+     "label": "Setup",
+     "text": "You Advance up to 2 squares."
+    },
+    {
+     "label": "Effect",
+     "text": "Make a Basic Attack with a Melee weapon against a different enemy within its Range (counts as a Linked Action)."
+    }
+   ]
+  },
+  {
+   "name": "Defy",
+   "category": "Combat Talent",
+   "level": 2,
+   "talent": {
+    "group": "combat",
+    "theme": "Defense"
+   },
+   "flavor": "You plant your heels and refuse to give ground.",
+   "frequency": "Round",
+   "cost": "1R · 1 Surge",
+   "traits": [
+    "focus"
+   ],
+   "target": "You",
+   "body": [
+    {
+     "label": "Interrupt",
+     "text": "You would make a Save."
+    },
+    {
+     "label": "Effect",
+     "text": "That Save is Favored, and on a Tier 2 or 3 you ignore any Forced Movement or Prone from that Action or effect."
+    }
+   ]
+  },
+  {
+   "name": "Hearth Domain",
+   "category": "Combat Talent",
+   "level": 2,
+   "talent": {
+    "group": "combat",
+    "theme": "Domain"
+   },
+   "flavor": "You carry the warmth of the hearth, drawn from a home vow, a healer's oath, or a sun god.",
+   "cost": "Passive",
+   "body": [
+    {
+     "label": "Passive",
+     "text": "You gain the Action [[Hearthward]]."
+    }
+   ]
+  },
+  {
+   "name": "Hearthward",
+   "category": "Combat Talent",
+   "level": 2,
+   "talent": {
+    "group": "combat",
+    "theme": "Domain"
+   },
+   "flavor": "A ring of steady warmth settles over the ground, steeling every hand within it.",
+   "frequency": "Encounter",
+   "cost": "1 AP · 1 Surge",
+   "traits": [
+    "area",
+    "divine"
+   ],
+   "area": "1 Emanation",
+   "body": [
+    {
+     "label": "Effect",
+     "text": "For 1 round, you and your allies in the Area gain 1 Boon (Support) on Saves. Once per creature while it lasts, when you or an ally would take damage from an enemy or a hazard while in the Area, reduce that damage by 3 (minimum 0)."
+    }
+   ]
+  }
+ ]
+}

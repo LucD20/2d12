@@ -312,6 +312,17 @@
       "foundry": { "basic": "stand", "automation": "gold", "img": "icons/svg/up.svg" }
     },
     {
+      "name": "Dismiss",
+      "category": "Basic Action",
+      "flavor": "You let the weave slacken and the magic unravels.",
+      "traits": ["subtle"],
+      "frequency": "At-will",
+      "versions": [
+        { "ap": 1, "effects": "End one ongoing spell or [Magical] effect you created, including Lingering or conditions from your spells (needs no sight or Line of Effect). The whole effect ends for every creature, enemies included, unless its card says otherwise. You can't Dismiss an [Unbound] effect." }
+      ],
+      "notes": "Held magic ([Woven] and [Sustained] spells) can still be ended on your turn for 0 AP (Chapter 10, Held Magic)."
+    },
+    {
       "name": "Drop Prone",
       "category": "Basic Action",
       "flavor": "You throw yourself flat.",

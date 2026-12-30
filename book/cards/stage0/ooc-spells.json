@@ -1,0 +1,417 @@
+{
+ "_about": "Stage 0 Out-of-Combat Spells (2026-12-29). Read by book/rules-src/10-magic.md (Magic Outside an Encounter). Each prints one Path or one School (or both), casting time, Surge cost, Duration, and optional Surge or rank-unlock lines.",
+ "structure": 2,
+ "cards": [
+  {
+   "name": "Camp Alarm",
+   "category": "Out-of-Combat Spell",
+   "level": 1,
+   "ranks": "Abjuration 1",
+   "flavor": "An invisible thread of warning loops the camp, waiting for a stranger's boot.",
+   "cost": "1 hour · 0 Surge",
+   "traits": [
+    "spell"
+   ],
+   "body": [
+    {
+     "label": "Duration",
+     "text": "Lasting (until your next Sleep)."
+    },
+    {
+     "label": "Effect",
+     "text": "You ward a camp or room up to 10 squares from you (spreading around corners, stopped by solid walls and closed doors). When any Small or larger creature you didn't designate enters the warded area, it rings a loud chime audible throughout the area and nearby, waking anyone asleep nearby and alerting the intruder too."
+    },
+    {
+     "label": "Check",
+     "text": "Craft DC 13 (you or an ally helping you set the ward rolls). On a Tier 2 or 3, the ward alerts only you silently instead of ringing aloud."
+    },
+    {
+     "label": "+1 Surge",
+     "text": "If the Check gets a Tier 2 or 3, the ward silently alerts your allies in the warded area too."
+    },
+    {
+     "label": "Abjuration 3",
+     "text": "Casting time becomes 10 minutes."
+    }
+   ]
+  },
+  {
+   "name": "Ember Hearth",
+   "category": "Out-of-Combat Spell",
+   "level": 1,
+   "ranks": "Fire 1",
+   "flavor": "A steady ember wakes without wood or smoke and keeps the dark at bay.",
+   "cost": "10 minutes · 0 Surge",
+   "traits": [
+    "spell"
+   ],
+   "body": [
+    {
+     "label": "Duration",
+     "text": "Lasting (until your next Sleep)."
+    },
+    {
+     "label": "Effect",
+     "text": "You kindle a steady, smokeless, fuel-free fire in a square you touch. It sheds Bright light 4 (Dim light 8) and keeps a camp warm against mundane cold, and doesn't make a Rest safe by itself."
+    },
+    {
+     "label": "+1 Surge",
+     "text": "For 1 hour, the fire burns hot enough to soften metal or stone held in the fire for a Craft Check without a forge."
+    },
+    {
+     "label": "Fire 3",
+     "text": "You can shrink the fire into a lantern or onto a torch and carry it with you while it lasts."
+    }
+   ]
+  },
+  {
+   "name": "Tide's Breath",
+   "category": "Out-of-Combat Spell",
+   "level": 1,
+   "ranks": "Water 1",
+   "flavor": "The water fills your lungs like cool air, and the deep opens its doors.",
+   "cost": "10 minutes · 0 Surge",
+   "traits": [
+    "spell"
+   ],
+   "body": [
+    {
+     "label": "Duration",
+     "text": "Lasting (1 hour)."
+    },
+    {
+     "label": "Effect",
+     "text": "You and up to 1 willing ally you touch can breathe underwater as well as air. The spell doesn't protect against cold, currents, or crushing depth; swimming still takes Athletics Checks as normal."
+    },
+    {
+     "label": "+1 Surge",
+     "text": "Duration becomes until your next Sleep, or affect up to 6 willing creatures you touch."
+    },
+    {
+     "label": "Water 3",
+     "text": "Casting time becomes 1 minute."
+    }
+   ]
+  },
+  {
+   "name": "Thistledown",
+   "category": "Out-of-Combat Spell",
+   "level": 1,
+   "ranks": "Air 1",
+   "flavor": "A steady updraft catches beneath the weight, letting it drift like seed-down on a breeze.",
+   "cost": "10 minutes · 0 Surge",
+   "traits": [
+    "spell"
+   ],
+   "body": [
+    {
+     "label": "Duration",
+     "text": "Lasting (1 hour)."
+    },
+    {
+     "label": "Effect",
+     "text": "You touch 1 willing creature (or yourself) or 1 unattended object up to 1 square in size. A wrapped creature drifts down safely without harm from an intentional drop (no flight or upward lift). A wrapped object drifts down safely if dropped and feels light enough for one person to haul, lower, or carry with ease while the spell lasts."
+    },
+    {
+     "label": "+1 Surge",
+     "text": "Affect up to 6 willing creatures you touch, or 1 unattended object up to 2 squares in size."
+    },
+    {
+     "label": "Air 3",
+     "text": "Casting time becomes 1 minute."
+    }
+   ]
+  },
+  {
+   "name": "Lodestone Anchor",
+   "category": "Out-of-Combat Spell",
+   "level": 1,
+   "ranks": "Earth 1",
+   "flavor": "Iron remembers the mountain it came from, and refuses to budge.",
+   "cost": "10 minutes · 0 Surge",
+   "traits": [
+    "spell"
+   ],
+   "body": [
+    {
+     "label": "Duration",
+     "text": "Lasting (1 hour)."
+    },
+    {
+     "label": "Effect",
+     "text": "You touch 1 unattended mundane stone or metal object up to shield-sized (such as an iron bar, piton, wedge, or boulder) and pin it in place against a solid surface. It holds steady as a rope anchor, inward-opening doorstop, or prop under a lifted portcullis, and can't be moved without a DC 16 Athletics Check or breaking the object or what supports it. You can end the spell by touching the object again; it never affects worn or held gear."
+    },
+    {
+     "label": "+1 Surge",
+     "text": "Pin the object in midair for 10 minutes, raise the Athletics DC to 19, or pin 2 such objects you touch."
+    },
+    {
+     "label": "Earth 3",
+     "text": "Base duration becomes until your next Sleep (a midair pin still lasts 10 minutes)."
+    }
+   ]
+  },
+  {
+   "name": "Briar-Weave",
+   "category": "Out-of-Combat Spell",
+   "level": 1,
+   "ranks": "Nature 1",
+   "flavor": "Living vines twist at your coaxing, knotting into cord and timber.",
+   "cost": "10 minutes · 0 Surge",
+   "traits": [
+    "spell"
+   ],
+   "body": [
+    {
+     "label": "Duration",
+     "text": "Lasting (until your next Sleep)."
+    },
+    {
+     "label": "Effect",
+     "text": "You coax living vines, roots, or brush within Reach to braid into one mundane structure: a sturdy rope up to 6 squares long, a rain-shedding lean-to canopy covering up to 2 by 2 squares, or a narrow footbridge up to 3 squares long across a stream or ditch. Crossing or climbing still takes Athletics Checks when risky; the woven growth burns or cuts like ordinary plant matter, doesn't make a Rest safe by itself, and unravels back into loose growth when the spell ends."
+    },
+    {
+     "label": "+1 Surge",
+     "text": "Double the length of the rope or footbridge, or double the area of the canopy."
+    },
+    {
+     "label": "Nature 3",
+     "text": "The woven growth stays permanently until cut, burned, or rotted, and no longer counts as your lasting spell."
+    }
+   ]
+  },
+  {
+   "name": "Waymark",
+   "category": "Out-of-Combat Spell",
+   "level": 1,
+   "ranks": "Astral 1",
+   "flavor": "A hairline of starlight tugs gently toward the stone you left behind.",
+   "cost": "10 minutes · 0 Surge",
+   "traits": [
+    "spell"
+   ],
+   "body": [
+    {
+     "label": "Duration",
+     "text": "Lasting (until your next Sleep)."
+    },
+    {
+     "label": "Effect",
+     "text": "You touch a fixed surface, doorway, or stationary unattended object to bind an unseen starlight thread to it. Within 1 mile (even underground), you always know the straight-line direction back to that spot and whether it lies above or below you, though never the route around walls, traps, or chasms. If a marked object is broken or moved more than a few steps, its thread snaps and the mark ends."
+    },
+    {
+     "label": "+1 Surge",
+     "text": "Keep up to 2 earlier waymarks active alongside this one (up to 3 total, counting together as your one lasting spell), or let 1 willing ally who touches the mark as you cast it feel the pull too."
+    },
+    {
+     "label": "Astral 3",
+     "text": "Range becomes 10 miles, and you feel a faint tug if a waymark snaps (and know which one)."
+    }
+   ]
+  },
+  {
+   "name": "Shadow-Curtain",
+   "category": "Out-of-Combat Spell",
+   "level": 1,
+   "ranks": "Death 1",
+   "flavor": "Dusk gathers at the camp's edge and swallows the firelight before it can wander.",
+   "cost": "10 minutes · 0 Surge",
+   "traits": [
+    "spell"
+   ],
+   "body": [
+    {
+     "label": "Duration",
+     "text": "Lasting (until your next Sleep)."
+    },
+    {
+     "label": "Effect",
+     "text": "You drape a 2 by 2 square space within Reach (such as an alcove, doorway, or camp spot) in cool dusk. Light inside from mundane sources or rank 1 spells doesn't spill past the edge, and harsh daylight outside softens to cool shade within. It contains light only (not sound or smoke), isn't invisibility, and doesn't make a Rest safe by itself: anyone approaching with a light or peering directly in sees the shrouded space normally."
+    },
+    {
+     "label": "+1 Surge",
+     "text": "When you finish casting, snuff any number of mundane flames you choose up to torch-size (candles, torches, lanterns) within 6 squares that you have Line of Effect to."
+    },
+    {
+     "label": "Death 3",
+     "text": "Expand the shrouded space to 4 by 4 squares."
+    }
+   ]
+  },
+  {
+   "name": "Phantom Prop",
+   "category": "Out-of-Combat Spell",
+   "level": 1,
+   "ranks": "Veil 1",
+   "flavor": "A trick of the light stands in for wood and iron until a hand tests it.",
+   "cost": "10 minutes · 0 Surge",
+   "traits": [
+    "illusion",
+    "spell"
+   ],
+   "body": [
+    {
+     "label": "Duration",
+     "text": "Lasting (1 hour)."
+    },
+    {
+     "label": "Effect",
+     "text": "You conjure a stationary, silent visual illusion of a single mundane object up to 1 square in size (such as a crate, boulder, or tapestry over an alcove) in an unoccupied space within 4 squares that you have Line of Effect to. It has no smell, sound, weight, or real light; anything touching it passes straight through and ends the illusion."
+    },
+    {
+     "label": "+1 Surge",
+     "text": "Expand the object up to 2 squares in size, or add one simple repeating sound or scent (such as snoring, stew, or a ticking clock)."
+    },
+    {
+     "label": "Veil 3",
+     "text": "Add simple looping motion (such as swaying curtains or a waving banner); it still ends on touch."
+    }
+   ]
+  },
+  {
+   "name": "Makeshift Gear",
+   "category": "Out-of-Combat Spell",
+   "level": 1,
+   "ranks": "Conjuration 1",
+   "flavor": "Borrowed timber and iron answer your hand, stamped with your mark.",
+   "cost": "10 minutes · 1 Surge",
+   "traits": [
+    "spell"
+   ],
+   "body": [
+    {
+     "label": "Duration",
+     "text": "Lasting (1 hour)."
+    },
+    {
+     "label": "Effect",
+     "text": "You conjure 1 ordinary piece of mundane gear you have seen before (such as a 2-square ladder, a 10-square rope, a crowbar, a hand mirror, or a shovel) within Reach. It bears your faint mark and vanishes if used as a weapon or when the spell ends. You can't conjure weapons, armor, shields, keys, valuables, consumables, or specialist tools (such as lockpicks or healer's supplies)."
+    },
+    {
+     "label": "+1 Surge",
+     "text": "Conjure a larger simple structure instead (such as a 5-square ladder, a 3-square plank bridge, or a two-person tent); a shelter doesn't make a Rest safe by itself."
+    },
+    {
+     "label": "Conjuration 3",
+     "text": "Duration becomes until your next Sleep."
+    }
+   ]
+  },
+  {
+   "name": "Light-Stone",
+   "category": "Out-of-Combat Spell",
+   "level": 1,
+   "ranks": "Enchantment 1",
+   "flavor": "A cool glow settles into stone or coin, steady as a lantern without flame or smoke.",
+   "cost": "10 minutes · 0 Surge",
+   "traits": [
+    "spell"
+   ],
+   "body": [
+    {
+     "label": "Duration",
+     "text": "Lasting (until your next Sleep)."
+    },
+    {
+     "label": "Effect",
+     "text": "You touch 1 unattended mundane object you can hold (such as a pebble, coin, helm, or staff) so it sheds steady, heatless Bright light 4 (Dim light 8). Covering it hides the glow, and while within 6 squares you can dim it to a faint, cosmetic glow, restore it, or end the spell."
+    },
+    {
+     "label": "+1 Surge",
+     "text": "Enchant up to 3 such objects you touch (counting together as your one lasting spell), or make the light blink on command as a silent signal while you can see it."
+    },
+    {
+     "label": "Enchantment 3",
+     "text": "Choose the light's color, and increase its glow to Bright light 6 (Dim light 12)."
+    }
+   ]
+  },
+  {
+   "name": "Searing-Etch",
+   "category": "Out-of-Combat Spell",
+   "level": 1,
+   "ranks": "Evocation 1",
+   "flavor": "A needle of white-hot force traces stone, solder, or hemp at the tip of your finger.",
+   "cost": "10 minutes · 0 Surge",
+   "traits": [
+    "spell"
+   ],
+   "body": [
+    {
+     "label": "Duration",
+     "text": "Instant."
+    },
+    {
+     "label": "Effect",
+     "text": "During the casting, you channel a pinpoint bead of heat from your fingertip onto unattended mundane materials within Reach. You can carve words or marks into stone or metal, melt wax or lead seals, solder a cracked pot, or cut through rope or thin wood. Delicate work (such as fine repairs or tampering with a seal without obvious marks) still takes a Craft Check. It can't cut stout locks, thick iron bars, or magic items."
+    },
+    {
+     "label": "+1 Surge",
+     "text": "Weld two touching unattended mundane metal, stone, or glass surfaces together (such as fusing a hinge or patching a crack)."
+    },
+    {
+     "label": "Evocation 3",
+     "text": "Cut through one finger-thick mundane iron chain link or rivet over the full 10 minutes; the bright glare and loud hiss of sparks can be seen and heard nearby."
+    }
+   ]
+  },
+  {
+   "name": "Resin & Slick",
+   "category": "Out-of-Combat Spell",
+   "level": 1,
+   "ranks": "Alteration 1",
+   "flavor": "Under your palm, rough stone turns glassy as wet ice or clings like pine sap.",
+   "cost": "10 minutes · 0 Surge",
+   "traits": [
+    "spell"
+   ],
+   "body": [
+    {
+     "label": "Duration",
+     "text": "Lasting (1 hour)."
+    },
+    {
+     "label": "Effect",
+     "text": "You make 1 unattended mundane object up to 1 square in size, or a 1-square patch of floor or wall you touch, either tacky as pine resin or slick as wet ice. A tacky surface holds a light object in place, glues a latch (DC 13 Athletics Check to pull loose), or gives a wet ledge grip; a slick one lets one person slide a heavy crate or statue smoothly along it. It never affects creatures or worn or held gear."
+    },
+    {
+     "label": "+1 Surge",
+     "text": "Affect a 3-square strip (such as a slick ramp to slide heavy loot, or a tacky strip up wet brick; climbing still takes Athletics Checks when risky)."
+    },
+    {
+     "label": "Alteration 3",
+     "text": "Duration becomes until your next Sleep. A tacky hold bears a person's weight (such as sticking a plank to a wall as a makeshift step) and takes a DC 16 Athletics Check to pull loose."
+    }
+   ]
+  },
+  {
+   "name": "Mind-Slate",
+   "category": "Out-of-Combat Spell",
+   "level": 1,
+   "ranks": "Thaumaturgy 1",
+   "flavor": "A single glance, note, or face settles behind your eyes like ink on slate.",
+   "cost": "10 minutes · 0 Surge",
+   "traits": [
+    "spell"
+   ],
+   "body": [
+    {
+     "label": "Duration",
+     "text": "Lasting (until your next Sleep)."
+    },
+    {
+     "label": "Effect",
+     "text": "You lock 1 sensory snapshot that you or 1 willing ally you touch experienced within the last hour (such as a patrol map, a crest, a melody, or a face) into crisp recall. While it lasts, the recipient can describe or copy it accurately from memory; forging or reproducing it still takes Craft or Performance Checks, and the spell never reveals unnoticed details or reads minds."
+    },
+    {
+     "label": "+1 Surge",
+     "text": "Silently share that snapshot with up to 5 willing allies within 2 squares as you finish casting."
+    },
+    {
+     "label": "Thaumaturgy 3",
+     "text": "Keep up to 3 snapshots active at once (counting together as your one lasting spell), and keep 1 snapshot permanently (it no longer counts as your lasting spell; keeping another replaces it)."
+    }
+   ]
+  }
+ ]
+}
