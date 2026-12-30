@@ -149,7 +149,7 @@ Combat spells can't be cast outside an encounter, and **Out-of-Combat Spells** c
 
 ### Qualifying and Casting
 
-An Out-of-Combat Spell prints **one Path or one School** with its minimum rank (such as **Fire 1** or **Abjuration 1**), or both. You can cast an Out-of-Combat Spell you know whose ranks you meet; a Kineticist's open Gates let them cast Out-of-Combat Spells of those Paths without meeting School requirements and without an active Gate. A **[[Lost]]** Out-of-Combat Spell can't be chosen at level-up: the GM hands it out as a discovery or reward. Casting outside an encounter never grants [[Mastery]].
+An Out-of-Combat Spell prints **one Path or one School** with its minimum rank (such as **Fire 1** or **Abjuration 1**), or both. You can cast an Out-of-Combat Spell you know whose ranks you meet; a Kineticist's open Gates let them cast Out-of-Combat Spells of those Paths without meeting School requirements and without an active Gate. A **Lost** Out-of-Combat Spell can't be chosen at level-up: the GM hands it out as a discovery or reward. Casting outside an encounter never grants [[Mastery]].
 
 Casting takes **10 minutes** unless the card says otherwise. A casting is noticed unless it has [[Subtle]]. Any skill Check called for by an Out-of-Combat Spell is always **rolled** (never Routine), and a failed Check follows [[Trying Again]].
 
@@ -161,7 +161,9 @@ An Out-of-Combat Spell prints its Surge cost (0 to 3); armor drawbacks don't app
 
 ### One Lasting Spell
 
-You can maintain at most **one lasting Out-of-Combat Spell** at a time: casting a second lasting one ends the first, unless a spell says its effect stays permanently. A lasting Out-of-Combat Spell is not Held Magic (it doesn't end when an encounter starts or ends, when you cast a [Woven] spell, or when you become Bloodied, Strained, or Down). Lasting Out-of-Combat Spells change circumstances (light, warmth, warning, routes), never combat numbers (no bonuses to rolls, Defenses, damage, Guard, or Boons in an encounter).
+You can maintain at most **one lasting Out-of-Combat Spell** at a time: casting a second lasting one ends the first, unless a spell says its effect stays permanently. A lasting Out-of-Combat Spell is not Held Magic (it doesn't end when an encounter starts or ends, when you cast a [Woven] spell, or when you become Bloodied, Strained, or Down).
+
+Out-of-Combat Spells are not meant for combat encounters: they never grant combat bonuses, Cover, Walls, or encounter terrain effects. The GM may allow a physical or navigational effect already in place to remain as part of the scene (such as a vine bridge from [[Briar-Weave]] or a [[Waymark]]), and the GM has the final say.
 
 ### Small Magic
 
@@ -185,6 +187,18 @@ Every Path you have opened gives you its **Small Magic** at no cost for roleplay
 @@CARD:Ember Hearth@@
 
 @@CARD:Tide's Breath@@
+
+@@CARD:Thistledown@@
+
+@@CARD:Lodestone Anchor@@
+
+@@CARD:Briar-Weave@@
+
+@@CARD:Waymark@@
+
+@@CARD:Shadow-Curtain@@
+
+@@CARD:Phantom Prop@@
 
 ## The First Spells
 
