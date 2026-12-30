@@ -1,12 +1,12 @@
-# The Weaponmaster (the Fighter): the record
+# The Weaponmaster: the record
 
 **Started 2026-12-30 (Lucas: "Fighters card.").** The same way as the other classes (`book/class-charter.md`): his brief, research, then one decision at a time. **Nothing goes into the book, the card files or Foundry until he says so.** Today's cards: `stage0/fighter.json`, `rules-src/19-weaponmaster.md`.
 
 ## The brief (Lucas, in his words)
 
-> Improving basic actions doesnt make an interesting class (2026-12-21)
+> Wait, fighter is gone for weapon master (2026-12-30)
 
-The rest waits for him: the questions are at the end.
+The Fighter became the Weaponmaster on 2026-12-22 (`rules-backlog.md`). His "Improving basic actions doesnt make an interesting class" (2026-12-21) was about the Fighter before that: it is no verdict on the Weaponmaster. **Whether the Weaponmaster changes at all is his to say;** everything below is Claude's reading.
 
 ## What the class has today, level 1
 

@@ -14,7 +14,7 @@ Read `CLAUDE.md` first, then this file, then `MASTER-PLAN.md` (the order of what
 
 ## Waiting on Lucas
 
-- The Weaponmaster's brief (`book/cards/weaponmaster-redesign.md`). The SIM waits.
+- The Weaponmaster: add cards or leave it (`book/cards/weaponmaster-redesign.md`). The SIM waits.
 - The live runner again, on v0.1.27 (`foundry/to-test.md`; the 88 old tests: `foundry/test-reset/README.md`); rules on a stretch (backlog).
 - The Kineticist's Air Gate: drafts paused until he works on them (`book/cards/kineticist-air-gate.md`).
 - The shared Encounter and Daily uses (Zenith): his open answers (`book/rules-backlog.md`, "SHARED ENCOUNTER AND DAILY USES").
