@@ -106,4 +106,4 @@ What each fight was to answer, written before they were played:
 - **The second party is not proven stronger:** 31 against 43 is one play each, and the first party with Aveline took 28.
 - **The guess's 0.75:** with these fights, each line-up counted once, the share of the count is 0.80. Too close to change.
 - **All 17 logged fights:** enemies land 62% of their raw dice (58% before). The PCs' Tier 3 is 28% where 24% was due, in 320 rolls (30% in 212 before): the gap is shrinking.
-- **Where these came from:** `cli.mjs facts` on the cards of v0.1.11, because the audit's new card texts (v0.1.18 to v0.1.23) stop the Ruler until someone reads them again.
+- **Where these came from:** `cli.mjs facts`, first on the cards of v0.1.11, then on today's (2026-12-30, the audit's texts read): the same numbers.

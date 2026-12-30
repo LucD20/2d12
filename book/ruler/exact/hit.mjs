@@ -43,7 +43,7 @@ export function hit({ odds, tiers = {}, target = {}, esc = null }) {
     byTier[key] = { p, raw: mean(d.raw), mean: mean(d.dealt) };
     raw += p * byTier[key].raw;
     parts.push([p, d.dealt]);
-    ticks[ticksRemoved({ dealt: 1, tier, save: odds.save })] += p * hurt;
+    ticks[ticksRemoved({ dealt: 1, tier, save: odds.save, cuts: target.half ? ["half"] : [] })] += p * hurt;
     ticks[0] += p * (1 - hurt);
   }
   const dist = mixed(parts);

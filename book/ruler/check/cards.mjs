@@ -70,6 +70,7 @@ unread("a reworded card", made("Rouse", s => { s.special = `${s.special} It also
 unread("a new card's words", made("Rouse", (s, c) => { c.name = "New Rouse"; }));
 const nadziak = [price(live.cards.find(c => c.name === "Hammer Then Beak" && c.type === "action")), price(live.cards.find(c => c.name === "Basic Attack" && !c.npc), { weapon: "Nadziak" })].map(p => p.rows[0].one);
 if (!near(nadziak[0], 2 * nadziak[1])) miss(`Hammer Then Beak isn't two Basic Attacks: ${nadziak.join(" and ")}`);
+const pair = price(live.cards.find(c => c.name === "Hammer Then Beak" && c.type === "action")).rows[0]; if (!near(onTargets(pair, 2), pair.one)) miss("Hammer Then Beak: its two blows counted twice on two creatures");
 if (made("Heartfire", s => { s.traits = [...s.traits.filter(t => t !== "power"), "signature"]; }).rows[0].mod !== 2) miss("a [Signature] Action isn't on the higher Modifier");
 for (const [text, want] of [["[V] 1[W] + 1[D] + [Mod]", "V Sl 9 + 1d6!, V Sl 1d6!, V Sl 2"], ["[V] 2[W]", "V Sl 18 + 2d6!"], ["[V] 1d4! Pi + [R] 2 Ps", "V Pi 1d4!, R Ps 2"], ["[R] 1 + 1d6 Ho", "R Ho 1, R Ho 1d6"], ["[V] your Power Modifier Fi", "V Fi 5"]]) {
   const got = readDamage(text, { weapon: live.weapons.find(w => w.name === "Longsword"), isWeapon: true, mod: 2, arms: 2, power: 5 }).map(d => `${d.pool} ${d.sub} ${d.dice}`).join(", ");

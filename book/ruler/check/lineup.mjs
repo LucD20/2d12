@@ -78,7 +78,7 @@ if (readLineup("2 wolves".replace("ves", "f"), src.live).length !== 2 || readLin
 refused("a creature that isn't there", () => readLineup("2 spoon", src.live)); refused("thirteen creatures", () => readLineup("13 minion", src.live)); refused("no line-up", () => readLineup(" , ", src.live));
 
 /* ---- 4. the logs */
-const fights = readFights().map(f => fightFacts(f, src.live)); if (fights.length !== 10) miss(`${fights.length} fights count`);
+const fights = readFights().map(f => fightFacts(f, src.live)); if (fights.length !== 17) miss(`${fights.length} fights count`);
 for (const [name, [share, own]] of Object.entries(file.logs)) { const f = fights.find(x => x.name === name); is(`${name}: taken`, f?.a.party.takenPct, share, 0.51); is(`${name}: on the enemies' own turns`, f?.turns.filter(t => t.side === "npc").reduce((s, t) => s + t.damage, 0), own); }
 for (const f of fights) { if (f.pcs !== 4 || f.pool < 150 || !f.rolls.length) miss(`${f.name}: ${f.pcs} PCs, ${f.pool} Health, ${f.rolls.length} rolls`); if (f.turns.some(t => t.move > t.ap || t.ap > 5)) miss(`${f.name}: a turn that moves on more AP than it spent`); if (f.areas.some(a => a.foes > a.reach || !a.foes)) miss(`${f.name}: an Action on more creatures than it reaches`); }
 { const t = tierCount([{ tier: 1, odds: { t1: 0.5, t2: 0.25, t3: 0.25 } }, { tier: 3, odds: { t1: 0.5, t2: 0.5, t3: 0 } }]); if (String(t.seen) !== "1,0,1" || String(t.due) !== "1,0.75,0.25" || !near(t.off[0], 0) || !near(t.off[1], -0.75 / Math.sqrt(0.4375))) miss("Tiers seen and expected"); }

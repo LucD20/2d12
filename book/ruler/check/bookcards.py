@@ -236,6 +236,9 @@ def derived(text, own):
                 # "Tier 2 is X" would leave it unclear whether the rider stays.
                 raise Unread(f"{text!r} replaces a Tier that has a rider")
         return [(label, new.get(label, words)) for label, words in base]
+    # "on every Tier" and a condition: a rider the 2 AP Version's Tiers don't have, no damage.
+    if re.fullmatch(r"on every Tier the target is Vulnerable \d \(1 round\)", change):
+        return base
     if DAMAGE.search(change) or "Tier" in change or ROLL.search(change):
         raise Unread(f"unreadable Version line {text!r}")
     return base
@@ -265,7 +268,7 @@ NOT_DEALT = [
     "an Action with no Tiers deals it to one creature its damage hits when you use it "
     "(if it hits no creature when used, the extra dice fizzle)",
     "on every Tier that deals damage",
-    "reduces that Strike's Vigor damage to it by 8 + your Arms Modifier",
+    "reduces that Strike's Vigor damage to them by 8 + your Arms Modifier",
     "The target takes half of that damage, and",
     "The templar takes half of that damage (rounded up), and the ally takes the rest",
     "before the damage. After the damage, they are Slid 1",
@@ -273,8 +276,8 @@ NOT_DEALT = [
     "(Chapter 1, Halving and splitting damage). The split is made before Guard: each of "
     "you then applies your own Weakness and Guard to your part; your Resistance and "
     "Immunity don't reduce your part, your Bound Ally's do reduce theirs",
-    "it takes no damage and triggers no Reactions",
-    "the first time the target takes Fire damage while it has this Weakness",
+    "the Minion takes no damage and triggers no Reactions",
+    "the first time the target takes Fire damage while they have this Weakness",
     "This Strike's damage ignores Guard",
     "It breaks when one Action deals it 5 or more damage",
     "deals it the damage the creature takes",
@@ -288,9 +291,9 @@ CONDITIONAL = [
     # The request's target has no Guard.
     "This Action deals 2 extra damage if the target has Guard",
     # A second creature's damage; the answer is for one creature.
-    "It takes half of the damage dealt to the target, before the target's Resistance, "
+    "The second creature takes half of the damage dealt to the target, before the target's Resistance, "
     "Weakness, Immunity and Guard (Chapter 1, Halving and splitting damage), then "
-    "applies its own",
+    "applies their own",
 ]
 # Special lines about this card's own roll that change nothing with the request's Boons.
 NOT_A_BOON = ["You don't take the off-hand Bane on this Strike",
@@ -531,7 +534,7 @@ class Reader:
         number = r"\d+(?:d\d+!?)?(?: \+ \d+(?:d\d+!?)?)*"
         for frame in (rf"^()({number}) ({SUBS})(?=, and the target is )",
                       rf"(^The target takes )({number}) ({SUBS})(?= and is )",
-                      rf"(, it takes )({number}) ({SUBS})(?= after the Action resolves\.)"):
+                      rf"(, they take )({number}) ({SUBS})(?= after the Action resolves\.)"):
             pattern = frame.replace(rf"({number})", rf"\[([VR])\] ({number})")
             for m in re.finditer(pattern, text):
                 found += self.damage(f"[{m[2]}] {m[3]} {m[4]}")

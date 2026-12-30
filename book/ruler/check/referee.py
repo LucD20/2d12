@@ -437,12 +437,16 @@ def hit_dists(case):
     # its Tier 3 removes 1, each only if that Tier deals it damage."
     removes = {"t1": 3, "t2": 2, "t3": 1, "crit": 1} if is_save else \
               {"t1": 1, "t2": 2, "t3": 3, "crit": 3}
+    # Same place: "When something halves or splits that damage, the Minion loses
+    # half of those ticks (rounded up"
+    if target["half"]:
+        removes = {t: (n + 1) // 2 for t, n in removes.items()}
     ticks = [0.0] * 4
     for t in TIERS:
         for v, p in health[t].items():
             pmf[v] = pmf.get(v, 0.0) + chance[t] * p
-            # Same place: "A Tier that deals it no damage removes none: a Tier 1
-            # that deals nothing, or damage that its Resistance, Immunity, Guard,
+            # Same place: "A Tier that deals the Minion no damage removes none: a Tier 1
+            # that deals nothing, or damage that their Resistance, Immunity, Guard,
             # or damage reductions take to 0."
             ticks[removes[t] if v > 0 else 0] += chance[t] * p
     return {

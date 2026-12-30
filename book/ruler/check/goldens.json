@@ -719,7 +719,7 @@
    "book": [
     [
      "book/rules-src/14-bestiary.md",
-     "A Tier that deals it no damage removes none"
+     "A Tier that deals the Minion no damage removes none"
     ]
    ],
    "work": [
@@ -763,6 +763,60 @@
      "0",
      "67/144",
      "53/144"
+    ]
+   }
+  },
+  {
+   "name": "A Minion's ticks from halved damage, needing 9",
+   "book": [
+    [
+     "book/rules-src/14-bestiary.md",
+     "When something halves or splits that damage, the Minion loses half of those ticks (rounded up"
+    ]
+   ],
+   "work": [
+    "The Tiers above: 24, 67 and 53 of 144; every Tier deals damage. Tier 1's 1 tick and Tier 2's 2 are 1 (91 of 144); Tier 3's 3 are 2 (53)."
+   ],
+   "case": {
+    "kind": "hit",
+    "roll": {
+     "kind": "odds",
+     "mod": 2,
+     "dc": 11
+    },
+    "tiers": {
+     "t1": [
+      {
+       "pool": "V",
+       "sub": "Sl",
+       "dice": "10"
+      }
+     ],
+     "t2": [
+      {
+       "pool": "V",
+       "sub": "Sl",
+       "dice": "10"
+      }
+     ],
+     "t3": [
+      {
+       "pool": "V",
+       "sub": "Sl",
+       "dice": "10"
+      }
+     ]
+    },
+    "target": {
+     "half": true
+    }
+   },
+   "expect": {
+    "ticks": [
+     "0",
+     "91/144",
+     "53/144",
+     "0"
     ]
    }
   }
