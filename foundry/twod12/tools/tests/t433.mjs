@@ -21,7 +21,7 @@ const cls = Object.values(all).filter(d => d.type === "class").sort((a, b) => a.
 console.log("classes:", cls.map(c => c.name).join(", "));
 for (const c of cls) {
   const us = (c.system.levels ?? []).flatMap(l => (l.sections ?? []).flatMap(x => [...(x.items ?? []), ...(x.groups ?? []).flatMap(g => [...(g.grants ?? []), ...(g.items ?? [])])]));
-  const infos = Object.fromEntries(us.map(u => [u, info(u)])), hookCards = us.map(doc).filter(Boolean).map(d => ({ rules: d.system?.rules ?? [] }));
+  const infos = Object.fromEntries(us.map(u => [u, info(u)])), hookCards = us.map(doc).filter(Boolean).map(d => ({ name: d.name, rules: d.system?.rules ?? [] }));
   const m = C.classModel(c.system, { name: c.name, canEdit: true, infos, hookCards, open: us[0], card: "<div>CARD</div>" });
   const h = C.classHtml(m), t = strip(h);
   console.log(`--- ${c.name}`);

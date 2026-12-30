@@ -38,5 +38,5 @@ the Zone Ends "places it again" row: true | on: true | says: Lasts 2 rounds, or 
 --- 7. nothing retired came back
 activeHooks in the modules' code: none | bloodHook / ownImmune / bloodDown: none
 the 7 retired files: none here
-the Sorcerer's cards: a "hooks" or "settings" list: none | with rules: Fireblood (atMoment, atMoment); Unburnt (stats)
+the Sorcerer's cards: a "hooks" or "settings" list: none | with rules: Fireblood (atMoment, atMoment); Unburnt (stats); Unchecked Power (atMoment, atMoment)
 a Sorcerer card's name in blood.mjs's code: none | in automation.mjs / ccdamage.mjs / actions.mjs: none

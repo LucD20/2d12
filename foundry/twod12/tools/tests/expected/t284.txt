@@ -5,7 +5,6 @@ the line: Durgan heals 15 1 Rally Point · 5 left 9 Vigor, 5 Resolve, 1 Vigor No
 nothing posted before Use: true
 --- D2
 2 Pi, Shield of Faith 3: Vigor: Pierce (1d4: 2) 2; Shield of Faith −3 = 0
-the reduction remembers its source: true | named in the row: true
 the right-click menu: true | the half hint is gone (the Effects cleanup): true
 --- D3
 symbols: guard, ad, wd, speed, reach, size, steady, immune, resist, weak | none on the Attributes: true | on both sheets (v0.0.460, Lucas): true

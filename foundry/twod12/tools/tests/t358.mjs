@@ -39,7 +39,7 @@ console.log("rule-driven polarity (homebrew names):",
   RQ.effectPolarity(mkFx("Aegis Rune", [{ ruleType: "stats", stat: "resistance", subtype: "Fi", amount: 3 }])),
   RQ.effectPolarity(mkFx("Tar Boots", [{ ruleType: "stats", stat: "speed", amount: -2, countsAs: "increase" }])));
 const hud = src("module/hud.mjs");
-console.log("hud.mjs uses rulePolarity:", hud.includes("const byRules = rulePolarity(e);") && !hud.includes('e.getFlag?.(F, "mods")'));
+console.log("hud.mjs uses rulePolarity:", hud.includes("const p = rulePolarity(e);") && hud.includes("isNegative(e)") && !/BUFF_RE/.test(src("module/hudview.mjs")) && !hud.includes('e.getFlag?.(F, "mods")'));
 console.log("hud.mjs capability-driven Situational:",
   hud.includes('hasCore(actor, "lowPosture")') &&
   hud.includes('hasCore(actor, "heldInReach") || hasCore(actor, "forcedMoveLock")') &&

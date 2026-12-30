@@ -9,6 +9,16 @@ real Foundry (a size, a drag, a sound, a second screen): `live-tests/` does it t
 
 ## Tested by code
 
+### n1041-escalation-hooks · v0.1.35 · Four Features raise your Escalation by themselves
+Do: Give **Thaugrim (level 1)** Battle Rhythm. Trip an orc to a Tier 2 or 3, then hit it with a Basic Attack's Tier 2 or 3.
+Expect: Thaugrim's Escalation goes up by 1, once in the fight. Against another creature: nothing.
+Do: Give **Tirza (level 1)** Coven's Due. Have an enemy get a Tier 1 on Hexing Stare's Save.
+Expect: Tirza's Escalation goes up by 1.
+Do: Give **Kaela (level 1)** Unchecked Power. Overcast a spell, or damage 2 enemies with one.
+Expect: Kaela's Escalation goes up by 1: as the spell is used, or as the second enemy takes damage.
+Do: Give **Ragde (level 1)** Gates Thrown Wide. Damage, move or give a Condition to 2 enemies with a spell of the active Gate, or pay AP for Channel Elements.
+Expect: Ragde's Escalation goes up by 1. The free opening gives nothing.
+
 ### n1040-takes-target · v0.1.34 · A Reaction that takes the target's place, and four more settings
 Setup: A fight with an **Orc Warrior**, **Durgan (level 1)**, **Aveline (level 1)**, who has **Interpose**, and **Kaela (level 1)**, who has **Stone Aegis** and **Death's Reprieve** (Actions compendium).
 Do: Have the orc use a Strike on Durgan, and use Interpose in the Reactions window.
@@ -844,7 +854,7 @@ Expect: Dirty Fighting is gone.
 Setup: A fight with **Ragde (level 1)**, **Tirza (level 1)**, **Thaugrim (level 1)** and two **Orc Warrior**. Drop **Cinder Stride** (Actions compendium) on Ragde.
 Do: Use Cinder Stride with Ragde and move.
 Expect: One Trail on the squares left behind, for 2 rounds.
-Do: Tirza gives an orc Crooked Step (2 rounds), then is Defeated.
+Do: Tirza gives an orc Crooked Step, then is Defeated.
 Expect: It ends when it would have ended with Tirza standing.
 Do: Put Cinder Mantle on a creature from two casters, with Power 1 and Power 4, in both orders.
 Expect: Resist Fire 6 each time, from the higher Power.

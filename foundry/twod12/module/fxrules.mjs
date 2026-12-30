@@ -233,7 +233,7 @@ export const chainSentence = (stops, names = null) => (Array.isArray(stops) && s
 export const MOMENT_PAIRS = {
   turnStart: ["givesEffect", "postsMessage", "offersAction"], turnEnd: ["damage"], encounterStart: ["givesEffect", "postsMessage", "offersAction"], damage: ["givesEffect"],
   stateChange: ["raisesEscalation", "givesEffect", "postsMessage", "offersAction"],
-  actionUse: ["givesEffect", "damage"], actionRoll: ["raisesEscalation", "givesEffect"], effectGain: ["copiesApplied"]   // v0.0.788 (Lucas, "Approve all"; Heat Shimmer): actionUse deals damage (automation.mjs applyAfterActionDamage)
+  actionUse: ["givesEffect", "damage", "raisesEscalation"], actionRoll: ["raisesEscalation", "givesEffect"], effectGain: ["copiesApplied"]   // v0.0.788 (Lucas, "Approve all"; Heat Shimmer): actionUse deals damage (automation.mjs applyAfterActionDamage)
 };
 /** v0.1.8: the pairs that count a "once a turn", "once an encounter" (once.mjs); a rise of the Escalation is once an encounter by itself. */
 export const countsOnce = r => (["actionUse", "actionRoll", "damage", "stateChange"].includes(r?.moment) && r.does !== "raisesEscalation");
@@ -318,7 +318,7 @@ export function whenGroups(when) {
   for (const t of Array.isArray(when) ? when : []) {
     const inner = t && typeof t === "object" && t.not !== undefined ? t.not : t;
     const cmp = inner && typeof inner === "object" && Array.isArray(inner.atLeast ?? inner.atMost ?? inner.equals) ? (inner.atLeast ?? inner.atMost ?? inner.equals)[0] : "";
-    if (cmp === "action:paid" || famOf(inner) === "action:moved-user") g.minAp.push(t);   // v0.0.788: said after the Action ("an Action that didn't move them")
+    if (["action:paid", "action:damaged", "action:affected"].includes(cmp) || ["action:moved-user", "action:overcast"].includes(famOf(inner))) g.minAp.push(t);   // v0.0.788: said after the Action ("an Action that didn't move them")
     else if (cmp === "action:ap") g.filter.push(t);
     else if (/^(target|user):distance$|^(action|source):tier$/.test(cmp)) g.vs.push(t);
     else if (famOf(inner) === "action:with-release") g.release.push(t);
@@ -739,7 +739,7 @@ const MOMENT_TRIG = (r, g = whenGroups(whenOf(r))) => {
     damage: d.taken ? `When they take ${d.pool ? `⟦d:${POOL(d.pool)}:[${POOL(d.pool)}]⟧ ` : ""}${d.sub ? `⟦s:${d.sub}⟧ ` : ""}damage` : `When they deal ${d.pool ? `⟦d:${POOL(d.pool)}:[${POOL(d.pool)}]⟧ ` : ""}${d.sub ? `⟦s:${d.sub}⟧ ` : ""}damage to ${d.tag ? `a creature with the Tag ${d.tag}` : "a creature"}`,
     stateChange: d.said || "When a creature becomes Bloodied or Strained, or goes Down",
     actionUse: `After they use ${oneAction(g.filter)}${g.minAp.map(t => ` ${factWords(t)}`).join("")}`,
-    actionRoll: d.said || (d.own ? `When they roll ${d.tier ? `a ${d.tier} on ` : ""}${oneAction(g.filter)}` : "When an Action's roll gets its Tier"),
+    actionRoll: d.said || (d.saver ? `When ${d.saver} ${d.tier ? `gets a ${d.tier} on` : "makes"} a Save against ${oneAction(g.filter.filter(t => t !== "action:trait:save")).replace(/^(an?) /, "one of their ").replace(/ Action\b/, " Actions")}` : d.own ? `When they roll ${d.tier ? `a ${d.tier} on ` : ""}${oneAction(g.filter)}` : "When an Action's roll gets its Tier"),
     effectGain: d.said || "When a creature gains an Effect"
   }[r.moment] ?? "At the trigger";
 };
@@ -779,6 +779,10 @@ function momentTerms(r) {
     out.own = true; out.used.add("user:is:self");
     const tt = w.find(t => ["atLeast", "atMost", "equals"].some(k => t?.[k]?.[0] === "action:tier")), k = tt && Object.keys(tt)[0], n = tt && tt[k][1];
     if (tt) { out.tier = `Tier ${k === "equals" || (k === "atLeast" && n >= 3) || (k === "atMost" && n <= 1) ? n : k === "atLeast" ? (n <= 1 ? "1, 2 or 3" : "2 or 3") : n >= 3 ? "1, 2 or 3" : "1 or 2"}`; out.used.add(tt); }
+    if (w.includes("action:trait:save")) {   // v0.1.35 (Coven's Due): a [Save] Action's roll is the Save of the creature it is against
+      out.saver = "a creature"; out.used.add("action:trait:save");
+      for (const [t, x] of [["target:enemy", "an enemy"], ["target:ally", "an ally"]]) if (w.includes(t)) { out.saver = x; out.used.add(t); }
+    }
   }
   for (const t of w) {
     const k = famOf(t);
@@ -1893,20 +1897,21 @@ const CHANGE_READS = {
 };
 const POSTS = { me: "user", no: ["user:is:origin", "user:is:aim"] };   // condrules.mjs turnEndDamageOf: the turn is its own, its user isn't asked
 const OWN_TURN = { me: "user", no: [] }, STATE = { no: ["user:*", "source:*", "damage:*"], why: { user: 'who did it isn\'t asked ("self:damaged:target": they damaged that creature)' } };
+const ENEMY_COUNTS = ["action:damaged", "action:affected"];   // v0.1.35: known once the Action's results land (affected.mjs): only the Escalation is asked again then
 const MOMENT_READS = {
   "turnStart:givesEffect": OWN_TURN, "turnStart:postsMessage": OWN_TURN, "turnStart:offersAction": OWN_TURN, "turnEnd:damage": POSTS,
   "damage:dealt": { me: "user", no: ["+target:is:self", "target:becomes", "self:damaged"] }, "damage:taken": { me: "target", no: ["+user:is:self", "user:hears", "target:becomes", "self:damaged"] },
   "stateChange:raisesEscalation": STATE, "stateChange:givesEffect": STATE, "stateChange:postsMessage": STATE, "stateChange:offersAction": STATE,
-  "actionUse:givesEffect": { me: "user", no: ["target:becomes"] }, "actionUse:damage": { me: "user", no: ["target:becomes"] },
-  "actionRoll:givesEffect": { me: "user", no: [...OWN_ROLL, "+target:is:self"] }, "actionRoll:raisesEscalation": { me: "target", no: [...OWN_ROLL, "+user:is:self", "user:hears"] },
+  "actionUse:givesEffect": { me: "user", no: ["target:becomes", ...ENEMY_COUNTS] }, "actionUse:damage": { me: "user", no: ["target:becomes", ...ENEMY_COUNTS] }, "actionUse:raisesEscalation": { me: "user", no: ["target:becomes"] },
+  "actionRoll:givesEffect": { me: "user", no: [...OWN_ROLL, "+target:is:self"] }, "actionRoll:raisesEscalation": { me: "target", no: [...OWN_ROLL, "user:hears"] }, "actionRoll:raisesEscalation:own": { me: "user", no: [...OWN_ROLL, "+target:is:self"] },   // v0.1.35: own: the bearer's own roll
   "effectGain:copiesApplied": { no: ["user:*", "source:*", "+target:is:self", "target:distance", "target:ally", "target:enemy"] }
 };
 const ENDING_READS = {
-  theyUseAction: { me: "user", no: ["target:*"], why: { target: 'an Action can have several targets. "action:targets:aim" asks for the one this Effect is aimed at' } },
+  theyUseAction: { me: "user", no: ["target:*", ...ENEMY_COUNTS], why: { target: 'an Action can have several targets. "action:targets:aim" asks for the one this Effect is aimed at' } },
   theyRoll: { me: "user", no: ["target:*"], why: { target: 'a roll can have several targets. "action:targets:aim" asks for the one this Effect is aimed at' } }
 };
 const NOT_MINE = { "user:is:self": "a Reaction answers what another creature does; a Feature that goes off by itself can answer its own (v0.1.8)" };
-const TRIGGER_READS = { actionUse: { no: ["+user:is:self", "+action:reaction"], why: { ...NOT_MINE, "action:reaction": "a Reaction isn't held for an Interrupt" } }, actionRoll: { no: ["+user:is:self", ...OWN_ROLL], why: NOT_MINE } };
+const TRIGGER_READS = { actionUse: { no: ["+user:is:self", "+action:reaction", ...ENEMY_COUNTS], why: { ...NOT_MINE, "action:reaction": "a Reaction isn't held for an Interrupt" } }, actionRoll: { no: ["+user:is:self", ...OWN_ROLL], why: NOT_MINE } };
 const CHAIN_READS = { me: "user", no: ["+source:*", "+roll:skill", "target:distance", "target:ally", "target:enemy"] };
 const ROW_READS = { no: ["cause:valued"] };
 const usesUser = { me: "user", no: [] };
@@ -1923,7 +1928,7 @@ export function readersOf(rIn) {
   if (r.ruleType === "limits") return [usesUser];
   if (r.ruleType === "actionPoints") return [POSTS];
   if (r.ruleType !== "atMoment" || !r.moment) return [];
-  const x = r.moment === "damage" ? MOMENT_READS[w.includes("target:is:self") ? "damage:taken" : "damage:dealt"] : MOMENT_READS[`${r.moment}:${r.does}`];
+  const x = r.moment === "damage" ? MOMENT_READS[w.includes("target:is:self") ? "damage:taken" : "damage:dealt"] : MOMENT_READS[`${r.moment}:${r.does}${r.moment === "actionRoll" && r.does === "raisesEscalation" && w.includes("user:is:self") ? ":own" : ""}`];
   return x ? [x] : [];
 }
 /** The readers of an ending's, an area's row's or a trigger's own `when` (where: "ends.theyRoll", "inside.2", "trigger"). */
@@ -2197,7 +2202,6 @@ export function itemIssueList(sys, ctx = {}) {
   }
   // v0.1.34: who takes the target's place, what a creature kept up is given, a stretch's own cut
   if (sys?.takesTarget && (!(sys.reaction || sys.reactionUse) || sys.reactionKind !== "interrupt" || sys.trigger?.moment !== "actionUse" || sys.reactsTo !== "target")) add("takesTarget", ["only an Interrupt at an Action's use, used on the creature it is done to, takes that creature's place"]);
-  if (String(sys?.keptUpGives ?? "").trim() && !(sys.heldLess > 0 && sys.trigger?.moment === "damage" && JSON.stringify(sys.trigger?.when ?? []).includes('"target:becomes:down"'))) add("keptUpGives", ['only a damage cut whose trigger asks "that makes them Down" can keep a creature up']);
   if ((sys?.overcast?.stretches ?? []).some(x => x?.heldLess > 0) && !(sys.heldLess > 0)) add("heldLess", ["a stretch has a damage cut and the card has none to change"]);
   if (sys?.disruptsMove) {   // v0.0.899 (Not One Step)
     if (!DISRUPTS_MOVE[sys.disruptsMove]) add("disruptsMove", [`"disruptsMove": "${sys.disruptsMove}" isn't a value here`]);

@@ -137,7 +137,7 @@ function stepPane(st, i, m) {
   const rows = [];
   const byTier = A.moveByTier(st);
   if (!byTier) rows.push(["On", onChips(st, i, isSave)]);
-  rows.push(["Only", tog(`step.${i}.@down`, /^(yes|true|1|y)$/i.test(o("down")), "when the damage puts the target Down")]);   // v0.0.360 (Deathmark; it was an Effect's mode)
+  rows.push(["Only", seg(`step.${i}.@down`, !A.optHas(st, "down") ? "" : /^(yes|true|1|y)$/i.test(o("down")) ? "yes" : "no", [["", "Always"], ["yes", "If they go Down"], ["no", "If they aren't Down"]], "w")]);   // v0.0.360 (Deathmark; it was an Effect's mode); v0.1.35: no
   if (st.kind === "Move") {
     const lit = A.stepTiers(st, isSave);
     rows.push(["Moves", seg(`step.${i}.head`, String(st.head).toLowerCase(), [["pushed", "Pushed"], ["pulled", "Pulled"], ["slid", "Slid"], ["evade", "Evade (you)"]], "w")],
@@ -152,7 +152,7 @@ function stepPane(st, i, m) {
     rows.push(["Condition", `${field(`step.${i}.head`, st.head, "prone", "", "conds")}`], ["Value", `${field(`step.${i}.opt.value`, o("value"), "none", "as-n2")}`],
       ["Lasts", `${seg(`step.${i}.@dur`, dur, [["", "As the condition says"], ["eot", "EoT"], ["rounds", "Rounds"]], "w")}${dur === "rounds" ? field(`step.${i}.@rounds`, Number(r || bare) || 1, "1", "as-n2") : ""}`],
       ["Who", seg(`step.${i}.opt.side`, String(o("side")).toLowerCase(), [["", "The target"], ["enemies", "Its enemies"], ["allies", "Its allies"]], "w")]);
-  } else if (["Guard", "Heal", "Reduce"].includes(st.kind)) {
+  } else if (["Guard", "Heal"].includes(st.kind)) {
     const stages = (TWOD12.stages ?? []).map(x => x.n), by = A.hasStages(st) || m.stageOpen === i;
     rows.push(["Amount", `${field(`step.${i}.head`, st.head, "1d8+mod", "amt")} ${tog(`step.${i}.@stages`, by, "By Stage")}<span class="fr-m">mod, pow, wpn, rally, rp</span>`],
       by ? ["", `<div class="as-stages" role="group" aria-label="By Stage">${(TWOD12.stages ?? []).map((x, j) => `<label><span>Stage ${x.n}<small>levels ${x.from}-${x.to}</small></span>${j === 0 ? `<input type="text" class="fr-in" value="${esc(st.head)}" disabled aria-label="Stage ${x.n}">` : field(`step.${i}.opt.s${x.n}`, A.optGet(st, `s${x.n}`), "as the Stage before", "")}</label>`).join("")}</div>`] : null,
@@ -297,7 +297,7 @@ export function wireActionTab(sheet, root) {
         if (k === "text") s.text = String(fn(s.text));
         else if (k === "head") s.head = String(fn(s.head)).trim();
         else if (k === "@on") A.setStepOn(s, fn(A.stepOn(s, isSave())), isSave());
-        else if (k === "@down") A.optSet(s, "down", A.optHas(s, "down") ? "" : "yes");
+        else if (k === "@down") A.optSet(s, "down", fn(""));
         else if (k === "@bytier") { if (A.moveByTier(s)) { const d = A.optGet(s, "distance") || A.optGet(s, "t1") || A.optGet(s, "t2") || A.optGet(s, "t3") || "1"; for (const t of ["t1", "t2", "t3"]) A.optSet(s, t, ""); A.optSet(s, "distance", d); } else { const d = A.optGet(s, "distance") || "1"; A.optSet(s, "tier", ""); A.optSet(s, "crit", ""); A.optSet(s, "distance", ""); for (const t of (isSave() ? ["t1", "t2"] : ["t1", "t2", "t3"])) A.optSet(s, t, d); } }
         else if (k === "@movewho") { const v = fn(""); A.optSet(s, "pick", v === "target" ? "" : "yes"); if (v === "area") { if (!A.optGet(s, "area")) A.optSet(s, "area", 2); } else A.optSet(s, "area", ""); }
         else if (k === "@dur") { const v = fn(""); s.opts = s.opts.filter(([key, val]) => !(val == null && /^(eot|\d+)$/i.test(key))); A.optSet(s, "rounds", ""); A.optSet(s, "duration", ""); if (v === "eot") s.opts.push(["eot", null]); else if (v === "rounds") A.optSet(s, "rounds", 1); }

@@ -49,7 +49,7 @@ const neg = a => RQ.creatureView(a).negativeEffect, put = (a, name, pack, over =
 check("nothing on it: no", !neg(gob));
 await put(gob, "Empowered", "conditions"); await put(gob, "Quickened", "conditions", { value: 1 });
 check("Empowered and Quickened: no", !neg(gob), [...gob.effects].map(e => e.name));
-await put(gob, "Crooked Step (2 rounds)", "effects");
+await put(gob, "Crooked Step", "effects");
 check("Crooked Step's curse (marked): yes", neg(gob), [...gob.effects].map(e => [e.name, e.flags.twod12.source?.negative]));
 const kc = K.actor("Kaela (level 1)"); K.place(kc, 6, 0);
 await put(kc, "Vulnerable", "conditions", { value: 2 });

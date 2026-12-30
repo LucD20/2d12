@@ -2,6 +2,7 @@ ok   every term the check accepts can hold where it is read
 ok   no term it refuses there ever holds (no false alarm)
 ok   each pair left has a reason, and each reason is needed
 --- accepted, never met
+  atMoment: actionRoll raisesEscalation: "user:is:self": with it the rule is about its own roll: the line above
   changesAction: toll: {"not":{"atMost":["action:ap",2]}}: the number, not the fact: an Advance costs 1 AP and a Charge 2
 --- a `not` that is refused, though it would hold
   an Effect is no weapon and chose nothing: only a weapon's or a Feature's own rule asks it

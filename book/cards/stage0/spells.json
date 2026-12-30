@@ -1426,7 +1426,9 @@
     },
     "reactsTo": "target",
     "heldLess": 8,
-    "keptUpGives": "@Condition[winded|value:1|rounds:1]{Winded 1 (1 round)}"
+    "version": {
+     "after": "@Pause[After the damage] @Condition[winded|value:1|rounds:1|down:no]{Winded 1 (1 round)}"
+    }
    }
   },
   {

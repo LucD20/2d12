@@ -15,7 +15,6 @@ Vigor / Resolve in a chip: @Damage[(1d6+2)[resolve,holy],2d6[vigor]] | read back
   @Effect[Compendium.twod12.effects.Item.abc]{Beacon} -> Compendium.twod12.effects.Item.abc
   @Guard[1d8+mod|who:pick|near:5] -> 1d8+mod pick 5
   @Heal[2d6+pow] -> 2d6+pow
-  @Reduce[2d6+pow|who:pick] -> 2d6+pow pick
   @Use[Weapon Attack|ap:0] -> Weapon Attack 0
   @Rally[2] -> 2
   @Move[pushed|distance:1|from:target|pick:yes|area:2] -> pushed 1 target true 2
@@ -32,9 +31,9 @@ Vigor / Resolve in a chip: @Damage[(1d6+2)[resolve,holy],2d6[vigor]] | read back
 what is sent: only what was read: @Move[pushed|distance:2] @Condition[prone] | nothing read: Nothing of what you wrote was understood.
 from the fields: @Move[pushed|distance:3] | an empty kind asks: Drop an Effect on the box.
 --- the window
-12 kinds: 12 | the write-it box on top: true | two ways out: true | Recent: true | the Traits grid is a + trait picker: true
+11 kinds (v0.1.35: no Reduce): 11 | the write-it box on top: true | two ways out: true | Recent: true | the Traits grid is a + trait picker: true
 the Area without the old kept-area options (D49): true | buttons off while a field is missing: true
 the system's window, not a Foundry default one: true | sent as a system card (v0.0.358): true | a failed copy selects the text: true | it stays open: true
 v0.0.358: Damage opens with one row and "+ Another damage": 1 true | three after two clicks: 3 | only the rows shown are written: @Damage[1d6[vigor]]
-the kinds in four rows of three: 3,3,3,3 | the + trait picker comes first: true
+the kinds in four rows of three: 3,3,3,2 | the + trait picker comes first: true
 opened from the Action sheet's Effects text: true

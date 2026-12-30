@@ -1491,7 +1491,7 @@ export async function useAction(actor, item, opts = {}) {
       let tActors = heldToks.map(t => t.actor).filter(Boolean); const mtraits = rollTraits(rollUse, src, actionSlugOf(item));
       const idsNow = () => new Set(modifierList(actor, mtraits, tActors, null, { ap: version.ap }).filter(m => m.match).map(m => String(m.id)));
       const before = idsNow();
-      const heldBy = await M.useMoment(actor, item, { heldTargets, use: { version, traits: mtraits, ap: version.ap, paid: apCost, moved: movesUser(useTraits, version, basicKey), released: Number(bloodPv?.release) > 0, weapon: it.traits.has("weapon") ? previewWeapon : null } });   // v0.1.3 (C8): what this use is
+      const heldBy = await M.useMoment(actor, item, { heldTargets, use: { version, traits: mtraits, ap: version.ap, paid: apCost, moved: movesUser(useTraits, version, basicKey), overcast: !!((ovData?.school ?? []).length || (ovData?.path ?? []).length), released: Number(bloodPv?.release) > 0, weapon: it.traits.has("weapon") ? previewWeapon : null } });   // v0.1.3 (C8): what this use is
       // v0.1.34 (Interpose: "The Action targets you instead of them, whatever its Distance and Line of Effect"): the roll is against their Defense, with
       // their own rules; what the map gave the roll against the first target (Cover, Range, Flanking, Senses) stays, and nothing is asked again
       for (const t of isAreaAction || it.area || !rollsAtOthers ? [] : await M.takersOf(heldBy)) {
@@ -1666,7 +1666,7 @@ export async function useAction(actor, item, opts = {}) {
   const targetActorUuids = targetObjs.map(t => t?.actor?.uuid ?? t?.document?.actor?.uuid ?? "").filter(Boolean);
   // An effect whose Bonus Damage was unticked stays (it wasn't used).
   { const kept = new Set(); for (const t of [1, 2, 3]) for (const b of collectBonuses(actor, rt, t, { target: rollsAtOthers ? (aimed[0]?.actor ?? null) : null, targets: rolledAt, mod: src.mod })) if (bonusOff.has(bonusKey(b))) kept.add(b.effectId);
-    const rolled = !!(chk || mres), used = { item, version, paid: apCost, reaction: !!(it.reaction || opts.asReaction), released: Number(bloodPv?.release) > 0, moved: movesUser(useTraits, version, basicKey), weapon: it.traits.has("weapon") ? previewWeapon : null, ...(rolled ? { tier, crit: mres ? mres.some(r => r.chk.crit) : !!chk.crit } : {}) };   // v0.1.3 (H10): what this use is, for "when they use an Action of 2 AP or more"
+    const rolled = !!(chk || mres), used = { item, version, paid: apCost, reaction: !!(it.reaction || opts.asReaction), overcast: !!((ovData?.school ?? []).length || (ovData?.path ?? []).length), released: Number(bloodPv?.release) > 0, moved: movesUser(useTraits, version, basicKey), weapon: it.traits.has("weapon") ? previewWeapon : null, ...(rolled ? { tier, crit: mres ? mres.some(r => r.chk.crit) : !!chk.crit } : {}) };   // v0.1.3 (H10): what this use is, for "when they use an Action of 2 AP or more"
     await expireOnUse(actor, rollTraits(rollUse, src, actionSlugOf(item)), kept, { rolled, targetUuids: targetActorUuids, use: true, ...used }); }
   const targets = targetObjs.map(t => ({ uuid: t.document?.uuid ?? t.uuid, name: t.name, disposition: t.document?.disposition ?? t.disposition }));   // v0.0.250: the side, for the Apply buttons
   // v0.0.731 (Lucas on v0.0.729: "I dont think 'target: you' actions should have a target", "Tumble is always targeting the user instead of the
@@ -1804,6 +1804,7 @@ export async function useAction(actor, item, opts = {}) {
     const tActor = u => { try { const d = fromUuidSync(u); return d?.documentName === "Actor" ? d : d?.actor ?? null; } catch (e) { return null; } };
     const first = targets[0] ? tActor(targets[0].uuid) : null;
     const after = String(version.after ?? "").trim(), from = it.trigger?.moment && after && (targets.length || it.reactsTo === "self") ? 1 : 0;   // v0.0.887: "used on: you" (Kindling) needs no target
+    const waits0 = /^after the damage/i.test(NR.chainOf(after)[0]?.label ?? "");   // v0.1.35 (Death's Reprieve): its first step already waits for the damage
     const steps = after ? NR.stepsOf(after, { guard: /@Guard\[rally/i.test(after) && first ? (Number(first.system?.rallyHeal) || null) : null }) : [];
     // the granted Action: a PC's weapon must reach the triggering creature (Opportunity Attack); an NPC makes its Basic attack
     let useOff = "", useName = use.name;
@@ -1819,7 +1820,7 @@ export async function useAction(actor, item, opts = {}) {
       triggerHtml: it.triggerText ? await enrich(esc(it.triggerText), item) : "", triggerLabel: it.reactionKind === "interrupt" ? "Interrupt" : "Trigger",
       // v0.0.613 (playtest 24, I7): the granted Action's button stays in the text (no "Granted Action" row of its own: one button for one thing)
       effectHtml: NR.inlineUse(vHtml, { off: useOff, name: useName }), useHtml: "", useName, useOff, card: cardLines,
-      steps, afterDone: from ? steps.filter(x => x.k === 0).map(x => `0|${x.side}`) : [],
+      steps, afterDone: from && !waits0 ? steps.filter(x => x.k === 0).map(x => `0|${x.side}`) : [],
       // used while a Strike's damage is held (the Reactions message): its "After the damage" step waits for that damage to land
       afterWait: heldRun.on && NR.waitsForDamage(after) && first ? { actor: first.uuid, token: targets[0].uuid } : null,
       flavor: it.flavor ?? "", designer: { mithril: it.automation ? `${TWOD12.automationRanks[it.automation] ?? it.automation}${it.automationNote ? ` (by hand: ${it.automationNote})` : ""}` : "" }
@@ -1892,6 +1893,8 @@ export async function useAction(actor, item, opts = {}) {
   // v0.0.612 (Sorcerer S31; fxrules.mjs, a `moment` rule's trigger "afterAction"): "after you use a [Fire, Spell] Action of 2 AP or more, once a turn"
   // v0.1.3 (C4, H10): all that is known of this use, for the rules that answer it (automation.mjs afterUseRules); moved (v0.0.788): action:moved-user
   const used = { traits: rollTraits(rollUse, src, actionSlugOf(item)), ap: version.ap, weapon: isWeapon ? weapon ?? previewWeapon : null, reaction: asRx, released: Number(blood?.release) > 0, moved: movesUser(useTraits, version, basicKey), on: partiesOf(actor, shownTargets, targetObjs) };   // v0.1.8: on, its targets, each asked by itself
+  used.overcast = !!((ovData?.school ?? []).length || (ovData?.path ?? []).length);   // v0.1.35: action:overcast
+  try { const { useStarted } = await import("./affected.mjs"); await useStarted(actor, item, { ...used, paid: apCost }); } catch (e) { console.warn("twod12 | an Action's Escalation", e); }
   try { await (await import("./automation.mjs")).applyAfterActionMoments(actor, item, apCost, used); } catch (e) { console.warn("twod12 | after an Action", e); }
   let answers = {};   // v0.1.34: whose Action this Reaction answered, for the Effects that end with it (bonus.mjs endAnswered)
   if (opts.triggerUuid) { try { const d = await fromUuid(opts.triggerUuid), who = d?.documentName === "Actor" ? d : d?.actor; if (who?.uuid) answers = { answers: who.uuid }; } catch (e) { /* unknown */ } }
@@ -1978,6 +1981,13 @@ export async function useAction(actor, item, opts = {}) {
         }
       }
     } catch (e) { console.warn("twod12 | Escalation at a roll", e); }
+  }
+  // v0.1.35 (Battle Rhythm): and the roller's own rules, at its own roll, each target with its own Tier
+  if (rollsAtOthers && !saveAct && !version.noTiers && (mres || chk) && game.combat?.started) {
+    try {
+      const AU = await import("./automation.mjs"), tierOf = new Map((mres ?? []).map(r => [r.uuid, r.chk]));
+      await AU.raiseAtOwnRoll(actor, item, used.on.map(t => { const c = mres ? tierOf.get(t.uuid) : chk; return { ...t, tier: c?.tier, crit: !!c?.crit }; }), { ...used, paid: apCost });
+    } catch (e) { console.warn("twod12 | Escalation at its own roll", e); }
   }
   // v0.0.613 (playtest 24, B14: "OC: Vulnerable 1; Demoralize vs OC"): written as soon as the card is posted, before the effects it applies
   // (the log keeps the order lines arrive in). v0.0.223: the Encounter Log (enclog.mjs): the Action, its AP, each target with its tier (a Save: who saves). A movement-only Action logs its movement instead.
@@ -2107,7 +2117,7 @@ export async function useAction(actor, item, opts = {}) {
     // v0.0.421 (the audit: Reckoning gave every target Frightened before the Save): a chip that is also written in a Tier is that Tier's (it applies
     // with the Tier, to the creatures that get it), so the chain run on use leaves it out
     const inTier = c => { const key = String(c).replace(/\{[^}]*\}$/, ""); return saveNoDamage && [1, 2, 3].some(n => String(version[`x${n}`] ?? "").includes(key)); };
-    try { await runAfter((chainSteps(version.after)[0]?.chips ?? []).filter(c => !inTier(c)).join(" "), { actor, targets: targets.map(t => ({ uuid: t.uuid, name: t.name })), attrVal: src.kind ? (Number(src.mod) || 0) : null, message: cmsg, source: item.name, heldTargets: opts.heldTargets ?? [] }); } catch (e) { console.warn("twod12 | moment chain", e); }
+    try { await runAfter((/^after the damage/i.test(chainSteps(version.after)[0]?.label ?? "") ? [] : chainSteps(version.after)[0]?.chips ?? []).filter(c => !inTier(c)).join(" "), { actor, targets: targets.map(t => ({ uuid: t.uuid, name: t.name })), attrVal: src.kind ? (Number(src.mod) || 0) : null, message: cmsg, source: item.name, heldTargets: opts.heldTargets ?? [] }); } catch (e) { console.warn("twod12 | moment chain", e); }
   }
   // v0.0.631 (playtest 25, I2: Lucas, "The Shake Off card should automatically roll the save"): a chip of a no-roll Version written with the option
   // onuse runs by itself once the card is posted (Shake Off's @ShakeOff[save|onuse]: its Save opens at once); the card keeps the chip to click again
@@ -2443,7 +2453,7 @@ export function chainSteps(after) {
 export function applyAfterHtml(version, targets, selfToken, from = 0) {   // v0.0.272: from: the first step that gets a button (a moment's Reaction ran step 0 by itself)
   const after = String(version?.after ?? "").trim();
   if (!after || !version?.noTiers) return "";
-  const label = chips => (/@Heal\[|@Rally\[|@Guard\[|@Reduce\[/.test(chips) ? "Apply Heal/Effects" : /@Move\[|@Condition\[|@Damage\[/.test(chips) ? "Apply Damage/Effects" : "Apply Effects");
+  const label = chips => (/@Heal\[|@Rally\[|@Guard\[/.test(chips) ? "Apply Heal/Effects" : /@Move\[|@Condition\[|@Damage\[/.test(chips) ? "Apply Damage/Effects" : "Apply Effects");
   const mine = selfToken?.document?.disposition ?? 1;
   const names = side => (targets ?? []).filter(t => { const d = t.disposition; if (d === undefined) return side === "allies"; return side === "allies" ? d === mine : d !== mine && d !== 0; }).map(t => esc(t.name));
   const btn = (chips, side, step, prefix = "") => `<button type="button" data-twod12="applyAfter" data-side="${side}" data-step="${step}"><i class="fa-solid ${side === "enemies" ? "fa-burst" : side === "allies" ? "fa-hand-holding-medical" : "fa-wand-magic-sparkles"}"></i> ${prefix}${label(chips)}</button>`;
@@ -2459,7 +2469,7 @@ export function applyAfterHtml(version, targets, selfToken, from = 0) {   // v0.
   }).join("");
 }
 /** The Apply button of a no-damage card: the chain's chips of that side, for that side's creatures among the card's targets. */
-export async function applyAfter(msg, side = "", step = 0) {
+export async function applyAfter(msg, side = "", step = 0, { down = null } = {}) {
   const f = msg.getFlag("twod12", "action");
   if (!f?.after) return;
   const steps = chainSteps(f.after), chips = steps[Number(step) || 0]?.chips.join(" ") ?? "";   // v0.0.254: one step of the chain (@Pause splits them)
@@ -2468,7 +2478,7 @@ export async function applyAfter(msg, side = "", step = 0) {
   try { actor = f.actorUuid ? await fromUuid(f.actorUuid) : null; } catch (e) { actor = null; }
   if (actor && !actor.isOwner && !game.user.isGM) return ui.notifications.warn(`Only ${actor.name}'s owner can apply it.`);
   const { runAfter, sideTargets } = await import("./inline.mjs");
-  const ctx = { actor, targets: (f.targets ?? []).map(t => ({ uuid: t.uuid, name: t.name })), attrVal: Number.isFinite(Number(f.attrVal)) && f.attrVal !== undefined ? Number(f.attrVal) : null, areaPoint: f.areaPoint ?? null, message: msg, source: actor?.items?.get(f.itemId)?.name ?? "" };
+  const ctx = { actor, targets: (f.targets ?? []).map(t => ({ uuid: t.uuid, name: t.name, ...(down === null ? {} : { down }) })), attrVal: Number.isFinite(Number(f.attrVal)) && f.attrVal !== undefined ? Number(f.attrVal) : null, areaPoint: f.areaPoint ?? null, message: msg, source: actor?.items?.get(f.itemId)?.name ?? "" };
   if (side) ctx.targets = sideTargets(ctx, side);
   if (!ctx.targets.length && !/\|(?:near|who):/.test(chips)) return ui.notifications.info(`No ${side || "target"} on the card.`);
   // v0.0.294 (brief section 13): a step not possible yet is refused (the button is disabled too): the one before first, "After the damage" once it landed

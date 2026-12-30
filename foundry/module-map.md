@@ -110,6 +110,7 @@ A new, renamed or deleted file: `node tools/maps.mjs` adds or drops its line (a 
 - `facts.mjs`: the facts a rule's `when` can ask about, and their names
 - `mapfacts.mjs`: the facts measured on the map: Engaged, flanking, an ally or enemy near
 - `passives.mjs`: rules on Features, Talents, weapons, armor, gear and folk, and when each host counts
+- `affected.mjs`: which enemies an Action damaged, moved or gave a Condition to, counted as it lands
 - `automation.mjs`: what a rule's settings do beyond Boons, damage and Defense; once a round
 - `effects.mjs`: putting an Effect on, its duration, and the Boons, Banes and bonuses that Effects and rules give a roll
 - `bonus.mjs`: bonus damage, less damage, and Effects that end when they are used

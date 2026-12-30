@@ -581,6 +581,7 @@ export async function createEffect(actor, item, origin, over = null, extra = {})
   const regain = (until, rs) => !until && rs.some(r => r.ruleType === "actionPoints" && r.how === "regainsLess" && r.endsAtTurnEnd);   // v0.1.21 (F1-005): so it doesn't cover one of 2 rounds
   const instOf = e => ({ regain: regain(e.getFlag(F, "duration")?.until, effectRules(e)), value: Number(e.getFlag(F, "value")) || 1, over: goesNow(e), until: e.getFlag(F, "duration")?.until ?? "", rounds: Number(e.getFlag(F, "remaining")) || 1, nums: numsOf(e) });
 
+  if (s.isCondition && origin?.actorUuid && !extra.auraFrom && !extra.zoneFrom) (await import("./affected.mjs")).noteAffected({ by: origin.actorUuid, action: causeFrom(origin).actionName, target: actor, how: "condition" });   // v0.1.35
   if (value !== undefined) value = capValue(value, s.maxValue);   // v0.0.616: its cap
   let old = olds.map(e => e.id);
   if (d.until === "fading") d.rounds = value;   // it lasts as many rounds as its value

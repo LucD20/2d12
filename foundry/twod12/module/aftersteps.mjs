@@ -28,11 +28,10 @@ export const STEP_KINDS = {
   Effect: { title: "An Effect", tile: "E", cls: "cond", group: "Gives", head: "", opts: [] },
   Guard: { title: "Guard", tile: "G", cls: "wp", group: "Gives", head: "1d6", opts: [] },
   Heal: { title: "A heal", tile: "H", cls: "au", group: "Gives", head: "1d6", opts: [] },
-  Reduce: { title: "Reduce the next damage", tile: "R", cls: "esc", group: "Gives", head: "1d6", opts: [] },
   EndEffect: { title: "End an Effect", tile: "X", cls: "tk", group: "Other", head: "eot1", opts: [] },
   Pause: { title: "A pause", tile: "P", cls: "rule", group: "Other", head: "After the damage", opts: [] }
 };
-export const STEP_MENU = [["Moves", ["Move"]], ["Gives", ["Condition", "Effect", "Guard", "Heal", "Reduce"]], ["Other", ["EndEffect", "Pause"]]];
+export const STEP_MENU = [["Moves", ["Move"]], ["Gives", ["Condition", "Effect", "Guard", "Heal"]], ["Other", ["EndEffect", "Pause"]]];
 
 /** The chain as steps: [{ kind, head, opts: [[key, value | null]], label }]; text between chips is kept as { kind: "text", text }. A bare option ("eot") has a null value. */
 export function parseAfter(str) {
@@ -119,7 +118,7 @@ export const formulaWords = f => String(f ?? "").replace(/\s+/g, "").replace(/\b
 export function stepWho(st) {
   const area = optGet(st, "area"), near = optGet(st, "near"), who = low(optGet(st, "who")), side = low(optGet(st, "side"));
   if (st.kind === "Move") return yes(optGet(st, "pick")) ? `the others in ${area ? `a ${area} Emanation around the target` : "the area"}, one by one` : side ? `the ${side} among the targets` : "the target";
-  if (["Guard", "Heal", "Reduce"].includes(st.kind)) {
+  if (["Guard", "Heal"].includes(st.kind)) {
     const where = area ? ` in a ${area} Emanation around the target` : near ? ` within ${near} squares` : "";
     if (who === "pick") return `you or one ally${where}`;
     if (who === "all") return `you and every ally${where}`;
@@ -142,7 +141,6 @@ export function stepLabel(st, isSave = false) {
   }
   if (st.kind === "Guard") return `Guard ${formulaWords(st.head)}`;
   if (st.kind === "Heal") return `Heal ${formulaWords(st.head)}`;
-  if (st.kind === "Reduce") return `Reduce ${formulaWords(st.head)}`;
   if (st.kind === "Effect") return st.label || "An Effect";
   if (st.kind === "EndEffect") return low(st.head) === "any" ? "End an Effect" : "End an Effect (EoT or 1 round)";
   if (st.kind === "Pause") return `Pause: ${st.head}`;
@@ -152,8 +150,8 @@ export function stepLabel(st, isSave = false) {
 export function stepSentence(st, isSave = false) {
   if (st.kind === "text") return st.text;
   const tiers = stepTiers(st, isSave), who = stepWho(st), plural = /^the (others|allies|targets)|every|among/.test(who);
-  const down = yes(optGet(st, "down")) && optHas(st, "down");   // v0.0.360
-  const when = `${tiers.length === 3 ? "After the damage" : `On ${tiers.map(k => (k === "crit" ? "a Critical" : `a Tier ${k[1]}`)).join(" or ")}`}${down ? ", if the target goes Down" : ""}`;
+  const down = optHas(st, "down") ? yes(optGet(st, "down")) : null;   // v0.0.360; v0.1.35: down:no
+  const when = `${tiers.length === 3 ? "After the damage" : `On ${tiers.map(k => (k === "crit" ? "a Critical" : `a Tier ${k[1]}`)).join(" or ")}`}${down === null ? "" : down ? ", if the target goes Down" : ", if the target isn't Down"}`;
   let what;
   if (st.kind === "Move") {
     const from = { target: "the target", area: "the area's center" }[low(optGet(st, "from"))] ?? "you";
@@ -163,7 +161,6 @@ export function stepSentence(st, isSave = false) {
   } else if (st.kind === "Condition") what = `${who} ${plural ? "are" : "is"} ${stepLabel(st, isSave).replace(/ \(EoT\)$/, " until the end of their turn").replace(/ \((\d+ rounds?)\)$/, " for $1")}`;
   else if (st.kind === "Guard") what = `${who} gain${plural || who.startsWith("you") ? "" : "s"} Guard ${formulaWords(st.head)}`;
   else if (st.kind === "Heal") what = `${who} heal${plural || who.startsWith("you") ? "" : "s"} ${formulaWords(st.head)}`;
-  else if (st.kind === "Reduce") what = `the next damage ${who} take${plural || who.startsWith("you") ? "" : "s"} is reduced by ${formulaWords(st.head)}`;
   else if (st.kind === "Effect") what = `${who} gain${plural ? "" : "s"} ${st.label || "the Effect"}`;
   else if (st.kind === "EndEffect") what = `${who} end${plural ? "" : "s"} ${low(st.head) === "any" ? "one effect on them" : "one effect that lasts until the end of a turn or 1 round"}`;
   else if (st.kind === "Pause") what = `the chain stops; the rest waits for the "${st.head}" button`;

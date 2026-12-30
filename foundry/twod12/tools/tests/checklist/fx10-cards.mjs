@@ -22,14 +22,14 @@ const cbOf = (c, a) => c.combatants.contents.find(x => x.actor === a), left = e 
 }
 // ---- an Effect in rounds, when who gave it leaves the fight
 {
-  const step = K.item("Crooked Step (2 rounds)", "effects"), ends = async gone => {
+  const step = K.item("Crooked Step", "effects"), ends = async gone => {
     const [tirza, orc, dur, c] = await scene("Tirza (level 1)", "Orc Warrior", "Durgan (level 1)"); await H.put(orc, step, tirza); const e = orc.effects.find(x => /Crooked Step/.test(x.name));
     if (!e) return "not given";
     await endTurn(c); if (gone) { cbOf(c, tirza).defeated = true; }
     const seen = []; for (let i = 0; i < 9 && orc.effects.has(e.id); i++) { await endTurn(c); seen.push(orc.effects.has(e.id) ? left(e) : "over"); } void dur; return seen.join(" ");
   };
   const lives = await ends(false), falls = await ends(true);
-  check("Crooked Step (2 rounds) runs out, and as soon when Tirza is Defeated", /over$/.test(lives) && lives === falls, { lives, falls });
+  check("Crooked Step runs out, and as soon when Tirza is Defeated", /over$/.test(lives) && lives === falls, { lives, falls });
 }
 // ---- Cinder Mantle from two casters
 {

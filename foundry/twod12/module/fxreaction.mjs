@@ -31,7 +31,6 @@ export const TRIGGER_FIELDS = {
   heldDamage: s => sel("heldDamage", s.heldDamage ?? "", Object.entries(R.HELD_DAMAGE), "What it does to the damage"),
   heldLess: s => `${text("heldLess", String(s.heldLess ?? 0), "3", "amt")}<span class="fr-m">less damage (minimum 0)</span>`,   // v0.1.32
   takesTarget: () => "",   // no control: its line is on, or taken out
-  keptUpGives: s => text("keptUpGives", s.keptUpGives ?? "", "@Condition[winded|value:1|rounds:1]{Winded 1 (1 round)}", "wide"),
   disruptsMove: s => sel("disruptsMove", s.disruptsMove ?? "", Object.entries(R.DISRUPTS_MOVE), "What its hit does to the movement"),   // v0.0.899
   heldEffects: s => sel("heldEffects", s.heldEffects ?? "", Object.entries(R.HELD_EFFECTS), "What it does to the Effects"),
   also: () => "",   // v0.0.868 (E14): no control: the code view ({ }) writes it; its line only takes it out
@@ -74,8 +73,8 @@ export function reactionHtml(s = {}, m = {}) {
     return ln(l, open) + (open ? `<div class="fl-open">${fields}</div>` : "");
   }).join("");
   // v0.1.3: with its "used on", "holds" and "ends the movement" lines (only the trigger's own were shown)
-  const { trigger, reactionKind, reaction, reactionUse, reactsTo, heldDamage, heldLess, takesTarget, keptUpGives, overcast, disruptsMove, heldEffects } = s;
-  const issues = R.itemIssueList({ ...(trigger?.moment ? { trigger } : {}), reactionKind, reaction, reactionUse, reactsTo, heldDamage, heldLess, takesTarget, keptUpGives, overcast, disruptsMove, heldEffects }, { host: "action", known: m.known ?? null }).map(x => issueHtml(x.text)).join("");
+  const { trigger, reactionKind, reaction, reactionUse, reactsTo, heldDamage, heldLess, takesTarget, overcast, disruptsMove, heldEffects } = s;
+  const issues = R.itemIssueList({ ...(trigger?.moment ? { trigger } : {}), reactionKind, reaction, reactionUse, reactsTo, heldDamage, heldLess, takesTarget, overcast, disruptsMove, heldEffects }, { host: "action", known: m.known ?? null }).map(x => issueHtml(x.text)).join("");
   const menu = m.pick ? pickerHtml(m.pick, m) : m.add ? addMenuHtml(s) : "";
   const adding = !!(m.add || m.pick);
   return `<div class="rx" data-rx>${tip}<div class="fl-rule is-open rx-rule">${said}<div class="fl-rb">${rh}<div class="fl-lst">${lines}</div>${issues}${menu}

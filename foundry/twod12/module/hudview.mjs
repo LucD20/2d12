@@ -129,16 +129,8 @@ export function sideHtml(s = {}) {
    (foundry/mockups/hud3, Lucas 2026-11-18: "All recommended"): D2 the identity column in words, D4 the conditions with Buff/Debuff polarity
    and a +N popover past max, D1 the Basic tab as the sheet's four groups, D3 / D7 the right column: the Situational section
    (urgent prompts separated above passive options like Prone/Granted), the Hands, the macro bar. */
-const BUFF_RE = /^(?:empowered|quickened|favored|shield of faith|blessed|inspired|warded|hasted|hidden|invisible|protected|bolstered|vanguard|consecrated|aegis|aura|focused|stance|emboldened|resilient|regenerating|guard\b|bulwark)/i;
-const DEBUFF_RE = /^(?:prone|slowed|daunted|frightened|vulnerable|immobilized|blinded|dazed|desperate|squeezing|exhausted|grabbed|half-blinded|hindered|imperiled|lingering|pressed|provoked|riled|winded|staggered|doomed|judged|enfeebled|bleed(?:ing)?|burning|poisoned|restrained|unconscious|dying|shattered|weakened|marked|silenced|confused|deafened|cursed|shaken|exposed|bloodied|strained|incapacitated|unaware|dazzled|stunn?ed)/i;
-/** Classify an active condition/effect for HUD pill color: "debuff" | "buff" | "neutral". */
-export function condPolarity(c) {
-  if (c?.pol === "buff" || c?.pol === "debuff" || c?.pol === "neutral") return c.pol;
-  const n = String(c?.name ?? "").trim();
-  if (DEBUFF_RE.test(n)) return "debuff";
-  if (BUFF_RE.test(n)) return "buff";
-  return "neutral";
-}
+/** An active condition's or Effect's pill color ("debuff" | "buff" | "neutral"): what hud.mjs read from the Effect. */
+export const condPolarity = c => (["buff", "debuff"].includes(c?.pol) ? c.pol : "neutral");
 const POL_ORD = { debuff: 0, buff: 1, neutral: 2 };
 const sortConds = list => [...(list ?? [])].map(c => ({ ...c, pol: condPolarity(c) })).sort((a, b) => POL_ORD[a.pol] - POL_ORD[b.pol]);
 const condPillHtml = c => {

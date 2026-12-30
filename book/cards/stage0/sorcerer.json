@@ -275,8 +275,35 @@
    "foundry": {
     "img": "icons/svg/upgrade.svg",
     "folder": "Sorcerer",
-    "automation": "bronze",
-    "automationNote": "nothing yet. By hand: raise your Escalation by 1, once an encounter."
+    "rules": [
+     {
+      "ruleType": "atMoment",
+      "moment": "actionUse",
+      "does": "raisesEscalation",
+      "when": [
+       "action:trait:spell",
+       "action:overcast",
+       "user:is:self"
+      ]
+     },
+     {
+      "ruleType": "atMoment",
+      "moment": "actionUse",
+      "does": "raisesEscalation",
+      "when": [
+       "action:trait:spell",
+       {
+        "atLeast": [
+         "action:damaged",
+         2
+        ]
+       },
+       "user:is:self"
+      ]
+     }
+    ],
+    "automation": "silver",
+    "automationNote": "your Escalation goes up by 1, once an encounter, when you use a spell you Overcast, or when a [Spell] Action has damaged 2 enemies. By hand: a spell you Overreached."
    }
   }
  ]

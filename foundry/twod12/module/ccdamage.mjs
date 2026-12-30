@@ -74,15 +74,12 @@ export function creatureDamageLines(a, src = null) {
 /** The preview of one row (what changes the damage for that creature) and its choice, from the creature as it is now. */
 export function rowPreview(comps, actor, src = null) {
   const dm = modsOf(actor, src), mods = CC.dmgModsFor(comps, dm), a = CC.afterResist(comps, dm);
-  // v0.0.454 (Lucas, playtest 6, D2: "2 Pi − 3 Guard = 0" read as Guard): a waiting reduction (Shield of Faith) is its own step, named, before the Guard
-  const redAll = Math.max(0, Number(actor?.system?.reduceNext) || 0), red = Math.min(redAll, a.B + a.M);   // spent whole: its full value is shown
-  if (redAll > 0) mods.push({ v: -redAll, label: String(actor?.system?.reduceFrom || "") || "Reduction", kind: "reduce" });
   // v0.0.852 (M4; book, Chapter 4, Ignoring Guard): the row's ig ("all", or N: the Guard counts as N lower), named on the Guard's line
   const ig = src?.ig ?? (src?.ignoresGuard ? "all" : 0), gNow = Math.max(0, Number(actor?.system?.guard) || 0), seen = guardSeen(gNow, ig), n = guardIgnoreN(ig);
-  const g = Math.min(seen, a.B + a.M - red);
+  const g = Math.min(seen, a.B + a.M);
   if (g > 0) mods.push({ v: -g, label: guardIgnoredLabel(gNow, ig), kind: "guard" });
   else if (n > 0 && gNow > 0) mods.push({ v: 0, label: guardIgnoredLabel(gNow, ig), kind: "guard" });   // v0.0.880: "all" says so, not a missing line
-  return { mods, choice: CC.choiceOf(comps, dm, seen + (Number(actor?.system?.reduceNext) || 0)) };
+  return { mods, choice: CC.choiceOf(comps, dm, seen) };
 }
 
 /** The card's model from its stored state. */
@@ -267,7 +264,7 @@ async function applyRow(s, i, factor = 1, { ask = true, rerun = false, msgId = "
   // limited to the creature's own [Fire, Spell] Actions (a `value` rule's `own`) counts for this damage only
   const dm = modsOf(actor, damageSrc({ ...s, tier: r.tier }, comps));
   const guard0 = Number(actor?.system?.guard) || 0;   // v0.0.859: the Guard before the hit (the log notes an ignore only when there was one)
-  const ig = r.ig ?? (s.ignoresGuard ? "all" : 0), effGuard = guardSeen(actor?.system?.guard, ig) + (Number(actor?.system?.reduceNext) || 0);   // v0.0.852 (M4)
+  const ig = r.ig ?? (s.ignoresGuard ? "all" : 0), effGuard = guardSeen(actor?.system?.guard, ig);   // v0.0.852 (M4)
   const choice = CC.choiceOf(comps, dm, effGuard, factor);
   if (choice && !ask) return false;
   const choices = {};
@@ -282,7 +279,7 @@ async function applyRow(s, i, factor = 1, { ask = true, rerun = false, msgId = "
   const nlShare = p => { const all = comps.filter(c => (c.pool === "M" ? "M" : "B") === p), tot = all.reduce((x, c) => x + c.total, 0), n = all.filter(c => c.nl ?? s.nl).reduce((x, c) => x + c.total, 0); return tot ? n / tot : (s.nl ? 1 : 0); };
   const split = (n, p) => { const k = Math.round(n * nlShare(p)); return { l: n - k, n: k }; };
   const buckets = { B: split(a.B, "B"), M: split(a.M, "M"), subs: a.subs };   // v0.0.797: subs, so a later "takes half" halves each subtype
-  const nowOf = () => { const x = actor.system; return { "system.damage.bodyLethal": x.damage.bodyLethal, "system.damage.bodyNonlethal": x.damage.bodyNonlethal, "system.damage.mindLethal": x.damage.mindLethal, "system.damage.mindNonlethal": x.damage.mindNonlethal, "system.guard": x.guard ?? 0, "system.reduceNext": x.reduceNext ?? 0 }; };
+  const nowOf = () => { const x = actor.system; return { "system.damage.bodyLethal": x.damage.bodyLethal, "system.damage.bodyNonlethal": x.damage.bodyNonlethal, "system.damage.mindLethal": x.damage.mindLethal, "system.damage.mindNonlethal": x.damage.mindNonlethal, "system.guard": x.guard ?? 0 }; };
   const sys = actor.system, undo = nowOf();
   // v0.0.995: while it waits with the card's other rows, one landing before it can change this creature (Bear the Blow's half): that is not this row's to undo
   const wait = gate && (async (entry, mark) => {

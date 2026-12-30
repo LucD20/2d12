@@ -44,7 +44,7 @@ Bear the Blow: true interrupt {"moment":"damage","when":["source:direct","target
 split by type (9 Sl, 5 Ho, 1): [["B","Sl",5],["M","H",3],["B","",1]] [["B","Sl",4],["M","H",2]] | nothing made or lost: true
 with Half first: [3,2,1] | buckets: {"first":{"B":{"l":3,"n":0},"M":{"l":0,"n":2}},"rest":{"B":{"l":2,"n":0},"M":{"l":0,"n":1}}} | no Resistance or Immunity on yours: {"resist":{},"immune":[],"weak":{"Co":2}}
 buckets keep Nonlethal: {"B":{"l":4,"n":4},"M":{"l":0,"n":0}}
-the split is before the reduction and the Guard (damage.mjs): true | an Action's damage only: true | the card's components reach it: true
+the split is before the Guard (damage.mjs): true | an Action's damage only: true | the card's components reach it: true
 --- Ricochet
 Setup: You must @Move[advance|distance:2|must:yes|still:yes]{Advance 2}. This Advance doesn't count as leaving your square for other cards. | chain: @Bounce[2|half|tier:2]{Ricochet}
 the Setup's options: {"kind":"advance","must":true,"still":true,"distance":2} | squares left: 1 0

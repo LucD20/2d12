@@ -22,7 +22,6 @@ console.log("nothing posted before Use:", !src("module/rally.mjs").includes("Cho
 console.log("--- D2");
 const led = CC.ledgerModel([{ pool: "B", sub: "Pi", total: 2, formula: "1d4", dice: [{ faces: 4, results: [2] }] }], [{ v: -3, label: "Shield of Faith", kind: "reduce" }]);
 console.log("2 Pi, Shield of Faith 3:", led.map(b => `${b.name}: ${b.lines.map(l => `${l.label} ${l.v}`).join("; ")} = ${b.takes}`).join(" || "));
-console.log("the reduction remembers its source:", src("module/inline.mjs").includes('"system.reduceFrom": from') && src("module/data.mjs").includes("reduceFrom: new StringField("), "| named in the row:", src("module/ccdamage.mjs").includes('label: String(actor?.system?.reduceFrom || "") || "Reduction", kind: "reduce"'));
 console.log("the right-click menu:", src("module/twod12.mjs").includes('const b = ev.target.closest?.("[data-ctx][data-row]");') && src("module/twod12.mjs").includes('["0.5", "Apply half", "rounded up"]'), "| the half hint is gone (the Effects cleanup):", !fs.existsSync(ROOT + "module/halfhint.mjs"));
 console.log("--- D3");
 console.log("symbols:", Object.keys(SS.STAT_SYM).join(", "), "| none on the Attributes:", !SS.statSym("body") && !SS.statSym("mind"), "| on both sheets (v0.0.460, Lucas):", src("module/pcsheet.mjs").includes('sym: statSym("ad")'));

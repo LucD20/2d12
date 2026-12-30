@@ -33,12 +33,12 @@ check("Tier 3's Speed rule names its [Move] Actions", sp === "-1 penalty to ever
 
 console.log("--- 2. Owed once a turn, on its own turn");
 const getFlag = function (s, k) { return this.flags?.[s]?.[k]; };
-const feat = { id: "f1", name: "Crooked Step (2 rounds)", type: "feature", system: { rules: [FR.normRule(TOLL)] }, flags: {}, getFlag };
+const feat = { id: "f1", name: "Crooked Step", type: "feature", system: { rules: [FR.normRule(TOLL)] }, flags: {}, getFlag };
 const actor = (flags = {}) => ({ id: "A", name: "Ash Acolyte", uuid: "Actor.A", type: "npc", effects: [], items: [feat], itemTypes: { feature: [feat] }, statuses: new Set(), system: {}, flags: { twod12: flags }, getFlag });
 const combat = (ownId) => { const A = actor(); return { id: "C", started: true, round: 1, turn: 0, combatants: [{ id: "cA", actor: A }, { id: "cT", actor: { uuid: "Actor.T" } }], combatant: { id: ownId } }; };
 globalThis.game = { ...(globalThis.game ?? {}), combat: combat("cA") };
 const due = HK.tollFor(actor(), { traits: ["move"], basicKey: "advance" });
-check("its turn, a [Move] Action: owed, with its once-a-turn key", due?.rule?.what === "toll" && !!due.key && due.now === "C:1:0" && due.name === "Crooked Step (2 rounds)", due);
+check("its turn, a [Move] Action: owed, with its once-a-turn key", due?.rule?.what === "toll" && !!due.key && due.now === "C:1:0" && due.name === "Crooked Step", due);
 check("asked this turn already (stamped): not owed", HK.tollFor(actor({ once: { [due.key]: { at: "C:1:0" } } }), { traits: ["move"] }) === null);
 check("stamped on an earlier turn: owed again", !!HK.tollFor(actor({ once: { [due.key]: { at: "C:0:3" } } }), { traits: ["move"] }));
 globalThis.game.combat = combat("cT");
@@ -57,12 +57,12 @@ check("move.mjs: it falls once its squares are moved; the drag check", mv.includ
 
 console.log("--- 4. The card");
 const J = f => JSON.parse(src(`packs/_source/${f}`));
-const e2 = J("effects/crooked-step-2-rounds.effect.json"), e1 = J("effects/crooked-step-1-round.effect.json"), e3 = J("effects/crooked-step-stumble.effect.json");
+const e2 = J("effects/crooked-step.effect.json"), e3 = J("effects/crooked-step-stumble.effect.json");
 const strip = x => x.system.rules.map(({ id, ...y }) => y);
-check("the curse: the toll, 2 rounds and 1 round", [e2, e1].every(e => (r => r.what === "toll" && r.ap === 1 && r.orSquares === 1 && r.orEffect.name === "Prone" && /conditions/.test(r.orEffect.uuid) && r.oncePer === "turn")(strip(e)[0])) && e2.system.ends.duration.rounds === 2 && e1.system.ends.duration.rounds === 1);
+check("the curse: the toll, 2 rounds of its own (one Effect since v0.1.35)", [e2].every(e => (r => r.what === "toll" && r.ap === 1 && r.orSquares === 1 && r.orEffect.name === "Prone" && /conditions/.test(r.orEffect.uuid) && r.oncePer === "turn")(strip(e)[0])) && e2.system.ends.duration.rounds === 2);
 check("Tier 3: 1 less Speed for its next [Move] Action, EoT", JSON.stringify(strip(e3)) === JSON.stringify([{ ruleType: "stats", stat: "speed", amount: -1, countsAs: "bonus", when: ["action:trait:move"] }]) && e3.system.ends.duration.until === "endOfTurn" && e3.system.ends.theyUseAction?.lastsThroughIt);
 const a = J("actions/crooked-step.action.json"), fx = a.system.versions[0].fx;
-check("Crooked Step applies them by Tier", fx.t1[0]?.uuid.endsWith(e2._id) && fx.t2[0]?.uuid.endsWith(e1._id) && fx.t3[0]?.uuid.endsWith(e3._id) && a.system.automation === "silver");
+check("Crooked Step applies them by Tier", a.system.versions[0].x1.includes(`${e2._id}|who:targets|rounds:2]`) && a.system.versions[0].x2.includes(`${e2._id}|who:targets|rounds:1]`) && !fx.t1.length && !fx.t2.length && fx.t3[0]?.uuid.endsWith(e3._id) && a.system.automation === "silver");
 check("the draft says Lucas's words", /The first `\[Move\]` Action the target uses on its turn costs \*\*1 extra AP\*\*, or it falls \*\*Prone\*\* after its first square and the Action ends/.test(src("../../book/playtests/playtest-drafts/party-1.md")));
 
 console.log(fails ? `${fails} FAILED` : "all ok");

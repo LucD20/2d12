@@ -1,4 +1,4 @@
-// "Create Button": builds an inline button (@Check / @Save / @Damage / @Move / @Template / @Condition / @Effect / @Guard / @Heal / @Reduce /
+// "Create Button": builds an inline button (@Check / @Save / @Damage / @Move / @Template / @Condition / @Effect / @Guard / @Heal /
 // @Rally / @Use) and copies its text or sends it to the chat.
 // v0.0.356 (PACK ACTION-SHEET, session 2; Lucas's pick: mockup "B3 on top of B1", foundry/mockups/button-builder.html; the audit's section 7,
 // D41 to D55): the system's own window (it was a Foundry default window), a box to write the buttons as a card would ("Pushed 2; Vulnerable 2
@@ -87,7 +87,7 @@ export function buildCommand(d) {
     return `@Condition[${[...p, ...lab].join("|")}]`;
   }
   if (d.type === "effect") return `@Effect[${[d.fxUuid || "", ...lengthOf()].join("|")}]${cleanLabel(d.label || d.fxName) ? `{${cleanLabel(d.label || d.fxName)}}` : ""}`;
-  if (["guard", "heal", "reduce"].includes(d.type)) {
+  if (["guard", "heal"].includes(d.type)) {
     const p = [String(d.aformula || "1d6").replace(/\s+/g, "").toLowerCase()];
     if (d.awho) p.push(`who:${d.awho}`);
     if (num("anear")) p.push(`near:${num("anear")}`);
@@ -114,7 +114,7 @@ export function commandProblem(d) {
   if (d.type === "template") return (Number(d.distance) || 0) < 1 ? "The area's size is at least 1." : "";
   if (d.type === "condition") return blank(d.cname) ? "Write the condition's name (prone, hindered, vulnerable)." : "";
   if (d.type === "effect") return blank(d.fxUuid) ? "Drop an Effect on the box." : "";
-  if (["guard", "heal", "reduce"].includes(d.type)) return blank(d.aformula) ? "Write the amount (1d8+mod)." : "";
+  if (["guard", "heal"].includes(d.type)) return blank(d.aformula) ? "Write the amount (1d8+mod)." : "";
   if (d.type === "use") return blank(d.uname) ? "Write the Action's name." : "";
   return "";
 }
@@ -159,7 +159,7 @@ export function wordsToButtons(text) {
 /* ------------------------------------------------------------------ the window */
 // v0.0.358 (Lucas: "the buttons need some organization"): four columns, three kinds a row, so no kind sits alone on a line
 const KINDS = [["Rolls", [["check", "2d", "bb", "Check"], ["save", "S", "bb", "Save"], ["damage", "D", "tk", "Damage"]]], ["On the map", [["move", "M", "rule", "Move"], ["template", "A", "au", "Area"], ["use", "U", "rule", "Use an Action"]]],
-  ["Gives", [["condition", "C", "cond", "Condition"], ["effect", "E", "cond", "Effect"], ["guard", "G", "wp", "Guard"]]], ["Heals", [["heal", "H", "au", "Heal"], ["reduce", "R", "esc", "Reduce"], ["rally", "RP", "esc", "Rally"]]]];
+  ["Gives", [["condition", "C", "cond", "Condition"], ["effect", "E", "cond", "Effect"], ["guard", "G", "wp", "Guard"]]], ["Heals", [["heal", "H", "au", "Heal"], ["rally", "RP", "esc", "Rally"]]]];
 const QUICK = ["Body Check", "Instinct Save", "Pushed 1", "Evade 1", "Prone", "Hindered (EoT)", "Rally 1", "2 Emanation"];
 const seg = (f, cur, opts, cls = "") => `<span class="fr-seg ${cls}">${opts.map(([v, l]) => `<button type="button" data-bb="set" data-f="${f}" data-v="${esc(v)}" class="${String(cur) === String(v) ? "on" : ""}" aria-pressed="${String(cur) === String(v)}">${l}</button>`).join("")}</span>`;
 const step = (f, cur, min = 0, max = 9, cls = "") => `<span class="fr-step ${cls}"><button type="button" data-bb="step" data-f="${f}" data-d="-1" data-min="${min}" data-max="${max}" aria-label="Less">−</button><span class="v">${esc(cur)}</span><button type="button" data-bb="step" data-f="${f}" data-d="1" data-min="${min}" data-max="${max}" aria-label="More">+</button></span>`;
@@ -203,7 +203,7 @@ function fieldsHtml(s) {
   const lasts = own => ["Lasts", `${seg("cdur", s.cdur, [["", own], ["eot", "EoT"], ["rounds", "Rounds"]], "w")}${s.cdur === "rounds" ? step("crounds", s.crounds, 1, 20) : ""}`];
   if (s.type === "condition") return grid([["Condition", `${text("cname", s.cname, "prone")}`], ["Value", `${step("cvalue", s.cvalue, 0, 9)}`], lasts("As the condition says")]);
   if (s.type === "effect") return `${s.fxUuid ? `<div class="fr-dropped"><span class="fr-dk">Effect</span><b>${esc(s.fxName)}</b><button type="button" class="fr-x" data-bb="clrfx" aria-label="Remove">×</button></div>` : `<div class="fr-drop" data-bb-drop>Drop an Effect here</div>`}${grid([lasts("As the Effect says")])}`;
-  if (["guard", "heal", "reduce"].includes(s.type)) return grid([["Amount", `${text("aformula", s.aformula, "1d8+mod", "amt")} <span class="fr-m">mod, pow, wpn, rally, rp</span>`],
+  if (["guard", "heal"].includes(s.type)) return grid([["Amount", `${text("aformula", s.aformula, "1d8+mod", "amt")} <span class="fr-m">mod, pow, wpn, rally, rp</span>`],
     ["Who", seg("awho", s.awho, s.type === "guard" ? [["", "You"], ["pick", "You or one ally (a pick)"], ["all", "You and every ally"]] : [["", "The target"], ["pick", "You or one ally (a pick)"], ["all", "Every ally"]], "w")],
     s.awho ? ["Within", `${step("anear", s.anear, 0, 30)} <span class="fr-m">${Number(s.anear) ? "squares of you" : "anywhere"}</span>`] : null]);
   if (s.type === "rally") return grid([["Rally Points", step("rn", s.rn, 1, 9)]]);
@@ -223,7 +223,7 @@ export function builderHtml(s, read, look, recent = []) {
   return `<div class="twod12 sheet item sk bb-win"><div class="fr-tab as-tab${s.help ? " fr-helpon" : ""} bb-tab">${top}${fields}${out}${rec}</div>
     <footer class="bb-foot"><a class="fr-q${s.help ? " on" : ""}" data-bb="help" role="button" tabindex="0" aria-pressed="${!!s.help}" aria-label="Show the help texts">?</a><button type="button" data-bb="close">Close</button><button type="button" class="bb-copy" data-bb="copy"${look.cmd && !look.problem ? "" : " disabled"}>Copy the text</button><button type="button" class="bb-go" data-bb="send"${look.cmd && !look.problem ? "" : " disabled"}>Send to chat</button></footer></div>`;
 }
-const KIND_TITLE = { Check: "Check", Save: "Save", Damage: "Damage", Move: "Movement", Template: "Area", Condition: "Condition", Effect: "Effect", Guard: "Guard", Heal: "Heal", Reduce: "Reduce", Rally: "Rally Point", Use: "Action" };
+const KIND_TITLE = { Check: "Check", Save: "Save", Damage: "Damage", Move: "Movement", Template: "Area", Condition: "Condition", Effect: "Effect", Guard: "Guard", Heal: "Heal", Rally: "Rally Point", Use: "Action" };
 /** v0.0.358: the chat card of the buttons sent: titled by what they are (one kind: its name; several: "Buttons"). Pure. */
 export function buttonCard(cmd) {
   const kinds = [...new Set([...String(cmd ?? "").matchAll(/@(\w+)\[/g)].map(m => m[1]))];

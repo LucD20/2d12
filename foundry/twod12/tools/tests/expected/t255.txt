@@ -22,7 +22,7 @@ the squares a Reaction could come back to (within 3 of 0): [2,1,0] | entering, b
 --- the buttons (gen.mjs)
   The target gains @Guard[2+pow]{Guard 2 + Pow}.
   that creature gains @Guard[pow]{Guard Pow}.
-  That damage is reduced by @Reduce[1+pow]{1 + Pow}.
+  That damage is reduced by 1 + your Power Modifier.
   @Condition[half-blinded|eot]{Half-Blinded (EoT)}.
   @Condition[blinded|eot]{Blinded (EoT)}.
   You @Move[advance|distance:5|line:target]{Advance up to 5} squares in a straight line toward the target.

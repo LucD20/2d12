@@ -202,6 +202,12 @@ fam("action", "reaction", { points: ["U1", "U2"], marks: "S R", words: W(() => "
 // itself (Advance, Evade, a Charge, a Trail, a Reaction's moves) or a Move chip of its card that moves the user (actions.mjs movesUser). Given at U2
 fam("action", "moved-user", { points: ["U2"], marks: "S", words: W(() => "that moved them", () => "that didn't move them") });
 fam("action", "with-release", { points: ["U2"], marks: "S", words: W(() => "that a release went into", () => "unless a release went into it") });
+// v0.1.35 (the Escalation hooks of level 2): the use was Overcast; how many enemies the Action damaged, or affected at all (affected.mjs counts them as each
+// lands: until one does, they are unknown and the rule waits)
+fam("action", "overcast", { points: ["U2"], marks: "S", words: W(() => "that was Overcast", () => "that wasn't Overcast") });
+const enemiesW = (op, n, yes = true) => (yes && op !== "equals" ? `${n} or ${op === "atLeast" ? "more" : "fewer"} enemies` : cmpW(op, n, ` enem${Number(n) === 1 ? "y" : "ies"}`, yes));
+fam("action", "damaged", { type: "number", points: ["U2"], marks: "S", words: W((op, n) => `that damaged ${enemiesW(op, n)}`, (op, n) => (op === "equals" ? `that didn't damage ${enemiesW(op, n)}` : `that damaged ${enemiesW(op, n, false)}`)) });
+fam("action", "affected", { type: "number", points: ["U2"], marks: "S", words: W((op, n) => `that damaged, moved or gave a Condition to ${enemiesW(op, n)}`, (op, n) => (op === "equals" ? `that didn't damage, move or give a Condition to ${enemiesW(op, n)}` : `that damaged, moved or gave a Condition to ${enemiesW(op, n, false)}`)) });
 fam("action", "tier", { type: "number", points: ["R2"], class: "target", marks: "R", words: W((op, n) => `on a ${tierW(op, n)}`, (op, n) => `not on a ${tierW(op, n)}`) });
 fam("source", "trait", { values: "trait", points: ["R1", "R2", "D", "C", "F", "V", "G"], marks: "S R", words: W(v => `against [${slugLabel("trait", v)}] Actions`, v => `, not from [${slugLabel("trait", v)}] Actions`) });
 fam("source", "path", { values: "path", points: ["R1", "R2", "D", "C", "F", "V", "G"], marks: "S R", words: W(v => `against ${slugLabel("path", v)} spells`, v => `, not from ${slugLabel("path", v)} spells`) });
@@ -262,7 +268,7 @@ const MENU = {
   "user:mark": "made by a creature they marked…", "user:tag": "made by a creature with a Tag…", "user:distance": "made by a creature within N squares", "user:guard": "made by a creature with Guard…", "user:ally": "made by an ally", "user:enemy": "made by an enemy", "user:hears": "made by a creature that can hear them", "user:flanks": "made by a creature flanking them", "user:engaged": "made by an Engaged creature",
   "origin:bloodied": "is Bloodied", "origin:strained": "is Strained", "origin:condition": "has a Condition…", "origin:effect": "has an Effect…", "origin:negative-effect": "has a negative effect", "origin:engaged": "is Engaged", "origin:guard": "has Guard…", "origin:material": "wears a material…",
   "action:targets": "an Action whose targets include…", "action:trait": "has a trait…", "action:path": "is of a Path…", "action:school": "is of a School…", "action:name": "is a named Action…", "action:ap": "its printed AP is…", "action:paid": "the AP it cost is…",
-  "action:frequency": "has a Frequency…", "action:reaction": "is a Reaction", "action:with-release": "a release went into it", "action:moved-user": "it moved its user", "action:tier": "the Tier it got is…",
+  "action:frequency": "has a Frequency…", "action:reaction": "is a Reaction", "action:with-release": "a release went into it", "action:moved-user": "it moved its user", "action:overcast": "it was Overcast", "action:damaged": "the enemies it damaged are…", "action:affected": "the enemies it damaged, moved or gave a Condition to are…", "action:tier": "the Tier it got is…",
   "source:trait": "against an Action with a trait…", "source:path": "against a spell of a Path…", "source:school": "against a spell of a School…", "source:tier": "from a Tier…", "roll:save": "is a Save", "roll:check": "is a Check", "roll:attribute": "is made with an Attribute…", "roll:skill": "is a Check with a skill…", "roll:critical": "is a Critical",
   "weapon:property": "has a property…", "weapon:is": "is this weapon", "action:chosen": "is what its Feature chose", "action:via": "is used from an Action's card…", "damage:pool": "deals damage to a pool…", "damage:subtype": "deals damage of a subtype…",
   "cause:ap": "its Version's AP was…", "cause:tier": "the Tier it got on them was…", "cause:trait": "had a trait…", "cause:path": "was of a Path…", "cause:school": "was of a School…", "cause:valued": "it was given with a value",
@@ -483,6 +489,8 @@ export function numberOf(s, facts) {
     case "target:distance": case "user:distance": return v.distance ?? null;
     case "action:ap": return v.ap ?? null;
     case "action:paid": return v.paid ?? null;
+    case "action:damaged": return v.damagedEnemies ?? null;   // v0.1.35
+    case "action:affected": return v.affectedEnemies ?? null;
     case "action:tier": case "source:tier": return v.tier ?? null;
     case "applied:condition": { const c = v.condition?.(f.value); return c === true ? 1 : Number(c) || 0; }
     case "applied:rounds": return v.rounds ?? null;
@@ -539,6 +547,7 @@ function testFact(s, facts) {
     case "action:frequency": return yes(is(v.frequency, val));
     case "action:reaction": return yes(v.reaction);
     case "action:with-release": return yes(v.withRelease);
+    case "action:overcast": return yes(v.overcast);
     case "action:moved-user": return yes(v.movedUser);   // v0.0.788
     case "source:trait": return yes(has(v.traits, val));
     case "source:path": return yes(has(v.paths, val));

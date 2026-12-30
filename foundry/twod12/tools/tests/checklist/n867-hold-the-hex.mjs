@@ -12,6 +12,6 @@ const lost = EX.dropExtension(after);
 check("lost Line of Effect with 2 left: back to its own time (1 round)", !lost.end && lost.update["flags.twod12.remaining"] === 1, lost);
 check("lost Line of Effect with only the extra round left: it ends", EX.dropExtension({ ...after, remaining: 1 }).end === true);
 const e = (n, a) => ({ name: n, flags: { twod12: { cause: { actionName: a } } } });
-check("grouped by Action: Frays of Sleep's two together, Riled apart", EX.byAction([e("Riled 2", "Hexing Stare"), e("Exhausted 1", "Frays of Sleep"), e("Frays of Sleep (2 rounds)", "Frays of Sleep")]).map(g => g.list.length).join() === "1,2");
+check("grouped by Action: Frays of Sleep's two together, Riled apart", EX.byAction([e("Riled 2", "Hexing Stare"), e("Exhausted 1", "Frays of Sleep"), e("Frays of Sleep", "Frays of Sleep")]).map(g => g.list.length).join() === "1,2");
 needsEyes("The Which Action? window, the names on the card, and the chat lines when the extension ends behind the wall.");
 done();

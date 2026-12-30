@@ -21,7 +21,7 @@ ok   move.mjs: asked when a granted Move Action's movement starts (not an Evade)
 ok   move.mjs: the bottom bar, no question without the AP
 ok   move.mjs: it falls once its squares are moved; the drag check
 --- 4. The card
-ok   the curse: the toll, 2 rounds and 1 round
+ok   the curse: the toll, 2 rounds of its own (one Effect since v0.1.35)
 ok   Tier 3: 1 less Speed for its next [Move] Action, EoT
 ok   Crooked Step applies them by Tier
 ok   the draft says Lucas's words

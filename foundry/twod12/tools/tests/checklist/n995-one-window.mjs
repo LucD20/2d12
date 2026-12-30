@@ -19,7 +19,7 @@ async function arc(targets, n, { strike = true, save = false } = {}) {
   const msg = await CD.postCcDamage({ actor: orc, title: "Cleaving Arc", originUuid: orc.token.uuid, strike, save, traits: strike ? ["arms", "melee", "strike", "weapon"] : ["power"], groups: [{ tier: 2, comps: [{ pool: "B", sub: "Sl", total: n, formula: `${n}` }] }], targets: targets.map(a => ({ uuid: a.token.uuid, name: a.name, tier: 2, g: 0 })) });
   return { msg, over: CD.ccDamageClick("ccApplyAll", { dataset: {} }, msg) };
 }
-const reset = async () => { for (const a of [ave, dur, kae, syl]) await a.update({ "system.damage.bodyLethal": 0, "system.damage.bodyNonlethal": 0, "system.guard": 0, "system.reduceNext": 0 }); for (const a of [ave, dur, kae, syl]) { await a.unsetFlag("twod12", "usage"); await a.combatant?.unsetFlag?.("twod12", "usedHere"); } for (const c of game.combat.turns) if (fresh[c.id]) c.flags.twod12 = structuredClone(fresh[c.id]); for (const m of [...K.messages]) await m.delete?.(); };
+const reset = async () => { for (const a of [ave, dur, kae, syl]) await a.update({ "system.damage.bodyLethal": 0, "system.damage.bodyNonlethal": 0, "system.guard": 0 }); for (const a of [ave, dur, kae, syl]) { await a.unsetFlag("twod12", "usage"); await a.combatant?.unsetFlag?.("twod12", "usedHere"); } for (const c of game.combat.turns) if (fresh[c.id]) c.flags.twod12 = structuredClone(fresh[c.id]); for (const m of [...K.messages]) await m.delete?.(); };
 const waiting = async () => { const st = await until(() => live()[0]); await pause(60); return st; };
 const only = st => st.rows.filter(r => r.itemName === "Shield of Faith");
 const others = async st => { for (const r of st.rows) if (r.state === "wait" && r.itemName !== "Shield of Faith") await click(st, "rxPass", r.i); };

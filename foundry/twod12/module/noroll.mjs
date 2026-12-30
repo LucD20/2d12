@@ -19,7 +19,6 @@ export function stepButton(chips, { guard = null } = {}) {
   if (/@Guard\[/i.test(t)) return guard ? `Give Guard ${guard}` : "Give Guard";
   if (mv) { const k = mv[1].toLowerCase(), word = { slid: "Slide", pushed: "Push", pulled: "Pull", reposition: "Reposition", advance: "Advance", evade: "Evade" }[k] ?? "Move"; return `${word} ${mv[2]}`; }
   if (/@Heal\[|@Rally\[/i.test(t)) return "Heal";
-  if (/@Reduce\[/i.test(t)) return "Reduce the damage";
   const cond = /@Condition\[(\w+)/i.exec(t);
   if (cond) return `Apply ${cond[1][0].toUpperCase()}${cond[1].slice(1)}`;
   if (/@Damage\[/i.test(t)) return "Deal the damage";
@@ -86,21 +85,27 @@ export function reachProblem(reaches, dist, targetName = "the target") {
 
 /* ------------------------------------------------------------------ Foundry */
 const F = "twod12", SOCKET = "system.twod12";
-/** The held damage landed on this creature: its Reactions' cards unlock their "After the damage" step (on the client that may update each card). */
-export function afterLanded(actor) {
+/** Pure (v0.1.35): can this "After the damage" step run by itself? It has nothing to choose: conditions and Effects on the target alone. */
+export const runsItself = chips => (chips ?? []).length > 0 && chips.every(c => /^@(?:Condition|Effect)\[/.test(c) && !/\|\s*who\s*:\s*(?!targets)/i.test(c));
+/** The held damage landed on this creature (down: is it Down now?): its Reactions' cards unlock their "After the damage" step (on the client that may update each card). */
+export function afterLanded(actor, { down = null } = {}) {
   if (!actor) return;
   const ids = [actor.uuid, actor.token?.uuid ?? ""].filter(Boolean);
-  try { game.socket?.emit(SOCKET, { type: "afterLanded", ids }); } catch (e) { /* no socket */ }
-  return unlockHere(ids);
+  try { game.socket?.emit(SOCKET, { type: "afterLanded", ids, down }); } catch (e) { /* no socket */ }
+  return unlockHere(ids, down);
 }
-async function unlockHere(ids) {
+async function unlockHere(ids, down = null) {
   for (const msg of (game.messages?.contents ?? []).slice(-40)) {
     const m = msg.getFlag?.(F, "cc");
     if (m?.kind !== "noroll" || !m.afterWait) continue;
     if (!ids.includes(m.afterWait.actor) && !ids.includes(m.afterWait.token)) continue;
     const doer = msg.author?.active ? msg.isAuthor : game.user.isActiveGM;   // one client updates it
     if (!doer) continue;
-    try { await msg.update({ [`flags.${F}.cc.afterWait`]: null }); } catch (e) { console.warn("twod12 | After the damage", e); }
+    try { await msg.update({ [`flags.${F}.cc.afterWait`]: null });
+      // v0.1.35 (Death's Reprieve): a step with nothing to choose runs now, on the creature the damage landed on
+      const f = msg.getFlag(F, "action"), steps = chainOf(f?.after), { applyAfter } = await import("./actions.mjs");
+      for (const [k, st] of steps.entries()) if (/^after the damage/i.test(st.label) && runsItself(st.chips)) await applyAfter(msg, "", k, { down });
+    } catch (e) { console.warn("twod12 | After the damage", e); }
   }
 }
 /** A step was applied from the card: it shows "✓ Done" (the card's author or the GM keeps it). */
@@ -111,5 +116,5 @@ export async function markStepDone(msg, step, side = "") {
   try { await msg.update({ [`flags.${F}.cc.afterDone`]: done }); } catch (e) { /* not the author: it stays a button */ }
 }
 export function registerNoRollHooks() {
-  game.socket?.on(SOCKET, d => { if (d?.type === "afterLanded") unlockHere(d.ids ?? []).catch(e => console.warn("twod12 | After the damage", e)); });
+  game.socket?.on(SOCKET, d => { if (d?.type === "afterLanded") unlockHere(d.ids ?? [], d.down ?? null).catch(e => console.warn("twod12 | After the damage", e)); });
 }

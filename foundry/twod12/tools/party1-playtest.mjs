@@ -30,19 +30,27 @@ export const PARTY1_CARDS = [
     name: "Battle Rhythm", category: "Weaponmaster Feature", level: 2, structure: 2, cost: "Passive",
     flavor: "One clean opening pulls you straight into the rhythm of the fight.",
     body: [{ label: "Passive", text: "Once an encounter, when your [Weapon, Strike] Action boosted by [[Follow-Through]] gets a Tier 2 or 3, your Escalation increases by 1." }],
-    foundry: { img: "icons/svg/upgrade.svg", folder: "Weaponmaster (Playtest)", automation: "bronze", automationNote: "nothing yet. By hand: raise your Escalation by 1, once an encounter." }
+    foundry: { img: "icons/svg/upgrade.svg", folder: "Weaponmaster (Playtest)", rules: [
+      { ruleType: "atMoment", moment: "actionRoll", does: "givesEffect", effect: { uuid: "{{fx:Battle Rhythm (Ready)}}", name: "Battle Rhythm (Ready)" }, against: "target", oncePer: "turn", when: [{ or: ROLLED.map(n => `action:name:${n}`) }, { atLeast: ["action:tier", 2] }, "user:is:self"] }
+    ], automation: "gold", automationNote: "what gives you Follow-Through also gives you the Battle Rhythm Effect, against the same target: your next [Weapon, Strike] Action this turn that gets a Tier 2 or 3 against it raises your Escalation by 1, once an encounter." }
   },
   {
     name: "Coven's Due", category: "Witch Feature", level: 2, structure: 2, cost: "Passive",
     flavor: "Every stumble under your curse sharpens your grip on the fight.",
     body: [{ label: "Passive", text: "Once an encounter, when an enemy gets a Tier 1 on a Save against one of your [Witch] Actions, your Escalation increases by 1." }],
-    foundry: { img: "icons/svg/upgrade.svg", folder: "Witch (Playtest)", automation: "bronze", automationNote: "nothing yet. By hand: raise your Escalation by 1, once an encounter." }
+    foundry: { img: "icons/svg/upgrade.svg", folder: "Witch (Playtest)", rules: [
+      { ruleType: "atMoment", moment: "actionRoll", does: "raisesEscalation", when: ["action:trait:witch", "action:trait:save", { equals: ["action:tier", 1] }, "target:enemy", "user:is:self"] }
+    ], automation: "gold", automationNote: "an enemy's Tier 1 on the Save of one of your [Witch] Actions (Lay a Hex counts) raises your Escalation by 1, once an encounter." }
   },
   {
     name: "Gates Thrown Wide", category: "Kineticist Feature", level: 2, structure: 2, cost: "Passive",
     flavor: "The elements answer harder when you push the Gate wide.",
     body: [{ label: "Passive", text: "Once an encounter, after one of your [Kineticist] Actions or a spell of your active Gate's Path damages, moves or gives a condition to 2 or more enemies, or after you use [[Channel Elements]] to switch to a different active Gate, your Escalation increases by 1." }],
-    foundry: { img: "icons/svg/upgrade.svg", folder: "Kineticist (Playtest)", automation: "bronze", automationNote: "nothing yet. By hand: raise your Escalation by 1, once an encounter." }
+    foundry: { img: "icons/svg/upgrade.svg", folder: "Kineticist (Playtest)", rules: [
+      { ruleType: "atMoment", moment: "actionUse", does: "raisesEscalation", when: ["action:trait:kineticist", { atLeast: ["action:affected", 2] }, "user:is:self"] },
+      ...[["living-stone-earth-gate", "earth"], ["fire-gate", "fire"]].map(([gate, path]) => ({ ruleType: "atMoment", moment: "actionUse", does: "raisesEscalation", when: [`action:path:${path}`, "action:trait:spell", { atLeast: ["action:affected", 2] }, "user:is:self", `self:effect:${gate}`] })),
+      { ruleType: "atMoment", moment: "actionUse", does: "raisesEscalation", when: ["action:name:channel-elements", { atLeast: ["action:paid", 1] }, "user:is:self"] }
+    ], automation: "gold", automationNote: "your Escalation goes up by 1, once an encounter, when one of your [Kineticist] Actions or a spell of your active Gate's Path has damaged, moved or given a Condition to 2 enemies, or when you pay AP for Channel Elements. If you skipped the free opening at the start of the encounter, your first paid one counts as a switch too: lower it by hand." }
   },
   /* ------------------------------------------------------------------ Weaponmaster (Thaugrim) */
   {
@@ -338,7 +346,7 @@ export const PARTY1_CARDS = [
     ],
     overcast: { school: ["carry", "echo"], stretches: [{ surge: 1, text: "Before the target falls Prone from this spell, you can Slide them 1." }] },
     // v0.0.876 (E9; updated 2026-12-28: non-AP dilemma [R] 1d6! Ps or fall Prone)
-    foundry: { img: "icons/svg/falling.svg", folder: "Spells", version: { fx: { t1: ["{{fx:Crooked Step (2 rounds)}}"], t2: ["{{fx:Crooked Step (1 round)}}"], t3: ["{{fx:Crooked Step (Stumble)}}"] } }, automation: "silver", automationNote: "the Instinct Save; the curse on the target by Tier; Tier 3: their next movement with an Action this turn has 1 less Speed. By hand: the Overcast Slide." }
+    foundry: { img: "icons/svg/falling.svg", folder: "Spells", version: { sub: [["For 2 rounds, the first time", "For @Effect[{{fx:Crooked Step}}|who:targets|rounds:2]{2 rounds}, the first time"], ["As Tier 1, for 1 round.", "As Tier 1, for @Effect[{{fx:Crooked Step}}|who:targets|rounds:1]{1 round}."]], fx: { t3: ["{{fx:Crooked Step (Stumble)}}"] } }, automation: "silver", automationNote: "the Instinct Save; the curse on the target by Tier; Tier 3: their next movement with an Action this turn has 1 less Speed. By hand: the Overcast Slide." }
   },
   {
     name: "Borrowed Pace",
@@ -381,7 +389,7 @@ export const PARTY1_CARDS = [
       { label: "Tier 3", text: "[R] 1d4! Ps." }
     ],
     overcast: { school: ["carry", "echo"], stretches: [{ surge: 1, text: "The target can't use Evade while this spell lasts (EoT on Tier 3)." }] },
-    foundry: { img: "icons/svg/sleep.svg", folder: "Spells", version: { sub: [["@Condition[hindered|value:1]", "@Condition[hindered|value:1|rounds:2]"]], fx: { t1: ["{{fx:Frays of Sleep (2 rounds)}}"], t2: ["{{fx:Frays of Sleep (1 round)}}"] } }, automation: "gold", automationNote: "its 1 Surge, paid on use (refused without it); the Mind Save, the Resolve Psychic damage by Tier; v0.0.864: the target's [Strike] Actions deal 3 less damage, not below 0 (Frays of Sleep, 2 rounds on a Tier 1, 1 round on a Tier 2); Tier 1 also gives Hindered 1 and 1 Bane on all Rolls for 2 rounds. Its Overcast (not usable at Affinity 1)." }
+    foundry: { img: "icons/svg/sleep.svg", folder: "Spells", version: { sub: [["@Condition[hindered|value:1]", "@Condition[hindered|value:1|rounds:2]"], ["for 2 rounds, the target's [Strike]", "for @Effect[{{fx:Frays of Sleep}}|who:targets|rounds:2]{2 rounds}, the target's [Strike]"], ["for 1 round, the target's [Strike]", "for @Effect[{{fx:Frays of Sleep}}|who:targets|rounds:1]{1 round}, the target's [Strike]"]] }, automation: "gold", automationNote: "its 1 Surge, paid on use (refused without it); the Mind Save, the Resolve Psychic damage by Tier; v0.0.864: the target's [Strike] Actions deal 3 less damage, not below 0 (Frays of Sleep, 2 rounds on a Tier 1, 1 round on a Tier 2); Tier 1 also gives Hindered 1 and 1 Bane on all Rolls for 2 rounds. Its Overcast (not usable at Affinity 1)." }
   },
   {
     name: "Reach Spell",
@@ -790,6 +798,13 @@ export function registerParty1Effects({ add, fxSys, track = () => {} }) {
     { ends: { duration: { until: "endOfTurn" }, theyUseAction: { when: WS, lastsThroughIt: true } }, appliedToUser: true }), "Weaponmaster (Playtest)");
   track();
 
+  // v0.1.35 (Battle Rhythm): given with Follow-Through's Effect, aimed at the same creature and ended by the same Action
+  add("effects", "effect", "Battle Rhythm (Ready)", "icons/svg/upgrade.svg", fxSys(
+    "<p>If your next [Weapon, Strike] Action this turn gets a Tier 2 or 3 against the target, your Escalation increases by 1, once an encounter.</p>",
+    [{ ruleType: "atMoment", moment: "actionRoll", does: "raisesEscalation", when: [...WS, { atLeast: ["action:tier", 2] }, "target:is:aim", "user:is:self"] }],
+    { ends: { duration: { until: "endOfTurn" }, theyUseAction: { when: WS, lastsThroughIt: true } }, appliedToUser: true }), "Weaponmaster (Playtest)");
+  track();
+
   // v0.0.863 (Lucas, 2026-12-18, "Build E1 to E3"; E3): Mind Needle's Strained line, on the target: its Cover is 1 level lower against the
   // Actions of the creatures it is an enemy of, its origin's excepted (automation.mjs coverLoweredOn)
   add("effects", "effect", "Mind Needle (Exposed)", "icons/svg/lightning.svg", fxSys(
@@ -899,14 +914,12 @@ export function registerParty1Effects({ add, fxSys, track = () => {} }) {
     { negative: true, ends: { duration: { until: "rounds", rounds: 1 } }, hasValue: true, maxValue: 2 }
   ), "Spells");
   track();
-  // v0.0.876 (E9): Crooked Step's curse (Tier 1: 2 rounds; Tier 2: 1 round) and its Tier 3 ("costs 1 extra square to start": 1 less Speed for it)
+  // v0.0.876 (E9): Crooked Step's curse (its length is on the chip: Tier 1, 2 rounds; Tier 2, 1 round; one Effect since v0.1.35) and its Tier 3 ("costs 1 extra square to start": 1 less Speed for it)
   const TOLL = { ruleType: "changesAction", what: "toll", ap: 1, orSquares: 1, orEffect: { uuid: uuidOf("conditions", "Prone"), name: "Prone" }, oncePer: "turn", when: ["action:trait:move", "self:own-turn"] };
-  for (const [name, rounds] of [["Crooked Step (2 rounds)", 2], ["Crooked Step (1 round)", 1]]) {
-    add("effects", "effect", name, "icons/svg/falling.svg", fxSys(
-      `<p>The first [Move] Action you use on your turn costs 1 extra AP, or you fall Prone after its first square and the Action ends (${rounds} round${rounds === 1 ? "" : "s"}).</p>`,
-      [TOLL], { negative: true, ends: { duration: { until: "rounds", rounds } } }), "Spells");
-    track();
-  }
+  add("effects", "effect", "Crooked Step", "icons/svg/falling.svg", fxSys(
+    "<p>The first [Move] Action you use on your turn costs 1 extra AP, or you fall Prone after its first square and the Action ends.</p>",
+    [TOLL], { negative: true, ends: { duration: { until: "rounds", rounds: 2 } } }), "Spells");
+  track();
   add("effects", "effect", "Crooked Step (Stumble)", "icons/svg/falling.svg", fxSys(
     "<p>Your next [Move] Action costs 1 extra square to start (EoT): 1 less Speed for it.</p>",
     [{ ruleType: "stats", stat: "speed", amount: -1, countsAs: "bonus", when: ["action:trait:move"] }],
@@ -932,13 +945,10 @@ export function registerParty1Effects({ add, fxSys, track = () => {} }) {
     { ends: WOVEN, ifAppliedAgain: HELD, appliedToUser: true }), "Spells");
   track();
   // v0.0.864 (Lucas, 2026-12-19, "Build E4 and E6"; E6): Frays of Sleep's "the target's [Strike] Actions deal 3 less damage (min 0)" (v0.0.982, Lucas: "-3 damage is better"; it was 1d6), 2 rounds
-  // on a Tier 1 (with its Hindered 1 and its Bane), 1 round on a Tier 2
-  for (const [name, rounds] of [["Frays of Sleep (2 rounds)", 2], ["Frays of Sleep (1 round)", 1]]) {
-    add("effects", "effect", name, "icons/svg/sleep.svg", fxSys(
-      `<p>Your [Strike] Actions deal 3 less damage, not below 0${rounds === 2 ? ", and you take 1 Bane on all Rolls" : ""} (${rounds} round${rounds === 1 ? "" : "s"}).</p>`,
-      [{ ruleType: "rolls", whoseRolls: "theirs", when: ["action:trait:strike"], lessDamage: { dice: "3" } }, ...(rounds === 2 ? [{ ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { banes: 1 } }] : [])],
-      { negative: true, ends: { duration: { until: "rounds", rounds } } }
-    ), "Spells");
-    track();
-  }
+  // on a Tier 1 (with its Hindered 1 and its Bane), 1 round on a Tier 2. v0.1.35: one Effect: its length is on the Tier's chip, the Bane asks for the Tier (put on by hand, it has no Tier: no Bane)
+  add("effects", "effect", "Frays of Sleep", "icons/svg/sleep.svg", fxSys(
+    "<p>Your [Strike] Actions deal 3 less damage, not below 0. If it came from a Tier 1, you also take 1 Bane on all Rolls.</p>",
+    [{ ruleType: "rolls", whoseRolls: "theirs", when: ["action:trait:strike"], lessDamage: { dice: "3" } }, { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { banes: 1 }, when: [{ equals: ["cause:tier", 1] }] }],
+    { negative: true, ends: { duration: { until: "rounds", rounds: 2 } } }), "Spells");
+  track();
 }

@@ -612,6 +612,7 @@ Hooks.once("ready", async () => {
   registerTracker();
   registerDragCopy();
   registerGrantCardHooks();
+  import("./socket.mjs").then(({ registerSocketHandler }) => registerSocketHandler("affected", async d => (await import("./affected.mjs")).onAffected(d), { gmOnly: true }));   // v0.1.35
   import("./noroll.mjs").then(m => m.registerNoRollHooks()).catch(e => console.warn("twod12 | non-roll cards", e));   // v0.0.294
   registerMomentHooks();   // v0.0.272 (pack RX): the movement moments
   closeStale().catch(e => console.warn("twod12 | Reactions", e));

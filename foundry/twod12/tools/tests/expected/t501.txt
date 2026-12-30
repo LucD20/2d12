@@ -1,6 +1,6 @@
 --- lists
-corpus: 247 hosts and shapes, 317 rules, 82 endings, 17 row sets, 0 Reactions | 26 roll contexts | 48652 answers, 192 distinct
-shipped: 138 hosts with 201 rules; 111 ending parts on 71 hosts; 16 rows on 12 Zones
+corpus: 251 hosts and shapes, 326 rules, 81 endings, 17 row sets, 0 Reactions | 26 roll contexts | 48642 answers, 192 distinct
+shipped: 141 hosts with 208 rules; 111 ending parts on 70 hosts; 16 rows on 12 Zones
 --- parity with v0.0.744's readers (frozen)
 --   gateWhyNot: the old matcher is gone; its frozen answers are asked again in the new shapes (t504)
 --   gateClause: replaced by the words table (t506; 4.6 row 9)
@@ -29,6 +29,7 @@ ok   effectiveAp: 38 keys x 12 contexts answer as frozen
 --- the named exceptions met (final-spec 4.6)
   basicLineRules: v0.0.936 (the book's class pages): the card is Through the Press now
   basicLineRules: v0.1.31: a new spell's Effect
+  basicLineRules: v0.1.35: one Effect for both lengths
   blockingEffect: 4.7: Armor of Faith and Blade and Bow are by hand (automationNote: no rules); an empty block was nothing, so it is no rule
   bonusesNotNow: 4.6 row 9 (decision 8c, v0.0.749; v0.0.750: the chip's predicate too): the n/a reasons, the predicates and the sentences are the `when`'s words (t506)
   bonusesNotNow: v0.1.31 (level 2's review): the card changed
@@ -36,6 +37,7 @@ ok   effectiveAp: 38 keys x 12 contexts answer as frozen
   collectBonuses:against: v0.1.31 (level 2's review): the card changed
   effectiveAp: v0.0.936 (the book's class pages): the card is Through the Press now
   effectiveAp: v0.1.31: a new spell's Effect
+  effectiveAp: v0.1.35: one Effect for both lengths
   ignoredBy: 2.2: Gang Up's flanking is its own part (flanksWithAnyAlly; it was under the ignores part): it ignores nothing, as before
   ignoredBy: v0.1.22 (the audit, F2-001): its rule is an ignores part now (flankingBoon, on Rolls against them): none of these Banes is ignored, as before
   ignoredBy: v0.1.31: a new spell's Effect
@@ -48,19 +50,21 @@ ok   effectiveAp: 38 keys x 12 contexts answer as frozen
   modifierList: 4.6 row 8: a rule aimed at a creature the roll isn't against (Feint (Boon) with another target) shows an n/a chip with its reason
   modifierList: 4.6 row 9 (decision 8c, v0.0.749; v0.0.750: the chip's predicate too): the n/a reasons, the predicates and the sentences are the `when`'s words (t506)
   modifierList: 4.7: Armor of Faith and Blade and Bow are by hand (automationNote: no rules); an empty block was nothing, so it is no rule
-  modifierList: v0.1.31 (level 2's review): the card changed
   modifierList: v0.1.31: a new spell's Effect
+  modifierList: v0.1.35: one Effect for both lengths
   modifierList: v0.1.4 (the book, Chapter 8): a new Condition
   modifierList:against: 4.6 row 8 (decision 8b): a rule whose `when` doesn't hold shows an n/a chip with its reason (the old list left out what its origin, its mark or its move state ruled out: Provoked with no target, Mark Quarry, Shifting Aim)
   modifierList:against: 4.6 row 9 (decision 8c, v0.0.749; v0.0.750: the chip's predicate too): the n/a reasons, the predicates and the sentences are the `when`'s words (t506)
   modifierList:against: 4.7: Armor of Faith and Blade and Bow are by hand (automationNote: no rules); an empty block was nothing, so it is no rule
-  modifierList:against: v0.1.31 (level 2's review): the card changed
   modifierList:against: v0.1.31: a new spell's Effect
+  modifierList:against: v0.1.35: one Effect for both lengths
   modifierList:against: v0.1.4 (the book, Chapter 8): a new Condition
   offersOf: 4.7: Armor of Faith and Blade and Bow are by hand (automationNote: no rules); an empty block was nothing, so it is no rule
   offersOf: v0.0.936 (the book's class pages): the card is Through the Press now
   offersOf: v0.1.31 (level 2's review): the card changed
   offersOf: v0.1.31: a new spell's Effect
+  offersOf: v0.1.35: it raises the Escalation by itself
+  offersOf: v0.1.35: one Effect for both lengths
   offersOf: v0.1.4 (the book, Chapter 8): a new Condition
   saveRowMods: 4.6 row 7 (decision 5b): the Save's row reads the saver's "rolls against them" rules turned around (Vulnerable from its rule, no longer its status): the same numbers, the entry is the rule's
   saveRowMods: v0.1.4 (the book, Chapter 8): a new Condition

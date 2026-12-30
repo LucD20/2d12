@@ -54,7 +54,6 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
       // v0.0.662 (the Skills tab; book, Chapter 11, Knowledge): Knowledge starts at +2, one number for two written subjects
       knowledge: new SchemaField({ value: int(2, 0), subjects: new ArrayField(new StringField({ initial: "", blank: true })) }),
       dmgMods: str(""),   // v0.0.283 (pack chat-cards): "Resist 5 Fire, Weak 2 Holy, Immune Cold" (book, Chapter 1), read by the damage message
-      reduceNext: int(0, 0), reduceFrom: new StringField({ initial: "", blank: true }),   // v0.0.454 (D2): what gave the reduction (Shield of Faith), for the breakdown
         // v0.0.254 (cards 4, Shield of Faith): the next damage this creature takes is reduced by this much, then it is 0
       surge: int(0, 0),   // v0.0.604 (the book, Chapter 10, a trial): what spells spend: the Escalation at the start, +1 a round after the first, +1 a raise; 0 at the end (escalation.mjs)
       // v0.0.898 (book, Chapter 10, Ranks): Path (8) and School (6) ranks (0 = unopened, 1..6)
@@ -519,8 +518,8 @@ export class ActionData extends foundry.abstract.TypeDataModel {
       heldDamage: choice({ "": "None", halve: "The creature takes half (rounded up)", halveVigor: "The creature takes half of the Vigor part (rounded up)", shareHalf: "Half to you (rounded up)", shareHalfUnresisted: "Half to you (rounded up), past your Resistance and Immunity" }, ""),
       heldLess: int(0, 0),   // v0.1.32 (Lucas: "Build the damage cut"): a used Interrupt lowers the damage it holds by this much (minimum 0); with a share, its user's part
       // v0.1.34 (Lucas: "Build all five"): takesTarget: a used Interrupt at "an Action would be used" makes its user the target instead of the creature it is
-      // used on (heldLess is then that Action's damage to them); keptUpGives: what a damage cut that keeps a creature from going Down gives them (chips)
-      takesTarget: bool(), keptUpGives: str(),
+      // used on (heldLess is then that Action's damage to them)
+      takesTarget: bool(),
       // v0.0.899 (Lucas, 2026-12-21, the Pyre Guard's Not One Step, "build the movement stop"): a movement Reaction whose roll, on this Tier or
       // more, disrupts the triggering creature's movement (book, Chapter 2, Disrupting Actions): it ends in the square where the Reaction came
       disruptsMove: choice({ "": "None", t2: "On a Tier 2 or 3, its movement ends", t3: "On a Tier 3, its movement ends" }, ""),

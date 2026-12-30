@@ -25,10 +25,10 @@ const cut = H.own(kaela, "action", "HB Cut", { ...base, traits: ["melee", "strik
 const T = { // term: [Ember, Cut]
   "action:trait": ["action:trait:spell", true, false], "action:path": ["action:path:fire", true, false], "action:school": ["action:school:evocation", true, false], "action:name": ["action:name:hb-ember", true, false],
   "action:ap": [{ atLeast: ["action:ap", 2] }, true, false], "action:paid": [{ atLeast: ["action:paid", 2] }, true, false], "action:frequency": ["action:frequency:round", true, false], "action:reaction": ["action:reaction", false, false],
-  "action:moved-user": ["action:moved-user", false, false], "action:with-release": ["action:with-release", false, false], "action:via": ["action:via:hb-card", false, false],
+  "action:moved-user": ["action:moved-user", false, false], "action:overcast": ["action:overcast", false, false], "action:with-release": ["action:with-release", false, false], "action:via": ["action:via:hb-card", false, false],
   "weapon:property": ["weapon:property:light", false, true]
 };
-const LATER = ["action:tier", "action:targets", "action:chosen", "weapon:is"];   // the Tier: the roll's moment; a target, a pick, the rule's own weapon: below, or t675
+const LATER = ["action:damaged", "action:affected", "action:tier", "action:targets", "action:chosen", "weapon:is"];   // the Tier: the roll's moment; a target, a pick, the rule's own weapon: below, or t675
 const claims = [...X.REGISTRY.values()].filter(f => ["action", "weapon"].includes(f.subject) && (!f.points || f.points.includes("U2"))).map(f => f.key);
 check("every fact about the Action and its weapon has a case here", claims.every(k => T[k] || LATER.includes(k)), claims.filter(k => !T[k] && !LATER.includes(k)));
 const rules = [], bad = [];

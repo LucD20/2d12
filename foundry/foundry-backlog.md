@@ -23,7 +23,7 @@ The book is done (`book/rules-backlog.md`, LEVEL 2). The source list: `book/leve
 - [x] **(v0.1.31)** **The changed level 1 cards:** Borrowed Pace, Frays of Sleep, Cinder Mantle (split), Mind Needle, Fault Line, Stonebind Grit, Dismiss. By hand until an extension: Crooked Step's toll, Opportunity Attack without [Mod], Thrill of the Kill's window, Weapon Infusion's [Ranged], Heat Shimmer on Stand.
 - [x] **(v0.1.31)** **Affinity and Circle** in every magic label, sheet and tooltip.
 - [x] **(v0.1.31)** **The 22 new spells and the 13 combat Talents.**
-- [x] **(v0.1.31)** **Level 2 of each class:** the seven hooks (Unchecked Power, Coven's Due, Gates Thrown Wide and Battle Rhythm are cards to use by hand), Cutting Feint, Iron Grit, the third Fundamental, the 14 Out-of-Combat Spells as Features to read.
+- [x] **(v0.1.31)** **Level 2 of each class:** the seven hooks (Unchecked Power, Coven's Due, Gates Thrown Wide and Battle Rhythm by themselves since v0.1.35), Cutting Feint, Iron Grit, the third Fundamental, the 14 Out-of-Combat Spells as Features to read.
 - [x] **(v0.1.31)** **Kaela:** a second one, "Kaela (level 1, Backdraft)", knows Backdraft in Burning Ground's place.
 - [ ] **A pregenerated PC at level 2** for each class: none yet.
 
@@ -32,13 +32,16 @@ The book is done (`book/rules-backlog.md`, LEVEL 2). The source list: `book/leve
 - [x] **(v0.1.32: `heldLess`)** **1. Damage lowered by N in a Reaction:** Bear the Blow, Interpose, Hearthward, Stone Aegis (5), Death's Reprieve (8).
 - [x] **(v0.1.33)** Death's Reprieve before the Guard; Interpose's swap a button.
 - [x] **(v0.1.34: five settings, `EFFECTS-PROTOCOL.md`)** **Left from 1:** the Overcast's 8 and 12; Winded after Death's Reprieve; Interpose changes the Action's target (Interposed Blow is gone); Stone Aegis's Steadiness and solid ground.
-- [ ] **2. The Escalation hook on your own roll, or on a Save against your Action:** Unchecked Power, Coven's Due, Gates Thrown Wide, Battle Rhythm.
+- [x] **(v0.1.35: `affected.mjs`; n1041)** **2. The Escalation hook on your own roll, or on a Save against your Action:** Unchecked Power, Coven's Due, Gates Thrown Wide, Battle Rhythm. By hand: a spell you Overreached (8).
 - [ ] **3. A toll paid in damage:** Crooked Step ([R] 1d10!, or Prone).
 - [ ] **4. A Basic Attack without [Mod]** from a button: Opportunity Attack.
 - [ ] **5. "Damaged since the start of your most recent turn":** Thrill of the Kill.
 - [ ] **6. X Surge** chosen on use, with the Circle it covers: Veiled Cast.
 - [ ] **7. Walls:** placing, breaking, Passable (Rime Barrier, Veil Wall, Sundering Blow).
 - [ ] **8. Smaller ones:** a stretch bought more than once (`each`), a [Chain] of Attacks (Arc Lightning), Eclipse's roll against the held Action's DC, Hoarfrost's two damages, the Metal Tag as a fact, the Overreach switch, halved Guard and healing (Hollow Siphon), Weapon Infusion's [Ranged], a square left by Stand (Heat Shimmer).
+- [ ] **Smite's dice** (the audit of the Effects options, 2026-12-30): the most it can have (4) and how they grow are written in the code (`judge.mjs smiteDice`, `diceRule`), not on the card.
+- [ ] **A Tier 2 copy over a Tier 1 copy** (older than v0.1.35): when both would end at the same time, the newer one stays, so Frays of Sleep loses its Bane and Anointed in Ash's 3 becomes 2. The stronger one should stay.
+- [ ] **Brittle Frost's Overcast** ("on a Tier 2, apply Tier 1's Weaknesses instead") is by hand: it can be the stretch's own `gives` with `tiers: [2]`, from the Tier 1 Effect.
 
 ## FOUND BY THE TEST RESET (2026-12-28, on v0.1.23; the 14 bugs fixed in v0.1.24, `pack-test-reset`; not tried in Foundry)
 
@@ -172,7 +175,7 @@ He approved all 19 fixes. How to build each, its files, risks and tests: `book/a
 - [x] **(v0.1.14)** **The book, the cards and every message call a creature "they"** (`book/rules-backlog.md`, A CREATURE IS ALWAYS "THEY").
 - **No Gates editor on the class sheet** (Lucas, 2026-12-26): "Paths only" in the Magic part is enough. Groups that also give cards are edited in `{ }`; an editor only when a second class needs it.
 - [ ] 26 when Feed on Misery is next touched.
-- [ ] **Could be one Effect each, with a length on the Tier's chip:** Crooked Step and Frays of Sleep (each "(1 round)" and "(2 rounds)"). They are given by the Version's Effect lists, not a chip in the text, so a list entry would need a length too.
+- [x] **(v0.1.35: chips in the Tiers' text)** **One Effect each, with a length on the Tier's chip:** Crooked Step and Frays of Sleep.
 - [x] **(v0.1.15: `price.mjs`; t755)** **27, an Effect as a cost** ("2 AP · 3 Fury"): one Effect and a fixed amount for each Version. "Spend any number" isn't built. The other proposals of `effects-review.md` need his yes.
 - **5: not built until a card needs it** (Lucas: yes).
 - [x] **(v0.1.16: `wiki/`; t760 plays its kit)** **The guide for homebrew:** nine steps with one frost kit, which rule does what, what has no rule yet. Not tried in Foundry.
@@ -744,7 +747,7 @@ In work order. All 8 built in v0.0.726 (Lucas: "Apply all 8 in order"); not trie
 - [x] **(v0.0.772: P2, `archive/foundry-plans/p2-plan.md`: the category's drawbacks Bulky, Draining, Noisy, Stiff and No armor as built-in named rules, `config.mjs armorDrawbacks` / `armorCategories`, `passives.mjs categorySources`, PCs only; `limits` ignoresDrawbacks with its own `when`; `stats` surgeStart, `changesAction` surgeCost; the Speed of one use, `speedmods.mjs speedFor`; t529, t526)** P2 of the armor pass's five pieces.
 - [x] **(v0.0.778: the shape skip is gone; the same effect counts once by `rulequery.mjs sameKey`, Bulky and a −1 add up to −2)** **Two equal Speed rules count once** (found in P2's audit, not changed): `speedmods.mjs` keeps one of two rules with the same mode, amount and minimum (the `seen` key), so Bulky −1 and another "−1, increase" (an Effect, a Talent) are one −1. Decide whether two sources stack; if so, key it by source too.
 - [x] **(Lucas, 2026-12-15: "ok for now"; kept as built in v0.0.779)** **The look of an instance that doesn't apply** (v0.0.779, the new Stacking, Lucas's Q6): the Effect dock's chip and the sheet's row are drawn faint (opacity 0.45 / the sheet's existing `offfx`), with an "Off: Vulnerable 2 applies" line in the chip's card. A minimal look: if Lucas wants another, Fable mocks it first.
-- [ ] **Damage reductions that add up** (the new Stacking, 2026-12-14; out of `archive/foundry-plans/stacking-plan.md`): the book says reductions from different effects add up, but `actor.system.reduceNext` is one number (`ccdamage.mjs`): a second reduction replaces the first. Needs a list of reductions (by `sameKey`) before it can follow the rule. **Lucas, 2026-12-15: in the next pass.**
+- [x] **(v0.1.35: `@Reduce` and its one number are gone; every cut is a `heldLess`, and those add up, v0.1.32)** **Damage reductions that add up** (the new Stacking, 2026-12-14; out of `archive/foundry-plans/stacking-plan.md`): the book says reductions from different effects add up, but `actor.system.reduceNext` is one number (`ccdamage.mjs`): a second reduction replaces the first. Needs a list of reductions (by `sameKey`) before it can follow the rule. **Lucas, 2026-12-15: in the next pass.**
 - [x] **(v0.0.781: the audit of v0.0.771-780, four Fable auditors; Lucas: "Fix all as v0.0.781"; t534)** The same card again renews it (a tie no longer covers; Guard given again); a Speed bonus before halving, a penalty with the reductions; auto-started moves, a dragged Advance, Evade's label and Crawl's warning use their Action's Speed; Reactions' and "after they use" rules' `action:name` reads the Rules name; token numbers kept in roll chips; a faint instance gets no disc; @Boon carries its card's slug; Noisy no longer reaches Sneak.
 - [x] **(v0.0.793: the 17 armors as `rules[]` (`tools/content.mjs armorDoc`), the generic shells, the four armor Reactions and the armor's Actions link out, the pregens' armor (Lucas's decision 7); P3 facts `X:engaged`, `user:flanks`, a roll's `user:ally` / `enemy` through map gates (`mapfacts.mjs`); P4 `limits` spaceBlocksEnemies and firstSquareOnly, the stat `sizeRank` (`rulequery.mjs sizeRankAgainst`); P5 a gained weapon property (`fists.mjs gainedProps`); t548)** **P3 to P5 and the 17 armors** (`archive/foundry-plans/armor-pass-plan.md`).
 - [x] **The armor pass, what is left** (`archive/foundry-plans/armor-pass-plan.md` 2.3, step 3): **(v0.0.850: Drop Prone and Grab's `fx` built, Gold; v0.0.854: the willing rule's two chips, "Willing target" (Favored) on a roll and "I want to fail" (Doomed) on a Check or a Save)**. Foot Combat keeps "made by an enemy": the willing chip is offered only for the roller's side, where the harness never counts.

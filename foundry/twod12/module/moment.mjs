@@ -672,11 +672,11 @@ function rowState(r, i, ev) {
 }
 const NO_TARGET = { targetUuid: "", targetActorUuid: "", targetName: "", targetImg: "", targetDisp: 0, subjectUuid: "" };
 const cloneHeld = a => ({ B: { ...a.B }, M: { ...a.M }, ...(a.subs ? { subs: structuredClone(a.subs) } : {}) });
-/** v0.0.995: what this damage would make of a PC, its reduction and Guard counted ("Bloodied", "Strained", "Down"); an NPC's state is not told. */
+/** v0.0.995: what this damage would make of a PC, its Guard counted ("Bloodied", "Strained", "Down"); an NPC's state is not told. */
 export function stateWord(actor, a, ig = 0) {
   const s = actor?.system ?? {}, d = s.damage ?? {}, n = k => Number(d[k]) || 0;
   if (!actor || actor.type === "npc") return "";
-  const left = absorbGuardIgnoring(s.guard, absorbGuard(Math.max(0, Math.floor(Number(s.reduceNext) || 0)), cloneHeld(a), 0).a, ig).a;
+  const left = absorbGuardIgnoring(s.guard, cloneHeld(a), ig).a;
   const now = [n("bodyLethal") + n("bodyNonlethal"), n("mindLethal") + n("mindNonlethal")], add = [left.B.l + left.B.n, left.M.l + left.M.n];
   const at = (k, line) => line > 0 && now[k] < line && now[k] + add[k] >= line;
   if (wouldGoDown(actor, left)) return "Down";
@@ -1463,8 +1463,8 @@ async function sourceOf(from) {
   let d = null; try { d = await fromUuid(from.uuid); } catch (e) { d = null; }
   return party(actorOf(d));
 }
-/** v0.0.275: what is waiting on a creature to take damage first (a reduction, a Guard): a Reaction that adds to it shows here. */
-export const protectionOf = actor => { const s = actor?.system ?? {}; return (Number(s.reduceNext) || 0) + (Number(s.guard) || 0); };
+/** v0.0.275: what takes damage first on a creature (its Guard): a Reaction that adds to it shows here. */
+export const protectionOf = actor => Number(actor?.system?.guard) || 0;
 /**
  * Pure (v0.0.771, stage 7b): the source of a damage, as the facts read it: the Action's traits (a Strike's "strike"), "direct" (the Action itself
  * deals it: not a Zone, an Aura, a Lingering it left, nor the part a Reaction shared off: Q2) and its Tier. from: { uuid, strike, tier, traits, direct }.
@@ -1476,18 +1476,16 @@ export const poolsOf = a => [...(a.B.l + a.B.n > 0 ? ["B"] : []), ...(a.M.l + a.
 export const subtypesOf = a => (a?.subs ? [...new Set(["B", "M"].flatMap(p => Object.entries(a.subs[p] ?? {}).filter(([k, n]) => k && Number(n) > 0).map(([k]) => k)))] : null);
 /**
  * The damage is about to land (applyToActor): the Interrupts of the moment damage (stage 7b), held until answered. Q1 (Lucas, 2026-12-14): only when
- * some of it would reach the Health (the Guard and a reduction counted: reaches); the Reactions that ask what it would make of the creature are
+ * some of it would reach the Health (the Guard counted: reaches); the Reactions that ask what it would make of the creature are
  * asked once Guard is counted (becomesMoment). What a used one does to it is its heldDamage (halve, halveVigor, shareHalf, shareHalfUnresisted) and its heldLess. from: { uuid (the
  * creature dealing it), strike, tier, traits, direct }. Resolves to { half, halfBy, vigorHalf, vigorBy, id, gained, never, split, less }.
  */
 export async function damageMoment(actor, a, from, reaches, { shared = false, gate = null } = {}) {
   if (!reaches) { if (gate) await gate(null); return {}; }
-  const reduce0 = Number(actor.system?.reduceNext) || 0;   // v0.0.932: a reduction that was waiting already is not a Reaction's
   const before = protectionOf(actor), one = { actor, a, from, shared };
-  const now = () => [protectionOf(actor), Number(actor.system?.reduceNext) || 0];
   let end = null;   // v0.0.995: its protection as the question ends, before the damage of the creatures ahead of it lands
-  const res = gate ? await gate(one, () => { end = now(); }) : await oneDamage(one), [prot, red] = end ?? now();
-  return { ...(await heldOf(res)), id: res.id ?? "", gained: res.id ? Math.max(0, prot - before) : 0, gainedReduce: res.id ? Math.max(0, red - reduce0) : 0, never: !!res.never };
+  const res = gate ? await gate(one, () => { end = protectionOf(actor); }) : await oneDamage(one), prot = end ?? protectionOf(actor);
+  return { ...(await heldOf(res)), id: res.id ?? "", gained: res.id ? Math.max(0, prot - before) : 0, never: !!res.never };
 }
 /** v0.0.995: what several creatures' damage waits for, asked once (together.mjs): one moment, each creature its own event, so a Reaction reads its trigger
  *  for each of them and its user picks one. Resolves an answer for each entry ({ actor, a, from, shared }), with the Reactions used for it. */
@@ -1548,7 +1546,7 @@ async function heldOf(res) {
     if (h === "halve" && !halfBy) { halfBy = it.name; halfUuid = u.actorUuid ?? ""; }   // v0.0.885: who halved it (the Encounter Log credits it)
     if (h === "halveVigor" && !vigorBy) { vigorBy = it.name; vigorUuid = u.actorUuid ?? ""; }
     if (["shareHalf", "shareHalfUnresisted"].includes(h) && !split) split = { actorUuid: u.actorUuid, by: it.name, unresisted: h === "shareHalfUnresisted", less: u.less || heldLessOf(it) };
-    else if (heldLessOf(it)) less.push({ uuid: u.actorUuid ?? "", name: it.name, n: u.less || heldLessOf(it), ...(it.system.keptUpGives ? { gives: it.system.keptUpGives } : {}) });
+    else if (heldLessOf(it)) less.push({ uuid: u.actorUuid ?? "", name: it.name, n: u.less || heldLessOf(it) });
   }
   return { half: !!halfBy, halfBy, halfUuid, vigorHalf: !!vigorBy, vigorBy, vigorUuid, split, less };
 }

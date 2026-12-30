@@ -510,6 +510,7 @@ async function pushOne(origin, target, N0, mode = "push", opts = {}) {
   // a creature right behind it), it moves 0 squares, takes the Collision for every square, and still counts as moved and as leaving its square
   const stoppedAtOnce = mode !== "reposition" && result.done === 0 && result.block && result.block.type !== "loe";
   if (stoppedAtOnce && target.actor && (game.user.isGM || target.actor.isOwner)) { try { const { endLeaveEffects } = await import("./hooks.mjs"); await endLeaveEffects(target.actor); } catch (e) { console.warn("twod12 | stopped at once", e); } }
+  if ((result.done > 0 || stoppedAtOnce) && target.actor) { const AF = await import("./affected.mjs"), of = AF.actionOfCard(opts.msg); if (of) await AF.noteAffected({ ...of, target: target.actor, how: "move" }); }   // v0.1.35
   const lines = [stoppedAtOnce ? `<b>${esc(target.name)}</b> was ${label} by <b>${byName}</b> but stopped at once (0 squares; it still counts as moved).` : `<b>${esc(target.name)}</b> was ${mode === "reposition" ? "Repositioned" : label} ${result.done} by <b>${byName}</b>.`];
   if (result.block?.type === "loe") lines.push(`They stop: <b>${esc(origin.name)}</b> would lose Line of Effect to them (no damage).`);
   else if (result.block && mode === "reposition") lines.push(`It stops short: ${result.block.type === "wall" ? (result.block.corner ? "a solid corner" : "a wall") : `<b>${esc(result.block.token.name)}</b>`} is in the way.`);

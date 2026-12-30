@@ -5,7 +5,7 @@ Bear the Blow: A creature would deal damage, from the Action itself, against the
 Bulwark of Faith: An enemy would deal damage with a [Strike] Action, from the Action itself, against an ally.
    [is] an Interrupt (before it happens) | [on] a creature would deal damage | [if] with a [Strike] Action | from the Action itself | the creature is an enemy | the target is an ally | [used on] the creature it is done to | [card] An enemy's [Strike] Action would damage the target.
 Death's Reprieve: A creature would deal damage, from the Action itself, against an ally, that makes them Down.
-   [is] an Interrupt (before it happens) | [on] a creature would deal damage | [if] from the Action itself | the target is an ally | that makes them Down | [used on] the creature it is done to | [holds] the damage is 8 less (minimum 0) | [then] if this keeps them from going Down: Winded 1 (1 round) | [card] An Action's damage would bring the target's total damage to their Health Pool or more.
+   [is] an Interrupt (before it happens) | [on] a creature would deal damage | [if] from the Action itself | the target is an ally | that makes them Down | [used on] the creature it is done to | [holds] the damage is 8 less (minimum 0) | [card] An Action's damage would bring the target's total damage to their Health Pool or more.
 Eclipse: An enemy would use a [Spell] Action.
    [is] an Interrupt (before it happens) | [on] a creature would use an Action | [if] with a [Spell] Action | the creature is an enemy | [used on] the triggering creature | [card] The target would cast a spell you notice that you can Counter.
 Hearth's Warmth: A creature would deal damage, against them, by a creature that isn't an ally.
@@ -69,7 +69,7 @@ held lines: an Interrupt's, at its moment; a movement Reaction is offered disrup
    encounterStart: not offered (nothing opens it)
    turnStart: 30 families
    turnEnd: 30 families
-   actionUse: 57 families
+   actionUse: 58 families
    actionRoll: 57 families
    damage: 55 families
    stateChange: 55 families

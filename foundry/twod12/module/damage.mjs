@@ -61,18 +61,18 @@ export async function applyToActor(actor, a, opts = {}) {
   try { M = await import("./moment.mjs"); } catch (e) { M = null; }
   const subtypes = M?.subtypesOf(a) ?? null;   // v0.1.3 (C8): read here: a split between two creatures (share.mjs) forgets them
   // v0.0.272 (pack RX): before anything lands, the Interrupts of "a Strike would damage an ally" (from: a Strike's damage card) and "an ally takes
-  // damage" (some of it would reach the Health) hold it until every row of the Reactions message is answered; what they did (a Guard, a reduction)
+  // damage" (some of it would reach the Health) hold it until every row of the Reactions message is answered; what they did (a Guard)
   // is read below, and a Tier 3's half halves it here.
   // v0.0.275 (pack RX-2): the Reactions message's ids, so the result (the final damage, what the protection took off) is written into it
   const rxIds = [], cuts = [];   // v0.0.930: what each Reaction took off, for the report ({ uuid, name, v, how })
-  let rxGained = 0, rxReduce = 0;
+  let rxGained = 0;
   // v0.1.32: what each used Reaction's heldLess took off, for the Reactions report (cuts) and the damage's ledger
   const lowered = list => { for (const x of list ?? []) { cuts.push({ uuid: x.uuid, name: x.name, v: x.v, how: "less" }); if (x.v > 0 && opts.report) (opts.report.mods ??= []).push({ kind: "reduce", label: x.name, v: x.v, ...(x.uuid ? { byUuid: x.uuid } : {}) }); } };
   const tickCuts = [...(opts.tickCuts ?? (Number(opts.factor) < 1 ? ["half"] : []))];   // the audit, R3-003: a Minion loses fewer ticks to damage halved or split
   if (M && a.B.l + a.B.n + a.M.l + a.M.n > 0) {
     try {
       const r = await M.damageMoment(actor, a, from, reachesHealth(actor, a), { shared: !!opts.shared, gate: opts.gate ?? null });
-      rxIds[0] = r.id || ""; rxGained = r.gained || 0; rxReduce = r.gainedReduce || 0;
+      rxIds[0] = r.id || ""; rxGained = r.gained || 0;
       // v0.0.275 (the book, Chapter 2: an invalid target): the attacker dropped before its Strike landed: the held damage never lands
       if (r.never) { for (const p of ["B", "M"]) for (const k of ["l", "n"]) a[p][k] = 0; await M.noteLanded(rxIds, { never: true, final: 0, actorUuid: actor.uuid }); return 0; }
       // pack TALENTS-PT (Bear the Blow): the split is made before the reduction and the Guard (share.mjs): a keeps the subject's part
@@ -91,14 +91,11 @@ export async function applyToActor(actor, a, opts = {}) {
   }
   // v0.1.34 (Interpose: "its damage to you is reduced by 3"): what the Action's card says of its damage to this creature
   if (M && !opts.shared && a.B.l + a.B.n + a.M.l + a.M.n > 0) { try { lowered(M.lowerHeld(a, M.lessOnCard(from, actor), opts.guardFirst === "M" ? "M" : "B")); } catch (e) { console.warn("twod12 | a target's place taken", e); } }
-  const d = actor.system.damage, upd = {}, early = {};
+  const d = actor.system.damage, upd = {};
   // v0.0.616 (Lucas, 2026-12-03: "DId we remove the rules of keeping AP?"): the Guard of the kept AP (v0.0.243, system.apGuard) is gone with its
   // rule (v0.0.535; book, Chapter 2, Unspent AP: "Nothing else comes of them"): one Guard, system.guard
-  // v0.0.254 (Shield of Faith): a reduction waiting on the creature takes from this damage first, then it is spent whatever is left of it
-  const red = Math.max(0, Math.floor(Number(actor.system.reduceNext) || 0));
   // v0.0.463 (Lucas, checklist v0.0.462, two-judges: the breakdown didn't show what took the damage): opts.report gets each reduction and the Guard
   const rep = opts.report ? (opts.report.mods ??= []) : null;
-  if (red) { const byUuid = actor.getFlag?.("twod12", "reduceByUuid") ?? ""; const r = absorbGuard(red, a, 0); if (byUuid && rxReduce > 0 && r.taken) { const v = Math.min(r.taken, rxReduce); cuts.push({ uuid: byUuid, name: String(actor.system.reduceFrom || ""), v }); rxGained -= rxReduce; } if (rep && r.taken) rep.push({ kind: "reduce", label: String(actor.system.reduceFrom || "Reduction"), v: red, ...(byUuid ? { byUuid } : {}) }); a.B = r.a.B; a.M = r.a.M; a.reduced = r.taken; a.reduceLeft = 0; early["system.reduceNext"] = 0; early["system.reduceFrom"] = ""; early["flags.twod12.reduceByUuid"] = ""; if (r.taken && announce) ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-shield-halved", `<b>${esc(actor.name)}</b>'s damage is reduced by <b>${r.taken}</b>${red > r.taken ? ` (of ${red}; the rest is spent)` : ""}.`, "guardmsg") }); }
   // v0.0.527 (Lucas, 2026-11-26: "I will remove the flat judged reduction"): Judge no longer reduces damage (v0.0.409 to v0.0.526 took the judge's
   // Power Modifier off the Judged creature's first damage each round to an ally within 5 squares, here)
   // v0.0.721 (Knives pass, Gap Thrust): ignoresGuard skips Guard absorption; v0.0.852 (M4): "all" (or true) skips it, a number N counts the Guard
@@ -109,11 +106,9 @@ export async function applyToActor(actor, a, opts = {}) {
   let g = absorbGuardIgnoring(actor.system.guard, a, opts.ignoresGuard ?? 0, first);
   const guard0 = Number(actor.system.guard) || 0;
   if (g.taken) { a.B = g.a.B; a.M = g.a.M; }
-  // v0.0.272: the reduction this damage used is written before that question
-  if (Object.keys(early).length) await writeDamage(actor, early);
   // v0.0.771 (the Effect redesign, stage 7b): what the damage would make of the creature once the Guard is counted (Bloodied, Strained, Down):
   // the Interrupts whose terms ask it are offered now (v0.0.775: not the creature's own fall, a Last Gasp Trigger once it lands); nothing is saved by them (the old "would go Down" stop left with its moment)
-  let downing = false, keptUp = []; const cuts2 = [];   // cuts2: what the Reactions to "would go Down" took off
+  let downing = false; const cuts2 = [];   // cuts2: what the Reactions to "would go Down" took off
   // the Bestiary's rebuild: a Minion's ticks are counted before its "would go Down" moment (its Pool is its ticks)
   let tickUpd = actor.system?.isMinion ? await minionTicksOf(actor, a, { ...opts, tickCuts }).catch(e => { console.warn("twod12 | a Minion's ticks", e); return {}; }) : {};
   // the audit, F1-003: a Minion's state from its ticks, before and after this damage (roundrules.mjs minionState, as its sheet reads it)
@@ -133,9 +128,7 @@ export async function applyToActor(actor, a, opts = {}) {
       g = absorbGuardIgnoring(actor.system.guard, { B: { ...full.B }, M: { ...full.M } }, opts.ignoresGuard ?? 0, first);
       a.B = { ...g.a.B }; a.M = { ...g.a.M };
       if (actor.system?.isMinion) { delete a.ticks; delete a.ticksFrom; tickUpd = await minionTicksOf(actor, a, { ...opts, tickCuts }); tickState = await minionStates(actor.system, a, tickUpd); }
-      const fell = downing;
       downing = !!M?.wouldGoDown(actor, a);
-      if (fell && !downing) keptUp = (dm.less ?? []).filter(x => x.gives);   // v0.1.34 (Death's Reprieve): "If this keeps the target from going Down"
     }
   } catch (e) { console.warn("twod12 | moment", e); }
   // v0.0.915 (Lucas, n880-guard-ignored: "clicking on the ledger should show it"): the ledger after Apply names the Guard ignored too, at 0 when
@@ -174,18 +167,14 @@ export async function applyToActor(actor, a, opts = {}) {
   if (Object.keys(upd).length && from?.uuid && game.combat?.started) { try { const s = await fromUuid(from.uuid), by = (s?.documentName === "Actor" ? s : s?.actor)?.uuid; if (by && by !== actor.uuid) await noteHurtBy(actor, by); } catch (e) { /* not kept */ } }
   if (Object.keys(upd).length) await writeDamage(actor, upd, { twod12CardDmg: true, ...(opts.crit ? { twod12Crit: true } : {}) });   // v0.0.934: a Critical's own hit on the token (floattext.mjs)
   // v0.0.275: the result into the Reactions message(s): the final damage, and what the Reactions' protection took off (a reduction, a Guard)
-  if (rxIds.some(Boolean)) { try { const final = a.B.l + a.B.n + a.M.l + a.M.n; await M.noteLanded(rxIds[0], { actorUuid: actor.uuid, final, blocked: Math.min(rxGained, (cuts.some(c => !c.how) ? 0 : Number(a.reduced) || 0) + (Number(g.taken) || 0)), cuts }); if (rxIds[1]) await M.noteLanded(rxIds[1], { final, cuts: cuts2 }); } catch (e) { console.warn("twod12 | moment", e); } }
+  if (rxIds.some(Boolean)) { try { const final = a.B.l + a.B.n + a.M.l + a.M.n; await M.noteLanded(rxIds[0], { actorUuid: actor.uuid, final, blocked: Math.min(rxGained, Number(g.taken) || 0), cuts }); if (rxIds[1]) await M.noteLanded(rxIds[1], { final, cuts: cuts2 }); } catch (e) { console.warn("twod12 | moment", e); } }
   // v0.0.272: the damage landed: the Triggers of these moments are offered now (they hold nothing)
   // v0.1.9: with other creatures of the same Action (opts.landed: ccdamage.mjs applyRows), once all of its damage has landed
   try { const x = { actor, dealt: a.B.l + a.B.n + a.M.l + a.M.n, from, wentDown: downing, extra: { pools: poolsDealt, subtypes, state: stateAfter, before: stateBefore } }; if (opts.landed) opts.landed.push(x); else M?.landedMoments([x]); } catch (e) { console.warn("twod12 | moment", e); }
-  if (keptUp.length) {
-    try {
-      const { runAfter } = await import("./inline.mjs"), uuid = (actor.token ?? actor.getActiveTokens?.()[0]?.document)?.uuid ?? actor.uuid;
-      for (const x of keptUp) { const by = await fromUuid(x.uuid); await runAfter(x.gives, { actor: by?.documentName === "Actor" ? by : by?.actor ?? null, targets: [{ uuid, name: actor.name }], source: x.name }); }
-    } catch (e) { console.warn("twod12 | what keeping them up gives", e); }
-  }
+  // v0.1.35: the enemies its Action damaged (affected.mjs); what an Action left (a Zone, a Lingering effect) isn't the Action's own
+  if (from?.uuid && from.direct !== false && a.B.l + a.B.n + a.M.l + a.M.n > 0) { const AF = await import("./affected.mjs"), of = AF.actionOfCard(from.msgId ? game.messages?.get?.(from.msgId) : null); await AF.noteAffected({ by: of?.by ?? from.uuid, action: of?.action ?? from.name ?? "", target: actor, how: "damage" }); }
   // v0.0.294 (brief section 13): a held damage landed: the Reactions' cards on this creature unlock their "After the damage" step (Bulwark of Faith's Slide)
-  if (rxIds[0]) { try { const { afterLanded } = await import("./noroll.mjs"); await afterLanded(actor); } catch (e) { console.warn("twod12 | After the damage", e); } }
+  if (rxIds.some(Boolean)) { try { const { afterLanded } = await import("./noroll.mjs"); await afterLanded(actor, { down: downing || !!actor.system?.atZero }); } catch (e) { console.warn("twod12 | After the damage", e); } }
   return g.taken;
 }
 /** The actor's update, through the GM when this user doesn't own it. */
@@ -193,11 +182,9 @@ export async function writeDamage(actor, upd, updateOpts = { twod12CardDmg: true
   if (actor.isOwner) await actor.update(upd, updateOpts);
   else game.socket.emit(SOCKET, { type: "applyDamage", actorUuid: actor.uuid, upd, updateOpts });
 }
-/** Pure: would some of this damage reach the Health (after a waiting reduction and the Guard)? */
+/** Pure: would some of this damage reach the Health (after the Guard)? */
 export function reachesHealth(actor, a) {
-  const c = { B: { ...a.B }, M: { ...a.M } }, red = Math.max(0, Math.floor(Number(actor?.system?.reduceNext) || 0));
-  let left = red ? absorbGuard(red, c, 0).a : c;
-  left = absorbGuard(actor?.system?.guard, left).a;
+  const left = absorbGuard(actor?.system?.guard, { B: { ...a.B }, M: { ...a.M } }).a;
   return left.B.l + left.B.n + left.M.l + left.M.n > 0;
 }
 
@@ -257,7 +244,7 @@ export function registerSocket() {
     if (data?.type === "hurtBy") { const a = await fromUuid(data.actorUuid); const act = a?.documentName === "Actor" ? a : a?.actor; if (act) await noteHurtBy(act, data.by); return; }   // v0.0.411
     if (data?.type !== "applyDamage") return;
     const actor = await fromUuid(data.actorUuid);
-    const upd = Object.fromEntries(Object.entries(data.upd).filter(([k]) => k.startsWith("system.damage.") || k === "system.guard" || k === "system.reduceNext" || k === "system.reduceFrom" || k === "flags.twod12.reduceByUuid" || k === "system.tickBy" || k === "flags.twod12.tickedBy"));   // the Bestiary's rebuild: a Minion's ticks
+    const upd = Object.fromEntries(Object.entries(data.upd).filter(([k]) => k.startsWith("system.damage.") || k === "system.guard" || k === "system.tickBy" || k === "flags.twod12.tickedBy"));   // the Bestiary's rebuild: a Minion's ticks
     if (actor && Object.keys(upd).length) await actor.update(upd, data.updateOpts ?? {});
     });
   }).catch(() => {});
@@ -334,13 +321,12 @@ async function apply(msg, button, factor) {
         const before = mine.B.l + mine.B.n + mine.M.l + mine.M.n, taken = await applyToActor(actor, mine, { announce: false, from: { uuid: f.originUuid ?? "", strike: !!f.strike, traits: f.traits ?? [], msgId: msg?.id ?? "" } });
         const dealt = mine.B.l + mine.B.n + mine.M.l + mine.M.n;
         // v0.0.182: one line per creature, the Guard in it: "12 − Guard 5 = 7 Body"
-        lines.push(`${esc(t.name)} takes ${guardBefore(before, taken, mine.reduced)}<b>${summaryText(mine) || "no damage"}</b>${guardAfter(taken, mine.guardLeft, mine.reduced, mine.reduceLeft)}`);
+        lines.push(`${esc(t.name)} takes ${guardBefore(before, taken)}<b>${summaryText(mine) || "no damage"}</b>${guardAfter(taken, mine.guardLeft)}`);
         const src = f.originUuid ? await fromUuid(f.originUuid) : null;
         await logDamage({ originUuid: f.originUuid ?? "", originName: src?.name ?? f.name ?? "", targetName: t.name, targetUuid: t.uuid ?? "", amount: dealt });
         try {
           const { logDamageCard } = await import("./enclog.mjs");
           const redParts = [];
-          if (mine.reduced) redParts.push(`Reduction −${mine.reduced}`);
           if (taken) redParts.push(`Guard −${taken}`);
           logDamageCard({ origin: src, target: actor, v: mine.B.l + mine.B.n, r: mine.M.l + mine.M.n, raw: before, reducedBy: Math.max(0, before - dealt), reducedNote: redParts.join(", "), collision: /collision/i.test(String(f.name ?? "")) });
         } catch (e) { /* no log */ }
@@ -420,7 +406,6 @@ async function applyRow(f, row, factor, selNl, msgId = "") {
     try {
       const { logDamageCard } = await import("./enclog.mjs");
       const redParts = [];
-      if (a.reduced) redParts.push(`Reduction −${a.reduced}`);
       if (taken) redParts.push(`Guard −${taken}`);
       logDamageCard({ origin: src, target: actor, v: a.B.l + a.B.n, r: a.M.l + a.M.n, raw: before, reducedBy: Math.max(0, before - dealt), reducedNote: redParts.join(", "), collision: /collision/i.test(String(f.name ?? "")) });
     } catch (e) { /* no log */ }
@@ -431,7 +416,7 @@ async function applyRow(f, row, factor, selNl, msgId = "") {
   if (auto.length) await applyEffects(auto, [row.uuid], cardOrigin(f, row.tier));
   const parts = [[a.B.l, "Vigor"], [a.B.n, "Vigor Nonlethal"], [a.M.l, "Resolve"], [a.M.n, "Resolve Nonlethal"]].filter(([n]) => n).map(([n, l]) => `${n} ${l}`).join(", ");
   const mult = factor === 0.5 ? " (half)" : factor === 2 ? " (double)" : "";
-  if (taken || a.reduced) return { dealt, text: `${guardBefore(before, taken, a.reduced)}<b>${esc(parts) || "no damage"}</b>${mult}${guardAfter(taken, a.guardLeft, a.reduced, a.reduceLeft)}` };   // v0.0.182; v0.0.255: the reduction too
+  if (taken) return { dealt, text: `${guardBefore(before, taken)}<b>${esc(parts) || "no damage"}</b>${mult}${guardAfter(taken, a.guardLeft)}` };   // v0.0.182; v0.0.255: the reduction too
   return { dealt, text: dealt > 0 ? `<b>${esc(parts)}</b>${mult}` : "No damage" };
 }
 

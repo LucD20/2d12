@@ -7,10 +7,11 @@ const MO = await K.mod("moment"), CD = await K.mod("ccdamage"), R = await K.mod(
 const ave = K.actor("Aveline (level 1)"), dur = K.actor("Durgan (level 1)"), kae = K.actor("Kaela (level 1)"), orc = K.actor("Orc Warrior");
 K.place(orc, 10, 10); K.place(dur, 9, 9); K.place(ave, 8, 9); K.place(kae, 10, 7);
 await fight(K, [orc, ave, dur, kae]);
+Object.defineProperty(K.MiniMessage.prototype, "isAuthor", { configurable: true, get: () => true });   // the one client wrote each card
 (await K.mod("escalation")).setGroundGate((await K.mod("areafx")).solidGroundOf);   // twod12.mjs sets it
 const all = [ave, dur, kae], fresh = Object.fromEntries(game.combat.turns.map(c => [c.id, structuredClone(c.flags?.twod12 ?? {})]));
 const move = (a, x, y) => { a.token.x = x * 100; a.token.y = y * 100; };
-const reset = async () => { for (const a of all) { await a.update({ "system.damage.bodyLethal": 0, "system.damage.bodyNonlethal": 0, "system.guard": 0, "system.reduceNext": 0, "system.surge": 6 }); await a.unsetFlag("twod12", "usage"); } await orc.unsetFlag("twod12", "usage"); for (const c of game.combat.turns) { await c.unsetFlag("twod12", "usedHere"); await c.update({ "flags.twod12": structuredClone(fresh[c.id]) }); } };
+const reset = async () => { for (const a of all) { await a.update({ "system.damage.bodyLethal": 0, "system.damage.bodyNonlethal": 0, "system.guard": 0, "system.surge": 6 }); await a.unsetFlag("twod12", "usage"); } await orc.unsetFlag("twod12", "usage"); for (const c of game.combat.turns) { await c.unsetFlag("twod12", "usedHere"); await c.update({ "flags.twod12": structuredClone(fresh[c.id]) }); } };
 const lost = a => a.system.damage.bodyLethal + a.system.damage.bodyNonlethal;
 const live = () => K.messages.map(m => m.getFlag?.("twod12", "rx")).filter(s => s && !s.done && s.hold);
 const click = (st, k, row, pick) => MO.rxClick(K.messages.find(m => m.getFlag?.("twod12", "rx")?.id === st.id), { dataset: { twod12: k, row: String(row), ...(pick === undefined ? {} : { pick: String(pick) }) }, tagName: "DIV" });
@@ -50,12 +51,15 @@ const said = (s, at) => R.itemIssueList({ ...base, ...s }, { host: "action" }).f
 check("takes the target's place: at an Action's use, used on the target; elsewhere it is said", !said({ takesTarget: true }, "takesTarget").length && said({ takesTarget: true, reactsTo: "user" }, "takesTarget").length === 1 && said({ takesTarget: true, trigger: { moment: "damage", when: [] } }, "takesTarget").length === 1);
 check("its damage cut goes with it", !said({ takesTarget: true, heldLess: 3 }, "heldLess").length && said({ heldLess: 3 }, "heldLess").length === 1);
 check("a stretch's cut needs the card's own", said({ overcast: { school: [], stretches: [{ surge: 1, heldLess: 8 }] } }, "heldLess").length === 1);
-const down = { trigger: { moment: "damage", when: ["target:becomes:down"] }, heldLess: 8 };
-check("kept up: only with a cut that asks for Down", !said({ ...down, keptUpGives: "x" }, "keptUpGives").length && said({ keptUpGives: "x" }, "keptUpGives").length === 1);
+
+const AF = await K.mod("aftersteps"), step = o => AF.stepSentence(AF.parseAfter(`@Condition[winded|value:1${o}]`)[0]);
+check("a step's \"only\": Down, not Down, always", /if the target goes Down/.test(step("|down:yes")) && /if the target isn't Down/.test(step("|down:no")) && !/Down/.test(step("")), [step("|down:yes"), step("|down:no"), step("")]);
+const NR = await K.mod("noroll");
+check("a step runs by itself with nothing to choose", NR.runsItself(["@Condition[winded|down:no]", "@Effect[x|who:targets]"]) && !NR.runsItself(["@Move[slid|distance:1]"]) && !NR.runsItself(["@Guard[rally]"]) && !NR.runsItself(["@Condition[winded|who:pick]"]) && !NR.runsItself([]));
 const html = RX.reactionHtml({ ...base, takesTarget: true, heldLess: 3 });
-check("the sheet's lines", /the Action targets you instead of them/.test(html) && /its damage to you is 3 less/.test(html) && /if this keeps them from going Down: Winded 1/.test(RX.reactionHtml({ ...base, ...down, keptUpGives: "@Condition[winded|value:1]{Winded 1}" })), RX.reactionHtml({ ...base, ...down, keptUpGives: "@Condition[winded|value:1]{Winded 1}" }).replace(/<[^>]+>/g, " ").slice(0, 900));
-check("none when off", !/instead of them/.test(RX.reactionHtml({ ...base, takesTarget: false, keptUpGives: "" })));
-check("added and removed", JSON.stringify([RX.reactionEdit(base, { fr: "addpart", part: "takesTarget" }, {}), RX.reactionEdit(base, { fr: "rmpart", part: "takesTarget" }, {}), RX.reactionEdit(base, { fr: "rmpart", part: "keptUpGives" }, {})]) === '[{"system.takesTarget":true,"system.reactsTo":"target"},{"system.takesTarget":false},{"system.keptUpGives":""}]', [RX.reactionEdit(base, { fr: "addpart", part: "takesTarget" }, {}), RX.reactionEdit(base, { fr: "rmpart", part: "takesTarget" }, {})]);
+check("the sheet's lines", /the Action targets you instead of them/.test(html) && /its damage to you is 3 less/.test(html), html.replace(/<[^>]+>/g, " ").slice(0, 900));
+check("none when off", !/instead of them/.test(RX.reactionHtml({ ...base, takesTarget: false })));
+check("added and removed", JSON.stringify([RX.reactionEdit(base, { fr: "addpart", part: "takesTarget" }, {}), RX.reactionEdit(base, { fr: "rmpart", part: "takesTarget" }, {})]) === '[{"system.takesTarget":true,"system.reactsTo":"target"},{"system.takesTarget":false}]', [RX.reactionEdit(base, { fr: "addpart", part: "takesTarget" }, {}), RX.reactionEdit(base, { fr: "rmpart", part: "takesTarget" }, {})]);
 check("the ending in words", R.endsSentence({ answeredActionOver: true }) === "Lasts until the Action it answered is over." && R.ENDS_LIST.some(([k]) => k === "answeredActionOver"));
 
 console.log("--- 2. Interpose: the Action targets its user");
@@ -107,6 +111,7 @@ for (const e of [...dur.effects]) if (/Winded/.test(e.name)) await e.delete();
 await reset(); await dur.update({ "system.damage.bodyLethal": pool - 5 });
 await hit(dur, 15, ["Death's Reprieve"]); check("15 - 8 = 7 still takes him Down: no Winded", lost(dur) === pool + 2 && !winded(), { lost: lost(dur), fx: [...dur.effects].map(e => e.name) });
 for (const e of [...dur.effects]) await e.delete();
+check("its card's step is done in both", cardOf("Death's Reprieve")?.getFlag("twod12", "cc")?.afterWait === null && (cardOf("Death's Reprieve")?.getFlag("twod12", "cc")?.afterDone ?? []).join() === "0|", cardOf("Death's Reprieve")?.getFlag("twod12", "cc")?.afterDone);
 await reset(); await dur.update({ "system.damage.bodyLethal": pool - 5 }); stretches = ["path:0"];
 await hit(dur, 15, ["Death's Reprieve"]); check("with its stretch: 15 - 12 = 3, up and Winded", lost(dur) === pool - 2 && winded(), { lost: lost(dur), pool });
 done();

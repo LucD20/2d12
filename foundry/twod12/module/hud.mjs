@@ -8,7 +8,7 @@ import { tokenPic } from "./tokenpic.mjs";   // v0.0.956: a token's picture at i
 import { emptyHudHtml, hudPanelHtml, HUD_SAVES } from "./hudmodel.mjs";
 import { hasSurge, inEncounter } from "./escalation.mjs";
 import { spendCant, spendLine } from "./price.mjs";
-import { partyStripHtml, tokenBarHtml, rightHtml, sideView, marksHtml, escHtml, condPopHtml, surgePopHtml, condPolarity, HUD_TABS_PC, HUD_TABS_NPC, FREQ_ORDER, FREQ_LABEL, rxLead, poolsOf } from "./hudview.mjs";
+import { partyStripHtml, tokenBarHtml, rightHtml, sideView, marksHtml, escHtml, condPopHtml, surgePopHtml, HUD_TABS_PC, HUD_TABS_NPC, FREQ_ORDER, FREQ_LABEL, rxLead, poolsOf } from "./hudview.mjs";
 // v0.0.941: the Order tab reads carousel.mjs (whose combat.mjs needs Foundry's Combat at load): loaded once Foundry is there, so the tests' stubs can import this file
 let CAR = null;
 const orderMode = () => (CAR ? CAR.orderMode() : "strip");
@@ -20,7 +20,7 @@ import { cardLink, installNameLinks } from "./sitnames.mjs";   // v0.0.592 (R8)
 import { shownAsk, nextLineHtml } from "./sitframe.mjs";   // v0.0.593 (G9 / P27 B): one question at a time
 import { UI_HEX, costsR, TWOD12 as TWOD12_CFG } from "./config.mjs";
 const TWOD12_SUBS = TWOD12_CFG?.subtypes ?? {};   // v0.0.880: a granted use's damage subtype by its name
-import { effectPolarity as rulePolarity, hasCore, effectRules, offersOf } from "./rulequery.mjs";
+import { effectPolarity as rulePolarity, isNegative, hasCore, effectRules, offersOf } from "./rulequery.mjs";
 import { weaponCandidates as hudWeaponsFor, heldFirst } from "./fists.mjs";   // v0.0.880: a Weapon Action's Distance on its line reads the weapon the sheet reads; v0.0.944: every weapon that fits
 import { mainHandFirst } from "./loadout.mjs";
 import { reachWith } from "./hands.mjs";
@@ -167,11 +167,8 @@ async function escOf(actor) {
   const s = actor.system ?? {}, has = actor.type !== "npc" || !!s.useEscalation;   // the Bestiary's rebuild (2026-11-25): no NPC has Escalation by default (Elite Escalation is deprecated)
   return has ? { n: nn(s.escalation), max: nn(ESC_MAX) } : null;
 }
-function effectPolarity(e, name) {
-  const byRules = rulePolarity(e);
-  if (byRules !== "neutral") return byRules;
-  return condPolarity({ name });
-}
+/** v0.1.35: which way an Effect leans: by its rules; where they don't say, a negative one (its own mark; the book's Conditions) is a debuff. No list of names. */
+const effectPolarity = e => { const p = rulePolarity(e); return p === "neutral" && isNegative(e) ? "debuff" : p; };
 const num = e => {
   const g = Math.trunc(Number(e.getFlag?.(F, "guardLeft")));
   if (Number.isFinite(g) && g > 0) return g;
@@ -183,7 +180,7 @@ const num = e => {
 function condsOf(actor, durationText) {
   return [...(actor.effects ?? [])].filter(e => !e.disabled && !e.getFlag?.(F, "wound") && !e.getFlag?.(F, "grants")?.length).map(e => {
     const name = String(e.name ?? "").replace(/\s*\([^)]*\)\s*$/, "");
-    return { id: e.id, name: num(e) && !/\s\d+$/.test(name) ? `${name} ${num(e)}` : name, dur: durationText(e), img: e.img ?? e.icon ?? "", pol: effectPolarity(e, name) };   // v0.0.441: its picture (D4)
+    return { id: e.id, name: num(e) && !/\s\d+$/.test(name) ? `${name} ${num(e)}` : name, dur: durationText(e), img: e.img ?? e.icon ?? "", pol: effectPolarity(e) };   // v0.0.441: its picture (D4)
   });
 }
 /** A party card (and the cards of several selected tokens). */

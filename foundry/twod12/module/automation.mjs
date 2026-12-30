@@ -341,6 +341,26 @@ export async function applyAfterActionMoments(actor, item, ap = 0, { released = 
   return out;
 }
 
+/** v0.1.35: the bearer's own rules that raise its Escalation after an Action (once an encounter: escalation.mjs). use: afterUseRules'; asked as the Action is
+ *  used, and again as its results land, with the enemies it affected (affected.mjs). Returns the new Escalation, or null. */
+export async function raiseAfterUse(actor, item, use = {}, { combat = globalThis.game?.combat } = {}) {
+  if (!actor || !item || !combat?.started) return null;
+  return raiseBy(actor, afterUseRules(actor, item, "raisesEscalation", use), combat);
+}
+/** v0.1.35: the bearer's own rules that raise its Escalation at its Action's roll. targets: [{ actor, tier, crit, side, distance }], each with its own Tier
+ *  (a [Save] Action's: the Tier of that creature's Save). Pure: the rules that hold. */
+export const ownRollRaises = (actor, item, targets, use = {}) => {
+  const list = (targets ?? []).filter(t => t?.actor && t.actor.uuid !== actor?.uuid && Number(t.tier) > 0);
+  return !actor || !list.length ? [] : momentRules(actor, "actionRoll", "raisesEscalation", momentFacts("actionRoll", { self: actor, user: { actor }, targets: list, action: { item, ...use }, weapon: use.weapon })).filter(x => (x.rule.when ?? []).includes("user:is:self"));
+};
+export async function raiseAtOwnRoll(actor, item, targets, use = {}, { combat = globalThis.game?.combat } = {}) {
+  return combat?.started ? raiseBy(actor, ownRollRaises(actor, item, targets, use), combat) : null;
+}
+async function raiseBy(actor, hits, combat) {
+  if (!hits.length) return null;
+  return (await import("./escalation.mjs")).raiseEscalation(actor, "hook", { combat, label: shortName(hits[0].effect?.name ?? "") });
+}
+
 /**
  * v0.0.971 (Lucas, 2026-12-24: "When this Action rolls: Tier 1 or 2: Give -> Effect to Target: tokenid"; Follow-Through): the roller's own `atMoment`
  * actionRoll rules that give an Effect. Pure: each rule with the targets it holds for, its `when` read once for each (its own Tier and Critical).
@@ -378,7 +398,7 @@ export async function applyRollMoments(actor, item, targets, { msg = null, extra
     await takeBackRoll(actor, msgId);
     for (const [k, v] of Object.entries(onceOf(actor))) if (v?.msg === msgId) back[k] = null;   // null, not gone: a flag's update merges
   }
-  const out = [], kept = { ...onceOf(actor), ...back }, now = {};
+  const out = [], kept = { ...onceOf(actor), ...back }, now = {}, asked = new Map();   // asked (v0.1.35): two rules with the same terms are about the same creature (Follow-Through, Battle Rhythm): asked once
   for (const x of rollMomentHits(actor, targets, { item, ...use })) {
     const { rule: r, effect: e, index, targets: on } = x;
     const key = onceKey(e, "r", index);
@@ -390,7 +410,9 @@ export async function applyRollMoments(actor, item, targets, { msg = null, extra
       for (const t of on) { const value = valueFromRule(r, fx, t.actor); await applyEffects([fx.uuid], [t.uuid ?? t.actor.uuid], from(t), { toTarget: true, fromRoll: msgId, ...(value === undefined ? {} : { value }) }); out.push({ name: fx.name, value, to: t.name, against: "" }); }
     } else {
       let one = on[0];
-      if (r.against && on.length > 1) {
+      const same = JSON.stringify([r.when ?? [], on.map(t => t.actor.uuid)]);
+      if (r.against && on.length > 1 && asked.has(same)) one = asked.get(same);
+      else if (r.against && on.length > 1) {
         const { pickTarget } = await import("./pickbar.mjs"), gives = shortName(fx.name), by = shortName(e.name);   // v0.0.987: in the HUD
         one = await pickTarget(on.map(t => ({ ...t, uuid: t.uuid ?? t.actor.uuid, actorUuid: t.actor.uuid })), { name: by, text: gives === by ? "Against which target?" : `${gives} against which target?` });
         if (!one) continue;

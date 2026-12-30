@@ -16,9 +16,10 @@ for (const [name, want] of [["Hexing Stare", /^One enemy$/], ["Crooked Step", /^
   check(`${name}: no "you perceive" anywhere on the card or in the item`, !Object.values(f).some(x => /perceive/i.test(x)) && !/perceive/i.test(JSON.stringify(it.toObject().system)), Object.values(f).filter(x => /perceive/i.test(x)));
   if (name === "Hold the Hex") check('Hold the Hex: the whole Target is "One enemy suffering from a condition or ongoing effect from one of your [Witch] Actions"', m.grid.target === "One enemy suffering from a condition or ongoing effect from one of your [Witch] Actions", m.grid.target);
   if (name === "Crooked Step") {
+    for (const x of Object.keys(f)) f[x] = f[x].replace(/@Effect\[[^\]]*\]\{([^}]*)\}/g, "$1");
     const tier2 = (f.full.match(/Tier 2 (.*?) Tier 3 /s) ?? [])[1];
-    check('Crooked Step: Tier 2 reads "As Tier 1, but 1 round."', tier2 === "As Tier 1, but 1 round." && Object.values(f).every(x => /Tier 2 As Tier 1, but 1 round\. Tier 3 /.test(x)), { tier2 });
-    check("Crooked Step: Tier 1 still says its 2 rounds, so Tier 2's \"1 round\" has something to shorten", /Tier 1 .*\(2 rounds\)\. Tier 2 /.test(f.full), f.full);
+    check('Crooked Step: Tier 2 reads "As Tier 1, for 1 round."', tier2 === "As Tier 1, for 1 round." && Object.values(f).every(x => /Tier 2 As Tier 1, for 1 round\. Tier 3 /.test(x)), { tier2 });
+    check("Crooked Step: Tier 1 still says its 2 rounds, so Tier 2's \"1 round\" has something to shorten", /Tier 1 For 2 rounds.* Tier 2 /.test(f.full), f.full);
   }
 }
 // the same for the compendium's own Actions (what a new Witch gets)

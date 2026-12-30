@@ -9,7 +9,7 @@ const ROOTURL = new URL("../../", import.meta.url).href, ROOT = fileURLToPath(RO
 const HV = await import(ROOTURL + "module/hudview.mjs"), PB = await import(ROOTURL + "module/pickbar.mjs");
 const strip = h => h.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 console.log("--- D4: the conditions");
-const two = [{ id: "c1", name: "Prone", dur: "", img: "icons/svg/falling.svg" }, { id: "c2", name: "Hindered", dur: "EoT", img: "" }];
+const two = [{ id: "c1", name: "Prone", pol: "debuff", dur: "", img: "icons/svg/falling.svg" }, { id: "c2", name: "Hindered", pol: "debuff", dur: "EoT", img: "" }];
 const four = [...two, { id: "c3", name: "Dazed", dur: "" }, { id: "c4", name: "Lingering", dur: "2" }];
 console.log("two:", strip(HV.condsHtml(two)), "| their words:", !HV.condsHtml(two).includes("h3-conds more"), "| a click opens the Effect:", HV.condsHtml(two).includes('data-hud="effect" data-effect="c1"'), "| its picture:", HV.condsHtml(two).includes('<img src="icons/svg/falling.svg"'));
 console.log("four: overflow button + popover:", HV.condsHtml(four).includes('data-hud="condpop"') && HV.condPopHtml(four).includes("Debuffs"), "|", strip(HV.condsHtml(four)), "| none: the row stays:", HV.condsHtml([]) === '<div class="h3-conds"></div>');

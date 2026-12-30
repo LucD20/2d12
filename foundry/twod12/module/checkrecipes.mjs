@@ -265,7 +265,7 @@ export function recipeHelpers({ sleep, waitFor, findCompendiumDoc }) {
   }
 
   /* ---- Halving: a damage card's row applied with Half */
-  async function noGuard(actor) { await actor.update({ "system.guard": 0, "system.reduceNext": 0 }); await sleep(120); }
+  async function noGuard(actor) { await actor.update({ "system.guard": 0 }); await sleep(120); }
   async function halfApply(ctx, a, actor, comps, what) {
     const CD = await import("./ccdamage.mjs"), CC = await import("./chatcards.mjs");
     const tok = ctx.tokens.get("Orc Warrior");

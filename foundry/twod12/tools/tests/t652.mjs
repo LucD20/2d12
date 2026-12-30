@@ -79,7 +79,7 @@ console.log("--- Hold the Hex extends when it is used");
 {
   const t = K.actor("Tirza (level 1)"), orc = K.actor("Orc Warrior"); K.stage([t, 0, 0], [orc, 3, 0]);
   for (const x of K.combat(t, orc).combatants) await x.setFlag("twod12", "ap", 4);
-  const FX = await K.mod("effects"), fx = K.raw.effects.concat(K.raw.conditions ?? []).map(e => K.item(e.name, "effects")).find(e => e?.name === "Frays of Sleep (2 rounds)");
+  const FX = await K.mod("effects"), fx = K.raw.effects.concat(K.raw.conditions ?? []).map(e => K.item(e.name, "effects")).find(e => e?.name === "Frays of Sleep");
   await FX.createEffect(orc, fx, { actorUuid: t.uuid, round: 1, turn: 0, cause: { originUuid: t.uuid, actionName: "Frays of Sleep", traits: ["witch", "spell"], tier: 1 } });
   const e = [...orc.effects][0], left = () => Number(e.flags.twod12.remaining ?? e.flags.twod12.duration.rounds), was = left();
   aim(t, orc); await A.useAction(t, actionOf(t, "Hold the Hex")); await tick();

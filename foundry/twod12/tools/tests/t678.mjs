@@ -24,13 +24,14 @@ const cut = H.own(kaela, "action", "HB Cut", { ...base, traits: ["melee", "strik
 const T = { // term: [Ember, Cut]
   "action:trait": ["action:trait:spell", true, false], "action:path": ["action:path:fire", true, false], "action:school": ["action:school:evocation", true, false], "action:name": ["action:name:hb-ember", true, false],
   "action:ap": [{ atLeast: ["action:ap", 2] }, true, false], "action:paid": [{ atLeast: ["action:paid", 2] }, true, false], "action:frequency": ["action:frequency:round", true, false], "action:reaction": ["action:reaction", false, false],
-  "action:moved-user": ["action:moved-user", false, false], "action:with-release": ["action:with-release", false, false], "action:tier": [{ atLeast: ["action:tier", 3] }, true, false], "action:via": ["action:via:hb-card", false, false],
+  "action:moved-user": ["action:moved-user", false, false], "action:overcast": ["action:overcast", false, false], "action:with-release": ["action:with-release", false, false], "action:tier": [{ atLeast: ["action:tier", 3] }, true, false], "action:via": ["action:via:hb-card", false, false],
   "weapon:property": ["weapon:property:light", false, true], "roll:critical": ["roll:critical", true, false], "roll:save": ["roll:save", false, false], "roll:check": ["roll:check", false, false], "roll:skill": ["roll:skill:stealth", false, false],
   "roll:attribute": ["roll:attribute:body", false, false],   // a [Power] and a [Weapon] roll are no Attribute's (rollsource.mjs rollTraits)
   "source:trait": ["source:trait:spell", true, false], "source:path": ["source:path:fire", true, false], "source:school": ["source:school:evocation", true, false], "source:tier": [{ atLeast: ["source:tier", 3] }, true, false], "source:direct": ["source:direct", true, true],
   "damage:pool": ["damage:pool:vigor", true, false], "damage:subtype": ["damage:subtype:fire", true, false]
 };
-const HOSTED = ["action:targets", "action:chosen", "weapon:is"];   // a relation to the rule's own item or Effect: a Reaction's trigger has none (a rule at a moment: t675's readers)
+const HOSTED = ["action:targets", "action:chosen", "weapon:is", "action:damaged", "action:affected"];   // the last two (v0.1.35): counted once the Action's results land, for the Escalation alone (t738)
+//   // a relation to the rule's own item or Effect: a Reaction's trigger has none (a rule at a moment: t675's readers)
 const MOMENTS = [["actionUse", "interrupt"], ["actionRoll", "trigger"], ["damage", "interrupt"], ["damage", "trigger"], ["stateChange", "trigger"]];
 const claims = m => [...X.REGISTRY.values()].filter(f => ["action", "weapon", "roll", "source", "damage"].includes(f.subject) && (X.POINTS[R.MOMENT_LIST[m].point] ?? []).includes(f.subject) && (!f.points || f.points.includes(R.MOMENT_LIST[m].point)));
 const none = [];

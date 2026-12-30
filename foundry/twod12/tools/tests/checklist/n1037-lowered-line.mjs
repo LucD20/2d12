@@ -5,7 +5,7 @@ const T = await bench(), K = T.K, EL = await K.mod("enclog");
 const orc = K.actor("Orc Warrior"), tirza = K.actor("Tirza (level 1)"), gob = K.actor("Goblin Sneak");
 const c = await T.fight([orc, 2, 2], [tirza, 3, 2], [gob, 2, 3]);
 c.started ??= true;
-const frays = K.own(tirza, "Frays of Sleep").system.versions[0].fx.t2[0].uuid;
+const frays = K.item("Frays of Sleep", "effects").uuid;
 const hurt = a => a.system.totalDamage, lines = () => EL.logOf(c).filter(e => e.k === "dmg");
 const strike = async (face, target = tirza) => {
   const n = lines().length, was = hurt(target);

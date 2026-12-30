@@ -81,7 +81,11 @@ export function railRows(sys = {}) {
 
 /** Pure: the Escalation hook's line: the trigger of a granted card's moment rule that raises the Escalation. cards: [{ rules }] of the class's levels. */
 export function hookLine(cards = []) {
-  for (const c of cards) for (const r of c?.rules ?? []) if (r?.ruleType === "atMoment" && r.does === "raisesEscalation") return momentTrigText(r).replace(/^When an?\b/, m => (m === "When a" ? "A" : "An")).replace(/ they damaged/, " you damaged").replace(/ misses them\b/, " misses you");
+  for (const c of cards) {
+    const rs = (c?.rules ?? []).filter(r => r?.ruleType === "atMoment" && r.does === "raisesEscalation"), r = rs[0];
+    if (rs.length > 1 && c.name) return `${c.name} (its card says when)`;   // v0.1.35: several ways (Unchecked Power): one of them alone would mislead
+    if (r) return momentTrigText(r).replace(/^When an?\b/, m => (m === "When a" ? "A" : "An")).replace(/ they damaged/, " you damaged").replace(/ misses them\b/, " misses you").replace(/\btheir \[/, "your [").replace(/^After they\b/, "After you");
+  }
   return "";
 }
 

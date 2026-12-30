@@ -55,9 +55,9 @@ check("a valid rule; an empty dice is 1d6", !FR.ruleIssues(r).length && FR.normR
 const lowered = BO.lowerDamage([{ total: 3, pool: "M" }, { total: 5, pool: "B" }], 6);
 console.log(`  6 less off 3 + 5: ${JSON.stringify(lowered.map(c => c.total))} | 9 less: ${JSON.stringify(BO.lowerDamage([{ total: 3 }, { total: 5 }], 9).map(c => c.total))}`);
 check("the largest first, never below 0", lowered[1].total === 0 && lowered[0].total === 2 && BO.lowerDamage([{ total: 3 }, { total: 5 }], 9).every(c => c.total === 0));
-const fr = read("actions", "Frays of Sleep", "action"), f2 = read("effects", "Frays of Sleep (2 rounds)", "effect"), f1 = read("effects", "Frays of Sleep (1 round)", "effect");
+const fr = read("actions", "Frays of Sleep", "action"), f2 = read("effects", "Frays of Sleep", "effect");
 const uuidOf = d => `Compendium.twod12.effects.Item.${d._id}`;
-check("Frays of Sleep gives 2 rounds on a Tier 1, 1 round on a Tier 2", fr.system.versions[0].fx.t1[0]?.uuid === uuidOf(f2) && fr.system.versions[0].fx.t2[0]?.uuid === uuidOf(f1) && FR.normEnds(f2.system.ends).duration?.rounds === 2 && FR.normEnds(f1.system.ends).duration?.rounds === 1);
+check("Frays of Sleep gives 2 rounds on a Tier 1, 1 round on a Tier 2", fr.system.versions[0].x1.includes(`${uuidOf(f2)}|who:targets|rounds:2]`) && fr.system.versions[0].x2.includes(`${uuidOf(f2)}|who:targets|rounds:1]`));
 const orc = fx => { const a = { id: "Orc", name: "Orc", uuid: "Actor.Orc", type: "npc", effects: fx, items: [], itemTypes: {}, statuses: new Set(), system: { escalation: 0 }, flags: { twod12: {} }, getFlag, getActiveTokens: () => [] }; return a; };
 const applied = d => ({ id: `fx${++seq}`, name: d.name, origin: "Actor.Tirza", disabled: false, statuses: new Set(), flags: { twod12: { rules: RQ.itemRules(d.system), slug: FA.slugOf(d.name) } }, getFlag });
 const o = orc([applied(f2)]);

@@ -665,7 +665,7 @@ function addImpliedSpellTraits(set) {
   for (const t of effectiveActionTraits(set)) set.add(toSlug("trait", t));
   return set;
 }
-export function eventOf(traits, { basicKey = "", name = "", from = null, fromRanks = "", ranks = "", paths = null, schools = null, ap = null, paid = null, freq = null, reaction = null, released = null, targets = null, use = false, moved = null, tier = null, crit = null } = {}) {
+export function eventOf(traits, { basicKey = "", name = "", from = null, fromRanks = "", ranks = "", paths = null, schools = null, ap = null, paid = null, freq = null, reaction = null, released = null, targets = null, use = false, moved = null, overcast = null, damagedEnemies = null, affectedEnemies = null, tier = null, crit = null } = {}) {
   const set = traits instanceof Set ? traits : new Set(listOf(traits));
   const save = set.has("__save"), check = set.has("__check"), chip = (save || check) && !set.has("__action") && [...set].some(k => String(k).startsWith("__name:"));
   const isAction = set.has("__action") || (!save && !check) || chip;
@@ -693,7 +693,7 @@ export function eventOf(traits, { basicKey = "", name = "", from = null, fromRan
   addImpliedSpellTraits(atr);
   const am = extractSpellMeta(set, ranks, paths, schools);
   const said = b => (b === null || b === undefined ? null : !!b);   // v0.1.3 (C4): what the reader doesn't say is unknown (null), never "no"
-  const action = isAction ? { traits: atr, paths: am.paths, schools: am.schools, name: nm, ap, paid, frequency: freq === null || freq === undefined ? null : freq ? toSlug("frequency", freq) : "", reaction: said(reaction), withRelease: said(released), targets: targets ? new Set(listOf(targets)) : null, tier, movedUser: said(moved), ids, via: via || (ids.size ? "" : null) } : null;   // v0.0.788: moved (action:moved-user), given at U2
+  const action = isAction ? { traits: atr, paths: am.paths, schools: am.schools, name: nm, ap, paid, frequency: freq === null || freq === undefined ? null : freq ? toSlug("frequency", freq) : "", reaction: said(reaction), withRelease: said(released), targets: targets ? new Set(listOf(targets)) : null, tier, movedUser: said(moved), overcast: said(overcast), damagedEnemies, affectedEnemies, ids, via: via || (ids.size ? "" : null) } : null;   // v0.0.788: moved (action:moved-user), given at U2
   const weapon = isAction && !chip && (set.has("weapon") || props.size || weaponId) ? { properties: props, id: weaponId } : null;
   const roll = use ? null : { save, check, attributes, skill, critical: said(crit) };
   let source = null;

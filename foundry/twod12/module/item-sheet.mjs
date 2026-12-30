@@ -195,7 +195,7 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     const infos = Object.fromEntries([...docs].map(([u, d]) => [u, barInfo(d, u)]));
     const openDoc = this._open ? docs.get(this._open) : null;
     if (this._open && !openDoc) this._open = "";
-    const hookCards = [...docs.values()].filter(Boolean).map(d => ({ rules: itemRules(d.system) }));
+    const hookCards = [...docs.values()].filter(Boolean).map(d => ({ name: d.name, rules: itemRules(d.system) }));
     const m = classModel(s, { name: this.item.name, edit: this._edit, canEdit, level: this._level ?? 1, open: this._open ?? "", infos, card: openDoc ? await buildSoloCard(openDoc) : "", hookCards, desc, code: this._seesCode() ? !!this._codeOpen : null });
     return { bookSheet: classHtml(m), bookDesc: m.edit && !m.code, bookEdit: m.edit };
   }

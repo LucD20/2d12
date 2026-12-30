@@ -34,7 +34,7 @@ console.log("Vigor / Resolve in a chip:", dm, "| read back:", JSON.stringify(bac
 console.log("--- the missing kinds (D52), each read back");
 const kinds = [
   { type: "condition", cname: "Vulnerable", cvalue: 2, cdur: "eot" }, { type: "condition", cname: "frightened", cdur: "rounds", crounds: 1 }, { type: "effect", fxUuid: "Compendium.twod12.effects.Item.abc", fxName: "Beacon" },
-  { type: "guard", aformula: "1d8 + mod", awho: "pick", anear: 5 }, { type: "heal", aformula: "2d6+pow" }, { type: "reduce", aformula: "2d6+pow", awho: "pick" }, { type: "use", uname: "Weapon Attack", uap: 0 }, { type: "rally", rn: 2 },
+  { type: "guard", aformula: "1d8 + mod", awho: "pick", anear: 5 }, { type: "heal", aformula: "2d6+pow" }, { type: "use", uname: "Weapon Attack", uap: 0 }, { type: "rally", rn: 2 },
   { type: "move", mkind: "pushed", mdistance: "1", mfrom: "target", mpick: true, marea: 2 }
 ];
 for (const k of kinds) { const c = B.buildCommand(k), p = back(c); console.log(" ", c, "->", [p.cond, p.value, p.dur, p.rounds, p.uuid, p.formula, p.who, p.near, p.target, p.ap, p.n, p.kind, p.distance, p.from, p.pick, p.area].filter(x => x !== undefined && x !== "").join(" ")); }
@@ -47,7 +47,7 @@ console.log("from the fields:", B.builderOutput({ ...B.newBuilderState(), type: 
 
 console.log("--- the window");
 const s0 = B.newBuilderState(), h = B.builderHtml({ ...s0, type: "save", t1: "[R] 1d8 Ho; Pushed 2" }, [], { cmd: "@Save[body]", html: "", problem: "" }, ["@Move[pushed|distance:2]"]);
-console.log("12 kinds:", (h.match(/data-f="type"/g) ?? []).length, "| the write-it box on top:", h.indexOf('data-bb-in="words"') < h.indexOf('class="bb-kinds"'), "| two ways out:", h.includes('data-bb="copy"') && h.includes('data-bb="send"'), "| Recent:", h.includes('data-bb="recent"'), "| the Traits grid is a + trait picker:", h.includes("data-bb-trait") && !h.includes('name="traits"'));
+console.log("11 kinds (v0.1.35: no Reduce):", (h.match(/data-f="type"/g) ?? []).length, "| the write-it box on top:", h.indexOf('data-bb-in="words"') < h.indexOf('class="bb-kinds"'), "| two ways out:", h.includes('data-bb="copy"') && h.includes('data-bb="send"'), "| Recent:", h.includes('data-bb="recent"'), "| the Traits grid is a + trait picker:", h.includes("data-bb-trait") && !h.includes('name="traits"'));
 const area = B.builderHtml({ ...s0, type: "template" }, [], { cmd: "", html: "", problem: "" });
 console.log("the Area without the old kept-area options (D49):", !/data-f="(expire|places|difficult|dfor|dtypes)"/.test(area) && area.includes('data-f="rounds"'), "| buttons off while a field is missing:", /data-bb="send" disabled/.test(B.builderHtml({ ...s0, type: "effect" }, [], { cmd: "@Effect[]", html: "", problem: "Drop an Effect on the box." })));
 const bsrc = src("module/builder.mjs");

@@ -127,7 +127,7 @@ export function parseInline(kind, inner) {
       else if (/^label\s*:/i.test(s)) cfg.label = s.replace(/^label\s*:\s*/i, "");
       else if (/^crit\s*:/i.test(s)) cfg.crit = yes(s.replace(/^crit\s*:\s*/i, ""));   // v0.0.249: only the targets that rolled a Critical
       else if (/^tier\s*:/i.test(s)) cfg.tier = Math.max(0, Number(s.replace(/^tier\s*:\s*/i, "")) || 0);   // v0.0.267: only the targets that rolled that Tier or more
-      else if (/^down\s*:/i.test(s)) cfg.down = yes(s.replace(/^down\s*:\s*/i, ""));   // v0.0.360
+      else if (/^down\s*:/i.test(s)) cfg.down = yes(s.replace(/^down\s*:\s*/i, ""));   // v0.0.360; v0.1.35: down:no is false, no option is undefined
       else if (/^to\s*:/i.test(s)) cfg.to = s.replace(/^to\s*:\s*/i, "").trim().toLowerCase();   // v0.0.409 (Shield of Faith): to:trigger, the Reaction's triggering creature
       else if (/^on\s*:/i.test(s)) cfg.onTiers = s.replace(/^on\s*:\s*/i, "").split(",").map(x => Number(x.trim())).filter(n => [1, 2, 3].includes(n));   // v0.0.358: exactly these Tiers (on:2)
       else if (/^(value|rounds?)\s*:\s*(?!eot$)(?=.*[a-z@(])/i.test(s.trim())) (cfg.exprs ??= {})[/^value/i.test(s.trim()) ? "value" : "rounds"] = s.replace(/^[a-z]+\s*:\s*/i, "").toLowerCase().replace(/\s+/g, "");   // v0.0.358: a formula (value:pow, rounds:stage)
@@ -157,7 +157,7 @@ export function parseInline(kind, inner) {
   if (kind === "Cleave") cfg.n = Math.max(1, Number(segs[0]) || 1);
   if (kind === "Boon") cfg.n = Number(segs[0]) || 0;
   if (kind === "Book") cfg.ref = segs[0].trim();   // v0.0.246: @Book[Heading]{label}: a link to the book's anchor (the Journal import comes later)
-  if (kind === "Heal" || kind === "Reduce") cfg.formula = segs[0].trim().toLowerCase().replace(/\s+/g, "");   // v0.0.250: @Heal[3d6+pow|s2:4d6+pow|s3:6d6+pow], @Heal[rp*2]; v0.0.254: @Reduce[2d6+pow|s2:3d6+pow] (the next damage is reduced)
+  if (kind === "Heal") cfg.formula = segs[0].trim().toLowerCase().replace(/\s+/g, "");   // v0.0.250: @Heal[3d6+pow|s2:4d6+pow|s3:6d6+pow], @Heal[rp*2]
   if (kind === "Pause") cfg.label = segs[0].trim();   // v0.0.254: @Pause[After the damage]: the chain stops here; the rest is the next Apply button
   if (kind === "EndEffect") cfg.which = /^any$/i.test(segs[0].trim()) ? "any" : "eot1";   // v0.0.250: @EndEffect[eot1] / @EndEffect[any]
   if (kind === "Template") cfg.shape = segs[0].toLowerCase(); else if (kind === "Move") { const k = segs[0].toLowerCase(); cfg.kind = ["move", "walk"].includes(k) ? "advance" : k; } else if (kind === "Rally") cfg.n = Number(segs[0]) || 1; else if (kind === "Effect") cfg.uuid = segs[0].trim(); else if (kind === "Guard") cfg.formula = segs[0].trim().toLowerCase().replace(/\s+/g, "").replace(/\[mod\]/g, "mod"); else cfg.attr = segs[0].toLowerCase();
@@ -401,7 +401,7 @@ export function registerInline() {
   if (!list) return console.warn("twod12 | text enrichers are not available");
   list.push({
     id: "twod12-inline",
-    pattern: /@(Check|Damage|Save|Template|Move|Rally|Guard|Effect|Condition|Use|Cleave|Reload|Release|Regrip|Boon|Book|Heal|EndEffect|Reduce|Pause|Swap|ShakeOff|Mark|Place|Bounce|Extend)\[((?:[^\[\]]|\[(?:[^\[\]]|\[[^\[\]]*\])*\])*)\](?:\{([^}]+)\})?/g,
+    pattern: /@(Check|Damage|Save|Template|Move|Rally|Guard|Effect|Condition|Use|Cleave|Reload|Release|Regrip|Boon|Book|Heal|EndEffect|Pause|Swap|ShakeOff|Mark|Place|Bounce|Extend)\[((?:[^\[\]]|\[(?:[^\[\]]|\[[^\[\]]*\])*\])*)\](?:\{([^}]+)\})?/g,
     enricher: async (match, options) => {
       const kind = match[1];
       const cfg = stampChip(kind, parseInline(kind, match[2]), options?.relativeTo);   // v0.0.771 (P1): its card's Action
@@ -413,7 +413,6 @@ export function registerInline() {
       const inlineEl = (k, c, label, icon) => { const l2 = withPow(withMod(label, modN), powN); const el = mkEl(k, c, l2, icon); if (l2 !== label) { el.classList.add("calc"); el.dataset.calc = `Calculated: ${label} with this creature's ${[modN !== null ? `[Mod] ${modN}` : "", powN !== null ? `Pow ${powN}` : ""].filter(Boolean).join(", ")} = ${l2}`; } return el; };
       const staged = el => { if (cfg.stages && stagedFormula(cfg, stageN) !== cfg.formula) { el.classList.add("calc"); el.dataset.calc = `Calculated: Stage ${stageN}: ${stagedFormula(cfg, stageN)} (Stage 0: ${cfg.formula})${el.dataset.calc ? `. ${el.dataset.calc}` : ""}`; } return el; };
       if (kind === "Heal") return staged(inlineEl("Heal", cfg, cfg.label ?? match[3] ?? `Heal ${healText(stagedFormula(cfg, stageN))}`, "fa-hand-holding-medical"));
-      if (kind === "Reduce") return staged(inlineEl("Reduce", cfg, (cfg.stages && stagedFormula(cfg, stageN) !== cfg.formula ? null : cfg.label ?? match[3]) ?? `reduced by ${healText(stagedFormula(cfg, stageN))}`, "fa-shield-halved"));
       if (kind === "Pause") return inlineEl("Pause", cfg, cfg.label || "After the damage", "fa-pause");
       if (kind === "Swap") return inlineEl("Swap", cfg, match[3] ?? "Swap squares", "fa-right-left");   // v0.0.410 (Hold the Line, Trade Places)
       if (kind === "ShakeOff") return inlineEl("ShakeOff", cfg, match[3] ?? "Shake Off: the Save", "fa-droplet-slash");   // v0.0.414 (book, Shake Off)
@@ -1018,30 +1017,6 @@ async function handleSwap(cfg, ctx) {
 }
 
 /**
- * v0.0.254 (cards 4, Shield of Faith): the @Reduce chip: the next damage the creature takes is reduced by the formula (rolled now, the Stage's dice);
- * it waits on the creature (system.reduceNext, the higher kept) and is spent by that damage. Who: as a Guard (you or one ally, who:pick, near:N).
- */
-async function handleReduce(cfg, ctx) {
-  const origin0 = originActor(ctx);
-  const mod = Number.isFinite(ctx.attrVal) ? ctx.attrVal : (Number(origin0?.system?.weaponMod) || 0), pow = Number(origin0?.system?.powerMod) || 0;
-  const formula = stagedFormula(cfg, Number(origin0?.system?.stage) || 0);
-  const { who, cancelled } = await allyRecipients(cfg, ctx, `a reduction of ${withPow(healText(formula), pow)}`);
-  if (cancelled) return;
-  wentTo(ctx, who);
-  if (!who.length) return ui.notifications.warn("Select your token, or target the ally whose damage is reduced.");
-  for (const a of who) {
-    const f = String(formula || "0").replace(/\bpow\b/g, `(${pow})`).replace(/\bmod\b/g, `(${mod})`).replace(/\brp\b/g, `(${Number(a.system?.rallyHeal) || 0})`);
-    const roll = await bookRoll(f).evaluate();
-    const now = Number(a.system?.reduceNext) || 0, next = Math.max(now, roll.total);
-    // v0.0.454 (Lucas, playtest 6, D2): the reduction remembers what gave it (Shield of Faith), so the breakdown names it ("− 3 Shield of Faith")
-    const from = String(ctx?.source ?? ctx?.message?.getFlag?.("twod12", "action")?.title ?? "").trim();
-    if (next !== now) { const upd = { "system.reduceNext": next, ...(from ? { "system.reduceFrom": from } : {}), ...(origin0?.uuid ? { "flags.twod12.reduceByUuid": origin0.uuid } : {}) }; if (a.isOwner) await a.update(upd); else game.socket.emit("system.twod12", { type: "applyDamage", actorUuid: a.uuid, upd }); }
-    // v0.0.418 (Lucas, playtest 5, C4): no chat line; the damage card shows the reduction when it lands (dice are still thrown)
-    if (/d/.test(f)) await showDice([roll]);
-  }
-}
-
-/**
  * v0.0.246 (cards 1, Smite 3 AP): the chips an Action's Version lists under "After the damage" run one after the other once the damage is applied
  * (the Guard's "who" question, then the Pushes, one creature at a time). `text` is the Version's field: the same chips as in any text.
  * ctx: { actor, targets: [{ uuid, name }], attrVal } (the damage card's creature, targets and Modifier).
@@ -1059,8 +1034,9 @@ export async function runAfter(text, ctx = {}, { side = "" } = {}) {
     // v0.0.267: a chip for a Tier (tier:2) or a Critical (crit:yes) runs for the targets that rolled it; a target without a result (a click by hand) passes
     // v0.0.334: after a Save Action, tier:N means that Tier or worse for the target (tier:1: only those who rolled a Tier 1)
     if (cfg.onTiers?.length) { targets = (targets ?? []).filter(t => t.tier === undefined || cfg.onTiers.includes(Number(t.tier) || 0)); if (!targets.length) continue; }   // v0.0.358
+    // v0.1.35: down:no: only those that aren't (Death's Reprieve: "If this keeps the target from going Down"); a target that says it (t.down) is believed
     // v0.0.360: down:yes: only the targets that are Down now (the damage is applied before the chain runs); it replaces the Effect mode "when the target is Down"
-    if (cfg.down) { const kept = []; for (const t of targets ?? []) { let a = null; try { const d = await fromUuid(t.uuid); a = d?.documentName === "Actor" ? d : (d?.actor ?? null); } catch (e) { a = null; } if (a?.system?.atZero) kept.push(t); } targets = kept; if (!targets.length) continue; }
+    if (cfg.down !== undefined) { const kept = []; for (const t of targets ?? []) { let a = null; try { const d = await fromUuid(t.uuid); a = d?.documentName === "Actor" ? d : (d?.actor ?? null); } catch (e) { a = null; } if (!!(t.down ?? a?.system?.atZero) === cfg.down) kept.push(t); } targets = kept; if (!targets.length) continue; }
     if (cfg.tier || cfg.crit) { targets = (targets ?? []).filter(t => t.tier === undefined ? true : (!cfg.tier || (ctx.save ? (Number(t.tier) || 0) <= cfg.tier : (Number(t.tier) || 0) >= cfg.tier)) && (!cfg.crit || t.crit)); if (!targets.length) continue; }
     try { await handleInline(m[1], cfg, { ...ctx, targets, message: ctx.message ?? null }); } catch (e) { console.error("twod12 | after the damage", e); }
   }
@@ -1222,7 +1198,7 @@ export async function openBook(cfg) {
  * true when something was opened (otherwise the click uses the chip, as before).
  */
 const MOVE_REF = { pushed: "Pushed", pulled: "Pulled", slid: "Slid", reposition: "Reposition", advance: "Advance", walk: "Advance", evade: "Evade", charge: "Charge", crawl: "Crawl", shift: "Shift", climb: "Climb", jump: "Jump" };
-const RULE_REF = { Swap: "Swapping Places", Guard: "Guard", Heal: "Heal", Rally: "Rally Points", Reduce: "Damage", Check: "Checks", Save: "Saves", Template: "Areas", Damage: "Damage", Boon: "Boons and Banes", Cleave: "Cleave", Reload: "Reload", Release: "Hands", Regrip: "Hands", EndEffect: "Effects" };
+const RULE_REF = { Swap: "Swapping Places", Guard: "Guard", Heal: "Heal", Rally: "Rally Points", Check: "Checks", Save: "Saves", Template: "Areas", Damage: "Damage", Boon: "Boons and Banes", Cleave: "Cleave", Reload: "Reload", Release: "Hands", Regrip: "Hands", EndEffect: "Effects" };
 export async function openChip(kind, cfg, ctx = {}) {
   try {
     if (kind === "Condition" && cfg.cond) { const it = await conditionItem(cfg.cond); if (it?.sheet) { it.sheet.render(true); return true; } }
@@ -1245,7 +1221,6 @@ export async function handleInline(kind, cfg0, ctx = {}) {
   const cfg = cfg0?.exprs ? resolveExprs(cfg0, originActor(ctx)) : cfg0;
   if (kind === "Book") return openBook(cfg);
   if (kind === "Heal") return handleHeal(cfg, ctx);
-  if (kind === "Reduce") return handleReduce(cfg, ctx);
   if (kind === "Pause") return;   // a marker between the steps of a chain (actions.mjs applyAfter runs one step at a time)
   if (kind === "Swap") return handleSwap(cfg, ctx);
   if (kind === "EndEffect") return handleEndEffect(cfg, ctx);
@@ -1938,6 +1913,17 @@ async function saveInterrupts(msg, actor, cfg, fromList) {
     await (await import("./moment.mjs")).saveMoment(actor, { fromUuid: by, traits: [...(fromList ?? [])], label: `${TWOD12.attributes[cfg.attr] ?? ""} Save`.trim(), msgId: msg?.id ?? "" });
   } catch (e) { console.warn("twod12 | the would-Save moment", e); }
 }
+/** v0.1.35 (Coven's Due): a creature's Save against an Action is that Action's roll for its user's own rules (automation.mjs raiseAtOwnRoll), with the Save's Tier. */
+async function saveOfAction(msg, actor, chk) {
+  const f = msg?.getFlag?.("twod12", "action");
+  if (!f?.actorUuid || !globalThis.game?.combat?.started) return;
+  try {
+    const d = await fromUuid(f.actorUuid), by = d?.actor ?? d, item = by?.items?.get?.(f.itemId);
+    if (!item || by.uuid === actor.uuid) return;
+    const { seenBy } = await import("./states.mjs"), { raiseAtOwnRoll } = await import("./automation.mjs");
+    await raiseAtOwnRoll(by, item, [{ actor, tier: chk.tier, crit: !!chk.crit, ...(seenBy(by, actor) ?? {}) }], { traits: new Set(f.igTraits ?? f.traits ?? []), ap: f.ap ?? null, paid: f.apPaid ?? null });
+  } catch (e) { console.warn("twod12 | Escalation at a Save", e); }
+}
 /** v0.0.556: Roll all pending owned targets on a Save card in one click (no N modal dialogs). */
 export async function saveRollAll(msg) {
   const st0 = msg.getFlag("twod12", "saveCard");
@@ -1966,6 +1952,7 @@ export async function saveRollAll(msg) {
     const chk = await performCheck({ mod, boons: fxm.boons, banes: fxm.banes, dc: cfg.dc, adj: Number(cfg.adj) || 0, adjLabel: "", favored: !!fxm.favored, doomed: isDoom, sources: [...fxm.sources, ...stSrc], manualBoons: 0, manualBanes: 0 });
     expireOnUse(actor, new Set(["__save", ...(cfg.traits ?? []), key]), new Set(), { rolled: true, rollOnly: true, from: fromSet, tier: Number(chk.tier) || null, crit: !!chk.crit }).catch(() => {});
     try { const { logSave } = await import("./enclog.mjs"), LF = await import("./logfacts.mjs"); const fa = msg.getFlag?.("twod12", "action"); logSave(actor, { label: `${TWOD12.attributes[key]} Save`, src: LF.sourcesOf(chk), total: chk.total, dc: cfg.dc, tier: chk.tier, action: (() => { try { const a0 = fa?.actorUuid ? fromUuidSync(fa.actorUuid) : null; return (a0?.actor ?? a0)?.items?.get?.(fa.itemId)?.name ?? ""; } catch (e) { return ""; } })() }); } catch (e) { /* ok */ }
+    await saveOfAction(msg, actor, chk);
     const parts = parseParts(cfg.tiers[`t${chk.tier}`]);
     const shared = st.tierDmg?.[`t${chk.tier}`] ?? null;
     const { comps, rolls } = shared ? { comps: shared.map(c => ({ ...c })), rolls: [] } : st.cc ? { comps: unrolledComps(parts.damage, cfg.nonlethal), rolls: [] } : await rollParts(parts.damage, cfg.nonlethal);   // v0.0.756: cc: its Damage button rolls it
@@ -2034,6 +2021,7 @@ async function saveRollInner(msg, idx) {
   expireOnUse(actor, new Set(["__save", ...(cfg.traits ?? []), key]), new Set(), { rolled: true, rollOnly: true, from: fromList.length ? new Set(fromList) : null, tier: Number(chk.tier) || null, crit: !!chk.crit }).catch(() => {});   // v0.0.458: a Bane "on its next roll" is spent by a Save or a Check too
   // v0.0.532 (playtest 11: a Save Action that hurts nobody wrote no line): each creature's Save and its Tier go to the Encounter Log
   try { const { logSave } = await import("./enclog.mjs"), LF = await import("./logfacts.mjs"); const fa = msg.getFlag?.("twod12", "action"); logSave(actor, { label: `${TWOD12.attributes[key]} Save`, src: LF.sourcesOf(chk), total: chk.total, dc, tier: chk.tier, action: (() => { try { const a0 = fa?.actorUuid ? fromUuidSync(fa.actorUuid) : null; return (a0?.actor ?? a0)?.items?.get?.(fa.itemId)?.name ?? ""; } catch (e) { return ""; } })() }); } catch (e) { console.warn("twod12 | the Save's log line", e); }
+  await saveOfAction(msg, actor, chk);
   // The damage of the tier rolled is calculated right away and every die (check and damage) is thrown at once.
   const parts = parseParts(cfg.tiers[`t${chk.tier}`]);
   // Several Targets: the damage of a Tier is rolled once, by the first creature on that Tier, and every other creature on it takes the same.

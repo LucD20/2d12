@@ -12,7 +12,7 @@ console.log("--- every key of the schema has a field on its sheet, or words in i
 const V = "versions[].", L = "levels[].sections[].", list = s => s.trim().split(/\s+/);
 // read by hand from the sheets: a new key goes here when its sheet has a field for it, else to itemkeys.mjs HIDDEN
 const SHOWN = {
-  action: [...list(`description slug category level traits targets distance requirements triggerText reaction reactionKind trigger reactsTo heldDamage heldLess takesTarget keptUpGives disruptsMove heldEffects chainStops reactionUse reqFlank flavor setup
+  action: [...list(`description slug category level traits targets distance requirements triggerText reaction reactionKind trigger reactsTo heldDamage heldLess takesTarget disruptsMove heldEffects chainStops reactionUse reqFlank flavor setup
     areaCfg.size areaCfg.shape areaCfg.within areaCfg.targets areaCfg.center areaCfg.keep areaCfg.rounds areaCfg.withinRange areaCfg.when prerequisites vs frequency escalation overcast.school overcast.stretches marksTarget markKind
     basicAttack basicRating weaponUse weaponNeeds automation automationNote rules`), ...list("ap surge spends.uuid spends.name spends.amount noTiers areaSize areaRounds t1 t2 t3 x1 x2 x3 critical effects after fx.all").map(k => V + k)],
   feature: list("description hover flavor actions slug category level talents escalationPassive automation automationNote rules"),

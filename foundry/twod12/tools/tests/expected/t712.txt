@@ -10,6 +10,7 @@ ok   {"atLeast":["action:paid",2]}: yes, and its not: no
 ok   "action:frequency:round": yes, and its not: no
 ok   "action:reaction": no, and its not: yes
 ok   "action:moved-user": no, and its not: yes
+ok   "action:overcast": no, and its not: yes
 ok   "action:with-release": no, and its not: yes
 ok   "action:via:hb-card": no, and its not: yes
 ok   "weapon:property:light": no, and its not: yes
@@ -24,8 +25,9 @@ ok   {"atLeast":["action:paid",2]}: no, and its not: yes
 ok   "action:frequency:round": no, and its not: yes
 ok   "action:reaction": no, and its not: yes
 ok   "action:moved-user": no, and its not: yes
+ok   "action:overcast": no, and its not: yes
 ok   "action:with-release": no, and its not: yes
 ok   "action:via:hb-card": no, and its not: yes
 ok   "weapon:property:light": yes, and its not: no
 ok   the Dirk's own rule, "with this weapon": yes
-VERDICT auto-pass (28 ok, 0 failed, 0 for Lucas's eyes)
+VERDICT auto-pass (30 ok, 0 failed, 0 for Lucas's eyes)
