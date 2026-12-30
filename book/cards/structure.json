@@ -9705,11 +9705,11 @@
    "spellweave",
    "subtle"
   ],
-  "cost": "1 AP · 1 Surge",
+  "cost": "1 AP · X Surge",
   "body": [
    {
     "label": "Effect",
-    "text": "The next [Spell] Action you cast this turn gains [Subtle], and you gain 1 Boon on its roll (or its targets take 1 Bane (Pressure) on their Saves)."
+    "text": "Choose X (at least 1) and spend that much Surge. The next [Spell] Action you cast this turn, if its rank is X or lower, gains [Subtle], and you gain 1 Boon on its roll (or its targets take 1 Bane (Pressure) on their Saves). A spell's rank is the higher of its Path and School ranks, Heighten included."
    }
   ],
   "blocks": [],
