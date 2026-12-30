@@ -158,6 +158,7 @@ export function fromStructure(c) {
   if (!blocks.length) {
     // one Version: its Specials are the card's notes (after the table); the card's foundry.version is the Version's foundry block
     const v = version({ ...top, seq: top.effects, foundry: c.foundry?.version }, costAp(c.cost));
+    if (c.overreach) v.extraLines = [...(v.extraLines ?? []), { label: "Overreach", text: `**${c.overreach.cost}:** ${c.overreach.text}` }];   // v0.1.31: the card's Overreach line, as the book writes it (cards.py overreach_text)
     out.versions = [v];
     return out;
   }

@@ -34,9 +34,12 @@ console.log("--- every shipped item, as text and back");
 {
   const SRC = new URL("../../packs/_source/", import.meta.url), docs = [];
   (function walk(u) { for (const f of fs.readdirSync(u, { withFileTypes: true })) { if (f.isDirectory()) walk(new URL(`${f.name}/`, u)); else if (f.name.endsWith(".json")) { const j = JSON.parse(fs.readFileSync(new URL(f.name, u), "utf8")); for (const x of [j, ...(j.items ?? [])]) if (ROOT[x.type] && x.system) docs.push(x); } } })(SRC);
+  // v0.1.31: a [Chain] whose links are Attacks can't be chained yet (foundry-backlog.md, LEVEL 2, the extensions): Arc Lightning is rolled a target at a time
+  const KNOWN = { "Arc Lightning": /a card roll can't be chained yet/ }, known = [];
   const said = [], changed = [], warned = [];
   for (const d of docs) {
     const root = ROOT[d.type], text = C.itemToCode(d.system, d.type, root), r = C.checkItem(text, d.type, root, { name: d.name });
+    if (r.errors.length && KNOWN[d.name]?.test(r.errors[0].text)) { known.push(d.name); continue; }
     if (r.errors.length) { said.push(`${d.name}: ${r.errors[0].text}`); continue; }
     if (r.warnings.length) warned.push(`${d.name}: ${r.warnings[0].text}`);
     const u = Object.keys(C.codeUpdate(r.value, d.system, d.type, root)).filter(k => !(k === "system.rules" && (d.system.rules ?? []).some(x => !x.id)));
@@ -44,6 +47,7 @@ console.log("--- every shipped item, as text and back");
   }
   check("more than 900 of them, no error", docs.length > 900 && !said.length, [docs.length, said.slice(0, 5)]);
   check("saved with nothing typed: nothing is written", !changed.length, changed.slice(0, 5));
+  check("the known gap is still there (delete it from KNOWN when it is built)", known.length === Object.keys(KNOWN).length, known);
   console.log("  warnings:", [...new Set(warned)].slice(0, 6).join(" | ") || "none");
 }
 

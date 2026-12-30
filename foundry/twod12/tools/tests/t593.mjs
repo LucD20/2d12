@@ -61,7 +61,7 @@ const items = [feat("Weapon Infusion (Reach)", [{ ...TH, setTo: "2", ifShorter: 
 const ACT = { id: "R", name: "Ragde", uuid: "Actor.R", type: "character", effects: [], items, itemTypes: { feature: items }, statuses: new Set(), system: {}, flags: {}, getFlag };
 const blast = item({}), spell = { id: "s", name: "Mind Needle", type: "action", system: { traits: new Set(["spell", "witch"]), distance: "6" } };
 const cb = HK.actionChangesFor(ACT, blast), cs = HK.actionChangesFor(ACT, spell);
-console.log(`  ${JSON.stringify(cb)} | ${JSON.stringify(cs)}`);
+console.log(`  ${JSON.stringify(cb, (k, v) => (k === "id" ? undefined : v))} | ${JSON.stringify(cs)}`);
 check("a [Power, Strike] Action answers both rules", cb?.distance?.length === 1 && JSON.stringify(cb.gains) === '["melee"]' && JSON.stringify(cb.loses) === '["ranged"]', cb);
 check("a [Spell] Action answers neither", cs && !cs.distance.length && !cs.gains.length && !cs.loses.length, cs);
 

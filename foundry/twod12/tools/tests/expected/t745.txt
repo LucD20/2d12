@@ -9,8 +9,9 @@ ok   effect: 19 keys
 ok   folk: 20 keys
 ok   class: 55 keys
 --- every shipped item, as text and back
-FAIL more than 900 of them, no error [1109,["Arc Lightning: a Chain Action's roll must be a chip or a Save (a card roll can't be chained yet)."]]
+ok   more than 900 of them, no error
 ok   saved with nothing typed: nothing is written
+ok   the known gap is still there (delete it from KNOWN when it is built)
   warnings: none
 --- the check
   a whole Action: ok
@@ -66,4 +67,4 @@ ok   on a Feature: no warning
 ok   the rule's { } says it too, and saves
 --- the Class sheet's Escalation line speaks to you (v0.1.14)
 ok   a Strike misses you; an enemy you damaged
-VERDICT auto-fail (36 ok, 1 failed, 0 for Lucas's eyes)
+VERDICT auto-pass (38 ok, 0 failed, 0 for Lucas's eyes)

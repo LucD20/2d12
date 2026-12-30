@@ -24,7 +24,7 @@ ok   optional: its own until it is chosen
 ok   nothing to choose: no optional rule, the same Distance, or Reach
 ok   nothing to change: no view
 --- 4. On the actor
-  {"distance":[{"ruleType":"changesAction","what":"distance","setTo":"2","when":["action:trait:power","action:trait:strike"],"id":"rmyam15vrbmu"}],"gains":["melee"],"loses":["ranged"]} | {"distance":[],"gains":[],"loses":[]}
+  {"distance":[{"ruleType":"changesAction","what":"distance","setTo":"2","when":["action:trait:power","action:trait:strike"]}],"gains":["melee"],"loses":["ranged"]} | {"distance":[],"gains":[],"loses":[]}
 ok   a [Power, Strike] Action answers both rules
 ok   a [Spell] Action answers neither
 --- 5. actions.mjs

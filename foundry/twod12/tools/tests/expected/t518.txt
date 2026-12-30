@@ -1,7 +1,10 @@
-shipped Reactions: 24 Backhand, Bear the Blow, Blood for Blood, Bulwark of Faith, Dying Flare, Feed the Pyre, Goblin Shriek, Heckle, Judge, Kindling, Living Stone, Not One Step, Opportunity Attack, Push Through, Rebuke, Rooted Line, Shield of Faith, Shield the Faithful, Shield Wall, Slip Away, Snap Shot, Stone Blood, Take the Opening, Unbound Mind
+shipped Reactions: 27 Backhand, Bear the Blow, Blood for Blood, Bulwark of Faith, Dying Flare, Eclipse, Feed the Pyre, Goblin Shriek, Heckle, Judge, Kindling, Living Stone, Mirror Flicker, Not One Step, Opportunity Attack, Push Through, Rebuke, Rooted Line, Shield of Faith, Shield the Faithful, Shield Wall, Slip Away, Snap Shot, Stone Aegis, Stone Blood, Take the Opening, Unbound Mind
+  new since the freeze: Eclipse (v0.1.31, actionUse (t524))
   new since the freeze: Living Stone (v0.0.862, damage (t524))
+  new since the freeze: Mirror Flicker (v0.1.31, actionUse (t524))
   new since the freeze: Opportunity Attack (v0.0.862, movement (t524))
   new since the freeze: Push Through (v0.0.772, effectGain (t520))
+  new since the freeze: Stone Aegis (v0.1.31, damage (t524))
 answers frozen (v0.0.769's code): 1260 | offered somewhere: 43
 the shipped triggers are the parity's: true 21
 the shipped triggers read by the fact engine: answers: 1260

@@ -190,6 +190,15 @@
       "text": "the Evade is up to 2 squares."
      }
     ]
+   },
+   "foundry": {
+    "img": "icons/svg/fire.svg",
+    "folder": "Spells",
+    "automation": "silver",
+    "automationNote": "the Cone, the Instinct Save and the damage by Tier; the Evade 1 button. By hand: ending the Evade farther from the Area; its Overcast (not at Affinity 1).",
+    "areaCfg": {
+     "targets": "all"
+    }
    }
   },
   {
@@ -287,6 +296,26 @@
       "text": "on a Tier 2 or 3, if you used the damage in parentheses, they take [V] 1d4! Co more damage."
      }
     ]
+   },
+   "foundry": {
+    "img": "icons/svg/frozen.svg",
+    "folder": "Spells",
+    "automation": "silver",
+    "automationNote": "the Attack, the damage by Tier and the Critical. By hand: the buttons of the damage in parentheses against a Prone or Immobilized target or one on Difficult Terrain, and Prone's Bane, which doesn't apply (switch it off in the roll window). Its Overcast (not at Affinity 1).",
+    "version": {
+     "tiers": [
+      "[V] 1d4! Co",
+      "[V] 1d8! Co",
+      "[V] 1d8! + 1d4! Co"
+     ],
+     "sub": [
+      [
+       "[V] 1d8! Co (or [V] 1d10! Co).",
+       "[V] 1d8! Co."
+      ]
+     ],
+     "append": "The damage in parentheses, in place of the Tier's: Tier 1 @Damage[1d6![body,cold]], Tier 2 @Damage[1d10![body,cold]], Tier 3 @Damage[2d8![body,cold]]; the Critical, @Damage[1d10![body,cold]] in place of its 1d8!."
+    }
    }
   },
   {
@@ -343,6 +372,20 @@
       "text": "the shards deal [V] 1d10! Co instead of 1d4! Co."
      }
     ]
+   },
+   "foundry": {
+    "img": "icons/svg/ice-aura.svg",
+    "folder": "Spells",
+    "automation": "silver",
+    "automationNote": "the Attack, the damage by Tier and the Critical. By hand: the Cone of shards behind the target, and the rebound from a wall. Its Overcast (not at Affinity 1).",
+    "version": {
+     "sub": [
+      [
+       "takes [V] 1d4! Co (no roll)",
+       "takes @Damage[1d4![body,cold]]{[V] 1d4! Co} (no roll)"
+      ]
+     ]
+    }
    }
   },
   {
@@ -378,6 +421,34 @@
       "text": "the Area is also Difficult Terrain while this spell lasts."
      }
     ]
+   },
+   "foundry": {
+    "img": "icons/svg/waterfall.svg",
+    "folder": "Spells",
+    "automation": "silver",
+    "automationNote": "the 2 Burst Zone (2 rounds): a creature that ends its turn Prone in it takes [V] 1d6! Co. By hand: the damage when a creature falls Prone in it, the Instinct Save when the water forms (the button), the Push from the center, and the fires that go out. Its Overcast (not at Affinity 1).",
+    "areaCfg": {
+     "targets": "all",
+     "keep": true,
+     "rounds": 2
+    },
+    "version": {
+     "fx": {
+      "all": [
+       "{{fx:Flash Flood}}"
+      ]
+     },
+     "sub": [
+      [
+       "@Save[instinct]",
+       "@Save[instinct|t1:\"Prone\"|t2:1d4![body,cold]|t3:\"No effect\"]"
+      ],
+      [
+       "[V] 1d4! Co and",
+       "@Damage[1d4![body,cold]]{[V] 1d4! Co} and"
+      ]
+     ]
+    }
    }
   },
   {
@@ -413,6 +484,20 @@
       "text": "each square that is broken or cleared becomes Difficult Terrain until the spell ends."
      }
     ]
+   },
+   "foundry": {
+    "img": "icons/svg/ice-aura.svg",
+    "folder": "Spells",
+    "automation": "bronze",
+    "automationNote": "its cost. By hand: the Wall and its squares that break. Its Overcast (not at Affinity 1).",
+    "version": {
+     "sub": [
+      [
+       "in the Area [Wall:",
+       "in the Area (Wall 3, within 6 squares) [Wall:"
+      ]
+     ]
+    }
    }
   },
   {
@@ -461,6 +546,22 @@
       "text": "on a Tier 2, apply Tier 1's Weaknesses instead."
      }
     ]
+   },
+   "foundry": {
+    "img": "icons/svg/frozen.svg",
+    "folder": "Spells",
+    "automation": "silver",
+    "automationNote": "the Body Save, then the Weaknesses by Tier and by the armor the target wears, read as it changes (the Metal Tag by hand); 2 rounds, ending when you become Bloodied or Strained, go Down or cast another [Woven] spell. Its Overcast (not at Affinity 1).",
+    "version": {
+     "fx": {
+      "t1": [
+       "{{fx:Brittle Frost (Tier 1)}}"
+      ],
+      "t2": [
+       "{{fx:Brittle Frost (Tier 2)}}"
+      ]
+     }
+    }
    }
   },
   {
@@ -495,6 +596,12 @@
       "text": "increase the maximum distance between the two sigils by 2 squares."
      }
     ]
+   },
+   "foundry": {
+    "img": "icons/svg/circle.svg",
+    "folder": "Spells",
+    "automation": "bronze",
+    "automationNote": "its cost and its 1 Surge. By hand: the two sigils and the teleport. Its Overcast (not at Affinity 1)."
    }
   },
   {
@@ -552,6 +659,27 @@
       "text": "on a Tier 2 or 3, the target is also Pushed 1."
      }
     ]
+   },
+   "foundry": {
+    "img": "icons/svg/mountain.svg",
+    "folder": "Spells",
+    "automation": "gold",
+    "automationNote": "the Attack (Low Cover ignored), the damage by Tier and the Critical; on a Bloodied target, Prone on a Tier 3. Its Overcast (not at Affinity 1).",
+    "rules": [
+     {
+      "ruleType": "rolls",
+      "whoseRolls": "theirs",
+      "ignores": {
+       "lowCover": true
+      },
+      "when": [
+       "action:name:earth-uppercut"
+      ]
+     }
+    ],
+    "stateLines": {
+     "bloodied": "On a Tier 3, the target also falls @Condition[prone|on:3]{Prone}."
+    }
    }
   },
   {
@@ -587,6 +715,12 @@
       "text": "when an enemy's Action causes the double to vanish, that enemy is also Riled 1 (1 round)."
      }
     ]
+   },
+   "foundry": {
+    "img": "icons/svg/mystery-man.svg",
+    "folder": "Spells",
+    "automation": "bronze",
+    "automationNote": "its cost. By hand: the double, its Flanking, and what happens when an enemy hits it. Its Overcast (not at Affinity 1)."
    }
   },
   {
@@ -635,6 +769,32 @@
       "text": "you or an ally within Distance of you (chosen each time it triggers) gains the Guard instead of only you."
      }
     ]
+   },
+   "foundry": {
+    "img": "icons/svg/degen.svg",
+    "folder": "Spells",
+    "automation": "silver",
+    "automationNote": "the Body Save, then the hold on the target for 2 rounds, ending when you become Bloodied or Strained, go Down or cast another [Woven] spell; the Guard button. By hand: halving the Guard and healing they gain, and pressing the button once a round when they take Vigor damage. Its Overcast (not at Affinity 1).",
+    "version": {
+     "fx": {
+      "t1": [
+       "{{fx:Hollow Siphon}}"
+      ],
+      "t2": [
+       "{{fx:Hollow Siphon}}"
+      ]
+     },
+     "sub": [
+      [
+       "@Guard[3]{Guard 3}",
+       "@Guard[3|self:yes]{Guard 3}"
+      ],
+      [
+       "@Guard[2]{Guard 2}",
+       "@Guard[2|self:yes]{Guard 2}"
+      ]
+     ]
+    }
    }
   },
   {
@@ -669,6 +829,19 @@
       "text": "while sustained, the target has Aura 1: [Ranged] Actions against you and your allies in the Aura also take 1 Bane (Environment)."
      }
     ]
+   },
+   "foundry": {
+    "img": "icons/svg/windmill.svg",
+    "folder": "Spells",
+    "automation": "silver",
+    "automationNote": "the ward on the target: [Ranged] Actions against them take 1 Bane (Environment); 1 AP on each of your turns sustains it. By hand: their Evade 1 after an enemy's Tier 1. Its Overcast (not at Affinity 1).",
+    "version": {
+     "fx": {
+      "all": [
+       "{{fx:Wind Ward}}"
+      ]
+     }
+    }
    }
   },
   {
@@ -703,6 +876,20 @@
       "text": "while sustained and the target is on solid ground, the target has Aura 1: enemies treat the Aura's squares as Difficult Terrain."
      }
     ]
+   },
+   "foundry": {
+    "img": "icons/svg/oak.svg",
+    "folder": "Spells",
+    "automation": "gold",
+    "automationNote": "on the target: while on solid ground, +2 Steadiness, 1 Boon on Body Saves, and Guard 3 when cast and at the start of each of their turns; 1 AP on each of your turns sustains it. Its Overcast (not at Affinity 1).",
+    "version": {
+     "fx": {
+      "all": [
+       "{{fx:Root Anchor}}",
+       "{{fx:Root Anchor (Guard)}}"
+      ]
+     }
+    }
    }
   },
   {
@@ -740,6 +927,30 @@
       "text": "while sustained, the Area is [HT: Turn] for creatures that end their turn in it without having tried to leave it that turn: [V] 1d4! Pi."
      }
     ]
+   },
+   "foundry": {
+    "img": "icons/svg/net.svg",
+    "folder": "Spells",
+    "automation": "silver",
+    "automationNote": "the 1 Emanation Zone: Difficult Terrain; 1 AP on each of your turns sustains it. By hand: the Body Save of a creature that tries to leave (the button). Its Overcast (not at Affinity 1).",
+    "areaCfg": {
+     "targets": "all",
+     "keep": true,
+     "rounds": 1
+    },
+    "version": {
+     "fx": {
+      "all": [
+       "{{fx:Briar Snare}}"
+      ]
+     },
+     "sub": [
+      [
+       "@Save[body]",
+       "@Save[body|t1:1d4![body,pierce]|t2:1d4![body,pierce]|t3:\"No effect\"]"
+      ]
+     ]
+    }
    }
   },
   {
@@ -775,6 +986,24 @@
       "text": "when you pay 1 AP to sustain this spell on your turn, you can swap which end is downwind."
      }
     ]
+   },
+   "foundry": {
+    "img": "icons/svg/windmill.svg",
+    "folder": "Spells",
+    "automation": "bronze",
+    "automationNote": "the Line on the map; 1 AP on each of your turns sustains it. By hand: which end is downwind, and what moving along it costs or gives. Its Overcast (not at Affinity 1).",
+    "areaCfg": {
+     "targets": "all",
+     "keep": true,
+     "rounds": 1
+    },
+    "version": {
+     "fx": {
+      "all": [
+       "{{fx:Slipstream}}"
+      ]
+     }
+    }
    }
   },
   {
@@ -813,6 +1042,20 @@
       "text": "Mind Saves against the barrier take 1 Bane (Pressure)."
      }
     ]
+   },
+   "foundry": {
+    "img": "icons/svg/invisible.svg",
+    "folder": "Spells",
+    "automation": "bronze",
+    "automationNote": "its cost and its 1 Surge. By hand: the Wall, what it hides, the Mind Saves and sustaining it. Its Overcast (not at Affinity 1).",
+    "version": {
+     "sub": [
+      [
+       "unoccupied squares of the Area [Wall:",
+       "unoccupied squares of the Area (Wall 4, within 6 squares) [Wall:"
+      ]
+     ]
+    }
    }
   },
   {
@@ -869,6 +1112,12 @@
       "text": "increase the maximum distance between linked targets to 5 squares."
      }
     ]
+   },
+   "foundry": {
+    "img": "icons/svg/lightning.svg",
+    "folder": "Spells",
+    "automation": "silver",
+    "automationNote": "the Attack and the damage by Tier. By hand: the chain (roll against the first target, then against the second unless the first roll was a Tier 1), the distance between them, and its Overreach. Its Overcast (not at Affinity 1)."
    }
   },
   {
@@ -920,6 +1169,12 @@
       "text": "each affected creature with a Tier 1 or 2 is Winded 2 instead of Winded 1."
      }
     ]
+   },
+   "foundry": {
+    "img": "icons/svg/skull.svg",
+    "folder": "Spells",
+    "automation": "silver",
+    "automationNote": "the Body Save, the damage and Winded by Tier. By hand: its Overreach. Its Overcast (not at Affinity 1)."
    }
   },
   {
@@ -973,6 +1228,12 @@
       "text": "on a Tier 1 or 2, each affected creature's next Save before the end of their next turn takes 1 Bane (Pressure)."
      }
     ]
+   },
+   "foundry": {
+    "img": "icons/svg/terror.svg",
+    "folder": "Spells",
+    "automation": "silver",
+    "automationNote": "the Mind Save, the damage and Daunted by Tier. By hand: that Phantom damage puts no one Down, and its Overreach. Its Overcast (not at Affinity 1)."
    }
   },
   {
@@ -1009,6 +1270,27 @@
       "text": "reduce that damage by 8 instead of 5."
      }
     ]
+   },
+   "foundry": {
+    "img": "icons/svg/shield.svg",
+    "folder": "Spells",
+    "automation": "silver",
+    "automationNote": "offered by itself when an enemy's [Strike] Action would damage you or an ally (the damage waits); its 1 Surge. By hand: the 5 less damage, the Steadiness, and that the target stands on solid ground. Its Overcast (not at Affinity 1).",
+    "trigger": {
+     "moment": "damage",
+     "when": [
+      "source:trait:strike",
+      "source:direct",
+      "user:enemy",
+      {
+       "or": [
+        "target:is:self",
+        "target:ally"
+       ]
+      }
+     ]
+    },
+    "reactsTo": "target"
    }
   },
   {
@@ -1058,6 +1340,20 @@
       "text": "gain 1 Boon on this roll."
      }
     ]
+   },
+   "foundry": {
+    "img": "icons/svg/daze.svg",
+    "folder": "Spells",
+    "automation": "silver",
+    "automationNote": "offered by itself when a creature would cast a spell (held); its 1 Surge and its roll. By hand: whether you can Counter it, the spell's Action DC, and each Tier's result. Its Overcast (not at Affinity 1).",
+    "trigger": {
+     "moment": "actionUse",
+     "when": [
+      "action:trait:spell",
+      "user:enemy"
+     ]
+    },
+    "reactsTo": "user"
    }
   },
   {
@@ -1094,6 +1390,12 @@
       "text": "reduce that damage by 12 instead of 8."
      }
     ]
+   },
+   "foundry": {
+    "img": "icons/svg/unconscious.svg",
+    "folder": "Spells",
+    "automation": "bronze",
+    "automationNote": "its cost and its 1 Surge. By hand: when to use it (it is not offered by itself), the 8 less damage, and Winded. Its Overcast (not at Affinity 1)."
    }
   },
   {
@@ -1146,6 +1448,26 @@
       "text": "on a Tier 2, the Strike takes 2 Banes (Pressure) instead of 1."
      }
     ]
+   },
+   "foundry": {
+    "img": "icons/svg/mystery-man.svg",
+    "folder": "Spells",
+    "automation": "silver",
+    "automationNote": "offered by itself when an enemy uses a [Strike] Action against you or an ally (held); its 1 Surge and the Mind Save. By hand: each Tier's result on the Strike. Its Overcast (not at Affinity 1).",
+    "trigger": {
+     "moment": "actionUse",
+     "when": [
+      "action:trait:strike",
+      "user:enemy",
+      {
+       "or": [
+        "target:is:self",
+        "target:ally"
+       ]
+      }
+     ]
+    },
+    "reactsTo": "user"
    }
   }
  ]

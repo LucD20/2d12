@@ -189,6 +189,16 @@ Columns: **today's sentence** (`sentence`, what the editor and the roll dialog's
 | Anointed in Ash r2 | When it takes Fire damage: it gains Ash Catches. | When it takes Fire damage: it gains Ash Catches. Lasts until the end of the turn. | none (it works or does nothing, silently) | **proposal:** When they take Fire damage: they gain Ash Catches. | as today |
 | Anointed in Ash (Tier 2) r1 | Has Weak 2 Fire. | Has Weak 2 Fire. Lasts until the end of the turn. | none (it works or does nothing, silently) | **proposal:** They have Weak 2 Fire. | as today |
 | Ash Catches r1 | At the end of each of its turns: takes 1d4 [V] Fire damage. | At the end of each of its turns: takes 1d4 [V] Fire damage. Lasts until a Save ends it. | none (it works or does nothing, silently) | **proposal:** At the end of each of their turns: they take 1d4 [V] Fire damage. | as today |
+| Brittle Frost (Tier 1) r1 | They have Weak 2 Cold. | They have Weak 2 Cold. | none (it works or does nothing, silently) | as today (v0.1.31: a new Action's Effect, added after the freeze) | as today |
+| Brittle Frost (Tier 1) r2 | They have Weak 2 Blunt, while they wear Mail, while they wear Scale or while they wear Plate. | They have Weak 2 Blunt, while they wear Mail, while they wear Scale or while they wear Plate. | none (it works or does nothing, silently) | as today (v0.1.31: a new Action's Effect, added after the freeze) | as today |
+| Brittle Frost (Tier 2) r1 | They have Weak 2 Blunt, while they wear Mail, while they wear Scale or while they wear Plate. | They have Weak 2 Blunt, while they wear Mail, while they wear Scale or while they wear Plate. | none (it works or does nothing, silently) | as today (v0.1.31: a new Action's Effect, added after the freeze) | as today |
+| Brittle Frost (Tier 2) r2 | They have Weak 1 Cold, while they don't wear Mail, while they don't wear Scale and while they don't wear Plate. | They have Weak 1 Cold, while they don't wear Mail, while they don't wear Scale and while they don't wear Plate. | none (it works or does nothing, silently) | as today (v0.1.31: a new Action's Effect, added after the freeze) | as today |
+| Root Anchor (Guard) r1 | They gain Guard 3. | They gain Guard 3. | none (it works or does nothing, silently) | as today (v0.1.31: a new Action's Effect, added after the freeze) | as today |
+| Root Anchor r1 | +2 bonus to Steadiness, while they're on solid ground. | +2 bonus to Steadiness, while they're on solid ground. | none (it works or does nothing, silently) | as today (v0.1.31: a new Action's Effect, added after the freeze) | as today |
+| Root Anchor r2 | Their Body Saves: 1 Boon, while they're on solid ground. | Their Saves or Body rolls: 1 Boon, while they're on solid ground. | none (it works or does nothing, silently) | as today (v0.1.31: a new Action's Effect, added after the freeze) | as today |
+| Root Anchor r3 | At the start of each of their turns, while they're on solid ground: they gain Root Anchor (Guard). | At the start of each of their turns, while they're on solid ground: they gain Root Anchor (Guard). | none (it works or does nothing, silently) | as today (v0.1.31: a new Action's Effect, added after the freeze) | as today |
+| Wind Ward r1 | Rolls against them with [Ranged] Actions: 1 Bane (Environment) (on their Save against a [Ranged, Save] Action: 1 Boon (Environment)). | Rolls against them with [Ranged] Actions: 1 Bane (Environment) (on their Save against a [Ranged, Save] Action: 1 Boon (Environment)). | none (it works or does nothing, silently) | as today (v0.1.31: a new Action's Effect, added after the freeze) | as today |
+| Earth Uppercut r1 | This Action's roll ignores Low cover. | This Action's roll ignores Low cover. | none (it works or does nothing, silently) | as today (v0.1.31: a new Action's Effect, added after the freeze) | as today |
 
 ## 2. Endings (44 parts on 32 hosts)
 
@@ -278,6 +288,26 @@ Today's sentence is the part alone (`endsSentence`); today's hover is its Ends r
 | Ash Catches · save | Lasts until a Save with the better of Body / Instinct (DC 13) with Shake Off (1 AP) ends it. | Body / Instinct, DC 13, Shake Off | as today (v0.0.887: the Acolyte's spells, added after the freeze) |
 | Anointed in Ash · time | Lasts until the end of their turn. | EoT | as today (v0.0.887: the Acolyte's spells, added after the freeze) |
 | Anointed in Ash (Tier 2) · time | Lasts until the end of their turn. | EoT | as today (v0.0.887: the Acolyte's spells, added after the freeze) |
+| Briar Snare · time | Lasts 1 round. | 1 round | as today (v0.1.31: a new Action's Effect, added after the freeze) |
+| Briar Snare · down / originState | Lasts until Nari goes Down, becomes Bloodied or becomes Strained. | until Nari goes Down, becomes Bloodied or becomes Strained | as today (v0.1.31: a new Action's Effect, added after the freeze) |
+| Briar Snare · recast | Lasts until removed. | until removed | as today (v0.1.31: a new Action's Effect, added after the freeze) |
+| Brittle Frost (Tier 1) · time | Lasts 2 rounds. | 2 rounds | as today (v0.1.31: a new Action's Effect, added after the freeze) |
+| Brittle Frost (Tier 1) · down / originState | Lasts until Nari goes Down, becomes Bloodied or becomes Strained. | until Nari goes Down, becomes Bloodied or becomes Strained | as today (v0.1.31: a new Action's Effect, added after the freeze) |
+| Brittle Frost (Tier 2) · time | Lasts 2 rounds. | 2 rounds | as today (v0.1.31: a new Action's Effect, added after the freeze) |
+| Brittle Frost (Tier 2) · down / originState | Lasts until Nari goes Down, becomes Bloodied or becomes Strained. | until Nari goes Down, becomes Bloodied or becomes Strained | as today (v0.1.31: a new Action's Effect, added after the freeze) |
+| Flash Flood · time | Lasts 2 rounds. | 2 rounds | as today (v0.1.31: a new Action's Effect, added after the freeze) |
+| Flash Flood · recast | Lasts until removed. | until removed | as today (v0.1.31: a new Action's Effect, added after the freeze) |
+| Hollow Siphon · time | Lasts 2 rounds. | 2 rounds | as today (v0.1.31: a new Action's Effect, added after the freeze) |
+| Hollow Siphon · down / originState | Lasts until Nari goes Down, becomes Bloodied or becomes Strained. | until Nari goes Down, becomes Bloodied or becomes Strained | as today (v0.1.31: a new Action's Effect, added after the freeze) |
+| Root Anchor (Guard) · time | Lasts 1 round. | 1 round | as today (v0.1.31: a new Action's Effect, added after the freeze) |
+| Root Anchor (Guard) · higherGuard | Lasts until they gain a higher Guard. | until they gain a higher Guard | as today (v0.1.31: a new Action's Effect, added after the freeze) |
+| Root Anchor · time | Lasts 1 round. | 1 round | as today (v0.1.31: a new Action's Effect, added after the freeze) |
+| Root Anchor · down / originState | Lasts until Nari goes Down, becomes Bloodied or becomes Strained. | until Nari goes Down, becomes Bloodied or becomes Strained | as today (v0.1.31: a new Action's Effect, added after the freeze) |
+| Slipstream · time | Lasts 1 round. | 1 round | as today (v0.1.31: a new Action's Effect, added after the freeze) |
+| Slipstream · down / originState | Lasts until Nari goes Down, becomes Bloodied or becomes Strained. | until Nari goes Down, becomes Bloodied or becomes Strained | as today (v0.1.31: a new Action's Effect, added after the freeze) |
+| Slipstream · recast | Lasts until removed. | until removed | as today (v0.1.31: a new Action's Effect, added after the freeze) |
+| Wind Ward · time | Lasts 1 round. | 1 round | as today (v0.1.31: a new Action's Effect, added after the freeze) |
+| Wind Ward · down / originState | Lasts until Nari goes Down, becomes Bloodied or becomes Strained. | until Nari goes Down, becomes Bloodied or becomes Strained | as today (v0.1.31: a new Action's Effect, added after the freeze) |
 
 ## 3. Zone rows (11 on 8 Zones)
 
@@ -298,6 +328,8 @@ Today's sentence is the row's (`insideSentences`); today's hover is its row summ
 | Heat Shimmer · obscuringTerrain | [OT: Obscured] Sight is Obscured for every creature. | Everyone · OT: Obscured | as today (v0.0.786: added after the freeze, Lucas 2026-12-15) |
 | Heat Shimmer · carries[0] | Creatures inside, and Nari, gain Shimmering Heat. | Everyone · Shimmering Heat | as today (v0.0.788: the damage after a non-moving Action, Lucas 2026-12-15 "Approve all") |
 | Ashfall · obscuringTerrain | [OT: Obscured] Sight is Obscured for every creature that has no Fire Resistance or Immunity. | Everyone · OT: Obscured · that has no Fire Resistance or Immunity | as today (v0.0.887: the Ash Acolyte's Ashfall, Lucas 2026-12-20) |
+| Briar Snare · diff | Its squares are Difficult Terrain for every creature. | — | as today (v0.1.31: a new Action's Effect, added after the freeze) |
+| Flash Flood · ht | [HT: Turn] Creatures inside and Nari that are Prone take 1d6! [V] Cold damage. | — | as today (v0.1.31: a new Action's Effect, added after the freeze) |
 
 ## 4. Reaction Triggers (21; stage 7, shown so the facts are proven)
 

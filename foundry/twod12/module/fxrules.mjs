@@ -855,16 +855,16 @@ const ACTION_TAG_FAM = { "action:trait": "trait", "action:path": "path", "action
  * A Basic Action and an Action's name are both `action:name`.
  */
 function sortTerms(terms) {
-  const o = { traits: [], orTraits: [], names: [], notTraits: [], notKinds: [], kinds: [], withs: [], other: [], anyOf: [] };
+  const o = { traits: [], orTraits: [], names: [], notTraits: [], notKinds: [], kinds: [], kindGroups: [], withs: [], other: [], anyOf: [] };
   for (const t of terms ?? []) {
     const k = famOf(t);
     if (ACTION_TAG_FAM[k]) o.traits.push({ fam: ACTION_TAG_FAM[k], val: valOf(t) });
     else if (k === "action:name") o.names.push(valOf(t));
     else if (k === "weapon:property") o.withs.push(t);
-    else if (KIND_W[k]) o.kinds.push(t);
+    else if (KIND_W[k]) { o.kinds.push(t); o.kindGroups.push([t]); }
     else if (t && typeof t === "object" && Array.isArray(t.or) && allOf(t, ["action:name"])) o.names.push(...t.or.map(valOf));
     else if (t && typeof t === "object" && Array.isArray(t.or) && allOf(t, ["action:trait", "action:path", "action:school"])) o.orTraits.push(t.or.map(x => ({ fam: ACTION_TAG_FAM[famOf(x)], val: valOf(x) })));
-    else if (t && typeof t === "object" && Array.isArray(t.or) && t.or.every(x => KIND_W[famOf(x)])) o.kinds.push(...t.or);
+    else if (t && typeof t === "object" && Array.isArray(t.or) && t.or.every(x => KIND_W[famOf(x)])) { o.kinds.push(...t.or); o.kindGroups.push(t.or); }
     // v0.0.772 (P2: Noisy, "your Stealth Checks and your Hide; v0.0.781: Sneak, which has no roll, left out"): an `or` of roll kinds and Action names, said in its order
     else if (t && typeof t === "object" && Array.isArray(t.or) && t.or.every(x => KIND_W[famOf(x)] || famOf(x) === "action:name")) o.anyOf.push(t.or.map(x => (famOf(x) === "action:name" ? `⟦a:${nameW(valOf(x))}⟧` : kindW(x))));
     else if (t && typeof t === "object" && typeof t.not === "string" && ACTION_TAG_FAM[famOf(t.not)]) o.notTraits.push({ fam: ACTION_TAG_FAM[famOf(t.not)], val: valOf(t.not) });
@@ -876,7 +876,10 @@ function sortTerms(terms) {
 }
 const kindW = t => KIND_W[famOf(t)](valOf(t));
 /** "Body or Mind rolls", "Stealth Checks", "Saves or Checks": the kinds, one family said once. */
-function kindsW(kinds) {
+function kindsW(kinds, groups = []) {
+  // v0.1.31 (Root Anchor: "1 Boon on Body Saves"): a Save (or a Check) and an Attribute, both asked, is that Attribute's Saves (it said "Saves or Body rolls")
+  const roll = groups.length === 2 && groups.find(g => g.length === 1 && ["roll:save", "roll:check"].includes(famOf(g[0]))), attr = roll && groups.find(g => g.every(t => famOf(t) === "roll:attribute"));
+  if (attr) return `${orJoin(attr.map(t => slugLabel("attribute", valOf(t))))} ${kindW(roll[0])}`;
   const fams = [...new Set(kinds.map(famOf))];
   if (fams.length === 1 && (fams[0] === "roll:attribute" || fams[0] === "roll:skill")) return `${orJoin(kinds.map(t => slugLabel(fams[0] === "roll:skill" ? "skill" : "attribute", valOf(t))))} ${fams[0] === "roll:skill" ? "Checks" : "rolls"}`;
   return orJoin(kinds.map(kindW));
@@ -892,7 +895,7 @@ function rollHead(o, { why = false } = {}) {
     : o.notTraits.length ? `, not ${orJoin(o.notTraits.map(v => traitBr([v], true)))}` : "";
   const tp = traitsPhrase(o);
   if (o.names.length) return `${why ? "their" : "Their"} ${(why ? orJoin : andJoin)(o.names.map(v => `⟦a:${nameW(v)}⟧`))}${tp ? ` (${tp.replace(/ Actions$/, "")})` : ""}${not}`;
-  if (o.kinds.length) return `${why ? "their" : "Their"} ${tp ? `${tp.replace(/ Actions$/, "")} ` : ""}${kindsW(o.kinds)}${not}`;
+  if (o.kinds.length) return `${why ? "their" : "Their"} ${tp ? `${tp.replace(/ Actions$/, "")} ` : ""}${kindsW(o.kinds, o.kindGroups)}${not}`;
   if (tp) return `${why ? "" : "Their "}${tp}${not}`;
   if (o.anyOf.length) return `${why ? "their" : "Their"} ${o.anyOf.map(orJoin).join(" and ")}${not}`;
   return `${why ? "their" : "Their"} Rolls${not}`;
@@ -955,8 +958,8 @@ function rollsSaid(r, ctx, who) {
   let head, after = "";
   if (r.whoseRolls === "againstThem") {
     const tp = traitsPhrase(o);
-    const rolls = o.kinds.length ? `${cap(kindsW(o.kinds))} against them` : "Rolls against them";
-    head = `${r.nextRollOnly ? `The next ${o.kinds.length ? kindsW(o.kinds).replace(/s$/, "") : "Roll"} against them` : rolls}${o.names.length ? ` with ${orJoin(o.names.map(v => `⟦a:${nameW(v)}⟧`))}` : tp ? ` with ${tp}` : ""}${sourceW(c.from)}`;
+    const rolls = o.kinds.length ? `${cap(kindsW(o.kinds, o.kindGroups))} against them` : "Rolls against them";
+    head = `${r.nextRollOnly ? `The next ${o.kinds.length ? kindsW(o.kinds, o.kindGroups).replace(/s$/, "") : "Roll"} against them` : rolls}${o.names.length ? ` with ${orJoin(o.names.map(v => `⟦a:${nameW(v)}⟧`))}` : tp ? ` with ${tp}` : ""}${sourceW(c.from)}`;
     // v0.1.13 (Mind Needle's Exposed): "made by their enemies, except Tirza,"
     const no = c.vs.find(t => typeof t?.not === "string" && t.not.startsWith("user:is:") && t.not !== "user:is:self"), foes = no && c.gate.includes("user:enemy");
     if (foes) c.gate = c.gate.filter(t => t !== "user:enemy");

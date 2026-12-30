@@ -1,26 +1,17 @@
 --- 1. every face that shows the whole card has every line of the model
-Actions: 126 | lines missing from a face: none
+Actions: 127 | lines missing from a face: none
 e.g. Smite: Smite dice | Attack | # 2 AP | Tier 1 | Tier 2 | Tier 3 | # 3 AP | Effect
 e.g. Channel Elements (Modes): # Earth Gate | Effect | # Fire Gate | Effect | Special
 --- 2. the same lines as the book's card (book/cards/structure.json)
-the same lines: 120 of 126 | not in the book: none
-Arc Lightning:
-    Foundry Attack | Tier 1 | Tier 2 | Tier 3 | Critical | Overcast
-    book    Attack | Tier 1 | Tier 2 | Tier 3 | Critical | Overreach | Overcast
+the same lines: 124 of 127 | not in the book: none
 Channel Elements:
     Foundry # Earth Gate | Effect | # Fire Gate | Effect | Special
     book    Effect | Special
-False Omen:
-    Foundry Save | Tier 1 | Tier 2 | Tier 3 | Overcast
-    book    Save | Tier 1 | Tier 2 | Tier 3 | Overreach | Overcast
-Grave Toll:
-    Foundry Save | Tier 1 | Tier 2 | Tier 3 | Overcast
-    book    Save | Tier 1 | Tier 2 | Tier 3 | Overreach | Overcast
+Hoarfrost:
+    Foundry Special | Attack | Tier 1 | Tier 2 | Tier 3 | Critical | Effect | Overcast
+    book    Special | Attack | Tier 1 | Tier 2 | Tier 3 | Critical | Overcast
 Living Stone:
     Foundry Interrupt | Effect
     book    Passive | Special
-Spell Snag:
-    Foundry Interrupt | Roll | Tier 1 | Tier 2 | Tier 3 | Overcast
-    book    Interrupt | Attack | Tier 1 | Tier 2 | Tier 3 | Overcast
 --- 3. the gallery
 tools: true | the page: true | saved shots: true | the book writes its model and gallery: true
