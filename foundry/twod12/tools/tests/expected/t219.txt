@@ -16,7 +16,7 @@ a side: Secret is Hostile: hostile | Neutral: neutral | the Fourth side by the f
 {"b":"3","e":"1","a":"2","c":"4"}
 --- the GM's clicks (the combatant flags they write)
 Boons + on all six: {"gob1":{"boons":1},"gob2":{"boons":1},"gob3":{"boons":1},"gob4":{"boons":1},"gob5":{"boons":1},"gob6":{"boons":1}}
-the Check back to the called one clears it: {"pal":{"boons":1,"attr":""}} | another one is kept: {"pal":{"boons":1,"attr":"body"}}
+the Check back to the called one clears it: {"pal":{"boons":1,"attr":"","attrBy":""}} | another one is kept: {"pal":{"boons":1,"attr":"body","attrBy":""}}
 Favored and Doomed toggle: {"pal":{"boons":1,"fav":true}} {"pal":{"fav":false}}
 to a Fourth side: {"thg":{"side":"fourth"}} | Goes last: {"thg":{"last":true}}
 Boons can't go under the GM's own (an effect's stay): {"pal":{"boons":0}}
@@ -31,9 +31,9 @@ b > c > a | not in the GM's roll: true
 closed: {"call":4,"fold":2,"gmAll":1,"sel":10,"build":1,"auto":1,"ungroupAll":1,"cancel":1,"roll":1}
 a creature open: {"call":4,"fold":2,"gmAll":1,"sel":10,"build":1,"auto":1,"ungroupAll":1,"attr":4,"fav":1,"doom":1,"side":1,"boons-":1,"boons+":1,"banes-":1,"banes+":1,"who":2,"last":1,"partner":1,"cancel":1,"roll":1}
 Instinct pressed: true | Roll is the only iw-go: 1 | no settings until a row is open: true
-player: Paladin Instinct Check: 2d12 + 0 1 Boon from the GM: +1 Roll Initiative sets the turn order: a higher total acts sooner. Archer the GM rolls Town Guard goes last In sight: 9 creatures
-player, who is in sight: cher the GM rolls Town Guard goes last In sight: 9 creatures Bandit Thug Goblin Minion ×6 Grave Wisp Ogre Chieftain
-the player's buttons: {"proll":1,"foes":1} | never an enemy's number, that it rolled, or the hidden Shade: true true
+player: Paladin Instinct Check: 2d12 + 0 1 Boon from the GM: +1 Body +1 Mind +2 Appeal +3 Instinct +0 Roll Archer Town Guard goes last In sight: 9 creatures
+player, who is in sight: ct +0 Roll Archer Town Guard goes last In sight: 9 creatures Bandit Thug Goblin Minion ×6 Grave Wisp Ogre Chieftain
+the player's buttons: {"pattr":4,"proll":1,"foes":1} | never an enemy's number, that it rolled, or the hidden Shade: true true
 NPCs hidden until combat starts: false | after: true
 the GM rolls this one: true
 --- on the map: the free area, the arrow's place

@@ -196,11 +196,12 @@ export default {
       { claim: "n1030-init-player#1", kind: "player", fresh: true, text: "the window opens by itself on the player's screen, with one big Roll, the party and one creature in sight; their roll reaches the GM's row", async run(t) {
         const p = await seat(t, "Aveline"), c = t.fight, ave = t.who("Aveline"); await c.rollInitiative([...c.combatants].map(x => x.id)); const gm = await t.window("twod12-initiative"); await t.sleep(800);
         await t.ask(`${PJ}abriu sozinha a janela Initiative, inteira na tela, com um botão Roll grande? (Ainda não aperte Roll.)`);
+        await t.ask(`${PJ}acima do Roll há 4 atributos. Aperte Body: a linha mudou para "Body Check"? Os botões estão bons de ler?`);
         await t.ask(`${PJ}nessa janela aparecem a Kaela e "In sight: 1 creature"?`);
         t.check("nobody has rolled Aveline's yet", ave.combatant.initiative === null, ave.combatant.initiative);
         await t.ask(`${PJ}aperte Roll. O resultado apareceu no lugar do botão?`);
         const n = await t.until(() => ave.combatant.initiative, { what: "the player's roll reaching the GM", timeout: 3000, fail: true }); await t.sleep(200);
-        t.equal("it was the player's roll", flag(ave.combatant, "init")?.by, p.name); t.equal("the GM's row for her shows it", words(t.$(`[data-unit][data-ids="${ave.combatant.id}"] .iw-res`, gm.element)), String(n));
+        t.equal("it was the player's roll", flag(ave.combatant, "init")?.by, p.name); t.equal("a Body Check, as picked", flag(ave.combatant, "init")?.rolledAttr, "body"); t.equal("the GM's row for her shows it", words(t.$(`[data-unit][data-ids="${ave.combatant.id}"] .iw-res`, gm.element)), String(n));
       } }
     ]
   },
@@ -537,8 +538,8 @@ export default {
       } },
       { claim: "n935-guitar#4", kind: "player", timeout: 45000, text: "each window keeps its own choice of sounds: with this page silent, the player's plays the guitar, then nothing with its sounds off", async run(t) {
         await seat(t); await t.setting("combatSfx", false);
-        await t.ask(`${PJ}abra 2d12 Settings, aba Me, Sound: escolha Guitar em Roll sounds, deixe Hit and collision sounds ligado, salve e clique uma vez no mapa. Pronto? (O próximo ataque sai sozinho, com o GM mudo.)`); await t.sleep(400); const a = await attack(t, "Aveline", "Orc", [7, 9], { tally: false }); t.check("the attack was made", !!flag(a.msg, "rollAnim") || !!a.msg, "no card came"); await t.sleep(2500); await t.ask("Você ouviu a guitarra? (Só a janela do jogador estava com som.)");
-        await t.ask(`${PJ}agora desligue Hit and collision sounds e salve. Pronto? (Vem outro ataque.)`); await t.setAP("Aveline", 4); await t.sleep(400); await attack(t, "Aveline", "Orc", [7, 9], { tally: false }); await t.sleep(2500); await t.ask("Desta vez ficou sem guitarra e sem som de golpe? (O barulho dos dados 3D não conta.)"); await t.ask(`${PJ}volte Roll sounds e Hit and collision sounds como estavam e salve. Pronto?`);
+        await t.ask(`${PJ}abra 2d12 Settings, aba Me, Sound: escolha Guitar em Roll sounds, deixe Hit and collision sounds ligado, salve e clique uma vez no mapa. Pronto? (O próximo ataque sai sozinho, com o GM mudo.)`); await t.sleep(400); const a = await attack(t, "Aveline", "Orc", [7, 9], { tally: false }); t.check("the attack was made", !!flag(a.msg, "rollAnim") || !!a.msg, "no card came"); await t.sleep(game.dice3d ? 7000 : 2500); await t.ask("Você ouviu a guitarra? (Só a janela do jogador estava com som.)");
+        await t.ask(`${PJ}agora desligue Hit and collision sounds e salve. Pronto? (Vem outro ataque.)`); await t.setAP("Aveline", 4); await t.sleep(400); await attack(t, "Aveline", "Orc", [7, 9], { tally: false }); await t.sleep(game.dice3d ? 7000 : 2500); await t.ask("Desta vez ficou sem guitarra e sem som de golpe? (O barulho dos dados 3D não conta.)"); await t.ask(`${PJ}volte Roll sounds e Hit and collision sounds como estavam e salve. Pronto?`);
       } }
     ]
   }

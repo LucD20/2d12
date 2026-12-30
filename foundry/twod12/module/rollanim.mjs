@@ -225,7 +225,10 @@ let currentRun = null;
 
 const setting = (k, d) => { try { const v = game.settings.get(F, k); return v ?? d; } catch (e) { return d; } };
 const reducedMotion = () => { try { return !!globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches; } catch (e) { return false; } };
-const isEnabled = () => !!setting("rollAnim", false) && !reducedMotion();
+/** A page nobody sees (another tab, a window behind another) draws no frame: an animation would stop halfway, its sounds with it, and Dice So Nice keeps its dice until
+ *  the page shows. v0.1.30 (the player's window of the live run, no guitar): such a page has the result alone, at once. */
+const unseen = () => !!globalThis.document?.hidden;
+const isEnabled = () => !!setting("rollAnim", false) && !reducedMotion() && !unseen();
 
 // v0.0.728 (Lucas on v0.0.727: "The psuhed area from shove shows on the map before the actions iresolves, 'spoiling' it"): what waits for a card's
 // roll to be shown (actions.mjs: a Tier's forced movement, Hide's states); a card with no animation, or one already done, resolves at once.
@@ -238,6 +241,7 @@ const runningMessages = new Set(), revealWaiters = new Map();
  */
 export async function diceLanded(messageId, ms = 15000) {
   const d3 = globalThis.game?.dice3d; if (!messageId || typeof d3?.waitFor3DAnimationByMessageID !== "function") return;
+  if (unseen()) ms = Math.min(ms, 4000);   // its own dice wait for the page to show; the others' pages throw theirs in about this time
   let over = false, clock; const late = new Promise(res => { clock = setTimeout(() => { over = true; res(); }, ms); });
   for (let i = 0; i < 12 && !over; i++) {
     await Promise.race([Promise.resolve(d3.waitFor3DAnimationByMessageID(messageId)).catch(() => {}), late]);
@@ -418,6 +422,7 @@ function spawnFlyingNumber(fromPt, toRect, text, run) {
 
   return new Promise((resolve) => {
     const start = performance.now();
+    setTimeout(() => { el.remove(); resolve(); }, dur + 400);   // a page hidden halfway draws no frame
     function frame(now) {
       if (run.skip || run.cancelled) { el.remove(); return resolve(); }
       const p0 = Math.min(1, (now - start) / dur), p = classicOn() && p0 < 1 ? Math.floor(p0 * 4) / 4 : p0;   // v0.0.934: Classic: 4 held places, no glide
@@ -590,7 +595,7 @@ async function playRollAnim(anim, messageId, { waitForDsn = false, sequentialExp
 
   function waitForDsnFinish(maxWaitMs = 10000) {
     if (!waitForDsn) return Promise.resolve();
-    return waitUntil(() => run.dsnComplete || run.skip || run.cancelled, maxWaitMs);
+    return waitUntil(() => run.dsnComplete || run.skip || run.cancelled || unseen(), maxWaitMs);
   }
 
   // Wait for Dice So Nice to finish rolling completely before ANY number detaches
@@ -922,7 +927,7 @@ async function playDamageAnim(dmgAnim, { waitForDsn = false, messageId = null, u
   }
 
   if (waitForDsn && !run.dsnComplete && !run.skip && !run.cancelled) {
-    await waitUntil(() => run.dsnComplete || run.skip || run.cancelled, 9000);
+    await waitUntil(() => run.dsnComplete || run.skip || run.cancelled || unseen(), 9000);
   }
   if (run.cancelled) {
     window.removeEventListener("pointerdown", onSkipClick, { capture: true });
@@ -1090,7 +1095,7 @@ export function registerRollAnim() {
     if (msg.visible === false || (msg.blind && !game.user?.isGM)) return;
     if (!isEnabled()) {
       if (guitarOn()) {   // the result's riff alone, once the 3D dice have landed
-        const d3 = msg.rolls?.length && (typeof game.dice3d?.isEnabled !== "function" || game.dice3d.isEnabled());
+        const d3 = !unseen() && msg.rolls?.length && (typeof game.dice3d?.isEnabled !== "function" || game.dice3d.isEnabled());
         Promise.resolve(d3 ? diceLanded(msg.id) : null).then(() => riffOnly(anim, dmgAnim, msg));
       } else if (anim) playRollCue(anim.crit ? "crit" : "detach");
       return;

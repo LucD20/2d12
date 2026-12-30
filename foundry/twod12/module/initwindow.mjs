@@ -2,12 +2,12 @@
 // foundry/mockups/init-window, design A).
 //   The GM's window: what Roll will do in a sentence, the Check for everyone, a row per creature or squad by side; a row's settings open under it. Build Squad
 //   puts the window away for a bar and clicks on the map. The model is initmodel.mjs, the HTML initview.mjs, the marks on the map initmap.mjs. The GM's
-//   settings are the combatant flag twod12.init ({ who, attr, fav, doom, boons, banes, side, last, sqId, sqOrder, num, by, rolledAttr, squad }) and the
+//   settings are the combatant flag twod12.init ({ who, attr, attrBy ("player": their own pick), fav, doom, boons, banes, side, last, sqId, sqOrder, num, by, rolledAttr, squad }) and the
 //   Attribute called is the combat flag twod12.initCall ({ attr }), so a player's client reads them and its roll uses them.
 //   The players' window: opened on each player who owns a creature (the socket, "initOpen"): their creatures with a Roll button, the party, who is in sight.
 //   Rolls go through performCheck like any Check: the creature's effects (Boons, Banes, Favored, Doomed, Exhausted) are in it.
 import { tokenPic } from "./tokenpic.mjs";   // v0.0.956: a token's picture at its size
-import { applyClick, autoSquads, firstSquads, goesLast, isRolled, attrOf, nameText, numbersOf, openSquads, planOf, rollOf, sideDisp, sideOf, squadGroupsForRoll, squadUpdates, startBuild, unitOf, whoOf } from "./initmodel.mjs";
+import { ATTRS, applyClick, autoSquads, firstSquads, goesLast, isRolled, attrOf, nameText, numbersOf, openSquads, planOf, rollOf, sideDisp, sideOf, squadGroupsForRoll, squadUpdates, startBuild, unitOf, whoOf } from "./initmodel.mjs";
 import { gmHtml, playerHtml } from "./initview.mjs";
 import { InitMap, buildSquads } from "./initmap.mjs";
 import { baseName } from "./together.mjs";
@@ -146,6 +146,16 @@ export async function playerRoll(combat, ids) {
     ok.push(id);
   }
   if (ok.length) await rollCreatures(combat, ok, game.user.name);
+}
+
+/** v0.1.30 (Lucas): a player picks the Attribute that their own creature rolls (the one called for everyone clears the choice). Not over a Check that the GM asked of this creature alone. */
+export async function playerAttr(combat, id, attr) {
+  const c = combat?.combatants?.get(id);
+  if (!c?.isOwner || !ATTRS.includes(attr) || (c.initiative !== null && c.initiative !== undefined)) return false;
+  const set = c.getFlag(F, "init") ?? {};
+  if (set.attr && set.attrBy !== "player" && set.attr !== callOf(combat).attr) return false;
+  await combat.updateEmbeddedDocuments("Combatant", [{ _id: id, [`flags.${F}.init.attr`]: attr === callOf(combat).attr ? "" : attr, [`flags.${F}.init.attrBy`]: "player" }]);
+  return true;
 }
 
 /** The GM opens Initiative: Goes last turned on for a Dying or Shattered creature (once: the GM can turn it off), the numbers of creatures that share a name
@@ -325,6 +335,12 @@ export class PlayerInitWindow extends BaseInitWindow {
     if (!b || b.disabled) return;
     ev.preventDefault();
     if (b.dataset.act === "foes") { this.ui.foes = !this.ui.foes; return this.render(); }
+    if (b.dataset.act === "pattr") {
+      const [id, attr] = b.dataset.v.split(":"), card = b.closest(".ix-you")?.querySelectorAll("button") ?? [];
+      for (const x of card) x.disabled = true;   // a Roll pressed before the pick is stored would roll the old Attribute
+      try { await playerAttr(this.combat, id, attr); } finally { if (this.rendered) await this.render(); }
+      return;
+    }
     if (b.dataset.act === "proll") { b.disabled = true; await playerRoll(this.combat, [b.dataset.v]); }
   }
 }
