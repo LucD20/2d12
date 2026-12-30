@@ -5552,6 +5552,41 @@
   "after": [],
   "passive": false
  },
+ "Light-Stone": {
+  "name": "Light-Stone",
+  "ranks": "Enchantment 1",
+  "escalation": null,
+  "frequency": null,
+  "flavor": "A cool glow settles into stone or coin, steady as a lantern without flame or smoke.",
+  "distance": null,
+  "area": null,
+  "target": null,
+  "traits": [
+   "spell"
+  ],
+  "cost": "10 minutes · 0 Surge",
+  "body": [
+   {
+    "label": "Duration",
+    "text": "Lasting (until your next Sleep)."
+   },
+   {
+    "label": "Effect",
+    "text": "You touch 1 unattended mundane object you can hold (such as a pebble, coin, helm, or staff) so it sheds steady, heatless Bright light 4 (Dim light 8). Covering it hides the glow, and while within 6 squares you can dim it to a faint, cosmetic glow, restore it, or end the spell."
+   },
+   {
+    "label": "+1 Surge",
+    "text": "Enchant up to 3 such objects you touch (counting together as your one lasting spell), or make the light blink on command as a silent signal while you can see it."
+   },
+   {
+    "label": "Enchantment 3",
+    "text": "Choose the light's color, and increase its glow to Bright light 6 (Dim light 12)."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
+ },
  "Living Stone": {
   "name": "Living Stone",
   "ranks": null,
@@ -5668,6 +5703,41 @@
   "blocks": [],
   "after": [],
   "passive": true
+ },
+ "Makeshift Gear": {
+  "name": "Makeshift Gear",
+  "ranks": "Conjuration 1",
+  "escalation": null,
+  "frequency": null,
+  "flavor": "Borrowed timber and iron answer your hand, stamped with your mark.",
+  "distance": null,
+  "area": null,
+  "target": null,
+  "traits": [
+   "spell"
+  ],
+  "cost": "10 minutes · 1 Surge",
+  "body": [
+   {
+    "label": "Duration",
+    "text": "Lasting (1 hour)."
+   },
+   {
+    "label": "Effect",
+    "text": "You conjure 1 ordinary piece of mundane gear you have seen before (such as a 2-square ladder, a 10-square rope, a crowbar, a hand mirror, or a shovel) within Reach. It bears your faint mark and vanishes if used as a weapon or when the spell ends. You can't conjure weapons, armor, shields, keys, valuables, consumables, or specialist tools (such as lockpicks or healer's supplies)."
+   },
+   {
+    "label": "+1 Surge",
+    "text": "Conjure a larger simple structure instead (such as a 5-square ladder, a 3-square plank bridge, or a two-person tent); a shelter doesn't make a Rest safe by itself."
+   },
+   {
+    "label": "Conjuration 3",
+    "text": "Duration becomes until your next Sleep."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
  },
  "Mark Quarry": {
   "name": "Mark Quarry",
@@ -7640,6 +7710,41 @@
    {
     "label": "Critical",
     "text": "[V] 1d10! Fi."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
+ },
+ "Searing-Etch": {
+  "name": "Searing-Etch",
+  "ranks": "Evocation 1",
+  "escalation": null,
+  "frequency": null,
+  "flavor": "A needle of white-hot force traces stone, solder, or hemp at the tip of your finger.",
+  "distance": null,
+  "area": null,
+  "target": null,
+  "traits": [
+   "spell"
+  ],
+  "cost": "10 minutes · 0 Surge",
+  "body": [
+   {
+    "label": "Duration",
+    "text": "Instant."
+   },
+   {
+    "label": "Effect",
+    "text": "During the casting, you channel a pinpoint bead of heat from your fingertip onto unattended mundane materials within Reach. You can carve words or marks into stone or metal, melt wax or lead seals, solder a cracked pot, or cut through rope or thin wood. Delicate work (such as fine repairs or tampering with a seal without obvious marks) still takes a Craft Check. It can't cut stout locks, thick iron bars, or magic items."
+   },
+   {
+    "label": "+1 Surge",
+    "text": "Weld two touching unattended mundane metal, stone, or glass surfaces together (such as fusing a hinge or patching a crack)."
+   },
+   {
+    "label": "Evocation 3",
+    "text": "Cut through one finger-thick mundane iron chain link or rivet over the full 10 minutes; the bright glare and loud hiss of sparks can be seen and heard nearby."
    }
   ],
   "blocks": [],

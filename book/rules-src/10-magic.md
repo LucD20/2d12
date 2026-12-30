@@ -200,6 +200,12 @@ Every Path you have opened gives you its **Small Magic** at no cost for roleplay
 
 @@CARD:Phantom Prop@@
 
+@@CARD:Makeshift Gear@@
+
+@@CARD:Light-Stone@@
+
+@@CARD:Searing-Etch@@
+
 ## The First Spells
 
 Any caster who meets their ranks can choose these. A class's own spells are in its document.
