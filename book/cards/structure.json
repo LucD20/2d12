@@ -5920,6 +5920,41 @@
   "after": [],
   "passive": false
  },
+ "Mind-Slate": {
+  "name": "Mind-Slate",
+  "ranks": "Thaumaturgy 1",
+  "escalation": null,
+  "frequency": null,
+  "flavor": "A single glance, note, or face settles behind your eyes like ink on slate.",
+  "distance": null,
+  "area": null,
+  "target": null,
+  "traits": [
+   "spell"
+  ],
+  "cost": "10 minutes · 0 Surge",
+  "body": [
+   {
+    "label": "Duration",
+    "text": "Lasting (until your next Sleep)."
+   },
+   {
+    "label": "Effect",
+    "text": "You lock 1 sensory snapshot that you or 1 willing ally you touch experienced within the last hour (such as a patrol map, a crest, a melody, or a face) into crisp recall. While it lasts, the recipient can describe or copy it accurately from memory; forging or reproducing it still takes Craft or Performance Checks, and the spell never reveals unnoticed details or reads minds."
+   },
+   {
+    "label": "+1 Surge",
+    "text": "Silently share that snapshot with up to 5 willing allies within 2 squares as you finish casting."
+   },
+   {
+    "label": "Thaumaturgy 3",
+    "text": "Keep up to 3 snapshots active at once (counting together as your one lasting spell), and keep 1 snapshot permanently (it no longer counts as your lasting spell; keeping another replaces it)."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
+ },
  "Miraculous Recovery": {
   "name": "Miraculous Recovery",
   "ranks": null,
@@ -7254,6 +7289,41 @@
     ]
    }
   ],
+  "after": [],
+  "passive": false
+ },
+ "Resin & Slick": {
+  "name": "Resin & Slick",
+  "ranks": "Alteration 1",
+  "escalation": null,
+  "frequency": null,
+  "flavor": "Under your palm, rough stone turns glassy as wet ice or clings like pine sap.",
+  "distance": null,
+  "area": null,
+  "target": null,
+  "traits": [
+   "spell"
+  ],
+  "cost": "10 minutes · 0 Surge",
+  "body": [
+   {
+    "label": "Duration",
+    "text": "Lasting (1 hour)."
+   },
+   {
+    "label": "Effect",
+    "text": "You make 1 unattended mundane object up to 1 square in size, or a 1-square patch of floor or wall you touch, either tacky as pine resin or slick as wet ice. A tacky surface holds a light object in place, glues a latch (DC 13 Athletics Check to pull loose), or gives a wet ledge grip; a slick one lets one person slide a heavy crate or statue smoothly along it. It never affects creatures or worn or held gear."
+   },
+   {
+    "label": "+1 Surge",
+    "text": "Affect a 3-square strip (such as a slick ramp to slide heavy loot, or a tacky strip up wet brick; climbing still takes Athletics Checks when risky)."
+   },
+   {
+    "label": "Alteration 3",
+    "text": "Duration becomes until your next Sleep. A tacky hold bears a person's weight (such as sticking a plank to a wall as a makeshift step) and takes a DC 16 Athletics Check to pull loose."
+   }
+  ],
+  "blocks": [],
   "after": [],
   "passive": false
  },

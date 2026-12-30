@@ -206,6 +206,10 @@ Every Path you have opened gives you its **Small Magic** at no cost for roleplay
 
 @@CARD:Searing-Etch@@
 
+@@CARD:Resin & Slick@@
+
+@@CARD:Mind-Slate@@
+
 ## The First Spells
 
 Any caster who meets their ranks can choose these. A class's own spells are in its document.
