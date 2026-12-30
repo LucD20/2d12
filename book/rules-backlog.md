@@ -17,6 +17,7 @@ The book is built from `rules-src/` with `build_rules.py` (assets in `rules-asse
 - [ ] **`Arcane Initiate II` (Stage 1+ upgrade, Lucas, 2026-12-29):** Opens the other half (School or Path) of the spell picked with `Arcane Initiate` at rank 1, restores that spell to its normal Frequency, and learns 1 more Rank 1 spell whose ranks you meet.
 - [ ] **`Mortal` / `Deathly` damage kind idea (Lucas, 2026-12-29):** Possible future damage kind alongside `Nonlethal` and `Phantom`: if a creature goes Down with 50% or more of their damage as Mortal damage, they die immediately.
 - [ ] **Spreading / around-corners Area type (Lucas, 2026-12-29):** New area shape that spreads around corners but is stopped by solid walls and closed doors (for fog, gas, `Camp Alarm`, etc.) — design after OOC spells.
+- [ ] **Saved `Lost` (GM-gated) OOC Spells (Lucas, 2026-12-29):** `Whispering Wind` (`Air 1 · Lost · 1 Surge`, 1-mile air-path messaging), `Stone's Memory` (`Earth 1 · Lost · 1 Surge`, 3 crude stone impressions, 10-sq. once/Sleep lock), and `Last Words` (`Death 2+ · Lost`, talking corpse, 3 questions). Keep separate from standard level-up OOC spells.
 
 ## THE RULEBOOK AUDIT (Lucas, 2026-12-27: his 136 answers; in the book since v0.1.18)
 

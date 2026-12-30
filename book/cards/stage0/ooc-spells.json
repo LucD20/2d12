@@ -65,30 +65,30 @@
    ]
   },
   {
-   "name": "Whispering Wind",
+   "name": "Tide's Breath",
    "category": "Out-of-Combat Spell",
    "level": 1,
-   "ranks": "Air 1 · Rare",
-   "flavor": "Your words ride the draft across hills and alleys until they find the ear you named.",
-   "cost": "10 minutes · 1 Surge",
+   "ranks": "Water 1",
+   "flavor": "The water fills your lungs like cool air, and the deep opens its doors.",
+   "cost": "10 minutes · 0 Surge",
    "traits": [
     "spell"
    ],
    "body": [
     {
      "label": "Duration",
-     "text": "Instant."
+     "text": "Lasting (1 hour)."
     },
     {
      "label": "Effect",
-     "text": "Needs no Line of Effect, but requires an open path of air (cracks, gaps, and open windows count; sealed rooms block it). Speak up to 15 words: the wind carries your voice to a creature you have met within 1 mile. They hear your voice and can immediately speak up to 15 words carried back to you. If they are out of range, in a sealed space, or unable to hear, no reply returns and you don't learn why."
+     "text": "You and up to 1 willing ally you touch can breathe underwater as well as air. The spell doesn't protect against cold, currents, or crushing depth; swimming still takes Athletics Checks as normal."
     },
     {
      "label": "+1 Surge",
-     "text": "Reach up to 10 miles, or sense the general direction and weather where the recipient is."
+     "text": "Duration becomes until your next Sleep, or affect up to 6 willing creatures you touch."
     },
     {
-     "label": "Air 3",
+     "label": "Water 3",
      "text": "Casting time becomes 1 minute."
     }
    ]
