@@ -282,7 +282,7 @@ Lucas: "cone isnt there" (the Area height window). The four shapes are his (`res
 
 - [x] **(`cards/stage0/witch.json`, `playtests/playtest-drafts/party-1.md`)** Lay a Hex costs 1 AP (was 0). Lucas: "Witch's Lay the Hex hsould cost 1 AP".
 - [x] **(Crooked Step, Tier 3)** "Its next [Move] Action costs 1 extra square to start (EoT)." (was "before EoT"; Lucas: the duration goes at the end). The only "before EoT" in the spells.
-- [ ] **Later, his order:** a fuller roll dialog for spells (Overcast untested because of it), then the Fighter ("Improving basic actions doesnt make an interesting class"). A HUD tab "Spells" sorted by Path or School.
+- [ ] **Later, his order:** a fuller roll dialog for spells (Overcast untested because of it), ~~then the Fighter ("Improving basic actions doesnt make an interesting class")~~ (done: redesigned as the Weaponmaster 2026-12-22; 2026-12-30, "Stay as is"). A HUD tab "Spells" sorted by Path or School.
 - [x] **Decided (Lucas, 2026-12-21: "No, wait for ranks"):** no Overcast at Stage 0 for the playtests (the book's rule stands: Overcast can't be used at rank 1). The spell dialog shows the stretches off, with why, until a rank allows them.
 
 ## FIGHT 2 AGAIN: THE PRIEST AND THE GUARD (Lucas, 2026-12-21, his Fight 2 notes; `pack-fight2-rerun`, Foundry v0.0.894)

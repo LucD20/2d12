@@ -6,7 +6,7 @@
 
 > Wait, fighter is gone for weapon master (2026-12-30)
 
-The Fighter became the Weaponmaster on 2026-12-22 (`rules-backlog.md`). His "Improving basic actions doesnt make an interesting class" (2026-12-21) was about the Fighter before that: it is no verdict on the Weaponmaster. **Whether the Weaponmaster changes at all is his to say;** everything below is Claude's reading.
+The Fighter became the Weaponmaster on 2026-12-22 (`rules-backlog.md`). His "Improving basic actions doesnt make an interesting class" (2026-12-21) was about the Fighter before that: it is no verdict on the Weaponmaster. **Decided (Lucas, 2026-12-30: "Stay as is"): the Weaponmaster doesn't change.** Everything below is Claude's reading, kept only in case the class is opened again.
 
 ## What the class has today, level 1
 
@@ -35,9 +35,3 @@ The Fighter became the Weaponmaster on 2026-12-22 (`rules-backlog.md`). His "Imp
 ## The shape at level 1 (Claude's default, from the other classes)
 
 Weapon Training (kept) · the mechanic · a line on the Basic Attack · one Hallmark Action of two · one Hallmark Reaction of two · a Skill Talent. The Fundamentals go, or their best ideas become cards (Through the Press as a Charge that breaks the line).
-
-## Open questions to Lucas
-
-1. Which direction: A, B, C, or his own?
-2. What the class should feel like, in a sentence, and what it does that the Paladin and the Scoundrel don't.
-3. The Fundamentals: gone (default), or kept beside the new cards?
