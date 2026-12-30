@@ -37,10 +37,7 @@ differ):
 
 ## With players
 
-### live-run-player · v0.1.30 · The live runner's parts for a second screen
-Setup: A new, empty world of this version (Dice So Nice may be off), no fight begun, and a Script macro with the text of `foundry/live-tests/macro.js`. Make a user with the role Player and log it in from another browser or a private window. Keep the GM's tab in front.
-Do: Run the macro, press "Com jogador" and do what it asks on each screen.
-Expect: 2 short parts: the Initiative window with its four Attributes, and the guitar on the player's side. The report has a line for each, to paste to Claude.
-Do: In the chat, put the mouse on a button like "Pressed 1".
+### chat-button-cursor · v0.1.30 · The cursor over a chat button
+Setup: Any world, with a card in the chat that has a button like "Pressed 1" (**Aveline**'s Smite on a hit).
+Do: Put the mouse on the button.
 Expect: The hand that points, not the one that grabs. Dragged onto a token, it still applies there.
-Rev: 2
