@@ -746,6 +746,10 @@ def book_diagram(name):
         figs, _ = wall_break_diagram(); return wrap(figs, 'Y pushes G east into a wall (Threshold 5). Brown squares are standing wall squares; dashed squares are broken. Left: 3 squares spent (6 damage) break one wall square, and G continues 2 squares. Middle: 2 squares (4 damage) do not reach 5, so the wall holds. Right: a Large (2×2) creature pushed 7 spends 3 + 3 squares (12 damage) to break both wall squares in its path and continues 1 square.')
     if name == 'wall-area':
         figs, _ = wall_area_diagram(); return wrap(figs, 'A Wall 5. Brown squares are valid wall squares; red squares break the placement rule (X).')
+    if name == 'exploration-postures':
+        figs, _ = exploration_postures_diagram(); return wrap(figs, 'Yellow: Bright light from G\'s torch; pale: Dim light; dark: Darkness; brown: stone wall. Left: G (Cover / Guide) holds the torch back so S (Keep Low) scouts ahead in Dim light behind the corner; W (Keep Watch) and P (Prepare) follow. Right: S behind the corner in Darkness (green dot) can Keep Low against sentry E; stepping into Bright light with no cover (red X) gives S away without a roll.')
+    if name == 'site-clock':
+        figs, _ = site_clock_diagram(); return wrap(figs, 'A Calm site starts with a Looping Clock of 6. Each 10-minute Site Turn ticks the clock down by 1; a loud failure ticks an extra 1. At 0, Site Alert rises (Calm to Wary) and the clock resets to a tighter Loop of 3.')
     raise KeyError(f'no diagram called {name}')
 
 def wall_break_diagram():
@@ -790,6 +794,99 @@ def wall_area_diagram():
     c.cell(2, 1, 'gblock'); c.text(2, 1, '4')
     c.mark(1.5, 2.0, 'x')
     return [a.figure(), b.figure(), c.figure()], None
+
+def exploration_postures_diagram():
+    # Panel 1: 4-PC party moving east through a corridor with torch held back so Scout stays in shadow behind corner (1,5)
+    a = Svg(5, 8, 30, 'Party in a corridor: G holds light back; S keeps low behind the corner; W watches; P stays ready')
+    walls_a = [(0, c) for c in range(8)] + [(4, c) for c in range(8)] + [(1, 5), (1, 6), (1, 7)]
+    for r in range(5):
+        for c in range(8):
+            if (r, c) in walls_a:
+                a.cell(r, c, 'gobj')
+            else:
+                d = dist((2, 1), (r, c))
+                if d <= 2: a.cell(r, c, 'gbright')
+                elif d <= 4: a.cell(r, c, 'gdim')
+                else: a.cell(r, c, 'gdark')
+    a.token(2, 1, 'G', 'ally')   # Cover / Guide with torch
+    a.token(3, 1, 'P', 'ally')   # Prepare
+    a.token(2, 2, 'W', 'ally')   # Keep Watch
+    a.token(1, 4, 'S', 'ally')   # Keep Low behind stone corner (1,5) in Dim light
+    a.circle(1.18, 2.18, 0.12, 'glight')
+    a.arrow((4.5, 1.8), (5.5, 2.5), 'gpath')
+
+    # Panel 2: Solo Keep Low vs. stepping into Bright light with no cover (walls block light!)
+    b = Svg(5, 8, 30, 'Keep Low needs cover or darkness: green dot behind wall can roll Stealth; red X in Bright light is seen')
+    walls_b = [(0, c) for c in range(8)] + [(4, c) for c in range(8)] + [(1, 3), (2, 3)]
+    for r in range(5):
+        for c in range(8):
+            if (r, c) in walls_b:
+                b.cell(r, c, 'gobj')
+            else:
+                d = dist((2, 6), (r, c))
+                blocked = (c < 3 and r in (1, 2))
+                if blocked: b.cell(r, c, 'gdark')
+                elif d <= 2: b.cell(r, c, 'gbright')
+                elif d <= 4: b.cell(r, c, 'gdim')
+                else: b.cell(r, c, 'gdark')
+    b.token(2, 6, 'E', 'enemy')
+    b.circle(6.82, 2.18, 0.12, 'glight')
+    b.token(2, 2, 'S', 'ally')
+    b.mark(2.18, 2.18, 'ok')
+    b.line((2.5, 2.5), (6.5, 2.5), 'glno')
+    b.mark(4.5, 3.5, 'x')
+    b.line((4.5, 3.5), (6.5, 2.5), 'glok')
+    return [a.figure(), b.figure()], None
+
+def site_clock_diagram():
+    # Clean 2-panel SVG: Left = 5-turn timeline on Calm Loop 6; Right = Clock wheel (Loop 6 hits 0 -> Loop 3 Wary)
+    def wheel_svg(n, filled, cx, cy, r, title, sub):
+        parts = [f'<circle cx="{cx}" cy="{cy}" r="{r}" class="gcell" stroke-width="2"/>']
+        for i in range(n):
+            a1 = -math.pi / 2 + 2 * math.pi * i / n
+            a2 = -math.pi / 2 + 2 * math.pi * (i + 1) / n
+            x1, y1 = cx + r * math.cos(a1), cy + r * math.sin(a1)
+            x2, y2 = cx + r * math.cos(a2), cy + r * math.sin(a2)
+            large = 1 if (a2 - a1) > math.pi else 0
+            cls = 'gblock' if i < filled else 'gcell'
+            parts.append(f'<path d="M{cx},{cy} L{x1:.1f},{y1:.1f} A{r},{r} 0 {large} 1 {x2:.1f},{y2:.1f} Z" class="{cls}" stroke-width="1.5"/>')
+        parts.append(f'<text x="{cx}" y="{cy + r + 16}" class="gnum" font-size="11">{e(title)}</text>')
+        parts.append(f'<text x="{cx}" y="{cy + r + 30}" class="gcoord" font-size="10">{e(sub)}</text>')
+        return ''.join(parts)
+
+    # Panel 1: 5-Turn timeline
+    W1, H1 = 440, 152
+    steps = [
+        ('T1', '6→5', 'Move to hall', 'gpass'),
+        ('T2', '5→4', 'Search + Spell', 'gpass'),
+        ('T3', '4→2', 'Loud fail (−2)', 'gblock'),
+        ('T4', '2→1', 'Encounter', 'gtie'),
+        ('T5', '1→0', 'Patch up → Wary!', 'gblock'),
+    ]
+    el = []
+    for idx, (t, clk, lbl, cls) in enumerate(steps):
+        x = 12 + idx * 84
+        el.append(f'<rect x="{x}" y="22" width="74" height="58" rx="6" class="{cls}" stroke="#8a7650" stroke-width="1.5"/>')
+        el.append(f'<text x="{x + 37}" y="40" class="gnum" font-size="11">{t}</text>')
+        el.append(f'<text x="{x + 37}" y="58" class="gnum" font-size="13">{clk}</text>')
+        el.append(f'<text x="{x + 37}" y="96" class="gcoord" font-size="9.5">{e(lbl)}</text>')
+        if idx < len(steps) - 1:
+            el.append(f'<line x1="{x + 74}" y1="51" x2="{x + 84}" y2="51" class="gpath"/>')
+    el.append('<text x="220" y="128" class="glabel" text-anchor="middle" font-size="10.5">Torch burns 1 each Turn (5/6 used after T5; goes out after T6)</text>')
+    svg1 = f'<svg viewBox="0 0 {W1} {H1}" style="width:{W1}px;max-width:none" class="pushsvg" role="img" aria-label="Five 10-minute Site Turns ticking a Loop 6 Site Clock down to 0">{"".join(el)}</svg>'
+    fig1 = f'<figure style="--w:{W1}px" data-h="{H1}"><div class="figsvg">{svg1}</div><figcaption>Five Site Turns on a Calm site (Loop 6): loud Tier 1 failure ticks an extra 1</figcaption></figure>'
+
+    # Panel 2: Calm Loop 6 (hits 0) -> Wary Loop 3 (fresh)
+    W2, H2 = 250, 152
+    w_svg = (
+        wheel_svg(6, 6, 66, 56, 36, 'Calm: Loop 6', 'Hits 0')
+        + '<line x1="112" y1="56" x2="140" y2="56" class="gpath"/>'
+        + '<polygon points="146,56 138,51 138,61" class="gpathhead"/>'
+        + wheel_svg(3, 0, 186, 56, 36, 'Wary: Loop 3', 'Fresh loop (3 left)')
+    )
+    svg2 = f'<svg viewBox="0 0 {W2} {H2}" style="width:{W2}px;max-width:none" class="pushsvg" role="img" aria-label="Loop 6 Calm Site Clock resetting to Loop 3 Wary Site Clock">{w_svg}</svg>'
+    fig2 = f'<figure style="--w:{W2}px" data-h="{H2}"><div class="figsvg">{svg2}</div><figcaption>At 0: raise Site Alert and reset to a tighter loop</figcaption></figure>'
+    return [fig1, fig2], None
 
 CSS = '''
 .pushsvg .gdark{fill:#3a3732;stroke:#d9d3c7}.pushsvg .sgood{--sc:#2f7d4d}.pushsvg .sbad{--sc:#b85a14}.pushsvg .sarc{fill:none;stroke:var(--sc);stroke-width:2;stroke-dasharray:5 4}.pushsvg .sline{fill:none;stroke:var(--sc);stroke-width:3}.pushsvg .shead{fill:var(--sc)}.pushsvg .stext{fill:var(--sc);font:500 13px system-ui,sans-serif;text-anchor:middle}

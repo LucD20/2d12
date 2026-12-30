@@ -96,6 +96,7 @@
 | [[Evade\|**Evade**]] | Movement that doesn't trigger Reactions, in one piece; not into Difficult Terrain; an ally's space counts as normal terrain. |
 | [[Exhausted\|**Exhausted**]] | A condition with a value: less Speed, Banes on all Rolls, a lower Resolve. |
 | [[Exploding Dice\|**Exploding**]] | A die that shows its highest face and is rolled again: a d12 of a Roll counts the 12 as 11; a damage die written with ! (1d6!) counts its highest face as one less; every weapon's die is one. |
+| [[Exploration Postures\|**Exploration Postures**]] | The focus a PC holds while moving through a risky place (Keep Watch, Search, Keep Low, Study, Cover / Guide, or Prepare); one at a time, switched freely in fiction. |
 | [[Fading\|**Fading**]] | A duration for a condition with a value: it counts down like an effect of that many rounds, its value going down by 1 at each count; at 0 it ends (a trial rule). |
 | [[Favored and Doomed Rolls\|**Favored**]] | A roll of 3d12, keeping the two highest; any pair among the three is Doubles, three of a kind a Critical; Boons and Banes still add to it. Only an effect makes a roll Favored. |
 | [[Divine, Fear, Focus and Magical\|**Fear**]] | A trait with no rules of its own: other rules and features refer to it. |
@@ -236,6 +237,9 @@
 | [[Trip (property)\|**Trip (property)**]] | A weapon property: you can use the Trip Basic Action while wielding this weapon without needing a free hand. |
 | [[Arms, Power and Signature Modifiers\|**Signature Modifier**]] | The higher of your Arms Modifier and Power Modifier. [Signature] Actions roll it. |
 | [[Rolls\|**Signature roll**]] | An Action with the Signature trait and not the Save trait. It rolls your Signature Modifier. |
+| [[Light and the Site Clock\|**Site Alert**]] | How guarded a hostile site is (Calm, Wary, Alert, Lockdown); rises when the Site Clock hits 0. |
+| [[Light and the Site Clock\|**Site Clock**]] | A visible looping countdown (6 in a Calm site, 3 in Wary or higher) that ticks down by 1 each Site Turn and by at most 1 extra on loud acts or Tier 1 exploration failures. |
+| [[Site Turns\|**Site Turn**]] | A 10-minute exploration unit used only inside hostile or time-pressured sites (moving room-to-room, a Routine Check, an Out-of-Combat Spell, patching up, or resolving an encounter). |
 | [[Size\|**Size**]] | A creature's rank from 1 to 7, and how many squares they occupy. |
 | [[The Skills\|**Skill**]] | One of twelve, each naming two Attributes; your total is your skill points plus one of them. |
 | [[Skill Talents\|**Skill Talent**]] | A Talent of the odd levels: it changes what skill Checks can do outside a fight, never a number. |
