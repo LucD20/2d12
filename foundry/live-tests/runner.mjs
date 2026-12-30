@@ -3,9 +3,11 @@
 // It imports nothing by itself: the system's modules are loaded at run time, by the address Foundry loaded them from (importer below).
 // What Lucas reads (the panel) is in Brazilian Portuguese; the report and the code are in English.
 
-export const SYS = "twod12", FLAG = "liveTest", KEY = "twod12-live-tests", TESTED = "0.1.27";
+export const SYS = "twod12", FLAG = "liveTest", KEY = "twod12-live-tests", TESTED = "0.1.28";
 export const GRID = 100, COLS = 30, ROWS = 20;   // the scene of the tests: 30 x 20 squares of 100 px, the first one is (0, 0)
 const LIMIT = 30000, REPORT_MAX = 20000;
+/** Dice So Nice throws one roll after another, and the system waits for each: what a recipe must see comes that much later (his fifth report: 8 s weren't enough). */
+const thrown = ms => { const d = globalThis.game?.dice3d; return d && (typeof d.isEnabled !== "function" || d.isEnabled()) ? ms : 0; };
 
 /* ================================================================ small pieces */
 export class Broke extends Error {}      // the script could not do the step
@@ -339,7 +341,7 @@ export function helper(run, ses, part, leash, out) {
   const near = (label, got, want, slack = 1) => check(label, Math.abs(Number(got) - Number(want)) <= slack, () => `got ${show(got)}, expected ${show(want)} (\u00b1${slack})`);
   /** Asks fn again and again until it answers something. Never: BROKE; fail: a FAIL that ends the part; soft: null. */
   const until = async (fn, { timeout = 4000, what = "what was waited for", fail = false, soft = false, every = 30 } = {}) => {
-    const t0 = performance.now(); let last = "";
+    const t0 = performance.now(); let last = ""; if (!soft) timeout += thrown(15000);
     for (;;) {
       leash.check();
       try { const v = await leash.race(Promise.resolve(fn())); if (v) return v; last = ""; } catch (e) { if (e instanceof Halt || e instanceof Skip || e instanceof End) throw e; last = asError(e).message; }
@@ -1111,7 +1113,7 @@ export class Runner {
     canvas.tokens?.activate?.(); canvas.pan({ x: (COLS * GRID) / 2, y: (ROWS * GRID) / 2, scale: 0.7 }); await rest(80);
   }
   async part(ses, p, { setup = false } = {}) {
-    const out = { checks: [], notes: [], words: [], allowed: [] }, leash = new Leash(p.timeout ?? LIMIT, () => this.halt), t0 = performance.now(), blocked = this.keeper.blocked.length;
+    const out = { checks: [], notes: [], words: [], allowed: [] }, leash = new Leash((p.timeout ?? LIMIT) + thrown(45000), () => this.halt), t0 = performance.now(), blocked = this.keeper.blocked.length;
     let status = "", detail = "", stopped = false, well = true, h = null;
     try {
       h = helper(this, ses, p, leash, out); ses.live = h.me;

@@ -1,0 +1,14 @@
+--- two throws on one card: it waits for both
+a throw lands, a throw lands, waited
+--- nothing thrown: at once, asked once
+2
+--- a throw that never stops: the limit
+true
+--- a wait that answers at once while the dice are said to roll (Dice So Nice shows messages immediately): no endless loop
+true
+--- no Dice So Nice
+ok
+--- a card's damage: after both throws, and beside what was written meanwhile; a card deleted meanwhile is left alone
+after the first throw: a throw lands
+after the second: a throw lands, a throw lands, the damage is written | on the card: Wolf, Orc
+deleted: null

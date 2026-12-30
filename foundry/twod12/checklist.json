@@ -1,44 +1,39 @@
 {
  "groups": [
   {
-   "name": "Run 1: The live runner",
+   "name": "With players",
    "items": [
     {
      "id": "live-run",
-     "v": "v0.1.27",
-     "title": "What is left, by itself",
+     "v": "v0.1.28",
+     "title": "The live runner's parts for Dice So Nice",
+     "setup": "A new, empty world of this version with Dice So Nice on: only you connected, no fight begun. Make a Script macro with the text of `foundry/live-tests/macro.js`.",
      "steps": [
       {
        "do": "Run the macro and press \"Rodar tudo\". Keep this tab in front until it stops.",
-       "expect": "About 1 minute, in its own scene: a Reaction used at once (2 parts), and 5 that need Dice So Nice on. No questions. It puts everything back at the end."
+       "expect": "3 parts, about 1 minute, in its own scene, no questions. It puts everything back at the end."
       },
       {
        "do": "Press \"Copiar relatório\" and paste it to Claude.",
        "expect": "A line for each test. What is red goes to Claude; every id with no red is done."
       }
      ],
-     "do": "Run the macro and press \"Rodar tudo\". Keep this tab in front until it stops. Press \"Copiar relatório\" and paste it to Claude.",
-     "expect": "About 1 minute, in its own scene: a Reaction used at once (2 parts), and 5 that need Dice So Nice on. No questions. It puts everything back at the end. A line for each test. What is red goes to Claude; every id with no red is done.",
-     "rev": 4
-    }
-   ],
-   "setup": "A new, empty world of this version: only you connected, no other tab of it open, no fight begun. Dice So Nice on, if you use it. Make a Script macro with the text of `foundry/live-tests/macro.js`."
-  },
-  {
-   "name": "With players",
-   "items": [
+     "do": "A new, empty world of this version with Dice So Nice on: only you connected, no fight begun. Make a Script macro with the text of `foundry/live-tests/macro.js`. Run the macro and press \"Rodar tudo\". Keep this tab in front until it stops. Press \"Copiar relatório\" and paste it to Claude.",
+     "expect": "3 parts, about 1 minute, in its own scene, no questions. It puts everything back at the end. A line for each test. What is red goes to Claude; every id with no red is done.",
+     "rev": 6
+    },
     {
      "id": "live-run-player",
-     "v": "v0.1.27",
+     "v": "v0.1.28",
      "title": "The live runner's parts for a second screen",
-     "setup": "The same world and macro. Make a user with the role Player and log it in from another browser or a private window. Keep the GM's tab in front.",
+     "setup": "The same macro (Dice So Nice may be off). Make a user with the role Player and log it in from another browser or a private window. Keep the GM's tab in front.",
      "steps": [
       {
        "do": "Run the macro, press \"Com jogador\" and do what it asks on each screen.",
        "expect": "17 short parts. The report has a line for each, to paste to Claude."
       }
      ],
-     "do": "The same world and macro. Make a user with the role Player and log it in from another browser or a private window. Keep the GM's tab in front. Run the macro, press \"Com jogador\" and do what it asks on each screen.",
+     "do": "The same macro (Dice So Nice may be off). Make a user with the role Player and log it in from another browser or a private window. Keep the GM's tab in front. Run the macro, press \"Com jogador\" and do what it asks on each screen.",
      "expect": "17 short parts. The report has a line for each, to paste to Claude.",
      "rev": 1
     }

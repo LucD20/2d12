@@ -14,7 +14,7 @@ import { senseModsVs } from "./sensemods.mjs";   // the audit, R2-016: a chip's 
 import { TWOD12, unconsciousDoom, doomStatus, cardVars, cardHead, prettyDamage, poolIcon, dtypeIcon } from "./config.mjs";
 import { wentTo } from "./util.mjs";   // v0.0.916: who a chip went to
 import { performCheck, performMultiCheck, checkHtml, esc, sgn, showDice, combineRolls, rollModeData } from "./roll.mjs";
-import { buildRollAnim, buildSharedRollAnim, emitRollAnim } from "./rollanim.mjs";
+import { buildRollAnim, buildSharedRollAnim, diceLanded, emitRollAnim } from "./rollanim.mjs";
 import { tierOf, bbAmount } from "./calc.mjs";   // v0.0.751: a vs: Check's Tier against each creature; v0.0.780: bbAmount ("1 Bane (Pressure)")
 import { traitChevrons } from "./config.mjs";
 import { askRoll, enrich, adjLabelOf, ccRowOf, stateSources, modifiersForTarget } from "./actions.mjs";
@@ -1193,9 +1193,7 @@ async function writeOnCard(msg, row, rolls = []) {
   try {
     const roll = [...(msg.rolls ?? []), ...rolls].map(r => (typeof r === "string" ? r : JSON.stringify(r)));
     await msg.update({ content: CC.replaceCard(msg.content, old, m), "flags.twod12.cc": m, rolls: roll });
-    if (game.dice3d && rolls.length && typeof game.dice3d.waitFor3DAnimationByMessageID === "function") {
-      try { await game.dice3d.waitFor3DAnimationByMessageID(msg.id); } catch (e) { /* no Dice So Nice */ }
-    }
+    if (rolls.length) await diceLanded(msg.id);
     return true;
   } catch (e) { console.warn("twod12 | Shake Off on its card", e); return false; }
 }

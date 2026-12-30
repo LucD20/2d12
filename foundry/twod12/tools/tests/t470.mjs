@@ -28,8 +28,8 @@ console.log("grid minmax label:", css.includes("grid-template-columns: minmax(6.
 
 console.log("--- B2: ccdamage awaits DSN and emitDamageAnim before updating card content");
 const ccd = src("module/ccdamage.mjs"), ra = src("module/rollanim.mjs");
-const iRolls = ccd.indexOf("await msg.update({ rolls: nextRolls })");
-const iWait = ccd.indexOf("waitFor3DAnimationByMessageID(msg.id)");
+const iRolls = ccd.indexOf("await msg.update({ rolls: nextRolls(msg) })");
+const iWait = ccd.indexOf("await diceLanded(msg.id, 30000)");
 const iAnim = ccd.indexOf("await emitDamageAnim(da)");
 const iContent = ccd.indexOf("content: CC.replaceCard(live.content, cc, next)");
 console.log("order (rolls -> dsnWait -> dmgAnim -> content):", iRolls > 0 && iRolls < iWait && iWait < iAnim && iAnim < iContent,
