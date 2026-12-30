@@ -21,6 +21,7 @@ Foundry card parser / data-model items deferred from `pack-zenith`:
 The book is done (`book/rules-backlog.md`, LEVEL 2). The ordered list is `book/level2-review/9-foundry.md`, section 9. The suite: 8 red (t99, t501, t506, t582, t586, t632, t634, t637), about 30 changed.
 
 - [ ] **Cards built from data in `tools/`:** Crooked Step (1d10! or Prone: a toll paid in damage is an extension, step by step with Lucas), Borrowed Pace's chips, Frays of Sleep's duration and Bane, Cinder Mantle, Opportunity Attack without [Mod], Thrill of the Kill's window, Mind Needle (the caster too), Weapon Infusion, Fault Line, Stonebind Grit ("creature").
+- [ ] **Bear the Blow** reduces your part by 3, no Guard: `shareHalfUnresisted` has no reduction yet (by hand until then).
 - [ ] **The 21 new spells and the level 2 Talents** built (Lucas: "We will build them as soon as we are done here").
 - [ ] **Level 2 of each class:** the seven hooks, Cutting Feint, Iron Grit, the third Fundamental.
 - [ ] **Kaela** has Evocation: Cinder Stride (Alteration) leaves her once her new spell is chosen.

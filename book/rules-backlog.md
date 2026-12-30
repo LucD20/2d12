@@ -9,7 +9,7 @@ The book is built from `rules-src/` with `build_rules.py` (assets in `rules-asse
 
 His answers and the numbers: `book/level2-review/README.md`; each fix's reason: the report named.
 
-- [x] **The five picks:** Weaponmaster keeps six Fundamentals and the third at level 2; Crooked Step 1d10!; Bear the Blow 3 Guard; Elemental Blast (Earth) without [Ranged]; Blood Bloom's Lingering stays 1 Surge.
+- [x] **The five picks:** Weaponmaster keeps six Fundamentals and the third at level 2; Crooked Step 1d10!; Bear the Blow 3 Guard (later a reduction, below); Elemental Blast (Earth) without [Ranged]; Blood Bloom's Lingering stays 1 Surge.
 - [x] **Spell Snag is now Eclipse,** the general counterspell. Decision 99 amended.
 - [x] **Prepare costs its AP** (Chapter 12). **Site Turns and the Site Clock** left the chapter: `ideas/site-turns.md`.
 - [x] **Walls, Cover, areas, objects** (Chapter 3, report 1): one use's areas stay together; lowering Cover; a creature Action can target a wall square; crashing through; Unbreakable; a Wall can't shut a creature in.
@@ -24,7 +24,7 @@ His answers and the numbers: `book/level2-review/README.md`; each fix's reason: 
 - [x] **A Fire, Evocation spell for Kaela: Backdraft** (Chapter 10; Lucas: the Evade "must end farther away from where you started").
 - [x] **Flash Flood's Tier 2 also deals [V] 1d4! Co** (Lucas: "Ok."; 4.7 a creature, was 3.4: `level2-review/10-ruler.md`).
 - [ ] **Veiled Cast is weak for 1 AP and 1 Surge** (Lucas: "Not sure on making it 0AP... Ideas?").
-- [ ] **Is Guard overused?** (Lucas, 2026-12-30). It doesn't stack, so each new source is worth less beside the others.
+- [x] **Is Guard overused?** (Lucas, 2026-12-30: "i like the guard changes"). It doesn't stack, so sources cancel out. Bear the Blow: your part is reduced by 3, no Guard. Iron Grit: 1 Boon on your next Strike this turn, no Guard.
 - [ ] **A counterspell for each Path** (Lucas), Eclipse staying the general one.
 - [ ] **A Fire Reaction spell** (decision 136 wants one): a Fire Sorcerer has none, and nothing at rank 1 to spend Surge on.
 - [ ] **More Skill Talents and Out-of-Combat Spells:** at level 2 some builds choose from one, or from none new.

@@ -503,7 +503,7 @@
    },
    {
     "label": "Effect",
-    "text": "You gain 3 Guard. You take half of that damage (rounded up); your Bound Ally takes the rest (Chapter 1, Halving and splitting damage). The split is made before Guard: each of you then applies your own Weakness and Guard to your part; **your Resistance and Immunity don't reduce your part**, your Bound Ally's do reduce theirs."
+    "text": "You take half of that damage (rounded up); your Bound Ally takes the rest (Chapter 1, Halving and splitting damage). Your part is reduced by 3 (minimum 0). Each of you then applies your own Weakness and Guard to your part; **your Resistance and Immunity don't reduce your part**, your Bound Ally's do reduce theirs."
    }
   ],
   "blocks": [],
@@ -5033,7 +5033,7 @@
   "body": [
    {
     "label": "Passive",
-    "text": "When you use [[Shake Off]], [[Break Free]] or [[Stand]], you gain 2 Guard. Shake Off's Save also gains 1 Boon."
+    "text": "When you use [[Shake Off]], [[Break Free]] or [[Stand]], your next [Strike] Action this turn gains 1 Boon. Shake Off's Save also gains 1 Boon."
    }
   ],
   "blocks": [],

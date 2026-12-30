@@ -117,7 +117,7 @@
    "body": [
     {
      "label": "Passive",
-     "text": "When you use [[Shake Off]], [[Break Free]] or [[Stand]], you gain 2 Guard. Shake Off's Save also gains 1 Boon."
+     "text": "When you use [[Shake Off]], [[Break Free]] or [[Stand]], your next [Strike] Action this turn gains 1 Boon. Shake Off's Save also gains 1 Boon."
     }
    ]
   },

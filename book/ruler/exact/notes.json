@@ -47,7 +47,7 @@
   "Rime Strike": {"print":"ece3609b1c","needs":["map"],"why":"Not priced: the Ice Pillar (a wall for a square).","damage":true},
   "Shared Burden (Talent)": {"print":"44af524dd6","needs":["none"],"why":"Grants its Actions; each has its own line."},
   "Oath of Burden": {"print":"5d1e8f9738","needs":["blow"],"why":"Lets you use Bear the Blow."},
-  "Bear the Blow": {"print":"bcdb352deb","needs":["blow"],"why":"You take half of an ally's damage, after 3 Guard.","damage":true},
+  "Bear the Blow": {"print":"9c0ddcf495","needs":["blow"],"why":"You take half of an ally's damage, less 3.","damage":true},
   "Climb (Feature)": {"print":"8cb7a223e0","needs":["map"],"why":"Movement."},
   "Natural Armor (Cloth) (Feature)": {"print":"abd5bec284","needs":["none"],"why":"A material, which only cards that name one read."},
   "Natural Armor (Leather) (Feature)": {"print":"6f6f33cc56","needs":["none"],"why":"A material, which only cards that name one read."},

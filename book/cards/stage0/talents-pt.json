@@ -217,7 +217,7 @@
     },
     {
      "label": "Effect",
-     "text": "You gain 3 Guard. You take half of that damage (rounded up); your Bound Ally takes the rest (Chapter 1, Halving and splitting damage). The split is made before Guard: each of you then applies your own Weakness and Guard to your part; **your Resistance and Immunity don't reduce your part**, your Bound Ally's do reduce theirs."
+     "text": "You take half of that damage (rounded up); your Bound Ally takes the rest (Chapter 1, Halving and splitting damage). Your part is reduced by 3 (minimum 0). Each of you then applies your own Weakness and Guard to your part; **your Resistance and Immunity don't reduce your part**, your Bound Ally's do reduce theirs."
     }
    ],
    "foundry": {
@@ -239,10 +239,7 @@
     "reactsTo": "target",
     "heldDamage": "shareHalfUnresisted",
     "automation": "gold",
-    "automationNote": "offered by itself in the Reactions message when an Action's damage would land on your Bound Ally while they are adjacent to you (the damage waits); Use gives you 3 Guard, then the damage is split by subtype (yours rounded up): your part takes your Weakness and Guard but not your Resistance or Immunity, the rest goes to the ally with all of their own. Damage with no Action behind it (a Collision, Lingering) doesn't offer it.",
-    "version": {
-     "after": "@Guard[3|self:yes]"
-    }
+    "automationNote": "offered by itself in the Reactions message when an Action's damage would land on your Bound Ally while they are adjacent to you (the damage waits); Use splits the damage by subtype (yours rounded up): your part takes your Weakness and Guard but not your Resistance or Immunity, the rest goes to the ally with all of their own. Damage with no Action behind it (a Collision, Lingering) doesn't offer it. By hand: your part reduced by 3."
    }
   },
   {
