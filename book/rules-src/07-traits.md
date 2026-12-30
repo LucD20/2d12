@@ -45,7 +45,7 @@ To use an Action with the Handle trait, you must be able to use your hands (or s
 
 ### Illusion
 
-An **Illusion** tricks your senses directly: knowing an Action is an Illusion doesn't stop your eyes or mind from reacting to it. If you noticed the casting and know the spell (your ranks in its Path and School are at least the casting's ranks; see [[Casting|Chapter 10]]), you gain **1 Boon** on Saves against it, and its rolls against you take **1 Bane**. Being told an Action is an Illusion doesn't grant this.
+An **Illusion** tricks your senses directly: knowing an Action is an Illusion doesn't stop your eyes or mind from reacting to it. If you noticed the casting and know the spell (your Affinities in its Path and School are at least the casting's; see [[Casting|Chapter 10]]), you gain **1 Boon** on Saves against it, and its rolls against you take **1 Bane**. Being told an Action is an Illusion doesn't grant this.
 
 ### Incanted
 
@@ -97,7 +97,7 @@ These Actions roll your **Signature Modifier**: the higher of your Arms Modifier
 
 ### Spell, Paths and Schools
 
-An Action with the **Spell** trait is a spell (see [[Spells]]). It has a **Path** (Fire, Air, Water, Earth, Astral, Death, Nature or Veil) and a **School** (Conjuration, Abjuration, Enchantment, Evocation, Alteration or Thaumaturgy), written with their ranks on the card's bar (**Fire 1 • Evocation 1**) rather than on the traits line; an [[Magic Outside an Encounter|Out-of-Combat Spell]] prints one Path, one School, or both. Effects that refer to a Path or School trait still match a spell of that Path or School. The Fire Path is not the damage subtype: a Fire spell can deal another subtype, and a Fire Strike of a weapon isn't a spell. **Every [Spell] Action is [Magical], and has the [[Handle]] and [[Incanted]] traits** unless [[Subtle]] removes them, whether or not its card writes them. **Innate** spells can be used without their ranks (see [[Innate]]).
+An Action with the **Spell** trait is a spell (see [[Spells]]). It has a **Path** (Fire, Air, Water, Earth, Astral, Death, Nature or Veil) and a **School** (Conjuration, Abjuration, Enchantment, Evocation, Alteration or Thaumaturgy), written with the Affinities it needs on the card's bar (**Fire 1 • Evocation 1**) rather than on the traits line; an [[Magic Outside an Encounter|Out-of-Combat Spell]] prints one Path, one School, or both. Effects that refer to a Path or School trait still match a spell of that Path or School. The Fire Path is not the damage subtype: a Fire spell can deal another subtype, and a Fire Strike of a weapon isn't a spell. **Every [Spell] Action is [Magical], and has the [[Handle]] and [[Incanted]] traits** unless [[Subtle]] removes them, whether or not its card writes them. **Innate** spells can be used without their Affinities (see [[Innate]]).
 
 ### Spellweave
 

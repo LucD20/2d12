@@ -236,7 +236,7 @@ Every NPC Action that attacks makes **three separate choices**:
 
 - **Distance.** An NPC's melee Action has Distance Reach (X), X their Reach: written "Reach (1)". A ranged one has its squares (see [[Weapon Range]]). A melee Action has the Melee trait, a ranged one the Ranged trait.
 - **Their weapon is an item** from the [[Gear]] document, held as a PC holds one: it takes their hands and has its properties. The first weapon their entry writes is in their main hand, and a weapon in the other hand takes the off hand's Banes. **An Action linked to a weapon needs that weapon, in hand:** the weapon gives it its nature, not its numbers (its damage and Distance are the card's, and it has no Mastery or Weapon Technique). An Action linked to no weapon, such as a bite or a [Power] Action, needs nothing.
-- **Their Paths and Schools.** An NPC has a rank in each Path and School that their spells write, the highest rank written. Their entry can name others, or higher ones: a priest who studied Death knows a Death spell when they see one (see [[Casting]]). An NPC with no rank knows only that a spell is being cast.
+- **Their Paths and Schools.** An NPC has an [[Affinity]] in each Path and School that their spells write, the highest one written. Their entry can name others, or higher ones: a priest who studied Death knows a Death spell when they see one (see [[Casting]]). An NPC with no Affinity knows only that a spell is being cast.
 - **Threatening.** An NPC threatens every enemy they have Line of Effect to within the Distance of their melee Basic attack (see [[Flanking]]); one with no melee Basic attack threatens no one.
 
 ### An NPC's Basic attacks
@@ -411,7 +411,7 @@ The Ash Cult, a sect that burns its dead and its enemies on the same pyre, and i
 - **Ashfall** (Spell; Round, 2 AP; Fire 1 • Conjuration 1; [Power, Area, Spell]; 6 sq.; Area: 1 Burst). *It opens its hands, and the ash of every pyre it has tended falls at once.* Effect: for 2 rounds, the Area is [OT: Obscured] for every creature that has no Fire Resistance or Fire Immunity. Overcast: Carry, Echo.
 - **Kindling** (Reaction; Encounter, 0R; [Last Gasp]). *They walk into the fire smiling, and the fire stays where they fell.* Trigger: the acolyte goes Down. Effect: the square they occupied becomes Hazardous Terrain for 2 rounds [HT: Entering]: [V] 2 Fi.
 
-The acolyte's spells are at rank 1 in each Path and School they name, so the acolyte can't Overcast them.
+The acolyte's spells need Affinity 1 in each Path and School they name, and the acolyte has no more, so the acolyte can't Overcast them.
 
 ### Ash Priest
 
@@ -427,7 +427,7 @@ The acolyte's spells are at rank 1 in each Path and School they name, so the aco
 - **Sermon of Ash** (Feature). *It never stops preaching, and its faithful never stop listening.* The priest has an Aura 2: they and their allies in the Aura gain 1 Boon on Saves.
 - **Feed the Pyre** (Reaction; Round, 1R; 6 sq.; the triggering creature). *One of the faithful falls, and the priest makes sure you know whose fault it is.* Trigger: an Ashbound ally goes Down. Effect: the target is Daunted of the priest (1 round).
 
-The priest's spell is at rank 1 in its Path and School, so the priest can't Overcast it.
+The priest's spell needs Affinity 1 in its Path and School, and the priest has no more, so the priest can't Overcast it.
 
 ### Pyre Guard
 

@@ -221,7 +221,7 @@ Anyone can use any weapon; you get better with the ones you use. You have a **Ma
 
 **When your side wins an encounter that was normal or harder, you gain 1 Mastery with one thing you used in it:** a weapon you made a [Strike] or [[Raise Shield]] Action with, or a [[Paths|Path]] or a [[Schools|School]] of a spell you cast, as a Reaction too (paying to keep a [Sustained] spell doesn't count). Your side wins when the encounter ends with every enemy Down, fled or surrendered. The difficulty is the one the encounter was built with (see [[Building an encounter]]): the GM says it when the fight ends. You gain 1 Mastery an encounter: if you used several weapons, Paths or Schools, you choose one.
 
-What a Path's or a School's Mastery gives is in [[Ranks]]. The rest of this section is about weapons.
+What a Path's or a School's Mastery gives is in [[Affinity]]. The rest of this section is about weapons.
 
 Mastery belongs to you, not to the weapon you hold: it is for a kind of weapon (a Hunting Bow, a Longsword), so a better or different Hunting Bow uses the same Mastery, and you keep it when you lose the weapon.
 

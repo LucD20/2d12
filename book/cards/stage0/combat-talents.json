@@ -166,7 +166,7 @@
     },
     {
      "label": "Passive",
-     "text": "Choose one Path or one School you don't already have: you open it at rank 1. Choose one Rank 1 spell with Frequency Round or Turn from that Path or School (even without its other half): you know it as an Encounter spell (its Frequency becomes Encounter). This is the spell that rank gives you."
+     "text": "Choose one Path or one School you don't already have: you open it at Affinity 1. Choose one Circle 1 spell with Frequency Round or Turn from that Path or School (even without its other half): you know it as an Encounter spell (its Frequency becomes Encounter). This is the spell that Affinity gives you."
     }
    ]
   },
@@ -190,7 +190,7 @@
    "body": [
     {
      "label": "Effect",
-     "text": "Choose X (at least 1) and spend that much Surge. The next [Spell] Action you cast this turn, if its rank is X or lower, gains [Subtle], and you gain 1 Boon on its roll (or its targets take 1 Bane (Pressure) on their Saves). A spell's rank is the higher of its Path and School ranks, Heighten included."
+     "text": "Choose X (at least 1) and spend that much Surge. The next [Spell] Action you cast this turn, if its [[Circle]] is X or lower, gains [Subtle], and you gain 1 Boon on its roll (or its targets take 1 Bane (Pressure) on their Saves)."
     }
    ]
   },

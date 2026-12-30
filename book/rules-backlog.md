@@ -23,8 +23,8 @@ His answers and the numbers: `book/level2-review/README.md`; each fix's reason: 
 - [x] **Not logged before, accepted:** Cinder Stride is Alteration and its Resistance lasts the round; Opportunity Attack without Stand and [Mod]; Thrill of the Kill since your last turn; Frays of Sleep's Hindered 1 and Bane; Burning Ground's Lingering 2 Surge, Heartfire's 1.
 - [x] **A Fire, Evocation spell for Kaela: Backdraft** (Chapter 10; Lucas: the Evade "must end farther away from where you started").
 - [x] **Flash Flood's Tier 2 also deals [V] 1d4! Co** (Lucas: "Ok."; 4.7 a creature, was 3.4: `level2-review/10-ruler.md`).
-- [x] **Veiled Cast costs X Surge, X the spell's rank** (Lucas: "Should we limit per school rank", then "I like A"), so hiding a big spell from every counterspell is dear. Its Hide version was dropped: too strong.
-- [ ] **Name a spell's rank, and rename a caster's Path and School ranks?** (Lucas, 2026-12-30.) "Rank" is also an NPC's rank, the Size Rank and a Talent's rank. Proposed: spell rank, and Affinity for the caster's number.
+- [x] **Veiled Cast costs X Surge, X the spell's Circle** (Lucas: "Should we limit per school rank", then "I like A"), so hiding a big spell from every counterspell is dear. Its Hide version was dropped: too strong.
+- [x] **Affinity and Circle** (Lucas, 2026-12-30: "Yes, apply Circle and Affinity across the book"). Affinity is a caster's number in a Path or a School (was rank); Circle is a spell's, the higher of the two it writes, Heighten included. "Rank" is now an NPC's rank or the Size Rank only. Older records keep "rank".
 - [x] **Is Guard overused?** (Lucas, 2026-12-30: "i like the guard changes"). It doesn't stack, so sources cancel out. Bear the Blow: your part is reduced by 3, no Guard. Iron Grit: 1 Boon on your next Strike this turn, no Guard.
 - [ ] **A counterspell for each Path** (Lucas), Eclipse staying the general one.
 - [ ] **A Fire Reaction spell** (decision 136 wants one): a Fire Sorcerer has none, and nothing at rank 1 to spend Surge on.

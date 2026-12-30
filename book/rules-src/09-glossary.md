@@ -13,6 +13,7 @@
 | [[Action DC\|**Action DC**]] | 11 + the Modifier an Action used (13 with no Action behind the effect): what a roll rolls against to beat what that Action did, such as Break Free. An effect's "its origin's DC" is this number. |
 | [[Action Points\|**Action Points (AP)**]] | You start an encounter with 4 and regain 4 at the end of your turn (the AP left are lost); never more than your maximum AP (4 for most, 3 for a Minion or a Grunt). They pay for your next turn and, until it starts, for your Reactions. A turn begun with 0 AP still starts and ends, but takes no Action. |
 | [[Advance\|**Advance**]] | Normal movement, up to the given distance, in one piece: the movement left is lost; one Interact can fit inside the Advance Action. |
+| [[Affinity\|**Affinity**]] | Your number in a Path or a School, 1 to 6: it decides which spells you can cast and how far you can stretch them, never a roll or a DC. It rises with Mastery. |
 | [[Versus\|**Against**]] | An Action is against every creature it targets, an ally included; one that targets no creature but you is against no one, unless it rolls against a creature's Defense. |
 | [[Rules Language\|**Ally**]] | A creature on your side. You are never your own ally. |
 | [[Areas\|**Area**]] | Where an Action's effect goes, written on its own line (with a Distance line when the area can be placed away from you). Those Actions have the Area trait: they target everyone they affect, ignoring Senses. |
@@ -40,6 +41,7 @@
 | [[Chain\|**Chain**]] | A trait: the Action's targets are resolved one at a time, in an order you choose; the card says what stops the chain. |
 | [[Charge\|**Charge**]] | A Basic Action (2 AP, Round): Advance in a straight line at least 3 squares toward a creature, then make a Basic Attack against it with a Melee weapon. |
 | [[Checks\|**Check**]] | A roll of one Attribute Modifier against a DC (13 unless stated); a skill Check adds a skill. |
+| [[Circle\|**Circle**]] | A spell's number: the higher of the Path and School numbers it writes, Heighten included. Rules that compare spells use it; casting needs every Affinity the spell writes. |
 | [[Class Traits\|**Class trait**]] | A trait with a class's name, on every Action the class gives. It has no rules of its own: other rules and features refer to it. |
 | [[Senses\|**Clear**]] | You perceive the creature well: no penalty either way. |
 | [[Climbing\|**Climb**]] | A Move, Handle Basic Action (1 AP): an Athletics Check against a GM DC (usually 13) for sheer surfaces or pulling yourself up from a ledge. Easy climbs need no Check (2 squares per square in an Advance). While you climb, your other Actions are Doomed. |
@@ -49,7 +51,7 @@
 | [[Cone\|**Cone**]] | An area that starts at one square next to you and widens: a Cone 5 covers squares within 5 of you, straight ahead or on a corner. The number in each square of its figure is how far up and down it reaches there. |
 | [[Corners\|**Corners**]] | You can't cut a solid corner: anything solid, such as a wall, a pillar or an object that fills a square, that reaches the corner point where four squares meet. |
 | [[Cover\|**Cover**]] | How well a target is protected: count the blocked corners of their space (for a larger creature, their least-covered square). 1 Bane (Field) for one (or for a creature in the way), 2 for two; three make the roll Doomed. All of this applies only to [Strike] and [Area] Actions; against a [Save] Action with an area or [Ranged], Cover helps the target's Save. |
-| [[Counter\|**Counter**]] | A comparison, not an effect (the card says what happens): casting ranks (highest of Path and School, including Heighten; 1 for a non-spell magical effect): you can Counter an effect if your rank is at least its rank (or compare the named ranks, such as Counter (Water vs. Fire)). |
+| [[Counter\|**Counter**]] | A comparison, not an effect (the card says what happens): you can Counter a spell or a magical effect if your spell's [[Circle]] is at least its Circle, Heighten included (1 for one that isn't a spell). Counter (Water vs. Fire) compares only those two numbers. |
 | [[Crawl\|**Crawl**]] | A Move Action: you move 1 square (1 AP), or 3 squares (2 AP) when your Speed is 5 or higher. It ignores Difficult Terrain. The movement a Prone creature can use. |
 | [[Critical\|**Critical**]] | Doubles on a result that is already Tier 3, a total 20 or more above the DC, or three matching dice on a Favored roll. It adds the Action's Critical row, if it has one; once an encounter, it also raises your Escalation by 1. |
 | [[Daily\|**Daily**]] | Once per Sleep. |
@@ -120,7 +122,7 @@
 | [[Rally Points\|**Heal**]] | To remove damage. The creature chooses which damage. |
 | [[Health Pool\|**Health Pool**]] | The sum of your two thresholds, Vigor and Resolve: all damage reduces it, and you are Down when your total damage equals or goes above it. |
 | [[Senses\|**Hearing**]] | A sense every creature has: you perceive creatures that make noise within 10 squares as Hidden, around corners and through walls, unless a thick wall is between you. |
-| [[Overcast\|**Heighten**]] | An Overcast stretch (1 Surge): this casting counts as up to 2 ranks higher in its Path or School (never above your own rank) for rules that compare ranks. Any spell can use it. |
+| [[Overcast\|**Heighten**]] | An Overcast stretch (1 Surge): this casting's number in its Path or School counts as up to 2 higher (never above your Affinity), which can raise its Circle. Any spell can use it. |
 | [[Held Magic\|**Held magic**]] | The [Woven] and [Sustained] spells you keep going. They end when you become Bloodied or Strained, when you go Down and when the encounter ends, or on your turn for 0 AP. |
 | [[Senses\|**Hidden**]] | Your Actions against the creature are Doomed; their Actions against you are Favored when they perceive you better than you perceive them (two creatures Hidden to each other are both Doomed). |
 | [[Hide\|**Hide**]] | A Basic Action (Turn, 1 AP, [Subtle]): Instinct against each creature that can't see you (you become Unsensed to them) or against which you have High Cover (Hidden), from Hide. |
@@ -134,7 +136,7 @@
 | [[Incanted\|**Incanted**]] | A trait: you must be able to speak to use the Action. Every spell has it unless Subtle removes it. |
 | [[Initiative\|**Initiative**]] | A Check every creature rolls when an encounter starts (normally Instinct): it sets the turn order, the groups taking turns one creature at a time. |
 | [[Rounds and Durations\|**Initiative slot**]] | A place in the turn order, empty or not. Every group has as many as the largest group. |
-| [[Innate\|**Innate**]] | A trait: a spell with it can be used without its ranks; it still counts as a spell of its Path and its School. |
+| [[Innate\|**Innate**]] | A trait: a spell with it can be used without its Affinities; it still counts as a spell of its Path and its School. |
 | [[Instances of Damage\|**Instance of damage**]] | One part of an Action's damage with its own pool and damage type; each [W] and each extra damage from another effect is its own instance. |
 | [[Interact\|**Interact**]] | The Handle Action for objects and for helping others: draw, stow, swap, grab, open; help a creature get to safety or wake up. Once during an Advance Action, without ending it. Stowing or swapping needs no free hand ([[Handle]]). |
 | [[Reactions\|**Interrupt**]] | A Reaction that happens before the moment it names. Every Interrupt resolves before any Trigger on the same moment. |
@@ -153,7 +155,7 @@
 | [[Magic Outside an Encounter\|**Lost**]] | A feature, Talent, or spell that can't be chosen at level-up: the GM hands it out as a discovery or reward. |
 | [[Divine, Fear, Focus and Magical\|**Magical**]] | A trait with no rules of its own, on every spell: marks a magical Action or attack for other rules and features. |
 | [[Hands\|**Main hand, off hand**]] | Your two hands. [Strike, Weapon] Actions with a weapon in your off hand take 2 Banes (a Light weapon or your Fists: 1; a weapon held with both hands or a Strung weapon: none). |
-| [[Mastery\|**Mastery**]] | How well you know a kind of weapon, a Path or a School: +1 with one you used when your side wins an encounter that was normal or harder. For a weapon, never lower than half your best in its group; 10 unlocks its Weapon Technique, and 20, 30, 45 and 60 its later unlocks. For a Path or a School, it raises your rank. |
+| [[Mastery\|**Mastery**]] | How well you know a kind of weapon, a Path or a School: +1 with one you used when your side wins an encounter that was normal or harder. For a weapon, never lower than half your best in its group; 10 unlocks its Weapon Technique, and 20, 30, 45 and 60 its later unlocks. For a Path or a School, it raises your Affinity. |
 | [[Minions\|**Minion**]] | An NPC rank with CV 30: 3 ticks instead of Health, 3 AP a turn; Minions act in squads of up to 2. |
 | [[Minor enemies\|**Minor enemies**]] | The Minion and Grunt ranks: 3 AP a turn. A Forced Movement into a [[Deadly Hazards\|Deadly Hazard]] kills a Minor enemy. |
 | [[Reading an Action\|**Mode**]] | One of several things a card can do at the same cost; you choose one each time you use the card. |
@@ -174,9 +176,9 @@
 | [[Obscuring Terrain\|**Obscuring Terrain [OT]**]] | Terrain that blurs or blocks Sight (smoke, mist, foliage, heat shimmer). Written [OT: Obscured] or [OT: Hidden, In]; affects In, Out and Through by default. Gives no Cover and doesn't block Line of Effect. |
 | [[Rules Language\|**Origin**]] | The creature that uses an effect (the GM, for a trap or a hazard with no creature behind it). Where an Area spreads from is its Point of Origin. |
 | [[Over heads and under feet\|**Over heads, under feet**]] | A way to place an Emanation, a Burst, a Line or a Cone, for 1 Bane: it affects only what is higher, or only what is lower, than its own height. Placing an area in empty air, touching no creature and nothing solid, costs the same Bane. |
-| [[Overcast\|**Overcast**]] | A spell's line of stretches (Carry, Echo, Safe, Heighten, its own): each needs a rank above the spell's own and costs Surge, up to your Escalation minus 1 in a casting. |
+| [[Overcast\|**Overcast**]] | A spell's line of stretches (Carry, Echo, Safe, Heighten, its own): each needs 1 Affinity above what the spell writes and costs Surge, up to your Escalation minus 1 in a casting. |
 | [[Overreach\|**Overreach**]] | A line on some spells: something more, once a casting, for the price it writes (usually Nonlethal Resolve damage that nothing reduces). |
-| [[Paths\|**Path**]] | What a spell's magic is made of (Fire, Air, Water, Earth, Astral, Death, Nature, Veil): a trait on every spell, with a rank you need. |
+| [[Paths\|**Path**]] | What a spell's magic is made of (Fire, Air, Water, Earth, Astral, Death, Nature, Veil): a trait on every spell, with the Affinity you need. |
 | [[Phantom\|**Phantom**]] | A trait and damage kind: Nonlethal damage that can't be switched to Lethal or ordinary Nonlethal; removed (and Minion ticks restored, unless dead) when the dealer goes Down or when the encounter ends. A creature that is Down when it ends stays Unconscious. |
 | [[Areas\|**Point of Origin**]] | The place an area spreads from: an Emanation's target, your square for a Line (or the square you choose when it has a Distance), a Burst's corner, your square for a Cone. Line of Effect and Cover for the area are checked from it. |
 | [[Point Out\|**Point Out**]] | A Basic Action (At-will, 1 AP): an ally (Tier 2) or every ally within 10 squares (Tier 3) perceives a creature you perceive better, when that creature is Unsensed to them or Hidden from Hide, if the ally can see you or hear you, as you choose. |
@@ -197,7 +199,6 @@
 | [[Weapon Range\|**Range**]] | How far a weapon reaches, melee weapons included: normal / far (1 Bane) / maximum (2 Banes). |
 | [[Ranged Combat While Engaged\|**Ranged Combat While Engaged**]] | Using a [Ranged] Action while Engaged: the roll is Doomed. Against a creature Engaged with someone else: 1 Bane (Field) (not with an Area). |
 | [[The ranks\|**Rank**]] | How much an NPC counts for in a fight: Minion, Grunt, Standard or Elite. It sets the NPC's CV, AP and default numbers; it never moves their Defenses or Modifiers. |
-| [[Ranks\|**Rank**]] | Your number in a Path or a School, 1 to 6: it decides which spells you can use, never a roll or a DC. |
 | [[Ratings\|**Rating**]] | Low, Moderate or High for an NPC's Health, damage, Defenses, Modifiers and Speed (4 / 5 / 6); Moderate is their rank's default; their CV follows: add up the steps' percentages (±12% on Health or damage, ±2% on each Defense, ±3% on each Modifier, ±5% on Speed). |
 | [[Reach\|**Reach**]] | How far your body reaches: 1 square for every Folk. Weapons have a Range instead. |
 | [[Reactions\|**Reaction**]] | An Action used in response to an Interrupt or a Trigger, with a cost like 1R, paid with your AP on any turn (0R costs no AP). No creature has one by default, and no rule caps how many you use. |
@@ -223,7 +224,7 @@
 | [[Saves\|**Save**]] | A roll a creature makes against an effect; its three values are for Tier 1 / 2 / 3. |
 | [[Overcast\|**Safe**]] | On a card, or as an Overcast stretch (1 Surge): its damage, a Lingering included, affects only your enemies; its other effects still affect every creature. |
 | [[Save Actions\|**[Save] Action**]] | An Action with the Save trait: its targets roll the named Save against 11 + your Modifier; Tier 1 is the worst for them. |
-| [[Schools\|**School**]] | What a spell's magic does (Conjuration, Abjuration, Enchantment, Evocation, Alteration, Thaumaturgy): a trait on every spell, with a rank you need. |
+| [[Schools\|**School**]] | What a spell's magic does (Conjuration, Abjuration, Enchantment, Evocation, Alteration, Thaumaturgy): a trait on every spell, with the Affinity you need. |
 | [[Seek\|**Seek**]] | A Basic Action (At-will, 1 or 2 AP, [Subtle]): you perceive 1 step better each creature Hidden or Unsensed to you from Hide within 5 or 10 squares; Senses don't change its roll. |
 | [[Senses\|**Sense**]] | A way to perceive creatures: Sight, Hearing, Heatsight... Your best sense decides if a creature is Clear, Obscured, Hidden or Unsensed to you. |
 | [[Setup\|**Setup**]] | What an Action does before the rest of it; optional unless it says you must. |
@@ -248,7 +249,7 @@
 | [[Reading an Action\|**Special**]] | A card's line that is a rule about the card itself. |
 | [[Rules Language\|**Specific beats general**]] | A card or feature that says something different from a general rule wins for that case. |
 | [[Building a Character\|**Speed**]] | How far a creature can move with an Advance: your folk's Speed plus your class's Speed Modifier. |
-| [[Spells\|**Spell**]] | An Action with the Spell trait, a Path and a School; its bar writes the ranks it needs (Fire 1 • Evocation 1). |
+| [[Spells\|**Spell**]] | An Action with the Spell trait, a Path and a School; its bar writes the Affinities it needs (Fire 1 • Evocation 1). |
 | [[Spellweave\|**Spellweave**]] | A trait: modifies the next [Spell] Action you cast this turn; a casting can only benefit from one [Spellweave] Action. |
 | [[Split\|**Split**]] | A trait: the Action has a Weapon mode and a Power mode, and you choose one each time you use it. |
 | [[Squads\|**Squad**]] | Up to 2 Minions that share one place in the turn order (one Initiative roll); each takes their own whole turn. |

@@ -14,7 +14,7 @@
 <div class="sbr"><span class="lbl">Speed Modifier</span><span>+0</span></div>
 <div class="sbr"><span class="lbl">Modifiers</span><span>Power +2, Arms +1</span></div>
 <div class="sbr"><span class="lbl">Defense points</span><span>1</span></div>
-<div class="sbr"><span class="lbl">Magic</span><span>one Path and two Schools at rank 1</span></div>
+<div class="sbr"><span class="lbl">Magic</span><span>one Path and two Schools at Affinity 1</span></div>
 </div>
 
 The Witch is a debuff caster who layers conditions on key enemies and keeps them running. You open with [[Hexing Stare]] or turn a regular spell into a hex with [[Lay a Hex]], then use [[Hold the Hex]] to extend active hexes while you keep Line of Effect. Once a round, [[Feed on Misery]] adds damage to a spell against a target that already has a negative effect on them. As a caster class, you have no Hallmark Reaction (see [[Hallmarks]]); your spells fill that role.
@@ -30,11 +30,11 @@ The Witch is a debuff caster who layers conditions on key enemies and keeps them
 
 ### Magic
 
-You start at rank 1 in one Path and two Schools of your choice, so you know **three spells** (see [[Getting Magic]]): choose them from [[The First Spells]].
+You start with Affinity 1 in one Path and two Schools of your choice, so you know **three spells** (see [[Getting Magic]]): choose them from [[The First Spells]].
 
 ### Hexes
 
-Your [Witch] Actions are your hexes. [[Hexing Stare]] is always a hex and has the [[Innate]] trait, so you can cast it regardless of your ranks. Your other spells are not hexes unless [[Lay a Hex]] gives them the [Witch] trait.
+Your [Witch] Actions are your hexes. [[Hexing Stare]] is always a hex and has the [[Innate]] trait, so you can cast it whatever your Affinities. Your other spells are not hexes unless [[Lay a Hex]] gives them the [Witch] trait.
 
 @@CARD:Hexing Stare@@
 
@@ -60,4 +60,4 @@ Choose one Combat Talent (see [[Talents]]).
 
 ### Out-of-Combat Spell
 
-Choose one Out-of-Combat Spell whose ranks you meet (see [[Spells]]).
+Choose one Out-of-Combat Spell whose Affinity you meet (see [[Spells]]).
