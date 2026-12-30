@@ -1267,15 +1267,16 @@
     "stretches": [
      {
       "surge": 1,
-      "text": "reduce that damage by 8 instead of 5."
+      "text": "reduce that damage by 8 instead of 5.",
+      "heldLess": 8
      }
     ]
    },
    "foundry": {
     "img": "icons/svg/shield.svg",
     "folder": "Spells",
-    "automation": "silver",
-    "automationNote": "offered by itself when an enemy's [Strike] Action would damage you or an ally (the damage waits); its 1 Surge; Use takes 5 off that damage, after Resistance and a half, before Guard. By hand: the Steadiness, and that the target stands on solid ground. Its Overcast (not at Affinity 1).",
+    "automation": "gold",
+    "automationNote": "offered by itself when an enemy's [Strike] Action would damage you or an ally on solid ground (the damage waits); its 1 Surge; Use takes 5 off that damage (8 with its Overcast), after Resistance and a half, before Guard, and gives +2 Steadiness until that Action is over.",
     "trigger": {
      "moment": "damage",
      "when": [
@@ -1284,14 +1285,31 @@
       "user:enemy",
       {
        "or": [
-        "target:is:self",
-        "target:ally"
+        {
+         "and": [
+          "target:is:self",
+          "self:solid-ground"
+         ]
+        },
+        {
+         "and": [
+          "target:ally",
+          "target:solid-ground"
+         ]
+        }
        ]
       }
      ]
     },
     "reactsTo": "target",
-    "heldLess": 5
+    "heldLess": 5,
+    "version": {
+     "fx": {
+      "all": [
+       "{{fx:Stone Aegis}}"
+      ]
+     }
+    }
    }
   },
   {
@@ -1388,15 +1406,16 @@
     "stretches": [
      {
       "surge": 1,
-      "text": "reduce that damage by 12 instead of 8."
+      "text": "reduce that damage by 12 instead of 8.",
+      "heldLess": 12
      }
     ]
    },
    "foundry": {
     "img": "icons/svg/unconscious.svg",
     "folder": "Spells",
-    "automation": "silver",
-    "automationNote": "offered by itself when an Action's damage would make an ally within 10 squares go Down (the damage waits, their Guard counted); its 1 Surge; Use takes 8 off that damage. By hand: Winded 1, if it kept them up. Its Overcast (not at Affinity 1).",
+    "automation": "gold",
+    "automationNote": "offered by itself when an Action's damage would make an ally within 10 squares go Down (the damage waits, their Guard counted); its 1 Surge; Use takes 8 off that damage (12 with its Overcast), and gives Winded 1 (1 round) if that kept them up.",
     "trigger": {
      "moment": "damage",
      "when": [
@@ -1406,7 +1425,8 @@
      ]
     },
     "reactsTo": "target",
-    "heldLess": 8
+    "heldLess": 8,
+    "keptUpGives": "@Condition[winded|value:1|rounds:1]{Winded 1 (1 round)}"
    }
   },
   {

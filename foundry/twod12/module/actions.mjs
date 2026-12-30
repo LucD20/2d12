@@ -2,7 +2,7 @@ import { tokenPic, picHtml } from "./tokenpic.mjs";   // v0.0.956: a token's pic
 import { triggerNotices } from "./triggers.mjs";
 import { actionSlugOf } from "./facts.mjs";   // v0.0.771 (P1, C8 + C9): the name rules know an Action by
 import { techniqueLock, TECHNIQUE_AT, masteryAfterRoll, masteryAfterCast, techniqueState } from "./mastery.mjs";
-import { areaStretches, stretchCount, withStretches } from "./magic.mjs";
+import { areaStretches, stretchCount, stretchCut, withStretches } from "./magic.mjs";
 import { plainEnrichers } from "./sheetmodel.mjs";
 import { climbDoom } from "./move.mjs";
 import { setQuarry, markWords, markedWord, clearMarkNudge } from "./mark.mjs";
@@ -894,7 +894,7 @@ export async function useAction(actor, item, opts = {}) {
       ui.notifications.warn(`Not affected: ${rch.why.join("; ")}.`);
     }
   }
-  const targetToken = rollsAtOthers ? (aimed[0] ?? null) : selfToken;
+  let targetToken = rollsAtOthers ? (aimed[0] ?? null) : selfToken;   // v0.1.34: let: a Reaction may take the target's place (takesTarget)
   const srcAt = a => (rollsAtOthers && !saveAct && rollsLowest(actor, item, a) ? { ...src, lowest: true } : src);   // v0.0.976 (Quick Study): this creature's lowest Defense
   let dcInfo = computeDC(item, rollsAtOthers ? (targetToken?.actor ?? null) : actor, preAttr, srcAt(targetToken?.actor), actor);
   // the core rework B11 (book, Chapter 6, Break Free): its Check rolls against the Action DC of what holds the creature (the highest; 13 with none)
@@ -1453,6 +1453,7 @@ export async function useAction(actor, item, opts = {}) {
   const sc = effectiveSurge(actor, item, version, { basicKey: basicKey ?? "" });
   const ovData = data.overcast ?? null;
   const ovSurge = Math.max(0, Math.trunc(Number(ovData?.extraSurge)) || 0);
+  const ownCut = stretchCut(item, (ovData?.path ?? []).map(p => p.id));   // v0.1.34 (Stone Aegis: "by 8 instead of 5")
   const surgeCost = sc.cost + ovSurge, surgeWhy = [...sc.changes.map(x => `${x.n < 0 ? "\u2212" : "+"}${Math.abs(x.n)} ${x.name}`), ...(ovSurge > 0 ? [`+${ovSurge} Overcast`] : [])].join(", ");
   const paysSurge = surgeCost > 0 && hasSurge(actor);   // v0.0.937: outside an encounter too (its Surge is the party's Momentum)
   const leftSurge = paysSurge ? surgeSpend(actor.system?.surge, surgeCost) : 0;
@@ -1480,16 +1481,49 @@ export async function useAction(actor, item, opts = {}) {
   // v0.0.684 (E7, the Scoundrel's Heckle; book, Chapter 2, Interrupts: "The target would use a Round or Encounter Action"): in a started combat, an
   // Action that isn't a Reaction is held here, its AP paid, before its roll: the "would use an Action" Interrupts (moment.mjs wouldUse) answer it,
   // and the effects they put on its user for this roll (Heckle's Doomed against one of its targets) join the roll's modifiers
+  let heldLess = [];   // v0.1.34: the damage cuts of who took a target's place, kept on the card (moment.mjs lessOnCard)
   if (game.combat?.started && !it.reaction && !opts.asReaction && !opts.noHold) {
     try {
       const M = await import("./moment.mjs");
       const heldToks = (multi ? perT.map(p => p.token) : aimed).filter(t => t && (t.actor?.uuid ?? "") !== actor.uuid);
       const by = (actor.token ?? actor.getActiveTokens?.()[0]?.document)?.uuid ?? actor.uuid;   // v0.0.987: what is held and whose, for the question of a vs:held Effect
       const heldTargets = heldToks.map(t => ({ uuid: t.document?.uuid ?? t.uuid, actorUuid: t.actor?.uuid ?? "", name: t.name, action: item.name, user: by }));
-      const tActors = heldToks.map(t => t.actor).filter(Boolean), mtraits = rollTraits(rollUse, src, actionSlugOf(item));
+      let tActors = heldToks.map(t => t.actor).filter(Boolean); const mtraits = rollTraits(rollUse, src, actionSlugOf(item));
       const idsNow = () => new Set(modifierList(actor, mtraits, tActors, null, { ap: version.ap }).filter(m => m.match).map(m => String(m.id)));
       const before = idsNow();
-      await M.useMoment(actor, item, { heldTargets, use: { version, traits: mtraits, ap: version.ap, paid: apCost, moved: movesUser(useTraits, version, basicKey), released: Number(bloodPv?.release) > 0, weapon: it.traits.has("weapon") ? previewWeapon : null } });   // v0.1.3 (C8): what this use is
+      const heldBy = await M.useMoment(actor, item, { heldTargets, use: { version, traits: mtraits, ap: version.ap, paid: apCost, moved: movesUser(useTraits, version, basicKey), released: Number(bloodPv?.release) > 0, weapon: it.traits.has("weapon") ? previewWeapon : null } });   // v0.1.3 (C8): what this use is
+      // v0.1.34 (Interpose: "The Action targets you instead of them, whatever its Distance and Line of Effect"): the roll is against their Defense, with
+      // their own rules; what the map gave the roll against the first target (Cover, Range, Flanking, Senses) stays, and nothing is asked again
+      for (const t of isAreaAction || it.area || !rollsAtOthers ? [] : await M.takersOf(heldBy)) {
+        const old = aimed.findIndex(x => (x.document?.uuid ?? x.uuid) === t.from), was = aimed[old]?.actor;
+        if (old < 0 || !was || (multi ? perT.map(p => p.token) : aimed).some(x => x?.actor?.uuid === t.actor.uuid)) continue;
+        const info = computeDC(item, t.actor, preAttr, srcAt(t.actor), actor), uuid = t.token.document?.uuid ?? t.token.uuid;
+        // Favored and Doomed: the old target's own rules no longer count; what the map or a hand gave does
+        const rdC = (data.rd?.creatures ?? []).find(c => c.uuid === was.uuid) ?? null, ownNames = new Set(modifierList(actor, mtraits, [was], null, { ap: version.ap }).filter(m => m.match && String(m.id).startsWith(`${was.uuid}|`)).map(m => m.name));
+        const names = k => (rdC?.[k] ?? []).filter(n => !ownNames.has(typeof n === "string" ? n : n?.name));
+        if (rdC) Object.assign(rdC, { uuid: t.actor.uuid, name: t.token.name, dc: info.dc, favored: names("favored"), doomed: names("doomed") });
+        for (const m of extraMods) if (String(m.id).endsWith(`|${was.uuid}`)) m.id = String(m.id).slice(0, -was.uuid.length) + t.actor.uuid;
+        data.fx = (data.fx ?? []).filter(id => !String(id).startsWith(`${was.uuid}|`)).map(id => (/^syn:/.test(String(id)) && String(id).endsWith(`|${was.uuid}`) ? String(id).slice(0, -was.uuid.length) + t.actor.uuid : id));
+        if (multi) {
+          const p = perT.find(x => x.actorUuid === was.uuid);
+          if (p) Object.assign(p, { token: t.token, uuid, name: t.token.name, label: t.token.name, actor: t.actor, actorUuid: t.actor.uuid, dcInfo: info });
+          const pt = data.perTarget?.[was.uuid];
+          if (pt) { data.perTarget = { ...data.perTarget, [t.actor.uuid]: { ...pt, ...(rdC ? { favored: rdC.favored.length > 0, doomed: rdC.doomed.length > 0 } : {}) } }; delete data.perTarget[was.uuid]; }
+        } else {
+          if (Number(data.dc) === Number(dcInfo.dc)) data.dc = info.dc;   // a DC typed in the window stays
+          dcInfo = info; targetToken = t.token;
+          if (soloVs[0]?.uuid === was.uuid) soloVs[0] = t.actor;
+          const sh = data.rd?.shared;
+          if (rdC && sh) for (const k of ["favored", "doomed"]) if (data[k] === "on" && !(sh[k] ?? []).length && !rdC[k].length) data[k] = undefined;
+        }
+        try { aimed[old].setTarget?.(false, { user: game.user, releaseOthers: false, groupSelection: true }); t.token.setTarget?.(true, { user: game.user, releaseOthers: false, groupSelection: true }); } catch (e) { /* no map */ }
+        aimed = aimed.filter((x, k) => k === old || x.actor?.uuid !== t.actor.uuid).map(x => (x.actor?.uuid === was.uuid ? t.token : x));
+        if (t.n > 0) heldLess.push({ uuid, actorUuid: t.actor.uuid, name: t.name, n: t.n });
+        steps = stepsAt(Number(data.ap));
+        tActors = tActors.map(x => (x.uuid === was.uuid ? t.actor : x));
+        const now = idsNow();
+        data.fx = data.fx.filter(id => !before.has(String(id)) || now.has(String(id)));   // yours that held for the old target alone
+      }
       const gained = [...idsNow()].filter(id => !before.has(id) && !(data.fx ?? []).includes(id));
       if (gained.length) data.fx = [...(data.fx ?? []), ...gained];
     } catch (e) { console.warn("twod12 | the would-use moment", e); }
@@ -1859,6 +1893,8 @@ export async function useAction(actor, item, opts = {}) {
   // v0.1.3 (C4, H10): all that is known of this use, for the rules that answer it (automation.mjs afterUseRules); moved (v0.0.788): action:moved-user
   const used = { traits: rollTraits(rollUse, src, actionSlugOf(item)), ap: version.ap, weapon: isWeapon ? weapon ?? previewWeapon : null, reaction: asRx, released: Number(blood?.release) > 0, moved: movesUser(useTraits, version, basicKey), on: partiesOf(actor, shownTargets, targetObjs) };   // v0.1.8: on, its targets, each asked by itself
   try { await (await import("./automation.mjs")).applyAfterActionMoments(actor, item, apCost, used); } catch (e) { console.warn("twod12 | after an Action", e); }
+  let answers = {};   // v0.1.34: whose Action this Reaction answered, for the Effects that end with it (bonus.mjs endAnswered)
+  if (opts.triggerUuid) { try { const d = await fromUuid(opts.triggerUuid), who = d?.documentName === "Actor" ? d : d?.actor; if (who?.uuid) answers = { answers: who.uuid }; } catch (e) { /* unknown */ } }
   const logId = foundry.utils?.randomID?.() ?? "";   // v0.0.597: the Encounter Log's line of this use (a retarget renames its targets)
   const animModLabel = String(src?.chip ?? "").replace(/\s*[+\u2212-]\s*\d+$/, "") || "Modifier";
   const rollAnim = mres
@@ -1907,6 +1943,7 @@ export async function useAction(actor, item, opts = {}) {
           drawnWeaponId,
           thrown: !!wUse?.thrown,   // v0.0.407 (book, Chapter 15, Thrown): thrown, its [W] deals 1 less on Tiers 2 and 3
           mode: opts.splitMode ?? "",
+          ...(heldLess.length ? { heldLess } : {}), ...(ownCut ? { cut: ownCut } : {}),   // v0.1.34: a target's place taken; a stretch's own damage cut
           triggerUuid: opts.triggerUuid ?? "",   // v0.0.409: a Reaction's triggering creature (@Condition[...|to:trigger])
           heldTargets: opts.heldTargets ?? [],   // v0.0.684 (E7): an Interrupt on "would use an Action": that Action's targets (an @Effect chip's vs:held)
           smiteMore,   // v0.0.409 (Smite): the Reaction Point spent for 1 more Smite die
@@ -2001,7 +2038,8 @@ export async function useAction(actor, item, opts = {}) {
       }
     }
     const auto = version.fx.all.filter(x => x.mode === "auto" && !zoneSkip.has(x.uuid)).map(x => x.uuid);
-    if (auto.length) await applyEffects(auto, isSelf ? [actor.uuid] : targets.map(t => t.uuid), { ...originInfo(actor.uuid), srcName: item.name, escalation: escCost > 0, ...echoRounds(ovData?.echo), ...safeOnly(ovData?.safe), ...(src.kind ? { mod: Number(src.mod) || 0 } : {}), cause: { actionName: item.name, ap: version.ap, traits: keptTraits } });   // v0.0.742: its context (no Tier)
+    // onSelf (v0.1.34): a Reaction for "you or an ally", used for yourself
+    if (auto.length) await applyEffects(auto, isSelf || (opts.onSelf && !targets.length) ? [actor.uuid] : targets.map(t => t.uuid), { ...originInfo(actor.uuid), srcName: item.name, escalation: escCost > 0, ...echoRounds(ovData?.echo), ...safeOnly(ovData?.safe), ...(src.kind ? { mod: Number(src.mod) || 0 } : {}), cause: { actionName: item.name, ap: version.ap, traits: keptTraits, ...answers } });   // v0.0.742: its context (no Tier)
     // v0.0.260 (Lucas, Double Shot): the granted uses an applied effect brings are buttons on the card, one per use (freeuse.mjs)
     if (auto.length && cmsg) await attachGrantCard(cmsg, actor, auto);
   }
@@ -2144,7 +2182,7 @@ export async function useAction(actor, item, opts = {}) {
     const autoFor = (t, bon) => [...(t >= 2 ? (version.fx?.all ?? []) : []), ...(ridesOn(t) ? [] : (version.fx?.[`t${t}`] ?? [])), ...(bon ?? []).filter(b => b.fxUuid).map(b => ({ uuid: b.fxUuid, mode: "auto" }))]
       .filter(x => x.mode === "auto").map(x => x.uuid);
     const how0 = { ...originInfo(actor.uuid), ...echoRounds(ovData?.echo), ...safeOnly(ovData?.safe), srcName: item.name, escalation: escCost > 0, ...(src.kind ? { mod: Number(src.mod) || 0 } : {}) };   // mod: the Action DC (11 + mod) of what it applies
-    const how = t => ({ ...how0, cause: { actionName: item.name, tier: t, ap: version.ap, traits: keptTraits } });   // v0.0.742: its context, the Tier each creature got
+    const how = t => ({ ...how0, cause: { actionName: item.name, tier: t, ap: version.ap, traits: keptTraits, ...answers } });   // v0.0.742: its context, the Tier each creature got
     // v0.0.748 (Lucas on v0.0.747: "Effects are being placed before Dice so Nice animations finish"): the Effects and conditions a Tier gives
     // wait for the dice, as its squares do (v0.0.728)
     try { await (await import("./rollanim.mjs")).whenRevealed(cmsg?.id); } catch (e) { /* no animation */ }

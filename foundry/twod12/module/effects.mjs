@@ -480,7 +480,8 @@ export function causeFrom(origin) {
   const c = origin?.cause ?? {}, n = v => (v === null || v === undefined || v === "" || !Number.isFinite(Number(v)) ? null : Math.trunc(Number(v)));
   const tier = n(c.tier);
   return { originUuid: String(origin?.actorUuid ?? ""), actionName: srcNameOf(c.actionName ?? origin?.srcName), tier: tier > 0 ? Math.min(3, tier) : 0, ap: n(c.ap),
-    traits: [...new Set([...(iter(c.traits) ? c.traits : iter(origin?.traits) ? origin.traits : [])].map(String).filter(Boolean))] };
+    traits: [...new Set([...(iter(c.traits) ? c.traits : iter(origin?.traits) ? origin.traits : [])].map(String).filter(Boolean))],
+    ...(c.answers ? { answers: String(c.answers) } : {}) };   // v0.1.34: whose Action the Reaction that gave it answered
 }
 /** v0.0.750 (stage 5): does an Effect's rule or ending name its aim (the creature it is aimed at: flags.twod12.aimUuid)? */
 export const namesAim = (rules, ends = {}) => JSON.stringify([rules ?? [], ends ?? {}]).includes(":aim\"");

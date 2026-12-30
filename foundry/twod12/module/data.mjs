@@ -518,6 +518,9 @@ export class ActionData extends foundry.abstract.TypeDataModel {
       trigger: new ObjectField(), reactsTo: choice({ user: "The triggering creature", target: "The creature it is done to", self: "You", pick: "A creature you pick", group: "You and each ally" }, "user"),
       heldDamage: choice({ "": "None", halve: "The creature takes half (rounded up)", halveVigor: "The creature takes half of the Vigor part (rounded up)", shareHalf: "Half to you (rounded up)", shareHalfUnresisted: "Half to you (rounded up), past your Resistance and Immunity" }, ""),
       heldLess: int(0, 0),   // v0.1.32 (Lucas: "Build the damage cut"): a used Interrupt lowers the damage it holds by this much (minimum 0); with a share, its user's part
+      // v0.1.34 (Lucas: "Build all five"): takesTarget: a used Interrupt at "an Action would be used" makes its user the target instead of the creature it is
+      // used on (heldLess is then that Action's damage to them); keptUpGives: what a damage cut that keeps a creature from going Down gives them (chips)
+      takesTarget: bool(), keptUpGives: str(),
       // v0.0.899 (Lucas, 2026-12-21, the Pyre Guard's Not One Step, "build the movement stop"): a movement Reaction whose roll, on this Tier or
       // more, disrupts the triggering creature's movement (book, Chapter 2, Disrupting Actions): it ends in the square where the Reaction came
       disruptsMove: choice({ "": "None", t2: "On a Tier 2 or 3, its movement ends", t3: "On a Tier 3, its movement ends" }, ""),
@@ -559,7 +562,8 @@ export class ActionData extends foundry.abstract.TypeDataModel {
       // Special after it; the card draws them under their labels (an old card's prose stays the description)
       structure: bool(), lines: new ArrayField(new SchemaField({ label: str(), text: str() })), special: str(),
       // v0.0.952 (Lucas): a spell's Overcast (magic.mjs): the School's stretches it may buy, and its own: the Surge, the words, the Tiers it adds to and what it gives them
-      overcast: new SchemaField({ school: new ArrayField(str()), stretches: new ArrayField(new SchemaField({ surge: int(1, 1), text: str(), tiers: new ArrayField(int(1, 1)), gives: str() })) }),
+      overcast: new SchemaField({ school: new ArrayField(str()), stretches: new ArrayField(new SchemaField({ surge: int(1, 1), text: str(), tiers: new ArrayField(int(1, 1)), gives: str(), heldLess: int(0, 0) })) }),   // heldLess (v0.1.34): the damage cut this stretch gives instead of the card's
+     
       marksTarget: bool(), markKind: str(),   // v0.0.409 (pack F2): "judge": the mark is Judged (Judge: it counts as Profane for its marker)
       basicAttack: bool(),   // v0.0.216 (Lucas): an NPC's Basic attack: used when an Action calls for a Weapon Attack (NPCs have none)
       basicRating: choice({ terrible: "Terrible", low: "Low", medium: "Medium", high: "High", extreme: "Extreme" }, "medium"),   // v0.0.291 (PACK NPC-SHEET): the Basic attack's rating (the Bestiary's suggested average; the dice stay the GM's)

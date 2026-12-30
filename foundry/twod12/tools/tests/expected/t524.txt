@@ -1,11 +1,11 @@
 --- 1. every shipped Reaction: its sentence and its lines (frozen)
-the shipped Reactions read: true (23)
+the shipped Reactions read: true (22)
 Bear the Blow: A creature would deal damage, from the Action itself, against the creature they Bound, adjacent to them.
    [is] an Interrupt (before it happens) | [on] a creature would deal damage | [if] from the Action itself | the target is the creature they Bound | the target is adjacent to them | [used on] the creature it is done to | [holds] half to you (rounded up), past your Resistance and Immunity | your part is 3 less (minimum 0) | [card] An Action would damage your Bound Ally.
 Bulwark of Faith: An enemy would deal damage with a [Strike] Action, from the Action itself, against an ally.
    [is] an Interrupt (before it happens) | [on] a creature would deal damage | [if] with a [Strike] Action | from the Action itself | the creature is an enemy | the target is an ally | [used on] the creature it is done to | [card] An enemy's [Strike] Action would damage the target.
 Death's Reprieve: A creature would deal damage, from the Action itself, against an ally, that makes them Down.
-   [is] an Interrupt (before it happens) | [on] a creature would deal damage | [if] from the Action itself | the target is an ally | that makes them Down | [used on] the creature it is done to | [holds] the damage is 8 less (minimum 0) | [card] An Action's damage would bring the target's total damage to their Health Pool or more.
+   [is] an Interrupt (before it happens) | [on] a creature would deal damage | [if] from the Action itself | the target is an ally | that makes them Down | [used on] the creature it is done to | [holds] the damage is 8 less (minimum 0) | [then] if this keeps them from going Down: Winded 1 (1 round) | [card] An Action's damage would bring the target's total damage to their Health Pool or more.
 Eclipse: An enemy would use a [Spell] Action.
    [is] an Interrupt (before it happens) | [on] a creature would use an Action | [if] with a [Spell] Action | the creature is an enemy | [used on] the triggering creature | [card] The target would cast a spell you notice that you can Counter.
 Hearth's Warmth: A creature would deal damage, against them, by a creature that isn't an ally.
@@ -13,9 +13,7 @@ Hearth's Warmth: A creature would deal damage, against them, by a creature that 
 Heckle: An enemy that can hear them would use an Action, a Round Action or an Encounter Action, that isn't a Reaction.
    [is] an Interrupt (before it happens) | [on] a creature would use an Action | [if] a Round Action | [or] an Encounter Action | [unless] a Reaction | [if] the creature is an enemy | the creature can hear them | [used on] the triggering creature | [card] The target would use a Round or Encounter Action (not a Reaction).
 Interpose: An enemy would use an Action, not with a [Area] Action, against an ally.
-   [is] an Interrupt (before it happens) | [on] a creature would use an Action | [unless] with a [Area] Action | [if] the creature is an enemy | the target is an ally | [used on] the creature it is done to | [card] An enemy uses an Action with no [Area] trait that targets the target and not you.
-Interposed Blow: An enemy would deal damage, from the Action itself, against them.
-   [is] an Interrupt (before it happens) | [on] a creature would deal damage | [if] from the Action itself | the creature is an enemy | against them | [used on] you | [holds] the damage is 3 less (minimum 0) | [card] The enemy whose Action you stepped in front of would damage you.
+   [is] an Interrupt (before it happens) | [on] a creature would use an Action | [unless] with a [Area] Action | [if] the creature is an enemy | the target is an ally | [used on] the creature it is done to | [holds] its damage to you is 3 less (minimum 0) | [then] the Action targets you instead of them | [card] An enemy uses an Action with no [Area] trait that targets the target and not you.
 Judge: The creature they Judged goes Down.
    [is] a Trigger (after it happens) | [on] a creature becomes Bloodied or Strained, or goes Down | [if] the target is the creature they Judged | that makes them Down | [used on] a creature you pick | [card] none: the sentence above is shown
 Living Stone: A creature would deal damage with a [Strike] Action, from the Action itself, against them, while they have Living Stone Earth Gate.
@@ -28,8 +26,8 @@ Push Through: They would gain an Effect, that would give them Daunted, that woul
    [is] an Interrupt (before it happens) | [on] a creature would gain an Effect | [if] against them | that would give them Daunted | [or] that would give them Dazed 1 | [or] that would give them Exhausted 1 | [or] that would give them Slowed 1 | [if] that would last 1 round at most | [used on] you | [holds] one of them isn't put on (you choose) | [card] You would gain Daunted, Dazed 1, Exhausted 1 or Slowed 1, and it would last 1 round at most: until the end of a turn, for 1 round, or with no duration of its own (Dazed, a card's Slowed). A condition that lasts while you are inside an area isn't one.
 Rebuke: An enemy within 2 squares moves.
    [is] a Trigger (after it happens) | [on] a creature moves | [if] the creature is an enemy | the creature is within 2 squares | [used on] the triggering creature | [card] An enemy within 2 squares of you moves.
-Rooted Line: A creature would be moved by Forced Movement, against them or against an ally and within their Reach.
-   [is] an Interrupt (before it happens) | [on] a creature would be moved by Forced Movement | [if] against them or the target is an ally and the target is within their Reach | [used on] you and each ally | [card] A target would be moved by Forced Movement.
+Rooted Line: A creature would be moved by Forced Movement, against them, or against an ally and within their Reach.
+   [is] an Interrupt (before it happens) | [on] a creature would be moved by Forced Movement | [if] against them, or the target is an ally and the target is within their Reach | [used on] you and each ally | [card] A target would be moved by Forced Movement.
 Shield of Faith: The creature they Judged would deal damage with a [Strike] Action, from the Action itself, against an ally.
    [is] an Interrupt (before it happens) | [on] a creature would deal damage | [if] with a [Strike] Action | from the Action itself | the creature is the creature they Judged | the target is an ally | [used on] the creature it is done to | [holds] the creature takes half (rounded up) | [card] The creature you Judged would damage the target with a [Strike] Action.
 Shield Wall: A creature would use a [Strike] Action, against an ally, while they have Raised Shield.
@@ -38,8 +36,8 @@ Slip Away: An enemy adjacent to them ends their turn.
    [is] a Trigger (after it happens) | [on] a creature ends their turn | [if] the creature is an enemy | the creature is adjacent to them | [used on] the triggering creature | [card] An enemy ends their turn adjacent to you.
 Snap Shot: An enemy would enter a square adjacent to them.
    [is] an Interrupt (before it happens) | [on] a creature would enter a square | [if] the creature is an enemy | the creature is adjacent to them | [used on] the triggering creature | [card] The target would enter a square adjacent to you.
-Stone Aegis: An enemy would deal damage with a [Strike] Action, from the Action itself, against them or against an ally.
-   [is] an Interrupt (before it happens) | [on] a creature would deal damage | [if] with a [Strike] Action | from the Action itself | the creature is an enemy | against them | [or] the target is an ally | [used on] the creature it is done to | [holds] the damage is 5 less (minimum 0) | [card] An enemy's [Strike] Action would damage the target.
+Stone Aegis: An enemy would deal damage with a [Strike] Action, from the Action itself, against them and while they're on solid ground, or against an ally and on solid ground.
+   [is] an Interrupt (before it happens) | [on] a creature would deal damage | [if] with a [Strike] Action | from the Action itself | the creature is an enemy | against them and while they're on solid ground, or the target is an ally and the target is on solid ground | [used on] the creature it is done to | [holds] the damage is 5 less (minimum 0) | [card] An enemy's [Strike] Action would damage the target.
 Stone Blood: A creature deals damage with a [Melee, Strike] Action, from the Action itself, against them.
    [is] a Trigger (after it happens) | [on] a creature deals damage | [if] with a [Melee] Action | with a [Strike] Action | from the Action itself | against them | [used on] you | [card] A [Melee, Strike] Action damages you.
 Take the Opening: An ally deals damage with a [Strike] Action, from the Action itself, against an enemy, that makes them Bloodied, that makes them Strained or from a Tier 3.
@@ -71,15 +69,15 @@ held lines: an Interrupt's, at its moment; a movement Reaction is offered disrup
    encounterStart: not offered (nothing opens it)
    turnStart: 30 families
    turnEnd: 30 families
-   actionUse: 56 families
-   actionRoll: 56 families
-   damage: 54 families
-   stateChange: 54 families
+   actionUse: 57 families
+   actionRoll: 57 families
+   damage: 55 families
+   stateChange: 55 families
    movement: 30 families
    entering: 30 families
-   forcedMovement: 48 families
-   save: 48 families
-   effectGain: 52 families
+   forcedMovement: 49 families
+   save: 49 families
+   effectGain: 53 families
 no offered term is refused: true 
 a role its moment lacks: not offered, and refused: true 
    a Tag picked: {"fam":"user:tag","ws":"trigger","mode":"","i":-1,"op":"atLeast","n":2,"roles":null} | then goblin: {"system.trigger":{"moment":"movement","when":["user:enemy",{"atMost":["user:distance",2]},"user:tag:goblin"]}}

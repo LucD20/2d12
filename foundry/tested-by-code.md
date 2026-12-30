@@ -9,6 +9,17 @@ real Foundry (a size, a drag, a sound, a second screen): `live-tests/` does it t
 
 ## Tested by code
 
+### n1040-takes-target · v0.1.34 · A Reaction that takes the target's place, and four more settings
+Setup: A fight with an **Orc Warrior**, **Durgan (level 1)**, **Aveline (level 1)**, who has **Interpose**, and **Kaela (level 1)**, who has **Stone Aegis** and **Death's Reprieve** (Actions compendium).
+Do: Have the orc use a Strike on Durgan, and use Interpose in the Reactions window.
+Expect: The orc's card names Aveline, against her Defense. Its damage to her is 3 less; another Action's isn't.
+Do: Target Durgan and Aveline with one Action.
+Expect: Interpose isn't offered.
+Do: Hit Durgan with a Strike and use Stone Aegis, then again with its Overcast.
+Expect: 5 less, then 8. Durgan has the Stone Aegis Effect (+2 Steadiness) until the orc starts another Action or the turn ends. A flying ally gets no offer.
+Do: Bring Durgan to 5 from Down, hit them for 10, and use Death's Reprieve.
+Expect: Durgan stays up, Winded 1. Hit for 15 instead, they go Down, with no Winded; with its Overcast they stay up.
+
 ### n1039-damage-cut · v0.1.32 · A Reaction that lowers the damage
 Setup: A fight with an **Orc Warrior**, **Durgan (level 1)**, **Aveline (level 1)** and **Kaela (level 1)**, who has **Stone Aegis** and **Death's Reprieve** (Actions compendium).
 Do: Hit Durgan with the orc's Strike for 15, and use Stone Aegis in the Reactions window.

@@ -87,8 +87,8 @@
    "foundry": {
     "img": "icons/svg/shield.svg",
     "folder": "Talents (playtest)",
-    "automation": "silver",
-    "automationNote": "offered by itself when an enemy uses an Action against an ally within 2 squares (held); its 1 Surge, the Advance 1 and swap squares buttons, and the Interpose Effect on you until the end of the turn: when that enemy's damage would land on you, the Reactions window offers Interposed Blow (0R, 3 less). By hand: that the Action has no Area and doesn't target you too, and the Action's new target (you).",
+    "automation": "gold",
+    "automationNote": "offered by itself when an enemy uses an Action with no Area against an ally within 2 squares, and not you (the Action waits); its 1 Surge; the Action then targets you, its roll is against your Defense, and its damage to you is 3 less. The Advance 1 and swap squares are buttons.",
     "trigger": {
      "moment": "actionUse",
      "when": [
@@ -100,13 +100,8 @@
      ]
     },
     "reactsTo": "target",
-    "version": {
-     "fx": {
-      "all": [
-       "{{fx:Interpose}}"
-      ]
-     }
-    }
+    "takesTarget": true,
+    "heldLess": 3
    }
   },
   {

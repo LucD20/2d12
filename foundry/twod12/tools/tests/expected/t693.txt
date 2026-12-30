@@ -4,7 +4,7 @@ ok   the DC's note names it: true
 ok   '−3 to every Defense against its origin', rolls against its lowest Defense: the origin's, another's: [-3,0]
 ok   'unless the attacker is Bloodied', by a healthy attacker: 1
 ok   by a Bloodied one: [true,0]
-ok   the three rolls pass their roller: 3
+ok   the rolls pass their roller (v0.1.34: the fourth, a target whose place was taken): 4
 --- 2. Steadiness
 ok   '+1 to every Defense' and '+1 Steadiness': only the second counts: [1,["Rooted"]]
 ok   a Defense counts the first: 1

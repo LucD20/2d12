@@ -50,7 +50,7 @@ export const PART_NEW = {
   criticalText: () => "", effectsText: () => "",
   // the endings (final-spec 2.2, Ends)
   duration: () => ({ until: "rounds", rounds: 1 }), save: () => ({ attribute: "betterOfBodyInstinct", dc: 13, rolled: "endOfTurn", onTier2: "ends" }), originBecomes: () => ["down"],
-  theyUseAction: () => true, theyRoll: () => true, theyLeaveSquare: () => true, originStopsThreatening: () => true, theyGainHigherGuard: () => true,
+  theyUseAction: () => true, theyRoll: () => true, theyLeaveSquare: () => true, originStopsThreatening: () => true, theyGainHigherGuard: () => true, answeredActionOver: () => true,
   originSustains: () => ({ ap: 1 }),
   someoneEndsIt: () => ({ who: "origin", ap: 1 }), originPlacesAgain: () => true
 };
@@ -417,7 +417,10 @@ export const TRIGGER_LINES = [
   L("moment", "on", "The moment", { paths: ["trigger.moment"], pre: true, head: true, words: s => momentWords(momentOf(s), kindOf(s)) }),
   L("reactsTo", "used on", "Who it is used on", { head: true, applies: s => !!momentOf(s), words: s => (R.REACTS_TO[s.reactsTo ?? "user"] ?? String(s.reactsTo)).toLowerCase() }),
   L("heldDamage", "holds", "What it does to the damage it holds", { applies: s => kindOf(s) === "interrupt" && momentOf(s) === "damage", seed: () => ({ heldDamage: "halve" }), words: s => (R.HELD_DAMAGE[s.heldDamage] ?? s.heldDamage).replace(/^./, c => c.toLowerCase()) }),
-  L("heldLess", "holds", "Lowers the damage it holds", { applies: s => kindOf(s) === "interrupt" && momentOf(s) === "damage", seed: () => ({ heldLess: 3 }), words: s => R.heldLessW(s).replace(/^./, c => c.toLowerCase()) }),   // v0.1.32
+  L("heldLess", "holds", "Lowers the damage it holds", { applies: s => kindOf(s) === "interrupt" && (momentOf(s) === "damage" || !!s.takesTarget), seed: () => ({ heldLess: 3 }), words: s => R.heldLessW(s).replace(/^./, c => c.toLowerCase()) }),   // v0.1.32
+  // v0.1.34: "The Action targets you instead of them" (Interpose); "If this keeps them from going Down, they are…" (Death's Reprieve)
+  L("takesTarget", "then", "You take the target's place", { applies: s => kindOf(s) === "interrupt" && momentOf(s) === "actionUse", seed: () => ({ takesTarget: true, reactsTo: "target" }), words: () => "the Action targets you instead of them" }),
+  L("keptUpGives", "then", "What keeping them up gives", { applies: s => kindOf(s) === "interrupt" && momentOf(s) === "damage" && s.heldLess > 0 && JSON.stringify(s.trigger?.when ?? []).includes('"target:becomes:down"'), seed: () => ({ keptUpGives: "@Condition[winded|value:1|rounds:1]{Winded 1 (1 round)}" }), words: s => `if this keeps them from going Down: ${R.plainText(s.keptUpGives.replace(/@\w+\[[^\]]*\]\{([^}]*)\}/g, "$1"))}` }),
   L("disruptsMove", "then", "What its hit does to the movement", { applies: s => ["movement", "entering"].includes(momentOf(s)), seed: () => ({ disruptsMove: "t3" }), words: s => (R.DISRUPTS_MOVE[s.disruptsMove] ?? s.disruptsMove).replace(/^./, c => c.toLowerCase()) }),   // v0.0.899 (Not One Step)
   L("heldEffects", "holds", "What it does to the Effects it holds", { applies: s => kindOf(s) === "interrupt" && momentOf(s) === "effectGain", seed: () => ({ heldEffects: "preventOne" }), words: s => (R.HELD_EFFECTS[s.heldEffects] ?? s.heldEffects).replace(/^./, c => c.toLowerCase()) }),
   // v0.0.868 (E14): the other moments it may come at (`also`), shown when set; written in the code view ({ }), taken out here
@@ -425,7 +428,7 @@ export const TRIGGER_LINES = [
   L("triggerText", "card", "The card's line", { head: true, words: s => R.plainText(s.triggerText ?? "") || "none: the sentence above is shown" })
 ];
 export const triggerLineOf = key => TRIGGER_LINES.find(l => l.key === key) ?? null;
-const trigHas = (l, s) => l.paths.some(p => { const v = sysGet(s, p); return v !== undefined && v !== null && v !== "" && v !== 0; });   // 0: heldLess unset
+const trigHas = (l, s) => l.paths.some(p => { const v = sysGet(s, p); return v !== undefined && v !== null && v !== "" && v !== 0 && v !== false; });   // 0, false: heldLess, takesTarget unset
 /** The trigger's lines shown (the heads that apply, the held lines set) and the ones "+ Add" offers. s: the Action's system (plain). */
 export function triggerParts(s = {}) {
   const shown = TRIGGER_LINES.filter(l => (l.head ? l.applies(s) : trigHas(l, s)));

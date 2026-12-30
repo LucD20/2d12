@@ -89,6 +89,8 @@ export async function applyToActor(actor, a, opts = {}) {
       lowered(M.lowerHeld(a, r.less, opts.guardFirst === "M" ? "M" : "B"));   // v0.1.32 (Stone Aegis): after the half, before the Guard
     } catch (e) { console.warn("twod12 | moment", e); }
   }
+  // v0.1.34 (Interpose: "its damage to you is reduced by 3"): what the Action's card says of its damage to this creature
+  if (M && !opts.shared && a.B.l + a.B.n + a.M.l + a.M.n > 0) { try { lowered(M.lowerHeld(a, M.lessOnCard(from, actor), opts.guardFirst === "M" ? "M" : "B")); } catch (e) { console.warn("twod12 | a target's place taken", e); } }
   const d = actor.system.damage, upd = {}, early = {};
   // v0.0.616 (Lucas, 2026-12-03: "DId we remove the rules of keeping AP?"): the Guard of the kept AP (v0.0.243, system.apGuard) is gone with its
   // rule (v0.0.535; book, Chapter 2, Unspent AP: "Nothing else comes of them"): one Guard, system.guard
@@ -111,7 +113,7 @@ export async function applyToActor(actor, a, opts = {}) {
   if (Object.keys(early).length) await writeDamage(actor, early);
   // v0.0.771 (the Effect redesign, stage 7b): what the damage would make of the creature once the Guard is counted (Bloodied, Strained, Down):
   // the Interrupts whose terms ask it are offered now (v0.0.775: not the creature's own fall, a Last Gasp Trigger once it lands); nothing is saved by them (the old "would go Down" stop left with its moment)
-  let downing = false; const cuts2 = [];   // cuts2: what the Reactions to "would go Down" took off
+  let downing = false, keptUp = []; const cuts2 = [];   // cuts2: what the Reactions to "would go Down" took off
   // the Bestiary's rebuild: a Minion's ticks are counted before its "would go Down" moment (its Pool is its ticks)
   let tickUpd = actor.system?.isMinion ? await minionTicksOf(actor, a, { ...opts, tickCuts }).catch(e => { console.warn("twod12 | a Minion's ticks", e); return {}; }) : {};
   // the audit, F1-003: a Minion's state from its ticks, before and after this damage (roundrules.mjs minionState, as its sheet reads it)
@@ -131,7 +133,9 @@ export async function applyToActor(actor, a, opts = {}) {
       g = absorbGuardIgnoring(actor.system.guard, { B: { ...full.B }, M: { ...full.M } }, opts.ignoresGuard ?? 0, first);
       a.B = { ...g.a.B }; a.M = { ...g.a.M };
       if (actor.system?.isMinion) { delete a.ticks; delete a.ticksFrom; tickUpd = await minionTicksOf(actor, a, { ...opts, tickCuts }); tickState = await minionStates(actor.system, a, tickUpd); }
+      const fell = downing;
       downing = !!M?.wouldGoDown(actor, a);
+      if (fell && !downing) keptUp = (dm.less ?? []).filter(x => x.gives);   // v0.1.34 (Death's Reprieve): "If this keeps the target from going Down"
     }
   } catch (e) { console.warn("twod12 | moment", e); }
   // v0.0.915 (Lucas, n880-guard-ignored: "clicking on the ledger should show it"): the ledger after Apply names the Guard ignored too, at 0 when
@@ -174,6 +178,12 @@ export async function applyToActor(actor, a, opts = {}) {
   // v0.0.272: the damage landed: the Triggers of these moments are offered now (they hold nothing)
   // v0.1.9: with other creatures of the same Action (opts.landed: ccdamage.mjs applyRows), once all of its damage has landed
   try { const x = { actor, dealt: a.B.l + a.B.n + a.M.l + a.M.n, from, wentDown: downing, extra: { pools: poolsDealt, subtypes, state: stateAfter, before: stateBefore } }; if (opts.landed) opts.landed.push(x); else M?.landedMoments([x]); } catch (e) { console.warn("twod12 | moment", e); }
+  if (keptUp.length) {
+    try {
+      const { runAfter } = await import("./inline.mjs"), uuid = (actor.token ?? actor.getActiveTokens?.()[0]?.document)?.uuid ?? actor.uuid;
+      for (const x of keptUp) { const by = await fromUuid(x.uuid); await runAfter(x.gives, { actor: by?.documentName === "Actor" ? by : by?.actor ?? null, targets: [{ uuid, name: actor.name }], source: x.name }); }
+    } catch (e) { console.warn("twod12 | what keeping them up gives", e); }
+  }
   // v0.0.294 (brief section 13): a held damage landed: the Reactions' cards on this creature unlock their "After the damage" step (Bulwark of Faith's Slide)
   if (rxIds[0]) { try { const { afterLanded } = await import("./noroll.mjs"); await afterLanded(actor); } catch (e) { console.warn("twod12 | After the damage", e); } }
   return g.taken;

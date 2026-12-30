@@ -471,6 +471,7 @@ export async function collectTriggered(ev) {
         const hurt = t => ({ "self:damaged:target": () => { const h = t.actor?.getFlag?.("twod12", "hurtBy"); return !!h && (h.by ?? []).includes(actor.uuid); } });
         const res = RQ.triggerTest(when, mf, { rel: hurt });
         if (res.answer !== "holds") { misses.push({ actor, item, why: res.miss?.words ?? res.answer }); continue; }
+        if (item.system.takesTarget && targets.some(t => t.actor.uuid === actor.uuid)) { misses.push({ actor, item, why: "the Action targets them already" }); continue; }   // v0.1.34 (Interpose: "and not you")
         const self = { actor, token: tk, at: tk, side: null, distance: 0 };
         // v0.0.993 (Lucas: "I want players to be able to toggle when a reaction should be offered"): against the enemy that sets it off; when an ally or
         // the creature itself does, the enemy it is done to (offer.mjs)
@@ -863,7 +864,7 @@ async function resolveStack(L) {
       let it = null; try { const d = await fromUuid(r.actorUuid); it = (d?.documentName === "Actor" ? d : d?.actor)?.items?.get?.(r.itemId) ?? null; } catch (e) { it = null; }
       if (disruptsAt(it?.system, r.out.tier)) { try { r.out.disrupted = await disruptMove(st, it); } catch (e) { console.warn("twod12 | a disrupted movement", e); } }
     }
-    used.push({ moment: r.moment, actorUuid: r.actorUuid, itemId: r.itemId, ok: !!res.ok, subjectUuid: r.subjectUuid ?? "" });
+    used.push({ moment: r.moment, actorUuid: r.actorUuid, itemId: r.itemId, ok: !!res.ok, subjectUuid: r.subjectUuid ?? "", targetUuid: r.targetUuid ?? "", tokenUuid: r.tokenUuid ?? "", less: Number(res.less) || 0 });
   }
   if (st.hold && st.base?.face?.actorUuid && sourceDown(st)) st.base.never = true;
   st.resolving = false; st.done = true; st.resolvedAt = Date.now(); st.at = -1;
@@ -1104,7 +1105,7 @@ export async function runHere(data) {
   let ok = false;
   try {
     const { useAction } = await import("./actions.mjs");
-    ok = (await useAction(actor, item, { triggerUuid: data.sourceUuid || "", notEngagedBy: data.notEngagedBy || "", heldTargets: data.heldTargets ?? [], ...(data.byItself ? { skipDialog: true, byItself: true } : {}), ...(rxUse ? { asReaction: true, free: ap0 === 0, ap: ap0 } : {}) })) === true;
+    ok = (await useAction(actor, item, { triggerUuid: data.sourceUuid || "", notEngagedBy: data.notEngagedBy || "", heldTargets: data.heldTargets ?? [], ...(selfRx && item.system.reactsTo === "target" ? { onSelf: true } : {}), ...(data.byItself ? { skipDialog: true, byItself: true } : {}), ...(rxUse ? { asReaction: true, free: ap0 === 0, ap: ap0 } : {}) })) === true;
     if (ok) {
       const card = game.messages.contents.slice(-8).reverse().find(m => !before.has(m.id) && m.getFlag?.(F, "grantCard")?.actorUuid === actor.uuid);   // the card this use just posted
       const g = card?.getFlag(F, "grantCard")?.effects?.[0];
@@ -1133,7 +1134,8 @@ export async function runHere(data) {
   // v0.0.281 (Lucas: two Opportunity Attacks read "not used"): its card was posted, so it was used, whatever useAction returned
   if (!ok && fresh.some(m => (m.getFlag?.(F, "action") ?? m.flags?.[F]?.action)?.actorUuid === actor.uuid)) ok = true;
   const { tier, crit } = tierFromCards(fresh, actor.uuid, tdoc?.uuid ?? "");
-  return { ok, tier, crit };
+  const less = Math.max(0, ...fresh.map(m => m.getFlag?.(F, "action") ?? m.flags?.[F]?.action).filter(a => a?.actorUuid === actor.uuid && a.itemId === item.id).map(a => Number(a.cut) || 0));   // v0.1.34: a stretch's own damage cut
+  return { ok, tier, crit, less };
 }
 /** v0.0.771 (stage 7b): how far a "you and each ally" Reaction reaches: the distance its trigger says of the ally (an atMost on target:distance, a
  *  number or a formula: "reach"), else its Distance line; 0: none. */
@@ -1158,8 +1160,8 @@ export async function onSocket(data) {
   if (data.type === "rxBackMark") return markBack(data.msgId, data.resume ?? null);
   if (data.type === "rxKid") return noteKid(data.id, data.row, data.kid ?? {});   // v0.0.638: a child moment opened or resolved
   if (data.type === "rxMarkDown") { const m = actorOf(await fromUuid(data.markerUuid)), f = actorOf(await fromUuid(data.fallenUuid)); if (m && f) await markedDownMoment(m, f, { here: true, kind: data.kind ?? "" }); return; }
-  if (data.type === "rxRun") { let res = { ok: false }; try { res = await runHere(data.data); } catch (e) { console.warn("twod12 | Reaction", e); } game.socket.emit(SOCKET, { type: "rxRunDone", userId: data.from, reqId: data.reqId, ok: res.ok, tier: res.tier ?? 0, crit: !!res.crit }); return; }
-  if (data.type === "rxRunDone") { const r = pendingRuns.get(data.reqId); if (r) { pendingRuns.delete(data.reqId); r({ ok: !!data.ok, tier: Number(data.tier) || 0, crit: !!data.crit }); } }
+  if (data.type === "rxRun") { let res = { ok: false }; try { res = await runHere(data.data); } catch (e) { console.warn("twod12 | Reaction", e); } game.socket.emit(SOCKET, { type: "rxRunDone", userId: data.from, reqId: data.reqId, ok: res.ok, tier: res.tier ?? 0, crit: !!res.crit, less: res.less ?? 0 }); return; }
+  if (data.type === "rxRunDone") { const r = pendingRuns.get(data.reqId); if (r) { pendingRuns.delete(data.reqId); r({ ok: !!data.ok, tier: Number(data.tier) || 0, crit: !!data.crit, less: Number(data.less) || 0 }); } }
 }
 /** Sends a choice to the client that holds the moment (or answers it here). */
 function send(st, choice, row = -1, extra = {}) {
@@ -1516,6 +1518,26 @@ export const heldLessOf = item => Math.max(0, Math.trunc(Number(item?.system?.he
 export function lowerHeld(a, less, first = "B") {
   return (less ?? []).map(x => { const r = absorbGuard(x.n, a, 0, first); a.B = r.a.B; a.M = r.a.M; return { ...x, v: r.taken }; });
 }
+/**
+ * v0.1.34 (Interpose: "The Action targets you instead of them"): who takes a target's place in the Action held (a used Interrupt with takesTarget):
+ * [{ from (the target's token uuid), token, actor, name, n (its heldLess) }]. actions.mjs useAction puts them in.
+ */
+export async function takersOf(res) {
+  const out = [];
+  for (const u of (res?.used ?? []).filter(x => x.ok)) {
+    const actor = actorOf(await fromUuid(u.actorUuid).catch(() => null)), it = actor?.items?.get?.(u.itemId), token = docSync(u.tokenUuid)?.object ?? tokenOf(actor);
+    if (it?.system?.takesTarget && token && u.targetUuid) out.push({ from: u.targetUuid, token, actor, name: it.name, n: Number(u.less) || heldLessOf(it) });
+  }
+  return out;
+}
+/** Pure (v0.1.34): what an Action's card says its damage to this creature is lowered by (`heldLess` on its action flag), as lowerHeld reads it. */
+export const cardLess = (action, actorUuid) => (action?.heldLess ?? []).filter(x => x.actorUuid === actorUuid && x.n > 0).map(x => ({ uuid: x.actorUuid, name: x.name, n: x.n }));
+/** The same from the message a damage comes from (the Action's card, or its damage's). */
+export function lessOnCard(from, actor) {
+  if (!from?.msgId || from.direct === false) return [];
+  const m = game.messages?.get?.(from.msgId), src = m?.getFlag?.(F, "ccDmg")?.srcId;
+  return cardLess(m?.getFlag?.(F, "action"), actor.uuid).concat(src && src !== from.msgId ? cardLess(game.messages.get(src)?.getFlag?.(F, "action"), actor.uuid) : []);
+}
 /** What the used Interrupts do to the damage they hold (each Reaction's heldDamage; the first of each kind). */
 async function heldOf(res) {
   let split = null, halfBy = "", vigorBy = "", halfUuid = "", vigorUuid = "";
@@ -1525,8 +1547,8 @@ async function heldOf(res) {
     const h = it?.system?.heldDamage;
     if (h === "halve" && !halfBy) { halfBy = it.name; halfUuid = u.actorUuid ?? ""; }   // v0.0.885: who halved it (the Encounter Log credits it)
     if (h === "halveVigor" && !vigorBy) { vigorBy = it.name; vigorUuid = u.actorUuid ?? ""; }
-    if (["shareHalf", "shareHalfUnresisted"].includes(h) && !split) split = { actorUuid: u.actorUuid, by: it.name, unresisted: h === "shareHalfUnresisted", less: heldLessOf(it) };
-    else if (heldLessOf(it)) less.push({ uuid: u.actorUuid ?? "", name: it.name, n: heldLessOf(it) });
+    if (["shareHalf", "shareHalfUnresisted"].includes(h) && !split) split = { actorUuid: u.actorUuid, by: it.name, unresisted: h === "shareHalfUnresisted", less: u.less || heldLessOf(it) };
+    else if (heldLessOf(it)) less.push({ uuid: u.actorUuid ?? "", name: it.name, n: u.less || heldLessOf(it), ...(it.system.keptUpGives ? { gives: it.system.keptUpGives } : {}) });
   }
   return { half: !!halfBy, halfBy, halfUuid, vigorHalf: !!vigorBy, vigorBy, vigorUuid, split, less };
 }

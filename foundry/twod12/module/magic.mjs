@@ -74,7 +74,7 @@ export function circleTip(ranks) {
 export function overcastOfAction(actionOrSys) {
   const ov = (actionOrSys?.system ?? actionOrSys)?.overcast ?? {}, have = new Set(ov.school ?? []);
   return { school: Object.keys(SCHOOL_STRETCHES).filter(k => have.has(k)),
-    path: (ov.stretches ?? []).map((s, i) => ({ id: `path:${i}`, surge: Math.max(1, Math.trunc(Number(s.surge)) || 1), text: s.text ?? "", tiers: [...(s.tiers ?? [])], gives: s.gives ?? "" })) };
+    path: (ov.stretches ?? []).map((s, i) => ({ id: `path:${i}`, surge: Math.max(1, Math.trunc(Number(s.surge)) || 1), text: s.text ?? "", tiers: [...(s.tiers ?? [])], gives: s.gives ?? "", ...(s.heldLess > 0 ? { heldLess: s.heldLess } : {}) })) };
 }
 
 /** Pure: the card's Overcast line, a row each: ["Carry, Echo.", "+1 Surge: ..."] (the book's cards.py writes the same; each face draws the price bold). */
@@ -85,6 +85,8 @@ export function overcastRows(actionOrSys) {
 
 /** Pure: what the chosen stretches ("path:0", ...) that name no Tier give: the area's Hazardous Terrain gives it to each creature it affects. */
 export const areaStretches = (item, picked = []) => overcastOfAction(item).path.filter(p => (picked ?? []).includes(p.id) && p.gives && !p.tiers.length).map(p => p.gives);
+/** Pure (v0.1.34): the damage cut a used Interrupt has with these stretches chosen ("reduce that damage by 8 instead of 5"); 0: the card's own. */
+export const stretchCut = (item, picked = []) => Math.max(0, ...overcastOfAction(item).path.filter(p => (picked ?? []).includes(p.id)).map(p => Number(p.heldLess) || 0));
 /** Pure (v0.0.945): the Version with what the chosen stretches give ({ tiers, gives }) written on their Tiers, so it shows, waits for the damage and
  *  applies as the card's own Tier text does. The same Version when none gives anything to a Tier. */
 export function withStretches(version, stretches) {

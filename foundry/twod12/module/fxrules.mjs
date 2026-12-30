@@ -89,7 +89,7 @@ export const HELD_EFFECTS = { preventOne: "One of them isn't put on (you choose)
 export const DISRUPTS_MOVE = { t2: "On a Tier 2 or 3, their movement ends", t3: "On a Tier 3, their movement ends" };
 export const HELD_DAMAGE = { halve: "The creature takes half (rounded up)", halveVigor: "The creature takes half of the Vigor part (rounded up)", shareHalf: "Half to you (rounded up)", shareHalfUnresisted: "Half to you (rounded up), past your Resistance and Immunity" };   // v0.0.775: "lands" (Dying Flare's, v0.0.640) left: its own fall is a Last Gasp Trigger, after the damage
 /** v0.1.32 (`heldLess`): how much a used Interrupt lowers the damage it holds, in words; with a share (Bear the Blow) it is its user's part. */
-export const heldLessW = s => `${String(s?.heldDamage ?? "").startsWith("shareHalf") ? "Your part is" : "The damage is"} ${Math.max(0, Math.trunc(Number(s?.heldLess)) || 0)} less (minimum 0)`;
+export const heldLessW = s => `${s?.takesTarget ? "Its damage to you is" : String(s?.heldDamage ?? "").startsWith("shareHalf") ? "Your part is" : "The damage is"} ${Math.max(0, Math.trunc(Number(s?.heldLess)) || 0)} less (minimum 0)`;
 /* v0.0.774 (stage 7d): a Reaction's trigger in words. A term on the creature (`user`) or the target says whose it is ("the creature is an enemy"),
    since its family's words ("an enemy") don't; a trait of the Action behind it reads "with a [Strike] Action". mode "line" (the listing's line)
    or "said" (the sentence's tail). The words are frozen by t524. */
@@ -100,7 +100,10 @@ const leafOf = t => (typeof t === "string" ? { fact: t, op: "", n: null } : isOb
 /** One term of a trigger in words (an `or`, an `and` and a `not` included). */
 export function triggerTermWords(t, { names = null, neg = false, mode = "line" } = {}) {
   if (isObj(t) && t.not !== undefined) return triggerTermWords(t.not, { names, neg: !neg, mode });
-  if (isObj(t) && (Array.isArray(t.or) || Array.isArray(t.and))) return joinW((t.or ?? t.and).map(x => triggerTermWords(x, { names, neg, mode })), Array.isArray(t.or) !== neg ? "or" : "and");
+  if (isObj(t) && (Array.isArray(t.or) || Array.isArray(t.and))) {
+    const parts = (t.or ?? t.and).map(x => triggerTermWords(x, { names, neg, mode })), w = Array.isArray(t.or) !== neg ? "or" : "and";
+    return (t.or ?? t.and).some(x => isObj(x) && (x.or || x.and)) ? parts.join(`, ${w} `) : joinW(parts, w);   // v0.1.34: a group inside it: a comma says where it ends
+  }
   const lf = leafOf(t), p = lf ? parseFact(lf.fact) : null, F = p?.family;
   if (!F) return factWords(t, neg, names);
   const sub = F.subject, prop = F.property, who = ROLE_N[sub], line = mode === "line";
@@ -110,6 +113,7 @@ export function triggerTermWords(t, { names = null, neg = false, mode = "line" }
   const is = neg ? "isn't" : "is";
   if (prop === "ally" || prop === "enemy") return line ? `${who} ${is} an ${prop}` : sub === "target" ? `against ${neg ? "a creature that isn't " : ""}an ${prop}` : `by ${neg ? "a creature that isn't " : ""}an ${prop}`;
   if (prop === "distance") { const d = distW(lf.op, lf.n, !neg); return line ? `${who} is ${d}` : d; }
+  if (prop === "solid-ground") return `${line ? `${who} is ` : ""}${neg ? "not " : ""}on solid ground`;   // v0.1.34
   if (prop === "hears") return line ? `${who} can${neg ? "'t" : ""} hear them` : `that can${neg ? "'t" : ""} hear them`;
   if (prop === "mark") { const m = p.value === "marked" ? "marked" : `${cap(p.value)}${String(p.value).endsWith("e") ? "d" : ""}`; return line ? `${who} ${is} the creature they ${m}` : `${sub === "target" ? "against" : "by"} ${neg ? "a creature they didn't mark" : `the creature they ${m}`}`; }
   if (prop === "tag") return line ? `${who} ${is} a ${slugLabel("", p.value)}` : `${sub === "target" ? "against" : "by"} ${neg ? "a creature that isn't" : "a"} ${slugLabel("", p.value)}`;
@@ -602,7 +606,7 @@ export function normEnds(e = {}) {
   else if (isObj(x.theyUseAction)) { o.theyUseAction = filt(x.theyUseAction); if (x.theyUseAction.lastsThroughIt) o.theyUseAction.lastsThroughIt = true; if (x.theyUseAction.lastsThroughIt && x.theyUseAction.inProgress) o.theyUseAction.inProgress = true; if (!Object.keys(o.theyUseAction).length) o.theyUseAction = true; }
   if (x.theyRoll === true) o.theyRoll = true;
   else if (isObj(x.theyRoll)) { o.theyRoll = filt(x.theyRoll); if (!Object.keys(o.theyRoll).length) o.theyRoll = true; }
-  for (const k of ["theyLeaveSquare", "originStopsThreatening", "theyGainHigherGuard", "originPlacesAgain"]) if (x[k]) o[k] = true;
+  for (const k of ["theyLeaveSquare", "originStopsThreatening", "theyGainHigherGuard", "originPlacesAgain", "answeredActionOver"]) if (x[k]) o[k] = true;
   // v0.0.939 (book, Chapter 10, Held Magic: [Sustained]): on each of its origin's turns after the one it began in, once, that many AP make it last 1 more round (sustain.mjs)
   if (isObj(x.originSustains) || x.originSustains === true) o.originSustains = { ap: clamp(x.originSustains.ap ?? 1, 1, 4) };
   if (isObj(x.someoneEndsIt)) o.someoneEndsIt = { who: x.someoneEndsIt.who === "originOrCreatureInReach" ? "originOrCreatureInReach" : "origin", ap: clamp(x.someoneEndsIt.ap ?? 1, 0, 3) };
@@ -1225,6 +1229,7 @@ export function endsSummaries(eIn, ctx = {}) {
   if (e.theyLeaveSquare) out.theyLeaveSquare = "leaves square";
   if (e.originStopsThreatening) out.originStopsThreatening = `not threatened by ${ORIGIN(ctx)}`;
   if (e.theyGainHigherGuard) out.theyGainHigherGuard = "higher Guard";
+  if (e.answeredActionOver) out.answeredActionOver = "that Action is over";
   if (e.originSustains) out.originSustains = `${e.originSustains.ap} AP a round`;
   return out;
 }
@@ -1244,6 +1249,7 @@ export function endsSentence(eIn, ctx = {}) {
   if (e.theyLeaveSquare) x.push("until they leave their square");
   if (e.originStopsThreatening) x.push(`until ${ORIGIN(ctx)} no longer threatens them`);
   if (e.theyGainHigherGuard) x.push("until they gain a higher Guard");
+  if (e.answeredActionOver) x.push("until the Action it answered is over");   // v0.1.34
   const held = e.originSustains ? ` ${sustainSaid(e, ORIGIN(ctx))}` : "";
   if (!x.length) return `Lasts until removed.${held}`;
   return `Lasts ${x.join(", or ")}.${held}`;
@@ -1855,7 +1861,7 @@ export function rulePoints(rIn) {
 
 /** The endings, in the order they are listed and offered: [key, "+ Add" words]. A Zone has its own four (no bearer: no Save, no Action of its own). */
 export const ENDS_LIST = [["duration", "After a time"], ["save", "A Save / Shake Off"], ["originBecomes", "Its origin goes Down (or another state)"], ["theyUseAction", "They use an Action"],
-  ["theyRoll", "They roll"], ["theyLeaveSquare", "They leave their square"], ["originStopsThreatening", "Its origin stops threatening them"], ["theyGainHigherGuard", "They gain a higher Guard"], ["originSustains", "Its origin can pay AP to hold it (Sustained)"]];
+  ["theyRoll", "They roll"], ["theyLeaveSquare", "They leave their square"], ["originStopsThreatening", "Its origin stops threatening them"], ["theyGainHigherGuard", "They gain a higher Guard"], ["answeredActionOver", "The Action it answered is over (a Reaction's Effect)"], ["originSustains", "Its origin can pay AP to hold it (Sustained)"]];
 export const ZONE_ENDS_LIST = [["duration", "After a time"], ["originBecomes", "Its origin goes Down (or another state)"], ["someoneEndsIt", "Someone ends it with an Action"], ["originPlacesAgain", "Its origin places it again"], ["originSustains", "Its origin can pay AP to hold it (Sustained)"]];
 /** The endings that have a `when` of their own, and the point it is read at (fxrules itemIssues). */
 export const ENDS_WHEN = { theyUseAction: "U2", theyRoll: "R2" };
@@ -2187,8 +2193,12 @@ export function itemIssueList(sys, ctx = {}) {
   // v0.1.32: a number the damage is lowered by: read on an Interrupt at the damage alone (moment.mjs heldLessOf)
   if (sys?.heldLess) {
     if (!(Number.isInteger(sys.heldLess) && sys.heldLess > 0)) add("heldLess", [`"heldLess": ${JSON.stringify(sys.heldLess)} isn't a whole number above 0`]);
-    else if (!(sys.reaction || sys.reactionUse) || sys.reactionKind !== "interrupt" || sys.trigger?.moment !== "damage") add("heldLess", ["only an Interrupt at the damage lowers it"]);
+    else if (!(sys.reaction || sys.reactionUse) || sys.reactionKind !== "interrupt" || !(sys.trigger?.moment === "damage" || sys.takesTarget)) add("heldLess", ["only an Interrupt at the damage, or one that takes the target's place, lowers it"]);
   }
+  // v0.1.34: who takes the target's place, what a creature kept up is given, a stretch's own cut
+  if (sys?.takesTarget && (!(sys.reaction || sys.reactionUse) || sys.reactionKind !== "interrupt" || sys.trigger?.moment !== "actionUse" || sys.reactsTo !== "target")) add("takesTarget", ["only an Interrupt at an Action's use, used on the creature it is done to, takes that creature's place"]);
+  if (String(sys?.keptUpGives ?? "").trim() && !(sys.heldLess > 0 && sys.trigger?.moment === "damage" && JSON.stringify(sys.trigger?.when ?? []).includes('"target:becomes:down"'))) add("keptUpGives", ['only a damage cut whose trigger asks "that makes them Down" can keep a creature up']);
+  if ((sys?.overcast?.stretches ?? []).some(x => x?.heldLess > 0) && !(sys.heldLess > 0)) add("heldLess", ["a stretch has a damage cut and the card has none to change"]);
   if (sys?.disruptsMove) {   // v0.0.899 (Not One Step)
     if (!DISRUPTS_MOVE[sys.disruptsMove]) add("disruptsMove", [`"disruptsMove": "${sys.disruptsMove}" isn't a value here`]);
     else if (!(sys.reaction || sys.reactionUse) || !["movement", "entering"].includes(sys.trigger?.moment)) add("disruptsMove", ["only a Reaction at a movement (movement or entering) ends one"]);

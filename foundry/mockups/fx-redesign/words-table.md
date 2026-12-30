@@ -208,7 +208,7 @@ Columns: **today's sentence** (`sentence`, what the editor and the roll dialog's
 | Cutting Feint r2 | When they roll a Tier 2 or 3 on Feint: that creature gains Cutting Feint (Bane). | When they roll a Tier 2 or 3 on Feint: that creature gains Cutting Feint (Bane). | none (it works or does nothing, silently) | as today (v0.1.31: a new Action's Effect, added after the freeze) | as today |
 | Iron Grit r1 | After they use Shake Off, Break Free or Stand: they gain Iron Grit (Boon). | After they use Shake Off, Break Free or Stand: they gain Iron Grit (Boon). | none (it works or does nothing, silently) | as today (v0.1.31: a new Action's Effect, added after the freeze) | as today |
 | Hearthward (Boon) r2 | They have the Action Hearth's Warmth while this effect lasts. | They have the Action Hearth's Warmth while this effect lasts. | none (it works or does nothing, silently) | as today (v0.1.31: a new Action's Effect, added after the freeze) | as today |
-| Interpose r1 | They have the Action Interposed Blow while this effect lasts. | They have the Action Interposed Blow while this effect lasts. | none (it works or does nothing, silently) | as today (v0.1.31: a new Action's Effect, added after the freeze) | as today |
+| Stone Aegis r1 | +2 bonus to Steadiness. | +2 bonus to Steadiness. | none (it works or does nothing, silently) | as today (v0.1.34: a new Action's Effect, added after the freeze) | as today |
 
 ## 2. Endings (44 parts on 32 hosts)
 
@@ -326,7 +326,7 @@ Today's sentence is the part alone (`endsSentence`); today's hover is its Ends r
 | Iron Grit (Boon) · time | Lasts until the end of their turn. | until the end of their turn | as today (v0.1.31: a new Action's Effect, added after the freeze) |
 | Iron Grit (Boon) · action | Lasts until they use a [Strike] Action. | until they use a [Strike] Action | as today (v0.1.31: a new Action's Effect, added after the freeze) |
 | Cutting Feint (Bane) · action | Lasts until they use a [Strike] Action whose targets include Nari. | until they use a [Strike] Action whose targets include Nari | as today (v0.1.31: a new Action's Effect, added after the freeze) |
-| Interpose · time | Lasts until the end of their turn. | until the end of their turn | as today (v0.1.31: a new Action's Effect, added after the freeze) |
+| Stone Aegis · answeredActionOver | Lasts until the Action it answered is over. | until the Action it answered is over | as today (v0.1.34: a new Action's Effect, added after the freeze) |
 
 ## 3. Zone rows (11 on 8 Zones)
 

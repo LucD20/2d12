@@ -786,9 +786,8 @@ add("effects", "effect", "Cinder Mantle (Guard)", "icons/svg/fire-shield.svg", f
   add("effects", "effect", "Cutting Feint (Bane)", "icons/svg/daze.svg", fxSys("<p>Your next [Strike] Action against the creature that feinted takes 1 Bane (Pressure) (1 round).</p>", [{ ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { banes: 1, named: "pressure" }, when: ["action:trait:strike", "target:is:origin"] }], { negative: true, ...NEXT(["action:trait:strike", "action:targets:origin"], { until: "rounds", rounds: 1 }) }), "Weaponmaster (Playtest)");
   add("effects", "effect", "Hearthward (Boon)", "icons/svg/fire-shield.svg", fxSys("<p>1 Boon (Support) on Saves while you are in the Hearthward. Once, damage from an enemy or a hazard is 3 less (Hearth's Warmth).</p>", [{ ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1, named: "support" }, when: ["roll:save"] }, { ruleType: "grants", action: { uuid: uuidOf("actions", "Hearth's Warmth"), name: "Hearth's Warmth" }, actionAs: "known" }], {}), "Talents (playtest)");
   zone("Hearthward", "fire-shield", "Hearth warmth (1 round): its origin and their allies inside gain 1 Boon (Support) on Saves. Once for each creature, damage from an enemy or a hazard can be reduced by 3 (minimum 0).", "emanation", 1, [{ row: "givesEffect", affects: "allies", alsoOrigin: true, effect: { uuid: uuidOf("effects", "Hearthward (Boon)"), name: "Hearthward (Boon)" } }], { duration: { until: "rounds", rounds: 1 }, originPlacesAgain: true }, "#e8a04a");
-  // v0.1.32: the Action each of these gives its creature: a 0R Reaction whose heldLess lowers the damage (below, HELD_LESS)
-  const known = name => ({ ruleType: "grants", action: { uuid: uuidOf("actions", name), name }, actionAs: "known" });
-  add("effects", "effect", "Interpose", "icons/svg/shield.svg", fxSys("<p>The Action you stepped in front of deals you 3 less damage (minimum 0): use Interposed Blow when it would land.</p>", [known("Interposed Blow")], { ends: { duration: { until: "endOfTurn" } }, appliedToUser: true }), "Talents (playtest)");
+  // v0.1.34 (Stone Aegis: "the target gains +2 Steadiness against that Action"): it ends when the Action the spell answered is over
+  add("effects", "effect", "Stone Aegis", "icons/svg/shield.svg", fxSys("<p>+2 Steadiness against the Action the slab answered.</p>", [{ ruleType: "stats", stat: "defense", defense: "steadiness", amount: 2, countsAs: "bonus" }], { ends: { answeredActionOver: true } }), "Spells");
   fx("Wind Ward", "windmill", "[Ranged] Actions against you take 1 Bane (Environment). Once per turn-cycle, when an enemy's [Ranged] roll against you gets a Tier 1, you can Evade 1.", [{ ruleType: "rolls", whoseRolls: "againstThem", boonsAndBanes: { banes: 1, named: "environment" }, when: ["action:trait:ranged"] }], { ends: SUST });
   fx("Root Anchor (Guard)", "oak", "Guard 3 from Root Anchor.", [{ ruleType: "stats", stat: "guard", amount: 3 }], { ends: { duration: { until: "rounds", rounds: 1 }, theyGainHigherGuard: true } });
   fx("Root Anchor", "oak", "While you are on solid ground: +2 Steadiness, 1 Boon on Body Saves, and Guard 3 at the start of each of your turns.", [
@@ -969,9 +968,8 @@ for (const [npcName, feat] of [["Ogre Chieftain", "Natural Armor (Leather)"]]) {
 }
 const { fromStructure } = await import(new URL("../../../book/cards/load.mjs", import.meta.url).href);
 const PARTY1_DOCS = new Set();
-// v0.1.32: the part of Interpose and of Hearthward that lowers damage, a 0R Reaction their Effects give ("known"): the damage waits, Use takes 3 off
+// v0.1.32: the part of Hearthward that lowers damage, a 0R Reaction its Effect gives ("known"): the damage waits, Use takes 3 off
 const HELD_LESS = [
-  { name: "Interposed Blow", category: "Combat Talent", frequency: "Round", traits: [], img: "shield", text: "The enemy whose Action you stepped in front of would damage you.", when: ["source:direct", "user:enemy", "target:is:self"], flavor: "The blow meant for them finds you braced." },
   { name: "Hearth's Warmth", category: "Combat Talent", frequency: "Encounter", traits: ["divine"], img: "fire-shield", text: "An enemy or a hazard would damage you while you are in the Hearthward.", when: ["target:is:self", { not: "user:ally" }], flavor: "The warmth closes over the wound before it opens." }
 ];
 for (const x of HELD_LESS) {

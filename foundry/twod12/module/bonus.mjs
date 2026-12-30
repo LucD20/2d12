@@ -268,9 +268,24 @@ export function endedByUse(actor, traits, used = {}) {
   const facts = endFacts(actor, traits, used);
   return new Set(mine.filter(e => actionEndHolds({ theyUseAction: effectEnds(e).theyUseAction }, facts, { use: true }, e)).map(e => e.id));
 }
+/** Pure (v0.1.34): which of these Effects end once an Action of this creature is over (`answeredActionOver`; cause.answers: whose Action the Reaction
+ *  that gave it answered). uuid "": a turn ended, and with it any Action: all of them. */
+export const answeredOver = (effects, uuid = "") => [...(effects ?? [])].filter(e => { if (!effectEnds(e).answeredActionOver) return false; const by = flagOf(e, "cause")?.answers ?? ""; return !uuid || !by || by === uuid; }).map(e => e.id);
+/** v0.1.34: an Action of this creature is over (it starts another), or a turn is: the Effects that answered it end, on whoever has them. */
+export async function endAnswered(uuid = "") {
+  const all = new Map();
+  for (const a of [...(globalThis.canvas?.tokens?.placeables ?? []).map(t => t.actor), ...(globalThis.game?.combat?.turns ?? []).map(c => c.actor)]) if (a?.uuid) all.set(a.uuid, a);
+  for (const a of all.values()) {
+    const ids = answeredOver(a.effects, uuid);
+    if (!ids.length) continue;
+    if (a.isOwner) await deleteEffects(a, ids);
+    else for (const effectId of ids) globalThis.game?.socket?.emit("system.twod12", { type: "deleteEffect", actorUuid: a.uuid, effectId });
+  }
+}
 /** v0.0.736: the start of a creature's new Action: its armed Effects (an Ends with `after` whose Action was used) end; how many. */
 export async function endArmed(actor) {
   const ids = [...(actor?.effects ?? [])].filter(e => effectEnds(e).theyUseAction?.inProgress).map(e => e.id);
   if (ids.length) await deleteEffects(actor, ids);
+  if (actor?.uuid) await endAnswered(actor.uuid);
   return ids.length;
 }

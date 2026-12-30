@@ -405,6 +405,7 @@ export async function regainAtTurnEnd(combat, c, prior = null, turn = null) {   
   const a = c.actor;
   // v0.0.736 (Never the Same Way Twice): its turn ending is the end of its last Action: the Effects that lasted through it end (bonus.mjs endArmed)
   if (a?.isOwner) { try { const { endArmed } = await import("./bonus.mjs"); await endArmed(a); } catch (e) { console.warn("twod12 | end an armed Effect", e); } }
+  if (game.user?.isActiveGM || a?.isOwner) { try { const { endAnswered } = await import("./bonus.mjs"); await endAnswered(); } catch (e) { console.warn("twod12 | end what answered an Action", e); } }   // v0.1.34: no Action lasts past its turn
   if (slowed && a?.isOwner) {
     // v0.1.3: only the ones that cost their AP now: a rule whose `when` doesn't hold took nothing, so its Effect stays; two of the same (`same`: one
     // counts, the other is covered by it) both end

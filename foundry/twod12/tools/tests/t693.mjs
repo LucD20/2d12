@@ -34,7 +34,7 @@ const base = dc(null).dc;
   say("by a Bloodied one", [!!du.system.bloodied, dc(du).dc - base], [true, 0]);
   await e.delete();
 }
-say("the three rolls pass their roller", (src("module/actions.mjs").match(/computeDC\(.*?, actor\)[,;]/g) ?? []).length, 3);
+say("the rolls pass their roller (v0.1.34: the fourth, a target whose place was taken)", (src("module/actions.mjs").match(/computeDC\(.*?, actor\)[,;]/g) ?? []).length, 4);
 
 console.log("--- 2. Steadiness");
 const steady = o => { const s = D.steadinessOf(orc, o); return [s.total - s.base, s.parts.map(p => p.name)]; };

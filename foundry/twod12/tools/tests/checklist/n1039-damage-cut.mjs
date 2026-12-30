@@ -1,5 +1,5 @@
 // foundry/tested-by-code.md, n1039-damage-cut (v0.1.32): a Reaction that lowers the damage it holds (heldLess): Stone Aegis, Death's Reprieve, Bear the
-// Blow, and the two 0R Reactions that Interpose and Hearthward give (Interposed Blow, Hearth's Warmth), each used from the Reactions window.
+// Blow, and the 0R Reaction that Hearthward gives (Hearth's Warmth), each used from the Reactions window.
 import { check, done } from "./_kit.mjs";
 import { table, fight, until, pause } from "./_b-table.mjs";
 const K = await table();
@@ -8,6 +8,7 @@ const ave = K.actor("Aveline (level 1)"), dur = K.actor("Durgan (level 1)"), kae
 K.place(orc, 10, 10); K.place(dur, 9, 9); K.place(kae, 10, 9); K.place(ave, 8, 10);
 await fight(K, [orc, ave, dur, kae]);
 globalThis.__twod12RollDialog = (inp, RD, o) => { const x = RD.newState(inp, o.state); return { ...RD.result(inp, x), state: x }; };
+(await K.mod("escalation")).setGroundGate((await K.mod("areafx")).solidGroundOf);   // twod12.mjs sets it (registerAreaHooks): Stone Aegis asks for solid ground
 const fresh = Object.fromEntries(game.combat.turns.map(c => [c.id, structuredClone(c.flags?.twod12 ?? {})]));
 const live = () => K.messages.map(m => m.getFlag?.("twod12", "rx")).filter(s => s && !s.done && s.hold);
 const lost = a => a.system.damage.bodyLethal + a.system.damage.bodyNonlethal;
@@ -80,7 +81,7 @@ r = await hit([dur], 10, []);
 check("passed: the Guard takes 6, 4 land and Durgan is Down", lost(dur) === pool + 2 && !dur.system.guard, { dur: lost(dur), pool, guard: dur.system.guard });
 check("Interpose's swap is a button", /@Swap\[\]\{swap squares\}/.test(K.rawItem("Interpose", "actions").system.versions[0].effects));
 
-console.log("--- 4. Hearthward and Interpose");
+console.log("--- 4. Hearthward");
 await reset(); for (const a of [dur, ave]) { await E.applyEffects([K.item("Hearthward (Boon)", "effects").uuid], [a.uuid], E.originInfo(ave.uuid)); await ST.refreshKnown(a); }
 check("each creature in it has Hearth's Warmth", [dur, ave].every(a => K.own(a, "Hearth's Warmth", "action")));
 r = await hit([dur], 15, ["Hearth's Warmth"]); check("15 is 12", r.offered.includes("Hearth's Warmth") && lost(dur) === 12, { offered: r.offered, dur: lost(dur) });
@@ -88,6 +89,4 @@ r = await hit([dur], 15, ["Hearth's Warmth"]); check("once: the second hit is wh
 r = await hit([ave], 15, ["Hearth's Warmth"]); check("each has its own (Aveline: 15 - 2 - 3)", lost(ave) === 10, lost(ave));
 for (const a of [dur, ave]) { for (const e of [...a.effects]) if (/Hearthward/.test(e.name)) await e.delete(); await ST.refreshKnown(a); }
 check("out of it, the card is gone", !K.own(dur, "Hearth's Warmth", "action"));
-await reset(); await E.applyEffects([K.item("Interpose", "effects").uuid], [ave.uuid], E.originInfo(ave.uuid)); await ST.refreshKnown(ave);
-r = await hit([ave], 15, ["Interposed Blow"]); check("Interpose: the blow it took for an ally is 3 less (15 - 2 - 3)", r.offered.includes("Interposed Blow") && lost(ave) === 10, { offered: r.offered, ave: lost(ave) });
 done();
