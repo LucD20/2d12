@@ -10,6 +10,13 @@
     { "name": "Ash Cult 1 (no armor)", "file": "ash-cult-1.json", "at": 1 },
     { "name": "Ash Cult 2", "file": "ash-cult-2.json", "at": 1 },
     { "name": "Ash Cult 3", "file": "ash-cult-3-4.json", "at": 1 },
-    { "name": "Ash Cult 4", "file": "ash-cult-3-4.json", "at": 0 }
+    { "name": "Ash Cult 4", "file": "ash-cult-3-4.json", "at": 0 },
+    { "name": "Fight 1", "file": "four-fights-1.json", "at": 0 },
+    { "name": "Fight 2, first", "file": "four-fights-2.json", "at": 2 },
+    { "name": "Fight 2, second", "file": "four-fights-2.json", "at": 1 },
+    { "name": "Fight 2, third", "file": "four-fights-2.json", "at": 0 },
+    { "name": "Fight 3, first", "file": "four-fights-3.json", "at": 1 },
+    { "name": "Fight 3, second", "file": "four-fights-3.json", "at": 0 },
+    { "name": "Fight 4", "file": "four-fights-4.json", "at": 0 }
   ]
 }

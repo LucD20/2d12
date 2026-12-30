@@ -90,6 +90,11 @@ He approved all 19 fixes. How to build each, its files, risks and tests: `book/a
 - [x] **(v0.1.22: refused, Lucas: "No"; t763)** **A swap with a fallen ally who waits.**
 - [x] **(v0.1.23: `safe` goes with the damage and with every Effect sent; `ccdamage.mjs` spareFrom, `effects.mjs` safeSpares; t790)** Safe on a card's own damage (Fault Line) and on a Lingering from any card.
 
+## FOUND IN FIGHT 4'S LOG (2026-12-28, v0.1.23)
+
+- [ ] **A hit lowered to 0 leaves no line in the Encounter Log.** Frays of Sleep takes 3 off the dice before the card (`actions.mjs`, `lessComps`), so the raw damage is 0 and `enclog.mjs` `logDamageCard` writes nothing. Orc Warrior 1's Tier 2 on Tirza in round 3 has no damage and may be this; the Damage button not pressed would look the same. Wanted: a "0 damage" line, and what the Effect took off counted as reduced.
+- [ ] **The Ruler stops on the audit's new card texts** (`book/ruler`): 55 cards are unread (`node book/ruler/cli.mjs cards --unread`), so `facts`, `creature`, `lineup` and `turn` fail, and `check/check.mjs` looks for a Bestiary sentence that was reworded. Each card's words are read again, then its note in `exact/notes.json` gets the new print (never copied without reading).
+
 ## FOUND IN FIGHT 3'S LOG (2026-12-26, v0.1.7)
 
 - [x] **(v0.1.11)** **The notes after fight 3's second play.** A drag whose straight line passes exactly between two squares takes the cheaper one (the Orc Warrior's N8 to J7 went over a pew: 6 squares, not 5). The initiative Swap is a line of the Encounter Log. Stoke's dice on a Save spell: the creature is chosen before the Saves, and its damage has them. Tests: n1024-tied-line, n1025-swap-line, n1026-stoke-save. Charge was already Melee only, on the card, in the Glossary and in Foundry.

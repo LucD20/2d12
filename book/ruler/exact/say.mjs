@@ -176,7 +176,7 @@ export function sayLineups({ text = "", pcs = 4, health = PC_HEALTH } = {}) {
 
 const RANK = { minion: "Minions", grunt: "Grunts", standard: "Standards", elite: "Elites" };
 export function sayFacts() {
-  const src = sources(), fights = readFights().map(f => fightFacts(f, src.live)), rolls = fights.flatMap(f => f.rolls), L = ["# What the logs say", "", `${fights.length} fights, every one at level 1 with four PCs, on versions from v0.0.606 to v0.0.966. Cards and creatures changed between them.`, ""], sheets = new Map(), pct = x => `${Math.round(x * 100)}%`;
+  const src = sources(), fights = readFights().map(f => fightFacts(f, src.live)), rolls = fights.flatMap(f => f.rolls), L = ["# What the logs say", "", `${fights.length} fights, every one at level 1 with four PCs, on versions from v0.0.606 to v0.1.23. Cards and creatures changed between them.`, ""], sheets = new Map(), pct = x => `${Math.round(x * 100)}%`;
   const sheet = {}, raw = t => (sheet[t.who] ??= creature(t.who, src).turns.find(x => x.n === 1 && x.where === "must move").damage);
   L.push("## The Tiers of single rolls", "", "Expected: each roll's own Modifier, DC, Boons and Banes. Only rolls against one creature, Saves left out.", "");
   L.push(...table(["Who", "Rolls", "Tier 1", "expected", "Tier 2", "expected", "Tier 3", "expected"], [["PCs", "pc"], ["Enemies", "npc"]].map(([n, k]) => { const t = tierCount(rolls.filter(r => r.side === k)); return [n, t.n, ...[0, 1, 2].flatMap(i => [pct(t.seen[i] / t.n), pct(t.due[i] / t.n)])]; })), "");

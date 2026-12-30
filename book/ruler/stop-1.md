@@ -60,8 +60,8 @@ Chapter 14 prices an extra ability against 42 for a Standard, 21 for a Grunt, 85
 |---|---|---|---|---|---|---|---|
 | 1 | Durgan, Tobin, Kaela, Sylwen | 3 Orc Warriors | 38 | 42 | 32 | 19 to 44 | 43 |
 | 2 | The same | Ogre Chieftain, Orc Warrior | 44 | 38 | 29 | 17 to 40 | 16, 77, 46 |
-| 3 | The same | Orc Warrior, 8 Goblin Sneaks | 42 | 57 | 43 | 26 to 59 | 35 |
-| 4 | Durnik, Thaugrim, Tirza, Ragde | 3 Orc Warriors | 38 | 40 | 30 | 18 to 42 | |
+| 3 | The same | Orc Warrior, 8 Goblin Sneaks | 42 | 57 | 43 | 26 to 59 | 35, 44 |
+| 4 | Durnik, Thaugrim, Tirza, Ragde | 3 Orc Warriors | 38 | 40 | 30 | 18 to 42 | 31 |
 
 **Fight 1 is played again** (Lucas, 2026-12-24): in the first try, on v0.0.982, NPCs charged with their Fists and Lingering ticked twice. All four are played on v0.0.984 or later. The cards these fights use stay as they are until all four are in.
 
@@ -81,6 +81,29 @@ Lucas: "This fight is extremely on Kaela side since its lots of enemies and she 
 
 Two things made the party weaker: Stoke's 2d8! was not added to her Blood Bloom (Foundry left it by hand; fixed in v0.1.11), and her round 3 turn was skipped by accident. One roll made it look worse: a Critical Jeer from a Goblin Shriek dealt her 32 Resolve (both of its dice exploded), 18% of the party's 179 Health. No number changes from it.
 
+**Fight 4, played 2026-12-28 on v0.1.23** (`logs/four-fights-4.json`): 30.9% (Normal), 4 rounds, nobody Down, no Rally Point. The guess was 30, the range 18 to 42. The last orc fell on the first turn of round 4. Armor, Guard and Shield of Faith stopped 19 of the 77 damage; in fight 1 the first party stopped 12 of 89. One orc hit on Tirza has no damage in the log; at most it moves the result by a few points.
+
+What each fight was to answer, written before they were played:
+
 - **Fight 1 against fight 4:** the same enemies on the same map. The second party's last three fights took less than the lowest count. If fight 4 is again far under fight 1, the party is a likelier reason than its enemies.
 - **Fight 2:** is an Elite worth two Standards? It should cost about as much as fight 1.
 - **Fight 3:** the new Minion rule. Under the old one the score was 29. Kaela's Areas may bring it down; the count has none.
+
+## The four fights together (2026-12-28)
+
+| Fight | Score | Guess | Took, average |
+|---|---|---|---|
+| 1 | 38 | 32 | 43 |
+| 2 | 44 | 29 | 46 (three plays) |
+| 3 | 42 | 43 | 39 (two plays) |
+| 4 | 38 | 30 | 31 |
+| Average | 40.5 | 33.5 | 40 |
+
+- **The book's score did better than the guess.** The two averages are within a point. Four of the seven plays landed inside the guess's range, where about two in three were due.
+- **One fight says little:** fight 2 took 16, 77 and 46 with the same creatures and party. No number changes from a single play.
+- **An Elite as two Standards holds so far:** fight 2 averaged 46, fight 1 took 43.
+- **The new Minion rule holds so far:** 39 taken against a score of 42. Under the old rule the score was 29.
+- **The second party is not proven stronger:** 31 against 43 is one play each, and the first party with Aveline took 28.
+- **The guess's 0.75:** with these fights, each line-up counted once, the share of the count is 0.80. Too close to change.
+- **All 17 logged fights:** enemies land 62% of their raw dice (58% before). The PCs' Tier 3 is 28% where 24% was due, in 320 rolls (30% in 212 before): the gap is shrinking.
+- **Where these came from:** `cli.mjs facts` on the cards of v0.1.11, because the audit's new card texts (v0.1.18 to v0.1.23) stop the Ruler until someone reads them again.

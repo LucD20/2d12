@@ -8,9 +8,12 @@ const LOGS = new URL("../logs/", import.meta.url);
 export const readFights = () => JSON.parse(fs.readFileSync(new URL("./logs.json", import.meta.url), "utf8")).fights.map(f => ({ ...f, enc: JSON.parse(fs.readFileSync(new URL(f.file, LOGS), "utf8"))[f.at] }));
 const STATE = s => { const t = String(s ?? "").toLowerCase(); if (t && !["favored", "doomed"].includes(t)) throw new Error(`a roll with the state "${s}"`); return { favored: t === "favored", doomed: t === "doomed" }; };
 
+/** "Orc Warrior 2" is an Orc Warrior: from v0.0.984 the log numbers creatures of one kind. */
+const kindOf = name => name.replace(/ \d+$/, "");
+
 /** One fight's facts. live: the creatures and cards of today; an older version's card may have differed. */
 export function fightFacts({ name, enc }, live) {
-  const side = new Map(enc.creatures.map(c => [c.id, c.side])), named = new Map(enc.creatures.map(c => [c.id, c.name])), lines = enc.log.filter(l => l && !l.off), out = { name, rolls: [], turns: [], areas: [] };
+  const side = new Map(enc.creatures.map(c => [c.id, c.side])), named = new Map(enc.creatures.map(c => [c.id, c.side === "npc" ? kindOf(c.name) : c.name])), lines = enc.log.filter(l => l && !l.off), out = { name, rolls: [], turns: [], areas: [] };
   const turn = new Map(), key = l => `${l.r}|${l.t}|${l.own?.id}`;
   for (const l of lines) if (l.k === "turn" && side.has(l.who.id)) turn.set(key(l), { who: named.get(l.who.id), side: side.get(l.who.id), ap: Number(l.d.apSpent) || 0, move: 0, damage: 0, ticks: 0 });
   for (const l of lines) {
@@ -26,7 +29,7 @@ export function fightFacts({ name, enc }, live) {
   }
   out.turns = [...turn.values()];
   const a = analyzeEncounter(parseEncounterInput(JSON.stringify([enc]))[0], {}), pcs = enc.creatures.filter(c => c.side === "pc");
-  return { ...out, pcs: pcs.length, pool: pcs.reduce((s, c) => s + c.maxHp, 0), enemies: enc.creatures.filter(c => c.side === "npc").map(c => c.name), a, rounds: Math.max(...lines.filter(l => l.k === "turn").map(l => l.r)) };
+  return { ...out, pcs: pcs.length, pool: pcs.reduce((s, c) => s + c.maxHp, 0), enemies: enc.creatures.filter(c => c.side === "npc").map(c => kindOf(c.name)), a, rounds: Math.max(...lines.filter(l => l.k === "turn").map(l => l.r)) };
 }
 /** Tiers seen beside Tiers expected, a side: { n, seen: [t1, t2, t3], due: [...], off: [how many standard errors] }. */
 export function tierCount(rolls) {

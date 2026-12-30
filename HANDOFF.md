@@ -14,7 +14,7 @@ Read `CLAUDE.md` first, then this file, then `MASTER-PLAN.md` (the order of what
 
 ## Waiting on Lucas
 
-- Fight 4 of `book/ruler/stop-1.md` (fight 2: 16, 77, 46%; fight 3: 35, 44%).
+- The four fights are in (`book/ruler/stop-1.md`, the end): the SIM or not.
 - The live runner again, on v0.1.27 (`foundry/to-test.md`; the 88 old tests: `foundry/test-reset/README.md`); rules on a stretch (backlog).
 - The Kineticist's Air Gate: drafts paused until he works on them (`book/cards/kineticist-air-gate.md`).
 - The shared Encounter and Daily uses (Zenith): his open answers (`book/rules-backlog.md`, "SHARED ENCOUNTER AND DAILY USES").
@@ -24,7 +24,7 @@ Read `CLAUDE.md` first, then this file, then `MASTER-PLAN.md` (the order of what
 ## Known to be broken or behind
 
 - The card gallery's reference shots predate the UI overhaul: all 98 differ (`node tools/gallery/shoot.mjs --update` once the look is settled).
-- **The Ruler:** packs 1 to 5 done; Stop 1 applied; the SIM is frozen.
+- **The Ruler:** the SIM is frozen; it stops on 55 cards the audit reworded (`foundry-backlog.md`, FIGHT 4).
 - Three creature cards leave something by hand: Pass Through, Hurled Goblin, Crushing Grip (`foundry/automation-ratings.md`).
 
 ## Which file is current, by topic
