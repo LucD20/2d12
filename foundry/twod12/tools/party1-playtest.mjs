@@ -8,6 +8,42 @@ import { slugOf } from "../module/facts.mjs";
 const TECHNIQUES = JSON.parse(readFileSync(new URL("../../../book/cards/stage0/gear.json", import.meta.url), "utf8")).cards.filter(c => c.category === "Weapon Technique").map(c => c.name);
 const ROLLED = ["Feint", "Grab", "Shove", "Trip", ...TECHNIQUES.filter(n => !["Shield Wall", "Hammer Then Beak"].includes(n))].map(slugOf);   // Shield Wall and Hammer Then Beak don't roll
 export const PARTY1_CARDS = [
+  // v0.1.31: level 2 (the class hooks; the Escalation a class's own Action raises waits for an extension) and two Fundamentals
+  {
+    name: "Cutting Feint", category: "Weaponmaster Feature", level: 1, structure: 2, cost: "Passive",
+    flavor: "A twitch of the blade draws their eyes and spoils their swing.",
+    body: [{ label: "Passive", text: "You can use [[Feint]] at your Melee weapon's melee Range if greater, and you can roll your **Signature Modifier** instead of Mind; on a Tier 2 or 3, the target also takes 1 Bane (Pressure) on their next [Strike] Action against you (1 round)." }],
+    foundry: { img: "icons/svg/daze.svg", folder: "Weaponmaster (Playtest)", automation: "silver", automationNote: "the roll window adds a Signature button to Feint; on a Tier 2 or 3, the target takes 1 Bane (Pressure) on their next [Strike] Action against you (1 round). By hand: using Feint at your weapon's Range.", rules: [
+      { ruleType: "changesAction", what: "rollChoice", modifier: "signature", when: ["action:name:feint"] },
+      { ruleType: "atMoment", moment: "actionRoll", does: "givesEffect", effect: { uuid: "{{fx:Cutting Feint (Bane)}}", name: "Cutting Feint (Bane)" }, givesTo: "target", when: ["action:name:feint", { atLeast: ["action:tier", 2] }, "user:is:self"] }
+    ] }
+  },
+  {
+    name: "Iron Grit", category: "Weaponmaster Feature", level: 1, structure: 2, cost: "Passive",
+    flavor: "You grit your teeth, shrug off the burn, and keep your guard up.",
+    body: [{ label: "Passive", text: "When you use [[Shake Off]], [[Break Free]] or [[Stand]], your next [Strike] Action this turn gains 1 Boon. Shake Off's Save also gains 1 Boon." }],
+    foundry: { img: "icons/svg/regen.svg", folder: "Weaponmaster (Playtest)", automation: "silver", automationNote: "after Shake Off, Break Free or Stand, the Iron Grit Effect on you: 1 Boon on your next [Strike] Action this turn. By hand: the 1 Boon on Shake Off's Save.", rules: [
+      { ruleType: "atMoment", moment: "actionUse", does: "givesEffect", effect: { uuid: "{{fx:Iron Grit (Boon)}}", name: "Iron Grit (Boon)" }, when: [{ or: ["action:name:shake-off", "action:name:break-free", "action:name:stand"] }, "user:is:self"] }
+    ] }
+  },
+  {
+    name: "Battle Rhythm", category: "Weaponmaster Feature", level: 2, structure: 2, cost: "Passive",
+    flavor: "One clean opening pulls you straight into the rhythm of the fight.",
+    body: [{ label: "Passive", text: "Once an encounter, when your [Weapon, Strike] Action boosted by [[Follow-Through]] gets a Tier 2 or 3, your Escalation increases by 1." }],
+    foundry: { img: "icons/svg/upgrade.svg", folder: "Weaponmaster (Playtest)", automation: "bronze", automationNote: "nothing yet. By hand: raise your Escalation by 1, once an encounter." }
+  },
+  {
+    name: "Coven's Due", category: "Witch Feature", level: 2, structure: 2, cost: "Passive",
+    flavor: "Every stumble under your curse sharpens your grip on the fight.",
+    body: [{ label: "Passive", text: "Once an encounter, when an enemy gets a Tier 1 on a Save against one of your [Witch] Actions, your Escalation increases by 1." }],
+    foundry: { img: "icons/svg/upgrade.svg", folder: "Witch (Playtest)", automation: "bronze", automationNote: "nothing yet. By hand: raise your Escalation by 1, once an encounter." }
+  },
+  {
+    name: "Gates Thrown Wide", category: "Kineticist Feature", level: 2, structure: 2, cost: "Passive",
+    flavor: "The elements answer harder when you push the Gate wide.",
+    body: [{ label: "Passive", text: "Once an encounter, after one of your [Kineticist] Actions or a spell of your active Gate's Path damages, moves or gives a condition to 2 or more enemies, or after you use [[Channel Elements]] to switch to a different active Gate, your Escalation increases by 1." }],
+    foundry: { img: "icons/svg/upgrade.svg", folder: "Kineticist (Playtest)", automation: "bronze", automationNote: "nothing yet. By hand: raise your Escalation by 1, once an encounter." }
+  },
   /* ------------------------------------------------------------------ Weaponmaster (Thaugrim) */
   {
     name: "Combat Hallmark",
@@ -623,9 +659,9 @@ export const PARTY1_CARDS = [
   }
 ];
 
-export function registerParty1Classes({ add, sec, U }) {
+export function registerParty1Classes({ add, sec, OOC, U }) {
   add("classes", "class", "Weaponmaster", "icons/svg/sword.svg", {
-    description: "<p>A Weaponmaster wins through steel, footwork, and hard-drilled technique. You force openings with practiced maneuvers and punish every slip in a foe's guard. (Only level 1 is written.)</p>",
+    description: "<p>A Weaponmaster wins through steel, footwork, and hard-drilled technique. You force openings with practiced maneuvers and punish every slip in a foe's guard. (Levels 1 and 2 are written.)</p>",
     category: "Class",
     flavor: "Master the fundamentals and every blow tells.",
     choiceA: ["body", "instinct"], choiceB: ["body", "instinct"],
@@ -638,16 +674,16 @@ export function registerParty1Classes({ add, sec, U }) {
           sec("wm1attr", "Attribute increases", "attr", { pairs: [["body", ""], ["instinct", ""]] }),
           sec("wm1core", "Features", "items", { mode: "granted", items: U(["Follow-Through", "Weaponmaster's Basic Attack"]) }),
           sec("wm1train", "Weapon Training", "items", { items: U(["Master of One", "Jack of Trades"]), quick: U(["Master of One"]) }),
-          sec("wm1fund", "Fundamentals", "items", { pick: 2, items: U(["Through the Press", "Brutish Grip", "Press the Advantage", "Second Wind"]), quick: U(["Through the Press", "Brutish Grip"]) }),
+          sec("wm1fund", "Fundamentals", "items", { pick: 2, items: U(["Through the Press", "Brutish Grip", "Press the Advantage", "Second Wind", "Cutting Feint", "Iron Grit"]), quick: U(["Through the Press", "Brutish Grip"]) }),
           sec("wm1skill", "Skill Talent", "talent")
         ]
       },
-      { sections: [] }, { sections: [] }, { sections: [] }
+      { sections: [sec("wm2core", "Features", "items", { mode: "granted", items: U(["Battle Rhythm"]) }), sec("wm2talent", "Combat Talent", "talent", { category: "combat" }), sec("wm2fund", "Fundamental", "items", { items: U(["Through the Press", "Brutish Grip", "Press the Advantage", "Second Wind", "Cutting Feint", "Iron Grit"]) })] }, { sections: [] }, { sections: [] }
     ]
   });
 
   add("classes", "class", "Witch", "icons/svg/eye.svg", {
-    description: "<p>A hexer and debuff caster who opens one Path and two Schools at Affinity 1, sustaining curses with Hold the Hex and punishing afflicted foes with Feed on Misery. (Playtest draft: level 1 only.)</p>",
+    description: "<p>A hexer and debuff caster who opens one Path and two Schools at Affinity 1, sustaining curses with Hold the Hex and punishing afflicted foes with Feed on Misery. (Playtest draft: levels 1 and 2.)</p>",
     category: "Class",
     flavor: "One crooked look is enough to unravel them.",
     choiceA: ["mind", "appeal"], choiceB: ["body", "instinct"],
@@ -664,7 +700,7 @@ export function registerParty1Classes({ add, sec, U }) {
           sec("wit1skill", "Skill Talent", "talent")
         ]
       },
-      { sections: [] }, { sections: [] }, { sections: [] }
+      { sections: [sec("wit2core", "Features", "items", { mode: "granted", items: U(["Coven's Due"]) }), sec("wit2talent", "Combat Talent", "talent", { category: "combat" }), sec("wit2ooc", "Out-of-Combat Spell", "items", { items: OOC })] }, { sections: [] }, { sections: [] }
     ]
   });
 
@@ -692,7 +728,7 @@ export function registerParty1Classes({ add, sec, U }) {
           sec("kin1skill", "Skill Talent", "talent")
         ]
       },
-      { sections: [] }, { sections: [] }, { sections: [] }
+      { sections: [sec("kin2core", "Features", "items", { mode: "granted", items: U(["Gates Thrown Wide"]) }), sec("kin2talent", "Combat Talent", "talent", { category: "combat" }), sec("kin2ooc", "Out-of-Combat Spell", "items", { items: OOC })] }, { sections: [] }, { sections: [] }
     ]
   });
 }

@@ -50,7 +50,13 @@
      "label": "Critical",
      "text": "[V] 1d10!; Prone."
     }
-   ]
+   ],
+   "foundry": {
+    "img": "icons/svg/ruins.svg",
+    "folder": "Talents (playtest)",
+    "automation": "silver",
+    "automationNote": "its 1 Surge, the Attack, the damage and Pushed 2 by Tier, the Critical's Prone. By hand: that your weapon deals Blunt damage, and the square of a Wall it breaks."
+   }
   },
   {
    "name": "Interpose",
@@ -77,7 +83,24 @@
      "label": "Effect",
      "text": "You can Advance 1 (it ignores Difficult Terrain and triggers no Reactions). Then, if the target is adjacent, you swap squares with them; if you can't swap, you stay where you are. The Action targets you instead of them, whatever its Distance and Line of Effect, and its damage to you is reduced by 3 (minimum 0)."
     }
-   ]
+   ],
+   "foundry": {
+    "img": "icons/svg/shield.svg",
+    "folder": "Talents (playtest)",
+    "automation": "silver",
+    "automationNote": "offered by itself when an enemy uses an Action against an ally within 2 squares (held); its 1 Surge and the Advance 1 button. By hand: that the Action has no Area and doesn't target you too, the swap, the Action's new target (you), and the 3 less damage.",
+    "trigger": {
+     "moment": "actionUse",
+     "when": [
+      {
+       "not": "action:trait:area"
+      },
+      "user:enemy",
+      "target:ally"
+     ]
+    },
+    "reactsTo": "target"
+   }
   },
   {
    "name": "Pinning Fire",
@@ -105,7 +128,18 @@
      "label": "Effect",
      "text": "For 1 round, or until you take this shot or go Down: when an enemy you can target would enter or leave a square of the Area with a [Move] Action or an Evade, or would use a [Ranged] or [Spell] Action in the Area, you can make a Ranged Basic Attack against them first (0 AP, a Linked Action; it isn't a Reaction). On a Tier 2 or 3, a moving target stops in the square they are in; any other Action takes 1 Bane (Pressure)."
     }
-   ]
+   ],
+   "foundry": {
+    "img": "icons/svg/target.svg",
+    "folder": "Talents (playtest)",
+    "automation": "bronze",
+    "automationNote": "its 1 Surge and the 1 Emanation on the map for 1 round. By hand: watching the Area, and the Ranged Basic Attack against an enemy that moves or shoots in it.",
+    "areaCfg": {
+     "targets": "enemies",
+     "keep": true,
+     "rounds": 1
+    }
+   }
   },
   {
    "name": "Footwork Lure",
@@ -147,7 +181,13 @@
      "label": "Effect",
      "text": "On a Tier 2 or 3, you can Evade 1; if you do and the target is adjacent to the square you just left, they are Slid 1 into it (for a larger creature, so their space includes that square, if they fit)."
     }
-   ]
+   ],
+   "foundry": {
+    "img": "icons/svg/wingfoot.svg",
+    "folder": "Talents (playtest)",
+    "automation": "silver",
+    "automationNote": "the Attack, the damage by Tier, and the Evade 1 button. By hand: Sliding the target into the square you left."
+   }
   },
   {
    "name": "Arcane Initiate",
@@ -168,7 +208,13 @@
      "label": "Passive",
      "text": "Choose one Path or one School you don't already have: you open it at Affinity 1. Choose one Circle 1 spell with Frequency Round or Turn from that Path or School (even without its other half): you know it as an Encounter spell (its Frequency becomes Encounter). This is the spell that Affinity gives you."
     }
-   ]
+   ],
+   "foundry": {
+    "img": "icons/svg/book.svg",
+    "folder": "Talents (playtest)",
+    "automation": "bronze",
+    "automationNote": "nothing. By hand: raise the Affinity on the sheet, add the spell and set its Frequency to Encounter."
+   }
   },
   {
    "name": "Veiled Cast",
@@ -192,7 +238,20 @@
      "label": "Effect",
      "text": "Choose X (at least 1) and spend that much Surge. The next [Spell] Action you cast this turn, if its [[Circle]] is X or lower, gains [Subtle], and you gain 1 Boon on its roll (or its targets take 1 Bane (Pressure) on their Saves)."
     }
-   ]
+   ],
+   "foundry": {
+    "img": "icons/svg/silenced.svg",
+    "folder": "Talents (playtest)",
+    "automation": "silver",
+    "automationNote": "the Veiled Cast Effect on you until your next [Spell] Action this turn: it gains [Subtle] and 1 Boon on its roll. By hand: the X Surge, that the spell's Circle is X or lower, and the 1 Bane (Pressure) on its targets' Saves.",
+    "version": {
+     "fx": {
+      "all": [
+       "{{fx:Veiled Cast}}"
+      ]
+     }
+    }
+   }
   },
   {
    "name": "Storm Domain",
@@ -209,7 +268,16 @@
      "label": "Passive",
      "text": "You gain the Action [[Tempest Strike]]."
     }
-   ]
+   ],
+   "foundry": {
+    "img": "icons/svg/lightning.svg",
+    "folder": "Talents (playtest)",
+    "automation": "gold",
+    "automationNote": "it gives the Action Tempest Strike (its own rating).",
+    "actions": [
+     "Tempest Strike"
+    ]
+   }
   },
   {
    "name": "Tempest Strike",
@@ -280,7 +348,13 @@
       }
      ]
     }
-   ]
+   ],
+   "foundry": {
+    "img": "icons/svg/lightning.svg",
+    "folder": "Talents (playtest)",
+    "automation": "silver",
+    "automationNote": "its 1 Surge, the Attack and the damage of its two modes by Tier, and the Push buttons. By hand: which enemies were adjacent to the target."
+   }
   },
   {
    "name": "Goading Mark",
@@ -324,7 +398,13 @@
      "label": "Effect",
      "text": "While the target is Provoked by you from this Action, once, after they resolve an Action against an ally (and not you), you can immediately Advance 3, ending closer to them (0 AP, no Reaction spent)."
     }
-   ]
+   ],
+   "foundry": {
+    "img": "icons/svg/sound.svg",
+    "folder": "Talents (playtest)",
+    "automation": "silver",
+    "automationNote": "the roll and Provoked by Tier. By hand: [Visual] or [Auditory], and the Advance 3 (the button) after they act against an ally."
+   }
   },
   {
    "name": "Cleave Through",
@@ -352,7 +432,21 @@
      "label": "Effect",
      "text": "Make a Basic Attack with a Melee weapon against a different enemy within its Range (counts as a Linked Action)."
     }
-   ]
+   ],
+   "foundry": {
+    "img": "icons/svg/sword.svg",
+    "folder": "Talents (playtest)",
+    "automation": "silver",
+    "automationNote": "the Advance 2 button and the Basic Attack button. By hand: use it when your [Melee, Strike] Action puts an enemy Down on your turn, and the 1 Surge is paid on use.",
+    "version": {
+     "sub": [
+      [
+       "Make a Basic Attack with a Melee weapon",
+       "Make a @Use[Basic Attack|ap:0|label:Basic Attack] with a Melee weapon"
+      ]
+     ]
+    }
+   }
   },
   {
    "name": "Defy",
@@ -378,7 +472,13 @@
      "label": "Effect",
      "text": "That Save is Favored, and on a Tier 2 or 3 you ignore any Forced Movement or Prone from that Action or effect."
     }
-   ]
+   ],
+   "foundry": {
+    "img": "icons/svg/holy-shield.svg",
+    "folder": "Talents (playtest)",
+    "automation": "bronze",
+    "automationNote": "its 1 Surge. By hand: roll the Save Favored, and ignore the Forced Movement or Prone on a Tier 2 or 3."
+   }
   },
   {
    "name": "Hearth Domain",
@@ -395,7 +495,16 @@
      "label": "Passive",
      "text": "You gain the Action [[Hearthward]]."
     }
-   ]
+   ],
+   "foundry": {
+    "img": "icons/svg/fire.svg",
+    "folder": "Talents (playtest)",
+    "automation": "gold",
+    "automationNote": "it gives the Action Hearthward (its own rating).",
+    "actions": [
+     "Hearthward"
+    ]
+   }
   },
   {
    "name": "Hearthward",
@@ -418,7 +527,25 @@
      "label": "Effect",
      "text": "For 1 round, you and your allies in the Area gain 1 Boon (Support) on Saves. Once per creature while it lasts, when you or an ally would take damage from an enemy or a hazard while in the Area, you can reduce that damage by 3 (minimum 0)."
     }
-   ]
+   ],
+   "foundry": {
+    "img": "icons/svg/fire-shield.svg",
+    "folder": "Talents (playtest)",
+    "automation": "silver",
+    "automationNote": "its 1 Surge and the 1 Emanation Zone (1 round): you and your allies in it gain 1 Boon (Support) on Saves. By hand: the 3 less damage, once for each creature.",
+    "areaCfg": {
+     "targets": "allies",
+     "keep": true,
+     "rounds": 1
+    },
+    "version": {
+     "fx": {
+      "all": [
+       "{{fx:Hearthward}}"
+      ]
+     }
+    }
+   }
   }
  ]
 }

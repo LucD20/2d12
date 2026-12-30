@@ -6,6 +6,7 @@ Aveline (level 1): Sworn Before the Gods (Religion, bronze, playtest flag: false
 Durgan (level 1): Strong Back (Athletics, Survival, bronze, playtest flag: false)
 Durnik Hearthguard (level 1): Sworn Before the Gods (Religion, bronze, playtest flag: false)
 Kaela (level 1): Look at Me (Intimidation, bronze, playtest flag: false)
+Kaela (level 1, Backdraft): Look at Me (Intimidation, bronze, playtest flag: false)
 Ragde (level 1): Strong Back (Athletics, Survival, bronze, playtest flag: false)
 Sylwen (level 1): Hidden Ways (Survival, bronze, playtest flag: false)
 Thaugrim (level 1): Strong Back (Athletics, Survival, bronze, playtest flag: false)

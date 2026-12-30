@@ -1197,14 +1197,14 @@ const SAVE_WHEN = { endOfTurn: "end of turn", withShakeOff: "Shake Off" };
 const ORIGIN_STATE_W = { down: "goes Down", bloodied: "becomes Bloodied", strained: "becomes Strained" };
 const dcW = dc => (dc === "origin" ? "the origin's DC" : `DC ${dc}`);
 /** Is an ending aimed at one creature ("whose targets include")? */
-const aimedEnding = x => whenOf(x).includes("action:targets:aim");
+const aimedEnding = x => whenOf(x).includes("action:targets:aim"), atOrigin = x => whenOf(x).includes("action:targets:origin");   // v0.1.31: at its origin too (Cutting Feint: "their next [Strike] Action against you")
 /**
  * An ending "they use an Action" or "they roll" in words: "until they use a [Strike] Action whose targets include Goblin A", "until they roll against
  * Goblin A", "until they make a Save", "until they have used an Action (it lasts through that Action)". ctx.aimName names the creature it is aimed at.
  */
 function endsActionSaid(e, ctx = {}) {
-  const roll = e.theyRoll !== undefined, x = roll ? e.theyRoll : e.theyUseAction, aimed = aimedEnding(x), aim = ctx.aimName || "the creature it is aimed at";
-  const terms = whenOf(x).filter(t => t !== "action:targets:aim"), o = sortTerms(terms);
+  const roll = e.theyRoll !== undefined, x = roll ? e.theyRoll : e.theyUseAction, own = atOrigin(x), aimed = own || aimedEnding(x), aim = own ? ctx.originName || "its origin" : ctx.aimName || "the creature it is aimed at";
+  const terms = whenOf(x).filter(t => t !== "action:targets:aim" && t !== "action:targets:origin"), o = sortTerms(terms);
   if (roll && !terms.length) return `until they roll${aimed ? ` against ${aim}` : ""}`;
   if (o.kinds.length && !o.traits.length && !o.names.length && !o.orTraits.length) return plainText(`until they make ${orJoin(o.kinds.map(t => (famOf(t) === "roll:save" ? "a Save" : famOf(t) === "roll:check" ? "a Check" : `${an(kindW(t))} ${kindW(t).replace(/s$/, "")}`)))}${aimed ? ` against ${aim}` : ""}`);
   const one = plainText(oneAction(terms)), whose = aimed ? ` whose targets include ${aim}` : "";

@@ -1,5 +1,5 @@
 --- 1. every shipped Reaction: its sentence and its lines (frozen)
-the shipped Reactions read: true (19)
+the shipped Reactions read: true (20)
 Bear the Blow: A creature would deal damage, from the Action itself, against the creature they Bound, adjacent to them.
    [is] an Interrupt (before it happens) | [on] a creature would deal damage | [if] from the Action itself | the target is the creature they Bound | the target is adjacent to them | [used on] the creature it is done to | [holds] half to you (rounded up), past your Resistance and Immunity | [card] An Action would damage your Bound Ally.
 Bulwark of Faith: An enemy would deal damage with a [Strike] Action, from the Action itself, against an ally.
@@ -8,6 +8,8 @@ Eclipse: An enemy would use a [Spell] Action.
    [is] an Interrupt (before it happens) | [on] a creature would use an Action | [if] with a [Spell] Action | the creature is an enemy | [used on] the triggering creature | [card] The target would cast a spell you notice that you can Counter.
 Heckle: An enemy that can hear them would use an Action, a Round Action or an Encounter Action, that isn't a Reaction.
    [is] an Interrupt (before it happens) | [on] a creature would use an Action | [if] a Round Action | [or] an Encounter Action | [unless] a Reaction | [if] the creature is an enemy | the creature can hear them | [used on] the triggering creature | [card] The target would use a Round or Encounter Action (not a Reaction).
+Interpose: An enemy would use an Action, not with a [Area] Action, against an ally.
+   [is] an Interrupt (before it happens) | [on] a creature would use an Action | [unless] with a [Area] Action | [if] the creature is an enemy | the target is an ally | [used on] the creature it is done to | [card] An enemy uses an Action with no [Area] trait that targets the target and not you.
 Judge: The creature they Judged goes Down.
    [is] a Trigger (after it happens) | [on] a creature becomes Bloodied or Strained, or goes Down | [if] the target is the creature they Judged | that makes them Down | [used on] a creature you pick | [card] none: the sentence above is shown
 Living Stone: A creature would deal damage with a [Strike] Action, from the Action itself, against them, while they have Living Stone Earth Gate.

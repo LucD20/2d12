@@ -271,7 +271,13 @@
      "label": "Passive",
      "text": "Once an encounter, after you resolve a spell you Overcast or Overreached, or a [Spell] Action that damaged 2 or more enemies, your Escalation increases by 1."
     }
-   ]
+   ],
+   "foundry": {
+    "img": "icons/svg/upgrade.svg",
+    "folder": "Sorcerer",
+    "automation": "bronze",
+    "automationNote": "nothing yet. By hand: raise your Escalation by 1, once an encounter."
+   }
   }
  ]
 }

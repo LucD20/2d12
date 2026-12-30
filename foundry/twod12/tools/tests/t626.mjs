@@ -19,13 +19,19 @@ const getFlag = function (s, k) { return this.flags?.[s]?.[k]; };
 console.log("--- 1. The classes");
 const classes = C.docs.filter(d => d.type === "class");
 check("the Weaponmaster, no Fighter", classes.some(c => c.name === "Weaponmaster") && !classes.some(c => c.name === "Fighter"));
-check("nothing above level 1, in any class", classes.every(c => (c.system.levels ?? []).slice(1).every(l => !(l.sections ?? []).length) && !(c.system.repertoire ?? []).length));
+// v0.1.31 (the book's level 2): the class's Escalation hook and a Combat Talent, then a Skill Talent (Paladin, Archer, Scoundrel) or a Fundamental (Weaponmaster)
+check("nothing above level 2, in any class", classes.every(c => (c.system.levels ?? []).slice(2).every(l => !(l.sections ?? []).length) && !(c.system.repertoire ?? []).length));
+const HOOK = { Paladin: "Kindled Wrath", Archer: "Thrill of the Kill", Scoundrel: "Swing and a Miss", "Sorcerer: Fire Bloodline": "Unchecked Power", Weaponmaster: "Battle Rhythm", Witch: "Coven's Due", Kineticist: "Gates Thrown Wide" };
+for (const c of classes) {
+  const l2 = c.system.levels[1].sections, third = { Paladin: "Skill Talent", Archer: "Skill Talent", Scoundrel: "Skill Talent", Weaponmaster: "Fundamental" }[c.name] ?? "Out-of-Combat Spell";
+  check(`${c.name}, level 2: ${HOOK[c.name]}, Combat Talent, ${third}`, l2.map(s => s.title).join() === ["Features", "Combat Talent", ...(third ? [third] : [])].join() && l2[0].mode === "granted" && l2[0].items.join() === C.uuidOf("features", HOOK[c.name]) && !!doc("feature", HOOK[c.name]) && l2[1].category === "combat", l2.map(s => s.title));
+}
 check("their cards stay in the compendium", ["Kindled Wrath", "Thrill of the Kill", "Swing and a Miss", "Combat Hallmark"].every(n => doc("feature", n)) && ["Volley", "Bulwark of Faith"].every(n => C.docs.some(d => d.name === n)));
 const order = Object.fromEntries(classes.map(c => [c.name, c.system.modOrder]));
 check("Modifiers: Weaponmaster Arms; Sorcerer and Witch Power; the others choose", order.Weaponmaster === "weapon" && order["Sorcerer: Fire Bloodline"] === "power" && order.Witch === "power" && ["Paladin", "Archer", "Scoundrel", "Kineticist"].every(n => order[n] === "either"), order);
 const wm = doc("class", "Weaponmaster").system.levels[0].sections, names = s => s.items.map(u => C.docs.find(d => C.uuidOf("features", d.name) === u)?.name);
 console.log("  " + wm.map(s => `${s.title}${s.kind === "items" ? `: ${names(s).join(", ")}` : ""}`).join(" | "));
-check("two of four Fundamentals", wm.find(s => s.title === "Fundamentals").pick === 2 && names(wm.find(s => s.title === "Fundamentals")).length === 4);
+check("two of six Fundamentals", wm.find(s => s.title === "Fundamentals").pick === 2 && names(wm.find(s => s.title === "Fundamentals")).length === 6);
 
 console.log("--- 2. The Gate lock");
 const gates = { id: "gs", name: "Gate Spells", type: "feature", system: { rules: doc("feature", "Gate Spells").system.rules.map(r => FR.normRule(r)) }, flags: {}, getFlag };

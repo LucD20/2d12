@@ -1,6 +1,6 @@
 --- the class and the cards
 Level 1: Features: Shifting Aim, Darting Blade, Steady Draw, Harrying Shot | Hallmark Action: Quick Shots, Strafe | Hallmark Reaction: Slip Away, Snap Shot | Skill Talent
-Level 2: 
+Level 2: Features: Thrill of the Kill | Combat Talent | Skill Talent
 Level 3: 
 Level 4: 
 Weapon +2 / Power +1, Speed +1: 2 1 either 1

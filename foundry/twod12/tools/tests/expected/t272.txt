@@ -3,5 +3,5 @@ Tiers written: Reckoning 12 | Basic Attack (all)
 Basic Actions' Specials: Basic Attack undefined | Steel Yourself special true
 the model places them: true
 the attack chat card draws such an Effect once: false
-t260's parity: 120 of 126
+t260's parity: 133 of 137
 a self-running Effect as words on the Save card: true

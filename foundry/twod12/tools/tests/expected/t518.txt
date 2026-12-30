@@ -1,5 +1,6 @@
-shipped Reactions: 27 Backhand, Bear the Blow, Blood for Blood, Bulwark of Faith, Dying Flare, Eclipse, Feed the Pyre, Goblin Shriek, Heckle, Judge, Kindling, Living Stone, Mirror Flicker, Not One Step, Opportunity Attack, Push Through, Rebuke, Rooted Line, Shield of Faith, Shield the Faithful, Shield Wall, Slip Away, Snap Shot, Stone Aegis, Stone Blood, Take the Opening, Unbound Mind
+shipped Reactions: 28 Backhand, Bear the Blow, Blood for Blood, Bulwark of Faith, Dying Flare, Eclipse, Feed the Pyre, Goblin Shriek, Heckle, Interpose, Judge, Kindling, Living Stone, Mirror Flicker, Not One Step, Opportunity Attack, Push Through, Rebuke, Rooted Line, Shield of Faith, Shield the Faithful, Shield Wall, Slip Away, Snap Shot, Stone Aegis, Stone Blood, Take the Opening, Unbound Mind
   new since the freeze: Eclipse (v0.1.31, actionUse (t524))
+  new since the freeze: Interpose (v0.1.31, actionUse (t524))
   new since the freeze: Living Stone (v0.0.862, damage (t524))
   new since the freeze: Mirror Flicker (v0.1.31, actionUse (t524))
   new since the freeze: Opportunity Attack (v0.0.862, movement (t524))

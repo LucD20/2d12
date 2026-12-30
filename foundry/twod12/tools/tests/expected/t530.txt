@@ -3,6 +3,7 @@ Aveline (level 1): Speed 4 | AD 14 | WD 12 | Body DC 12 | Steadiness 1
 Durgan (level 1): Speed 4 | AD 14 | WD 12 | Body DC 13 | Steadiness 1
 Sylwen (level 1): Speed 7 | AD 12 | WD 12 | Body DC 10 | Steadiness 0
 Kaela (level 1): Speed 5 | AD 11 | WD 13 | Body DC 11 | Steadiness 0
+Kaela (level 1, Backdraft): Speed 5 | AD 11 | WD 13 | Body DC 11 | Steadiness 0
 Tobin (level 1): Speed 5 | AD 13 | WD 12 | Body DC 12 | Steadiness 0
 Tobin (level 1, Cheap Distraction): Speed 5 | AD 13 | WD 12 | Body DC 12 | Steadiness 0
 Durnik Hearthguard (level 1): Speed 4 | AD 14 | WD 12 | Body DC 13 | Steadiness 1

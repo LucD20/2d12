@@ -9,6 +9,17 @@ real Foundry (a size, a drag, a sound, a second screen): `live-tests/` does it t
 
 ## Tested by code
 
+### n1038-level2-cards · v0.1.31 · Level 2's spells, Talents and Features on a creature
+Setup: A fight with **Kaela (level 1)**, **Durnik Hearthguard (level 1)** (Plate) and an **Orc Warrior**. The Effects are in the Effects compendium.
+Do: Drop **Brittle Frost (Tier 2)** on Durnik, then on Kaela (Cloth).
+Expect: Durnik has Weakness Blunt 2 and none to Cold; Kaela has Weakness Cold 1 and none to Blunt.
+Do: Drop **Root Anchor** on Durnik, on solid ground.
+Expect: Steadiness 2 higher, and 1 Boon on Body Saves, none on Mind Saves.
+Do: Have Durnik give the orc **Cutting Feint (Bane)**, and open the orc's Attack against Durnik, then against Kaela.
+Expect: 1 Bane against Durnik only.
+Do: Drop **Veiled Cast** on Kaela and open a spell, then an Arms Attack.
+Expect: 1 Boon on the spell only.
+
 ### n1037-lowered-line · v0.1.29 · A hit lowered to 0 keeps its line in the log
 Setup: A fight with **Tirza (level 1)** and an **Orc Warrior** under her Frays of Sleep.
 Do: Hit Tirza with Hamstringing Axe for 3 damage or less, and open the Encounter Log.
@@ -388,15 +399,15 @@ Expect: The rich-text editor is still at the bottom.
 Do: Import a new **Ragde (level 1)** and look under By level.
 Expect: Features has Channel Elements; Earth Gate has Elemental Blast (Earth) and Living Stone; Fire Gate has Elemental Blast (Fire) and Heat Haze.
 
-### n936-classes · v0.0.936 · The Weaponmaster in creation; level 1 only
+### n936-classes · v0.0.936 · The Weaponmaster in creation; levels 1 and 2 only
 Do: Create a character (New character) with **Weaponmaster**, pressing nothing but the choices.
-Expect: Body +1 and Instinct +1. It asks for Weapon Training (Master of One or Jack of Trades), 2 of 4 Fundamentals and a Skill Talent. Its Modifiers are fixed at Arms +2, Power +1.
+Expect: Body +1 and Instinct +1. It asks for Weapon Training (Master of One or Jack of Trades), 2 of 6 Fundamentals and a Skill Talent. Its Modifiers are fixed at Arms +2, Power +1.
 Do: Create one with **Sorcerer: Fire Bloodline**.
 Expect: Its Modifiers are fixed at Power +2, Arms +1.
 Do: Open the **Paladin** and **Archer** class items.
-Expect: Neither shows anything at level 2 or higher.
+Expect: Level 2 shows its cards; neither shows anything at level 3 or higher.
 Do: Give **Aveline (level 1)** level 2.
-Expect: She gains no card.
+Expect: She gains Kindled Wrath, and the window asks for a Combat Talent and a Skill Talent.
 
 ### n933-ah-wall · v0.0.933 · Behind a wall
 Do: With **Kaela (level 1)** selected, drag the area behind a wall.

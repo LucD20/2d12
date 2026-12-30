@@ -9,6 +9,7 @@ pregen: Aveline (level 1) | weapon: Longsword | armor: Field Harness | reaction:
 pregen: Durgan (level 1) | weapon: Arming Sword | armor: Almain Rivet | reaction: none
 pregen: Sylwen (level 1) | weapon: Recurve Bow | armor: Buff Coat | reaction: none
 pregen: Kaela (level 1) | weapon: Dirk | armor: Buff Coat | reaction: none
+pregen: Kaela (level 1, Backdraft) | weapon: Dirk | armor: Buff Coat | reaction: none
 pregen: Tobin (level 1) | weapon: Dirk | armor: Almain Rivet | reaction: none
 pregen: Tobin (level 1, Cheap Distraction) | weapon: Dirk | armor: Almain Rivet | reaction: none
 pregen: Durnik Hearthguard (level 1) | weapon: Round Shield | armor: Milanese Harness | reaction: none

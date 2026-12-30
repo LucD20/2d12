@@ -7,6 +7,7 @@ globalThis.Hooks = { on() {} };
 globalThis.Combat = class {};
 globalThis.CONFIG = {};
 globalThis.game = { settings: { get: () => true } };
+import fs from "node:fs";
 const { parseTierFull, convertEffects, parseWeaponText, weaponSystemData } = await import("../module/gen.mjs");
 const { TWOD12 } = await import("../module/config.mjs");   // v0.0.407: talentsSetAside
 const { PARTY1_CARDS, registerParty1Effects, registerParty1Classes, registerParty1Pcs } = await import("./party1-playtest.mjs");
@@ -481,7 +482,9 @@ sp("Elf", { body: -1, mind: 1, appeal: 1, instinct: 1 }, false, 1, 4, 6, 0, fals
 // v0.0.409 (pack F2): the Paladin's Stage 0 Features (book/cards/stage0/paladin.json); Reckoning is an Action now (its Escalation 6 Action)
 // v0.0.411 (pack F3): the Archer's Stage 0 Features (book/cards/stage0/archer.json)
 // v0.0.678: the Scoundrel's Features too (Dirty Fighting, Gang Up, Low Blow, Swing and a Miss); the cards are made later (cardgen), so a list
-const U = names => names.map(n => uuidOf(/^(Dirty Fighting|Gang Up|Low Blow|Swing and a Miss|Fireblood|Unburnt|Sworn Blade|Steady Draw|Kindled Wrath|Armor of Faith|Roving Judgment|Weight of Judgment|Tireless Vigil|Hallowed Stance|Shifting Aim|Thrill of the Kill|Lean and Loose|Blade and Bow|Clear Lines|Opening Shot|One More Arrow|Fleet)$/.test(n) ? "features" : "actions", n));
+const U = names => names.map(n => uuidOf(/^(Unchecked Power|Dirty Fighting|Gang Up|Low Blow|Swing and a Miss|Fireblood|Unburnt|Sworn Blade|Steady Draw|Kindled Wrath|Armor of Faith|Roving Judgment|Weight of Judgment|Tireless Vigil|Hallowed Stance|Shifting Aim|Thrill of the Kill|Lean and Loose|Blade and Bow|Clear Lines|Opening Shot|One More Arrow|Fleet)$/.test(n) ? "features" : "actions", n));
+const OOC_CARDS = JSON.parse(fs.readFileSync(new URL("../../../book/cards/stage0/ooc-spells.json", import.meta.url), "utf8")).cards;
+const OOC = OOC_CARDS.map(c => uuidOf("features", c.name));   // a level 2 caster chooses one whose Affinity it meets (the player checks it)
 const sec = (id, title, kind, o = {}) => ({ id, title, kind, mode: o.mode ?? "choice", pick: o.pick ?? 1, items: o.items ?? [], pairs: (o.pairs ?? []).map(([a, b]) => ({ a, b })), freq: o.freq ?? "any", category: o.category ?? "", quick: o.quick ?? [],
   // a "groups" section (classlevels.mjs): the ways to open its groups, the groups, what its chosen items are called, a line under the groups
   modes: (o.modes ?? []).map(m => ({ id: m.id, name: m.name, groups: m.groups ?? 1, pick: m.pick ?? 0, text: m.text ?? "", grants: m.grants ?? [] })), groups: (o.groups ?? []).map(g => ({ id: g.id, name: g.name, grants: g.grants ?? [], ...(g.byMode ? { byMode: g.byMode } : {}), items: g.items ?? [] })), pickTitle: o.pickTitle ?? "", note: o.note ?? "" });   // v0.0.664: quick, the chapter's Quick build
@@ -506,9 +509,9 @@ add("classes", "class", "Paladin", "icons/svg/angel.svg", {
     { sections: [sec("pal1attr", "Attribute increases", "attr", { pairs: [["body", "appeal"], ["mind", "instinct"]] }), sec("pal1core", "Features", "items", { mode: "granted", items: U(["Judge", "Smite", "Sworn Blade", "Drawing Light"]) }),
       sec("pal1hall", "Hallmark Action", "items", { items: U(["Binding Light", "Lay On Hands"]), quick: U(["Binding Light"]) }), sec("pal1react", "Hallmark Reaction", "items", { items: U(["Shield of Faith", "Rebuke"]), quick: U(["Shield of Faith"]) }),
       sec("pal1skill", "Skill Talent", "talent")] },
-    // v0.0.936 (Lucas, 2026-12-23: "technically removed till we iron level 1 out"): the levels above 1 give nothing; their cards stay in the compendium
+    // v0.0.936 (Lucas, 2026-12-23: "technically removed till we iron level 1 out"): the levels above 2 give nothing (v0.1.31: level 2 is the book's); their cards stay in the compendium
     // (what each gave: book/rules-src/set-aside/class-levels-above-1.md)
-    { sections: [] }, { sections: [] }, { sections: [] }
+    { sections: [sec("pal2core", "Features", "items", { mode: "granted", items: U(["Kindled Wrath"]) }), sec("pal2talent", "Combat Talent", "talent", { category: "combat" }), sec("pal2skill", "Skill Talent", "talent", { category: "skill" })] }, { sections: [] }, { sections: [] }
   ]
 });
 // v0.0.411 (pack F3; book, the Archer by Level, 2026-11-16): the redesigned Archer of Stage 0, the Paladin's shape: level 1 Shifting Aim and Darting
@@ -528,9 +531,9 @@ add("classes", "class", "Archer", "icons/svg/target.svg", {
     { sections: [sec("arc1attr", "Attribute increases", "attr", { pairs: [["body", "instinct"], ["mind", "appeal"]] }), sec("arc1core", "Features", "items", { mode: "granted", items: U(["Shifting Aim", "Darting Blade", "Steady Draw", "Harrying Shot"]) }),
       sec("arc1hall", "Hallmark Action", "items", { items: U(["Quick Shots", "Strafe"]), quick: U(["Quick Shots"]) }), sec("arc1react", "Hallmark Reaction", "items", { items: U(["Slip Away", "Snap Shot"]), quick: U(["Snap Shot"]) }),
       sec("arc1skill", "Skill Talent", "talent")] },
-    // v0.0.936 (Lucas, 2026-12-23: "technically removed till we iron level 1 out"): the levels above 1 give nothing; their cards stay in the compendium
+    // v0.0.936 (Lucas, 2026-12-23: "technically removed till we iron level 1 out"): the levels above 2 give nothing (v0.1.31: level 2 is the book's); their cards stay in the compendium
     // (what each gave: book/rules-src/set-aside/class-levels-above-1.md)
-    { sections: [] }, { sections: [] }, { sections: [] }
+    { sections: [sec("arc2core", "Features", "items", { mode: "granted", items: U(["Thrill of the Kill"]) }), sec("arc2talent", "Combat Talent", "talent", { category: "combat" }), sec("arc2skill", "Skill Talent", "talent", { category: "skill" })] }, { sections: [] }, { sections: [] }
   ]
 });
 
@@ -539,7 +542,7 @@ add("classes", "class", "Archer", "icons/svg/target.svg", {
 // a Miss (the Escalation hook, Bronze) and a Talent (its Encounter Pick is not written yet). Starting Mastery 5 with a Light weapon: Dirty Fighting's
 // modact mastery rule (the Archer's Shifting Aim precedent), so pc() takes start: "Dirty Fighting".
 add("classes", "class", "Scoundrel", "icons/svg/daze.svg", {
-  description: "<p>You don't fight fair, and you don't fight quiet. A frontline rogue with a quick blade and a quicker mouth: you stand in the foe's face, mock them until they swing wild, and cut them wherever they aren't looking. (A playtest trial: only level 1 is written.)</p>", category: "Class", flavor: "Every edge your friends give you becomes another wound.",
+  description: "<p>You don't fight fair, and you don't fight quiet. A frontline rogue with a quick blade and a quicker mouth: you stand in the foe's face, mock them until they swing wild, and cut them wherever they aren't looking. (A playtest trial: levels 1 and 2 are written.)</p>", category: "Class", flavor: "Every edge your friends give you becomes another wound.",
   choiceA: ["appeal", "instinct"], choiceB: ["body", "mind"], healthHigh: 28, healthLow: 14, stepHigh1: 0, stepLow1: 0, stepHigh2: 0, stepLow2: 0, stepHigh3: 0, stepLow3: 0, bodyMult: 0, mindMult: 0, rallyMod: 6,
   modHigh: 2, modLow: 1, modOrder: "either", defensePoints: 2, speedMod: 0, features: [],
   repertoire: [], escPassives: [], escActives: [],
@@ -547,9 +550,9 @@ add("classes", "class", "Scoundrel", "icons/svg/daze.svg", {
     { sections: [sec("sco1attr", "Attribute increases", "attr", { pairs: [["appeal", "instinct"], ["body", "mind"]] }), sec("sco1core", "Features", "items", { mode: "granted", items: U(["Dirty Fighting", "Gang Up", "Low Blow", "Needling Word"]) }),
       sec("sco1hall", "Hallmark Action", "items", { items: U(["Get Under Its Skin", "Cheap Distraction"]), quick: U(["Get Under Its Skin"]) }), sec("sco1react", "Hallmark Reaction", "items", { items: U(["Take the Opening", "Heckle"]), quick: U(["Heckle"]) }),
       sec("sco1skill", "Skill Talent", "talent")] },
-    // v0.0.936 (Lucas, 2026-12-23: "technically removed till we iron level 1 out"): the levels above 1 give nothing; their cards stay in the compendium
+    // v0.0.936 (Lucas, 2026-12-23: "technically removed till we iron level 1 out"): the levels above 2 give nothing (v0.1.31: level 2 is the book's); their cards stay in the compendium
     // (what each gave: book/rules-src/set-aside/class-levels-above-1.md)
-    { sections: [] }, { sections: [] }, { sections: [] }
+    { sections: [sec("sco2core", "Features", "items", { mode: "granted", items: U(["Swing and a Miss"]) }), sec("sco2talent", "Combat Talent", "talent", { category: "combat" }), sec("sco2skill", "Skill Talent", "talent", { category: "skill" })] }, { sections: [] }, { sections: [] }
   ]
 });
 
@@ -558,7 +561,7 @@ add("classes", "class", "Scoundrel", "icons/svg/daze.svg", {
 // Reaction and no Power Basic attack (a caster class); its spells (the book: two whose ranks it meets and two more of Fire; only two are written yet).
 // The ranks (Fire 1 and a School) aren't tracked by Foundry yet: the spells written so far are Fire 1 • Evocation 1, and its Hallmarks are [Innate].
 add("classes", "class", "Sorcerer: Fire Bloodline", "icons/svg/fire.svg", {
-  description: "<p>You didn't learn magic: you were born with it. A dragon's fire runs in your veins; every flame you cast leaves its heat in you, and you choose when to let it all out. Your own fire can't burn you. (A playtest trial: only level 1 is written.)</p>", category: "Class", flavor: "The heat in your blood is yours to spend.",
+  description: "<p>You didn't learn magic: you were born with it. A dragon's fire runs in your veins; every flame you cast leaves its heat in you, and you choose when to let it all out. Your own fire can't burn you. (A playtest trial: levels 1 and 2 are written.)</p>", category: "Class", flavor: "The heat in your blood is yours to spend.",
   choiceA: ["appeal", "mind"], choiceB: ["body", "instinct"], healthHigh: 24, healthLow: 12, stepHigh1: 0, stepLow1: 0, stepHigh2: 0, stepLow2: 0, stepHigh3: 0, stepLow3: 0, bodyMult: 0, mindMult: 0, rallyMod: 5,
   modHigh: 2, modLow: 1, modOrder: "power", defensePoints: 1, speedMod: 0, features: [],
   magic: { paths: 1, schools: 1, startPaths: ["fire"] },   // book: Fire rank 1 and one School of your choice at rank 1
@@ -567,7 +570,7 @@ add("classes", "class", "Sorcerer: Fire Bloodline", "icons/svg/fire.svg", {
     { sections: [sec("sor1attr", "Attribute increases", "attr", { pairs: [["appeal", "mind"], ["body", "instinct"]] }), sec("sor1core", "Features", "items", { mode: "granted", items: U(["Fireblood", "Stoke", "Unburnt"]) }),
       sec("sor1hall", "Hallmark Action", "items", { items: U(["Heartfire", "Blood Bloom"]), quick: U(["Heartfire"]) }), sec("sor1spells", "Spells", "magic", { pick: 2, quick: U(["Fire Bolt", "Burning Ground"]) }),
       sec("sor1skill", "Skill Talent", "talent")] },
-    { sections: [] }, { sections: [] }, { sections: [] }   // levels 2 to 4 are not written yet
+    { sections: [sec("sor2core", "Features", "items", { mode: "granted", items: U(["Unchecked Power"]) }), sec("sor2talent", "Combat Talent", "talent", { category: "combat" }), sec("sor2ooc", "Out-of-Combat Spell", "items", { items: OOC })] }, { sections: [] }, { sections: [] }   // levels 3 and 4 are not written yet
   ]
 });
 
@@ -777,6 +780,12 @@ add("effects", "effect", "Cinder Mantle (Guard)", "icons/svg/fire-shield.svg", f
   fx("Brittle Frost (Tier 1)", "frozen", "Weakness Cold 2, and Weakness Blunt 2 while you wear Mail, Scale or Plate or have the Metal Tag (2 rounds, while the caster holds the spell).", [weak("Co", 2), weak("Bl", 2, [METAL])], { negative: true, automation: "silver", automationNote: "the Weaknesses, by the armor the target wears. By hand: a target with the Metal Tag and none of those armors.", ends: HELD, ifAppliedAgain: WOVEN });
   fx("Brittle Frost (Tier 2)", "frozen", "Weakness Blunt 2 while you wear Mail, Scale or Plate or have the Metal Tag; otherwise Weakness Cold 1 (2 rounds, while the caster holds the spell).", [weak("Bl", 2, [METAL]), weak("Co", 1, [{ not: METAL }])], { negative: true, automation: "silver", automationNote: "the Weaknesses, by the armor the target wears. By hand: a target with the Metal Tag and none of those armors.", ends: HELD, ifAppliedAgain: WOVEN });
   fx("Hollow Siphon", "degen", "Whenever you would gain Guard, heal or use a Rally Point, halve the amount (rounded down). Once a round when you take Vigor damage, the caster gains Guard (3 on a Tier 1, 2 on a Tier 2). 2 rounds, while the caster holds the spell.", [], { negative: true, automation: "bronze", automationNote: "how long it lasts. By hand: the halving and the caster's Guard.", ends: HELD, ifAppliedAgain: WOVEN });
+  const NEXT = (when, until = { until: "endOfTurn" }) => ({ ends: { duration: until, theyUseAction: { when } } });
+  add("effects", "effect", "Veiled Cast", "icons/svg/silenced.svg", fxSys("<p>Your next [Spell] Action this turn gains [Subtle] and 1 Boon on its roll, if its Circle is the Surge you spent or lower.</p>", [{ ruleType: "changesAction", what: "traits", gains: ["subtle"], when: ["action:trait:spell"] }, { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 }, when: ["action:trait:spell"] }], { ...NEXT(["action:trait:spell"]), appliedToUser: true }), "Talents (playtest)");
+  add("effects", "effect", "Iron Grit (Boon)", "icons/svg/regen.svg", fxSys("<p>Your next [Strike] Action this turn gains 1 Boon.</p>", [{ ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 }, when: ["action:trait:strike"] }], { ...NEXT(["action:trait:strike"]), appliedToUser: true }), "Weaponmaster (Playtest)");
+  add("effects", "effect", "Cutting Feint (Bane)", "icons/svg/daze.svg", fxSys("<p>Your next [Strike] Action against the creature that feinted takes 1 Bane (Pressure) (1 round).</p>", [{ ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { banes: 1, named: "pressure" }, when: ["action:trait:strike", "target:is:origin"] }], { negative: true, ...NEXT(["action:trait:strike", "action:targets:origin"], { until: "rounds", rounds: 1 }) }), "Weaponmaster (Playtest)");
+  add("effects", "effect", "Hearthward (Boon)", "icons/svg/fire-shield.svg", fxSys("<p>1 Boon (Support) on Saves while you are in the Hearthward.</p>", [{ ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1, named: "support" }, when: ["roll:save"] }], {}), "Talents (playtest)");
+  zone("Hearthward", "fire-shield", "Hearth warmth (1 round): its origin and their allies inside gain 1 Boon (Support) on Saves. Once for each creature, damage from an enemy or a hazard can be reduced by 3 (minimum 0).", "emanation", 1, [{ row: "givesEffect", affects: "allies", alsoOrigin: true, effect: { uuid: uuidOf("effects", "Hearthward (Boon)"), name: "Hearthward (Boon)" } }], { duration: { until: "rounds", rounds: 1 }, originPlacesAgain: true }, "#e8a04a");
   fx("Wind Ward", "windmill", "[Ranged] Actions against you take 1 Bane (Environment). Once per turn-cycle, when an enemy's [Ranged] roll against you gets a Tier 1, you can Evade 1.", [{ ruleType: "rolls", whoseRolls: "againstThem", boonsAndBanes: { banes: 1, named: "environment" }, when: ["action:trait:ranged"] }], { ends: SUST });
   fx("Root Anchor (Guard)", "oak", "Guard 3 from Root Anchor.", [{ ruleType: "stats", stat: "guard", amount: 3 }], { ends: { duration: { until: "rounds", rounds: 1 }, theyGainHigherGuard: true } });
   fx("Root Anchor", "oak", "While you are on solid ground: +2 Steadiness, 1 Boon on Body Saves, and Guard 3 at the start of each of your turns.", [
@@ -957,6 +966,13 @@ for (const [npcName, feat] of [["Ogre Chieftain", "Natural Armor (Leather)"]]) {
 }
 const { fromStructure } = await import(new URL("../../../book/cards/load.mjs", import.meta.url).href);
 const PARTY1_DOCS = new Set();
+// v0.1.31 (book, Chapter 10, Magic Outside an Encounter): the Out-of-Combat Spells are Features the caster reads (no roll window: they are cast in play
+// outside a fight); the class picks one at level 2 (OOC, above the classes)
+for (const c of OOC_CARDS) {
+  const t = [`**Affinity:** ${c.ranks}.`, `**Casting:** ${c.cost}.`, ...c.body.map(b => `**${b.label}:** ${b.text}`)];
+  add("features", "feature", c.name, "icons/svg/book.svg", featureSystem({ name: c.name, category: c.category, level: c.level, flavor: c.flavor, traits: c.traits ?? [], structure: 2, text: t.join("\n\n"), paras: t, foundry: { automation: "bronze", automationNote: "nothing. By hand: the casting time, the Surge, the Check and the effect." } }, resolveRefs), "Out-of-Combat Spells");
+  const sys = docs[docs.length - 1].system; sys.description = sys.description.replaceAll("\n\n", "</p><p>");
+}
 registerParty1Effects({ add, fxSys, track: () => PARTY1_DOCS.add(docs[docs.length - 1]) });
 for (const raw of PARTY1_CARDS) {
   const c = fromStructure(raw.cost ? raw : { ...raw, cost: "Passive" });
@@ -965,7 +981,7 @@ for (const raw of PARTY1_CARDS) {
   if (c.talent) { add("features", "talent", c.name, img, talentSystem(c, resolveRefs), folder); PARTY1_DOCS.add(docs[docs.length - 1]); }
   else if (!isAction(c)) { add("features", "feature", c.name, img, featureSystem(c, resolveRefs), folder); PARTY1_DOCS.add(docs[docs.length - 1]); }
 }
-registerParty1Classes({ add, sec, U: names => names.map(n => uuidOf(docs.find(d => d.name === n && d.type === "feature") ? "features" : "actions", n)) });
+registerParty1Classes({ add, sec, OOC, U: names => names.map(n => uuidOf(docs.find(d => d.name === n && d.type === "feature") ? "features" : "actions", n)) });
 
 // v0.0.658 (the sheets pass, item 2, phase 3; book, Chapter 11): each folk's three features (book/cards/stage0/folk.json, the order of the chapter)
 const FOLK_FEATURES = { Human: ["Quick Study", "Push Through", "Never the Same Way Twice"], Dwarf: ["Stone Blood", "Rooted Line", "Stone-Sense"], Elf: ["Light Step", "Sharp Eyes", "Unbound Mind"] };
@@ -1097,9 +1113,12 @@ pc({ name: "Durgan (level 1)", token: "Durgan", skillTalent: "Strong Back", img:
 // The far Archer: Quick Shots and Slip Away, Instinct and Appeal; the Recurve Bow, a Dirk, Buff Coat.
 pc({ name: "Sylwen (level 1)", token: "Sylwen", skillTalent: "Hidden Ways", img: ART("sylwen.webp"), folk: "Elf", folkFeature: "Light Step", skills: { survival: 2, perception: 1 }, knowledge: ["The Elderwood", "Wolves"], cls: "Archer", attrs: ["instinct", "appeal"], health: "vigor", start: "Shifting Aim",
   picks: { 1: { arc1hall: "Quick Shots", arc1react: "Slip Away" } }, extras: [["weapon", "Dirk"]], weapon: "Recurve Bow", weaponMastery: 10, armor: "Buff Coat" });
-// Kaela, a Human Sorcerer of the Fire Bloodline: Blood Bloom, Fire Bolt, Burning Ground, Cinder Stride; a Dirk, Gambeson.
+// Kaela, a Human Sorcerer of the Fire Bloodline: Blood Bloom, Fire Bolt, Burning Ground; a Dirk, Buff Coat. v0.1.31: a second one knows Backdraft in Burning Ground's place (a level 1 caster knows two spells).
 pc({ name: "Kaela (level 1)", token: "Kaela", skillTalent: "Look at Me", img: ART("kaela.webp"), folk: "Human", folkFeature: "Never the Same Way Twice", skills: { arcana: 2, intimidation: 1 }, knowledge: ["Fire spirits", "City streets"], chosen: ["mind", "instinct"], cls: "Sorcerer: Fire Bloodline", attrs: ["mind", "instinct"], lead: "power", health: "resolve", defense: ["wd"],
   picks: { 1: { sor1hall: "Blood Bloom", sor1spells: ["Fire Bolt", "Burning Ground"] } }, weapon: "Dirk", armor: "Buff Coat",
+  magic: { paths: { fire: 1 }, schools: { evocation: 1 } } });
+pc({ name: "Kaela (level 1, Backdraft)", token: "Kaela", skillTalent: "Look at Me", img: ART("kaela.webp"), folk: "Human", folkFeature: "Never the Same Way Twice", skills: { arcana: 2, intimidation: 1 }, knowledge: ["Fire spirits", "City streets"], chosen: ["mind", "instinct"], cls: "Sorcerer: Fire Bloodline", attrs: ["mind", "instinct"], lead: "power", health: "resolve", defense: ["wd"],
+  picks: { 1: { sor1hall: "Blood Bloom", sor1spells: ["Fire Bolt", "Backdraft"] } }, weapon: "Dirk", armor: "Buff Coat",
   magic: { paths: { fire: 1 }, schools: { evocation: 1 } } });
 // Tobin, a Human Scoundrel: Get Under Its Skin and Heckle, Appeal and Body, Arms first; a Dirk (Light: Dirty Fighting, Starting Mastery 5; Mastery 10 since v0.0.910, Lucas: "Make Tobin have mastery 10") and Brigandine.
 pc({ name: "Tobin (level 1)", token: "Tobin", skillTalent: "Look at Me", img: ART("tobin.png"), folk: "Human", folkFeature: "Quick Study", skills: { intimidation: 2, stealth: 1 }, knowledge: ["Taverns and gambling dens", "City streets"], chosen: ["appeal", "instinct"], cls: "Scoundrel", attrs: ["appeal", "body"], lead: "weapon", health: "vigor", start: "Dirty Fighting",

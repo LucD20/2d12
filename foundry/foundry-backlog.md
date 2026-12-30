@@ -12,21 +12,31 @@ Foundry card parser / data-model items deferred from `pack-zenith`:
 
 - [ ] **`Wall` area in `cardgen.mjs`:** support `Wall N` area parsing and map-placement shape (chain of contiguous squares).
 - [ ] **`overreach`:** parse and render `overreach` (`cost` + `text`) on spell cards, and apply its unreduced Nonlethal Resolve cost after resolution.
-- [ ] **Repeatable Overcast stretches (`"each": true`):** allow buying an Overcast stretch marked `"each": true` more than once per casting (Twin Sigils, Veil Wall).
-- [ ] **`Hoarfrost` parenthetical damage:** parse conditional alternate damage lines (`[V] 1d4! Co (or [V] 1d6! Co).`) in `cardgen.mjs` / `load.mjs`.
-- [ ] **`Eclipse` (was Spell Snag) `Action DC`:** support `Power vs. Action DC` as a roll target in `cardgen.mjs` / roll resolution.
+- [ ] (list below, 8) **Repeatable Overcast stretches (`"each": true`):** allow buying an Overcast stretch marked `"each": true` more than once per casting (Twin Sigils, Veil Wall).
+- [ ] (list below, 8) **`Hoarfrost` parenthetical damage:** parse conditional alternate damage lines (`[V] 1d4! Co (or [V] 1d6! Co).`) in `cardgen.mjs` / `load.mjs`.
+- [ ] (list below, 8) **`Eclipse` (was Spell Snag) `Action DC`:** support `Power vs. Action DC` as a roll target in `cardgen.mjs` / roll resolution.
 
 ## LEVEL 2: WHAT FOUNDRY MUST FOLLOW (2026-12-30, `pack-level2-review`)
 
-The book is done (`book/rules-backlog.md`, LEVEL 2). The ordered list is `book/level2-review/9-foundry.md`, section 9. The suite: 8 red (t99, t501, t506, t582, t586, t632, t634, t637), about 30 changed.
+The book is done (`book/rules-backlog.md`, LEVEL 2). The source list: `book/level2-review/9-foundry.md`. Built in v0.1.31, not tried in Foundry. What each card leaves by hand is in its automation note.
 
-- [ ] **Cards built from data in `tools/`:** Crooked Step (1d10! or Prone: a toll paid in damage is an extension, step by step with Lucas), Borrowed Pace's chips, Frays of Sleep's duration and Bane, Cinder Mantle, Opportunity Attack without [Mod], Thrill of the Kill's window, Mind Needle (the caster too), Weapon Infusion, Fault Line, Stonebind Grit ("creature").
-- [ ] **Affinity and Circle** replace "rank" in every magic label, sheet and tooltip (an NPC's rank and the Size Rank keep the word); a spell's Circle in its tooltip.
-- [ ] **Bear the Blow** reduces your part by 3, no Guard: `shareHalfUnresisted` has no reduction yet (by hand until then).
-- [ ] **The 21 new spells and the level 2 Talents** built (Lucas: "We will build them as soon as we are done here").
-- [ ] **Level 2 of each class:** the seven hooks, Cutting Feint, Iron Grit, the third Fundamental.
-- [ ] **Kaela** has Evocation: Cinder Stride (Alteration) leaves her once her new spell is chosen.
-- [ ] **`spell-snag.action.json`** becomes Eclipse; walls (Low, Full, Passable, breaking) and Out-of-Combat Spells as items.
+- [x] **(v0.1.31)** **The changed level 1 cards:** Borrowed Pace, Frays of Sleep, Cinder Mantle (split), Mind Needle, Fault Line, Stonebind Grit, Dismiss. By hand until an extension: Crooked Step's toll, Opportunity Attack without [Mod], Thrill of the Kill's window, Weapon Infusion's [Ranged], Heat Shimmer on Stand.
+- [x] **(v0.1.31)** **Affinity and Circle** in every magic label, sheet and tooltip.
+- [x] **(v0.1.31)** **The 22 new spells and the 13 combat Talents.**
+- [x] **(v0.1.31)** **Level 2 of each class:** the seven hooks (Unchecked Power, Coven's Due, Gates Thrown Wide and Battle Rhythm are cards to use by hand), Cutting Feint, Iron Grit, the third Fundamental, the 14 Out-of-Combat Spells as Features to read.
+- [x] **(v0.1.31)** **Kaela:** a second one, "Kaela (level 1, Backdraft)", knows Backdraft in Burning Ground's place.
+- [ ] **A pregenerated PC at level 2** for each class: none yet.
+
+### The extensions to go through with Lucas, one at a time (the Effects gate, step 3)
+
+- [ ] **1. Damage lowered by N in a Reaction:** Bear the Blow (3), Interpose (3), Hearthward (3), Stone Aegis (5 or 8), Death's Reprieve (8 or 12).
+- [ ] **2. The Escalation hook on your own roll, or on a Save against your Action:** Unchecked Power, Coven's Due, Gates Thrown Wide, Battle Rhythm.
+- [ ] **3. A toll paid in damage:** Crooked Step ([R] 1d10!, or Prone).
+- [ ] **4. A Basic Attack without [Mod]** from a button: Opportunity Attack.
+- [ ] **5. "Damaged since the start of your most recent turn":** Thrill of the Kill.
+- [ ] **6. X Surge** chosen on use, with the Circle it covers: Veiled Cast.
+- [ ] **7. Walls:** placing, breaking, Passable (Rime Barrier, Veil Wall, Sundering Blow).
+- [ ] **8. Smaller ones:** a stretch bought more than once (`each`), a [Chain] of Attacks (Arc Lightning), Eclipse's roll against the held Action's DC, Hoarfrost's two damages, the Metal Tag as a fact, the Overreach switch, halved Guard and healing (Hollow Siphon), Weapon Infusion's [Ranged], a square left by Stand (Heat Shimmer).
 
 ## FOUND BY THE TEST RESET (2026-12-28, on v0.1.23; the 14 bugs fixed in v0.1.24, `pack-test-reset`; not tried in Foundry)
 

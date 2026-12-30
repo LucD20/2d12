@@ -199,6 +199,14 @@ Columns: **today's sentence** (`sentence`, what the editor and the roll dialog's
 | Root Anchor r3 | At the start of each of their turns, while they're on solid ground: they gain Root Anchor (Guard). | At the start of each of their turns, while they're on solid ground: they gain Root Anchor (Guard). | none (it works or does nothing, silently) | as today (v0.1.31: a new Action's Effect, added after the freeze) | as today |
 | Wind Ward r1 | Rolls against them with [Ranged] Actions: 1 Bane (Environment) (on their Save against a [Ranged, Save] Action: 1 Boon (Environment)). | Rolls against them with [Ranged] Actions: 1 Bane (Environment) (on their Save against a [Ranged, Save] Action: 1 Boon (Environment)). | none (it works or does nothing, silently) | as today (v0.1.31: a new Action's Effect, added after the freeze) | as today |
 | Earth Uppercut r1 | This Action's roll ignores Low cover. | This Action's roll ignores Low cover. | none (it works or does nothing, silently) | as today (v0.1.31: a new Action's Effect, added after the freeze) | as today |
+| Hearthward (Boon) r1 | Their Saves: 1 Boon (Support). | Their Saves: 1 Boon (Support). | none (it works or does nothing, silently) | as today (v0.1.31: a new Action's Effect, added after the freeze) | as today |
+| Veiled Cast r1 | Their [Spell] Actions gain [Subtle]. | Their [Spell] Actions gain [Subtle]. | none (it works or does nothing, silently) | as today (v0.1.31: a new Action's Effect, added after the freeze) | as today |
+| Veiled Cast r2 | Their [Spell] Actions: 1 Boon. | Their [Spell] Actions: 1 Boon. | none (it works or does nothing, silently) | as today (v0.1.31: a new Action's Effect, added after the freeze) | as today |
+| Cutting Feint (Bane) r1 | Their [Strike] Actions against Nari: 1 Bane (Pressure) (on Nari's line only). | Their [Strike] Actions against Nari: 1 Bane (Pressure) (on Nari's line only). | none (it works or does nothing, silently) | as today (v0.1.31: a new Action's Effect, added after the freeze) | as today |
+| Iron Grit (Boon) r1 | Their [Strike] Actions: 1 Boon. | Their [Strike] Actions: 1 Boon. | none (it works or does nothing, silently) | as today (v0.1.31: a new Action's Effect, added after the freeze) | as today |
+| Cutting Feint r1 | Feint can roll the Signature Modifier instead, against a Defense the Action lists (the user chooses). | Feint can roll the Signature Modifier instead, against a Defense the Action lists (the user chooses). | none (it works or does nothing, silently) | as today (v0.1.31: a new Action's Effect, added after the freeze) | as today |
+| Cutting Feint r2 | When they roll a Tier 2 or 3 on Feint: that creature gains Cutting Feint (Bane). | When they roll a Tier 2 or 3 on Feint: that creature gains Cutting Feint (Bane). | none (it works or does nothing, silently) | as today (v0.1.31: a new Action's Effect, added after the freeze) | as today |
+| Iron Grit r1 | After they use Shake Off, Break Free or Stand: they gain Iron Grit (Boon). | After they use Shake Off, Break Free or Stand: they gain Iron Grit (Boon). | none (it works or does nothing, silently) | as today (v0.1.31: a new Action's Effect, added after the freeze) | as today |
 
 ## 2. Endings (44 parts on 32 hosts)
 
@@ -308,6 +316,14 @@ Today's sentence is the part alone (`endsSentence`); today's hover is its Ends r
 | Slipstream · recast | Lasts until removed. | until removed | as today (v0.1.31: a new Action's Effect, added after the freeze) |
 | Wind Ward · time | Lasts 1 round. | 1 round | as today (v0.1.31: a new Action's Effect, added after the freeze) |
 | Wind Ward · down / originState | Lasts until Nari goes Down, becomes Bloodied or becomes Strained. | until Nari goes Down, becomes Bloodied or becomes Strained | as today (v0.1.31: a new Action's Effect, added after the freeze) |
+| Hearthward · time | Lasts 1 round. | 1 round | as today (v0.1.31: a new Action's Effect, added after the freeze) |
+| Hearthward · recast | Lasts until removed. | until removed | as today (v0.1.31: a new Action's Effect, added after the freeze) |
+| Veiled Cast · time | Lasts until the end of their turn. | until the end of their turn | as today (v0.1.31: a new Action's Effect, added after the freeze) |
+| Veiled Cast · action | Lasts until they use a [Spell] Action. | until they use a [Spell] Action | as today (v0.1.31: a new Action's Effect, added after the freeze) |
+| Cutting Feint (Bane) · time | Lasts 1 round. | 1 round | as today (v0.1.31: a new Action's Effect, added after the freeze) |
+| Iron Grit (Boon) · time | Lasts until the end of their turn. | until the end of their turn | as today (v0.1.31: a new Action's Effect, added after the freeze) |
+| Iron Grit (Boon) · action | Lasts until they use a [Strike] Action. | until they use a [Strike] Action | as today (v0.1.31: a new Action's Effect, added after the freeze) |
+| Cutting Feint (Bane) · action | Lasts until they use a [Strike] Action whose targets include Nari. | until they use a [Strike] Action whose targets include Nari | as today (v0.1.31: a new Action's Effect, added after the freeze) |
 
 ## 3. Zone rows (11 on 8 Zones)
 
@@ -330,6 +346,7 @@ Today's sentence is the row's (`insideSentences`); today's hover is its row summ
 | Ashfall · obscuringTerrain | [OT: Obscured] Sight is Obscured for every creature that has no Fire Resistance or Immunity. | Everyone · OT: Obscured · that has no Fire Resistance or Immunity | as today (v0.0.887: the Ash Acolyte's Ashfall, Lucas 2026-12-20) |
 | Briar Snare · diff | Its squares are Difficult Terrain for every creature. | — | as today (v0.1.31: a new Action's Effect, added after the freeze) |
 | Flash Flood · ht | [HT: Turn] Creatures inside and Nari that are Prone take 1d6! [V] Cold damage. | — | as today (v0.1.31: a new Action's Effect, added after the freeze) |
+| Hearthward · carries[0] | Allies inside, and Nari, gain Hearthward (Boon). | — | as today (v0.1.31: a new Action's Effect, added after the freeze) |
 
 ## 4. Reaction Triggers (21; stage 7, shown so the facts are proven)
 

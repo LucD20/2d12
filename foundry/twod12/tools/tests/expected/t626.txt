@@ -1,10 +1,17 @@
 --- 1. The classes
 ok   the Weaponmaster, no Fighter
-ok   nothing above level 1, in any class
+ok   nothing above level 2, in any class
+ok   Paladin, level 2: Kindled Wrath, Combat Talent, Skill Talent
+ok   Archer, level 2: Thrill of the Kill, Combat Talent, Skill Talent
+ok   Scoundrel, level 2: Swing and a Miss, Combat Talent, Skill Talent
+ok   Sorcerer: Fire Bloodline, level 2: Unchecked Power, Combat Talent, Out-of-Combat Spell
+ok   Weaponmaster, level 2: Battle Rhythm, Combat Talent, Fundamental
+ok   Witch, level 2: Coven's Due, Combat Talent, Out-of-Combat Spell
+ok   Kineticist, level 2: Gates Thrown Wide, Combat Talent, Out-of-Combat Spell
 ok   their cards stay in the compendium
 ok   Modifiers: Weaponmaster Arms; Sorcerer and Witch Power; the others choose
-  Attribute increases | Features: Follow-Through, Weaponmaster's Basic Attack | Weapon Training: Master of One, Jack of Trades | Fundamentals: Through the Press, Brutish Grip, Press the Advantage, Second Wind | Skill Talent
-ok   two of four Fundamentals
+  Attribute increases | Features: Follow-Through, Weaponmaster's Basic Attack | Weapon Training: Master of One, Jack of Trades | Fundamentals: Through the Press, Brutish Grip, Press the Advantage, Second Wind, Cutting Feint, Iron Grit | Skill Talent
+ok   two of six Fundamentals
 --- 2. The Gate lock
   "Gate Spells: they can't use Earth spells"
 ok   no Gate active: every Gate's spell is refused

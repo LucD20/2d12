@@ -18,8 +18,8 @@ step 2: clicks: attr close dp hand hh lead save step | Kineticist: Attribute inc
 step 3: clicks: close fold gmode open save step tal | Gates: Dual Gate or Single Gate Cancel Save choices
 after Quick build's choices: missing: nothing | Save choices on: true | the result gives: Channel Elements, Gate Spells, Elemental Blast (Earth), Living Stone, Elemental Blast (Fire), Heat Haze, Fault Line, Heat Shimmer, Hidden Ways
 --- a folk and no class: opens on step 1 | Class step: No class yet: drop one on the sheet. | missing: nothing
---- Aveline at level 2: Folk / Class / Level 2 | open Talent slots: 0 | a choice not made: false | Level 2 is confirmed: these choices can't change. Close
-Aveline at level 2: the Build tab says 0 open at level 2 and 0 at level 1 | the window says 0 and 0 | Level 1 is confirmed: these choices can't change. Close
+--- Aveline at level 2: Folk / Class / Level 2 | open Talent slots: 2 | a choice not made: false | Level 2 is confirmed: these choices can't change. 2 choices open. Drop a Talent on its slot (Build tab). Close
+Aveline at level 2: the Build tab says 2 open at level 2 and 0 at level 1 | the window says 2 and 0 | Level 1 is confirmed: these choices can't change. Close
 a level she has not reached opens her own: 2
 picks from the cards: {"d/groups":["n"],"d/mode":["one"],"d":["i2"],"h":["b"]}
 wiring: the Build tab's button: true | a dropped class opens it: true | the folk is saved through its own locks: true | no default dialog: true | no hover text: true

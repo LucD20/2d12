@@ -1,10 +1,10 @@
-// foundry/to-test.md, n936-classes (v0.0.936): "The Weaponmaster in creation; level 1 only".
+// foundry/to-test.md, n936-classes (v0.0.936): "The Weaponmaster in creation; levels 1 and 2 only".
 // Do: Create a character (New character) with Weaponmaster, pressing nothing but the choices.
-// Expect: Body +1 and Instinct +1. It asks for Weapon Training (Master of One or Jack of Trades), 2 of 4 Fundamentals and a Skill Talent. Its
+// Expect: Body +1 and Instinct +1. It asks for Weapon Training (Master of One or Jack of Trades), 2 of 6 Fundamentals and a Skill Talent. Its
 // Modifiers are fixed at Arms +2, Power +1.
 // Do: Create one with Sorcerer: Fire Bloodline.  Expect: Its Modifiers are fixed at Power +2, Arms +1.
-// Do: Open the Paladin and Archer class items.  Expect: Neither shows anything at level 2 or higher.
-// Do: Give Aveline (level 1) level 2.  Expect: She gains no card.
+// Do: Open the Paladin and Archer class items.  Expect: Level 2 shows its cards; neither shows anything at level 3 or higher.
+// Do: Give Aveline (level 1) level 2.  Expect: She gains Kindled Wrath, and the window asks for a Combat Talent and a Skill Talent.
 // The window is the real CreateWindow (createwin.mjs): the test presses a button only if its own HTML has it, enabled.
 import { kit, check, needsEyes, note, done } from "./_kit.mjs";
 const K = await kit();
@@ -53,7 +53,7 @@ await press(w, "hh", "vigor");
 await step(w, "Level 1"); t = pane(w);
 const rowsOf = id => buttons(w).filter(b => ["pick", "rowpick"].includes(b.act) && b.v === id).map(b => src.rows[b.w]?.name).filter((x, i, a) => x && a.indexOf(x) === i);
 check("it asks for Weapon Training, one of Master of One and Jack of Trades", /Weapon Training choose one/.test(t) && rowsOf("wm1train").sort().join() === "Jack of Trades,Master of One", rowsOf("wm1train"));
-check("and for Fundamentals, 2 of 4", /Fundamentals 0 \/ 2/.test(t) && rowsOf("wm1fund").length === 4, rowsOf("wm1fund"));
+check("and for Fundamentals, 2 of 6", /Fundamentals 0 \/ 2/.test(t) && rowsOf("wm1fund").length === 6, rowsOf("wm1fund"));
 const row = name => buttons(w).find(b => ["pick", "rowpick"].includes(b.act) && src.rows[b.w]?.name === name);
 for (const name of ["Master of One", ...rowsOf("wm1fund").slice(0, 2)]) { const b = row(name); await press(w, b.act, b.v, { w: b.w }); }
 check("and nothing else on that step once these are pressed", !CW.crMissing(src, w.st).some(m => m[0] === 2), missing(w));
@@ -88,13 +88,13 @@ for (const name of ["Paladin", "Archer"]) {
   for (let L = 1; L <= 15; L++) {
     h = (await IS.TwoD12ItemSheet.prototype._classBook.call({ _seesCode: () => false, isEditable: false, _edit: false, _level: L, item }, item.toObject().system, "")).bookSheet;
     const lv = h.split('<div class="is-lvpane">')[1];
-    if (L > 1 && (!/Not written yet\./.test(lv) || /class="is-row|<li/.test(lv))) found.push(L);
-    if (L === 1) check(`${name}: level 1 shows its cards`, /<li class="is-row/.test(lv) && !/Not written yet/.test(lv));
+    if (L > 2 && (!/Not written yet\./.test(lv) || /class="is-row|<li/.test(lv))) found.push(L);
+    if (L <= 2) check(`${name}: level ${L} shows its cards`, /<li class="is-row/.test(lv) && !/Not written yet/.test(lv));
   }
-  check(`${name}: levels 2 to 15 each say "Not written yet." and list no card`, !found.length, found);
+  check(`${name}: levels 3 to 15 each say "Not written yet." and list no card`, !found.length, found);
   check(`${name}: the list of levels marks Stages 1 to 3 "not written"`, [1, 2, 3].every(s => new RegExp(`Stage ${s}</b><span>not written`).test(h)));
 }
-note("Each level above 1 still lists the rules every class shares (a Skill Talent or a Talent, a Skill point, an Art): they are the core rules', not the class's.");
+note("Each level above 2 still lists the rules every class shares (a Skill Talent or a Talent, a Skill point, an Art): they are the core rules', not the class's.");
 
 // ---- Aveline at level 2: the class window opens for the new level, and it is confirmed
 const av = K.actor("Aveline (level 1)"), had = av.items.map(i => i.id).sort().join(), had2 = av.items.size;
@@ -104,9 +104,9 @@ await av.update({ "system.level": 2 });
 const change = CL.classLevelChange(av, 1, 2);
 for (let i = 0; i < 200 && !win; i++) await new Promise(r => setTimeout(r, 5));
 const m = win?._model();
-check("Aveline to level 2: the window offers no card", !!m && m.sections.length === 0 && m.total === 0, m?.sections?.map(x => x.s.title));
+check("Aveline to level 2: the window has Features, Combat Talent and Skill Talent", m?.sections?.map(x => x.s.title).join() === "Features,Combat Talent,Skill Talent", m?.sections?.map(x => x.s.title));
 win._click({ target: { closest: () => ({ dataset: {}, disabled: false, hasAttribute: k => k === "data-confirm" }) } });
 await change;
-check("confirmed: she is level 2 and has the same cards", av.system.level === 2 && av.items.size === had2 && av.items.map(i => i.id).sort().join() === had, { level: av.system.level, had: had2, now: av.items.size });
+check("confirmed: she is level 2, keeps her cards and gains Kindled Wrath", av.system.level === 2 && had.split(",").every(i => av.items.get(i)) && av.items.some(i => i.name === "Kindled Wrath"), { level: av.system.level, had: had2, now: av.items.size });
 needsEyes("The New character window and the class window at level 2 opening and closing as you press them.");
 done();

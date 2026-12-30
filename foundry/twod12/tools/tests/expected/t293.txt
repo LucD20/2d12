@@ -14,6 +14,7 @@ the old Talents still set aside: false | the old Ricochet replaced: true
   Durgan (level 1)                                 - | - | as planned: true
   Sylwen (level 1)                                 - | - | as planned: true
   Kaela (level 1)                                  - | - | as planned: true
+  Kaela (level 1, Backdraft)                       - | - | as planned: true
   Tobin (level 1)                                  - | - | as planned: true
   Tobin (level 1, Cheap Distraction)               - | - | as planned: true
   Durnik Hearthguard (level 1)                     - | - | as planned: true

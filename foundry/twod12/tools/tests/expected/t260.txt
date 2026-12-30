@@ -1,9 +1,9 @@
 --- 1. every face that shows the whole card has every line of the model
-Actions: 127 | lines missing from a face: none
+Actions: 137 | lines missing from a face: none
 e.g. Smite: Smite dice | Attack | # 2 AP | Tier 1 | Tier 2 | Tier 3 | # 3 AP | Effect
 e.g. Channel Elements (Modes): # Earth Gate | Effect | # Fire Gate | Effect | Special
 --- 2. the same lines as the book's card (book/cards/structure.json)
-the same lines: 124 of 127 | not in the book: none
+the same lines: 133 of 137 | not in the book: none
 Channel Elements:
     Foundry # Earth Gate | Effect | # Fire Gate | Effect | Special
     book    Effect | Special
@@ -13,5 +13,8 @@ Hoarfrost:
 Living Stone:
     Foundry Interrupt | Effect
     book    Passive | Special
+Tempest Strike:
+    Foundry # Weapon mode · 1 Surge | Attack | Tier 1 | Tier 2 | Tier 3 | Effect | # Power mode · 1 Surge | Attack | Tier 1 | Tier 2 | Tier 3 | Effect
+    book    Effect | # Weapon mode | Attack | Tier 1 | Tier 2 | Tier 3 | # Power mode | Attack | Tier 1 | Tier 2 | Tier 3
 --- 3. the gallery
 tools: true | the page: true | saved shots: true | the book writes its model and gallery: true

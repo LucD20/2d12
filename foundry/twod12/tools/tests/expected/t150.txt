@@ -1,7 +1,7 @@
 the compendium Paladin's class copy: appeal, instinct | picks: pal1hall, pal1react
-Class tab, level 1: granted Sworn Blade | picks Features: Judge, Smite, Drawing Light | Hallmark Action: Binding Light | Hallmark Reaction: Shield of Faith | not reached 
+Class tab, level 1: granted Sworn Blade | picks Features: Judge, Smite, Drawing Light | Hallmark Action: Binding Light | Hallmark Reaction: Shield of Faith | not reached Features (2), Combat Talent (2), Skill Talent (2)
 Talent slots at level 1: [{"key":"class:1:pal1skill:0","feature":"Skill Talent (Level 1)"}] | Heavy Blows is in it: undefined
-at level 3 (nothing chosen yet): slots Skill Talent (Level 1) | not reached: 0
+at level 3 (nothing chosen yet): slots Skill Talent (Level 1), Combat Talent (Level 2), Skill Talent (Level 2) | not reached: 0
 hasLevels: the compendium classes Paladin true, Archer true, Scoundrel true, Sorcerer: Fire Bloodline true, Weaponmaster true, Witch true, Kineticist true | a class without levels: false
 --- the tiles' meta lines
 Smite: 2 or 3 AP · Encounter
