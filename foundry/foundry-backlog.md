@@ -30,7 +30,8 @@ The book is done (`book/rules-backlog.md`, LEVEL 2). The source list: `book/leve
 ### The extensions to go through with Lucas, one at a time (the Effects gate, step 3)
 
 - [x] **(v0.1.32: `heldLess`)** **1. Damage lowered by N in a Reaction:** Bear the Blow, Interpose, Hearthward, Stone Aegis (5), Death's Reprieve (8).
-- [ ] **Left from 1:** the Overcast's 8 and 12 (a stretch that changes a Reaction's number); Winded after Death's Reprieve; its Guard is spent before it is asked, so less Guard may be left than the book's order gives; Interposed Blow is offered for any enemy's next hit that turn, not only the held Action's.
+- [x] **(v0.1.33)** Death's Reprieve before the Guard; Interpose's swap a button.
+- [ ] **Left from 1:** the Overcast's 8 and 12 (a stretch that changes a Reaction's number); Winded after Death's Reprieve; Interposed Blow is offered for any enemy's next hit that turn, not only the held Action's.
 - [ ] **2. The Escalation hook on your own roll, or on a Save against your Action:** Unchecked Power, Coven's Due, Gates Thrown Wide, Battle Rhythm.
 - [ ] **3. A toll paid in damage:** Crooked Step ([R] 1d10!, or Prone).
 - [ ] **4. A Basic Attack without [Mod]** from a button: Opportunity Attack.

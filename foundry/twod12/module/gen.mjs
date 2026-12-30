@@ -120,6 +120,7 @@ export function convertEffects(text) {
     (m, n, bb1, pl1, k1, k2, bb2, pl2, who, what, trait) => { const k = k1 ?? k2, bb = bb1 ?? bb2, pl = pl1 ?? pl2; return `@Boon[${bb === "Bane" ? "-" : ""}${n}|bb:${k.toLowerCase()}${trait ? `|traits:${trait.toLowerCase()}` : "|next:roll"}${who === "your" ? "|self:yes" : ""}]{${n} ${bb}${pl} (${k})} on ${who} next ${what}`; });
   // v0.0.410 (pack F2, Trade Places; book, Swapping Places): "You and the target swap squares." is a Swap chip
   s = s.replace(/\bYou and the target swap squares\b/g, "You and the target @Swap[]{swap squares}");
+  s = s.replace(/\byou swap squares with them\b/g, "you @Swap[]{swap squares} with them");   // v0.1.33 (Interpose)
   // v0.0.409 (pack F2, the Paladin's Setups): "Advance 5 squares in a straight line toward the target" (Lay On Hands), "You Advance." (Reckoning)
   // v0.0.588 (playtest 19: "Lay On Hands advance doesnt prompt the straight line movement"): "Advance N squares in a straight line toward the target"
   s = s.replace(/\bAdvance\s+(up\s+to\s+)?(\d+)\s+squares\s+in\s+a\s+straight\s+line\s+toward\s+the\s+target\b/g, (m, up, n) => `@Move[advance|distance:${n}|line:target]${up ? `{Advance up to ${n}}` : ""} squares in a straight line toward the target`);   // v0.0.915 (Lucas, loh-line-distance: "the advance button is too long"): only "Advance 5" is the button, capped by the Speed

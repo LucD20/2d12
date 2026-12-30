@@ -64,10 +64,21 @@ check("two creatures hit: its user picks one, and sees 15 become 10 (Aveline: he
 console.log("--- 3. Death's Reprieve");
 await K.learn(kae, "Death's Reprieve"); await reset();
 const pool = dur.system.pool ?? dur.system.health?.max;
-r = await hit([dur], 10, ["Death's Reprieve"]); check("not offered while he would stay up", !r.offered.includes("Death's Reprieve") && lost(dur) === 10, r.offered);
+r = await hit([dur], 10, ["Death's Reprieve"]); check("not offered while Durgan would stay up", !r.offered.includes("Death's Reprieve") && lost(dur) === 10, r.offered);
 await reset(); await dur.update({ "system.damage.bodyLethal": pool - 5 });
 r = await hit([dur], 10, ["Death's Reprieve"]);
-check("offered when 10 would take him Down; 2 land and he stays up", r.offered.includes("Death's Reprieve") && lost(dur) === pool - 3, { offered: r.offered, dur: lost(dur), pool });
+check("offered when 10 would take Durgan Down; 2 land and Durgan stays up", r.offered.includes("Death's Reprieve") && lost(dur) === pool - 3, { offered: r.offered, dur: lost(dur), pool });
+
+await reset(); await dur.update({ "system.damage.bodyLethal": pool - 5, "system.guard": 4 });
+r = await hit([dur], 12, ["Death's Reprieve"]);
+check("before the Guard: 12 - 8 = 4, all of it on the Guard 4", r.offered.includes("Death's Reprieve") && lost(dur) === pool - 5 && !dur.system.guard, { dur: lost(dur), pool, guard: dur.system.guard });
+await reset(); await dur.update({ "system.damage.bodyLethal": pool - 2, "system.guard": 6 });
+r = await hit([dur], 10, ["Death's Reprieve"]);
+check("10 - 8 = 2: the Guard keeps 4", lost(dur) === pool - 2 && dur.system.guard === 4, { dur: lost(dur), guard: dur.system.guard });
+await reset(); await dur.update({ "system.damage.bodyLethal": pool - 2, "system.guard": 6 });
+r = await hit([dur], 10, []);
+check("passed: the Guard takes 6, 4 land and Durgan is Down", lost(dur) === pool + 2 && !dur.system.guard, { dur: lost(dur), pool, guard: dur.system.guard });
+check("Interpose's swap is a button", /@Swap\[\]\{swap squares\}/.test(K.rawItem("Interpose", "actions").system.versions[0].effects));
 
 console.log("--- 4. Hearthward and Interpose");
 await reset(); for (const a of [dur, ave]) { await E.applyEffects([K.item("Hearthward (Boon)", "effects").uuid], [a.uuid], E.originInfo(ave.uuid)); await ST.refreshKnown(a); }

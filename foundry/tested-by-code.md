@@ -16,7 +16,7 @@ Expect: Durgan takes 10, and the report says 5 were taken off. With Guard 6, 4 l
 Do: Hit Durgan and Aveline with one Strike, and use Stone Aegis.
 Expect: The window asks which of them, with what each would take after it.
 Do: Bring Durgan to 5 from Down, hit them for 10, and use Death's Reprieve.
-Expect: It is offered only now. 2 land, and Durgan stays up.
+Expect: It is offered only now. 2 land, and Durgan stays up. With Guard 6 and 2 from Down, the same hit leaves Guard 4.
 Do: Drop **Hearthward (Boon)** on Durgan and hit them twice, using Hearth's Warmth.
 Expect: The first hit is 3 less; the second is whole.
 

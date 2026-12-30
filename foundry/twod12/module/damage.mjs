@@ -101,26 +101,13 @@ export async function applyToActor(actor, a, opts = {}) {
   // Power Modifier off the Judged creature's first damage each round to an ally within 5 squares, here)
   // v0.0.721 (Knives pass, Gap Thrust): ignoresGuard skips Guard absorption; v0.0.852 (M4): "all" (or true) skips it, a number N counts the Guard
   // as N lower (it takes, and loses, only what it would at that value; guard.mjs absorbGuardIgnoring)
-  const g = absorbGuardIgnoring(actor.system.guard, a, opts.ignoresGuard ?? 0, opts.guardFirst === "M" ? "M" : "B");   // v0.0.283: the creature's choice of pool
-  // v0.0.915 (Lucas, n880-guard-ignored: "clicking on the ledger should show it"): the ledger after Apply names the Guard ignored too, at 0 when
-  // all of it was (it was only on the row before Apply, so after it the ledger read the same as the dice)
-  const gHad = Math.max(0, Number(actor.system.guard) || 0);
-  if (rep && gHad && (g.taken || guardIgnoreN(opts.ignoresGuard) > 0)) rep.push({ kind: "guard", label: guardIgnoredLabel(gHad, opts.ignoresGuard), v: g.taken });
-  if (g.taken) {
-    a.B = g.a.B; a.M = g.a.M;
-    let nextGuard = g.guard;
-    try {
-      const { applyGuardDamage } = await import("./effects.mjs");
-      if (actor.isOwner) {
-        const res = await applyGuardDamage(actor, g.taken);
-        if (res.hadEffects) nextGuard = res.maxLeft;
-      } else {
-        game.socket?.emit("system.twod12", { type: "guardDamage", actorUuid: actor.uuid, taken: g.taken });
-      }
-    } catch (e) { console.warn("twod12 | Guard Effect damage", e); }
-    early["system.guard"] = nextGuard; a.guardLeft = nextGuard;
-  }
-  // v0.0.272: the Guard and the reduction this damage used are written first, so a Guard a "would go Down" Reaction gives is not overwritten
+  // v0.1.33 (book, Chapter 4, Guard, "The order": reductions before the Guard): the Guard is counted here and taken once the "would go Down" Reactions
+  // are answered: one of them that lowers the damage (Death's Reprieve) leaves the Guard what it no longer has to take
+  const first = opts.guardFirst === "M" ? "M" : "B", full = { B: { ...a.B }, M: { ...a.M } };   // v0.0.283: the creature's choice of pool; full: the damage before its Guard
+  let g = absorbGuardIgnoring(actor.system.guard, a, opts.ignoresGuard ?? 0, first);
+  const guard0 = Number(actor.system.guard) || 0;
+  if (g.taken) { a.B = g.a.B; a.M = g.a.M; }
+  // v0.0.272: the reduction this damage used is written before that question
   if (Object.keys(early).length) await writeDamage(actor, early);
   // v0.0.771 (the Effect redesign, stage 7b): what the damage would make of the creature once the Guard is counted (Bloodied, Strained, Down):
   // the Interrupts whose terms ask it are offered now (v0.0.775: not the creature's own fall, a Last Gasp Trigger once it lands); nothing is saved by them (the old "would go Down" stop left with its moment)
@@ -137,13 +124,35 @@ export async function applyToActor(actor, a, opts = {}) {
     const becomes = M ? M.becameSet(now, will, downing) : new Set();
     const dm = becomes.size ? await M.becomesMoment(actor, a, from, becomes, subtypes) : null;
     if (dm?.id) rxIds[1] = dm.id;
-    // v0.1.32 (Death's Reprieve): the damage lowered by a Reaction to what it would make of the creature; a Minion loses its ticks or none (its damage at 0)
-    if (dm?.less?.length) {
-      if (actor.system?.isMinion) { const n = dm.less.reduce((t, x) => t + x.n, 0); if (Number(a.ticksFrom) - n <= 0) { for (const p of ["B", "M"]) for (const k of ["l", "n"]) a[p][k] = 0; a.ticks = 0; tickUpd = {}; tickState = await minionStates(actor.system, a, tickUpd); } cuts2.push(...dm.less.map(x => ({ uuid: x.uuid, name: x.name, v: Math.min(x.n, Number(a.ticksFrom) || 0), how: "less" }))); }
-      else { const was = cuts.length; lowered(M.lowerHeld(a, dm.less, opts.guardFirst === "M" ? "M" : "B")); cuts2.push(...cuts.splice(was)); }
+    // v0.1.32 (Death's Reprieve): the damage lowered by a Reaction to what it would make of the creature; v0.1.33: before the Guard, so all is counted again
+    // (a Guard a Reaction gives to that question is there before the damage lands too)
+    if (dm?.less?.length || (dm?.id && (Number(actor.system.guard) || 0) !== guard0)) {
+      const was = cuts.length; lowered(M.lowerHeld(full, dm.less, first)); cuts2.push(...cuts.splice(was));
+      g = absorbGuardIgnoring(actor.system.guard, { B: { ...full.B }, M: { ...full.M } }, opts.ignoresGuard ?? 0, first);
+      a.B = { ...g.a.B }; a.M = { ...g.a.M };
+      if (actor.system?.isMinion) { delete a.ticks; delete a.ticksFrom; tickUpd = await minionTicksOf(actor, a, { ...opts, tickCuts }); tickState = await minionStates(actor.system, a, tickUpd); }
       downing = !!M?.wouldGoDown(actor, a);
     }
   } catch (e) { console.warn("twod12 | moment", e); }
+  // v0.0.915 (Lucas, n880-guard-ignored: "clicking on the ledger should show it"): the ledger after Apply names the Guard ignored too, at 0 when
+  // all of it was (it was only on the row before Apply, so after it the ledger read the same as the dice)
+  const gHad = Math.max(0, Number(actor.system.guard) || 0);
+  if (rep && gHad && (g.taken || guardIgnoreN(opts.ignoresGuard) > 0)) rep.push({ kind: "guard", label: guardIgnoredLabel(gHad, opts.ignoresGuard), v: g.taken });
+  // the Guard is taken before the damage is written
+  if (g.taken) {
+    let nextGuard = Math.max(0, gHad - g.taken);
+    try {
+      const { applyGuardDamage } = await import("./effects.mjs");
+      if (actor.isOwner) {
+        const res = await applyGuardDamage(actor, g.taken);
+        if (res.hadEffects) nextGuard = res.maxLeft;
+      } else {
+        game.socket?.emit("system.twod12", { type: "guardDamage", actorUuid: actor.uuid, taken: g.taken });
+      }
+    } catch (e) { console.warn("twod12 | Guard Effect damage", e); }
+    a.guardLeft = nextGuard;
+    await writeDamage(actor, { "system.guard": nextGuard });
+  }
   Object.assign(upd, tickUpd);   // the Bestiary's rebuild: a Minion's tickBy and the Actions that ticked it
   const add = (k, amt) => { if (amt) upd[`system.damage.${k}`] = (upd[`system.damage.${k}`] ?? d[k]) + amt; };
   add("bodyLethal", a.B.l); add("bodyNonlethal", a.B.n); add("mindLethal", a.M.l); add("mindNonlethal", a.M.n);
