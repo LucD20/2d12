@@ -5,9 +5,11 @@ const RUNNER = /* ======== runner.mjs */ (() => { const __x = {};
 // It imports nothing by itself: the system's modules are loaded at run time, by the address Foundry loaded them from (importer below).
 // What Lucas reads (the panel) is in Brazilian Portuguese; the report and the code are in English.
 
-const SYS = "twod12", FLAG = "liveTest", KEY = "twod12-live-tests", TESTED = "0.1.27";
+const SYS = "twod12", FLAG = "liveTest", KEY = "twod12-live-tests", TESTED = "0.1.28";
 const GRID = 100, COLS = 30, ROWS = 20;   // the scene of the tests: 30 x 20 squares of 100 px, the first one is (0, 0)
 const LIMIT = 30000, REPORT_MAX = 20000;
+/** Dice So Nice throws one roll after another, and the system waits for each: what a recipe must see comes that much later (his fifth report: 8 s weren't enough). */
+const thrown = ms => { const d = globalThis.game?.dice3d; return d && (typeof d.isEnabled !== "function" || d.isEnabled()) ? ms : 0; };
 
 /* ================================================================ small pieces */
 class Broke extends Error {}      // the script could not do the step
@@ -341,7 +343,7 @@ function helper(run, ses, part, leash, out) {
   const near = (label, got, want, slack = 1) => check(label, Math.abs(Number(got) - Number(want)) <= slack, () => `got ${show(got)}, expected ${show(want)} (\u00b1${slack})`);
   /** Asks fn again and again until it answers something. Never: BROKE; fail: a FAIL that ends the part; soft: null. */
   const until = async (fn, { timeout = 4000, what = "what was waited for", fail = false, soft = false, every = 30 } = {}) => {
-    const t0 = performance.now(); let last = "";
+    const t0 = performance.now(); let last = ""; if (!soft) timeout += thrown(15000);
     for (;;) {
       leash.check();
       try { const v = await leash.race(Promise.resolve(fn())); if (v) return v; last = ""; } catch (e) { if (e instanceof Halt || e instanceof Skip || e instanceof End) throw e; last = asError(e).message; }
@@ -1113,7 +1115,7 @@ class Runner {
     canvas.tokens?.activate?.(); canvas.pan({ x: (COLS * GRID) / 2, y: (ROWS * GRID) / 2, scale: 0.7 }); await rest(80);
   }
   async part(ses, p, { setup = false } = {}) {
-    const out = { checks: [], notes: [], words: [], allowed: [] }, leash = new Leash(p.timeout ?? LIMIT, () => this.halt), t0 = performance.now(), blocked = this.keeper.blocked.length;
+    const out = { checks: [], notes: [], words: [], allowed: [] }, leash = new Leash((p.timeout ?? LIMIT) + thrown(45000), () => this.halt), t0 = performance.now(), blocked = this.keeper.blocked.length;
     let status = "", detail = "", stopped = false, well = true, h = null;
     try {
       h = helper(this, ses, p, leash, out); ses.live = h.me;
@@ -4276,7 +4278,11 @@ __x.default = {
       } },
       { claim: "n892-templar#3", timeout: 75000, text: "Tirza hits the Acolyte: Shield the Faithful comes up in the chat and in its window, whole on the screen, before a tick is lost; used, the templar takes the rounded-up half and the Acolyte the rest", async run(t) {
         await t.turnOf("Tirza"); await fresh(t, "Tirza", "Templar"); const aco = t.who("Acolyte"), tem = t.who("Templar"), ticks = aco.actor.system.ticksLeft, had = vigor(tem);
-        const card = await act(t, "Tirza", "Basic Attack", ["Acolyte"], 3); await t.dice(7); const d = await rollDamage(t, card); await t.dice(null); await apply(t, d, { wait: false });
+        const card = await act(t, "Tirza", "Basic Attack", ["Acolyte"], 3); await t.dice(7); const at0 = t.now(), log = t.hooks(["diceSoNiceRollStart", "diceSoNiceRollComplete", "updateChatMessage"], a => a), d = await rollDamage(t, card);
+        if (game.dice3d) {   // the damage is on its card only after its own dice, though the attack's were still on the table at the press
+          const written = log.find(x => x.hook === "updateChatMessage" && x.args[0]?.id === d.id && foundry.utils.hasProperty(x.args[1] ?? {}, "flags.twod12.ccDmg"))?.at, n = k => log.filter(x => x.hook === k && x.args[0] === d.id && x.at <= written).length;
+          t.note(`Dice So Nice: the damage on its card ${Math.round(t.now() - at0)} ms after the press`); if (written && n("diceSoNiceRollStart")) t.check("the damage is on its card only after its dice have landed", n("diceSoNiceRollComplete") >= n("diceSoNiceRollStart"), log.filter(x => /^dice/.test(x.hook)).map(x => [x.hook, Math.round(x.at - at0)]).concat([["written", Math.round(written - at0)]]));
+        } await t.dice(null); await apply(t, d, { wait: false });
         const row = await t.until(() => rxRow(t, "Shield the Faithful"), { what: "Shield the Faithful in the Reactions window", timeout: 6000, fail: true }), panel = t.$("#twod12-stack");
         t.check("its window is whole on the screen", t.inView(panel), t.box(panel)); t.check("and the message is in the chat", t.messages().some(m => flag(m, "rx") && !flag(m, "rx").done && /Shield the Faithful/.test(t.text(t.cardEl(m)))));
         t.equal("no tick is lost yet, and no Vigor of the templar's", [aco.actor.system.ticksLeft, vigor(tem) - had], [ticks, 0]);
@@ -4582,6 +4588,12 @@ const paid = (t, h, n) => t.until(() => step(h).undo === n, { what: `${n} moveme
 function dsn(t) { const d = game.dice3d; if (!d || (typeof d.isEnabled === "function" && !d.isEnabled())) t.skip("Dice So Nice is off (Manage Modules, then its settings, Enable 3D dice): turn it on and run this test again"); return d; }
 /** Its throws as they start and land, beside these hooks: [{ hook, at, args }]. */
 const dsnLog = (t, more = []) => t.hooks(["diceSoNiceRollStart", "diceSoNiceRollComplete", ...more], a => a);
+/** When each throw a system asks for by itself (showForRoll, with no message) has stopped: [{ at, shown }]. Its diceSoNiceRollComplete comes for a message's throw alone (its ThrowPipeline.js), so a Save's has none. */
+function dsnThrows(t) {
+  const d = game.dice3d, ends = [], real = d?.showForRoll, own = !!d && Object.hasOwn(d, "showForRoll"); if (typeof real !== "function") return ends;
+  d.showForRoll = function (...a) { const p = real.apply(this, a); Promise.resolve(p).then(shown => { ends.push({ at: t.now(), shown: shown !== false }); }, () => {}); return p; };
+  t.onCleanup(() => { if (own) d.showForRoll = real; else delete d.showForRoll; }); return ends;
+}
 /** Does its wait for a message with no throw on answer at all? Told in the report: the system waits for it with no limit of its own (inline.mjs, ccdamage.mjs). */
 async function dsnWaitAnswers(t, d) {
   const m = await ChatMessage.create({ content: "no dice" }), at = t.now(), r = await Promise.race([Promise.resolve(d.waitFor3DAnimationByMessageID(m.id)).then(() => "answered"), t.sleep(10000).then(() => "")]);
@@ -4605,7 +4617,8 @@ function fileOf(files, b) {
   return b ? files.find(f => f.buffer && f.buffer.length === b.length && some(f.buffer) === some(b))?.name ?? "" : "";
 }
 /** The guitar on, its files loaded, and everything the page plays written down: [{ at, what: "file" (the guitar) | "cue" (the
- *  system's own) | "other" (not the system's audio: Foundry's or a module's) | "down", name }]; others(): what "other" and the cues were, for the report. */
+ *  system's own) | "other" (not the system's audio: Foundry's or a module's) | "down", name }]; others(): what "other" and the cues were, for the report.
+ *  The 3D dice's own rattle (Dice So Nice's sound files) is no sound of the system's nor of Foundry's: it is left out. */
 async function listen(t, { sounds = "guitar", anim = true } = {}) {
   const files = await guitarFiles(t);
   if (anim && globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) t.skip("this computer asks for reduced motion, so the system shows no roll animation");
@@ -4616,9 +4629,12 @@ async function listen(t, { sounds = "guitar", anim = true } = {}) {
   const log = [], asked = [], play = game.audio?.play, own = Object.hasOwn(game.audio ?? {}, "play");   // Foundry's AudioHelper#play: the sounds it was asked for, by name
   if (typeof play === "function") { try { game.audio.play = function (src, ...a) { asked.push(String(src?.src ?? src)); return play.call(this, src, ...a); }; } catch (e) { t.note("AudioHelper#play can't be listened to"); } t.onCleanup(() => { if (own) game.audio.play = play; else delete game.audio.play; }); }
   const spy = (C, k, f) => { const P = globalThis[C]?.prototype; if (!P?.[k]) return; const own = Object.hasOwn(P, k), real = P[k]; P[k] = function (...a) { try { f(this, a); } catch (e) { /* only a diary */ } return real.apply(this, a); }; t.onCleanup(() => { if (own) P[k] = real; else delete P[k]; }); };
-  spy("AudioBufferSourceNode", "start", n => { const name = fileOf(files, n.buffer); log.push({ at: t.now(), what: n.context !== ctx ? "other" : name ? "file" : "cue", name, long: n.buffer?.duration }); });
+  const rattles = [], DSN = /modules\/dice-so-nice\//, SP = globalThis.foundry?.audio?.Sound?.prototype, sndPlay = SP?.play;   // what a Dice So Nice sound plays: its buffer, or its length
+  if (typeof sndPlay === "function") { SP.play = function (...a) { try { if (DSN.test(String(this.src))) rattles.push({ buffer: this.buffer ?? null, long: this.duration }); } catch (e) { /* only a diary */ } return sndPlay.apply(this, a); }; t.onCleanup(() => { SP.play = sndPlay; }); }
+  const rattle = x => !!x.buffer && rattles.some(r => r.buffer === x.buffer || (r.long > 0 && Math.abs(r.long - x.long) < 0.002));
+  spy("AudioBufferSourceNode", "start", n => { const name = fileOf(files, n.buffer); log.push({ at: t.now(), what: n.context !== ctx ? "other" : name ? "file" : "cue", name, long: n.buffer?.duration, buffer: n.buffer }); });
   spy("OscillatorNode", "start", n => log.push({ at: t.now(), what: n.context !== ctx ? "other" : "cue", name: "" })); spy("AudioParam", "setTargetAtTime", (n, a) => { if (a[0] === 0) log.push({ at: t.now(), what: "down", name: "" }); });
-  return { log, files, others: () => [...log.filter(x => x.what === "cue" || x.what === "other").map(x => `${x.what === "cue" ? "a cue of the system" : "not the system's"}${x.long ? `, ${x.long.toFixed(2)} s` : ""}`), ...asked.map(s => `Foundry was asked for ${s}`)], names: () => log.filter(x => x.what === "file").map(x => x.name), ringOf: n => files.find(f => f.name === n)?.ring ?? 0 };
+  return { log, files, others: () => [...log.filter(x => x.what === "cue" || (x.what === "other" && !rattle(x))).map(x => `${x.what === "cue" ? "a cue of the system" : "not the system's"}${x.long ? `, ${x.long.toFixed(2)} s` : ""}`), ...asked.map(s => `Foundry was asked for ${s}`)], names: () => log.filter(x => x.what === "file").map(x => x.name), ringOf: n => files.find(f => f.name === n)?.ring ?? 0 };
 }
 /** One attack with the Basic Attack, with these d12s; nothing is clicked while the tally runs (a click skips it). Answers { fade, gone, msg }: the times its bar began to fade and left. */
 async function attack(t, by, on, faces, { tally = true } = {}) {
@@ -4951,9 +4967,9 @@ __x.default = {
       } },
       { claim: "dsn-effects-wait#2", fresh: true, text: "Tirza's Hexing Stare: the Effect of a failed Save comes on the orc, with Dice So Nice on only after the Save's dice have landed", async run(t) {
         await t.turnOf("Tirza"); await t.select("Tirza"); await t.target("Orc"); const { window: u } = await t.use("Tirza", "Hexing Stare", { wait: 5000 }); if (u) await t.click(t.need(t.$('[data-act="roll"]', u.element), "its Use button")); const m = await t.until(() => lastWith("saveCard"), { what: "Hexing Stare's Save card" }); await t.sleep(300);
-        const on = !!game.dice3d && (typeof game.dice3d.isEnabled !== "function" || game.dice3d.isEnabled()), h = dsnLog(t, ["createActiveEffect"]); await t.click(t.need(t.cardEl(m).querySelector('[data-twod12="saveRoll"]'), "the Save's Roll")); await rollIn(t, await t.window("rolldlg"), [2, 3]);
+        const on = !!game.dice3d && (typeof game.dice3d.isEnabled !== "function" || game.dice3d.isEnabled()), h = dsnLog(t, ["createActiveEffect"]), ends = dsnThrows(t); await t.click(t.need(t.cardEl(m).querySelector('[data-twod12="saveRoll"]'), "the Save's Roll")); await rollIn(t, await t.window("rolldlg"), [2, 3]);
         const riled = () => h.find(x => x.hook === "createActiveEffect" && /^Riled/.test(x.args[0]?.name ?? "")); await t.until(riled, { what: "Riled on the orc", timeout: 12000, fail: true }); t.check("the orc is Riled", [...t.who("Orc").actor.effects].some(e => /^Riled/.test(e.name)));
-        if (!on) t.skip("Dice So Nice is off (Manage Modules, then its settings, Enable 3D dice): turn it on and run this test again"); const land = h.find(x => x.hook === "diceSoNiceRollComplete"); t.check("Riled comes after the dice have landed", land && riled().at >= land.at - 20, h.map(x => [x.hook, Math.round(x.at)]));
+        if (!on) t.skip("Dice So Nice is off (Manage Modules, then its settings, Enable 3D dice): turn it on and run this test again"); if (ends.length && !ends.some(x => x.shown)) t.skip("Dice So Nice showed no dice for this Save (its settings hide them)"); t.check("Riled comes after the dice have landed", ends.length > 0 && riled().at >= ends[0].at - 20, { log: h.map(x => [x.hook, Math.round(x.at)]), landed: ends.map(x => Math.round(x.at)) });
       } }
     ]
   },
@@ -4999,7 +5015,7 @@ __x.default = {
         const e = await listen(t); await attack(t, "Orc", "Aveline", [6, 9]); const l = e.names(); t.check("notes and a riff", l.length > 2 && /\/tier\d$/.test(l.at(-1)), l); t.check("all of them the enemies' set", l.length > 0 && l.every(n => n.startsWith("enemies/")), l); const same = NAMES.filter(n => { const [h, x] = SETS.map(s => e.files.find(f => f.name === `${s}/${n}`)?.buffer); return h && x && fileOf([{ name: "x", buffer: h }], x); }); t.equal("no file is the same in both sets", same, []);
       } },
       { claim: "n935-guitar#3", text: "the roll animation off: the result's riff alone, no notes and no bar; with Dice So Nice on, not before its dice stop", async run(t) {
-        const e = await listen(t, { anim: false }), h = dsnLog(t), on = !!game.dice3d && (typeof game.dice3d.isEnabled !== "function" || game.dice3d.isEnabled()), bar = t.appears(".ra-anchor"); await attack(t, "Aveline", "Orc", [10, 11], { tally: false }); if (on) await t.until(() => e.names().length, { timeout: 8000, soft: true }); const l = e.names();
+        const e = await listen(t, { anim: false }), h = dsnLog(t), on = !!game.dice3d && (typeof game.dice3d.isEnabled !== "function" || game.dice3d.isEnabled()), bar = t.appears(".ra-anchor"); await attack(t, "Aveline", "Orc", [10, 11], { tally: false }); if (on) await t.until(() => e.names().length, { timeout: 15000, soft: true }); const l = e.names();
         t.check("one riff, the result's", l.length === 1 && /^heroes\/(tier\d|crit)$/.test(l[0]), l); t.equal("nothing else sounds", e.others(), []); t.check("no bar", bar.at === null); if (!on) t.skip("Dice So Nice is off (Manage Modules, then its settings, Enable 3D dice): turn it on and run this test again"); const land = h.find(x => x.hook === "diceSoNiceRollComplete"); t.check("it plays after the 3D dice stop", land && e.log.find(x => x.what === "file")?.at >= land.at - 20, h.map(x => [x.hook, Math.round(x.at)]));
       } },
       { claim: "n935-guitar#4", timeout: 45000, text: "on this page: Hit and collision sounds off, not a sound; Steel and leather, the old cues and no guitar", async run(t) {
@@ -5048,9 +5064,9 @@ function trailDrawn(t, r, from) {
 }
 return __x; })()
 ];
-export const built = "490ad3066c";
+export const built = "4dd8ee98ed";
 export const recipes = Object.assign({}, ...SETS.map(s => s.default));
 export const runner = RUNNER;
-export const passed = {"n926-look-classic":["#1","#flow","#1 look"],"n954-action-rows":["#1","#1.2","#flow","#3","#3.2","#3.3"],"n928-faint-labels":["#1","#2","#3","#3.2","#3.3"],"n1016-sheet-theme":["#1","#2"],"n986-weapon-look":["#1","#flow","#3","#4"],"fx10-editor":["#flow","#3"],"fx11-worn-clock":["#flow","#4"],"fx12-while-it-holds":["#flow","#4","#5"],"fx13-item-text":["#flow","#2","#3","#4"],"n916-typed-card":["#flow","#1","#4","#5"],"n918-sent-button":["#flow","#1"],"n920-buttons-everywhere":["#1","#flow","#3"],"n979-npc-hands-magic":["#1","#1.2","#2","#flow"],"w949-sylwen-looks":["#1","#2"],"n1029-init-map":["#1","#2","#3","#4","#5","#6"],"n987-heckle-pick":["#1","#1.2","#2","#3","#3.2","#4"],"n990-order-glance":["#1","#1.2","#1.3","#2","#3","#4"],"n993-reaction-offer":["#1","#1.2","#2","#3","#4","#flow"],"n1031-fall-place":["#1","#2","#3","#4"],"n998-next-compact":["#1","#2","#2.2","#3","#3.2","#3.3","#4","#4.2","#5","#1 look"],"n956-token-size":["#1","#1.2","#2.2","#3","#3.2","#4","#1 look","#2"],"n941-order-tabs":["#1","#2","#3","#4","#5","#6"],"n1014-fight-2-signs":["#1","#2","#3"],"n1020-down-window":["#1","#1.2","#1.3","#2","#3"],"n1023-one-window-look":["#1","#1.2","#2"],"n963-combat-window":["#1","#1.2","#1 look","#2","#2.2","#3","#4"],"n1032-swap-empty":["#1","#2"],"n1001-drag":["#1","#2","#3","#4","#4.2"],"fx10-trail-light":["#1","#2","#3","#4","#1.2"],"n1015-ogre-line":["#1","#2"],"n953-ah-line-cone":["#1","#2","#flow","#4","#flow.2"],"n961-over-heads":["#1","#flow","#3"],"n964-cone":["#1","#2","#3","#flow"],"n969-wolf-back":["#1","#3","#2"],"n989-pew-drag":["#1","#2"],"n931-area-air":["#1","#2","#3"],"w949-paladin-looks":["#1","#2","#2 look"],"n877-battering-charge":["#1","#flow","#3","#flow.2"],"n864-squares":["#1","#flow","#flow.2","#flow.3"],"merge-ot-zone":["#1","#2"],"heat-shimmer-damage":["#flow","#2","#flow.2"],"n869-heat-haze-cover":["#1","#2","#flow"],"batch-b-motion-perf":["#flow","#1 look","#2","#3","#2 look"],"fx5-zone-light":["#1","#2"],"n945-overcast-tier":["#2","#flow"],"n1021-how-demoralize":["#1","#flow"],"n971-follow-through":["#flow"],"n974-woven-seal":["#1","#flow"],"n976-quick-study":["#flow"],"n977-assess":["#1.2","#flow"],"n1026-stoke-pick":["#1"],"n1004-deafened-look":["#flow","#1","#1 look"],"fx10-own-fire":["#flow","#1"],"n936-fundamentals":["#2","#flow"],"w949-thaugrim-looks":["#1","#2"],"n898-hex":["#1","#2","#4"],"n939-sustained":["#flow"],"w949-tirza-looks":["#1","#flow","#2"],"w949-ragde-looks":["#2","#2.2","#1","#3"],"stack-two-auras":["#1","#2","#1 look"],"n945-lingering":["#1","#flow"],"n880-warn-mark":["#1","#2","#1 look"],"n946-gates":["#2","#flow"],"n984-orc-charge":["#1","#2"],"ash-acolyte":["#1","#2","#3","#4","#4.2","#5","#6"],"ash-priest":["#flow","#2"],"n890-priest":["#1","#5","#3"],"ash-templar":["#flow"],"n892-templar":["#flow","#5","#6"],"n902-howl":["#3"],"n934-classic-hit":["#1","#2","#3","#4","#5","#1 look","#4 look"],"n934-classic-tally":["#1","#2","#3","#1 look"],"w949-gm-looks":["#1","#2","#flow"],"last-gasp":["#1","#2","#3"],"n899-not-one-step":["#1","#2","#3","#4"],"n1030-init-player":["#1","#2"],"n832-undo-shared":["#1","#3","#2"],"chain-save":["#1","#3","#4"],"chain-save-crit":["#1","#2"],"chain-order":["#1","#3"],"chain-begin":["#1","#2","#3"],"chain-gm":["#flow"],"dsn-effects-wait":["#1","#2"],"fx10-players":["#1","#2"],"n935-guitar":["#1","#2","#4","#1 look","#2 look"],"n938-stoke-resolves":["#1"],"n1031-check-player":["#1","#2"]};
+export const passed = {"n926-look-classic":["#1","#flow","#1 look"],"n954-action-rows":["#1","#1.2","#flow","#3","#3.2","#3.3"],"n928-faint-labels":["#1","#2","#3","#3.2","#3.3"],"n1016-sheet-theme":["#1","#2"],"n986-weapon-look":["#1","#flow","#3","#4"],"fx10-editor":["#flow","#3"],"fx11-worn-clock":["#flow","#4"],"fx12-while-it-holds":["#flow","#4","#5"],"fx13-item-text":["#flow","#2","#3","#4"],"n916-typed-card":["#flow","#1","#4","#5"],"n918-sent-button":["#flow","#1"],"n920-buttons-everywhere":["#1","#flow","#3"],"n979-npc-hands-magic":["#1","#1.2","#2","#flow"],"w949-sylwen-looks":["#1","#2"],"n1029-init-map":["#1","#2","#3","#4","#5","#6"],"n987-heckle-pick":["#1","#1.2","#2","#3","#3.2","#4"],"n990-order-glance":["#1","#1.2","#1.3","#2","#3","#4"],"n993-reaction-offer":["#1","#1.2","#2","#3","#4","#flow"],"n1031-fall-place":["#1","#2","#3","#4"],"n998-next-compact":["#1","#2","#2.2","#3","#3.2","#3.3","#4","#4.2","#5","#1 look"],"n956-token-size":["#1","#1.2","#2.2","#3","#3.2","#4","#1 look","#2"],"n941-order-tabs":["#1","#2","#3","#4","#5","#6"],"n1014-fight-2-signs":["#1","#2","#3"],"n1020-down-window":["#1","#1.2","#1.3","#2","#3"],"n1023-one-window-look":["#1","#1.2","#2"],"n963-combat-window":["#1","#1.2","#1 look","#2","#2.2","#3","#4"],"n1032-swap-empty":["#1","#2"],"n1001-drag":["#1","#2","#3","#4","#4.2"],"fx10-trail-light":["#1","#2","#3","#4","#1.2"],"n1015-ogre-line":["#1","#2"],"n953-ah-line-cone":["#1","#2","#flow","#4","#flow.2"],"n961-over-heads":["#1","#flow","#3"],"n964-cone":["#1","#2","#3","#flow"],"n969-wolf-back":["#1","#3","#2"],"n989-pew-drag":["#1","#2"],"n931-area-air":["#1","#2","#3"],"w949-paladin-looks":["#1","#2","#2 look"],"n877-battering-charge":["#1","#flow","#3","#flow.2"],"n864-squares":["#1","#flow","#flow.2","#flow.3"],"merge-ot-zone":["#1","#2"],"heat-shimmer-damage":["#flow","#2","#flow.2"],"n869-heat-haze-cover":["#1","#2","#flow"],"batch-b-motion-perf":["#flow","#1 look","#2","#3","#2 look"],"fx5-zone-light":["#1","#2"],"n945-overcast-tier":["#2","#flow"],"n1021-how-demoralize":["#1","#flow"],"n971-follow-through":["#flow"],"n974-woven-seal":["#1","#flow"],"n976-quick-study":["#flow"],"n977-assess":["#1.2","#flow","#1"],"n1026-stoke-pick":["#1"],"n1004-deafened-look":["#flow","#1","#1 look"],"fx10-own-fire":["#flow","#1"],"n936-fundamentals":["#2","#flow"],"w949-thaugrim-looks":["#1","#2"],"n898-hex":["#1","#2","#4"],"n939-sustained":["#flow"],"w949-tirza-looks":["#1","#flow","#2"],"w949-ragde-looks":["#2","#2.2","#1","#3"],"stack-two-auras":["#1","#2","#1 look"],"n945-lingering":["#1","#flow"],"n880-warn-mark":["#1","#2","#1 look"],"n946-gates":["#2","#flow"],"n984-orc-charge":["#1","#2"],"ash-acolyte":["#1","#2","#3","#4","#4.2","#5","#6"],"ash-priest":["#flow","#2"],"n890-priest":["#1","#5","#3"],"ash-templar":["#flow"],"n892-templar":["#flow","#5","#6"],"n948-half-line":["#flow"],"n902-howl":["#3"],"n934-classic-hit":["#1","#2","#3","#4","#5","#1 look","#4 look"],"n934-classic-tally":["#1","#2","#3","#1 look"],"w949-gm-looks":["#1","#2","#flow"],"last-gasp":["#1","#2","#3"],"n899-not-one-step":["#1","#2","#3","#4"],"n1030-init-player":["#1","#2"],"n832-undo-shared":["#1","#3","#2"],"chain-save":["#1","#3","#4"],"chain-save-crit":["#1","#2"],"chain-order":["#1","#3"],"chain-begin":["#1","#2","#3"],"chain-gm":["#flow"],"dsn-effects-wait":["#1","#2","#3"],"fx10-players":["#1","#2"],"n935-guitar":["#1","#2","#4","#1 look","#2 look"],"n938-stoke-resolves":["#1"],"n1031-check-player":["#1","#2","#dsn"]};
 export const start = () => RUNNER.start({ recipes, built, passed });
 export default start;

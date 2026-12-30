@@ -232,14 +232,25 @@ const isEnabled = () => !!setting("rollAnim", false) && !reducedMotion();
 // v0.0.731 (Lucas on v0.0.729: "It did wait a bit, but not fully. It should wait the calculation animation to finish"): it waits for the whole
 // animation (its cleanup, a skip or the failsafe), not for the card's reveal (which comes when the tally is complete, the total still on screen)
 const runningMessages = new Set(), revealWaiters = new Map();
+/**
+ * Every Dice So Nice throw of this message has stopped, or ms have passed. Its own wait answers at the first throw that stops (an attack's d12s, while the damage
+ * dice added to the same card are still to be thrown), so it is asked again while the message is still being thrown; and it has no limit of its own.
+ */
+export async function diceLanded(messageId, ms = 15000) {
+  const d3 = globalThis.game?.dice3d; if (!messageId || typeof d3?.waitFor3DAnimationByMessageID !== "function") return;
+  let over = false, clock; const late = new Promise(res => { clock = setTimeout(() => { over = true; res(); }, ms); });
+  for (let i = 0; i < 12 && !over; i++) {
+    await Promise.race([Promise.resolve(d3.waitFor3DAnimationByMessageID(messageId)).catch(() => {}), late]);
+    if (!globalThis.game?.messages?.get?.(messageId)?._dice3danimating) break;
+  }
+  clearTimeout(clock);
+}
 export function whenRevealed(messageId, ms = 15000) {
   if (!messageId) return Promise.resolve();
   // v0.0.748 (Lucas on v0.0.747: "Effects are being placed before Dice so Nice animations finish"): with the system's animation off, Dice So Nice's
   // own animation of the card is waited for (it answers at once when the card isn't animating)
   if (!runningMessages.has(messageId)) {
-    const d3 = globalThis.game?.dice3d;
-    if (typeof d3?.waitFor3DAnimationByMessageID !== "function") return Promise.resolve();
-    return Promise.race([Promise.resolve(d3.waitFor3DAnimationByMessageID(messageId)).catch(() => {}), new Promise(res => setTimeout(res, ms))]);
+    return diceLanded(messageId, ms);
   }
   return Promise.race([new Promise(res => { const l = revealWaiters.get(messageId) ?? []; l.push(res); revealWaiters.set(messageId, l); }), new Promise(res => setTimeout(res, ms))]);
 }
@@ -1079,8 +1090,8 @@ export function registerRollAnim() {
     if (msg.visible === false || (msg.blind && !game.user?.isGM)) return;
     if (!isEnabled()) {
       if (guitarOn()) {   // the result's riff alone, once the 3D dice have landed
-        const d3 = msg.rolls?.length && (typeof game.dice3d?.isEnabled !== "function" || game.dice3d.isEnabled()) ? game.dice3d?.waitFor3DAnimationByMessageID : null;
-        Promise.resolve(d3?.call(game.dice3d, msg.id)).catch(() => {}).then(() => riffOnly(anim, dmgAnim, msg));
+        const d3 = msg.rolls?.length && (typeof game.dice3d?.isEnabled !== "function" || game.dice3d.isEnabled());
+        Promise.resolve(d3 ? diceLanded(msg.id) : null).then(() => riffOnly(anim, dmgAnim, msg));
       } else if (anim) playRollCue(anim.crit ? "crit" : "detach");
       return;
     }

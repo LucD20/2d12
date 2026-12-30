@@ -1,4 +1,4 @@
-// foundry/tested-by-code.md, n1037-lowered-line (v0.1.28): a hit lowered to 0 keeps its line in the Encounter Log, and what the Effect took off counts as
+// foundry/tested-by-code.md, n1037-lowered-line (v0.1.29): a hit lowered to 0 keeps its line in the Encounter Log, and what the Effect took off counts as
 // reduced (Lucas, fight 4: an Orc Warrior's Tier 2 on Tirza, under Frays of Sleep, had no damage line).
 import { bench, check, done } from "./_x-d.mjs";
 const T = await bench(), K = T.K, EL = await K.mod("enclog");

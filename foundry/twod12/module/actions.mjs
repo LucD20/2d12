@@ -2657,7 +2657,7 @@ export async function rollDamage(message, { again = false, fresh = false, extras
     const move = (await import("./inline.mjs")).tierMoveThen(xt) ? String(xt) : "";
     const critMove = critRow.applied && (await import("./inline.mjs")).tierMoveThen(version.critical) ? String(version.critical) : "";   // the audit, C1-010: the Critical row's own, one movement with the Tier's
     // v0.0.864 (E6, Frays of Sleep): the damage made lower by the user's own Effects (each rolled once, never below 0)
-    let lessComps = comps; const lower = [], sumOf = cs => cs.reduce((n, c) => n + (Number(c.total) || 0), 0);   // v0.1.28: what each took off, for the Encounter Log
+    let lessComps = comps; const lower = [], sumOf = cs => cs.reduce((n, c) => n + (Number(c.total) || 0), 0);   // v0.1.29: what each took off, for the Encounter Log
     for (const l of less) {
       try {
         if (l.once) lessUsed.add(l.once);

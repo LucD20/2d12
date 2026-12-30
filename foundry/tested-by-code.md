@@ -9,7 +9,7 @@ real Foundry (a size, a drag, a sound, a second screen): `live-tests/` does it t
 
 ## Tested by code
 
-### n1037-lowered-line · v0.1.28 · A hit lowered to 0 keeps its line in the log
+### n1037-lowered-line · v0.1.29 · A hit lowered to 0 keeps its line in the log
 Setup: A fight with **Tirza (level 1)** and an **Orc Warrior** under her Frays of Sleep.
 Do: Hit Tirza with Hamstringing Axe for 3 damage or less, and open the Encounter Log.
 Expect: Its line reads "takes 0 damage", with the raw damage and Frays of Sleep's part.

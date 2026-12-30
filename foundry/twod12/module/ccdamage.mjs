@@ -13,7 +13,7 @@ import { damageLinesFrom, damageLinesMods } from "./sheetmodel.mjs";
 import { TWOD12 } from "./config.mjs";
 import { guardIgnoreN, guardSeen, guardIgnoredLabel } from "./guard.mjs";   // v0.0.852 (M4)
 import { guardIgnoredBy } from "./bonus.mjs";
-import { buildDamageAnim, emitDamageAnim } from "./rollanim.mjs";
+import { buildDamageAnim, diceLanded, emitDamageAnim } from "./rollanim.mjs";
 const F = "twod12", SOCKET = "system.twod12";
 
 const actorOf = uuid => { try { const d = fromUuidSync(uuid); return d?.documentName === "Actor" ? d : d?.actor ?? null; } catch (e) { return null; } };
@@ -169,26 +169,25 @@ export function mergeDamage(old, add) {
   return s;
 }
 async function writeInto(msg, state, rolls = [], { replace = false, keepRolls = false, da = null } = {}) {
-  const prev = replace ? null : msg.getFlag(F, "ccDmg"), old = Array.isArray(prev?.rows) && Array.isArray(prev?.groups) ? prev : null;
-  const s = mergeDamage(old, { ...state, srcId: msg.id });
-  const keep = (msg.rolls ?? []).map(r => JSON.stringify(r.toJSON ? r.toJSON() : r)), added = rolls.map(r => JSON.stringify(r.toJSON ? r.toJSON() : r));
-  const nextRolls = replace && !keepRolls ? added : [...keep, ...added];
+  const text = r => JSON.stringify(r.toJSON ? r.toJSON() : r), added = rolls.map(text), nextRolls = m => (replace && !keepRolls ? added : [...(m.rolls ?? []).map(text), ...added]);
   const hasDsn = !!(globalThis.game?.dice3d && rolls.length && (typeof game.dice3d.isEnabled !== "function" || game.dice3d.isEnabled()));
   // v0.0.715 (B2): throw 3D dice and play damage animation BEFORE revealing the damage numbers on the chat card
   let rollsWritten = false;
   if (hasDsn) {
-    await msg.update({ rolls: nextRolls });
+    await msg.update({ rolls: nextRolls(msg) });
     rollsWritten = true;
-    if (typeof game.dice3d.waitFor3DAnimationByMessageID === "function") {
-      try { await game.dice3d.waitFor3DAnimationByMessageID(msg.id); } catch (e) { /* no DSN */ }
-    }
+    await diceLanded(msg.id, 30000);
   }
   if (da) { try { await emitDamageAnim(da); } catch (e) { /* no anim */ } }
   const live = globalThis.game?.messages?.get?.(msg.id) ?? msg;
+  if (hasDsn && live === msg && globalThis.game?.messages?.get && !game.messages.get(msg.id)) return null;   // the card was deleted while its dice rolled
+  // what the card holds is read now: another creature's damage may have been written on it while these dice rolled
+  const prev = replace ? null : live.getFlag(F, "ccDmg"), old = Array.isArray(prev?.rows) && Array.isArray(prev?.groups) ? prev : null;
+  const s = mergeDamage(old, { ...state, srcId: msg.id });
   const cc = live.getFlag(F, "cc"), next = { ...cc, dmg: dmgModel(s) }, first = s.groups[0];
   await live.update({
     content: CC.replaceCard(live.content, cc, next),
-    ...(rollsWritten ? {} : { rolls: nextRolls }),
+    ...(rollsWritten ? {} : { rolls: nextRolls(live) }),
     [`flags.${F}.ccDmg`]: s,
     [`flags.${F}.cc`]: next,
     [`flags.${F}.damage`]: (first?.comps ?? []).map(c => ({ pool: c.pool, subtype: c.sub, total: c.total, formula: c.formula, nonlethal: c.nl }))
@@ -312,7 +311,7 @@ async function applyRow(s, i, factor = 1, { ask = true, rerun = false, msgId = "
   const origin = { ...E.originInfo(s.originUuid), ...E.echoRounds(s.echo), ...E.safeOnly(s.safe), srcName: s.name ?? "", escalation: !!s.escalation, ...(Number.isFinite(s.originMod) ? { mod: s.originMod } : {}), ...(s.traits?.length ? { traits: [...s.traits] } : {}),
     cause: { actionName: s.name ?? "", tier: Number(r.tier) || 0, ap: s.ap ?? null, traits: [...(s.traits ?? [])] } };   // v0.0.742: the context of what it gives (this row's Tier)   // v0.0.612: the source Action's traits stay on the effects it gives (a Lingering's own damage: Unburnt)
   const rawPre = (await import("./share.mjs")).groupComps(comps, factor).reduce((sum, g) => sum + g.total, 0);   // v0.0.797: each subtype halved on its own
-  // v0.1.28 (fight 4: a hit with no line): what an Effect took off the roll before the card (Frays of Sleep, actions.mjs) is raw damage too, and reduced
+  // v0.1.29 (fight 4: a hit with no line): what an Effect took off the roll before the card (Frays of Sleep, actions.mjs) is raw damage too, and reduced
   const lowered = (g.lower ?? []).map(x => ({ ...x, kind: "reduce", v: Math.ceil(x.v * factor) })), low = lowered.reduce((n, x) => n + x.v, 0);
   let dmgLogId = "";
   if (took.B + took.M > 0 || rawPre + low > 0) {

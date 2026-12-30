@@ -737,7 +737,7 @@ export function explodedOf(comps = []) {
 /** v0.0.488: rich card-damage entry (raw, net Vigor/Resolve, reducedBy, protector source, ally flag, collision, explosions). Returns the entry id for Undo voiding. */
 export async function logDamageCard({ act = "", ig = 0, named = [], at = null, origin = null, target = null, v = 0, r = 0, raw = null, reducedBy = 0, reducedSource = null, reducedNote = "", ally = false, collision = false, note = "", extras = [], mods = [], ticks = null, ticksFrom = null, exploded = 0, dice = 0, exDmg = 0, exFaces = null, countDice = false } = {}) {
   const n = (Number(v) || 0) + (Number(r) || 0);
-  if (n <= 0 && !(Number(raw) > 0) && !(Number(ticksFrom) > 0)) return "";   // v0.1.28: a Minion's hit its Guard took whole has its line too (0 ticks)
+  if (n <= 0 && !(Number(raw) > 0) && !(Number(ticksFrom) > 0)) return "";   // v0.1.29: a Minion's hit its Guard took whole has its line too (0 ticks)
   const tgtRef = refOf(target);
   if (tgtRef.actorUuid) noteCardDamageApplied(tgtRef.actorUuid);
   const parts = [];

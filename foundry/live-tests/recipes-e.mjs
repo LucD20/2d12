@@ -389,7 +389,11 @@ export default {
       } },
       { claim: "n892-templar#3", timeout: 75000, text: "Tirza hits the Acolyte: Shield the Faithful comes up in the chat and in its window, whole on the screen, before a tick is lost; used, the templar takes the rounded-up half and the Acolyte the rest", async run(t) {
         await t.turnOf("Tirza"); await fresh(t, "Tirza", "Templar"); const aco = t.who("Acolyte"), tem = t.who("Templar"), ticks = aco.actor.system.ticksLeft, had = vigor(tem);
-        const card = await act(t, "Tirza", "Basic Attack", ["Acolyte"], 3); await t.dice(7); const d = await rollDamage(t, card); await t.dice(null); await apply(t, d, { wait: false });
+        const card = await act(t, "Tirza", "Basic Attack", ["Acolyte"], 3); await t.dice(7); const at0 = t.now(), log = t.hooks(["diceSoNiceRollStart", "diceSoNiceRollComplete", "updateChatMessage"], a => a), d = await rollDamage(t, card);
+        if (game.dice3d) {   // the damage is on its card only after its own dice, though the attack's were still on the table at the press
+          const written = log.find(x => x.hook === "updateChatMessage" && x.args[0]?.id === d.id && foundry.utils.hasProperty(x.args[1] ?? {}, "flags.twod12.ccDmg"))?.at, n = k => log.filter(x => x.hook === k && x.args[0] === d.id && x.at <= written).length;
+          t.note(`Dice So Nice: the damage on its card ${Math.round(t.now() - at0)} ms after the press`); if (written && n("diceSoNiceRollStart")) t.check("the damage is on its card only after its dice have landed", n("diceSoNiceRollComplete") >= n("diceSoNiceRollStart"), log.filter(x => /^dice/.test(x.hook)).map(x => [x.hook, Math.round(x.at - at0)]).concat([["written", Math.round(written - at0)]]));
+        } await t.dice(null); await apply(t, d, { wait: false });
         const row = await t.until(() => rxRow(t, "Shield the Faithful"), { what: "Shield the Faithful in the Reactions window", timeout: 6000, fail: true }), panel = t.$("#twod12-stack");
         t.check("its window is whole on the screen", t.inView(panel), t.box(panel)); t.check("and the message is in the chat", t.messages().some(m => flag(m, "rx") && !flag(m, "rx").done && /Shield the Faithful/.test(t.text(t.cardEl(m)))));
         t.equal("no tick is lost yet, and no Vigor of the templar's", [aco.actor.system.ticksLeft, vigor(tem) - had], [ticks, 0]);
