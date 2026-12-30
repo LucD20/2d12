@@ -303,7 +303,7 @@ PROFANE_D8 = "Against a Profane creature, the damage dice are d8s."
 LIGHT_ONLY = "You make this Strike with a Light weapon you hold."
 SMITE_DICE = ("[R] 1d6! Ho for each Escalation you have, at most 4 dice. "
               "Against a Profane creature they are 1d8!s.")
-HEAT_DICE = ("1d6! for each Fireblood stack you have when you cast it, added to the damage "
+HEAT_DICE = ("1d6! Fi for each Fireblood stack you have when you cast it, added to the damage "
              "of Tier 2 and Tier 3. Casting Heartfire doesn't spend your stacks. Stacks "
              "that Stoke releases into this casting are spent, so they give no heat dice.")
 
@@ -331,6 +331,8 @@ TOKEN = re.compile(
 
 
 def tokens(text):
+    # "[V] 1d8! + [Mod] Fi, plus your heat dice": the heat dice are Fi too (the "Heat dice" line)
+    text = re.sub(rf" ({SUBS}), plus your heat dice", r" + your heat dice \1", text)
     out, at = [], 0
     while at < len(text):
         m = TOKEN.match(text, at)

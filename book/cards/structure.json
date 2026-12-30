@@ -277,6 +277,53 @@
   "after": [],
   "passive": false
  },
+ "Backdraft": {
+  "name": "Backdraft",
+  "ranks": "Fire 1 • Evocation 1",
+  "escalation": null,
+  "frequency": "Round",
+  "flavor": "You clap the fire down in front of you and let it throw you clear.",
+  "distance": null,
+  "area": "Cone 2",
+  "target": "All creatures in the Area",
+  "traits": [
+   "power",
+   "save",
+   "area",
+   "focus",
+   "spell"
+  ],
+  "cost": "2 AP",
+  "body": [
+   {
+    "label": "Save",
+    "text": "Instinct"
+   },
+   {
+    "label": "Tier 1",
+    "text": "[V] 2d4! Fi."
+   },
+   {
+    "label": "Tier 2",
+    "text": "[V] 1d6! Fi."
+   },
+   {
+    "label": "Tier 3",
+    "text": "[V] 2 Fi."
+   },
+   {
+    "label": "Effect",
+    "text": "You can Evade 1. You must end it farther from the Area than where you started it."
+   },
+   {
+    "label": "Overcast",
+    "text": "Safe. **+1 Surge:** the Evade is up to 2 squares."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
+ },
  "Backhand": {
   "name": "Backhand",
   "ranks": null,

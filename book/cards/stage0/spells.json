@@ -142,6 +142,57 @@
    }
   },
   {
+   "name": "Backdraft",
+   "category": "Spell",
+   "level": 1,
+   "ranks": "Fire 1 • Evocation 1",
+   "flavor": "You clap the fire down in front of you and let it throw you clear.",
+   "frequency": "Round",
+   "cost": "2 AP",
+   "traits": [
+    "power",
+    "save",
+    "area",
+    "focus",
+    "spell"
+   ],
+   "area": "Cone 2",
+   "target": "All creatures in the Area",
+   "body": [
+    {
+     "label": "Save",
+     "text": "Instinct"
+    },
+    {
+     "label": "Tier 1",
+     "text": "[V] 2d4! Fi."
+    },
+    {
+     "label": "Tier 2",
+     "text": "[V] 1d6! Fi."
+    },
+    {
+     "label": "Tier 3",
+     "text": "[V] 2 Fi."
+    },
+    {
+     "label": "Effect",
+     "text": "You can Evade 1. You must end it farther from the Area than where you started it."
+    }
+   ],
+   "overcast": {
+    "school": [
+     "safe"
+    ],
+    "stretches": [
+     {
+      "surge": 1,
+      "text": "the Evade is up to 2 squares."
+     }
+    ]
+   }
+  },
+  {
    "name": "Cinder Stride",
    "category": "Spell",
    "level": 1,

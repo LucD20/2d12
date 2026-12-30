@@ -12,6 +12,7 @@ Nine reviewers read the 30 commits, each one batch; `pack-level2-review` holds t
 | `6-combat-talents.md` | The level 2 Combat Talents |
 | `7-classes.md` | Level 2 rows, hooks, Fundamentals, the removed Arts |
 | `8-outside-combat.md` | Out-of-Combat Spells, Exploration |
+| `10-ruler.md` | The Ruler on every new card |
 | `9-foundry.md` | The red tests, what Foundry doesn't follow, the ordered work list |
 
 - [x] Lucas's answers (2026-12-30, below; all decided: "Apply and start fixing")
@@ -43,14 +44,6 @@ The numbers behind the proposals:
 - **Elemental Blast (Earth):** 5.9 open, 3.9 when Doomed by [Ranged] while Engaged; Fire's deals 4.0 there and reaches 12 squares. The log says it lacked [Ranged] "unlike melee Earth Uppercut", but Earth Uppercut has neither trait, and the draft wrote "no `[Ranged]`" on purpose.
 - **Lingering 1d4** is worth about 4.1. Blood Bloom on two creatures: 0.347 × 4.1 × 2 = 2.8 for its stretch; Fire Bolt's 1 Surge gives 2.4.
 
-## Backdraft (a draft for Kaela, not in the book)
+## Backdraft
 
-*You clap the fire down in front of you and let it throw you clear.*
-
-**Backdraft** · Fire 1 • Evocation 1 · Round · 2 AP · [Power, Save, Area, Spell] · Cone 2 · Target: all creatures in the Area
-- **Save:** Instinct
-- **Tier 1:** [V] 2d4! Fi. **Tier 2:** [V] 1d6! Fi. **Tier 3:** [V] 2 Fi.
-- **Effect:** You can Evade 1, ending farther from the Area.
-- **Overcast:** Safe. **+1 Surge:** the Evade is up to 2 squares.
-
-Why: Fire and Evocation have a bolt and a zone, and nothing for an enemy who reaches her. Worth 0.347 × 6 + 0.420 × 4 + 0.233 × 2 = 4.2 a creature, and the Evade 1 is 1 AP (about 3): 7.2 on one creature, 11.5 on two. Blood Bloom, at 8 squares and with a larger area, deals 5.3 a creature.
+In the book since 2026-12-30 (Chapter 10), with Lucas's line on the Evade: "must end farther away from where you started". The Ruler: 4.2 a creature and the Evade, 10.5 on two (Blood Bloom 10.7, from 8 squares).

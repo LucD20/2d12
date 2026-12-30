@@ -218,6 +218,8 @@ Any caster who meets their ranks can choose these. A class's own spells are in i
 
 @@CARD:Burning Ground@@
 
+@@CARD:Backdraft@@
+
 @@CARD:Cinder Stride@@
 
 @@CARD:Fault Line@@
