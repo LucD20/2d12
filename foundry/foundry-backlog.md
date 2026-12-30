@@ -29,6 +29,8 @@ The book is done (`book/rules-backlog.md`, LEVEL 2). The source list: `book/leve
 
 ### The extensions to go through with Lucas, one at a time (the Effects gate, step 3)
 
+**Reviewed 2026-12-30: `foundry/extensions-review.md`** (what each needs, what exists, what to merge, the order).
+
 - [x] **(v0.1.32: `heldLess`)** **1. Damage lowered by N in a Reaction:** Bear the Blow, Interpose, Hearthward, Stone Aegis (5), Death's Reprieve (8).
 - [x] **(v0.1.33)** Death's Reprieve before the Guard; Interpose's swap a button.
 - [x] **(v0.1.34: five settings, `EFFECTS-PROTOCOL.md`)** **Left from 1:** the Overcast's 8 and 12; Winded after Death's Reprieve; Interpose changes the Action's target (Interposed Blow is gone); Stone Aegis's Steadiness and solid ground.
@@ -40,7 +42,7 @@ The book is done (`book/rules-backlog.md`, LEVEL 2). The source list: `book/leve
 - [ ] **7. Walls:** placing, breaking, Passable (Rime Barrier, Veil Wall, Sundering Blow).
 - [ ] **8. Smaller ones:** a stretch bought more than once (`each`), a [Chain] of Attacks (Arc Lightning), Eclipse's roll against the held Action's DC, Hoarfrost's two damages, the Metal Tag as a fact, the Overreach switch, halved Guard and healing (Hollow Siphon), Weapon Infusion's [Ranged], a square left by Stand (Heat Shimmer).
 - [ ] **Smite's dice** (the audit of the Effects options, 2026-12-30): the most it can have (4) and how they grow are written in the code (`judge.mjs smiteDice`, `diceRule`), not on the card.
-- [ ] **A Tier 2 copy over a Tier 1 copy** (older than v0.1.35): when both would end at the same time, the newer one stays, so Frays of Sleep loses its Bane and Anointed in Ash's 3 becomes 2. The stronger one should stay.
+- [ ] **A Tier 2 copy over a Tier 1 copy** (older than v0.1.35): when both would end at the same time, the newer one stays, so Frays of Sleep loses its Bane. The stronger one should stay (Anointed in Ash is fine: checked).
 - [ ] **Brittle Frost's Overcast** ("on a Tier 2, apply Tier 1's Weaknesses instead") is by hand: it can be the stretch's own `gives` with `tiers: [2]`, from the Tier 1 Effect.
 
 ## FOUND BY THE TEST RESET (2026-12-28, on v0.1.23; the 14 bugs fixed in v0.1.24, `pack-test-reset`; not tried in Foundry)
