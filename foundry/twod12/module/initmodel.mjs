@@ -128,7 +128,7 @@ export function applyClick(ms, call, act, value) {
   for (const x of ms) {
     const s = x.set ?? {};
     if (act === "who") put(x, { who: value === "gm" ? "gm" : "wait" });
-    else if (act === "attr") put(x, { attr: value === call.attr || !ATTRS.includes(value) ? "" : value });
+    else if (act === "attr") put(x, { attr: value === call.attr || !ATTRS.includes(value) ? "" : value, attrBy: "" });
     else if (act === "fav") put(x, { fav: !allFav });
     else if (act === "doom") put(x, { doom: !allDoom });
     else if (act === "boons+" || act === "banes+") { const k = act.slice(0, 5); put(x, { [k]: (Number(s[k]) || 0) + 1 }); }
