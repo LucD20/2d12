@@ -18,6 +18,7 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 
 - [x] **(v0.1.60: `styles/core.css`, Modern and Classic, the switch "Style Foundry's interface", `game.twod12.coreUi()`)** Foundry's interface in the system's look (`mockups/core-theme/build-plan.md`).
 - [x] **(v0.1.61: `chatedges.mjs`; t805)** The clock over the chat was narrower than the messages, and the Turn dock stuck out at the left (Lucas, 2026-12-31).
+- [x] **(v0.1.74; t804)** The tabs of Foundry's windows (Game Settings' list): only the chosen one filled, names clear of the edge.
 - [x] **(v0.1.71: B, solid bronze; t804)** The controls that are on, clearer in Modern (`mockups/toggled-controls/`).
 - [x] **(v0.1.69; t804)** From Lucas's screenshots: the writing tools, the players' box inside the HUD, Classic's line beside the chat, "No characters yet.".
 - [x] **(2026-12-31: none is missing in 14.368, Lucas's console)** Correct the variable names V14 changed, from what `game.twod12.coreUi()` prints in Lucas's Foundry (the names were read in V13).

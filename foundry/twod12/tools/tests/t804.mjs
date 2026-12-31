@@ -10,8 +10,8 @@ const decls = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].flatMap(([, sel, body])
 const none = l => (l.length ? `NO: ${l.slice(0, 6).join("; ")}` : "yes");
 
 console.log("--- 1. The sheet");
-const VISUAL = /^(--[a-z0-9-]+|color|background(-color)?|border(-bottom)?-color|border-radius|box-shadow|font-family|accent-color)$/;
-console.log("colors, fonts and corners only:", none(decls.filter(d => !VISUAL.test(d.p)).map(d => `${d.sel.slice(-40)} { ${d.p} }`)));
+const VISUAL = /^(--[a-z0-9-]+|color|background(-color)?|border(-bottom)?-color|border-radius|box-shadow|text-shadow|font-family|accent-color)$/;
+console.log("colors, fonts and corners only:", none(decls.filter(d => !VISUAL.test(d.p) && !(d.p === "padding-inline" && d.sel === ".application nav.tabs.vertical [data-tab]")).map(d => `${d.sel.slice(-40)} { ${d.p} }`)));
 console.log("no !important, no hex:", !/!important|#[0-9a-f]{3,8}\b(?![\w-]*[\s.:{,])/i.test(css));
 console.log("it never sets one of our own tokens:", none(decls.filter(d => /^--(ui|s|look|art|cl|clr)-/.test(d.p)).map(d => d.p)));
 console.log("our token names are none of Foundry's:", none(["--ui-scale", "--ui-fade-delay", "--ui-fade-duration", "--ui-fade-opacity"].filter(k => src("styles/tokens.css").includes(`${k}:`))));
@@ -46,3 +46,4 @@ console.log("the players' box is styled past the scope, for the HUD carries it:"
 console.log("the writing tools:", /\.editor-menu \{ background: var\(--ui-band\)/.test(css), "| Classic's well is the part written in:", classic.includes(":is(#chat-message:not(prose-mirror), #chat-message > .editor-container)"));
 console.log("Classic's line only beside a list:", none(paint.filter(s => /#sidebar-content/.test(s) && !/\.expanded:not\(\.active-chat\)/.test(s))));
 console.log("a control that is on is solid bronze with a light icon (v0.1.71), a toggle too:", ["control", "toggle"].every(k => css.includes(`--${k}-active-bg-color: var(--ui-btn-primary-bg)`)) && css.includes("--control-active-icon-color: var(--ui-btn-primary-ink)"));
+console.log("a tab is plain, only the chosen one is filled, no glow (v0.1.74):", /nav\.tabs \[data-tab\] \{ background: none; border-color: transparent; box-shadow: none; text-shadow: none;/.test(css) && /nav\.tabs \[data-tab\]\.active \{[^}]*background-color: var\(--ui-band\)/.test(css));
