@@ -93,30 +93,6 @@
     }
    ],
    "setup": "Any world, loaded with this version as the GM."
-  },
-  {
-   "name": "With players",
-   "items": [
-    {
-     "id": "live-run-player",
-     "v": "v0.1.30",
-     "title": "The live runner's parts for a second screen",
-     "setup": "A new, empty world of this version (Dice So Nice may be off), no fight begun, and a Script macro with the text of `foundry/live-tests/macro.js`. Press Finish on the First sign in window on each screen. Make a user with the role Player and log it in from another browser or a private window. Keep the GM's tab in front.",
-     "steps": [
-      {
-       "do": "Run the macro, press \"Com jogador\" and do what it asks on each screen.",
-       "expect": "2 short parts: the Initiative window with its four Attributes, and the guitar on the player's side. The report has a line for each, to paste to Claude."
-      },
-      {
-       "do": "In the chat, put the mouse on a button like \"Pressed 1\".",
-       "expect": "The hand that points, not the one that grabs. Dragged onto a token, it still applies there."
-      }
-     ],
-     "do": "A new, empty world of this version (Dice So Nice may be off), no fight begun, and a Script macro with the text of `foundry/live-tests/macro.js`. Press Finish on the First sign in window on each screen. Make a user with the role Player and log it in from another browser or a private window. Keep the GM's tab in front. Run the macro, press \"Com jogador\" and do what it asks on each screen. In the chat, put the mouse on a button like \"Pressed 1\".",
-     "expect": "2 short parts: the Initiative window with its four Attributes, and the guitar on the player's side. The report has a line for each, to paste to Claude. The hand that points, not the one that grabs. Dragged onto a token, it still applies there.",
-     "rev": 2
-    }
-   ]
   }
  ]
 }
