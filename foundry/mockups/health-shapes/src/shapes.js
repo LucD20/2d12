@@ -1,5 +1,6 @@
 // Health as three boxes that only count down: Vigor | Grit | Resolve. Every fill is computed from two totals: dv (Vigor damage), dr (Resolve damage).
-// Four builds of C (arms on a core) and D (three bars). One drawing serves both looks: Classic is cast bronze and glass, Modern flat plates and lines.
+// One layout: Vigor and Resolve side by side, Grit wide under them; every bar empties from right to left. Five ways to build it (D1 to D5), the same slots in all.
+// One drawing serves both looks: Classic is cast metal and glass, Modern flat plates and lines.
 const HS = (() => {
   const n2 = n => Math.round(n * 100) / 100, pts = p => p.map(a => `${n2(a[0])} ${n2(a[1])}`).join("L"), clamp = (x, a, b) => Math.max(a, Math.min(b, x));
   /* ---- the rule ---- */
@@ -14,32 +15,26 @@ const HS = (() => {
   const hit = (h, k, n) => { const g = Math.min(h.g, n); n = Math.min(n - g, h.T - h.dv - h.dr); return { ...h, g: h.g - g, [k]: h[k] + n }; };
   const heal = (h, k, n) => ({ ...h, [k]: Math.max(0, h[k] - n) });   // a type's damage walks back: the other box, then Grit, then its own
   /* ---- metal: a flat polygon with chiselled edges, lit from the upper left (Classic); a flat plate with a line (Modern) ---- */
-  const BRZ = [[80, 58, 18], [143, 109, 42], [228, 194, 110]], mix = (a, b, t) => a.map((x, i) => Math.round(x + (b[i] - x) * t)), rgb = c => `rgb(${c})`;
-  const shade = s => rgb(s > 0 ? mix(BRZ[1], BRZ[2], Math.min(1, s * 1.15)) : mix(BRZ[1], BRZ[0], Math.min(1, -s * 1.1)));
+  const PAL = { brz: [[80, 58, 18], [143, 109, 42], [228, 194, 110]], irn: [[38, 36, 34], [78, 75, 71], [158, 153, 145]], stl: [[70, 68, 64], [128, 125, 118], [226, 223, 214]] }, mix = (a, b, t) => a.map((x, i) => Math.round(x + (b[i] - x) * t)), rgb = c => `rgb(${c})`;
+  const shade = (s, m) => rgb(s > 0 ? mix(m[1], m[2], Math.min(1, s * 1.15)) : mix(m[1], m[0], Math.min(1, -s * 1.1)));
   const norm = (a, b) => { const x = b[1] - a[1], y = a[0] - b[0], l = Math.hypot(x, y) || 1; return [x / l, y / l]; };
   const inset = (P, b) => P.map((p, i) => { const n1 = norm(P[(i + P.length - 1) % P.length], p), n2 = norm(p, P[(i + 1) % P.length]), k = b / Math.max(.3, 1 + n1[0] * n2[0] + n1[1] * n2[1]); return [p[0] - (n1[0] + n2[0]) * k, p[1] - (n1[1] + n2[1]) * k]; });
-  const facets = (P, b, inv) => { const Q = inset(P, b); return P.map((p, i) => { const j = (i + 1) % P.length, n = norm(p, P[j]), s = -(n[0] * .5 + n[1] * .87) * (inv ? -1 : 1), c = shade(s); return `<path d="M${pts([p, P[j], Q[j], Q[i]])}Z" fill="${c}" stroke="${c}" stroke-width=".25"/>`; }).join(""); };
+  const facets = (P, b, m, inv) => { const Q = inset(P, b); return P.map((p, i) => { const j = (i + 1) % P.length, n = norm(p, P[j]), s = -(n[0] * .5 + n[1] * .87) * (inv ? -1 : 1), c = shade(s, m); return `<path d="M${pts([p, P[j], Q[j], Q[i]])}Z" fill="${c}" stroke="${c}" stroke-width=".25"/>`; }).join(""); };
   const box = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
   const cham = (x, y, w, h, c) => [[x + c, y], [x + w - c, y], [x + w, y + c], [x + w, y + h - c], [x + w - c, y + h], [x + c, y + h], [x, y + h - c], [x, y + c]];
   let uid = 0;
   function pen(look, map, z) {   // z: the size's own numbers; map: drawn over a token
     const C = look === "classic", o = {};
     o.case = P => map ? `<path class="hs-case" d="M${pts(P)}Z"/>` : "";
-    o.metal = (P, b) => C ? `<path class="hs-ink" d="M${pts(P)}Z"/>${facets(P, b)}<path d="M${pts(inset(P, b))}Z" fill="${rgb(BRZ[1])}"/>` : `<path class="hs-plate" d="M${pts(P)}Z"/>`;
-    o.hole = (P, b) => C ? `${facets(P, b, true)}<path class="hs-track" d="M${pts(inset(P, b))}Z"/>` : `<path class="hs-track ln" d="M${pts(P)}Z"/>`;
+    o.metal = (P, b, m = "brz") => C ? `<path class="hs-ink" d="M${pts(P)}Z"/>${facets(P, b, PAL[m])}<path d="M${pts(inset(P, b))}Z" fill="${rgb(PAL[m][1])}"/>` : `<path class="hs-plate p-${m}" d="M${pts(P)}Z"/>`;
+    o.solid = (P, b, m = "brz") => C ? o.metal(P, b, m) : `<path class="hs-solid p-${m}" d="M${pts(P)}Z"/>`;
+    o.hole = (P, b, m = "brz") => C ? `${facets(P, b, PAL[m], true)}<path class="hs-track" d="M${pts(inset(P, b))}Z"/>` : `<path class="hs-track ln h-${m}" d="M${pts(P)}Z"/>`;
     o.rivet = (x, y, r) => C ? `<circle cx="${n2(x)}" cy="${n2(y)}" r="${n2(r + .5)}" fill="#2a1b06"/><circle cx="${n2(x - r * .15)}" cy="${n2(y - r * .15)}" r="${n2(r)}" fill="#e6c67a"/>` : "";
-    // a filled part of a box: its key, the axis, the whole length (the checks read them)
-    const paint = (x, y, w, h) => C ? `<rect x="${n2(x)}" y="${n2(y)}" width="${n2(w)}" height="${n2(h)}" fill="url(#hsLiq)"/>` : "";
-    o.fillX = (k, x, y, w, h, full, side) => w <= 0 ? "" : `<rect class="hs-fill f-${k}" data-k="${k}" data-len="${w}" data-full="${full}" x="${n2(x)}" y="${n2(y)}" width="${n2(w)}" height="${n2(h)}"/>${paint(x, y, w, h)}` + (w < full - .01 ? [].concat(side).map(s => `<rect class="hs-edge" x="${n2(s < 0 ? x - Math.min(z.e, full - w) : x + w)}" y="${n2(y)}" width="${n2(Math.min(z.e, full - w))}" height="${n2(h)}"/>`).join("") : "");
+    // a fill, anchored at its left end; the pale line stands on the empty side of its edge. data-*: read by the checks
+    o.fill = (k, r, q, tex) => { const w = q * r.w, e = Math.min(z.e_, r.w - w), id = `hf${++uid}`; if (w <= 0) return "";
+      const skin = k !== "s" ? (C ? `<rect x="${n2(r.x)}" y="${n2(r.y)}" width="${n2(w)}" height="${n2(r.h)}" fill="url(#hsLiq)"/>` : "") : `<clipPath id="${id}"><rect x="${n2(r.x)}" y="${n2(r.y)}" width="${n2(w)}" height="${n2(r.h)}"/></clipPath><g clip-path="url(#${id})">${tex}</g>`;
+      return `<rect class="hs-fill f-${k}" data-k="${k}" data-len="${w}" data-full="${r.w}" x="${n2(r.x)}" y="${n2(r.y)}" width="${n2(w)}" height="${n2(r.h)}"/>${skin}` + (e > .01 ? `<rect class="hs-edge" x="${n2(r.x + w)}" y="${n2(r.y)}" width="${n2(e)}" height="${n2(r.h)}"/>` : ""); };
     o.ghostX = (x, y, w, h) => w > .05 ? `<rect class="hs-ghost" x="${n2(x)}" y="${n2(y)}" width="${n2(w)}" height="${n2(h)}"/>` : "";
-    // a level in a window of any outline P: it stands on the bottom and its line falls
-    o.level = (P, q, g, o2 = {}) => {
-      const id = `hw${++uid}`, xs = P.map(p => p[0]), ys = P.map(p => p[1]), x = Math.min(...xs), w = Math.max(...xs) - x, y = Math.min(...ys), H = Math.max(...ys) - y, h = q * H, gh = g * H; let s = `<clipPath id="${id}"><path d="M${pts(P)}Z"/></clipPath><g clip-path="url(#${id})">`;
-      if (gh - h > .05) s += `<rect class="hs-ghost" x="${n2(x)}" y="${n2(y + H - gh)}" width="${n2(w)}" height="${n2(gh - h)}"/>`;
-      if (h > 0) s += `<rect class="hs-fill f-s" data-k="s" data-len="${h}" data-full="${H}" x="${n2(x)}" y="${n2(y + H - h)}" width="${n2(w)}" height="${n2(h)}"/>${C ? `<rect x="${n2(x)}" y="${n2(y)}" width="${n2(w)}" height="${n2(H)}" fill="url(#hsStone)" style="clip-path:inset(${n2(H - h)}px 0 0 0)"/>` : ""}` + (q < 1 && !z.num ? `<rect class="hs-edge" x="${n2(x)}" y="${n2(y + H - h)}" width="${n2(w)}" height="${z.e}"/>` : "");
-      if (z.ticks) for (const t of o2.courses ? (z.num > 14 ? [.16, .84] : []) : [.25, .5, .75]) { const ty = n2(y + H * t); s += o2.courses ? `<path class="hs-course" d="M${n2(x)} ${ty}H${n2(x + w)}"/>` : `<path class="hs-tick" d="M${n2(x)} ${ty}h${n2(w * .11)}M${n2(x + w)} ${ty}h${n2(-w * .11)}"/>`; }
-      return { svg: s + "</g>", rect: [x, y + H - h, w, h] };
-    };
     // words over a fill: one ink on the fill, one on the empty part, as the HUD writes its bars
     o.text = (str, x, y, fs, anchor, r, k) => { const id = `ht${++uid}`, t = c => `<text class="hs-t ${c}" x="${n2(x)}" y="${n2(y)}" font-size="${fs}" text-anchor="${anchor}">${str}</text>`; return `${t("off")}<clipPath id="${id}"><rect x="${n2(r[0])}" y="${n2(r[1])}" width="${n2(Math.max(0, r[2]))}" height="${n2(Math.max(0, r[3]))}"/></clipPath><g clip-path="url(#${id})">${t(`on on-${k}`)}</g>`; };
     // the heart, the brain, the anvil; at 0 the first two are broken in two
@@ -51,9 +46,9 @@ const HS = (() => {
       return `<g class="hs-sym broken">${half("a", -1)}${half("b", 1)}</g>`;
     };
     // a bar broken through: a jagged gap you can see the ground in, at x
-    o.snap = (inner, x, y, h, on, reach = 3) => {
+    o.snap = (inner, x, y, h, on, reach = 3, low = reach) => {
       if (!on) return inner;
-      const id = `hn${++uid}`, g = Math.max(1.7, h * .17), j = Math.max(1.8, h * .2), zig = s => [[0, -reach], [0, 0], [j, h * .34], [-j * .8, h * .62], [j * .3, h], [j * .3, h + reach]].map(([a, b]) => [x + a + s * g, y + b]), A = zig(-1), B = zig(1);
+      const id = `hn${++uid}`, g = Math.max(1.7, h * .17), j = Math.max(1.8, h * .2), zig = s => [[0, -reach], [0, 0], [j, h * .34], [-j * .8, h * .62], [j * .3, h], [j * .3, h + low]].map(([a, b]) => [x + a + s * g, y + b]), A = zig(-1), B = zig(1);
       return `<mask id="${id}" maskUnits="userSpaceOnUse" x="-50" y="-50" width="1000" height="300"><rect x="-50" y="-50" width="1000" height="300" fill="#fff"/><path d="M${pts([...A, ...B.slice().reverse()])}Z" fill="#000"/></mask><g class="hs-snap" mask="url(#${id})">${inner}</g><path class="hs-shard" d="M${pts(A.slice(1, -1))}M${pts(B.slice(1, -1))}"/>`;
     };
     // the game's bar cap (icons/classic/part/cap-hud): a tall flange, then the sleeve that holds the glass; d: 1 sleeve to the right, -1 to the left
@@ -62,90 +57,94 @@ const HS = (() => {
     o.C = C; o.map = map; return o;
   }
   const ART = { modern: {}, classic: {} };
-  /* ---- the arms of C. X mirrors the right one ---- */
   const G = (h, gh) => { const L = left(h), g = gh ? left({ ...h, dv: gh.dv, dr: gh.dr }) : L; return [L, g]; };
-  // one arm: the symbol at its outer end, the bar, its fill anchored at the core. inner: where the bar ends at the core
-  function arm(p, z, k, h, L, g, W, y, inner) {
-    const R = k === "r", X = R ? (x, w = 0) => W - x - w : x => x, q = L[k] / h[k], qg = g[k] / h[k], cap = p.C && z.caps ? z.ic * .42 : 0, start = z.ic * (p.C ? .72 : .96), b = 1, f0 = start + (cap ? cap - .5 : b), f1 = inner - (p.map ? 1.3 : .8), full = f1 - f0;
-    const yy = y + b, hh = z.ah - 2 * b; let s = "";
-    s += p.case(box(X(start, inner - start), y, inner - start, z.ah)); s += p.tube(X(start, inner - start), y, inner - start, z.ah);
-    s += p.ghostX(X(f1 - qg * full, (qg - q) * full), yy, (qg - q) * full, hh) + p.fillX(k, X(f1 - q * full, q * full), yy, q * full, hh, full, R ? 1 : -1);
-    if (cap) s += p.cap(X(start), y - z.ah * .09, cap, z.ah * 1.18, R ? -1 : 1);
-    return { s, sym: p.sym(k, X(z.ic / 2), y + z.ah / 2, z.ic, L[k] <= 0), at: X(f0 + full * .3), num: z.an ? (() => { const tx = X(f1 - 4), w = q * full; return p.text(z.long && full > 44 ? `${L[k]}/${h[k]}` : L[k], tx, y + z.ah / 2 + z.an * .36, z.an, R ? "start" : "end", [X(f1 - w, w), yy, w, hh], k); })() : "" };
+  const grow = (r, d, e = d) => box(r.x - d, r.y - e, r.w + 2 * d, r.h + 2 * e);
+  /* ---- the slots, the same in every style. a: where a fill starts after its symbol, m: from Vigor's end to Resolve's start, e: after the end, t: above line 1, g: between the lines, b: below line 2.
+     Vigor and Resolve share line 1 by their maximums, so 1 Health is as long in both; neither goes under a third of the line. At 50 px they share it evenly ---- */
+  function slots(z, W, h, slim) {
+    const F = W - z.a - z.m - z.e, q = z.even ? .5 : clamp(h.v / (h.v + h.r), 1 / 3, 2 / 3), y2 = z.t + z.h1 + z.g, hs = slim && z.slim ? z.slim : z.h2;
+    return { v: { x: z.a, y: z.t, w: F * q, h: z.h1 }, r: { x: z.a + F * q + z.m, y: z.t, w: F * (1 - q), h: z.h1 }, s: { x: z.a, y: y2, w: W - z.a - z.e, h: hs }, xe: W - z.e, W, H: y2 + hs + z.b };
   }
-  function bar(p, z, k, h, L, g, x, y, w, ah) {   // one bar of D
-    const cap = p.C && z.caps ? z.ic * .42 : 0, x0 = x + z.ic * (p.C ? .72 : .96), f0 = x0 + (cap ? cap - .5 : 1), f1 = x + w - (cap ? cap * .8 : 1), full = f1 - f0, q = L[k] / h[k] * full, qg = g[k] / h[k] * full, tw = x + w - x0, broke = k !== "s" && L[k] <= 0;
-    const inner = p.case(box(x0, y, tw, ah)) + p.tube(x0, y, tw, ah) + p.ghostX(f0 + q, y + 1, qg - q, ah - 2) + p.fillX(k, f0, y + 1, q, ah - 2, full, 1) + (cap ? p.cap(x0, y - ah * .07, cap, ah * 1.14, 1) + p.cap(x + w, y - ah * .07, cap * .95, ah * 1.14, -1) : "");
-    let t = p.sym(k, x + z.ic / 2, y + ah / 2, z.ic, broke); const word = z.words && w > 120 ? { v: "Vigor", r: "Resolve", s: "Grit" }[k] : "";
-    if (z.an) t += (word ? p.text(word, f0 + 4, y + ah / 2 + z.an * .32, z.an * .9, "start", [f0, y, q, ah], k) : "") + p.text(z.long ? `${L[k]}/${h[k]}` : L[k], f1 - 3, y + ah / 2 + z.an * .36, z.an, "end", [f0, y, q, ah], k);
-    return [p.snap(inner, f0 + full * .42, y, ah, broke), t];
-  }
-  // the core's number: one light ink with a dark rim, so the level's edge can pass behind it
-  const coreNum = (p, z, h, L, cx, cy) => z.num ? `<text class="hs-t hs-core" x="${n2(cx)}" y="${n2(cy + z.num * .36)}" font-size="${z.num}" text-anchor="middle" stroke-width="${n2(z.num * .24)}">${z.long2 ? `${L.s}/${h.s}` : L.s}</text>` : "";
-  const rivets = (p, z, x, y, w, h, d) => z.rivets ? [[x + d, y + d], [x + w - d, y + d], [x + d, y + h - d], [x + w - d, y + h - d]].map(a => p.rivet(a[0], a[1], z.rivets)).join("") : "";
-  const S = {
-    // C1: a belt plate. Each arm runs into a socket forged on the plate's side; Grit is the level in its window
-    c1(p, z, h, L, g, W) {
-      const cw = z.cw, H = z.ch, cx = W / 2, x = cx - cw / 2, y = H / 2 - z.ah / 2, so = z.so, c = z.c, out = cham(x, 0, cw, H, c), win = box(x + z.f, z.f, cw - 2 * z.f, H - 2 * z.f), wi = p.C ? inset(win, z.hb) : inset(win, .6);
-      const inner = x - so, A = ["v", "r"].map(k => arm(p, z, k, h, L, g, W, y, inner)), sk = z.ah * 1.42, sy = H / 2 - sk / 2;
-      const sock = [[inner, sy + sk * .1], [inner + so * .45, sy], [x + 1, sy], [x + 1, sy + sk], [inner + so * .45, sy + sk], [inner, sy + sk * .9]], mir = P => P.map(a => [W - a[0], a[1]]).reverse(), lv = p.level(wi, L.s / h.s, g.s / h.s);
-      return { H, top: y, svg: A.map((a, i) => p.snap(a.s, a.at, y, z.ah, L[i ? "r" : "v"] <= 0)).join("") + p.case(sock) + p.case(mir(sock)) + p.case(out) + p.metal(sock, z.b * .7) + p.metal(mir(sock), z.b * .7) + p.metal(out, z.b) + p.hole(win, z.hb) + lv.svg + (z.rivets && p.C ? rivets(p, z, x, 0, cw, H, z.f * .62 + c * .12) : "") + coreNum(p, z, h, L, cx, H / 2, lv.rect) + A.map(a => a.sym + a.num).join("") };
-    },
-    // C2: a keystone. The arms press on its slanted sides through two wedges; Grit is the stone itself, four courses that empty from the top
-    c2(p, z, h, L, g, W) {
-      const H = z.ch, cx = W / 2, tw = z.cw * 1.16, bw = z.cw * .74, y = H * .46 - z.ah / 2, sx = t => cx - tw / 2 + (tw - bw) / 2 * t / H, out = [[cx - tw / 2, 0], [cx + tw / 2, 0], [cx + bw / 2, H], [cx - bw / 2, H]], fld = inset(out, z.f), wi = p.C ? inset(fld, z.hb) : inset(fld, .6);
-      const y1 = y - z.ah * .2, y2 = y + z.ah * 1.2, inner = sx(y1) - z.so * .75, A = ["v", "r"].map(k => arm(p, z, k, h, L, g, W, y, inner));
-      const wedge = [[inner, y1 + z.ah * .12], [inner + z.so * .3, y1], [sx(y1) + 1, y1], [sx(y2) + 1, y2], [inner + z.so * .3, y2], [inner, y2 - z.ah * .12]], mir = P => P.map(a => [W - a[0], a[1]]).reverse(), lv = p.level(wi, L.s / h.s, g.s / h.s, { courses: true });
-      return { H, top: y, svg: A.map((a, i) => p.snap(a.s, a.at, y, z.ah, L[i ? "r" : "v"] <= 0)).join("") + p.case(wedge) + p.case(mir(wedge)) + p.case(out) + p.metal(wedge, z.b * .7) + p.metal(mir(wedge), z.b * .7) + p.metal(out, z.b) + p.hole(fld, z.hb) + lv.svg + coreNum(p, z, h, L, cx, H * .47, lv.rect) + A.map(a => a.sym + a.num).join("") };
-    },
-    // C3: one cast rail with three windows, the middle one deeper behind stepped shoulders. Vigor damage eats from the left, Resolve damage from the right
-    c3(p, z, h, L, g, W, gh) {
-      const H = z.rh, cw = z.rw, cx = W / 2, f = z.rf, x0 = z.ic * .74, x1 = cx - cw / 2, a = z.ah + 2 * f, y = (H - a) / 2, m = (y) / 2, d = z.st;
-      const L0 = [[x0, y], [x1 - d, y], [x1 - d, m], [x1, m], [x1, 0]], mx = q => [W - q[0], q[1]], my = q => [q[0], H - q[1]], top = [...L0, ...L0.slice().reverse().map(mx)], out = [...top, ...top.slice().reverse().map(my)];
-      const wy = y + f, ends = x0 + f + (p.C && z.caps ? 2 : 0), wV = [ends, x1 - d - ends - f * .2], q = k => L[k] / h[k], hb = p.C ? z.hb : .6; let s = p.case(out) + p.metal(out, z.b);
-      const arms = ["v", "r"].map(k => { const R = k === "r", X = (x, w) => R ? W - x - w : x, full = wV[1] - 2 * hb, fx = wV[0] + hb, w = q(k) * full, wg = g[k] / h[k] * full; return p.hole(box(X(wV[0], wV[1]), wy, wV[1], z.ah), z.hb) + p.ghostX(X(fx + full - wg, wg - w), wy + hb, wg - w, z.ah - 2 * hb) + p.fillX(k, X(fx + full - w, w), wy + hb, w, z.ah - 2 * hb, full, R ? 1 : -1); });
-      const gx = x1 + f, gw = cw - 2 * f, gy = f, gH = H - 2 * f, u = (gw - 2 * hb) / h.s, cut = st => [clamp(st.dv - h.v, 0, h.s), clamp(h.s - Math.max(0, st.dr - h.r), 0, h.s)], [c0, c1] = L.s > 0 ? cut(h) : [0, 0], bx = gx + hb, by = gy + hb, bh = gH - 2 * hb; let mid = p.hole(box(gx, gy, gw, gH), z.hb);
-      if (gh) { const [e0, e1] = cut({ ...h, ...gh }), z0 = L.s > 0 ? c0 : Math.min(h.s, cut(h)[0]), z1 = L.s > 0 ? c1 : z0; mid += p.ghostX(bx + e0 * u, by, (z0 - e0) * u, bh) + p.ghostX(bx + z1 * u, by, (e1 - z1) * u, bh); }
-      const sides = []; if (c0 > 0) sides.push(-1); if (c1 < h.s) sides.push(1); mid += p.fillX("s", bx + c0 * u, by, (c1 - c0) * u, bh, h.s * u, sides);
-      s = p.snap(s + arms.join("") + mid, x0 + (x1 - x0) * .36, y, a, L.v <= 0); s = p.snap(s, W - x0 - (x1 - x0) * .36, y, a, L.r <= 0);
-      const nums = z.an ? ["v", "r"].map(k => { const R = k === "r", full = wV[1] - 2 * hb, fx = wV[0] + hb, w = q(k) * full, X = (x, w = 0) => R ? W - x - w : x; return p.text(z.long && full > 44 ? `${L[k]}/${h[k]}` : L[k], X(fx + full - 3), H / 2 + z.an * .36, z.an, R ? "start" : "end", [X(fx + full - w, w), wy, w, z.ah], k); }).join("") : "";
-      return { H, top: y, svg: s + p.sym("v", z.ic / 2, H / 2, z.ic, L.v <= 0) + p.sym("r", W - z.ic / 2, H / 2, z.ic, L.r <= 0) + coreNum(p, { ...z, num: z.rnum ?? z.num }, h, L, cx, H / 2, [bx + c0 * u, by, (c1 - c0) * u, bh]) + nums };
-    },
-    // C4: a beam on a post, cast in one piece: the post runs through the beam down to its foot. Grit is the level in the post
-    c4(p, z, h, L, g, W) {
-      const f = z.rf, a = z.ah + 2 * f, pw = z.pw, cx = W / 2, H = a + z.ph, x0 = z.ic * .74, l = cx - pw / 2, fl = z.fl, ft = z.ft;
-      const half = [[x0, 0], [x0, a], [l - fl, a], [l, a + fl], [l, H - ft - 1], [l - fl * .8, H - ft], [l - fl * .8, H]], out = [...half.slice(1).reverse(), half[0]].concat([[W - x0, 0]], half.slice(1).map(q => [W - q[0], q[1]])).reverse(), P = norm(out[0], out[1]) && area(out) < 0 ? out.reverse() : out;
-      const hb = p.C ? z.hb : .6, ends = x0 + f + (p.C && z.caps ? 2 : 0), ww = l - ends - f * .1, win = box(l + f, f, pw - 2 * f, H - f - ft - .5), wi = p.C ? inset(win, z.hb) : inset(win, .6), lv = p.level(wi, L.s / h.s, g.s / h.s);
-      let s = p.case(P) + p.metal(P, z.b), nums = "";
-      for (const k of ["v", "r"]) { const R = k === "r", X = (x, w = 0) => R ? W - x - w : x, full = ww - 2 * hb, fx = ends + hb, w = L[k] / h[k] * full, wg = g[k] / h[k] * full; s += p.hole(box(X(ends, ww), f, ww, z.ah), z.hb) + p.ghostX(X(fx + full - wg, wg - w), f + hb, wg - w, z.ah - 2 * hb) + p.fillX(k, X(fx + full - w, w), f + hb, w, z.ah - 2 * hb, full, R ? 1 : -1); if (z.an) nums += p.text(z.long && full > 44 ? `${L[k]}/${h[k]}` : L[k], X(fx + full - 3), a / 2 + z.an * .36, z.an, R ? "start" : "end", [X(fx + full - w, w), f, w, z.ah], k); }
-      s = p.snap(s, x0 + (l - x0) * .36, 0, a, L.v <= 0); s = p.snap(s, W - x0 - (l - x0) * .36, 0, a, L.r <= 0);
-      return { H, top: 0, svg: s + p.hole(win, z.hb) + lv.svg + p.sym("v", z.ic / 2, a / 2, z.ic, L.v <= 0) + p.sym("r", W - z.ic / 2, a / 2, z.ic, L.r <= 0) + coreNum(p, z, h, L, cx, (f + H - ft) / 2, lv.rect) + nums };
-    },
-    // D: three of the game's bars, each its symbol then the line, each emptying from right to left
-    d(p, z, h, L, g, W) {
-      const gap = z.gap, w2 = (W - gap) / 2, bh = z.bh ?? z.ah, o = Math.max(0, (z.ic - z.ah) / 2 - .5) * (z.tight ? .3 : 1), A = [bar(p, z, "v", h, L, g, 0, o, w2, z.ah), bar(p, z, "r", h, L, g, w2 + gap, o, w2, z.ah), bar(p, z, "s", h, L, g, 0, o + z.ah + z.row, W, bh)];
-      return { H: o * 2 + z.ah + z.row + bh, top: o, svg: A.map(a => a[0]).join("") + A.map(a => a[1]).join("") };
-    }
+  /* ---- Grit's skin, fixed to the slot and cut by the fill ---- */
+  const line = (d, c) => `<path class="${c}" d="${d}"/>`;
+  const SKIN = {
+    silver: (p, r) => p.C ? `<rect x="${n2(r.x)}" y="${n2(r.y)}" width="${n2(r.w)}" height="${n2(r.h)}" fill="url(#hsSilver)"/>` : `<rect class="hs-lo" x="${n2(r.x)}" y="${n2(r.y + r.h * .62)}" width="${n2(r.w)}" height="${n2(r.h * .38)}"/>`,
+    stone: (p, r, z) => { const n = Math.max(6, Math.round(r.w / (z.block ?? 14))), u = r.w / n; let s = p.C ? `<rect x="${n2(r.x)}" y="${n2(r.y)}" width="${n2(r.w)}" height="${n2(r.h)}" fill="url(#hsStone)"/>` : "", j = "", hi = "", c = "";
+      for (let i = 1; i < n; i++) { const x = r.x + u * i + (i % 3 - 1) * u * .12; j += `M${n2(x)} ${n2(r.y)}l${n2((i % 2 ? .5 : -.5))} ${n2(r.h)}`; hi += `M${n2(x + .9)} ${n2(r.y)}l${n2((i % 2 ? .5 : -.5))} ${n2(r.h)}`; if (z.chips && i % 2) c += `M${n2(x - 2.4)} ${n2(r.y + r.h)}l2 ${n2(-r.h * .2)}l1.8 ${n2(r.h * .2)}`; }
+      return s + (p.C ? line(hi, "hs-jhi") : "") + line(j, "hs-joint") + (c && p.C ? line(c, "hs-chip") : ""); },
+    iron: (p, r) => { const a = r.h * .22, y0 = r.y + a, y1 = r.y + r.h - a, X = `M${n2(r.x)} `, W = `h${n2(r.w)}`;   // a rolled beam: two flanges and the web between them
+      return p.C ? `<rect x="${n2(r.x)}" y="${n2(r.y)}" width="${n2(r.w)}" height="${n2(r.h)}" fill="url(#hsIron)"/>` + line(`${X}${n2(y0)}${W}`, "hs-joint") + line(`${X}${n2(y1)}${W}`, "hs-jhi") : `<rect class="hs-lo" x="${n2(r.x)}" y="${n2(r.y)}" width="${n2(r.w)}" height="${n2(a * .8)}"/><rect class="hs-lo" x="${n2(r.x)}" y="${n2(r.y + r.h - a * .8)}" width="${n2(r.w)}" height="${n2(a * .8)}"/>`; },
+    steel: (p, r) => `<rect class="hs-lo" x="${n2(r.x)}" y="${n2(r.y + r.h * .5)}" width="${n2(r.w)}" height="${n2(r.h * .5)}"/>` + (p.C ? `<rect x="${n2(r.x)}" y="${n2(r.y)}" width="${n2(r.w)}" height="${n2(Math.max(.8, r.h * .14))}" fill="#fff" opacity=".7"/>` : ""),
+    bone: (p, r, z) => p.C ? `<rect x="${n2(r.x)}" y="${n2(r.y)}" width="${n2(r.w)}" height="${n2(r.h)}" fill="url(#hsBone)"/>` : ""
   };
-  for (const k of ["v", "s", "r"]) S["d" + k] = (p, z, h, L, g, W) => { const o = (z.ic - z.ah) / 2; return { H: z.ic, top: o, svg: bar(p, z, k, h, L, g, 0, o, W, z.ah).join("") }; };
-  const area = P => P.reduce((t, p, i) => { const q = P[(i + 1) % P.length]; return t + p[0] * q[1] - q[0] * p[1]; }, 0);
-  /* ---- the sizes. ah: a bar's height, ic: a symbol, cw x ch: C1's and C2's core, rw x rh: C3's middle, pw + ph: C4's post, f / rf: rim, hb: the window's edge ---- */
+  /* ---- the five builds: back is drawn under the slots, front over the fills (never over a slot) ---- */
+  const mirL = (l, P) => P.map(q => [l.W - q[0], q[1]]).reverse();
+  const B = {
+    // D1: one forged frame, two windows over one, a brass boss where Resolve begins, the base a step wider and heavier
+    d1: { mat: "silver", back(p, z, l) {
+      const f = z.f, x0 = l.v.x - f, x1 = l.xe + f, yt = l.v.y - f, ym = l.s.y - f * .9, yb = l.s.y + l.s.h + f * 1.15, c = z.c, st = z.st, out = [[x0 + c, yt], [x1 - c, yt], [x1, yt + c], [x1, ym - st], [x1 + st, ym], [x1 + st, yb - c], [x1 + st - c, yb], [x0 - st + c, yb], [x0 - st, yb - c], [x0 - st, ym], [x0, ym - st], [x0, yt + c]];
+      const bx = (l.v.x + l.v.w + l.r.x) / 2, bw = z.m * .36, boss = cham(bx - bw, yt - f * .5, bw * 2, l.v.h + 2 * f + f * .5, c * .8);
+      let s = p.case(out) + (z.boss ? p.case(boss) : "") + p.metal(out, z.b1); if (z.boss) s += p.metal(boss, z.b1);
+      if (z.rivets && p.C) for (const x of [x0 - st + c + 1, x1 + st - c - 1]) s += p.rivet(x, l.s.y + l.s.h + f * .55, z.rivets);
+      return s + ["v", "r", "s"].map(k => p.hole(grow(l[k], z.hb), z.hb)).join(""); } },
+    // D2: the game's own capped bars as one set: the outer caps are cast in one piece for both lines; Grit is a course of stone
+    d2: { mat: "stone", back(p, z, l) { return ["v", "r", "s"].map(k => p.case(grow(l[k], 1)) + p.tube(l[k].x - 1, l[k].y - 1, l[k].w + 2, l[k].h + 2)).join(""); },
+      front(p, z, l) {
+        const w = z.cap, y0 = l.v.y - z.k, y1 = l.s.y + l.s.h + z.k, xe = l.xe, ve = l.v.x + l.v.w, my = l.v.y + l.v.h + z.k;
+        if (!p.C) { const lw = z.br, br = (x, d, a, b) => `<path class="hs-br" stroke-width="${lw}" d="M${n2(x - d * w * .9)} ${n2(a)}H${n2(x)}V${n2(b)}H${n2(x - d * w * .9)}"/>`, o = lw * .5 + .4; return br(xe + o, 1, y0, y1) + br(l.v.x - o, -1, y0, y1) + br(ve + o, 1, y0, my) + br(l.r.x - o, -1, y0, my); }
+        const post = (x, d) => { const X = a => x + d * a, n = (l.v.y + l.v.h + l.s.y) / 2, i = (l.s.y - l.v.y - l.v.h) * .5, P = [[X(0), l.v.y - z.k * .4], [X(w * .38), l.v.y - z.k * .4], [X(w * .38), y0], [X(w), y0], [X(w), y1], [X(w * .38), y1], [X(w * .38), y1 - z.k * .6], [X(0), y1 - z.k * .6], [X(0), n + i], [X(w * .3), n], [X(0), n - i]]; return p.metal(d > 0 ? P : P.reverse(), z.b2); };
+        return post(l.v.x, -1) + post(xe, 1) + p.metal(box(ve, y0 + z.k * .3, z.m * .22, l.v.h + z.k * 1.4), z.b2) + p.metal(box(l.r.x - z.m * .22, y0, z.m * .22, l.v.h + z.k * 2), z.b2); } },
+    // D3: a plain iron beam carries the two bars on three brackets; Grit is the metal in the beam
+    d3: { mat: "iron", z: { sheet: { g: 13, bf: 5, t: 3 }, hud: { g: 6.2, bf: 2.4, t: 1.6, b: 2.6 }, row: { g: 5.4, bf: 2 }, t100: { g: 5.4, bf: 2, t: 1.6 }, t50: { g: 3.6, bf: 1.4, t: 1.4 } }, back(p, z, l) {
+      const f = z.f, bf = z.bf, x0 = l.s.x - f * 1.3, x1 = l.xe + f * 1.3, y0 = l.s.y - bf, y1 = l.s.y + l.s.h + bf, n = z.c * .7, beam = [[x0, y0], [x1, y0], [x1, y1 - n], [x1 - n, y1], [x0 + n, y1], [x0, y1 - n]], top = l.v.y + l.v.h, t = z.hb, mx = (l.v.x + l.v.w + l.r.x) / 2, sw = z.m * .42;
+      const seat = (a, b, spread, up = .5) => [[a, top - l.v.h * up], [b, top - l.v.h * up], [b, top + t], [b + spread[1], y0 + .5], [a - spread[0], y0 + .5], [a, top + t]], q = z.m * .3, S3 = [seat(l.v.x - f, l.v.x + .5, [0, q]), seat(mx - sw, mx + sw, [q, q], p.C ? .5 : .06), seat(l.xe - .5, l.xe + f, [q, 0])];
+      return ["v", "r"].map(k => p.case(grow(l[k], t + .3))).join("") + p.case(beam) + S3.map(P => p.case(P) + p.solid(P, z.b2, "brz")).join("") + p.metal(beam, z.b1, "irn") + ["v", "r"].map(k => p.C ? p.hole(grow(l[k], t), t, "irn") : `<path class="hs-track ln" d="M${pts(grow(l[k], t))}Z"/>`).join("") + p.hole(grow(l.s, z.hb), z.hb, "irn") + (z.rivets && p.C ? [x0 + f * .6, x1 - f * .6].map(x => p.rivet(x, (y0 + y1) / 2, z.rivets)).join("") : ""); } },
+    // D4: two bare bars and a ground steel edge under them; it stays dim until one of them is at 0, then it shines and a cracked bracket ties it to that bar
+    d4: { mat: "steel", slim: true, z: { hud: { g: 4.2, t: 1.8, b: 1 } }, back(p, z, l, L) {
+      const x1 = l.xe, y = l.s.y, h = l.s.h, o = z.hb, tip = z.e * .85 + (z.slim ? 0 : 0), blade = [[l.s.x - o - 1, y - o], [x1 + o * .5, y - o], [x1 + tip + o, y + h * .35], [x1 + o * .5, y + h + o], [l.s.x - o - 1, y + h + o]];
+      return ["v", "r"].map(k => p.case(grow(l[k], .8)) + `<path class="hs-track bare" d="M${pts(grow(l[k], .8))}Z"/>` + (p.C ? `<path class="hs-rail" d="M${n2(l[k].x - .8)} ${n2(l[k].y - .9)}h${n2(l[k].w + 1.6)}"/>` : "") + p.solid(box(l[k].x + l[k].w + .8, l[k].y - z.k * .5, z.tick, l[k].h + z.k), Math.min(.8, z.tick * .3))).join("") + p.case(blade) + p.metal(blade, z.b2, "stl") + p.hole(grow(l.s, .5), .5, "stl"); },
+      front(p, z, l, L) { return ["v", "r"].map(k => { if (L[k] > 0 || !L.s) return ""; const r = l[k], y0 = r.y + r.h + 1.2, y1 = l.s.y - z.hb - .6, m = r.x + r.w / 2, c = (y1 - y0) * .5, g = Math.max(1.4, (y1 - y0) * .55), d = `M${n2(r.x)} ${n2(y0)}V${n2(y1 - c * .2)}H${n2(m - g * 1.5)}l${n2(g * .7)} ${n2(-c * 1.1)}M${n2(r.x + r.w)} ${n2(y0)}V${n2(y1 - c * .2)}H${n2(m + g * 1.5)}l${n2(-g * .7)} ${n2(c * .9)}`; return `${p.map ? `<path class="hs-brko" stroke-width="${z.br + 2}" d="${d}"/>` : ""}<path class="hs-brk" stroke-width="${z.br}" d="${d}"/>`; }).join(""); } },
+    // D5: a brass rule, marked every 5 Health on both sides: Vigor and Resolve stand on it, Grit hangs from it
+    d5: { mat: "bone", back(p, z, l) { return ["v", "r", "s"].map(k => p.case(grow(l[k], .8)) + `<path class="hs-track bare" d="M${pts(grow(l[k], .8))}Z"/>`).join(""); },
+      front(p, z, l, L, h) {
+        const y0 = l.v.y + l.v.h + .2, y1 = l.s.y - .2, x0 = l.v.x - z.f * .9, x1 = l.xe + z.e * .55, m = (y0 + y1) / 2, t = z.k * .8, R = [[x0, y0], [x1 - t, y0], [x1, y0 - t], [x1 + z.e * .4, y0 - t], [x1 + z.e * .4, y1 + t], [x1, y1 + t], [x1 - t, y1], [x0, y1]];
+        let s = p.case(R) + p.solid(R, z.b2 * .8), a = "", b = ""; const u = y1 - y0;
+        if (z.marks) { for (const k of ["v", "r"]) for (let i = 5; i < h[k]; i += 5) a += `M${n2(l[k].x + l[k].w * i / h[k])} ${n2(y0 + (p.C ? .3 : 0))}v${n2(u * .42)}`; for (let i = 5; i < h.s; i += 5) b += `M${n2(l.s.x + l.s.w * i / h.s)} ${n2(y1 - (p.C ? .3 : 0))}v${n2(-u * .42)}`; for (const k of ["v", "r"]) for (const e of [0, 1]) a += `M${n2(l[k].x + l[k].w * e)} ${n2(y0)}v${n2(u * .42)}`; }
+        return s + (a ? `<path class="hs-mark" stroke-width="${z.marks}" d="${a}${b}"/>` : ""); } },
+    // round 1's D, to compare: circled seals at the outer ends, now emptying from right to left
+    old: { mat: "bone", seals: true, back(p, z, l) { return ["v", "r", "s"].map(k => p.case(grow(l[k], 1)) + `<path class="hs-track ln" d="M${pts(grow(l[k], 1))}Z"/>`).join(""); }, front(p, z, l) { return p.solid(box(l.v.x + l.v.w - .2, l.v.y - 2, 2.4, l.v.h + 4), .6); } }
+  };
+  /* ---- the sizes. ic: a symbol; h1, h2: the fills; f: rim, b1 b2: bevels, hb: a window's edge, c: corner, st: step, bf: the beam's rim, k: a cap's overhang, br: a bracket's line ---- */
   const Z = {
-    t100: { ah: 9.5, ic: 14, cw: 27, ch: 20, so: 5, c: 3.2, f: 3, b: 1.5, hb: .9, rw: 32, rh: 17, rf: 2, st: 2, pw: 25, ph: 10.5, fl: 3, ft: 3, num: 11.5, rnum: 12, caps: 1, ticks: 1, e: 1.1, gap: 3, row: 2.2, bh: 8 },
-    t50: { ah: 11.5, ic: 16, cw: 23, ch: 23, so: 2.6, c: 3, f: 2.4, b: 1.6, hb: .8, rw: 25, rh: 21, rf: 1.8, st: 0, pw: 22, ph: 11, fl: 0, ft: 2.6, num: 0, caps: 0, ticks: 0, e: 1.6, gap: 1, row: 1.6, bh: 10, tight: 1 },
-    sheet: { ah: 14, ic: 21, cw: 56, ch: 36, so: 9, c: 6, f: 5.4, b: 2.2, hb: 1.4, rw: 92, rh: 28, rf: 3.4, st: 4, pw: 56, ph: 20, fl: 6, ft: 6, num: 15, long2: 1, caps: 1, ticks: 1, rivets: 1.1, e: 1.5, gap: 14, row: 7 },
-    hud: { ah: 13, ic: 16, cw: 34, ch: 28, so: 6, c: 4, f: 3.8, b: 1.8, hb: 1, rw: 46, rh: 23, rf: 2.2, st: 2.5, pw: 32, ph: 13, fl: 4, ft: 4, num: 13, an: 10, long: 1, words: 1, caps: 1, ticks: 1, e: 1.2, gap: 5, row: 3.5, bh: 13, tight: 1 },
-    row: { ah: 8, ic: 12.5, cw: 25, ch: 17, so: 4, c: 2.6, f: 2.5, b: 1.3, hb: .8, rw: 50, rh: 14, rf: 1.6, st: 2, pw: 25, ph: 8, fl: 2.4, ft: 2.6, num: 10, rnum: 9.5, caps: 1, ticks: 0, e: 1.1, gap: 6, row: 3, bh: 7 }
+    t100: { ic: 14, a: 11.8, m: 12.5, e: 3.6, t: 2.4, h1: 8, g: 4, h2: 6.6, b: 2.2, slim: 4, f: 1.9, b1: .9, b2: .8, hb: .7, c: 1.6, st: .8, bf: 1.7, boss: 1, cap: 3.2, k: 1.3, br: 1.3, tick: 1.4, marks: .7, block: 9 },
+    t50: { ic: 14, a: 11.2, m: 11.2, e: 2.6, t: 1.6, h1: 9.6, g: 2.8, h2: 8, b: 1.6, slim: 0, f: 1.7, b1: .8, b2: .8, hb: .6, c: 1.4, st: 0, bf: 1.4, boss: 0, cap: 2.4, k: .9, br: 1.6, tick: 1.6, marks: 0, block: 15, even: 1 },
+    sheet: { ic: 25, a: 22, m: 27, e: 9, t: 5, h1: 17, g: 8, h2: 17, b: 5, slim: 8, f: 4, b1: 1.6, b2: 1.4, hb: 1.2, c: 4, st: 3, bf: 4, boss: 1, cap: 7, k: 2.6, br: 2, tick: 3, marks: 1.2, block: 46, chips: 1, rivets: 1.1, an: 13 },
+    hud: { ic: 17, a: 15, m: 18, e: 6, t: 2.8, h1: 13, g: 5.2, h2: 13, b: 2.8, slim: 5, f: 2.4, b1: 1, b2: 1, hb: .8, c: 2.4, st: 1.4, bf: 2.2, boss: 1, cap: 4.6, k: 1.7, br: 1.5, tick: 2, marks: .9, block: 24, chips: 1, rivets: .7, an: 10 },
+    row: { ic: 14, a: 12, m: 14, e: 5, t: 2.2, h1: 7.5, g: 4, h2: 6.5, b: 2.2, slim: 4, f: 1.9, b1: .8, b2: .8, hb: .7, c: 1.6, st: 1, bf: 1.7, boss: 1, cap: 3.6, k: 1.3, br: 1.3, tick: 1.6, marks: .8, block: 16 }
   };
-  const DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="hsLiq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffece0" stop-opacity=".62"/><stop offset=".12" stop-color="#ffece0" stop-opacity=".62"/><stop offset=".12" stop-color="#fff" stop-opacity=".07"/><stop offset=".5" stop-color="#fff" stop-opacity=".07"/><stop offset=".5" stop-color="#000" stop-opacity=".32"/><stop offset="1" stop-color="#000" stop-opacity=".32"/></linearGradient><linearGradient id="hsStone" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset=".16" stop-color="#fff" stop-opacity=".3"/><stop offset=".16" stop-color="#fff" stop-opacity="0"/><stop offset=".84" stop-color="#000" stop-opacity="0"/><stop offset=".84" stop-color="#000" stop-opacity=".3"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>
-<symbol id="hsO-v" viewBox="0 0 24 24" overflow="visible"><path d="M12 21.5L3.6 12.2C1.2 9.2 2.2 4.2 6.6 3.6C9 3.3 11 4.8 12 7C13 4.8 15 3.3 17.4 3.6C21.8 4.2 22.8 9.2 20.4 12.2Z"/></symbol><symbol id="hsO-r" viewBox="0 0 24 24" overflow="visible"><path d="M12 3C9.8 2 6.6 2.6 5.6 5C3 5.4 1.8 8.2 3.1 10.3C1.4 12.4 2.2 15.6 4.8 16.3C5.4 18.9 8.4 19.8 10 18.6L11 22.5H13L14 18.6C15.6 19.8 18.6 18.9 19.2 16.3C21.8 15.6 22.6 12.4 20.9 10.3C22.2 8.2 21 5.4 18.4 5C17.4 2.6 14.2 2 12 3Z"/></symbol><symbol id="hsO-s" viewBox="0 0 24 24" overflow="visible"><path d="${"M1.4 6.6H7V4.8H22V9.4C18.6 9.6 16.4 11 16 13.2V14.6C16 16.2 17.6 17 19.8 17.3V20.8H5.2V17.3C7.4 17 9 16.2 9 14.6V13.4C5 12.9 2.3 10.6 1.4 6.6Z"}"/></symbol></defs></svg>`;
-  const draw = (shape, size, look, h, W, gh, map) => { const z = Z[size], p = pen(look, map, z), [L, g] = G(h, gh); return S[shape](p, z, h, L, g, W, gh); };
-  function flat(shape, h, w, size, look, gh) { if (w < 90 && shape[0] !== "d" || w < 40) return ""; const r = draw(shape, size, look, h, w, gh, false), t = 1.5, H = Math.ceil(r.H + 2 * t); return `<svg class="hs" width="${n2(w)}" height="${H}" viewBox="0 ${-t} ${n2(w)} ${H}" aria-hidden="true">${r.svg}</svg>`; }
+  for (const k in Z) Z[k].e_ = { t100: 1, t50: 1.4, sheet: 1.5, hud: 1.2, row: 1 }[k];   // the pale line at a fill's edge
+  const DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="hsLiq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffece0" stop-opacity=".62"/><stop offset=".12" stop-color="#ffece0" stop-opacity=".62"/><stop offset=".12" stop-color="#fff" stop-opacity=".07"/><stop offset=".5" stop-color="#fff" stop-opacity=".07"/><stop offset=".5" stop-color="#000" stop-opacity=".32"/><stop offset="1" stop-color="#000" stop-opacity=".32"/></linearGradient>${[["Silver", ["#fff", .75, 0, .14], ["#fff", .18, .14, .46], ["#000", .1, .46, .8], ["#000", .34, .8, 1]], ["Stone", ["#fff", .4, 0, .12], ["#000", 0, .12, .78], ["#000", .28, .78, 1]], ["Iron", ["#fff", .5, 0, .1], ["#fff", .16, .1, .22], ["#000", .1, .22, .78], ["#fff", .1, .78, .88], ["#000", .3, .88, 1]], ["Bone", ["#fff", .5, 0, .2], ["#fff", 0, .2, .72], ["#5a3a10", .28, .72, 1]]].map(([n, ...S]) => `<linearGradient id="hs${n}" x1="0" y1="0" x2="0" y2="1">${S.map(([c, o, a, b]) => `<stop offset="${a}" stop-color="${c}" stop-opacity="${o}"/><stop offset="${b}" stop-color="${c}" stop-opacity="${o}"/>`).join("")}</linearGradient>`).join("")}
+<symbol id="hsO-v" viewBox="0 0 24 24" overflow="visible"><path d="M12 21.5L3.6 12.2C1.2 9.2 2.2 4.2 6.6 3.6C9 3.3 11 4.8 12 7C13 4.8 15 3.3 17.4 3.6C21.8 4.2 22.8 9.2 20.4 12.2Z"/></symbol><symbol id="hsO-r" viewBox="0 0 24 24" overflow="visible"><path d="M12 3C9.8 2 6.6 2.6 5.6 5C3 5.4 1.8 8.2 3.1 10.3C1.4 12.4 2.2 15.6 4.8 16.3C5.4 18.9 8.4 19.8 10 18.6L11 22.5H13L14 18.6C15.6 19.8 18.6 18.9 19.2 16.3C21.8 15.6 22.6 12.4 20.9 10.3C22.2 8.2 21 5.4 18.4 5C17.4 2.6 14.2 2 12 3Z"/></symbol><symbol id="hsO-s" viewBox="0 0 24 24" overflow="visible"><path id="hsO-sp" d=""/></symbol></defs></svg>`;
+  function draw(shape, size, look, h, W, gh, map) {
+    const st = B[shape], z0 = { ...Z[size], ...st.z?.[size] }, z = st.seals ? { ...z0, m: 2, e: z0.a + 1 } : z0, p = pen(look, map, z), [L, g] = G(h, gh), l = slots(z, W, h, st.slim), under = st.slim && z.slim && z.an ? z.an + 1 : 0;
+    if (st.seals) { l.s.x = 2; l.s.w = W - 4; }
+    let s = st.back(p, z, l, L, h);
+    for (const k of ["v", "r", "s"]) { const r = l[k], q = L[k] / h[k], qg = g[k] / h[k]; s += p.ghostX(r.x + q * r.w, r.y, (qg - q) * r.w, r.h) + p.fill(k, r, q, SKIN[st.mat](p, r, z)); }
+    if (st.front) s += st.front(p, z, l, L, h);
+    const word = { v: "Vigor", r: "Resolve", s: "Grit" }, fits = k => l[k].w > z.an * (word[k].length * .5 + 3.6);
+    for (const k of ["v", "r"]) s = p.snap(s, l[k].x + l[k].w * (z.an && !fits(k) ? .22 : .5), l[k].y, l[k].h, L[k] <= 0, z.t + 3, z.hb * .5);
+    const cy = k => l[k].y + l[k].h / 2, i2 = z.ic / 2; let t = "";
+    if (st.seals) for (const [k, x] of [["v", i2], ["r", W - i2]]) t += `<circle class="hs-seal" cx="${n2(x)}" cy="${n2(cy(k))}" r="${n2(i2)}"/>` + p.sym(k, x, cy(k), z.ic * .7, L[k] <= 0);
+    else t += p.sym("s", l.s.x - z.a + i2 - (size[0] === "t" ? .8 : 0), cy("s") + (under ? 1 : 0), z.ic * (z.sg ?? .96), false) + p.sym("v", l.v.x - z.a + i2 - (size[0] === "t" ? .8 : 0), cy("v"), z.ic, L.v <= 0) + p.sym("r", l.r.x - z.a + i2 - (size[0] === "t" ? .4 : 0), cy("r"), z.ic, L.r <= 0);
+    if (z.an) for (const k of ["v", "r", "s"]) { const r = l[k], num = `${L[k]}/${h[k]}`, low = under && k === "s", y = low ? r.y + r.h + z.an + 1 : cy(k) + z.an * .35, c = [r.x, r.y, low ? 0 : r.w * L[k] / h[k], r.h]; if (fits(k)) t += p.text(word[k], r.x + z.an * .4, y, z.an, "start", c, k); t += p.text(num, r.x + r.w - z.an * .35, y, z.an, "end", c, k); }
+    const loud = st.slim && (L.bl || L.st);
+    return { H: l.H + under, svg: `<g class="m-${st.mat}${st.slim ? loud ? " loud" : " quiet" : ""}">${s}${t}</g>` };
+  }
+  function flat(shape, h, w, size, look, gh) { if (w < 90) return ""; const r = draw(shape, size, look, h, w, gh, false), H = Math.ceil(r.H); return `<svg class="hs" width="${n2(w)}" height="${H}" viewBox="0 0 ${n2(w)} ${H}" aria-hidden="true">${r.svg}</svg>`; }
   /* ---- on a token: a 100 x 100 drawing whose bottom edge the object sits on. Shown at 50 px it takes the simpler build ---- */
-  const TOP = { c1: 86.5, c2: 85.5, c3: 89, c4: 89, d: 87 };
   function token(shape, h, look, gh, small) {
-    const W = 104, r = draw(shape, small ? "t50" : "t100", look, h, W, gh, true), x = (100 - W) / 2, y = TOP[shape] - (small ? 1.5 : 0), g = h.g > 0 ? `<rect class="hs-go" x="${small ? 17.8 : 15.8}" y="${small ? -6.6 : -5.6}" width="${n2(h.g / h.T * 80 + 2.4)}" height="${small ? 6.6 : 5.6}"/><rect class="hs-g" x="${small ? 19 : 17}" y="${small ? -5.3 : -4.4}" width="${n2(h.g / h.T * 80)}" height="${small ? 4 : 3.2}"/>` : "";
-    return `<g class="hs onmap" transform="translate(${n2(x)} ${n2(y)})">${g}${r.svg}</g>`;
+    const W = 104, r = draw(shape, small ? "t50" : "t100", look, h, W, gh, true), y = small ? 85.5 : 86, g = h.g > 0 ? `<rect class="hs-go" x="${small ? 17.8 : 15.8}" y="${small ? -7.2 : -5.6}" width="${n2(h.g / h.T * 80 + 2.4)}" height="${small ? 6.6 : 5.6}"/><rect class="hs-g" x="${small ? 19 : 17}" y="${small ? -5.9 : -4.4}" width="${n2(h.g / h.T * 80)}" height="${small ? 4 : 3.2}"/>` : "";
+    return `<g class="hs onmap" transform="translate(-2 ${y})">${g}${r.svg}</g>`;
   }
   const RIB = { down: ["#1a1c20", "#8c94a3", "#e6e9f0"], both: ["#241322", "#c77ab8", "#f5d0eb"], bl: ["#280c0b", "#d64e44", "#ffada6"], st: ["#0c162b", "#5d8fe0", "#b5d2ff"] };
   const cv = typeof document !== "undefined" ? document.createElement("canvas").getContext("2d") : null;
