@@ -37,7 +37,7 @@ check("the wrong value is said, on the open rule", count(r1) === 1 && /Not as wr
 check("an empty when is none: the other rule, open, says nothing", count(tab({ rules, raw: rules, sel: R.normRules(rules)[1].id })) === 0);
 
 console.log("--- 4. a Reaction: what it holds, too");
-const rx = X.reactionHtml({ reaction: true, reactionKind: "interrupt", trigger: { moment: "damage", when: ["target:is:self"] }, heldDamage: "halved", heldEffects: "gone", disruptsMove: "stops" });
+const rx = X.reactionHtml({ reaction: true, reactionKind: "interrupt", trigger: { moment: "damage", when: ["target:is:self"] }, heldDamage: "halved", heldEffects: "gone", heldAction: { t3: "stops" } });
 for (const x of seen(rx).filter(x => /^ {3}/.test(x))) console.log(x);
 check("three", count(rx) === 3, count(rx));
 const auto = X.reactionHtml({ reactionKind: "interrupt", trigger: { moment: "damage", when: ["target:is:self"] } });

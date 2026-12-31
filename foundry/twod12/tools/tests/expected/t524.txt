@@ -6,8 +6,8 @@ Bulwark of Faith: An enemy would deal damage with a [Strike] Action, from the Ac
    [is] an Interrupt (before it happens) | [on] a creature would deal damage | [if] with a [Strike] Action | from the Action itself | the creature is an enemy | the target is an ally | [used on] the creature it is done to | [card] An enemy's [Strike] Action would damage the target.
 Death's Reprieve: A creature would deal damage, from the Action itself, against an ally, that makes them Down.
    [is] an Interrupt (before it happens) | [on] a creature would deal damage | [if] from the Action itself | the target is an ally | that makes them Down | [used on] the creature it is done to | [holds] the damage is 8 less (minimum 0) | [card] An Action's damage would bring the target's total damage to their Health Pool or more.
-Eclipse: An enemy would use a [Spell] Action, whose Circle this spell can Counter.
-   [is] an Interrupt (before it happens) | [on] a creature would use an Action | [if] with a [Spell] Action | whose Circle this spell can Counter | the creature is an enemy | [used on] the triggering creature | [card] The target would cast a spell you notice that you can Counter.
+Eclipse: An enemy would use a [Spell] Action, whose Circle this spell can try to Counter.
+   [is] an Interrupt (before it happens) | [on] a creature would use an Action | [if] with a [Spell] Action | whose Circle this spell can try to Counter | the creature is an enemy | [used on] the triggering creature | [then] on a Tier 2, its Overcast stretches are cancelled; on a Tier 3, it is disrupted | [card] The target would cast a spell you notice, other than as a Reaction, that you can Counter.
 Hearth's Warmth: A creature would deal damage, against them, by a creature that isn't an ally.
    [is] an Interrupt (before it happens) | [on] a creature would deal damage | [if] against them | [unless] the creature is an ally | [used on] you | [holds] the damage is 3 less (minimum 0) | [card] An enemy or a hazard would damage you while you are in the Hearthward.
 Heckle: An enemy that can hear them would use an Action, a Round Action or an Encounter Action, that isn't a Reaction.
@@ -62,14 +62,14 @@ offered at 3 after, not before: true
    card line: {"system.triggerText":"An enemy within 3 squares of you moves."}
    a key no line owns: null
 the moment keeps its terms: true 
-   + Add offers (Bear the Blow, nothing held): heldDamage | Rebuke: disruptsMove | Push Through: heldEffects
-held lines: an Interrupt's, at its moment; a movement Reaction is offered disruptsMove (v0.0.899): true 
+   + Add offers (Bear the Blow, nothing held): heldDamage | Rebuke: heldAction | Push Through: heldEffects
+held lines: an Interrupt's, at its moment; a movement Reaction is offered heldAction (v0.1.42): true 
    add / remove: {"system.heldDamage":"halve"} {"system.heldDamage":""}
 --- 4. "+ Add › Only when…": what each moment offers has no issue there
    encounterStart: not offered (nothing opens it)
    turnStart: 31 families
    turnEnd: 31 families
-   actionUse: 60 families
+   actionUse: 61 families
    actionRoll: 59 families
    damage: 56 families
    stateChange: 56 families

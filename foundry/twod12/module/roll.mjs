@@ -48,6 +48,9 @@ export function keepDice(dice, state, flat = 0, dc = 13, noDoubles = false) {
   return { i: k.keep, out: 3 - k.keep[0] - k.keep[1], total, doubles: k.doubles, triple: k.triple, ...tierOf(total, dc, k.doubles, k.triple) };
 }
 
+/** v0.1.42 (book, Chapter 10, reaching up): pure: a result whose Tier can't be more than cap (0: none): it counts as that Tier, never a Critical. capped: the Tier it was. */
+export const capTier = (r, cap = 0) => (cap > 0 && r.tier > cap ? { ...r, tier: cap, base: Math.min(r.base, cap), crit: false, doubles: false, triple: false, capped: r.tier } : r);
+
 /** One Roll holding every die of several rolls, so Dice So Nice can throw them all at once. */
 export function combineRolls(rolls) {
   const list = rolls.filter(Boolean);
@@ -81,18 +84,18 @@ export function bbRoll(boons = 0, banes = 0, favored = false, doomed = false) {
 }
 
 /** 2d12 + mod + boons - banes vs DC. Does not post anything. */
-export async function performCheck({ mod = 0, boons = 0, banes = 0, dc = 13, sources = [], manualBoons = 0, manualBanes = 0, adj = 0, adjLabel = "", favored = false, doomed = false, noDoubles = false } = {}) {
+export async function performCheck({ mod = 0, boons = 0, banes = 0, dc = 13, sources = [], manualBoons = 0, manualBanes = 0, adj = 0, adjLabel = "", favored = false, doomed = false, noDoubles = false, tierCap = 0 } = {}) {
   // Favored: 3d12, keep the two highest (any pair is Doubles, three of a kind a Critical). Doomed: keep the two lowest, no Doubles. Both cancel out.
   // v0.0.301: each Boon +1, each Bane -1; 5 or more left after cancelling: Favored / Doomed instead.
   const bb = bbRoll(boons, banes, favored, doomed), state = bb.state;
   const dice = [await rollDie(), await rollDie()];
   if (state) dice.push(await rollDie());
   const { bo, ba } = bb;
-  const k = keepDice(dice, state, mod + adj + bo - ba, dc, noDoubles);
+  const k = capTier(keepDice(dice, state, mod + adj + bo - ba, dc, noDoubles), tierCap);
   const d1 = dice[k.i[0]], d2 = dice[k.i[1]], dropped = k.out >= 0 ? dice[k.out] : null;
   return {
     adjLabel, tier: k.tier, crit: k.crit, total: k.total, base: k.base, doubles: k.doubles, triple: !!k.triple, dc, mod, adj, bo, ba, five: bb.five, sources, manualBoons, manualBanes,
-    d1: d1.faces, d2: d2.faces, state, dropped: dropped?.faces ?? null, boonFaces: ones(bo), baneFaces: ones(ba),
+    d1: d1.faces, d2: d2.faces, state, dropped: dropped?.faces ?? null, boonFaces: ones(bo), baneFaces: ones(ba), ...(k.capped ? { capped: k.capped } : {}),
     rolls: dice.flatMap(d => d.rolls)
   };
 }
@@ -141,18 +144,18 @@ export async function rollSharedDice({ third = false } = {}) {
 /**
  * One target's result from the shared dice: it uses the first two d12 (Favored: the two highest of three, any pair Doubles; Doomed: the two lowest),
  * its own Boons and Banes (+1 / -1, 5 or more: Favored / Doomed). Same shape as performCheck's result.
- * spec: { mod, adj, adjLabel, dc, boons, banes, favored, doomed, sources, manualBoons, manualBanes }
+ * spec: { mod, adj, adjLabel, dc, boons, banes, favored, doomed, sources, manualBoons, manualBanes, tierCap }
  */
 export function resolveShared(dice, spec) {
-  const { mod = 0, adj = 0, adjLabel = "", dc = 13, boons = 0, banes = 0, sources = [], manualBoons = 0, manualBanes = 0 } = spec;
+  const { mod = 0, adj = 0, adjLabel = "", dc = 13, boons = 0, banes = 0, sources = [], manualBoons = 0, manualBanes = 0, tierCap = 0 } = spec;
   const bb = bbRoll(boons, banes, !!spec.favored, !!spec.doomed), state = bb.state, { bo, ba } = bb;
   const boonFaces = ones(bo), baneFaces = ones(ba);
   const pool = state && dice.d[2] ? dice.d : dice.d.slice(0, 2);
-  const k = keepDice(pool, state, mod + adj + bo - ba, dc);
+  const k = capTier(keepDice(pool, state, mod + adj + bo - ba, dc), tierCap);
   const d1 = pool[k.i[0]], d2 = pool[k.i[1]], dropped = k.out >= 0 ? pool[k.out] : null;
   return {
     adjLabel, tier: k.tier, crit: k.crit, total: k.total, base: k.base, doubles: k.doubles, triple: !!k.triple, dc, mod, adj, bo, ba, five: bb.five, sources, manualBoons, manualBanes,
-    d1: d1.faces, d2: d2.faces, state, dropped: dropped?.faces ?? null, boonFaces, baneFaces, rolls: []
+    d1: d1.faces, d2: d2.faces, state, dropped: dropped?.faces ?? null, boonFaces, baneFaces, ...(k.capped ? { capped: k.capped } : {}), rolls: []
   };
 }
 

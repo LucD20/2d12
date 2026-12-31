@@ -225,7 +225,7 @@ cells.push({ name: "a Chain's stop", base0: [], issues: when => R.itemIssues({ t
 const P = a => ({ actor: a, token: a.token, at: a.token });
 const OPENS = {
   turnEnd: ["trigger", s => [{ user: P(s.foe) }, { user: P(s.third) }]],
-  actionRoll: ["trigger", (s, n) => rollEv(s, n)], actionUse: ["interrupt", (s, n) => rollEv(s, n)],
+  actionRoll: ["trigger", (s, n) => rollEv(s, n)], actionUse: ["interrupt", (s, n) => [...rollEv(s, n), ...(n ? [] : rollEv(s, n).slice(0, 1).map(e => ({ ...e, action: { ...e.action, rolls: false } })))]],   // v0.1.42: one with no roll and no Save too
   damage: ["interrupt trigger", (s, n, kind) => pairs(s).flatMap(([u, t]) => hurts(s, n).flatMap(h => { const src = MM.damageSource(h.from), damage = { pools: h.comps.map(c => c.pool), subtypes: h.comps.map(c => c.sub) }, becomes = n === 3 ? new Set(["down"]) : n ? new Set(["bloodied", "strained"]) : new Set();
     return kind === "interrupt" ? [{ user: u, targets: [t], source: src, damage, noBecomes: true }, { user: u, targets: [{ ...t, becomes: n ? becomes : new Set(["bloodied"]) }], source: src, damage, onlyBecomes: true }, ...(n ? [] : [{ user: u, targets: [{ ...t, becomes: new Set(["down"]) }], source: src, damage, onlyBecomes: true }])] : [{ user: u, targets: [{ ...t, becomes }], source: src, damage }]; }))],
   stateChange: ["trigger", (s, n) => [...pairs(s).flatMap(([u, t]) => hurts(s, n).map(h => ({ user: u, targets: [{ ...t, becomes: n === 3 ? new Set(["down"]) : n ? new Set(["bloodied", "strained"]) : new Set(["down"]) }], source: MM.damageSource(h.from), damage: { pools: h.comps.map(c => c.pool), subtypes: h.comps.map(c => c.sub) } }))), ...(n ? [{ user: null, targets: [{ ...P(s.foe), becomes: new Set(["down"]), marks: new Set(["marked"]) }] }] : [])]],

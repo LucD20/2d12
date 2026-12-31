@@ -520,9 +520,10 @@ export class ActionData extends foundry.abstract.TypeDataModel {
       // v0.1.34 (Lucas: "Build all five"): takesTarget: a used Interrupt at "an Action would be used" makes its user the target instead of the creature it is
       // used on (heldLess is then that Action's damage to them)
       takesTarget: bool(),
-      // v0.0.899 (Lucas, 2026-12-21, the Pyre Guard's Not One Step, "build the movement stop"): a movement Reaction whose roll, on this Tier or
+      // v0.0.899 (Lucas, 2026-12-21, the Pyre Guard's Not One Step, "build the movement stop"): a Reaction whose roll, on this Tier or
       // more, disrupts the triggering creature's movement (book, Chapter 2, Disrupting Actions): it ends in the square where the Reaction came
-      disruptsMove: choice({ "": "None", t2: "On a Tier 2 or 3, its movement ends", t3: "On a Tier 3, its movement ends" }, ""),
+      // v0.1.42 (Eclipse): one result for each Tier (it was disruptsMove, "Tier N or more"), for an Action about to be used too, whose stretches it can cancel
+      heldAction: new SchemaField(Object.fromEntries(["t1", "t2", "t3"].map(t => [t, choice({ "": "Nothing", disrupt: "It is disrupted", cancelStretches: "Its Overcast stretches are cancelled" }, "")]))),
       heldEffects: choice({ "": "None", preventOne: "One of them isn't put on (you choose)", preventAll: "None of them is put on" }, ""),   // v0.0.772 (stage 7c): what a used Interrupt does to the Effects it holds (effectGain)
       // v0.0.783 ([Chain], Lucas 2026-12-15: the stop "as when terms", the Effects gate's extension approved): what stops a [Chain] Action's links,
       // a `when` list read after each link over that link's roll (rulequery.mjs chainStopHolds; checked by fxrules.mjs chainIssues); [] never

@@ -1660,7 +1660,7 @@
     },
     "reactsTo": "user",
     "automation": "gold",
-    "automationNote": "offered by itself when an enemy within 2 squares moves (they leave a square within 2 with their own Move Action, as Rebuke); Spear Thrust is rolled against them. On a Tier 3 the movement is disrupted (disruptsMove, v0.0.899): the mover goes back to the square where the Reaction came, no square refunded, and its movement ends.",
+    "automationNote": "offered by itself when an enemy within 2 squares moves (they leave a square within 2 with their own Move Action, as Rebuke); Spear Thrust is rolled against them. On a Tier 3 the movement is disrupted (heldAction, v0.1.42): the mover goes back to the square where the Reaction came, no square refunded, and its movement ends.",
     "version": {
      "sub": [
       [
@@ -1669,7 +1669,9 @@
       ]
      ]
     },
-    "disruptsMove": "t3"
+    "heldAction": {
+     "t3": "disrupt"
+    }
    }
   },
   {

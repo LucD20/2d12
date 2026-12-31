@@ -43,7 +43,7 @@ ok   the wrong value is said, on the open rule
 ok   an empty when is none: the other rule, open, says nothing
 --- 4. a Reaction: what it holds, too
    *Not as written* "heldDamage": "halved" isn't a value here
-   *Not as written* "disruptsMove": "stops" isn't a value here
+   *Not as written* "heldAction.t3": "stops" isn't a value here
    *Not as written* "heldEffects": "gone" isn't a value here
 ok   three
    *Off* a Feature that goes off by itself comes after the event: it can't be an Interrupt

@@ -2799,7 +2799,7 @@
   "body": [
    {
     "label": "Interrupt",
-    "text": "The target would cast a spell you notice that you can Counter."
+    "text": "The target would cast a spell you notice, other than as a Reaction, that you can Counter."
    },
    {
     "label": "Attack",

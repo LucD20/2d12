@@ -21,6 +21,7 @@ export const WHEN = {
   "save:interrupt": "before the Save", "effectGain:interrupt": "before the Effect", "turnEnd:trigger": "at the end of the turn", "turnStart:trigger": "at the start of the turn"
 };
 const whenOf = r => (r.fall ? "as it went Down" : WHEN[`${r.moment}:${r.kind}`] ?? (r.kind === "interrupt" ? "before it" : "after it"));
+const DOES = { disrupt: "disrupted", cancelStretches: "stretches cancelled" };   // v0.1.42: what its Tier did to the Action (moment.mjs doesAt)
 const HOW = { half: "half", halfVigor: "half the Vigor", share: "shared" };
 
 /** Pure: the Reactions the report lists, in the order they resolved (a cancelled moment: the ones that were on the stack). */
@@ -33,7 +34,7 @@ export function resultOf(r, cancelled = false) {
   if (r?.result === "skipped") return { cls: "off", html: "Skipped" };
   if (r?.result === "failed") return { cls: "off", html: "Not used" };
   const main = [o.tier ? `Tier ${o.tier}${o.crit ? " Crit" : ""}` : "", o.blocked > 0 ? `&minus;${o.blocked}` : ""].filter(Boolean).join(", ");
-  const small = [HOW[o.how] ?? "", o.down ? "Down" : "", o.disrupted ? "movement stopped" : ""].filter(Boolean).join(", ");
+  const small = [HOW[o.how] ?? "", o.down ? "Down" : "", o.disrupted ? "movement stopped" : "", o.does ? DOES[o.does] ?? "" : ""].filter(Boolean).join(", ");
   if (!main && !small) return { cls: "off", html: "Used" };
   return { cls: o.blocked > 0 ? "cut" : "", html: main ? `${main}${small ? `<small>${small}</small>` : ""}` : small };
 }
@@ -60,7 +61,9 @@ export function endingOf(st) {
       why: rest >= 0 ? [b.held, ...cuts, ...(rest ? [`${rest} (Guard or a reduction)`] : [])].join(" &minus; ") : "" };
   }
   if (used.some(r => r.out?.disrupted)) return { short: "Movement stopped", long: `${nm(b.face?.name)}'s movement stops`, why: "it ends where the Reaction caught it" };
-  const atk = used.filter(r => r.role === "attack" && !r.out?.spent && !["failed", "skipped"].includes(r.result));
+  if (used.some(r => r.out?.does === "disrupt")) return { short: `${act} disrupted`, long: `${act} is disrupted`, why: "what was spent on it stays spent" };   // v0.1.42
+  if (used.some(r => r.out?.does === "cancelStretches")) return { short: "Stretches cancelled", long: `${act} goes on without its Overcast stretches`, why: "their Surge stays spent" };
+  const atk = used.filter(r => r.role === "attack" && !r.answers && !r.out?.spent && !["failed", "skipped"].includes(r.result));
   if (atk.length && atk.every(r => r.out?.down || r.out?.tier)) {
     const n = atk.filter(r => r.out?.down || r.out.tier >= 2).length, down = atk.find(r => r.out?.down), hits = n ? `${n} hit${n === 1 ? "" : "s"}` : "no hit";
     return { short: `${hits}${down ? `, ${nm(down.targetName)} Down` : ""}`, long: atk.length === 1 ? `The Reaction ${n ? "hit" : "missed"}` : `${n} of ${atk.length} Reactions hit`, why: down ? `${nm(down.targetName)} is Down` : "" };

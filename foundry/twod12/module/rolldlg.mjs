@@ -197,7 +197,7 @@ export function creatureCalc(inp, st, uuid) {
   const cr = (inp.creatures ?? []).find(c => c.uuid === uuid) ?? { uuid, dc: 13 };
   const sh = tally(chipsOf(inp, st, "shared"), st), own = tally(chipsOf(inp, st, uuid), st), t = plus(sh, own);
   const b = bbState(t);
-  return { ...t, uuid, name: cr.name, dc: Number(cr.dc) || 13, def: cr.def ?? "DC", state: b.state, five: b.five, bbAdd: b.add, cancel: b.cancel, mod: (Number(inp.roll?.mod) || 0) + t.flat, own };
+  return { ...t, uuid, name: cr.name, dc: Number(cr.dc) || 13, def: cr.def ?? "DC", state: b.state, five: b.five, bbAdd: b.add, cancel: b.cancel, mod: (Number(inp.roll?.mod) || 0) + t.flat, own, cap: Number(inp.tierCap) || 0 };
 }
 /** Several targets: any creature Favored or Doomed (not both) makes it 3d12 (Ch. 1, Several Targets). */
 export const anyThree = (inp, st) => liveCreatures(inp, st).some(c => creatureCalc(inp, st, c.uuid).state !== "");
@@ -250,6 +250,7 @@ export function oddsOf(calc, crit = false) {
   const p = tierProbs(m, calc.dc, 0, 0, calc.state);
   const c = crit ? tierProbs(m, calc.dc, 0, 0, calc.state, true)[2] : 0;
   const pct = x => Math.round(x * 100);
+  if (calc.cap === 2) return [pct(p[0]), pct(p[1] + p[2]), 0, ...(crit ? [0] : [])];   // v0.1.42: reaching up, a Tier 3 counts as a Tier 2
   return crit ? [pct(p[0]), pct(p[1]), pct(p[2] - c), pct(c)] : [pct(p[0]), pct(p[1]), pct(p[2])];
 }
 export const oddsLine = o => (o.length === 4 ? `T1 ${o[0]}% · T2 ${o[1]}% · T3 ${o[2]}% · Crit ${o[3]}%` : `T1 ${o[0]}% · T2 ${o[1]}% · T3 ${o[2]}%`);

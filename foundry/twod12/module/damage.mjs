@@ -197,6 +197,8 @@ export async function noteHurtBy(actor, by, at = onceNow("round", globalThis.gam
   const list = (actor.getFlag("twod12", "hurtBy")?.by ?? []).filter(x => String(x?.at ?? "").split(":")[0] === at.split(":")[0]);
   if (!list.some(x => x.uuid === by && x.at === at)) await actor.setFlag("twod12", "hurtBy", { by: [...list.filter(x => x.uuid !== by), { uuid: by, at }] });
 }
+/** v0.1.42: may this user's client ask the GM about this placed area: is it their creature's? */
+const ownsRegion = async (r, by) => { const o = await fromUuid(r.getFlag("twod12", "zone")?.originUuid || ""), a = o?.documentName === "Actor" ? o : o?.actor, u = game.users?.get?.(by); return !!(a && u && a.testUserPermission?.(u, "OWNER")); };
 export function registerSocket() {
   import("./socket.mjs").then(({ registerSocketHandler }) => {
     registerSocketHandler("*", async data => {
@@ -224,7 +226,8 @@ export function registerSocket() {
     if (data?.type === "clearMark") return (await import("./marks.mjs")).clearMarkAsGM(data);   // v0.0.534: a mark removed from the carrier's "Marked by"
     if (data?.type === "easeCondition") { const a = await fromUuid(data.actorUuid), act = a?.documentName === "Actor" ? a : a?.actor; if (act) await (await import("./helpally.mjs")).easeAll(act, String(data.cond), Number(data.tier) || 0); return; }   // v0.1.0: Rouse on an ally its user doesn't own
     if (data?.type === "deleteEffect") { const a = await fromUuid(data.actorUuid); const act = a?.documentName === "Actor" ? a : a?.actor; const e = act?.effects?.get?.(data.effectId); if (e) await e.delete(); return; }
-    if (data?.type === "deleteRegion") { const r = await fromUuid(data.regionUuid); if (r?.documentName === "Region" && r.getFlag("twod12", "zone")?.ends?.someoneEndsIt) await r.delete(); return; }   // v0.1.3: "End it" on a Zone (areafx.mjs), from a player who may not delete a Region
+    if (data?.type === "deleteRegion") { const r = await fromUuid(data.regionUuid); if (r?.documentName === "Region" && (r.getFlag("twod12", "zone")?.ends?.someoneEndsIt || await ownsRegion(r, data.by))) await r.delete(); return; }
+    if (data?.type === "unstretchRegion") { const r = await fromUuid(data.regionUuid); if (r?.documentName === "Region" && await ownsRegion(r, data.by)) await (await import("./zone.mjs")).unstretchRegion(r, Number(data.echo) || 0); return; }   // v0.1.42: a cast whose stretches were cancelled   // v0.1.3: "End it" on a Zone (areafx.mjs), from a player who may not delete a Region
     if (data?.type === "applyBoon") { const a = await fromUuid(data.actorUuid); if (a) await applyBoonEffect(a, data.cfg, data.origin); return; }
     if (data?.type === "applyCondition") { const a = await fromUuid(data.actorUuid); if (a) await applyCondition(data.cond, [a], data.dur, data.origin); return; }
     if (data?.type === "markSpent") { const a = await fromUuid(data.actorUuid); const act = a?.documentName === "Actor" ? a : a?.actor; if (act) await (await import("./automation.mjs")).markSpent(act, data.keys); return; }   // v0.0.323

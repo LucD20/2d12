@@ -393,13 +393,13 @@ export async function postZoneCard(region) {
   await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: origin ?? undefined }), content: sysCard({ title: `${esc(z.name ?? "Zone")} is placed`, lead: esc(origin?.name ?? ""), text: `${text}${btn}` }) });
 }
 /** v0.1.3: deletes a Zone's Region; a player who may not delete one asks the GM's client (damage.mjs, the message deleteRegion). True once it is gone. */
-async function endZoneRegion(region) {
+export async function endZoneRegion(region) {
   if (region.canUserModify?.(game.user, "delete") !== false) try { await region.delete(); return true; } catch (e) { /* refused: the GM does it */ }
   const { emitSocket } = await import("./socket.mjs");
   return new Promise(resolve => {
     const done = ok => { clearTimeout(timer); Hooks.off("deleteRegion", id); resolve(ok); };
     const id = Hooks.on("deleteRegion", r => { if (r?.uuid === region.uuid) done(true); }), timer = setTimeout(() => done(false), 5000);
-    if (!emitSocket("deleteRegion", { regionUuid: region.uuid }, { requireGm: true })) done(false);
+    if (!emitSocket("deleteRegion", { regionUuid: region.uuid, by: game.user?.id ?? "" }, { requireGm: true })) done(false);
   });
 }
 /** "End it": the origin (or, with "Anyone within Reach of it", a creature within its Reach of a Zone square) pays the AP and ends the Zone. */

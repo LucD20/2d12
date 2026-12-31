@@ -34,7 +34,7 @@ export function noAreaView(item, ap) {
   return over(item, { system: over(sys, { versions: [v], area: "", areaCfg: { ...(sys.areaCfg ?? {}), size: 0, keep: false }, targets: "You", distance: "self" }), noAreaAp: Number(ap) });
 }
 /** v0.1.39 (book, Heighten): a spell with this casting's numbers ("Fire 3 · Evocation 1"); printedRanks: what its card writes, which its stretches are counted from. */
-export const heightenView = (item, ranks, printedRanks) => over(item, { system: over(item.system, { ranks }), printedRanks });
+export const heightenView = (item, ranks, printedRanks) => { const own = { ranks }; return over(item, { system: over(item.system, own), printedRanks, unheighten: () => { own.ranks = printedRanks; } }); };   // unheighten (v0.1.42): this casting's Heighten was cancelled
 /** The Action as it is in one Mode: that Mode's Version only, with the Mode's own traits, Distance, Target and roll (the card's when it writes none). */
 export function modeView(item, mode) {
   const sys = item.system, v = (sys.versions ?? []).find(x => x.mode === mode);

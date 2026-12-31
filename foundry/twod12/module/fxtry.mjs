@@ -55,6 +55,7 @@ function readWords(t, answer, facts, { other = "" } = {}) {
   if (p?.family?.key === "action:school" && A) return `${A.display || "the Action"} has School ${[...(A.schools ?? [])].map(cap).join(", ") || "none"}`;
   if (p?.family?.key === "action:name" && A) return A.name === p.value ? `they use ${A.display || slugLabel("name", p.value)}` : `${A.display || "the Action"} isn't ${slugLabel("name", p.value)}`;
   if (p?.family?.key === "action:circle" && A) return A.circle ? `it is Circle ${A.circle}` : "it isn't magic";   // v0.1.37
+  if (p?.family?.key === "action:rolls" && A && A.rolls !== null) return A.rolls ? "it has a roll or a Save" : "it has no roll and no Save";   // v0.1.42
   if (p?.family?.key === "action:ap" && A) return `printed ${A.ap ?? "?"} AP`;
   if (p?.family?.key === "action:frequency" && A) return `it is ${A.frequency ? `a ${cap(A.frequency)}` : "no"} Action`;
   if (p?.family?.key === "action:with-release" && A) return A.withRelease ? "a release went into it" : "no release is readied";

@@ -219,6 +219,8 @@ Columns: **today's sentence** (`sentence`, what the editor and the roll dialog's
 | Veiled Cast r1 | Their [Spell] Actions gain [Subtle], with a spell whose Circle is the value or lower. | Their [Spell] Actions gain [Subtle], with a spell whose Circle is the value or lower. | none (it works or does nothing, silently) | as today (v0.1.31: a new Action's Effect, added after the freeze) | as today |
 | Veiled Cast r2 | Their [Spell] Actions whose Circle is the value or lower, not [Save]: 1 Boon. | Their [Spell] Actions whose Circle is the value or lower, not [Save]: 1 Boon. | none (it works or does nothing, silently) | as today (v0.1.31: a new Action's Effect, added after the freeze) | as today |
 | Veiled Cast r3 | Saves against their [Spell] Actions whose Circle is the value or lower: 1 Bane (Pressure). | Saves against their [Spell] Actions whose Circle is the value or lower: 1 Bane (Pressure). | none (it works or does nothing, silently) | as today (v0.1.31: a new Action's Effect, added after the freeze) | as today |
+| Eclipse (Banes) r1 | Their [Spell] Actions, not [Save]: 1 Bane (Pressure) times its value. | Their [Spell] Actions, not [Save]: 1 Bane (Pressure) times its value. | none (it works or does nothing, silently) | as today (v0.1.31: a new Action's Effect, added after the freeze) | as today |
+| Eclipse (Banes) r2 | Saves against their [Spell] Actions: 1 Boon times its value. | Saves against their [Spell] Actions: 1 Boon times its value. | none (it works or does nothing, silently) | as today (v0.1.31: a new Action's Effect, added after the freeze) | as today |
 
 ## 2. Endings (44 parts on 32 hosts)
 
@@ -337,6 +339,8 @@ Today's sentence is the part alone (`endsSentence`); today's hover is its Ends r
 | Battle Rhythm (Ready) · time | Lasts until the end of their turn. | until the end of their turn | as today (v0.1.31: a new Action's Effect, added after the freeze) |
 | Battle Rhythm (Ready) · action | Lasts until they have used a [Weapon, Strike] Action (it lasts through that Action). | until they have used a [Weapon, Strike] Action (it lasts through that Action) | as today (v0.1.31: a new Action's Effect, added after the freeze) |
 | Crooked Step (Stumble) · action | Lasts until they have used a [Move] Action or Evade (it lasts through that Action). | until they have used a [Move] Action or Evade (it lasts through that Action) | as today (v0.1.31: a new Action's Effect, added after the freeze) |
+| Eclipse (Banes) · time | Lasts until the end of their turn. | until the end of their turn | as today (v0.1.31: a new Action's Effect, added after the freeze) |
+| Eclipse (Banes) · action | Lasts until they use a [Spell] Action. | until they use a [Spell] Action | as today (v0.1.31: a new Action's Effect, added after the freeze) |
 
 ## 3. Zone rows (11 on 8 Zones)
 

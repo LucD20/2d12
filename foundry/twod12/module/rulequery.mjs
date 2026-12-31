@@ -144,7 +144,7 @@ export const causeFlagOf = e => { const c = flagOf(e, "cause"); return c && type
 /**
  * The names a rule's formula reads (formula.mjs resolve's scope). actor: the bearer (@target., @self. and bare names); origin: the creature that gave
  * it (default: the effect's origin, else the bearer); value: @value (default: the effect's value); cause: @cause.k (default: the effect's cause);
- * circle: @circle, how high a Circle this spell can Counter (v0.1.37: a Reaction's trigger alone; counter.mjs).
+ * circle: @circle, how high a Circle this spell can try to Counter (v0.1.37: a Reaction's trigger alone; counter.mjs).
  */
 export function formulaScope({ actor = null, effect = null, origin, value, cause, circle } = {}) {
   const me = valuesOf(actor), o = origin === undefined ? (effectOriginActor(effect) ?? actor) : (origin ?? actor);
@@ -674,7 +674,7 @@ function addImpliedSpellTraits(set) {
   for (const t of effectiveActionTraits(set)) set.add(toSlug("trait", t));
   return set;
 }
-export function eventOf(traits, { basicKey = "", name = "", from = null, fromRanks = "", ranks = "", paths = null, schools = null, ap = null, paid = null, freq = null, reaction = null, released = null, targets = null, use = false, moved = null, overcast = null, damagedEnemies = null, affectedEnemies = null, tier = null, crit = null } = {}) {
+export function eventOf(traits, { basicKey = "", name = "", from = null, fromRanks = "", ranks = "", paths = null, schools = null, ap = null, paid = null, freq = null, reaction = null, released = null, targets = null, use = false, moved = null, overcast = null, rolls = null, damagedEnemies = null, affectedEnemies = null, tier = null, crit = null } = {}) {
   const set = traits instanceof Set ? traits : new Set(listOf(traits));
   const save = set.has("__save"), check = set.has("__check"), chip = (save || check) && !set.has("__action") && [...set].some(k => String(k).startsWith("__name:"));
   const isAction = set.has("__action") || (!save && !check) || chip;
@@ -703,7 +703,7 @@ export function eventOf(traits, { basicKey = "", name = "", from = null, fromRan
   addImpliedSpellTraits(atr);
   const am = extractSpellMeta(set, ranks, paths, schools);
   const said = b => (b === null || b === undefined ? null : !!b);   // v0.1.3 (C4): what the reader doesn't say is unknown (null), never "no"
-  const action = isAction ? { traits: atr, paths: am.paths, schools: am.schools, circle, name: nm, ap, paid, frequency: freq === null || freq === undefined ? null : freq ? toSlug("frequency", freq) : "", reaction: said(reaction), withRelease: said(released), targets: targets ? new Set(listOf(targets)) : null, tier, movedUser: said(moved), overcast: said(overcast), damagedEnemies, affectedEnemies, ids, via: via || (ids.size ? "" : null) } : null;   // v0.0.788: moved (action:moved-user), given at U2
+  const action = isAction ? { traits: atr, paths: am.paths, schools: am.schools, circle, name: nm, ap, paid, frequency: freq === null || freq === undefined ? null : freq ? toSlug("frequency", freq) : "", reaction: said(reaction), withRelease: said(released), targets: targets ? new Set(listOf(targets)) : null, tier, movedUser: said(moved), overcast: said(overcast), rolls: said(rolls), damagedEnemies, affectedEnemies, ids, via: via || (ids.size ? "" : null) } : null;   // v0.0.788: moved (action:moved-user), given at U2
   const weapon = isAction && !chip && (set.has("weapon") || props.size || weaponId) ? { properties: props, id: weaponId } : null;
   const roll = use ? null : { save, check, attributes, skill, critical: said(crit) };
   let source = null;
@@ -758,6 +758,8 @@ export function useFacts(actor, traits, opts = {}) {
   const u2 = opts.point === "U2";   // v0.0.770: U2 names the use's targets (a Reaction's trigger); a rule of the bearer's own use reads none
   return new FactSet(opts.point ?? "U1", { self: me, user: me, action: ev.action, weapon: ev.weapon, ...(u2 ? { target: null } : {}) }, { fills: ["self", "user", "action", "weapon", ...(u2 ? ["target"] : [])], strict: !!opts.strict });
 }
+/** Pure (v0.1.42): does this Version have a roll or a Save: its user's roll, its [Save], or a Save its text asks for (a Check to get free of it is neither)? */
+export const versionRolls = (s, v) => !v?.noTiers || !!(s?.traits?.has?.("save") ?? listOf(s?.traits).includes("save")) || /@(?:Save|SaveCard)\[/.test([v?.effects, v?.after, v?.x1, v?.x2, v?.x3, s?.special, ...listOf(s?.lines).map(l => l?.text)].join(" "));
 /**
  * v0.1.3 (the Effects review, C4): the facts of one Action, from the Action itself: of its use (U1, U2), or of its roll with o.roll (R1, R2). Every
  * reader that has the Action (or knows what is used) calls this one, so none forgets a fact. What useFacts / rollFacts answer: ruleHolds, forTarget.
@@ -772,6 +774,7 @@ export function useFacts(actor, traits, opts = {}) {
  *   reaction                   o.reaction, else is the item a Reaction
  *   chosen, via                the item's marks (itemIdMarks)
  *   weapon                     o.weapon (the item; null: none); a [Weapon] Action whose weapon isn't given: unknown (its own traits are still read)
+ *   rolls                      o.rolls, else what the Version writes (versionRolls)
  *   paid, released, moved, targets, tier, crit   the use's own: only the reader can say them
  * Unknown is null, never 0, "" or false: those are answers (0 AP, no Frequency, not a Reaction). A term nobody can answer closes its rule, and so does
  * its `not` (facts.mjs testFact). item null: only what `o` says is known.
@@ -784,7 +787,7 @@ export function useFactsOf(actor, item, o = {}) {
   const set = new Set([...listOf(traits), ...itemIdMarks(item), ...(o.traits == null ? listOf(weapon?.system?.traits) : []), ...weaponMarks(weapon)]);
   const facts = (o.roll ? rollFacts : useFacts)(actor, set, {
     ...o, basicKey: o.basicKey || (item?.getFlag?.(F, "basic") ?? item?.flags?.[F]?.basic ?? ""), name: o.name || (item ? actionSlugOf(item) : ""),
-    ranks: given(o.ranks, s.ranks ?? ""), ap: num(given(o.ap, version?.ap)), freq: given(o.freq, item ? effectiveFrequency(s) : null), reaction: given(o.reaction, item ? !!s.reaction : null)
+    ranks: given(o.ranks, s.ranks ?? ""), ap: num(given(o.ap, version?.ap)), freq: given(o.freq, item ? effectiveFrequency(s) : null), reaction: given(o.reaction, item ? !!s.reaction : null), rolls: given(o.rolls, item && version ? versionRolls(s, version) : null)
   });
   const a = facts.get("action"), w = facts.get("weapon");
   if (!a) return facts;   // a Save or a Check that names no Action

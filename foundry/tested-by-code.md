@@ -9,6 +9,14 @@ real Foundry (a size, a drag, a sound, a second screen): `live-tests/` does it t
 
 ## Tested by code
 
+### n1046-eclipse-tiers · v0.1.42 · Eclipse's Tiers, and reaching up
+Do: Have an enemy PC cast Fire Bolt, Grave Toll and Root Anchor near a creature with Eclipse, and force each Tier of Eclipse.
+Expect: Tier 1: 1 Bane on the roll, 1 Boon on the Saves, or Riled 1. Tier 2 with no stretches: 2 Banes, 2 Boons, or Dazed 1. Tier 3: the spell is disrupted and what was spent stays spent.
+Do: Cast again with Carry and use a Tier 2, near and then out of the spell's own Distance.
+Expect: Near: 1 Bane, and the card says cancelled (Carry). Out of it: the spell is disrupted, and the message says why.
+Do: Cast a spell 1 Circle above what Eclipse can Counter, then one 2 above.
+Expect: 1 above: Eclipse is Doomed, the window says why, and a Tier 3 counts as a Tier 2. 2 above: not offered.
+
 ### n1044-heighten · v0.1.39 · Heighten in the roll window
 Do: With Death Affinity 3, use Veiled Cast with X 1, open a Circle 1 Death [Save] spell and press Heighten Death.
 Expect: 1 Surge more, the card says Heighten (Death 3), and Veiled Cast gives nothing: the spell is Circle 3. With X 3 it gives its Bane.

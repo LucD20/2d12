@@ -120,7 +120,12 @@ With Affinities above the ones a spell writes, you can cast a stronger version o
 
 **Counter** is a comparison, not an effect: the card says what happens. You can Counter a spell or magical effect when your spell's [[Circle]] is at least its Circle, with the Heighten each of them used. If a card names a Path or a School for each side, such as **Counter (Water vs. Fire)**, compare only those: your spell's Water with their spell's Fire.
 
-When you could react to a casting with a Reaction that Counters, you learn whether you can Counter it and how much Heighten you need, even if you don't know the spell. If you can't Counter it, you can't use the Reaction.
+**Reaching up.** You can try to Counter a spell whose Circle is 1 higher than yours, after Heighten. The roll is [[Favored and Doomed Rolls|Doomed]], and a Tier 3 counts as a Tier 2. When the gap is bigger, or your card makes no roll, you can't try.
+
+When you could react to a casting with a Reaction that Counters, you learn whether you can Counter it or reach up to it, and how much Heighten you need, even if you don't know the spell. If you can do neither, you can't use the Reaction.
+
+> [!example]
+> An enemy casts a Circle 2 spell. Lana's Eclipse is Circle 1, and she has no Affinity to spare for Heighten. She can still try: her roll is Doomed. With 1 more Affinity and 1 Surge she could Heighten Eclipse to Circle 2 and roll as usual.
 
 ## Overreach
 

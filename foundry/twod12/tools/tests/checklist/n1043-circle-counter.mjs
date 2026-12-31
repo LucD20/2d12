@@ -73,7 +73,7 @@ console.log("--- 5. Eclipse");
   let e = await go(1, 3); const dc = Number(e.cc?.rows?.[0]?.dc);
   check("offered on a Circle 1 spell", e.offered, e.offered);
   check("rolled against that spell's Action DC, 11 + the Modifier its caster used (not the 13 of an Action with none)", orc.system.powerMod > strong && dc === 11 + orc.system.powerMod && dc !== 13, [dc, strong, orc.system.powerMod]);
-  const top = CO.counterReach(tir, ec).top; e = await go(top + 1, 3); check("not offered above what they can Counter", !e.offered, [top, e.offered]);
+  const top = CO.counterReach(tir, ec).top; e = await go(top + 2, 3); check("not offered 2 or more above what they can Counter", !e.offered, [top, e.offered]);
 }
 
 console.log("--- 6. What the check says");

@@ -13,7 +13,7 @@ const all = new Set(), add = (kind, list) => { for (const k of list) all.add(`${
 for (const [t, d] of Object.entries(R.TYPES)) { add("rule", [t]); add("rule", [...(d.heads ?? []), ...Object.keys(d.parts ?? {}), ...Object.keys(d.keys ?? {})].map(k => `${t}.${k}`)); }
 add("behavior", Object.keys(R.CORE_BEHAVIORS)); add("moment", Object.keys(R.MOMENT_LIST)); add("ending", R.ENDS_LIST.map(([k]) => k)); add("row", Object.keys(R.ROW_KINDS));
 for (const [m, l] of Object.entries(R.MOMENT_PAIRS)) add("moment", l.map(d => `${m}:${d}`));
-add("again", Object.keys(R.STACKING_MODES)); add("held", [...Object.keys(R.HELD_DAMAGE), ...Object.keys(R.HELD_EFFECTS)]); add("reactsTo", Object.keys(R.REACTS_TO)); add("useOption", R.USE_OPTIONS);
+add("again", Object.keys(R.STACKING_MODES)); add("held", [...Object.keys(R.HELD_DAMAGE), ...Object.keys(R.HELD_EFFECTS), ...Object.keys(R.HELD_ACTION)]); add("reactsTo", Object.keys(R.REACTS_TO)); add("useOption", R.USE_OPTIONS);
 add("value", R.WHOSE_ROLLS.filter(v => !["theirs", "againstThem"].includes(v)).map(v => `rolls.whoseRolls=${v}`));   // v0.1.37: those two are older than the frozen list, which never took them
 for (const f of X.REGISTRY.values()) { add("fact", [f.key]); if (f.values === "closed") add("fact", f.closed.map(v => `${f.key}:${v}`)); }
 const F = foundry.data.fields, paths = (o, pre = "") => Object.entries(o).flatMap(([k, n]) => { const p = pre + k; return n.t === "o" && k !== "stateLines" && !/^damage\.t/.test(p) ? paths(n.k, `${p}.`) : n.t === "l" && n.of.t === "o" && k === "versions" ? paths(n.of.k, `${p}[].`) : [p]; });

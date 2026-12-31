@@ -105,7 +105,7 @@ export function resolve(text, scope = {}, { round = "none", min = null, missing 
     if (tk.t === "has") { if (typeof scope.has !== "function") fail("has( ) needs a creature"); return scope.has(tk.name) ? 1 : 0; }
     if (tk.t === "ref") {
       if (tk.w === "value") { if (tk.k) fail("@value takes no name"); if (scope.value === undefined || scope.value === null) fail("no @value here"); return known(Number(scope.value), "@value"); }
-      if (tk.w === "circle") { if (tk.k) fail("@circle takes no name"); if (scope.circle === undefined || scope.circle === null) fail("no @circle here"); return known(Number(scope.circle), "@circle"); }   // v0.1.37: what this spell can Counter (a Reaction's trigger)
+      if (tk.w === "circle") { if (tk.k) fail("@circle takes no name"); if (scope.circle === undefined || scope.circle === null) fail("no @circle here"); return known(Number(scope.circle), "@circle"); }   // v0.1.37: what this spell can try to Counter (a Reaction's trigger)
       if (tk.w === "cause") { if (!tk.k) fail("@cause needs a name (@cause.tier)"); return known(Number(scope.cause?.[tk.k]), `@cause.${tk.k}`); }   // v0.0.750 (stage 5): was @context
       if (["self", "origin", "target"].includes(tk.w)) return fromMap(scope[tk.w], tk.k, `@${tk.w}`);
       fail(`unknown @${tk.w}`);
@@ -203,7 +203,7 @@ const refWord = k => REF_NAMES[k] ?? (REFERENCES[k] ? REFERENCES[k].label.replac
 const CAUSE_WORDS = { tier: "Tier", ap: "AP spent" };
 /** "@origin.pow + 2" -> "the origin's Power Modifier + 2" (sentences); @self.k "its ...", @value "the value", @cause.tier "the Tier". */
 export const formulaWords = t => String(t ?? "").replace(/@(origin|target)\.(\w+)/g, (m, w, k) => `the ${w}'s ${refWord(k)}`).replace(/@self\.(\w+)/g, (m, k) => `its ${refWord(k)}`)
-  .replace(/@value\b/g, "the value").replace(/@circle\b/g, "what this spell can Counter").replace(/@cause\.(\w+)/g, (m, k) => `the ${CAUSE_WORDS[k] ?? k}`).replace(/\*/g, "×").replace(/\//g, "÷");
+  .replace(/@value\b/g, "the value").replace(/@circle\b/g, "what this spell can try to Counter").replace(/@cause\.(\w+)/g, (m, k) => `the ${CAUSE_WORDS[k] ?? k}`).replace(/\*/g, "×").replace(/\//g, "÷");
 const BARE_RE = new RegExp(`(?<![.@\\w])(${NAME_KEYS.join("|")})\\b`, "g");
 /** v0.1.3 (H13): the number a term compares with, in words: 3 as it is, "body + 1" as "their Body + 1" (a bare name is the bearer's). */
 export const numberWords = n => (typeof n === "number" ? n : formulaWords(String(n ?? "").replace(BARE_RE, (m, k) => `their ${refWord(k)}`)));

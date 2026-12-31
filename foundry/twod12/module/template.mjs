@@ -729,7 +729,9 @@ export async function startTemplate(cfg, ctx = {}) {
     for (const t of [...game.user.targets]) t.setTarget(false, { releaseOthers: false, groupSelection: true });
     for (const t of tokens) t.setTarget(true, { releaseOthers: false, groupSelection: true });
   }
-  if (ctx?.outcome) { ctx.outcome.ok = true; ctx.outcome.took = !cfg.auto && !keepTargets; ctx.outcome.count = tokens.length; ctx.outcome.point = placed.point ?? null; }   // the caller knows it was placed and applied
+  if (ctx?.outcome) { ctx.outcome.ok = true; ctx.outcome.took = !cfg.auto && !keepTargets; ctx.outcome.count = tokens.length; ctx.outcome.point = placed.point ?? null;
+    // v0.1.42: would it still be placed there with this Distance (a spell that lost its Carry)? As place() asks it (tooFar)
+    ctx.outcome.inDistance = within => { if (!user) return true; if (shape !== "line") return placementDistance(user, placed) <= within; const near = new Set(emanationCells(tokenCells(user), within).map(key)); return halfWithin(placed.cells ?? [], c => near.has(key(c))); }; }   // the caller knows it was placed and applied
   // The Action's card lists the creatures in the area as its targets.
   if (tokens.length && !keepTargets && ctx?.message?.getFlag?.("twod12", "action")) { try { const { retargetAction } = await import("./actions.mjs"); await retargetAction(ctx.message); } catch (e) { console.warn("twod12 | card targets", e); } }
   // v0.0.931: an area placed in the air that stays on the map covers the ground squares it reaches there (none: nothing stays)

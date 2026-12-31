@@ -198,7 +198,7 @@ export function rollSumModel(r, { save = false, hide = false } = {}) {
   const base = r.base ?? r.tier, tier = r.tier;
   const crit = !save && !!r.crit;
   const critWhy = !crit ? "" : r.triple ? "three of a kind" : r.doubles && base === 3 ? "Doubles" : hide ? "" : "20 over";
-  return { dice, diceSum, mods: modList, entries, B, N, net, add, state, cancel: !!seen.boon && !!seen.bane, total: r.total, tier, base, crit, critWhy, raised: !crit && tier > base, forced: !!r.forced,
+  return { dice, diceSum, mods: modList, entries, B, N, net, add, state, cancel: !!seen.boon && !!seen.bane, total: r.total, tier, base, crit, critWhy, raised: !crit && tier > base, forced: !!r.forced, capped: Number(r.capped) || 0,
     note: dropped ? `3d12, the ${dropped[0]} is dropped` : "" };
 }
 /** The cancelling in a few words, for the line "Boons and Banes": "2 and 2 cancel", "4 Boons, 3 Banes", "Favored: 5 Boons left" ("" for one side alone). */
@@ -238,7 +238,7 @@ export function breakdownHtml(r, { hide = false, save = false, id = "", open = f
     const words = rollSumCancel(m);
     lines.push(num(sg(m.add), scls(m.add)) + `<div class="cc-rb-t"><b>Boons and Banes</b>${words ? ` <span class="cc-rb-q cc-rb-g">${words}</span>` : ""}<div class="cc-rb-sub">${rows}</div></div>`);
   }
-  const why = m.crit ? `Critical${m.critWhy ? ` · ${m.critWhy}` : ""}` : m.raised ? `Tier ${m.base} → Tier ${m.tier} · Doubles` : m.forced ? "Forced" : "";
+  const why = m.crit ? `Critical${m.critWhy ? ` · ${m.critWhy}` : ""}` : m.raised ? `Tier ${m.base} → Tier ${m.tier} · Doubles` : m.capped ? `Tier ${m.capped} counts as Tier ${m.tier}` : m.forced ? "Forced" : "";
   lines.push(`<div class="cc-rb-tot cc-rb-totrow"><span class="cc-rb-vs">Total</span>${why ? `<span class="cc-rb-why">${esc(why)}</span>` : ""}<b class="cc-total">${esc(m.total)}</b></div>`);
   // v0.0.347: "Applied": the effects this roll's damage takes something from (Killer's Focus), each a link that opens it (a line of its own under the total)
   const app = (applied ?? []).length ? `<div class="cc-rb-app">Applied: ${applied.map(a => (a.uuid ? `<a class="content-link" draggable="true" data-link data-uuid="${esc(a.uuid)}" aria-label="Open ${esc(a.name)}"><i class="fa-solid fa-sparkles" aria-hidden="true"></i>${esc(a.name)}</a>` : `<span>${esc(a.name)}</span>`)).join(", ")}</div>` : "";
@@ -285,7 +285,7 @@ export function resultStripHtml(r, { hide = false, id = "r0", save = false } = {
   const raised = !save && (r.tier > (r.base ?? r.tier));
   const pill = tierPill(r.tier, !save && !!r.crit, true, !save && !!r.doubles);
   const vs = hide && !save ? "" : `<span class="cc-res-vs">vs ${esc(r.dcLabel ?? "DC")} ${esc(r.dc)}</span>`;
-  const tag = !save && r.crit ? '<span class="cc-res-tag crit">Critical</span>' : raised ? '<span class="cc-res-tag dbl">Doubles ↑</span>' : r.forced ? '<span class="cc-res-tag">Forced</span>' : "";
+  const tag = !save && r.crit ? '<span class="cc-res-tag crit">Critical</span>' : raised ? '<span class="cc-res-tag dbl">Doubles ↑</span>' : r.capped ? `<span class="cc-res-tag">Tier ${r.capped} counts as ${r.tier}</span>` : r.forced ? '<span class="cc-res-tag">Forced</span>' : "";
   return `<div class="cc-res"><button type="button" class="cc-res-hd" data-cc-toggle="${esc(id)}" aria-expanded="false">${pill}<b class="cc-res-tot">${esc(r.total)}</b>${vs}${tag}${chevSvg}</button>${ladderHtml(save ? { ...r, crit: false, dcLabel: "DC" } : r, { hide, id })}</div>`;
 }
 
@@ -1168,9 +1168,9 @@ export function replaceCard(content, oldModel, newModel) {
  */
 export function recheckRows(roll, specs, resolveShared) {
   return specs.map(sp => {
-    const chk = resolveShared(roll.dice, { mod: roll.mod, adj: roll.adj, adjLabel: roll.adjLabel, dc: sp.dc, boons: sp.boons, banes: sp.banes, favored: !!(roll.favored || sp.favored), doomed: !!(roll.doomed || sp.doomed), sources: sp.sources, manualBoons: roll.manualBoons, manualBanes: roll.manualBanes });
+    const chk = resolveShared(roll.dice, { mod: roll.mod, adj: roll.adj, adjLabel: roll.adjLabel, dc: sp.dc, boons: sp.boons, banes: sp.banes, favored: !!(roll.favored || sp.favored), doomed: !!(roll.doomed || sp.doomed), sources: sp.sources, manualBoons: roll.manualBoons, manualBanes: roll.manualBanes, tierCap: roll.tierCap });
     chk.dcLabel = sp.dcLabel;
-    if (roll.forced >= 1 && roll.forced <= 3) { chk.base = roll.forced; chk.tier = roll.forced; chk.doubles = false; chk.crit = false; chk.forced = true; }
+    if (roll.forced >= 1 && roll.forced <= 3) { chk.base = roll.forced; chk.tier = roll.forced; chk.doubles = false; chk.crit = false; chk.forced = true; if (roll.tierCap > 0 && chk.tier > roll.tierCap) Object.assign(chk, { capped: chk.tier, tier: roll.tierCap, base: roll.tierCap }); }
     return { chk, name: sp.name, uuid: sp.uuid };
   });
 }

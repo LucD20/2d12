@@ -9,14 +9,15 @@
 // v0.0.275 (pack RX-2, Lucas's design): the message is a stack card (faces, "pick one" groups, slabs in their map colors), a map overlay shows
 // it while it is open (rxoverlay.mjs), and once resolved the same message is edited in place into one line that unfolds (a snapshot, the frozen stack).
 import { tokenPic, picHtml } from "./tokenpic.mjs";   // v0.0.956: a token's picture at its size
-import { triggerFor, triggerOptions } from "./fxrules.mjs";   // v0.0.868 (E14): a trigger's option at a moment (its own or one of its `also`)
+import { triggerFor, triggerOptions, HELD_ACTION_AT } from "./fxrules.mjs";   // v0.0.868 (E14): a trigger's option at a moment (its own or one of its `also`)
 import { reactionsOffWhy, reactionsOffVs, useBlockedWhy, quietBy } from "./condrules.mjs";   // v0.0.314 (pack AU): Staggered; v0.0.498: Feint Critical
 import { tokenDistance } from "./light.mjs";
 import { cantMoveWhy } from "./setup.mjs";
 import { reachWhy } from "./traitreach.mjs";
 import { hasCore } from "./rulequery.mjs";
 import { spendCant } from "./price.mjs";
-import { counterReach } from "./counter.mjs";   // v0.1.37: @circle
+import { useFactsOf } from "./rulequery.mjs";
+import { counterTop } from "./counter.mjs";   // v0.1.37: @circle
 import { threatProfile } from "./flanking.mjs";   // v0.0.303: "a creature you threaten" (Opportunity Attack)
 import { isFaded } from "./usage.mjs";
 import { answererFor } from "./healwin.mjs";
@@ -468,7 +469,7 @@ export async function collectTriggered(ev) {
         const user = party(e.user), targets = e.targets.map(party).filter(Boolean).sort((x, y) => (x.distance ?? 99) - (y.distance ?? 99));
         const userTok = e.user?.token ?? null;
         const rel = { "user:hears:self": () => (userTok && SN?.hears ? !!SN.hears(userTok, tk) : null) };
-        const mf = RQ.momentFacts(e.moment, { self: actor, user, targets, action: e.action, weapon: e.weapon, source: e.source, damage: e.damage, applied: e.applied, rel, formula: raw => RQ.numberOf(raw, { actor, fallback: null, ...(String(raw).includes("@circle") ? { circle: counterReach(actor, item).top } : {}) }) });
+        const mf = RQ.momentFacts(e.moment, { self: actor, user, targets, action: e.action, weapon: e.weapon, source: e.source, damage: e.damage, applied: e.applied, rel, formula: raw => RQ.numberOf(raw, { actor, fallback: null, ...(String(raw).includes("@circle") ? { circle: counterTop(actor, item) } : {}) }) });
         const hurt = t => ({ "self:damaged:target": () => damagedLately(actor, t.actor) });
         const res = RQ.triggerTest(when, mf, { rel: hurt });
         if (res.answer !== "holds") { misses.push({ actor, item, why: res.miss?.words ?? res.answer }); continue; }
@@ -608,7 +609,7 @@ export async function openMoment(ev) {
     const st = {
       v: 2, id, host: game.user.id, hold: !!ev.hold, lead: ev.lead, turn: turnNow(), done: false, resolving: false, ready: false, paused: false, key: ev.key ?? "",
       parent: parent && parent.id !== id ? parent : null,
-      base: { ...(ev.base ?? {}), back: ev.back ?? null }, deadline: minutes ? Date.now() + minutes * 60000 : 0,
+      base: { ...(ev.base ?? {}), back: ev.back ?? null, ...(isDown(actorOf(docSync(ev.base?.face?.actorUuid))) ? { wasDown: true } : {}) }, deadline: minutes ? Date.now() + minutes * 60000 : 0,
       rows: rows.map((r, i) => rowState(r, i, ev))
     };
     const msg = await ChatMessage.create({ content: rxCardHtml(st), flags: { [F]: { rx: st } } });
@@ -644,22 +645,25 @@ export function turnIndex(turns, tokenUuid, actorUuid) {
   const k = (turns ?? []).findIndex(c => (tokenUuid && (c?.token?.uuid === tokenUuid || c?.tokenUuid === tokenUuid)) || (!!actorUuid && c?.actor?.uuid === actorUuid));
   return k < 0 ? 999 : k;
 }
-/** A row of the stack from a Reaction found by collectTriggered. */
+const HELD_TIERS = ["t1", "t2", "t3"];
+/** Pure (v0.1.42): what a chip of the Reaction can ask of the Action it answers (a chip's when:, inline.mjs chipsNow): its traits, was it Overcast, does it roll or ask a Save. */
+const heldFacts = a => { const x = useFactsOf(null, a?.item ?? null, a ?? {}).get("action") ?? {}, s = a?.item?.system ?? {}; return { traits: [...new Set([...(s.traits ?? []), ...(a?.traits ?? [])])], ranks: s.ranks ?? "", slug: x.name ?? "", ...Object.fromEntries(["ap", "freq", "reaction", "paid", "moved", "released", "overcast", "rolls"].map(k => [k, x[k] ?? a?.[k] ?? null])) }; };
 /** Pure (v0.0.991): a Reaction that rolls nothing and gives no attack to make (Rebuke): no later card is its result. */
 export const neverRolls = item => { const vs = item?.system?.versions ?? []; return vs.length > 0 && vs.every(v => v.noTiers && !(v.fx?.all ?? []).length && !/@(?:Use|Effect)\[/.test(`${v.effects ?? ""} ${v.after ?? ""}`)); };
 /** Pure (v0.1.6; Lucas: "After Heckle is resolved, one must click Continue"): could this Reaction deal damage, itself or by an attack it lets you make? Without it, its row waits for none. */
 export const mayDamage = item => !item?.system?.versions?.length || item.system.versions.some(v => (!v.noTiers && v.t1 === undefined) || [v.t1, v.t2, v.t3].some(t => t?.length) || /@(?:Use|Damage|Save|Roll)\[|\[[VR]\]/.test(`${v.effects ?? ""} ${v.after ?? ""} ${v.x1 ?? ""} ${v.x2 ?? ""} ${v.x3 ?? ""}`));
+/** A row of the stack from a Reaction found by collectTriggered. answers (v0.1.42): its Tiers do something to the Action itself, so its Tier 1 is no miss. */
 function rowState(r, i, ev) {
   const f = faceOf({ actor: r.actor, token: r.token }) ?? {}, tf = faceOf(r.target) ?? {};
   const row = {
     i, moment: r.moment, actorUuid: r.actor.uuid, name: f.name ?? r.actor.name, img: f.img ?? "", ini: f.ini ?? initials(r.actor.name), disp: f.disp ?? 0, tokenUuid: f.uuid ?? "",
-    itemId: r.item.id, itemName: r.item.name, trigger: String(r.item.system.triggerText ?? ""), kind: r.kind, role: r.role ?? "other", fall: !!r.fall, noRoll: neverRolls(r.item), dealsNone: !mayDamage(r.item),
+    itemId: r.item.id, itemName: r.item.name, trigger: String(r.item.system.triggerText ?? ""), kind: r.kind, role: r.role ?? "other", ...(r.moment === "actionUse" && HELD_TIERS.some(t => r.item.system.heldAction?.[t]) ? { answers: true } : {}), fall: !!r.fall, noRoll: neverRolls(r.item), dealsNone: !mayDamage(r.item),
     ap: Math.min(...(r.item.system.versions ?? [{ ap: 0 }]).map(v => Number(v.ap) || 0)),
     sourceUuid: (r.ev ?? ev).user?.token?.document?.uuid ?? (r.ev ?? ev).user?.actor?.uuid ?? "",   // v0.0.409: the triggering creature (Shield of Faith's Provoked)
     targetUuid: r.target.token?.document?.uuid ?? r.target.actor.uuid, targetActorUuid: r.target.actor?.uuid ?? "", targetName: fightName(r.target), targetImg: tf.img ?? "", targetDisp: tf.disp ?? 0,
     turn: turnIndex(globalThis.game?.combat?.turns, f.uuid ?? r.token?.document?.uuid, r.actor.uuid),   // v0.0.638: the turn order
     heldTargets: ev.heldTargets ?? [],   // v0.0.684 (E7): the held Action's targets ({ uuid, actorUuid, name }), for the Reaction's vs:held chip
-    held: (r.ev ?? ev).action?.dc ? { dc: (r.ev ?? ev).action.dc, circle: (r.ev ?? ev).action.circle ?? null, name: (r.ev ?? ev).action.item?.name ?? "" } : null,   // v0.1.37: the held Action's own DC and Circle, for a Reaction that rolls against it
+    held: (r.ev ?? ev).action?.item ? { dc: (r.ev ?? ev).action.dc ?? null, circle: (r.ev ?? ev).action.circle ?? null, name: (r.ev ?? ev).action.item?.name ?? "", ...heldFacts((r.ev ?? ev).action) } : null,   // v0.1.37: the held Action's own DC and Circle, for a Reaction that rolls against it
     answerer: answererFor(r.actor)?.id ?? game.user.id, state: "wait", order: 0, result: "", color: "", out: null
   };
   if (!ev.each) return row;
@@ -794,7 +798,7 @@ function arm(L) {
 }
 const docSync = uuid => { if (!uuid) return null; try { return fromUuidSync(uuid); } catch (e) { return null; } };
 /** v0.0.275: the triggering creature dropped (the book: an invalid target; the others still lose the AP). */
-const sourceDown = st => { const u = st.base?.face?.actorUuid; return !!u && isDown(actorOf(docSync(u))); };
+const sourceDown = st => { const u = st.base?.face?.actorUuid; const a = u ? actorOf(docSync(u)) : null; return st.base.wasDown ? ["unconscious", "dead"].some(k => a?.statuses?.has?.(k)) : isDown(a); };   // v0.1.42: a Desperate creature acts at 0: it hasn't gone Down
 /** v0.0.638 (Lucas, 2026-12-03, idea A, default 10): pure: is this row spent because the triggering creature dropped (or its held damage never
  *  lands)? Only a Reaction aimed at the triggering creature of an Action that creature is still making (a Strike or a damage held, a movement,
  *  a Strike made); never one about a creature that went Down (selfDowned, markedDown, a landed damage, a turn's end). */
@@ -861,12 +865,16 @@ async function resolveStack(L) {
     // v0.0.275: what it did, for the resolved message (the tier its roll card shows, a creature it took Down); nothing guessed
     const tgt = actorOf(docSync(r.targetUuid));
     r.out = { tier: Number(res.tier) || 0, crit: !!res.crit, down: r.role === "attack" && isDown(tgt) };
-    // v0.0.899 (Lucas, 2026-12-21, Not One Step: "build the movement stop"): a movement Reaction whose roll reached its disruptsMove Tier ends the movement
-    if (res.ok && (r.moment === "movement" || r.moment === "entering")) {
+    // v0.0.899 (Lucas, 2026-12-21, Not One Step: "build the movement stop"), v0.1.42 (Eclipse): what this Tier does to the Action it answers (heldAction): a
+    // movement ends here; an Action about to be used is its user's to stop (actions.mjs, by heldDoes)
+    let does = "";
+    if (res.ok && HELD_ACTION_AT.includes(r.moment)) {
       let it = null; try { const d = await fromUuid(r.actorUuid); it = (d?.documentName === "Actor" ? d : d?.actor)?.items?.get?.(r.itemId) ?? null; } catch (e) { it = null; }
-      if (disruptsAt(it?.system, r.out.tier)) { try { r.out.disrupted = await disruptMove(st, it); } catch (e) { console.warn("twod12 | a disrupted movement", e); } }
+      does = doesAt(it?.system, r.out.tier); if (does === "cancelStretches" && r.held?.overcast === false) does = "";   // it had none
+      if (r.moment === "actionUse") { if (does) r.out.does = does; }
+      else if (does === "disrupt") { try { r.out.disrupted = await disruptMove(st, it); } catch (e) { console.warn("twod12 | a disrupted movement", e); } }
     }
-    used.push({ moment: r.moment, actorUuid: r.actorUuid, itemId: r.itemId, ok: !!res.ok, subjectUuid: r.subjectUuid ?? "", targetUuid: r.targetUuid ?? "", tokenUuid: r.tokenUuid ?? "", less: Number(res.less) || 0 });
+    used.push({ moment: r.moment, actorUuid: r.actorUuid, itemId: r.itemId, ok: !!res.ok, subjectUuid: r.subjectUuid ?? "", targetUuid: r.targetUuid ?? "", tokenUuid: r.tokenUuid ?? "", less: Number(res.less) || 0, ...(does ? { does } : {}) });
   }
   if (st.hold && st.base?.face?.actorUuid && sourceDown(st)) st.base.never = true;
   st.resolving = false; st.done = true; st.resolvedAt = Date.now(); st.at = -1;
@@ -1204,8 +1212,10 @@ async function openRowItem(r) {
   item.sheet.render(true);
 }
 /** v0.0.273 (Lucas): Move back: the mover goes back to the square its movement left (the trigger), its movement as it was before (refunded). */
-/** v0.0.899 (Not One Step): pure: does this Reaction's roll, at this Tier, disrupt the movement it answers (system.disruptsMove: "t2", "t3")? */
-export const disruptsAt = (sys, tier) => { const min = { t2: 2, t3: 3 }[sys?.disruptsMove] ?? 0; return min > 0 && (Number(tier) || 0) >= min; };
+/** v0.1.42 (Eclipse, Not One Step): pure: what this Reaction's Tier does to the Action it answers (system.heldAction: "disrupt", "cancelStretches"; "": nothing). */
+export const doesAt = (sys, tier) => sys?.heldAction?.[`t${Number(tier) || 0}`] || "";
+/** Pure: what the Reactions used at "an Action would be used" did to it, together: to disrupt it counts over cancelling its stretches. */
+export const heldDoes = res => { const all = (res?.used ?? []).filter(u => u.ok).map(u => u.does); return all.includes("disrupt") ? "disrupt" : all.includes("cancelStretches") ? "cancelStretches" : ""; };
 /**
  * v0.0.899 (book, Chapter 2, Disrupting Actions: "a disrupted movement ends in the square the creature was in"): the mover goes back to the square
  * where the Reaction came (the moment's Move back square, with no square refunded) and its movement ends (movestate.mjs "ended"). In another creature's

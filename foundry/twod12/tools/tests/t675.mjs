@@ -30,7 +30,7 @@ const TERMS = {
   // the weapon: Ember and Wide use none (a thing that isn't there: no), Plain is a [Weapon] Action read without its weapon
   "weapon:property": ["weapon:property:light", false, null, false], "weapon:is": ["weapon:is:host", false, null, false]
 };
-const REASONS = { "action:targets": "the use's own (U2, R1, R2)", "action:paid": "the use's own (U2)", "action:moved-user": "the use's own (U2)", "action:overcast": "the use's own (U2)", "action:damaged": "the use's own (U2, once its results land)", "action:affected": "the use's own (U2, once its results land)", "action:with-release": "the use's own (U2)", "action:tier": "the roll's own (R2)" };
+const REASONS = { "action:targets": "the use's own (U2, R1, R2)", "action:paid": "the use's own (U2)", "action:moved-user": "the use's own (U2)", "action:overcast": "the use's own (U2)", "action:rolls": "the use's own (U2, else what the Version writes)", "action:damaged": "the use's own (U2, once its results land)", "action:affected": "the use's own (U2, once its results land)", "action:with-release": "the use's own (U2)", "action:tier": "the roll's own (R2)" };
 check("every fact about an Action or its weapon has a case here", FAMILIES.filter(f => ["action", "weapon"].includes(f.subject) && !TERMS[f.key] && !REASONS[f.key]).length === 0, FAMILIES.map(f => f.key).filter(k => /^(action|weapon):/.test(k) && !TERMS[k] && !REASONS[k]));
 check("the terms are read as written", Object.values(TERMS).every(([t]) => flat([t]) && flat([{ not: t }])));
 
@@ -96,13 +96,13 @@ for (const [label, when, want] of [["Reactions", ["action:reaction"], "1 1 1 1"]
 console.log("--- useFactsOf at each point: what the caller gives, what the item says, what stays unknown");
 const ans = (facts, t) => ({ holds: "yes", fails: "no", unknown: "?" }[X.testWhen([t], Q.hostFacts(facts, { id: "hf", passive: true, hostWeaponId: "w1", hostChosenId: ember.id })).answer]);
 const sword = { id: "w1", type: "weapon", system: { traits: new Set(["melee", "light"]) } }, club = { id: "w2", type: "weapon", system: { traits: new Set(["melee"]) } };
-const told = { paid: 2, released: true, moved: true, overcast: true, damagedEnemies: 2, affectedEnemies: 2, tier: 3, crit: true, targets: ["Actor.a"], weapon: sword };
-const OWN = { "action:paid": { atLeast: ["action:paid", 2] }, "action:with-release": "action:with-release", "action:moved-user": "action:moved-user", "action:overcast": "action:overcast", "action:damaged": { atLeast: ["action:damaged", 2] }, "action:affected": { atLeast: ["action:affected", 2] }, "action:tier": { atLeast: ["action:tier", 3] }, "roll:critical": "roll:critical" };
+const told = { paid: 2, released: true, moved: true, overcast: true, rolls: true, damagedEnemies: 2, affectedEnemies: 2, tier: 3, crit: true, targets: ["Actor.a"], weapon: sword };
+const OWN = { "action:paid": { atLeast: ["action:paid", 2] }, "action:with-release": "action:with-release", "action:moved-user": "action:moved-user", "action:overcast": "action:overcast", "action:rolls": "action:rolls", "action:damaged": { atLeast: ["action:damaged", 2] }, "action:affected": { atLeast: ["action:affected", 2] }, "action:tier": { atLeast: ["action:tier", 3] }, "roll:critical": "roll:critical" };
 if (Q.useFactsOf) for (const [point, opts] of [["U1", {}], ["U2", {}], ["R1", { roll: true }], ["R2", { roll: true }]]) {
   const say = (item, o) => { const f = Q.useFactsOf(c, item, { ...opts, point, ...o }); return [...fams(point), ...(point === "R2" ? [{ key: "roll:critical" }] : [])].filter(x => x.key !== "action:targets").map(x => { const t = TERMS[x.key]?.[0] ?? OWN[x.key]; return `${x.key} ${ans(f, t)}/${ans(f, { not: t })}`; }).join(", "); };
   console.log(`${point}, Ember, nothing said: ${say(ember, {})}`);
   console.log(`${point}, Ember, all said: ${say(ember, told)}`);
-  console.log(`${point}, Plain, said no (0, "", false), with a weapon that isn't Light: ${say(plain, { ap: 0, paid: 0, released: false, moved: false, overcast: false, damagedEnemies: 0, affectedEnemies: 0, tier: 0, crit: false, freq: "", reaction: false, weapon: club })}`);
+  console.log(`${point}, Plain, said no (0, "", false), with a weapon that isn't Light: ${say(plain, { ap: 0, paid: 0, released: false, moved: false, overcast: false, rolls: false, damagedEnemies: 0, affectedEnemies: 0, tier: 0, crit: false, freq: "", reaction: false, weapon: club })}`);
   console.log(`${point}, no Action known: ${say(null, {})}`);
 } else check("useFactsOf", false, "not there");
 

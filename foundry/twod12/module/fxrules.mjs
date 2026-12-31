@@ -85,8 +85,17 @@ export const REACTS_TO = { user: "The triggering creature", target: "The creatur
 /** v0.0.772 (stage 7c): what a used Interrupt does to the Effects it holds at effectGain (`heldEffects`): one of them (its user chooses) or all. */
 export const HELD_EFFECTS = { preventOne: "One of them isn't put on (you choose)", preventAll: "None of them is put on" };
 /** v0.0.771: what a used Interrupt does to the damage it holds (`heldDamage`). */
-/** v0.0.899 (Not One Step): what a movement Reaction's roll does to the movement it answers (system.disruptsMove; moment.mjs disruptsAt). */
-export const DISRUPTS_MOVE = { t2: "On a Tier 2 or 3, their movement ends", t3: "On a Tier 3, their movement ends" };
+/** v0.1.42 (Eclipse; Not One Step, v0.0.899): what each Tier of a Reaction does to the Action it answers (system.heldAction { t1, t2, t3 }; moment.mjs doesAt). */
+export const HELD_ACTION = { disrupt: "It is disrupted", cancelStretches: "Its Overcast stretches are cancelled" };
+/** Where a Tier can do one of them: a movement (it ends in the square they are in), an Action about to be used. */
+export const HELD_ACTION_AT = ["movement", "entering", "actionUse"];
+/** Pure (v0.1.42): a chip's when: as terms, parted by commas ("action:rolls,not action:overcast"): facts of the Action its Reaction answers. */
+export const chipWhen = val => String(val ?? "").split(",").map(x => x.trim()).filter(Boolean).map(x => (/^not\s/i.test(x) ? { not: x.replace(/^not\s+/i, "") } : x));
+/** Pure: what is wrong with the when: of the chips in an Action's Tiers and Effects. */
+const chipWhenIssues = sys => (Array.isArray(sys?.versions) ? sys.versions : []).flatMap((v, i) => ["effects", "x1", "x2", "x3"].flatMap(k => [...String(v?.[k] ?? "").matchAll(/\|\s*when:([^|\]]*)/gi)].flatMap(m => (!(sys.reaction || sys.reactionUse) || !["actionUse", "actionRoll"].includes(sys.trigger?.moment) ? ["a chip's when: asks about the Action a Reaction answers: this one answers none"]
+  : chipWhen(m[1]).flatMap(t => { const f = typeof t === "object" ? t.not : t; return /^action:/.test(f) ? termIssues(t, { point: "U2" }) : [`a chip's when: "${f}" isn't about the Action it answers`]; })))).map(text => [i, text]));
+/** Pure: "On a Tier 2, its Overcast stretches are cancelled; on a Tier 3, it is disrupted" (a movement: "their movement ends"). */
+export const heldActionW = s => [1, 2, 3].map(n => { const v = s?.heldAction?.[`t${n}`]; return v ? `on a Tier ${n}, ${v === "disrupt" && s.trigger?.moment !== "actionUse" ? "their movement ends" : (HELD_ACTION[v] ?? v).replace(/^./, c => c.toLowerCase())}` : ""; }).filter(Boolean).join("; ").replace(/^./, c => c.toUpperCase());
 export const HELD_DAMAGE = { halve: "The creature takes half (rounded up)", halveVigor: "The creature takes half of the Vigor part (rounded up)", shareHalf: "Half to you (rounded up)", shareHalfUnresisted: "Half to you (rounded up), past your Resistance and Immunity" };   // v0.0.775: "lands" (Dying Flare's, v0.0.640) left: its own fall is a Last Gasp Trigger, after the damage
 /** v0.1.32 (`heldLess`): how much a used Interrupt lowers the damage it holds, in words; with a share (Bear the Blow) it is its user's part. */
 export const heldLessW = s => `${s?.takesTarget ? "Its damage to you is" : String(s?.heldDamage ?? "").startsWith("shareHalf") ? "Your part is" : "The damage is"} ${Math.max(0, Math.trunc(Number(s?.heldLess)) || 0)} less (minimum 0)`;
@@ -318,7 +327,7 @@ export function whenGroups(when) {
   for (const t of Array.isArray(when) ? when : []) {
     const inner = t && typeof t === "object" && t.not !== undefined ? t.not : t;
     const cmp = inner && typeof inner === "object" && Array.isArray(inner.atLeast ?? inner.atMost ?? inner.equals) ? (inner.atLeast ?? inner.atMost ?? inner.equals)[0] : "";
-    if (["action:paid", "action:circle", "action:damaged", "action:affected"].includes(cmp) || ["action:moved-user", "action:overcast"].includes(famOf(inner))) g.minAp.push(t);   // v0.0.788: said after the Action ("an Action that didn't move them")
+    if (["action:paid", "action:circle", "action:damaged", "action:affected"].includes(cmp) || ["action:moved-user", "action:overcast", "action:rolls"].includes(famOf(inner))) g.minAp.push(t);   // v0.0.788: said after the Action ("an Action that didn't move them")
     else if (cmp === "action:ap") g.filter.push(t);
     else if (/^(target|user):distance$|^(action|source):tier$/.test(cmp)) g.vs.push(t);
     else if (famOf(inner) === "action:with-release") g.release.push(t);
@@ -2203,7 +2212,7 @@ export function ruleIssues(rIn, ctx = {}) {
 }
 /**
  * The issues of a whole item, each with the place it is about: [{ at, text }]. at: "rule:0" (its place in rules[]), "trigger", "chain", "area" (an
- * Area's `when`), "heldDamage", "disruptsMove", "heldEffects", "ends" or "ends:theyRoll" (one ending), "again" (if it's applied again), "zone" or
+ * Area's `when`), "heldDamage", "heldAction", "heldEffects", "ends" or "ends:theyRoll" (one ending), "again" (if it's applied again), "zone" or
  * "zone:2" (one row). v0.1.3: the sheet shows each where it is (fxsheet.mjs, fxreaction.mjs); itemIssues says them as text.
  */
 export function itemIssueList(sys, ctx = {}) {
@@ -2230,9 +2239,15 @@ export function itemIssueList(sys, ctx = {}) {
   if (sys?.vs === "action" && sys.trigger?.moment && !["actionUse", "actionRoll"].includes(sys.trigger.moment)) add("vs", ["its trigger answers no Action, so there is no Action DC to roll against: 13"]);   // v0.1.37
   if (sys?.takesTarget && (!(sys.reaction || sys.reactionUse) || sys.reactionKind !== "interrupt" || sys.trigger?.moment !== "actionUse" || sys.reactsTo !== "target")) add("takesTarget", ["only an Interrupt at an Action's use, used on the creature it is done to, takes that creature's place"]);
   if ((sys?.overcast?.stretches ?? []).some(x => x?.heldLess > 0) && !(sys.heldLess > 0)) add("heldLess", ["a stretch has a damage cut and the card has none to change"]);
-  if (sys?.disruptsMove) {   // v0.0.899 (Not One Step)
-    if (!DISRUPTS_MOVE[sys.disruptsMove]) add("disruptsMove", [`"disruptsMove": "${sys.disruptsMove}" isn't a value here`]);
-    else if (!(sys.reaction || sys.reactionUse) || !["movement", "entering"].includes(sys.trigger?.moment)) add("disruptsMove", ["only a Reaction at a movement (movement or entering) ends one"]);
+  for (const [i, text] of chipWhenIssues(sys)) add(`version:${i}`, [text]);
+  if (Object.values(isObj(sys?.heldAction) ? sys.heldAction : {}).some(Boolean) && (sys.versions ?? []).length && sys.versions.every(v => v?.noTiers && !(v.fx?.all ?? []).length && !/@(?:Use|Effect)\[/.test(`${v.effects ?? ""} ${v.after ?? ""}`))) add("heldAction", ["the card has no roll and gives no attack, so none of its Tiers comes"]);
+  for (const [k, v] of Object.entries(isObj(sys?.heldAction) ? sys.heldAction : {})) {   // v0.1.42 (Eclipse; Not One Step)
+    if (!v) continue;
+    const m = sys.trigger?.moment;
+    if (!["t1", "t2", "t3"].includes(k) || !HELD_ACTION[v]) add("heldAction", [`"heldAction.${k}": "${v}" isn't a value here`]);
+    else if (!(sys.reaction || sys.reactionUse) || !HELD_ACTION_AT.includes(m)) add("heldAction", ["only a Reaction at a movement, or one before an Action is used, does something to it"]);
+    else if (m === "actionUse" && sys.reactionKind !== "interrupt") add("heldAction", ["the Action was already used when a Trigger comes: only an Interrupt stops it or its stretches"]);
+    else if (v === "cancelStretches" && m !== "actionUse") add("heldAction", ["a movement has no Overcast stretches to cancel"]);
   }
   if (sys?.heldEffects && !HELD_EFFECTS[sys.heldEffects]) add("heldEffects", [`"heldEffects": "${sys.heldEffects}" isn't a value here`]);
   // v0.1.15: a Version's price in an Effect (price.mjs); two Versions of one AP can't be told apart without a Mode

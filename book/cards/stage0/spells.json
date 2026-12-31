@@ -1332,7 +1332,7 @@
    "body": [
     {
      "label": "Interrupt",
-     "text": "The target would cast a spell you notice that you can Counter."
+     "text": "The target would cast a spell you notice, other than as a Reaction, that you can Counter."
     },
     {
      "label": "Attack",
@@ -1366,7 +1366,15 @@
     "img": "icons/svg/daze.svg",
     "folder": "Spells",
     "automation": "silver",
-    "automationNote": "offered by itself when a creature would cast a spell (held); only when its Circle can be Countered, Heighten counted; its 1 Surge; its roll against the Action DC of the held spell. By hand: the Heighten either spell uses, and each Tier's result. Its Overcast (not at Affinity 1).",
+    "automationNote": "offered by itself when a creature would cast a spell (held), up to 1 Circle above what it can Counter (then the roll is Doomed and a Tier 3 counts as a Tier 2); its Heighten; its 1 Surge; its roll against the Action DC of the held spell; each Tier's result. By hand: its own stretch's Boon; a Boon a cancelled stretch gave the spell's roll; the Boons on a Save the spell asks for in its text with no [Save] trait; and a second target that a cancelled stretch gave (take it off by hand).",
+    "heldAction": {
+     "t2": "cancelStretches",
+     "t3": "disrupt"
+    },
+    "version": {
+     "x1": "The spell still happens, but its roll takes @Effect[{{fx:Eclipse (Banes)}}|who:targets|value:1|when:action:rolls]{1 Bane} (Pressure), or its targets gain 1 Boon on their Saves against it. If the spell has no roll and no Save, the target is @Condition[riled|value:1|rounds:1|when:not action:rolls].",
+     "x2": "Cancel all Overcast stretches on the spell (their Surge is still spent; if cancelling Carry puts a target outside the spell's base Distance, the spell is disrupted). Also, the spell's roll takes @Effect[{{fx:Eclipse (Banes)}}|who:targets|value:1|when:action:rolls,action:overcast]{1 Bane} (Pressure), or its targets gain 1 Boon on their Saves against it (@Effect[{{fx:Eclipse (Banes)}}|who:targets|value:2|when:action:rolls,not action:overcast]{2 instead} if it had no Overcast stretches); if it has no roll and no Save, the target is @Condition[dazed|value:1|when:not action:rolls]."
+    },
     "trigger": {
      "moment": "actionUse",
      "when": [

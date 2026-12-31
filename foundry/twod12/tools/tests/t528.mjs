@@ -65,7 +65,7 @@ const GONE = k => ARMORS.test(k) || /\|card:(fists|climb)\|/.test(k) || /^(featu
   || /^(actions|pcs-item):Mind Needle#/.test(k)
   || /^conditions:Deafened#/.test(k)   // v0.1.4: a new Condition (its answers are new)
   || /^effects:Follow-Through \(Boon\)#/.test(k)   // v0.0.936: a new Effect (its answers are new)
-  || /^(effects:(Root Anchor|Wind Ward|Veiled Cast|Hearthward \(Boon\)|Cutting Feint \(Bane\)|Iron Grit \(Boon\))|(actions|book:stage0\/spells\.json|pcs-item):Earth Uppercut)#/.test(k)   // v0.1.31: the new spells (their answers are new)
+  || /^(effects:(Root Anchor|Wind Ward|Veiled Cast|Eclipse \(Banes\)|Hearthward \(Boon\)|Cutting Feint \(Bane\)|Iron Grit \(Boon\))|(actions|book:stage0\/spells\.json|pcs-item):Earth Uppercut)#/.test(k)   // v0.1.31: the new spells (their answers are new)
   || /^(effects:Mind Needle \(Exposed\)|(actions|pcs-item):Vicious Swing|(features|pcs-item):Feed on Misery|effects:Frays of Sleep( \((2 rounds|1 round)\))?)#/.test(k);   // v0.0.863 (E1 to E3): new rules, their answers new   // v0.0.862 (Party 1): Mind Needle ignores Low Cover, a rule about itself (its answers are new)
 const MEANT = k => /Buff Coat#1\|chip:tumble:/.test(k) || /^conditions:Blinded#2\|/.test(k) || GONE(k);   // v0.0.815: Blinded's new rule
 const diffs = Object.keys({ ...frozen, ...ans }).filter(k => frozen[k] !== ans[k]);

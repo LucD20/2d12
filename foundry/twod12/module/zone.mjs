@@ -5,7 +5,7 @@
 import { tokenCells } from "./template.mjs";
 import { TWOD12, costsR } from "./config.mjs";
 import { logOnlyChange, deleteEffects, givesInTurn, outOfReach } from "./util.mjs";
-import { normZone, normEnds, rowReaches, rowTargetTerms, givesFor } from "./fxrules.mjs";
+import { normZone, normEnds, rowReaches, rowTargetTerms, givesFor, replaceWhole } from "./fxrules.mjs";
 import { areaTargetFits } from "./rulequery.mjs";
 const F = "twod12";
 const key = c => `${c.i},${c.j}`;
@@ -60,6 +60,16 @@ export async function placeZoneItem(item) {
 /** Pure: a Zone with what its spell's Overcast gives it, kept on the placed area: Safe (its damage, a Lingering included, only to enemies) and Echo (the
  *  rounds more of what it gives; its own rounds are counted where it is placed), and gives (what a stretch adds for each creature its Hazardous Terrain affects). Read by areafx.mjs htHitMany. */
 export const withOvercast = (zone, { echo = 0, safe = false, gives = [] } = {}) => ({ ...zone, ...(gives?.length ? { gives: [...gives] } : {}), ...(safe ? { safeDamage: true } : {}), ...(Number(echo) > 0 ? { echo: Number(echo) } : {}) });
+
+/** v0.1.42: a placed area whose spell lost its stretches (a Reaction cancelled them): what withOvercast put on it comes off, and echo: its rounds with it. */
+export async function unstretchRegion(region, echo = 0) {
+  const f = region?.flags?.twod12 ?? {}, { echo: e, safeDamage, gives, ...zone } = f.zone ?? {}, had = Number(f.duration?.rounds) || 0, n = Math.max(1, had - echo), up = {};
+  if (e || safeDamage || gives) up["flags.twod12.zone"] = replaceWhole(zone);
+  if (echo > 0 && had) Object.assign(up, { "flags.twod12.duration.rounds": n, "flags.twod12.remaining": n, name: String(region.name ?? "").replace(/\(\d+ rounds?\)$/, `(${n} round${n === 1 ? "" : "s"})`) });
+  if (!Object.keys(up).length) return;
+  if (region.canUserModify?.(game.user, "update") !== false) try { await region.update(up); return; } catch (e) { if (game.user?.isGM) throw e; }   // refused: the GM does it
+  (await import("./socket.mjs")).emitSocket("unstretchRegion", { regionUuid: region.uuid, echo, by: game.user?.id ?? "" }, { requireGm: true });
+}
 
 /**
  * v0.0.327 (PACK ZONE): what a Zone keeps on its Region, from its Effect ("Where it is: On the map"): its name, its rows (Carries, Heals, Hazard,

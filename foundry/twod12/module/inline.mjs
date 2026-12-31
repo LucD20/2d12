@@ -1,8 +1,10 @@
 // Inline rolls for chat, descriptions and card text:
 import { tokenPic } from "./tokenpic.mjs";   // v0.0.956: a token's picture at its size
 import { expireOnUse, collectBonuses, extraChoices } from "./bonus.mjs";   // v0.0.458
-import { slugOf, actionSlugOf } from "./facts.mjs";   // v0.0.771 (P1): a chip's Action
+import { slugOf, actionSlugOf, testTerm } from "./facts.mjs";   // v0.0.771 (P1): a chip's Action
 import { BASIC_ACTIONS } from "./basic-data.mjs";
+import { useFactsOf } from "./rulequery.mjs";
+import { chipWhen } from "./fxrules.mjs";
 // @Check[body|dc:14|adj:2|boon:1|bane:2|traits:divine]   @Damage[(1d4+1)[body,slash],1d6[mind,holy]]
 // @Save[appeal|dc:13|t1:1d6[mind,holy]|t2:"text"|t3:0]   @Template[emanation|distance:2|targets:enemies|self:no|places:yes]
 import { releaseOptions, regripPrompt } from "./hands.mjs";
@@ -251,6 +253,7 @@ export function parseInline(kind, inner) {
     // v0.0.250 (cards 3): s2:/s3: the formula at Stage 2 / 3 (Guard, Heal); side:allies / side:enemies (a chain's chip for one side of the card's targets); extra: a heal added to a Rally Point (Lay On Hands)
     else if (/^s\d+$/.test(key)) (cfg.stages ??= {})[key] = val.toLowerCase().replace(/\s+/g, "");   // v0.0.355: any Stage (s0: with Stage 0), not only s2 / s3
     else if (key === "side") cfg.side = val.toLowerCase();
+    else if (key === "when") cfg.when = chipWhen(val);   // v0.1.42 (Eclipse): when:action:overcast, when:action:rolls,not action:overcast
     else if (key === "extra") cfg.extra = val.toLowerCase().replace(/\s+/g, "");
     else if (key === "bb") cfg.bb = ({ field: "field", environment: "environment", pressure: "pressure", support: "support", item: "item" })[val.toLowerCase()] ?? "";   // v0.0.301 (PACK BB): @Boon[-1|bb:pressure] = 1 Pressure Bane
     else if (key === "next") cfg.next = val.toLowerCase();   // v0.0.458: @Boon[-1|bb:pressure|next:roll]: spent by the next roll of any kind
@@ -269,6 +272,11 @@ export function parseInline(kind, inner) {
   // v0.0.771 (P1, C2): @ShakeOff is Shake Off's own Save: it names that Action wherever it is written
   if (kind === "ShakeOff" && !cfg.action) Object.assign(cfg, { action: actionSlugOf({ flags: { twod12: { basic: "shakeOff" } } }), actionOf: nonAttrTraits(BASIC_ACTIONS.shakeOff?.traits) });
   return cfg;
+}
+/** Pure (v0.1.42): the chips a Tier gives by itself now: one with a when: only while it holds of the Action answered (held: moment.mjs rowState); with none, never. */
+export function chipsNow(chips, held = null) {
+  const facts = useFactsOf(null, null, { ...Object.fromEntries(["traits", "circle", "ap", "freq", "reaction", "paid", "moved", "released", "overcast", "rolls"].map(k => [k, held?.[k] ?? null])), ranks: held?.ranks ?? "", name: held?.slug ?? "", point: "U2" });
+  return chips.filter(c => { const w = /\|\s*when:([^|\]]*)/i.exec(String(c))?.[1]; return !w || chipWhen(w).every(t => testTerm(t, facts) === "holds"); });
 }
 /** Pure (v0.1.10, one reader for @Condition and @Effect): a length written on a chip: "eot", "eoe", "fading", "2", "rounds:2" -> { dur, rounds }; null: not one. */
 export function chipLength(seg) {
@@ -1405,7 +1413,7 @@ export async function giveSaveTier(cfg, tier, actor) {
     await applyEffects(uuids, [actor.uuid], { ...originInfo(cfg.actorUuid ?? ""), ...echoRounds(cfg.echo), ...safeOnly(cfg.safe), cause });
     for (const u of uuids) effects.push((await fromUuid(u))?.name ?? "?");
   }
-  const chips = saveTierChips(text), user = chips.length && cfg.actorUuid ? await Promise.resolve(fromUuid(cfg.actorUuid)).catch(() => null) : null;
+  const chips = chipsNow(saveTierChips(text), cfg.answered), user = chips.length && cfg.actorUuid ? await Promise.resolve(fromUuid(cfg.actorUuid)).catch(() => null) : null;
   for (const chip of chips) {
     try { await applyConditionChip(chip, { targets: [{ uuid: actor.uuid, name: actor.name }], actor: user, cause, echo: cfg.echo ?? 0, safe: !!cfg.safe }); given.push(chip.match(/\{([^}]*)\}/)?.[1] || chip.match(/^@\w+\[([^|\]]*)/)[1]); } catch (e) { console.warn("twod12 | a Tier's condition or Effect", e); }
   }
