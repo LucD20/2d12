@@ -411,12 +411,12 @@
    "body": [
     {
      "label": "Passive",
-     "text": "Once an encounter, when a creature's [Strike] Action gets a Tier 1 against you, your Escalation increases by 1."
+     "text": "Once an encounter, when a creature's [Strike] Action gets a Tier 1 against you, your Escalation increases by 1, and that creature takes [R] 1dE Ps."
     }
    ],
    "foundry": {
     "img": "icons/svg/upgrade.svg",
-    "automation": "gold",
+    "automation": "silver",
     "rules": [
      {
       "ruleType": "atMoment",
@@ -426,7 +426,7 @@
       "oncePer": "encounter"
      }
     ],
-    "automationNote": "automatically raises Escalation +1 (once per encounter) when an enemy's [Strike] gets a Tier 1 against you."
+    "automationNote": "raises your Escalation by 1, once an encounter, when an enemy's [Strike] gets a Tier 1 against you. By hand: the damage that creature takes, [R] 1dE Ps, rolled with your new Escalation."
    }
   }
  ]

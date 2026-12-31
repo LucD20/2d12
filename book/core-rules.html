@@ -801,6 +801,10 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <td><a class="xref" href="#escalation-die"><strong>2dE</strong></a></td>
 <td>Your Escalation die, rolled that many times: twice your Escalation's sides, at least a d4; it never explodes.</td>
 </tr>
+<tr>
+<td><a class="xref" href="#escalation"><strong>[E]</strong></a></td>
+<td>A number equal to your Escalation: "1 + [E]" is 4 at Escalation 3.</td>
+</tr>
 </tbody>
 </table></div>
 <h3 id="rules-language">Rules Language</h3>
@@ -1179,6 +1183,7 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <div class="callout example"><div class="ctitle">Example</div><p>Nari's party has Momentum 1, so he starts a fight at Escalation 2. Round 2 starts: he is at 3. In round 2 he scores a Critical: he is at 4. Round 3 starts: 5. Round 4: 6, and he stays there. When the fight ends, he is back at 1.</p></div>
 <h4 id="escalation-die">Escalation Die</h4>
 <p><strong>dE</strong>, the <strong>Escalation die</strong>, is a die with twice your Escalation's sides, <strong>at least a d4</strong>: a d4 at Escalation 1 and 2, a d6 at 3, a d8 at 4, a d10 at 5 and a d12 at 6. It never explodes. A card writes how many to roll: "2dE" at Escalation 3 is 2d6. It is the Escalation of the creature using the card, when they roll.</p>
+<p><strong>[E]</strong> is the Escalation itself, as a number: "1 + [E] more damage" at Escalation 3 is 4 more. It is read as dE is: from the creature using the card, when they roll.</p>
 <h3 id="momentum">Momentum</h3>
 <p><strong>Momentum</strong> is the edge your party builds over an expedition: a number from <strong>0 to 4</strong> that the whole party shares. Each of you starts an encounter at Escalation 1 + Momentum, so at 5 at most.</p>
 <ul>
@@ -2833,6 +2838,10 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <td><span class="kw-neg">Down</span> with Vigor as your Dominant Damage: Slowed 1, or your Slowed value + 1 (at most 3); the first time in an encounter, roll on the Dying Table, then collapse or keep fighting.</td>
 </tr>
 <tr>
+<td><a class="xref" href="#escalation"><strong>[E]</strong></a></td>
+<td>A number equal to your Escalation: "1 + [E]" is 4 at Escalation 3.</td>
+</tr>
+<tr>
 <td><a class="xref" href="#overcast"><strong>Echo</strong></a></td>
 <td>An Overcast stretch (1 Surge): +1 round to every duration a spell writes in rounds.</td>
 </tr>
@@ -3234,7 +3243,7 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 </tr>
 <tr>
 <td><a class="xref" href="#overcast"><strong>Overcast</strong></a></td>
-<td>A spell's line of stretches (Carry, Echo, Safe, Heighten, its own): each needs 1 Affinity above what the spell writes and costs Surge, up to your Escalation minus 1 in a casting.</td>
+<td>A spell's line of stretches (Carry, Echo, Safe, Heighten, its own): each needs 1 Affinity above what the spell writes and costs Surge.</td>
 </tr>
 <tr>
 <td><a class="xref" href="#overreach"><strong>Overreach</strong></a></td>
@@ -3923,8 +3932,7 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <li><strong>A spell's own stretches</strong> write their price: "<strong>+2 Surge:</strong> ...". A stretch that writes <strong>each</strong> ("<strong>+1 Surge each:</strong> ...") can be bought more than once, with a spare Affinity and its Surge each time.</li>
 </ul>
 <p><strong>Each stretch needs 1 Affinity of its own above what the spell writes:</strong> in its School for Carry, Echo and Safe, in its Path for the spell's own stretches, and in the chosen Path or School for Heighten. When the spell writes several Paths or Schools, 1 Affinity above in any of them will do. You can buy Carry, Echo or Heighten more than once, with 1 more Affinity and 1 Surge each time.</p>
-<p><strong>The most you can spend.</strong> In one casting, you can spend Surge on stretches up to your <strong>Escalation minus 1</strong>. The cost printed beside the spell's AP doesn't count. An NPC uses the number of the round in place of their Escalation.</p>
-<div class="callout example"><div class="ctitle">Example</div><p>Lana has Fire 2 and Evocation 2 and casts <a class="xref" href="#card-fire-bolt">Fire Bolt</a> (Fire 1 • Evocation 1). She has 1 Affinity to spare in each: one for Carry, and one for the bolt's own stretch, a splash on a nearby creature. Each costs 1 Surge. At Escalation 3 she can spend 2 on stretches, so she buys both. At Escalation 2 she would have to choose.</p></div>
+<div class="callout example"><div class="ctitle">Example</div><p>Lana has Fire 2 and Evocation 2 and casts <a class="xref" href="#card-fire-bolt">Fire Bolt</a> (Fire 1 • Evocation 1). She has 1 Affinity to spare in each: one for Carry, and one for the bolt's own stretch, a splash on a nearby creature. Each costs 1 Surge. With 2 Surge or more she can buy both. With only 1 she has to choose.</p></div>
 <h3 id="counter">Counter</h3>
 <p><strong>Counter</strong> is a comparison, not an effect: the card says what happens. You can Counter a spell or magical effect when your spell's <a class="xref" href="#circle">Circle</a> is at least its Circle, with the Heighten each of them used. If a card names a Path or a School for each side, such as <strong>Counter (Water vs. Fire)</strong>, compare only those: your spell's Water with their spell's Fire.</p>
 <p><strong>Reaching up.</strong> You can try to Counter a spell whose Circle is 1 higher than yours, after Heighten. The roll is <a class="xref" href="#favored-and-doomed-rolls"><span class="kw-neg">Doomed</span></a>, and a Tier 3 counts as a Tier 2. When the gap is bigger, or your card makes no roll, you can't try.</p>

@@ -25,7 +25,7 @@ check("a line for each number with Affinity to spare", rows([2, 2]).rows.map(r =
 const one = rows([5, 1], ["heighten.fire"]);
 check("bought: 1 Surge, and again while the Affinity allows", one.extraSurge === 1 && one.rows.map(r => `${r.id}${r.on ? "+" : ""}`).join() === "heighten.fire+,heighten.fire:2", one.rows);
 check("not again when the number is at the Affinity", rows([3, 1], ["heighten.fire"]).rows.length === 1);
-check("the most a casting can spend counts it", rows([5, 1], ["heighten.fire"], { cap: 1 }).rows.length === 1 && rows([3, 1], [], { cap: 0 }).rows[0].disabled);
+check("the Surge held is its limit (v0.1.67: no other)", rows([5, 1], ["heighten.fire"], { surgeHave: 1 }).rows.length === 1 && rows([3, 1], [], { surgeHave: 0 }).rows[0].disabled);
 const up = (have, picked) => MG.heightenedRanks("Fire 1 • Evocation 1", { paths: { fire: have }, schools: { evocation: 1 } }, picked);
 check("up to 2 higher each, never above the Affinity", MG.circleOf(up(2, ["heighten.fire"])) === 2 && MG.circleOf(up(5, ["heighten.fire"])) === 3 && MG.circleOf(up(5, ["heighten.fire", "heighten.fire:2"])) === 5, up(5, ["heighten.fire"]));
 check("it takes the same spare Affinity as a Path's own stretch", MG.overcastState({ school: [], path: [{ id: "path:0", surge: 1, text: "x" }] }, elig([2, 1]), { pickedSchool: ["heighten.fire"], surgeHave: 9 }).rows.find(r => r.id === "path:0").disabled);
@@ -73,6 +73,8 @@ const counter = async circle => {
 const own = Math.max(1, MG.circleOf(r0));
 let e = await counter(own); const base = e.paid; check("nothing to Heighten at its own Circle", e.win?.on.length === 0, [r0, e]);
 const top = CO.counterReach(tir, ec).top; check("their Affinity lets it reach higher", top > own, [own, top]);
+{ const had = [tir.system.surge, tir.system.escalation], reach = async (surge, escalation) => { await tir.update({ "system.surge": surge, "system.escalation": escalation }); return CO.counterReach(tir, ec).top; };   // v0.1.67: the Surge held is the limit, not the Escalation
+  const none = await reach(0, 6), low = await reach(had[0], 1); check("a Counter reaches as far as the Surge held: none with 0, the same at Escalation 1", none === own && low === top, [own, none, low, top]); await reach(...had); }
 e = await counter(top); check("a higher Circle: Heighten is already chosen and paid", e.win?.on.length >= 1 && e.paid === base + e.win.on.length && !/Heighten Eclipse to Counter/.test(e.win.text), [base, e]);
 check("nothing broke on the way", !T.errors.length, T.errors);
 done();

@@ -5,8 +5,7 @@
 // v0.1.42 (reaching up): a Reaction that rolls can try 1 Circle higher: the roll is Doomed and a Tier 3 counts as a Tier 2 (counterGap; actions.mjs).
 import { circleOf, parseSpellRanksFull, actorMagicRanks, heightenIds, heightenedTo } from "./magic.mjs";
 import { effectiveSurge } from "./hooks.mjs";
-import { stretchCap } from "./roundrules.mjs";
-import { inEncounter, escalationOf, hasSurge } from "./escalation.mjs";
+import { hasSurge } from "./escalation.mjs";
 import { overcastRanks } from "./rulequery.mjs";
 
 /**
@@ -25,11 +24,10 @@ export function circleReach(ranks, have = {}, surge = 0) {
   const need = c => { for (let k = 0; k <= n; k++) if (reach(k) >= c) return k; return Infinity; };
   return { own, top, need, picks: c => { const k = need(c), l = k > 0 && Number.isFinite(k) ? lines.find(x => at(k, x) >= c) : null; return l ? heightenIds(l[2], k) : []; } };
 }
-/** The same for a creature's own spell now: their Affinities as they count for Overcast, the Surge left after its cost, and the most a casting can spend. */
+/** The same for a creature's own spell now: their Affinities as they count for Overcast, the Surge left after its cost. */
 export function counterReach(actor, item) {
   const v = item?.system?.versions?.[0] ?? null, left = hasSurge(actor) ? (Number(actor.system?.surge) || 0) - effectiveSurge(actor, item, v).cost : 0;
-  const cap = stretchCap({ encounter: inEncounter(actor), npc: actor?.type === "npc", escalation: escalationOf(actor) ?? 0, round: globalThis.game?.combat?.round ?? 0 });
-  return circleReach(item?.printedRanks ?? item?.system?.ranks ?? "", overcastRanks(actor, item, actorMagicRanks(actor)), cap === null ? left : Math.min(cap, left));
+  return circleReach(item?.printedRanks ?? item?.system?.ranks ?? "", overcastRanks(actor, item, actorMagicRanks(actor)), left);
 }
 /** Pure: can this Reaction reach up (book, Chapter 10)? What it costs is on its roll, so one that makes none can't; a Save is its target's roll. */
 export const reachesUp = item => { const s = item?.system, tr = s?.traits, vs = s?.versions ?? []; return !(tr?.has?.("save") ?? (tr ?? []).includes?.("save")) && vs.some(v => !v.noTiers); };

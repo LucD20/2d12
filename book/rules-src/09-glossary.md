@@ -78,6 +78,7 @@
 | [[Going Down\|**Down**]] | Your Vigor, your Resolve and your Grit are all at 0. |
 | [[Armor Categories and Drawbacks\|**Draining**]] | A Medium and Heavy armor drawback: the first time you spend Surge on a spell in an encounter costs 1 more Surge; in Heavy armor, your first spell on each of your turns costs 1 more Surge as well. |
 | [[Dying\|**Dying**]] | Down with Vigor as your Dominant Damage: Slowed 1, or your Slowed value + 1 (at most 3); the first time in an encounter, roll on the Dying Table, then collapse or keep fighting. |
+| [[Escalation\|**[E]**]] | A number equal to your Escalation: "1 + [E]" is 4 at Escalation 3. |
 | [[Overcast\|**Echo**]] | An Overcast stretch (1 Surge): +1 round to every duration a spell writes in rounds. |
 | [[Effect Timing\|**Effect**]] | A card's line that happens whenever the card is used, whatever the roll. |
 | [[Playing on the Grid\|**Elevation**]] | Squares up or down count like a diagonal: the larger count plus half the smaller one. A creature is as tall as they are wide. |
@@ -178,7 +179,7 @@
 | [[Obscuring Terrain\|**Obscuring Terrain [OT]**]] | Terrain that blurs or blocks Sight (smoke, mist, foliage, heat shimmer). Written [OT: Obscured] or [OT: Hidden, In]; affects In, Out and Through by default. Gives no Cover and doesn't block Line of Effect. |
 | [[Rules Language\|**Origin**]] | The creature that uses an effect (the GM, for a trap or a hazard with no creature behind it). Where an Area spreads from is its Point of Origin. |
 | [[Over heads and under feet\|**Over heads, under feet**]] | A way to place an Emanation, a Burst, a Line or a Cone, for 1 Bane: it affects only what is higher, or only what is lower, than its own height. Placing an area in empty air, touching no creature and nothing solid, costs the same Bane. |
-| [[Overcast\|**Overcast**]] | A spell's line of stretches (Carry, Echo, Safe, Heighten, its own): each needs 1 Affinity above what the spell writes and costs Surge, up to your Escalation minus 1 in a casting. |
+| [[Overcast\|**Overcast**]] | A spell's line of stretches (Carry, Echo, Safe, Heighten, its own): each needs 1 Affinity above what the spell writes and costs Surge. |
 | [[Overreach\|**Overreach**]] | A line on some spells: something more, once a casting, for the price it writes (usually Nonlethal Resolve damage that nothing reduces). |
 | [[Paths\|**Path**]] | What a spell's magic is made of (Fire, Air, Water, Earth, Astral, Death, Nature, Veil): a trait on every spell, with the Affinity you need. |
 | [[Phantom\|**Phantom**]] | A trait and damage kind: Nonlethal damage that can't be switched to Lethal or ordinary Nonlethal; removed (and Minion ticks restored, unless dead) when the dealer goes Down or when the encounter ends. A creature that is Down when it ends stays Unconscious. |

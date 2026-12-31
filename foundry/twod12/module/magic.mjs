@@ -158,8 +158,8 @@ export function spellEligibility(actorRanks, spellRanks, { innate = false, pathO
   };
 }
 
-/** Pure: evaluates every Overcast stretch on a spell given chosen stretches, actor ranks, available Surge and the most it can spend (cap: roundrules.mjs stretchCap; null: no limit). */
-export function overcastState(overcast, elig, { pickedSchool = [], pickedPath = [], surgeHave = 0, baseSurge = 0, cap = null } = {}) {
+/** Pure: evaluates every Overcast stretch on a spell given chosen stretches, actor ranks and available Surge (v0.1.67: the only limits). */
+export function overcastState(overcast, elig, { pickedSchool = [], pickedPath = [], surgeHave = 0, baseSurge = 0 } = {}) {
   const pSet = new Set(pickedPath), base = k => String(k).split(":")[0];
   const schoolList = (overcast?.school ?? []).filter(k => SCHOOL_STRETCHES[k]);
   const pathList = overcast?.path ?? [];
@@ -181,7 +181,7 @@ export function overcastState(overcast, elig, { pickedSchool = [], pickedPath = 
   const usedPath = pathChosen.length + raised("paths") + (elig.pathOnly ? schoolChosen.length : 0);
   const schoolBy = elig.pathOnly ? { first: firstPath, used: usedPath, slots: elig.pathSlots, word: "Path" } : { first: firstSchool, used: schoolChosen.length + raised("schools"), slots: elig.schoolSlots, word: "School" };
   const whyNot = (by, surge) => (by.used >= by.slots ? (by.first ? `Needs ${by.first.label} ${by.first.rank + by.used + 1}` : `Needs a higher ${by.word} Affinity`)
-    : cap !== null && extraSurge + surge > cap ? `At most ${cap} Surge on stretches now` : surgeLeft < surge ? `Needs ${surge} Surge` : "");
+    : surgeLeft < surge ? `Needs ${surge} Surge` : "");
   const schoolRows = schoolList.flatMap(k => {
     const info = SCHOOL_STRETCHES[k], mine = schoolIds.filter(x => base(x) === k), rankLabel = schoolBy.first ? `${schoolBy.first.label} ${schoolBy.first.rank + 1}` : "";
     const row = (id, on, why, again) => ({ id, kind: "school", name: `${info.name}${again ? " again" : ""}`, surge: info.surge, desc: info.desc, on, disabled: !on && Boolean(why), why: on ? "" : why, rankLabel });

@@ -744,14 +744,14 @@ Expect: She can use none.
 Do: Give her a chance to react.
 Expect: Her Reactions are refused with "its turn started with 0 AP".
 
-### n937-overcast-cap · v0.0.937 · The Overcast's limit, and Carry twice
-Setup: Give **Kaela (level 1)** Fire 2 and Evocation 3 (Choices, as the GM) and 5 Surge. In combat with an **Orc Warrior**.
-Do: At Escalation 1, open Fire Bolt's roll window and its Overcast.
-Expect: Every stretch is off ("At most 0 Surge on stretches now").
-Do: The same at Escalation 2.
+### n937-overcast-cap · v0.1.67 · The Overcast's limit is the Surge, and Carry twice
+Setup: Give **Kaela (level 1)** Fire 2 and Evocation 3 (Choices, as the GM). In combat with an **Orc Warrior**, at Escalation 1.
+Do: With 0 Surge, open Fire Bolt's roll window and its Overcast.
+Expect: Every stretch is off ("Needs 1 Surge").
+Do: The same with 1 Surge.
 Expect: One stretch can be bought.
-Do: The same at Escalation 3: choose Carry, then the row "Carry again".
-Expect: Two can be bought, and the Distance shows +4 squares.
+Do: The same with 5 Surge: choose Carry, then the row "Carry again".
+Expect: Both can be bought at Escalation 1, and the Distance shows +4 squares.
 Do: Roll.
 Expect: It spends 2 Surge and the card reads "Carry ×2 (+4 sq)".
 

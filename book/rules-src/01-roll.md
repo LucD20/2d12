@@ -311,6 +311,7 @@ The numbers on the two cards below are the numbers of the list. The first card n
 | [[Linked Actions\|**Seek (1A)**, **(1A/2A)**]] | A Linked Action with more than one Version, and the Version you use (or a choice of two). |
 | [[Reactions\|**1R**, **0R**]] | A Reaction that uses 1 AP, or none (which AP can pay: see [[Reactions]]). |
 | [[Escalation die\|**2dE**]] | Your Escalation die, rolled that many times: twice your Escalation's sides, at least a d4; it never explodes. |
+| [[Escalation\|**[E]**]] | A number equal to your Escalation: "1 + [E]" is 4 at Escalation 3. |
 
 ### Rules Language
 

@@ -5,6 +5,14 @@ Not found here? The finished sections (no open item, before 2026-12-06) were mov
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
 
+## ESCALATION ON THE CARDS (Lucas, 2026-12-31: "I like both of those. Apply it"; "Do all three")
+
+- [x] **Overcast has no limit of its own** (Chapter 10, the glossary; Foundry v0.1.67): "The most you can spend" (Escalation minus 1; an NPC the round's number) is gone. The Surge you hold and 1 spare Affinity a stretch are the only limits, for PCs and NPCs.
+- [x] **Escalation still starts at 1 + Momentum.** Lucas thought of starting it at 0 if Overcast felt too strong, and kept 1.
+- [x] **[E]** (Chapters 1 and 2, the glossary): a number equal to your Escalation, written on cards as "1 + [E]". Smite keeps its words.
+- [x] **Swing and a Miss** also deals [R] 1dE Ps to the creature that missed. Foundry: the damage is by hand (`foundry/foundry-backlog.md`).
+- [x] **Follow-Through** deals 1 + [E] more damage (was +3: 1 less at Escalation 1, the same at 2, 4 more at 6). Foundry still adds 3, until a formula can read Escalation (`foundry/foundry-backlog.md`).
+
 ## MIND-SLATE'S KEPT SNAPSHOT (2026-12-31)
 - [x] **Lucas: "As proposed":** the Thaumaturgy 3 line says when the kept snapshot is chosen: "choose to keep 1 snapshot permanently as you cast it". It never counts as the lasting spell, so it ends no other.
 
@@ -71,7 +79,7 @@ His answers and the numbers: `book/level2-review/README.md`; each fix's reason: 
 - [ ] **A counterspell for each Path** (Lucas), Eclipse staying the general one.
 - [ ] **A Fire Reaction spell** (decision 136 wants one): a Fire Sorcerer has none, and nothing at rank 1 to spend Surge on.
 - [ ] **More Skill Talents and Out-of-Combat Spells:** at level 2 some builds choose from one, or from none new.
-- [ ] **Scoundrel and Weaponmaster have no card that reads Escalation,** so their hook gives only Surge.
+- [x] **(2026-12-31: Swing and a Miss, Follow-Through; the section "ESCALATION ON THE CARDS")** **Scoundrel and Weaponmaster have no card that reads Escalation,** so their hook gives only Surge.
 - [ ] **Object Thresholds** by material (his candidate of 2026-11-09: 5 / 10 / 20 / 40); **the rank of a creature's non-spell magic** (1 for now).
 
 ## ENVIRONMENTAL RULES & SAVED HIGHER-RANK SPELLS (Lucas, 2026-12-28)
@@ -365,7 +373,7 @@ Lucas: "cone isnt there" (the Area height window). The four shapes are his (`res
 
 - [x] **(`cards/stage0/witch.json`, `playtests/playtest-drafts/party-1.md`)** Lay a Hex costs 1 AP (was 0). Lucas: "Witch's Lay the Hex hsould cost 1 AP".
 - [x] **(Crooked Step, Tier 3)** "Its next [Move] Action costs 1 extra square to start (EoT)." (was "before EoT"; Lucas: the duration goes at the end). The only "before EoT" in the spells.
-- [ ] **Later, his order:** a fuller roll dialog for spells (Overcast untested because of it), ~~then the Fighter ("Improving basic actions doesnt make an interesting class")~~ (done: redesigned as the Weaponmaster 2026-12-22; 2026-12-30, "Stay as is"). A HUD tab "Spells" sorted by Path or School.
+- [ ] **Later, his order:** a fuller roll dialog for spells (Overcast untested because of it), ~~then the Fighter ("Improving basic actions doesnt make an interesting class")~~ (done: redesigned as the Weaponmaster 2026-12-22). A HUD tab "Spells" sorted by Path or School.
 - [x] **Decided (Lucas, 2026-12-21: "No, wait for ranks"):** no Overcast at Stage 0 for the playtests (the book's rule stands: Overcast can't be used at rank 1). The spell dialog shows the stretches off, with why, until a rank allows them.
 
 ## FIGHT 2 AGAIN: THE PRIEST AND THE GUARD (Lucas, 2026-12-21, his Fight 2 notes; `pack-fight2-rerun`, Foundry v0.0.894)

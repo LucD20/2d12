@@ -111,10 +111,8 @@ With Affinities above the ones a spell writes, you can cast a stronger version o
 
 **Each stretch needs 1 Affinity of its own above what the spell writes:** in its School for Carry, Echo and Safe, in its Path for the spell's own stretches, and in the chosen Path or School for Heighten. When the spell writes several Paths or Schools, 1 Affinity above in any of them will do. You can buy Carry, Echo or Heighten more than once, with 1 more Affinity and 1 Surge each time.
 
-**The most you can spend.** In one casting, you can spend Surge on stretches up to your **Escalation minus 1**. The cost printed beside the spell's AP doesn't count. An NPC uses the number of the round in place of their Escalation.
-
 > [!example]
-> Lana has Fire 2 and Evocation 2 and casts [[Fire Bolt]] (Fire 1 • Evocation 1). She has 1 Affinity to spare in each: one for Carry, and one for the bolt's own stretch, a splash on a nearby creature. Each costs 1 Surge. At Escalation 3 she can spend 2 on stretches, so she buys both. At Escalation 2 she would have to choose.
+> Lana has Fire 2 and Evocation 2 and casts [[Fire Bolt]] (Fire 1 • Evocation 1). She has 1 Affinity to spare in each: one for Carry, and one for the bolt's own stretch, a splash on a nearby creature. Each costs 1 Surge. With 2 Surge or more she can buy both. With only 1 she has to choose.
 
 ### Counter
 
