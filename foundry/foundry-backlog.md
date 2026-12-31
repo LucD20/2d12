@@ -2,7 +2,7 @@
 
 Not found here? The finished sections (no open item, before 2026-12-06) were moved word for word to `archive/backlogs/foundry-backlog-to-2026-12-09.md` on 2026-12-09: grep in `archive/backlogs/`.
 
-Current version: **v0.1.70**. Tests: `node tools/tests/run.mjs` (735 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog); to v0.0.999, `archive/backlogs/changelog-to-v0.0.999.md`.
+Current version: **v0.1.73**. Tests: `node tools/tests/run.mjs` (735 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog); to v0.0.999, `archive/backlogs/changelog-to-v0.0.999.md`.
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
@@ -10,7 +10,7 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 
 - [x] **(v0.1.70: `atMoment` damage at `actionRoll`, `givesTo: "user"`, `1dE` in a rule's dice; `automation.mjs answerRoll`; n1059)** **Swing and a Miss' damage** ([R] 1dE Ps to the enemy that missed) by itself, after the Escalation's raise. A new target chosen on the attack's card takes neither back.
 - [x] **(v0.1.70: `@self.escalation`)** **Follow-Through** adds 1 + the Escalation.
-- [ ] **Tempest Strike's Power mode rolls against Ward** in Foundry; its card in the book prints Power vs. Armor Defense (found by the Ruler's catch-up, 2026-12-31). Foundry gives every [Split] Action's Power mode Ward (`cardmodel.mjs splitRoll`), and Rime Strike prints Ward too. Lucas decides: the card or Foundry. After the fix, take it out of `knownRolls` (`book/ruler/check/cards.json`).
+- [x] **(v0.1.73: `modeVs` read by `split.mjs splitView`, `cardgen.mjs otherDefense`; n1060)** **Tempest Strike's Power mode rolled against Ward**; its card prints Power vs. Armor Defense (Lucas, 2026-12-31: "Armor, fix Foundry"). A [Split] mode now uses the Defense and the Distance its block writes.
 - [ ] **[E] typed in a damage text** isn't read: no Action has one today. A rule writes `@self.escalation`.
 - [x] **(v0.1.68)** The Overcast limit is gone (`stretchCap`), Counter's reach included: the Surge left after the spell's cost.
 

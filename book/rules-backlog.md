@@ -17,7 +17,7 @@ The book is built from `rules-src/` with `build_rules.py` (assets in `rules-asse
 
 - [x] 80 cards read again and their notes rewritten (`book/ruler/exact/notes.json`), and both readers follow today's cards. All of the Ruler's checks pass.
 - [x] **Prices that were wrong, now right:** Flash Flood 2.65 a creature (was 3, as if nobody saved); Shatter Spear's shards 2.17 for each other creature (were 3 of sure damage); Opportunity Attack 9.46 (was 10.91: it adds no [Mod] now); Hoarfrost 5.47, or 6.78 in its better case; Feed on Misery 5 (was 3).
-- [ ] **For Lucas:** Tempest Strike's Power mode, Armor (its card) or Ward (Foundry, and Rime Strike)? (`foundry/foundry-backlog.md`)
+- [x] **(v0.1.73)** Tempest Strike's Power mode rolls against Armor, as its card prints (Lucas: "Armor, fix Foundry").
 
 ## MIND-SLATE'S KEPT SNAPSHOT (2026-12-31)
 - [x] **Lucas: "As proposed":** the Thaumaturgy 3 line says when the kept snapshot is chosen: "choose to keep 1 snapshot permanently as you cast it". It never counts as the lasting spell, so it ends no other.

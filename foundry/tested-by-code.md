@@ -9,6 +9,10 @@ real Foundry (a size, a drag, a sound, a second screen): `live-tests/` does it t
 
 ## Tested by code
 
+### n1060-mode-defense · v0.1.73 · Tempest Strike's Power mode rolls against Armor
+Do: Use Tempest Strike in Power mode with **Aveline (level 2)** on an **Orc Warrior**, then in Weapon mode.
+Expect: Both roll against the orc's Armor Defense, and the card says so in both modes.
+
 ### n1059-roll-answered · v0.1.70 · Swing and a Miss deals its damage; Follow-Through reads the Escalation
 Do: Give **Tobin (level 1)** Swing and a Miss. Have an **Orc Warrior** hit him with a Basic Attack's Tier 1, twice.
 Expect: On the first, Tobin's Escalation goes up by 1, then a damage card rolls [R] 1dE Ps on the orc with the new Escalation. On the second, nothing.
