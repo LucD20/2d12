@@ -8,7 +8,7 @@ The book is built from `rules-src/` with `build_rules.py` (assets in `rules-asse
 ## THE PREMADES, CHECKED (Lucas, 2026-12-31: "Check if all the Premades are legal, including NPCs"; Foundry v0.1.81)
 
 - [x] **Mastery (Lucas: "Level 1 keep at 5, level 2 make all the ones who start with a higher mastery have mastery 10 (scoundrel, weapon master..)"):** a level 1 PC has the class's starting Mastery, so Sylwen and Tobin go from 10 to 5 (this replaces "Make Tobin have mastery 10"). A character made at level 2 has 10 where the class gives a starting Mastery, 0 elsewhere. Written in Chapter 15, Mastery.
-- [x] **A Skill Talent for Spellcraft (Lucas: "Lets make one for arcana", then "Make something more "witchy", of course it needs to be broad"; v0.1.82):** Sour Milk, Claude's draft; Tirza has it. Why it passes: `skills-design.md`.
+- [x] **A Skill Talent for Spellcraft (Lucas: "Lets make one for arcana", then "Make something more "witchy", of course it needs to be broad"; v0.1.82):** Sour Milk, approved (Lucas: "I like it"); Tirza has it. Why it passes: `skills-design.md`.
 - [ ] **Not My Magic, saved for higher levels (Lucas: "I am afraid it's too low level, I think it should be higher up"):** the text and the line it still needs are in `skills-design.md`.
 - [x] **The Orc Warrior's Either Hand (Lucas: "It doesn't take penalties from using a thrown weapon with their off-hand"):** a second Feature, at no cost: the javelin was priced with no Banes. CV 100 stays.
 - [x] **The Sunken Road (Lucas: "Your choice; whichever is best to playtest"):** one Wolf fewer, 40, Normal. The six Minions stay; at 52 it was a second Hard fight beside Fight 2.
