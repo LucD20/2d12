@@ -155,17 +155,21 @@
     },
     {
      "id": "grit-heal",
-     "v": "v0.1.58",
+     "v": "v0.1.76",
      "title": "Healing",
      "steps": [
       {
+       "do": "Open Aveline's sheet in Modern and then in Classic.",
+       "expect": "Her Rally Points are green coins with a plus, a spent one is an empty place, and the line doesn't break in two."
+      },
+      {
        "do": "With Durgan Bloodied and missing Grit, use a Rally Point.",
-       "expect": "The window shows Grit filling first, then Vigor and Resolve with \"Change the split\". The chat says how much went to each."
+       "expect": "The window shows Grit filling first, then Vigor and Resolve with \"Change the split\". The chat says how much went to each. The coin about to be spent has a bronze edge."
       }
      ],
-     "do": "With Durgan Bloodied and missing Grit, use a Rally Point.",
-     "expect": "The window shows Grit filling first, then Vigor and Resolve with \"Change the split\". The chat says how much went to each.",
-     "rev": 1
+     "do": "Open Aveline's sheet in Modern and then in Classic. With Durgan Bloodied and missing Grit, use a Rally Point.",
+     "expect": "Her Rally Points are green coins with a plus, a spent one is an empty place, and the line doesn't break in two. The window shows Grit filling first, then Vigor and Resolve with \"Change the split\". The chat says how much went to each. The coin about to be spent has a bronze edge.",
+     "rev": 2
     }
    ],
    "setup": "**Durgan (level 1)**, a **Goblin Sneak**, an **Orc Warrior** and an **Ash Priest** on a map, in a fight."

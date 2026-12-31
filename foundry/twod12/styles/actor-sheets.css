@@ -251,15 +251,18 @@
 
 /* Rally Pips */
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-rpips i {
-  border-color: var(--ui-rule-gold);
-  background: var(--ui-pip-empty-bg);
+  border: 0;
+  border-radius: 0;
+  background: var(--art-coin-seat) 50% 50% / 100% 100% no-repeat;
   width: var(--look-rally);
   height: var(--look-rally);
 }
-.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-rpips i.on {
-  background: var(--ui-gold);
-  border-color: var(--ui-rule-gold);
-}
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-rpips i.on { background-image: var(--art-coin); }
+/* one line, whatever the number of points: from the 10th the coins touch, and "each heals N" leaves a line with no room for it (the hover says it) */
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-rpips:has(> i:nth-child(10)) { gap: 0; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-l.rally > span:last-child { flex: none; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-l.rally > span:first-child { height: 18px; line-height: 18px; overflow: hidden; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-l.rally .ps2-q { display: inline-block; }
 
 /* 3. Attribute & Modifier Tiles */
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-tiles {

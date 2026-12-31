@@ -1,17 +1,7 @@
---- Exhausted: Drak, Vigor 22, Resolve 12, Grit 16
-ok   the full Grit at Exhausted 1, 2, 5, 6: [13,10,1,0]
-ok   unhurt, Exhausted 1: [22,13,12]
-ok   10 Grit left, Exhausted 2: 4 left: [0,4,12]
-ok   2 Grit left, Exhausted 1: 0 left, and Resolve stays: [0,0,12]
-ok   Unconscious at no full Grit; not a Minion, nor a creature with no Grit that isn't Exhausted: [false,true,false,false]
-ok   20,000 made-up cases: Grit falls by as much, never under 0; Vigor and Resolve stay: []
---- the Breaking Point's record
-ok   the first, then a second time: [["bloodied"],["bloodied","-bloodied"]]
-ok   the second undone: the first stays; both undone: none: [["bloodied"],[]]
-ok   a time that didn't count isn't the first: [["-bloodied"],["bloodied"]]
-ok   another encounter starts anew: {"combat":"d","kinds":["strained"]}
---- the symbols
-ok   broken: none; Vigor at 0; Vigor healed after its Breaking Point; both had: [[false,false],[true,false],[true,false],[true,true]]
-ok   in that encounter, in another, after it: [[1,0],[0,0],[0,0]]
-ok   the element carries it: "9 22 16 16 12 12 0 1 0"
-all right
+ok   Modern, dark: Grit's own green, a plus on a coin left and on one about to be spent, none on a spent one
+ok   Modern, light: Grit's own green, a plus on a coin left and on one about to be spent, none on a spent one
+ok   Classic: Grit's painted green and the plus
+ok   the three pictures: Modern's in both themes, Classic's own
+ok   the sheet and the Rally window take the same pictures
+ok   the hover says what each heals (the words can leave a full line)
+all ok

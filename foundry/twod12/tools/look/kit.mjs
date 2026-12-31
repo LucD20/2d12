@@ -8,6 +8,7 @@ export const D = pts => "M" + pts.map(p => `${n1(p[0])} ${n1(p[1])}`).join("L") 
 const open = pts => "M" + pts.map(p => `${n1(p[0])} ${n1(p[1])}`).join("L");
 // [base, lit, dark, core]
 export const MAT = {
+  grit: ["#4aa356", "#b4efae", "#22592c", "#0b1c0e"],   // Grit's green (icons/health/grit-classic.svg)
   bronze: ["#8f6d2a", "#dcb964", "#503a12", "#150d03"], bronzeLo: ["#73561f", "#c29c4c", "#3c2a0b", "#100a02"], plate: ["#6a4d1c", "#c9a352", "#36260a", "#0e0802"],
   stone: ["#6c6359", "#a2978a", "#403a33", "#13100d"], stoneLo: ["#5d554c", "#8f8578", "#37322c", "#100e0b"], basalt: ["#39352f", "#6d665b", "#201d19", "#090807"],
   iron: ["#4b4f56", "#9aa1ab", "#292c31", "#0b0c0f"], ironLo: ["#3c4046", "#7f8690", "#202327", "#08090b"], umber: ["#4c3524", "#9a7650", "#2a1b10", "#0d0704"],
@@ -174,11 +175,19 @@ export function socket(metal, gem, seed, struck = false) {
   else inner = `<path d="${D(seat)}" fill="#050403"/><path d="${open([[12.6, 18], [18, 12.6]])}" stroke="rgba(255,236,180,.35)" stroke-width=".9" fill="none"/><path d="${open([seat[2], seat[3], seat[0]])}" stroke="#000" stroke-width="1.6" fill="none"/>`;
   return svg(24, 24, paintN("k", 24, 24, [[`<path fill-rule="evenodd" d="${D(ring)}${D([[12, 3.4], [3.4, 12], [12, 20.6], [20.6, 12]])}"/>`, metal, { l: 1, d: 1.6, k: 0.8, out: 1.3 }]]) + `<path d="${D([[12, 3.6], [20.4, 12], [12, 20.4], [3.6, 12]])}" fill="#0a0806"/>` + inner + (struck ? `<path d="M6.4 17.6L17.6 6.4" stroke="#1c0503" stroke-width="5.4"/><path d="M6.4 17.6L17.6 6.4" stroke="#d8412f" stroke-width="3.2"/><path d="M6 16.8L16.8 6" stroke="#ffb09e" stroke-width=".9"/>` : ""));
 }
-/** A Rally coin (16 x 16): struck metal with a raised rim and a mark; spent, the empty seat it lay in. */
-export function coin(metal, on, seed) {
-  const r = rng(seed), [b, l, d, k] = MAT[metal], edge = ngon(8, 8, 6.6, 11, r() * 3, r, 0.5);
-  if (!on) return svg(16, 16, `<path d="${D(edge)}" fill="#060504" stroke="${d}" stroke-width="1"/><path d="${open([[9, 13.6], [13.6, 9]])}" stroke="rgba(255,236,180,.3)" stroke-width=".9" fill="none"/>`);
-  return svg(16, 16, paintN("o", 16, 16, [[`<path d="${D(edge)}"/>`, metal, { l: 0.9, d: 1.5, k: 0.7, out: 1.2 }]]) + `<circle cx="8" cy="8" r="3.9" fill="none" stroke="${d}" stroke-width=".9"/><path d="M8 5.6V10.4M5.9 8H10.1" stroke="${k}" stroke-width="1.1"/><path d="M5 6.1L6.4 4.9" stroke="${l}" stroke-width="1"/>`);
+/** A Rally coin (16 x 16; v0.1.76, Lucas: the coins, in Grit's green): struck metal with a raised rim and a plus. state: "on"; "off", the empty seat it
+ *  lay in (ground: a pale one on the light sheet); "go", about to be spent: a bright bronze edge, the plus alone in it. */
+export function coin(metal, state, seed, ground = "dark") {
+  const r = rng(seed), [b, l, d, k] = MAT[metal], edge = ngon(8, 8, 6.6, 11, r() * 3, r, 0.5), plus = (c, w) => `<path d="M8 5V11M5 8H11" stroke="${c}" stroke-width="${w}"/>`;
+  if (state === "off") return svg(16, 16, ground === "light" ? `<path d="${D(edge)}" fill="#d3c096" stroke="#8a7040" stroke-width="1"/>` : `<path d="${D(edge)}" fill="#060504" stroke="#503a12" stroke-width="1"/><path d="${open([[9, 13.6], [13.6, 9]])}" stroke="rgba(255,236,180,.3)" stroke-width=".9" fill="none"/>`);
+  if (state === "go") return svg(16, 16, `<path d="${D(edge)}" fill="#0f0b08" stroke="#1a130a" stroke-width="3"/><path d="${D(edge)}" fill="#0f0b08" stroke="#e8c878" stroke-width="1.4"/>${plus("#7fdc82", 2)}`);
+  return svg(16, 16, paintN("o", 16, 16, [[`<path d="${D(edge)}"/>`, metal, { l: 0.9, d: 1.5, k: 0.7, out: 1.2 }]]) + plus(k, 1.8));
+}
+/** Modern's Rally coin (14 x 14): flat, the same three states. */
+const FLAT = { dark: { fill: "#57b862", rim: "#2f7f40", plus: "#0f2413", bed: "#0f0b08", line: "#7d6c52", go: "#e8c36c", up: "#57b862" }, light: { fill: "#256d39", rim: "#174a25", plus: "#f6efdc", bed: "#e2d3b1", line: "#9b8560", go: "#7a5418", up: "#256d39" } };
+export function flatCoin(state, ground) {
+  const c = FLAT[ground], disc = (f, s, w) => `<circle cx="7" cy="7" r="${6.5 - w / 2}" fill="${f}" stroke="${s}" stroke-width="${w}"/>`, plus = x => `<path d="M7 4V10M4 7H10" stroke="${x}" stroke-width="2"/>`;
+  return svg(14, 14, state === "on" ? disc(c.fill, c.rim, 1) + plus(c.plus) : state === "go" ? disc(ground === "light" ? "#f7efdc" : c.bed, c.go, 1.5) + plus(c.up) : disc(c.bed, c.line, 1));
 }
 /** An end cap for a pool tube (12 x 22): a ferrule of two rings. */
 export function cap(metal, seed, flip = false) {

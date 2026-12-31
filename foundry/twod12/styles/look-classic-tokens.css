@@ -69,9 +69,7 @@ html.look-classic {
   --art-gem-struck: url("../icons/classic/part/gem-struck.svg");
   --art-gem-frozen: url("../icons/classic/part/gem-frozen.svg");
   --art-gem-gold: url("../icons/classic/part/gem-gold.svg");
-  --art-coin: url("../icons/classic/part/coin.svg");
   --art-coin-2: url("../icons/classic/part/coin-2.svg");
-  --art-coin-seat: url("../icons/classic/part/coin-seat.svg");
   /* paint, the same on both grounds */
   --cl-hide: #2a1b10; --cl-plate-hide: #33210f; --cl-ink: #efe6d5; --cl-name: #f1cf80; --cl-name-2: #eadfc6; --cl-edge: #0b0806;
   --cl-brz: #8a6826; --cl-brz-hi: #d0aa58; --cl-brz-lo: #4a350f; --cl-rim-hi: #c9a45a; --cl-rim-lo: #33230a; --cl-seam: #c9a86a;
@@ -103,7 +101,11 @@ html.look-classic .theme-light {
   --cl-glass: #d8ccb0; --cl-glass-edge: #3a2a18; --cl-glass-sh: inset 1px 1px 0 rgba(58,42,24,.3); --cl-dia: #2a1c10;
   --hs-v: #b5302a; --hs-r: #2f55c8;
 }
+html.look-classic, html.look-classic .theme-dark { --art-coin-seat: url("../icons/classic/part/coin-seat.svg"); }
+html.look-classic .theme-light { --art-coin-seat: url("../icons/classic/part/coin-seat-light.svg"); }
 html.look-classic, html.look-classic .theme-dark, html.look-classic .theme-light {
+  --art-coin: url("../icons/classic/part/coin.svg");
+  --art-coin-go: url("../icons/classic/part/coin-go.svg");
   --art-dmg-ac: url("../icons/damage/ac.svg");
   --art-dmg-bl: url("../icons/damage/bl.svg");
   --art-dmg-co: url("../icons/damage/co.svg");

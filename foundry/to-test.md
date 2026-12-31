@@ -103,9 +103,12 @@ Do: Heal him to full and end the encounter.
 Expect: The heart is whole again.
 Rev: 2
 
-### grit-heal · v0.1.58 · Healing
+### grit-heal · v0.1.76 · Healing
+Do: Open Aveline's sheet in Modern and then in Classic.
+Expect: Her Rally Points are green coins with a plus, a spent one is an empty place, and the line doesn't break in two.
 Do: With Durgan Bloodied and missing Grit, use a Rally Point.
-Expect: The window shows Grit filling first, then Vigor and Resolve with "Change the split". The chat says how much went to each.
+Expect: The window shows Grit filling first, then Vigor and Resolve with "Change the split". The chat says how much went to each. The coin about to be spent has a bronze edge.
+Rev: 2
 
 ## Run 3: Foundry's interface
 
