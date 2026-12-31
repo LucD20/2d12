@@ -136,7 +136,7 @@ Don't move, rename or tidy these: a rule names them, or a test, a tool or the ga
 - `light-colors/` (2026-12-22): the light sheet's colors. B, v0.0.922
 - `core-theme/` (2026-12-12): Foundry's own windows in the system's colors, Modern. Approved 2026-12-14 ("Yes to all default"), built in v0.1.60
 - `core-classic/` (2026-12-31): Classic's paint for Foundry's own interface. Built in v0.1.60; Lucas has not seen it before the build
-- `toggled-controls/` (2026-12-31): Foundry's controls that are on (scene controls, sidebar tabs, chat buttons), four clearer paints for Modern. Waiting for Lucas
+- `toggled-controls/` (2026-12-31): Foundry's controls that are on (scene controls, sidebar tabs, chat buttons), four clearer paints for Modern. B (solid bronze), built in v0.1.70
 - `classic-sheet/` (2026-12-22): the Classic look beside Modern. Built in v0.0.926
 - `classic-tabs/` (2026-12-23): Classic's tab pictures. A, v0.0.960
 - `classic-last/` (2026-12-23): Classic's last windows, and the Reactions report. Built in v0.0.930

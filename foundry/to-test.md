@@ -108,10 +108,10 @@ Expect: The window shows Grit filling first, then Vigor and Resolve with "Change
 
 Setup: Any world with a scene and a few chat messages, as the GM.
 
-### core-ui-modern · v0.1.60 · Foundry's interface in Modern
+### core-ui-modern · v0.1.70 · Foundry's interface in Modern
 Setup: Look on Modern, Foundry's color schemes on Dark.
 Do: Look at the scene controls, the scenes, the players, the hotbar and the sidebar's tabs.
-Expect: Warm dark panels, thin borders, the chosen one with a bronze edge and a gold icon. Nothing blue-black, orange or out of place.
+Expect: Warm dark panels, thin borders, the ones that are on solid bronze with a light icon, easy to tell even while the bars are faded. Nothing blue-black, orange or out of place.
 Do: Type a line in the chat, whisper one, and roll `/r 2d12`.
 Expect: Dark cards like the system's own, not parchment. The name, the time and the result are easy to read.
 Do: Open Configure Settings, a journal page and Configure Scene.
