@@ -1,0 +1,405 @@
+/* ============================================================================
+   2d12 UI/UX OVERHAUL — PHASE 1 + 2.5 FOUNDATION: SEMANTIC DESIGN TOKENS
+   Direction 3: Rich Illuminated Fantasy (Muted Earthy Palette, Flat Controls)
+   Targets Foundry VTT v14 native .theme-dark / .theme-light scopes.
+   Includes global --s-* -> --ui-* bridge so all surfaces inherit Direction 3
+   automatically without per-surface !important wars.
+   ============================================================================ */
+
+:root,
+.theme-dark {
+  /* Surfaces & Framing (Espresso / Leather Obsidian) */
+  --ui-bg: #16110e;
+  --ui-panel: #1f1813;
+  --ui-panel-2: #282019;
+  --ui-band: #32271e;
+  --ui-hover: rgba(239, 230, 213, 0.06);
+  --ui-border: #56432c;
+  --ui-hairline: rgba(168, 133, 64, 0.28);
+  --ui-rule-gold: #a88540;
+  --ui-rule-inner: rgba(168, 133, 64, 0.24);
+
+  /* Ink Hierarchy */
+  --ui-ink: #efe6d5;
+  --ui-mute: #b8a589;
+  --ui-faint: #98866c;
+  --ui-gold: #d1ad62;
+  --ui-chev: #f5ecd8;
+  --ui-ok-ink: #8fd1a8;
+  --ui-warn-border: #b87a38;
+  --ui-warn-bg: rgba(184, 122, 56, 0.12);
+  --ui-warn-ink: #e8c391;
+  --ui-warn-mark: #ff5a45;   /* v0.1.25 (Lucas, n880: "um vermelho mais vibrante"): the ⚠ beside a card's name */
+
+  /* Flat Semantic Buttons — Consistent Crisp Light Ink, Zero Bevel/Gradient */
+  --ui-btn-primary-bg: #7d5b1f;
+  --ui-btn-primary-hover: #6b4e1a;
+  --ui-btn-primary-ink: #f5ecd8;
+  --ui-btn-secondary-bg: #32271e;
+  --ui-btn-secondary-hover: #3f3126;
+  --ui-btn-secondary-border: #665036;
+  --ui-btn-rx-bg: #523466;
+  --ui-btn-rx-hover: #63407a;
+  --ui-btn-rx-border: #6e4a87;
+  --ui-btn-ok-bg: #316949;
+  --ui-btn-ok-hover: #3d7d58;
+  --ui-btn-danger-bg: #8c332d;
+  --ui-btn-danger-hover: #a13c35;
+  --ui-btn-ink-light: #f5ecd8;
+
+  /* Game Semantics — Muted Fills + High-Contrast Text Tokens */
+  --ui-ap: #3b6396;
+  --ui-ap-ink: #9ebee8;
+  --ui-pip-empty-bg: #130e0b;
+  --ui-pip-empty-border: #8a7558;
+  --ui-strike-bg: #b55447;
+  --ui-strike-border: #d17062;
+
+  --ui-guard-bg: #26394f;
+  --ui-guard-border: #4a6e96;
+  --ui-guard-ink: #c2dbf5;
+
+  --ui-vig: #9e423c;
+  --ui-vig-ink: #e0968f;
+  --ui-bar-fill: 0.78;   /* how solid a HUD pool bar is under its words (v0.0.928) */
+  --ui-res: #5976a8;
+  --ui-res-ink: #b2c8ed;
+
+  --ui-boon: #9ebee8;
+  --ui-bane: #e0968f;
+  --ui-ap-struck: linear-gradient(135deg, transparent 45%, var(--ui-bane) 45% 55%, transparent 55%);   /* v0.0.756: an AP square Slowed took (the combat strip and the sheet) */
+
+  /* Unified Tiers — Warm Ochre (T1) -> Forest Green (T2) -> Slate Blue (T3) -> Antique Gold (Crit) */
+  --ui-t1-bg: #9a5d1c;
+  --ui-t1-tint: rgba(154, 93, 28, 0.24);
+  --ui-t1-ink: #f5ecd8;
+
+  --ui-t2-bg: #21634a;
+  --ui-t2-tint: rgba(33, 99, 74, 0.24);
+  --ui-t2-ink: #f5ecd8;
+
+  --ui-t3-bg: #275585;
+  --ui-t3-tint: rgba(39, 85, 133, 0.26);
+  --ui-t3-ink: #f5ecd8;
+
+  --ui-crit-bg: #85611a;
+  --ui-crit-border: #c9a14a;
+  --ui-crit-tint: rgba(133, 97, 26, 0.24);
+  --ui-crit-ink: #f5ecd8;
+
+  /* Frequencies — Muted Heraldic Marks */
+  --ui-fq-atwill: #4f7d32;
+  --ui-fq-round: #356496;
+  --ui-fq-turn: #247878;
+  --ui-fq-encounter: #943b36;
+  --ui-fq-daily: #5b4387;
+
+  /* NPC Ranks (Anchor Palette) */
+  --ui-rk-minion: #4d545c;
+  --ui-rk-grunt: #4b5a26;
+  --ui-rk-standard: #75271b;
+  --ui-rk-elite: #523466;
+
+  /* Reaction Stack & Overlay Semantic Inks */
+  --ui-rx-bg: rgba(82, 52, 102, 0.22);
+  --ui-rx-ink: #c7a6e3;
+  --ui-rx-accent: #b48cd4;
+  --ui-ra-t1: #b0887c;
+  --ui-ra-t2: #8ea898;
+  --ui-ra-t3: #93a8bd;
+
+  /* Washes (v0.0.911): a heading that fades from the color of what it says into its surface (primitives.css ".wh-*"). The strengths by kind of
+     surface; the ground a wash starts from */
+  --ui-wash: 34%;
+  --ui-wash-appeal: 34%;
+  --ui-wash-hud: 27%;
+  --ui-wash-edge: 46%;
+  --ui-wash-soft: 22%;
+  --ui-wash-soft-red: 22%;
+  --ui-wash-rule: 62%;
+  --ui-wash-lift: 30%;
+  --ui-wash-base: var(--ui-bg);
+  --ui-wash-base-card: var(--ui-panel);
+  --ui-wash-base-red: var(--ui-bg);
+  --ui-wash-base-red-card: var(--ui-panel);
+  /* The actor sheet (v0.0.922): the page under its tabs, its headings' words, its bands' wash and where it ends */
+  --ui-sheet-bg: var(--ui-bg);
+  --ui-head: var(--ui-gold);
+  --ui-wash-sheet: 34%;
+  --ui-wash-sheet-end: 70%;
+  /* The Attributes with no pool of their own, and the Paths (each its usual damage type's hue, magic-design.md; Earth an ochre) */
+  --ui-at-appeal: #a68330;
+  --ui-at-instinct: #3f8456;
+  --ui-path-air: #336099;
+  --ui-path-astral: #7848c4;
+  --ui-path-death: #823a82;
+  --ui-path-earth: #b07a2c;
+  --ui-path-fire: #b84620;
+  --ui-path-veil: #b2456c;
+  --ui-path-nature: #528c21;
+  --ui-path-water: #2383a5;
+
+  /* Typography, Spacing & Geometry */
+  --ui-font-display: "Source Serif 4", Georgia, "Palatino Linotype", serif;
+  --ui-font-body: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ui-radius-sm: 2px;
+  --ui-radius-md: 3px;
+  --ui-radius-lg: 4px;
+  --ui-space-1: 4px;
+  --ui-space-2: 8px;
+  --ui-space-3: 12px;
+  --ui-space-4: 16px;
+  --ui-dur-fast: 120ms;
+  --ui-dur-mid: 180ms;
+  --ui-dur-slow: 260ms;
+  --ui-ease-tactical: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Global --s-* -> --ui-* Bridge (unifies legacy theme.css surfaces automatically) */
+  --s-pg: var(--ui-panel);
+  --s-pg-2: var(--ui-panel-2);
+  --s-band: var(--ui-band);
+  --s-rule: var(--ui-rule-gold);
+  --s-hair: var(--ui-border);
+  --s-ink: var(--ui-ink);
+  --s-mute: var(--ui-mute);
+  --s-faint: var(--ui-faint);
+  --s-gold: var(--ui-gold);
+  --s-stamp: var(--ui-btn-primary-bg);
+  --s-stamp-ink: var(--ui-btn-primary-ink);
+  --s-stamp-hover: var(--ui-btn-primary-hover);
+  --s-vig: var(--ui-vig-ink);
+  --s-res: var(--ui-res-ink);
+  --s-boon: var(--ui-boon);
+  --s-bane: var(--ui-bane);
+  --s-fq-atwill: var(--ui-fq-atwill);
+  --s-fq-round: var(--ui-fq-round);
+  --s-fq-turn: var(--ui-fq-turn);
+  --s-fq-encounter: var(--ui-fq-encounter);
+  --s-fq-daily: var(--ui-fq-daily);
+  --s-rk-minion: var(--ui-rk-minion);
+  --s-rk-grunt: var(--ui-rk-grunt);
+  --s-rk-standard: var(--ui-rk-standard);
+  --s-rk-elite: var(--ui-rk-elite);
+  --s-ta-1: var(--ui-t1-bg);
+  --s-ta-2: var(--ui-t2-bg);
+  --s-ta-3: var(--ui-t3-bg);
+  --s-ta-c: var(--ui-crit-bg);
+  --s-ta-cr: var(--ui-crit-border);
+  --s-ta-ci: var(--ui-crit-ink);
+  --s-ta-1p: var(--ui-t1-tint);
+  --s-ta-2p: var(--ui-t2-tint);
+  --s-ta-3p: var(--ui-t3-tint);
+  --s-ta-cp: var(--ui-crit-tint);
+}
+
+.theme-light {
+  /* Surfaces & Framing (Warm Vellum) */
+  --ui-bg: #e8ddc6;
+  --ui-panel: #f4ebd8;
+  --ui-panel-2: #e7d9ba;
+  --ui-band: #dacaa1;
+  --ui-hover: rgba(36, 25, 15, 0.06);
+  --ui-border: #9c814c;
+  --ui-hairline: rgba(125, 91, 31, 0.28);
+  --ui-rule-gold: #78571e;
+  --ui-rule-inner: rgba(120, 87, 30, 0.24);
+
+  /* Ink Hierarchy */
+  --ui-ink: #24190f;
+  --ui-mute: #54412d;   /* v0.1.25: was #594631, 4.48 to 1 on a hovered HUD line over a dark map (n928) */
+  --ui-faint: #715c44;
+  --ui-gold: #735016;
+  --ui-chev: #24190f;
+  --ui-ok-ink: #1e5e44;
+  --ui-warn-border: #9e5c14;
+  --ui-warn-bg: rgba(158, 92, 20, 0.12);
+  --ui-warn-ink: #6e3c09;
+  --ui-warn-mark: #c4140a;
+
+  /* Flat Semantic Buttons — Light */
+  --ui-btn-primary-bg: #7d5b1f;
+  --ui-btn-primary-hover: #6b4e1a;
+  --ui-btn-primary-ink: #f7f0e0;
+  --ui-btn-secondary-bg: #e7d9ba;
+  --ui-btn-secondary-hover: #dacaa1;
+  --ui-btn-secondary-border: #8c703c;
+  --ui-btn-rx-bg: #4d2f61;
+  --ui-btn-rx-hover: #3f2552;
+  --ui-btn-rx-border: #66427d;
+  --ui-btn-ok-bg: #26593b;
+  --ui-btn-ok-hover: #1d472e;
+  --ui-btn-danger-bg: #852b25;
+  --ui-btn-danger-hover: #6e221d;
+  --ui-btn-ink-light: #f4ebd8;
+
+  /* Game Semantics — Light */
+  --ui-ap: #2b5080;
+  --ui-ap-ink: #244775;
+  --ui-pip-empty-bg: #d9c9a8;
+  --ui-pip-empty-border: #785f3a;
+  --ui-strike-bg: #94332a;
+  --ui-strike-border: #a83c32;
+
+  --ui-guard-bg: #d3e1ef;
+  --ui-guard-border: #54779c;
+  --ui-guard-ink: #1b3b5e;
+
+  --ui-vig: #8a322c;
+  --ui-vig-ink: #7d2923;
+  --ui-bar-fill: 0.92;
+  --ui-res: #355285;
+  --ui-res-ink: #2a4473;
+
+  --ui-boon: #244775;
+  --ui-bane: #852b25;
+  --ui-ap-struck: linear-gradient(135deg, transparent 45%, var(--ui-bane) 45% 55%, transparent 55%);   /* v0.0.756: an AP square Slowed took (the combat strip and the sheet) */
+
+  /* Unified Tiers — Light (Warm Ochre -> Forest Green -> Slate Blue -> Gold) */
+  --ui-t1-bg: #9e5c14;
+  --ui-t1-tint: rgba(158, 92, 20, 0.16);
+  --ui-t1-ink: #f7f0e0;
+
+  --ui-t2-bg: #1e5e44;
+  --ui-t2-tint: rgba(30, 94, 68, 0.16);
+  --ui-t2-ink: #f7f0e0;
+
+  --ui-t3-bg: #214e7d;
+  --ui-t3-tint: rgba(33, 78, 125, 0.16);
+  --ui-t3-ink: #f7f0e0;
+
+  --ui-crit-bg: #8a6214;
+  --ui-crit-border: #b88a28;
+  --ui-crit-tint: rgba(138, 98, 20, 0.07);
+  --ui-crit-ink: #f7f0e0;
+
+  /* Frequencies — Light */
+  --ui-fq-atwill: #3f6626;
+  --ui-fq-round: #265280;
+  --ui-fq-turn: #1b6363;
+  --ui-fq-encounter: #852e29;
+  --ui-fq-daily: #563e8a;
+
+  --ui-rx-bg: rgba(77, 47, 97, 0.11);
+  --ui-rx-ink: #5a3375;
+  --ui-rx-accent: #6e448f;
+  --ui-ra-t1: #7d453a;
+  --ui-ra-t2: #245c44;
+  --ui-ra-t3: #2a4e73;
+
+  /* Washes (v0.0.911): a heading that fades from the color of what it says into its surface (primitives.css ".wh-*"). The strengths by kind of
+     surface; the ground a wash starts from: on light a cream, for the reds a tan (a red on cream comes out pink) */
+  --ui-wash: 20%;
+  --ui-wash-appeal: 30%;
+  --ui-wash-hud: 16%;
+  --ui-wash-edge: 24%;
+  --ui-wash-soft: 10%;
+  --ui-wash-soft-red: 16%;
+  --ui-wash-rule: 80%;
+  --ui-wash-lift: 0%;
+  --ui-wash-base: #fff9ec;
+  --ui-wash-base-card: #fff9ec;
+  --ui-wash-base-red: var(--ui-panel-2);
+  --ui-wash-base-red-card: var(--ui-panel-2);
+  /* The actor sheet (v0.0.922, foundry/mockups/light-colors, B): one cream page, headings in ink, a wash that starts from the page and is short */
+  --ui-sheet-bg: var(--ui-panel);
+  --ui-head: var(--ui-ink);
+  --ui-wash-sheet: 30%;
+  --ui-wash-sheet-end: 45%;
+  /* The Attributes with no pool of their own, and the Paths (each its usual damage type's hue, magic-design.md; Earth an ochre) */
+  --ui-at-appeal: #6b4e00;
+  --ui-at-instinct: #14532d;
+  --ui-path-air: #1f4f8a;
+  --ui-path-astral: #6a35b8;
+  --ui-path-death: #6e2a6e;
+  --ui-path-earth: #8f5f14;
+  --ui-path-fire: #a63a17;
+  --ui-path-veil: #a3335c;
+  --ui-path-nature: #3f7a12;
+  --ui-path-water: #136f8f;
+
+  /* Global --s-* -> --ui-* Bridge (Light) */
+  --s-pg: var(--ui-panel);
+  --s-pg-2: var(--ui-panel-2);
+  --s-band: var(--ui-band);
+  --s-rule: var(--ui-rule-gold);
+  --s-hair: var(--ui-border);
+  --s-ink: var(--ui-ink);
+  --s-mute: var(--ui-mute);
+  --s-faint: var(--ui-faint);
+  --s-gold: var(--ui-gold);
+  --s-stamp: var(--ui-btn-primary-bg);
+  --s-stamp-ink: var(--ui-btn-primary-ink);
+  --s-stamp-hover: var(--ui-btn-primary-hover);
+  --s-vig: var(--ui-vig-ink);
+  --s-res: var(--ui-res-ink);
+  --s-boon: var(--ui-boon);
+  --s-bane: var(--ui-bane);
+  --s-fq-atwill: var(--ui-fq-atwill);
+  --s-fq-round: var(--ui-fq-round);
+  --s-fq-turn: var(--ui-fq-turn);
+  --s-fq-encounter: var(--ui-fq-encounter);
+  --s-fq-daily: var(--ui-fq-daily);
+  --s-ta-1: var(--ui-t1-bg);
+  --s-ta-2: var(--ui-t2-bg);
+  --s-ta-3: var(--ui-t3-bg);
+  --s-ta-c: var(--ui-crit-bg);
+  --s-ta-cr: var(--ui-crit-border);
+  --s-ta-ci: var(--ui-crit-ink);
+  --s-ta-1p: var(--ui-t1-tint);
+  --s-ta-2p: var(--ui-t2-tint);
+  --s-ta-3p: var(--ui-t3-tint);
+  --s-ta-cp: var(--ui-crit-tint);
+}
+
+/* ---- The two looks (v0.0.926, Lucas: "Modern / Classic"). One layout serves both: a size a look may change is a --look-* token here (Modern's
+   value) with Classic's in look-classic-tokens.css; a picture a look may change is an --art-* token. Everything else about Classic is paint
+   (look-classic.css). How to add one: STYLE-MAP.md section 7. */
+:root {
+  --look-port: 40px; --look-port-pad: 0;
+  --look-sym: 14px; --look-sym-m: 0 3px 0 0; --look-sym-y: -2px;
+  --look-band-l: 4px; --look-band-r: 4px; --look-gem: 7px; --look-band-gem: 7px; --look-band-gem-m: 0;
+  --look-tab-icon: 20px;
+  --look-tiles-pad: 6px 12px 8px; --look-tile-pad: 4px 3px;
+  --look-pool: 7px; --look-pool-l: 0px; --look-pool-r: 0px; --look-pool-fill: 7px; --look-track: 18px; --look-track-m: -6px 0; --look-track-pad: 0;
+  --look-win-band-l: 0px; --look-win-band-r: 0px; --look-win-head-pad: 0px; --look-win-head-m: 0 0 2px;
+  --look-mark-a: 8px; --look-mark: 7px; --look-mark-row: 7px; --look-mark-d: 6px; --look-mark-t: 7px; --look-mark-gap: 5px; --look-mark-side: 2px; --look-mark-turn: 45deg; --look-mark-m: 0;
+  --look-pip: 10px; --look-pip-gap: 7px; --look-pip-side: 2px; --look-pip-turn: 45deg; --look-glance-ap: 0px; --look-glance-num: 10px; --look-glance-edge: 0px;
+  --look-rally: 9px; --look-rally-gap: 3px; --look-rally-y: 1px;
+  --look-hud-name-m: 0; --look-hud-name-pad: 0; --look-hud-port: 36px; --look-hud-port-pad: 0;
+  --look-hud-pool-l: 5px; --look-hud-pool-r: 5px; --look-hud-attr-l: 3px; --look-hud-stat-l: 5px; --look-hud-hand-l: 5px; --look-hud-hand-r: 5px;
+  --look-hud-band-l: 0px; --look-hud-gem: 6px; --look-hud-gem-turn: 45deg; --look-hud-gem-r: 0px; --look-dock-out: 0px;
+  --look-card-name-m: 0; --look-card-name-pad: 0; --look-card-port: 30px;
+  --look-card-rim: 0px; --look-card-head-m: 0; --look-card-head-pad: 0 0 2px;
+}
+:root, .theme-dark {
+  --art-dmg-ac: url("../icons/modern/dark/ac.svg");
+  --art-dmg-bl: url("../icons/modern/dark/bl.svg");
+  --art-dmg-co: url("../icons/modern/dark/co.svg");
+  --art-dmg-el: url("../icons/modern/dark/el.svg");
+  --art-dmg-fi: url("../icons/modern/dark/fi.svg");
+  --art-dmg-fo: url("../icons/modern/dark/fo.svg");
+  --art-dmg-ho: url("../icons/modern/dark/ho.svg");
+  --art-dmg-pi: url("../icons/modern/dark/pi.svg");
+  --art-dmg-ps: url("../icons/modern/dark/ps.svg");
+  --art-dmg-sl: url("../icons/modern/dark/sl.svg");
+  --art-dmg-th: url("../icons/modern/dark/th.svg");
+  --art-dmg-un: url("../icons/modern/dark/un.svg");
+  --art-dmg-v: url("../icons/modern/dark/v.svg");
+  --art-dmg-r: url("../icons/modern/dark/r.svg");
+}
+.theme-light {
+  --art-dmg-ac: url("../icons/modern/light/ac.svg");
+  --art-dmg-bl: url("../icons/modern/light/bl.svg");
+  --art-dmg-co: url("../icons/modern/light/co.svg");
+  --art-dmg-el: url("../icons/modern/light/el.svg");
+  --art-dmg-fi: url("../icons/modern/light/fi.svg");
+  --art-dmg-fo: url("../icons/modern/light/fo.svg");
+  --art-dmg-ho: url("../icons/modern/light/ho.svg");
+  --art-dmg-pi: url("../icons/modern/light/pi.svg");
+  --art-dmg-ps: url("../icons/modern/light/ps.svg");
+  --art-dmg-sl: url("../icons/modern/light/sl.svg");
+  --art-dmg-th: url("../icons/modern/light/th.svg");
+  --art-dmg-un: url("../icons/modern/light/un.svg");
+  --art-dmg-v: url("../icons/modern/light/v.svg");
+  --art-dmg-r: url("../icons/modern/light/r.svg");
+}
