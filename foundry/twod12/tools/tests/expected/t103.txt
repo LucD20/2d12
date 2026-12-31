@@ -11,7 +11,6 @@ bonusdamage  | Their [Weapon] Actions: +1d4 [V] Fire damage on T2/T3.
 grant        | They can use Weapon Attack once for 0 AP.
 speed        | Increase every Speed by 2.
 light        | They shed Bright light in a 2 Emanation and Dim light 2 squares further.
-note         | Their Body or Instinct rolls show the note Watch the flank.
 --- unified Details tab (fxsheet.mjs + item-sheet.hbs)
 data-fr-q            new tab: true | listened: true
 @isCondition         new tab: true | listened: true

@@ -18,8 +18,7 @@ const cases = [
   ["bonusdamage", { ruleType: "rolls", whoseRolls: "theirs", extraDamage: [{ dice: "1d4", pool: "B", subtype: "Fi", tiers: [2, 3] }], when: ["action:trait:weapon"] }],
   ["grant", { ruleType: "grants", action: { name: "Weapon Attack" }, actionAs: "uses" }],
   ["speed", { ruleType: "stats", stat: "speed", amount: 2, countsAs: "increase" }],
-  ["light", { ruleType: "senses", light: { bright: 2, dim: 2, color: "#ffd27a", alpha: 0.5 } }],
-  ["note", { ruleType: "rolls", whoseRolls: "theirs", showsNote: { title: "Watch the flank", text: "" }, when: [{ or: ["roll:attribute:body", "roll:attribute:instinct"] }] }]
+  ["light", { ruleType: "senses", light: { bright: 2, dim: 2, color: "#ffd27a", alpha: 0.5 } }]
 ];
 for (const [type, r] of cases) {
   const rs = RQ.itemRules({ rules: [r] });

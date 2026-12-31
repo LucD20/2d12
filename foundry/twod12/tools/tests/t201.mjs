@@ -8,5 +8,4 @@ const fxs = src("module/fxsheet.mjs"), fxr = src("module/fxrules.mjs");
 console.log("the Zone block:", fxs.includes("function zoneHtml(") && fxs.includes("rowsHtml(") && fxs.includes("Drop the Effect they have while inside"));
 console.log("the canonical rules cover zone and grant:", fxr.includes("export function normZone(") && fxr.includes("tierRiders"));
 console.log("the Grant's Tier 3 box:", fxs.includes("tierRiders.${i}.tiers") && fxs.includes("tierRiders.${i}.onCritical"));
-console.log("the Version's Area rounds:", src("module/actionsheet.mjs").includes("areaRounds"));
 console.log("the rule is offered:", fxr.includes('aura:          { title: "Aura"'));

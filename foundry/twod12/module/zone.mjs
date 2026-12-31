@@ -48,7 +48,7 @@ export async function placeZoneItem(item) {
   if (ac?.size > 0) {
     shape = ac.shape; within = Number(ac.within) || 0;
     const v = [...(act.doc.system.versions ?? [])].sort((a, b) => a.ap - b.ap)[0];
-    size = Number(v?.areaSize) || ac.size; rounds = Number(v?.areaRounds) || ac.rounds || rounds;
+    size = Number(v?.areaSize) || ac.size; rounds = (v ? (await zoneOf([v]))?.rounds : null) ?? (ac.rounds || rounds);
   } else {
     const tok = canvas?.tokens?.controlled?.[0] ?? null;
     size = numberOf(z.size, { actor: tok?.actor ?? null, origin: tok?.actor ?? null });
@@ -84,17 +84,17 @@ export function zoneFromItem(item) {
   return o;
 }
 /** The Zone a Version's effects describe (an Effect placed on the map), for the
- *  area about to be placed: { zone, uuids } or null. Those effects are not applied to creatures: the area is them. */
+ *  area about to be placed: { zone, uuids, rounds (the length this Version itself gives it; 0: one not counted in rounds; null: none) } or null. Those effects are not applied to creatures: the area is them. */
 export async function zoneOf(versions) {
-  const uuids = new Set(); let zone = null;
+  const uuids = new Set(); let zone = null, rounds = null;
   for (const v of versions ?? []) for (const x of v.fx?.all ?? []) {
     if (uuids.has(x.uuid)) continue;
     let item = null; try { item = await fromUuid(x.uuid); } catch (e) { item = null; }
     if (item?.system?.where !== "onMap") continue;
     uuids.add(x.uuid);
-    if (!zone) { zone = zoneFromItem(item); if (zone && x.duration?.until && x.duration.until !== "sleep") zone = { ...zone, ends: { ...(zone.ends ?? {}), duration: { rounds: 1, ...x.duration } } }; }   // v0.1.63: the length this Version gives it
+    if (!zone) { zone = zoneFromItem(item); if (zone && x.duration?.until && x.duration.until !== "sleep") zone = { ...zone, ends: { ...(zone.ends ?? {}), duration: { rounds: 1, ...x.duration } } }; if (zone && x.duration?.until && x.duration.until !== "sleep") rounds = x.duration.until === "rounds" ? Number(x.duration.rounds) || 1 : 0; }   // v0.1.63: the length this Version gives it
   }
-  return zone ? { zone, uuids } : null;
+  return zone ? { zone, uuids, rounds } : null;
 }
 export const zonesOf = scene => (scene?.regions ?? []).filter(r => r.getFlag?.(F, "zone"));
 /** Pure: is a token (its cells) inside the zone's cells? */

@@ -2,7 +2,7 @@
 
 Not found here? The finished sections (no open item, before 2026-12-06) were moved word for word to `archive/backlogs/foundry-backlog-to-2026-12-09.md` on 2026-12-09: grep in `archive/backlogs/`.
 
-Current version: **v0.1.67**. Tests: `node tools/tests/run.mjs` (735 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog); to v0.0.999, `archive/backlogs/changelog-to-v0.0.999.md`.
+Current version: **v0.1.68**. Tests: `node tools/tests/run.mjs` (735 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog); to v0.0.999, `archive/backlogs/changelog-to-v0.0.999.md`.
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
@@ -11,7 +11,7 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [ ] **Swing and a Miss' damage** ([R] 1dE Ps to the creature that missed) is by hand. Needs an Effects extension, proposed to Lucas first: `damage` at the moment `actionRoll`, dealt to the Action's user, and dE read in a rule's dice.
 - [ ] **Follow-Through still adds 3; the book says 1 + [E].** No rule's dice can read Escalation. Needs one name more in `formula.mjs REFERENCES` (`@self.escalation`), proposed to Lucas first. Then the card, its line and its Effect change (`tools/party1-playtest.mjs`).
 - [ ] **[E] typed in a damage text** isn't read (nor is it on any Action today): the same extension.
-- [x] **(v0.1.67)** The Overcast limit is gone (`stretchCap`), Counter's reach included: the Surge left after the spell's cost.
+- [x] **(v0.1.68)** The Overcast limit is gone (`stretchCap`), Counter's reach included: the Surge left after the spell's cost.
 
 ## FOUNDRY'S OWN INTERFACE (2026-12-31, `pack-core-theme`; how: `twod12/styles/STYLE-MAP.md` section 8)
 
@@ -68,7 +68,7 @@ The book is done (`book/rules-backlog.md`, LEVEL 2). The source list: `book/leve
 - [x] **(v0.1.63; Lucas, 2026-12-31: "Make sure to check the effects currently for overlaps and possible merges")** **The overlaps audit, merged now:** `fromRank` (Single Gate) into `self:affinity`; the Effect mode "down", which no card used, into a chip's `when:target:becomes:down`; Tide's Breath's chip into the Effect's own `duration`. A map Effect takes that length too.
 - [x] **(v0.1.65; n1058; Lucas, 2026-12-31: "Yes")** **The Effects a Tier gives are chips in its text:** Brittle Frost, Hollow Siphon, Borrowed Pace, Crooked Step and Anoint in Ash moved; `fx.t1`/`t2`/`t3` deleted.
 - [x] **(v0.1.66; n880, t806; Lucas, 2026-12-31: "Yes")** **Eleven headless tests that no list names were red:** ten were out of date; one was a bug, a Basic Attack's card without its weapon's reach. t806 runs them all from now on.
-- [ ] **The audit's open merges (each waits for Lucas):** `versions[].areaRounds` (no card) into the Effect's `duration`; `rolls.showsNote` and `ends.originSustains`, which no card uses, out.
+- [x] **(v0.1.67; t226; Lucas, 2026-12-31: "Remove the options")** **The audit's last merges:** `versions[].areaRounds` is the duration the Version gives its Zone Effect; `rolls.showsNote` and `ends.originSustains`, which no card used, are out.
 - [ ] **Hardcoded, found by the same audit:** `mark.mjs` tests the [Witch] trait for the hex seal; `diceRule` has Smite's and Heartfire's dice in the code (`judge.mjs`, `blood.mjs`). One class or card each: make them data when a second one needs them.
 
 ### The extensions to go through with Lucas, one at a time (the Effects gate, step 3)

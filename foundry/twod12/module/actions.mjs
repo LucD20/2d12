@@ -38,7 +38,7 @@ import { effectWhat, itemEnds } from "./rulequery.mjs";
 import { durationText } from "./effects.mjs";
 import { cardVars, cardHead, flavorHtml, apIcon, costBadge, traitChevrons, categoryText, highlightText, metaRowHtml, effectiveFrequency, distanceText, distanceNote, areaText, cardColorFor, vsText, targetsRowHtml, targetEntries, requirementProblem, requirementTargetCondition, doomStatus } from "./config.mjs";
 import { collectBonuses, collectLessDamage, useTheirs, extraChoices, lowerDamage, expireOnUse, endArmed, countedBoons, splitOnce, withChosen, chosenTo } from "./bonus.mjs";
-import { notesFor, useOnceModifiers, resolveModifiers, saveUserSide, savesAgainst, originInfo, echoRounds, safeOnly, damageSteps, modifierList } from "./effects.mjs";
+import { useOnceModifiers, resolveModifiers, saveUserSide, savesAgainst, originInfo, echoRounds, safeOnly, damageSteps, modifierList } from "./effects.mjs";
 import { spendAP, combatantOf, getAP } from "./combat.mjs";
 import { computeDC } from "./defense.mjs";
 import { markUsed, activeGrants, atWillUses, demoralizedTarget, markDemoralized } from "./usage.mjs";   // (markAtWill: imported where used)
@@ -333,7 +333,6 @@ export const adjLabelOf = data => (data?.adjLabel && Number(data.mod) === Number
 
 export async function askRoll(actor, { title, attrKey, traits = new Set(), from = null, versions = null, defaults = {}, preview = null, dcNote = "", targetActors = [], targetTiles = [], extraMods = [], withDamage = false, withReload = false, notices = [], bonusChips = [], tiers = null, heading = "", vs = null, retarget = null, noRollMode = false, noFail = false }) {
   // the core rework A5: Exhausted is N Banes on all Rolls, a modifier of its own (effects.mjs derivedMods "syn:exh"), no longer a penalty in the Modifier
-  const notes = attrKey ? notesFor(actor, attrKey) : [];
   // Notices for one creature (a trigger on that target) go in its tile when several are targeted; the others stay in the Use row.
   const perCreature = targetTiles.length > 1;
   const infoMods = notices.filter(n => n.for && perCreature).map((n, k) => ({ id: `syn:info|${n.for}|${k}`, info: true, ...n }));
@@ -363,13 +362,11 @@ export async function askRoll(actor, { title, attrKey, traits = new Set(), from 
       doomedLabel: defaults.doomedLabel ?? "", doomedWhy: defaults.doomedWhy ?? "", bbSource: defaults.bbSource ?? "",
       mods,
       notices: generalNotices,
-      notes,
       tiers,
       allowRoutine: !!defaults.allowRoutine,
       isSkillTalent: !!defaults.isSkillTalent
     });
   }
-  const notesHtml = notes.length ? `<aside class="usenotes"><div class="unhead">Effects</div><ul>${notes.map(n => `<li><b>${esc(n.title)}</b>${n.title !== n.name ? ` <small>(${esc(n.name)})</small>` : ""}${n.text ? `<div>${esc(n.text)}</div>` : ""}</li>`).join("")}</ul></aside>` : "";
   const ap = versions ? `<div class="apbtns">${versions.map((v, i) => `<label class="apbtn"><input type="radio" name="ap" value="${v.ap}" ${i === 0 ? "checked" : ""}><span>${apIcon(v.ap, defaults.reaction)}</span></label>`).join("")}</div>` : "";
   const chipOf = m => m.info ? `<span class="rnotice" data-tooltip="${esc(m.why ?? "")}"><i class="fa-solid ${esc(m.icon ?? "fa-circle-info")}"></i> ${esc(m.text)}</span>` :
     `<label class="fxchip ${m.banes && !m.boons ? "bane" : "boon"}"><input type="checkbox" name="fx" value="${m.id}" data-b="${m.boons ?? 0}" data-n="${m.banes ?? 0}" ${m.match ? "checked" : ""}><i class="fa-solid fa-chevron-${m.banes && !m.boons ? "down" : "up"}"></i><span>${esc(m.name)}</span><small${m.full ? " hidden" : ""}>${m.boons ? `+${m.boons}` : ""}${m.boons && m.banes ? "/" : ""}${m.banes ? `\u2212${m.banes}` : ""}</small></label>`;
@@ -415,10 +412,10 @@ export async function askRoll(actor, { title, attrKey, traits = new Set(), from 
     `<input type="hidden" name="forceTier" value="">${withDamage && game.user?.isGM ? `<p class="hint forcehint">For testing (GM): click a Tier to force it.</p>` : ""}`;   // v0.0.760: the GM only, as the roll window's canForce
   return DialogV2.prompt({
     window: { title },
-    position: { width: notes.length || preview ? 580 : 380 },
+    position: { width: preview ? 580 : 380 },
     content: `<div class="twod12 usedlg">${ap}<div class="usepreview"></div><div class="usewrap"><div class="useleft">
       <div class="rollfields"><div class="rf-row"><label class="mini">DC <input class="num" type="number" name="dc" value="${defaults.dc ?? 13}"></label><label class="mini">Modifier <input class="num" type="number" name="mod" value="${defaults.mod ?? 0}">${defaults.adjLabel ? `<input type="hidden" name="adjLabel" value="${esc(defaults.adjLabel)}"><input type="hidden" name="adjDefault" value="${defaults.adjDefault}">` : ""}</label>${dcNote ? `<span class="dcnote">${esc(dcNote)}</span>` : ""}</div>
-      ${chipRow}</div></div>${notesHtml}</div></div>`,
+      ${chipRow}</div></div></div></div>`,
     render: (event, dialog) => {
       const root = dialog.element,
         pv = root.querySelector(".usepreview");
@@ -818,23 +815,25 @@ export async function useAction(actor, item, opts = {}) {
   const again = !!opts.again; opts = { ...opts, again: false };   // v0.1.39: read again with a new Heighten, the area still to place
   const deferArea = !!areaSet && (!opts.restart || again) && !opts.skipDialog && opts.quickAp == null && typeof globalThis.__twod12RollDialog !== "function"
     && typeof foundry.applications?.api?.ApplicationV2?.prototype?.render === "function";
-  if (!deferArea && areaSet && canvas.ready && canvas.grid?.isSquare && new Set(versions.map(v => `${v.areaSize || areaSet.distance}|${v.areaRounds || areaSet.rounds}`)).size > 1) {
+  // v0.1.67: a Version's own rounds are the duration it gives its Zone Effect (zone.mjs zoneOf)
+  const zoneRounds = new Map();
+  if (!deferArea && areaSet && versions.length > 1) for (const v of versions) zoneRounds.set(v, (await zoneOf([v]))?.rounds ?? areaSet.rounds);
+  if (!deferArea && areaSet && canvas.ready && canvas.grid?.isSquare && new Set(versions.map(v => `${v.areaSize || areaSet.distance}|${zoneRounds.get(v)}`)).size > 1) {
     const { pickBar } = await import("./pickbar.mjs");
     const keep = versions.find(v => v.ap === Number(opts.rdState?.ap));   // v0.0.292: the roll dialog's Place Area keeps its Version
-    if (keep) { versions = [keep]; areaSet.distance = keep.areaSize || areaSet.distance; areaSet.rounds = keep.areaRounds || areaSet.rounds; } else {
-    const roundsOf = v => (v.areaRounds || areaSet.rounds ? ` · ${v.areaRounds || areaSet.rounds} round${(v.areaRounds || areaSet.rounds) === 1 ? "" : "s"}` : "");
+    if (keep) { versions = [keep]; areaSet.distance = keep.areaSize || areaSet.distance; } else {
+    const roundsOf = v => { const n = zoneRounds.get(v); return n ? ` · ${n} round${n === 1 ? "" : "s"}` : ""; };
     const pickAp = await pickBar({ icon: "fa-vector-square", text: `<b>${esc(item.name)}</b>: which version?`, options: versions.map(v => ({ id: String(v.ap), label: `${v.ap} AP: ${areaWords(areaSet.shape, v.areaSize || areaSet.distance)}${roundsOf(v)}` })) });
     if (pickAp == null) return;
     versions = versions.filter(v => v.ap === Number(pickAp));
     areaSet.distance = versions[0].areaSize || areaSet.distance;
-    areaSet.rounds = versions[0].areaRounds || areaSet.rounds;
     }
   }
   // v0.0.261 (Consecrated Ground): the Zone settings of the Version's effects go on the placed area (its region); those effects are not applied to creatures
   let zoneSkip = new Set();
   if (areaSet) { const zn = await zoneOf(versions); if (zn) { areaSet.zone = { ...zn.zone, area: String(it.area ?? "").trim() }; areaSet.keep = true; zoneSkip = zn.uuids;
     // v0.0.327 (PACK ZONE): the Version's own rounds win; else the Zone's Ends: Time
-    const t = zn.zone.ends?.duration; if (!areaSet.rounds && t?.until === "rounds") areaSet.rounds = t.rounds; } }
+    const t = zn.zone.ends?.duration; if (zn.rounds != null) areaSet.rounds = zn.rounds; else if (!areaSet.rounds && t?.until === "rounds") areaSet.rounds = t.rounds; } }
   const ovPre = opts.rdState?.overcast?.school ?? [];
   if (areaSet && Number(areaSet.rounds) > 0) areaSet.rounds = Number(areaSet.rounds) + stretchCount(ovPre, "echo");
   // a stretch that gives something and names no Tier gives it to every creature the area's Hazardous Terrain affects (Burning Ground's Lingering)

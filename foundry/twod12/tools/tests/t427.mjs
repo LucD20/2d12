@@ -29,9 +29,9 @@ console.log("sum row then:", txt(CW.checkRollHtml(e, rst).match(/<div class="rd-
 rst.fold["ck:roll"] = true;
 console.log("folded:", txt(CW.checkRollHtml(e, rst).match(/<button type="button" class="rd-gh"[\s\S]*?<\/button>/)[0]));
 
-console.log("--- Tumble's Check against two creatures: the named Bane, Against, Target; a note as a line; the card's Modifier");
+console.log("--- Tumble's Check against two creatures: the named Bane, Against, Target; the card's Modifier");
 const d = { title: "Instinct Check", heading: "Instinct Check", actorName: "Sylwen", attrKey: "instinct", baseMod: 3, dc: 14, adj: 1, adjLabel: "Tumble", vs: { names: "Goblin Sneak, Orc Warrior", dc: 14, banes: 1, count: 2 }, canTarget: true,
-  mods: [{ id: "syn:vs", name: "A second creature", banes: 1, boons: 0, match: true }], notices: [], notes: [{ name: "Smite (Bright light 1)", title: "Smite", text: "A note." }], rollModes: [] };
+  mods: [{ id: "syn:vs", name: "A second creature", banes: 1, boons: 0, match: true }], notices: [], rollModes: [] };
 rst = CW.checkState(d); h = CW.checkRollHtml(d, rst);
 console.log("Against:", txt(h.match(/<div class="rdc-l"><b>Against[\s\S]*?<\/div>/)[0]), "| Target:", /data-act="targetmode"/.test(h), "| no roll mode:", !/rd-mode/.test(h));
 console.log("lines:", [...h.matchAll(/<div class="rd-line (\w+)(?: live)?">[\s\S]*?<span class="rd-amt[^"]*">([^<]*)<\/span>[\s\S]*?<span class="rd-lname">([^<]*)<\/span>/g)].map(m => `${m[2]} ${m[3]} (${m[1]})`).join(", "));

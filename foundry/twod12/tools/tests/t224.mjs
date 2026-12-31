@@ -19,7 +19,6 @@ console.log(say(D("rolls", { whoseRolls: "theirs", boonsAndBanes: { banes: 1 }, 
 console.log(say(D("rolls", { whoseRolls: "theirs", nextRollOnly: true, boonsAndBanes: { boons: 1 }, empowered: { amount: 1 }, when: ["action:trait:strike", "target:mark:marked"] })));
 console.log(say(D("rolls", { whoseRolls: "theirs", oncePer: "round", extraDamage: [{ dice: "1d6", pool: "B", subtype: "Ho", tiers: [2, 3] }, { dice: "1d4", pool: "M", subtype: "Ps", tiers: [3], effect: { uuid: "F" } }], when: ["action:trait:strike"] }), { names: { F: "Frightened" } }));
 console.log(say(D("rolls", { whoseRolls: "theirs", ignores: { lowCover: true, rangeBanes: "one" }, when: ["action:trait:projectile"] })));
-console.log(say(D("rolls", { whoseRolls: "theirs", showsNote: { title: "Brute Force", text: "x" }, when: ["roll:attribute:body"] })));
 console.log(say(D("rolls", { whoseRolls: "againstThem", boonsAndBanes: { banes: 1 }, when: [{ not: "user:is:origin" }] })), "|", say(D("rolls", { whoseRolls: "theirs", boonsAndBanes: { boons: 5 } })), "|", say(D("rolls", { whoseRolls: "theirs" })));
 console.log("a when in its words:", [["action:trait:melee", "action:trait:strike", { not: "action:trait:divine" }], ["action:trait:strike", { or: ["action:trait:melee", "action:trait:ranged"] }, { not: "action:trait:fear" }], []].map(w => R.whenText(w) || "any Action").join(" | "));
 console.log("list labels:", ["rolls", "grants", "aura", "stats", "atMoment", "changesAction", "limits", "senses"].map(k => R.ruleLabel(R.defaultRule(k))).join(" | "));

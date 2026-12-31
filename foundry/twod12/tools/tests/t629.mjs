@@ -1,6 +1,6 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t629.mjs; build the packs first)
 // v0.0.939 (Lucas, 2026-12-23, "Build the extensions"): a roll against another Defense, starting Mastery with any weapon and a count, X:negative-effect,
-// a card line that reads the weapon, [Sustained] (ends.originSustains), the Overcast rank and a second use of one named Action.
+// a card line that reads the weapon, [Sustained], the Overcast rank and a second use of one named Action.
 import { rag, check, done, src } from "./checklist/_rag.mjs";
 const K = await rag();
 const [FR, RQ, H, DF, MA, MG, US, SU, FX, C, RD, CD, CL, FS, A] = await Promise.all(["fxrules", "rulequery", "hooks", "defense", "mastery", "magic", "usage", "sustain", "effects", "combat", "rolldlg", "conditions", "classlevels", "fxsheet", "areafx"].map(m => K.mod(m)));
@@ -69,15 +69,13 @@ const sd = x => H.actionLineRules(syl, sb, x).some(h => h.rule.spendForDice);
 check("Steady Draw: a bow yes, a Dirk (thrown) no, no weapon no, the card with no weapon known yes", sd(w("projectile", "strung", "ranged")) && !sd(w("light", "melee", "thrown")) && !sd(null) && sd(undefined));
 
 console.log("--- 5. [Sustained]");
-const ends = FR.normEnds({ duration: { until: "rounds", rounds: 1 }, originSustains: {} });
-check("the end keeps 1 AP, and its words", ends.originSustains.ap === 1 && FR.plainText(FR.endsSentence(ends, { originName: "Nari" })) === "Lasts 1 round. On each of their turns, Nari can pay 1 AP to make it last 1 more round.", FR.endsSentence(ends, { originName: "Nari" }));
 const ka = K.actor("Aveline (level 1)"), tgt = K.actor("Orc Warrior"); K.place(ka, 8, 0); K.place(tgt, 9, 0);
 const fight = K.combat(ka, tgt), cb = [...fight.combatants].find(c => c.actor === ka);
 fight.turn = [...fight.turns ?? fight.combatants].indexOf(cb);
 const hold = (name, traits, extra = {}) => ({ id: name, uuid: `U.${name}`, name, origin: ka.uuid, parent: null, flags: { twod12: { duration: { until: "rounds", rounds: 1 }, remaining: 1, appliedRound: 1, appliedTurn: 0, cause: { originUuid: ka.uuid, actionName: "Tether", traits }, ...extra } }, getFlag(s, k) { return this.flags[s]?.[k]; } });
-const a1 = hold("Tethered", ["spell", "sustained"]), b1 = hold("Other", ["spell"]), c1 = hold("By its Ends", ["spell"], { ends: { originSustains: { ap: 1 }, duration: { until: "rounds", rounds: 1 } }, cause: { originUuid: ka.uuid, actionName: "Leash", traits: ["spell"] } });
+const a1 = hold("Tethered", ["spell", "sustained"]), b1 = hold("Other", ["spell"]);
 const turn = r => ({ round: r, turn: 0, key: SU.sustainKey(r, cb.id) }), G = (docs, r) => SU.heldGroups(docs, ka.uuid, turn(r));
-check("held: by the Action's [Sustained] trait or by the Effect's Ends; another spell's isn't", G([a1, b1, c1], 2).map(g => g.name).join() === "Tether,Leash", G([a1, b1, c1], 2).map(g => g.name));
+check("held: by the Action's [Sustained] trait; another spell's isn't", G([a1, b1], 2).map(g => g.name).join() === "Tether", G([a1, b1], 2).map(g => g.name));
 check("another caster's isn't", !SU.heldGroups([a1], tgt.uuid, turn(2)).length);
 check("the turn it was cast in: not yet; the next: yes; once paid: not twice", G([a1], 1)[0].cast && !G([a1], 2)[0].cast && !G([a1], 2)[0].paid && G([hold("x", ["sustained"], { sustained: turn(2).key })], 2)[0].paid);
 // a real one, through the turn's end

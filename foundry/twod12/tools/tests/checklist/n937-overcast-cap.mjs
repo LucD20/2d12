@@ -1,4 +1,4 @@
-// foundry/tested-by-code.md, n937-overcast-cap (v0.0.937; v0.1.67: no limit of its own): "The Overcast's limit is the Surge, and Carry twice".
+// foundry/tested-by-code.md, n937-overcast-cap (v0.0.937; v0.1.68: no limit of its own): "The Overcast's limit is the Surge, and Carry twice".
 // Setup: Give Kaela (level 1) Fire 2 and Evocation 3 (Choices, as the GM). In combat with an Orc Warrior, at Escalation 1.
 // Do: With 0 Surge, open Fire Bolt's roll window and its Overcast.  Expect: Every stretch is off ("Needs 1 Surge").
 // Do: The same with 1 Surge.  Expect: One stretch can be bought.

@@ -7,7 +7,7 @@ The book is built from `rules-src/` with `build_rules.py` (assets in `rules-asse
 
 ## ESCALATION ON THE CARDS (Lucas, 2026-12-31: "I like both of those. Apply it"; "Do all three")
 
-- [x] **Overcast has no limit of its own** (Chapter 10, the glossary; Foundry v0.1.67): "The most you can spend" (Escalation minus 1; an NPC the round's number) is gone. The Surge you hold and 1 spare Affinity a stretch are the only limits, for PCs and NPCs.
+- [x] **Overcast has no limit of its own** (Chapter 10, the glossary; Foundry v0.1.68): "The most you can spend" (Escalation minus 1; an NPC the round's number) is gone. The Surge you hold and 1 spare Affinity a stretch are the only limits, for PCs and NPCs.
 - [x] **Escalation still starts at 1 + Momentum.** Lucas thought of starting it at 0 if Overcast felt too strong, and kept 1.
 - [x] **[E]** (Chapters 1 and 2, the glossary): a number equal to your Escalation, written on cards as "1 + [E]". Smite keeps its words.
 - [x] **Swing and a Miss** also deals [R] 1dE Ps to the creature that missed. Foundry: the damage is by hand (`foundry/foundry-backlog.md`).

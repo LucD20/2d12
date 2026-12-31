@@ -14,7 +14,7 @@ const V = "versions[].", L = "levels[].sections[].", list = s => s.trim().split(
 const SHOWN = {
   action: [...list(`description slug category level traits targets distance requirements triggerText reaction reactionKind trigger reactsTo heldDamage heldLess takesTarget heldAction.t1 heldAction.t2 heldAction.t3 heldEffects chainStops castingTime reactionUse reqFlank flavor setup
     areaCfg.size areaCfg.shape areaCfg.within areaCfg.targets areaCfg.center areaCfg.keep areaCfg.rounds areaCfg.withinRange areaCfg.when prerequisites vs frequency escalation overcast.school overcast.stretches marksTarget markKind
-    basicAttack basicRating weaponUse weaponNeeds automation automationNote rules`), ...list("ap surge spends.uuid spends.name spends.amount chooseX noTiers areaSize areaRounds t1 t2 t3 x1 x2 x3 critical effects after fx.all").map(k => V + k)],
+    basicAttack basicRating weaponUse weaponNeeds automation automationNote rules`), ...list("ap surge spends.uuid spends.name spends.amount chooseX noTiers areaSize t1 t2 t3 x1 x2 x3 critical effects after fx.all").map(k => V + k)],
   feature: list("description hover flavor actions slug category level talents escalationPassive automation automationNote rules"),
   talent: list("description hover flavor level frequency slug traits actions choiceLabel choiceCount choiceOptions rules group prereqs prereqMode automation automationNote theme"),
   weapon: list("description traits subtype puncture.amount puncture.material range reach thrownRange weaponGroup masteryGroup damage.t1 damage.t2 damage.t3 actions rules"),

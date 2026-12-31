@@ -74,26 +74,6 @@ export function safeSpares(originUuid, uuid) {
 }
 export const echoRounds = n => (Math.trunc(Number(n)) > 0 ? { extraRounds: Math.trunc(Number(n)) } : {});
 
-/** The trait and Attribute slugs a rule's `when` names (its terms, inside an or). */
-const namedSlugs = (when, out = new Set()) => {
-  for (const t of when ?? []) {
-    if (typeof t === "string") { const m = t.match(/^(?:action:trait|roll:attribute):(.+)$/); if (m) out.add(m[1]); }
-    else if (Array.isArray(t?.or)) namedSlugs(t.or, out);
-    else if (Array.isArray(t?.and)) namedSlugs(t.and, out);
-  }
-  return out;
-};
-/** Notes of the actor's effects that apply to rolls with this attribute (a note names its Attributes: no roll in hand). */
-export function notesFor(actor, attrKey) {
-  const out = [], k = toSlug("attribute", attrKey);
-  for (const { rule, effect } of rulesOfType(actor, "rolls")) {
-    const n = rule.showsNote;
-    if (!n || !(n.title || n.text)) continue;
-    if (namedSlugs(rule.when).has(k)) out.push({ name: shortName(effect.name), title: n.title || shortName(effect.name), text: n.text });
-  }
-  return out;
-}
-
 /** Predicate (the creature's own state's modifiers, derivedMods): all listed traits present, at least one of "any" (if given), none of "none". */
 export const matches = (m, traits) => (m.all ?? []).every(t => traits.has(t))
   && (!(m.any?.length) || m.any.some(t => traits.has(t)))

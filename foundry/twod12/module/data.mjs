@@ -618,7 +618,6 @@ export class ActionData extends foundry.abstract.TypeDataModel {
           orTiers: str(),
           tiersWritten: str(), effectFirst: bool(),   // v0.0.429 (CARD-ONE step 6): the Tiers the card writes; its Effect above the roll   // v0.0.426: "23" / "12" when the card writes "Tier 2 or 3" / "Tier 1 or 2" (one line on the card)
           areaSize: int(0, 0),   // v0.0.215: this version's Area size (0: the Action's); Word of Radiance is "2 / 3 Emanation"
-          areaRounds: int(0, 0),   // v0.0.261 (Consecrated Ground): this version's rounds for the kept area (0: the Action's)
           t1: tier(),
           t2: tier(),
           t3: tier(),

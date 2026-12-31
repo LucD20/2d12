@@ -207,7 +207,7 @@ function versionBody(v, vi, m) {
   return `${grid([["Cost", `${step("v.ap", v.ap, 0, 5)} <span class="fr-m">AP</span> ${tog("v.@tiers", !v.noTiers, "It has Tiers")}${calc && !v.noTiers ? ` <span class="as-calc">${calc.hasExp ? `Exp ${esc(calc.total)} · ` : ""}Avg ${esc(calc.meanAvg)}</span>` : ""}${m.hasModes && !modeNamed(s.versions, v) ? ` <span class="fr-m">Split</span> ${sel('data-as-in="v.mode"', v.mode ?? "", [["", "(not a Split Action)"], ["weapon", "Weapon mode"], ["power", "Power mode"]], "Mode")}` : ""}`], modeNamed(s.versions, v) ? ["Mode", `${field("v.mode", v.mode, "Its name on the card", "wide")}`] : null, ["Also spends", spendRow(v, m)]])}${R.itemIssueList({ versions: s.versions }, { host: "action" }).filter(x => x.at === `version:${vi}`).map(x => issueHtml(x.text)).join("")}
     ${tiers}
     ${grid([["Effects", `<textarea class="fr-ta" rows="3" data-as-in="v.effects" placeholder="Effects line" aria-label="Effects">${esc(v.effects)}</textarea><a class="as-link" data-as="button" role="button" tabindex="0">+ a button in this text</a>`],
-      areaOn ? ["Area", `<span class="fr-m">Size</span> ${step("v.@size", v.areaSize || a.size, 1, 30)}${a.keep ? ` <span class="fr-m">Rounds</span> ${step("v.@rounds", v.areaRounds || a.rounds || 0, 0, 20)}${Number(v.areaRounds || a.rounds || 0) ? "" : ' <span class="fr-m">until removed</span>'}` : ""}`] : null])}
+      areaOn ? ["Area", `<span class="fr-m">Size</span> ${step("v.@size", v.areaSize || a.size, 1, 30)}${a.keep ? ` <span class="fr-m">Rounds</span> ${step("v.@rounds", a.rounds || 0, 0, 20)}${Number(a.rounds || 0) ? "" : ' <span class="fr-m">until removed</span>'}${s.versions?.length > 1 ? ' <span class="fr-m">every Version (one Version alone: its Effect\'s duration)</span>' : ""}` : ""}`] : null])}
     <h4 class="as-h4" data-as-anchor="use">On use</h4>${fxBlock(v, m)}
     <h4 class="as-h4" data-as-anchor="after">After the damage <small>${A.parseAfter(v.after).filter(x => x.kind !== "text").length} step(s)</small></h4>${afterBlock(v, m)}`;
 }
@@ -294,7 +294,7 @@ export function wireActionTab(sheet, root) {
       return mutV((v, vs) => {
         if (k === "@tiers") { v.noTiers = !v.noTiers; return; }
         if (k === "@size") { const n = fn(v.areaSize || sys().areaCfg?.size || 1); if (vs.length === 1) { v.areaSize = 0; return { "system.areaCfg.size": n }; } v.areaSize = n; return vs.indexOf(v) === 0 ? { "system.areaCfg.size": n } : {}; }
-        if (k === "@rounds") { const n = fn(v.areaRounds || sys().areaCfg?.rounds || 0); if (vs.length === 1) { v.areaRounds = 0; return { "system.areaCfg.rounds": n }; } v.areaRounds = n; return vs.indexOf(v) === 0 ? { "system.areaCfg.rounds": n } : {}; }
+        if (k === "@rounds") return { "system.areaCfg.rounds": fn(sys().areaCfg?.rounds || 0) };
         if (k === "@spend") { v.spends = { ...(v.spends ?? {}), amount: Math.max(1, Number(fn(v.spends?.amount || 1)) || 1) }; return; }   // v0.1.15
         v[k] = fn(v[k]);
         if (k === "ap") v.ap = Math.max(0, Math.min(5, Number(v.ap) || 0));

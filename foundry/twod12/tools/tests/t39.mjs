@@ -33,6 +33,6 @@ combat.round = 2; combat.turn = 0; console.log("next round:", [wa, trip, smite].
 await us.markUsed(actor, enc); combat.round = 5; console.log("Encounter action later in the same combat:", us.isFaded(actor, enc).faded); game.combat = { ...combat, id: "c2" }; console.log("new combat:", us.isFaded(actor, enc).faded);
 // 5. effect item from an active effect
 const dr = await import(ROOTURL + "module/drag.mjs");
-const ae = { name: "Smite (3)", img: "i.svg", flags: { twod12: { rules: [{ ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 }, when: ["action:trait:strike"] }, { ruleType: "rolls", whoseRolls: "theirs", showsNote: { title: "T", text: "x" }, when: ["roll:attribute:body"] }], description: "<p>d</p>" } } };
+const ae = { name: "Smite (3)", img: "i.svg", flags: { twod12: { rules: [{ ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 }, when: ["action:trait:strike"] }], description: "<p>d</p>" } } };
 const e1 = dr.effectItemData(ae); console.log("effect item (fallback):", e1.type, e1.system.rules.map(r => r.ruleType).join(","));
 ae.flags.twod12.source = { description: "<p>src</p>", rules: [{ ruleType: "senses", light: { bright: 0, dim: 0, color: "#ffd27a", alpha: 0.5 } }] }; console.log("effect item (source):", dr.effectItemData(ae).system.rules[0].ruleType);

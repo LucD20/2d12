@@ -6828,10 +6828,9 @@
       "ruler": "rounds 5 | area 2.5 | allies 2.5 | banes 1 strike power; heal-dice 1d4",
       "foundry": {
        "text": "For 5 rounds, enemies in the area take 1 Bane on [Weapon], [Power] and [Signature] Actions, and allies in it heal 1d4 at the start of each of their turns.",
-       "areaRounds": 5,
        "fx": {
         "all": [
-         "{{fx:Consecrated Ground}}"
+         { "uuid": "{{fx:Consecrated Ground}}", "duration": { "until": "rounds", "rounds": 5 } }
         ]
        }
       }

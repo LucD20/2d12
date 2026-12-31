@@ -130,7 +130,6 @@ cell("rolls: ignores a Bane", roll({ ignores: { rangeBanes: "one" } }, "theirs")
 cell("rolls: ignores a condition", roll({ ignores: { conditions: ["daunted"] } }, "theirs"), W3(rolled((m, s) => nums([...AU.ignoredBy(s.me, "daunted", setOf(m), [s.aimed], { ap: m.flags.twod12.action.ap })]), (s, n) => [nums([...AU.ignoredBy(s.me, "daunted", new Set([n ? "body" : "mind", "__save"]), [], { ap: null })]), nums([...AU.ignoredBy(s.me, "daunted", new Set([n ? "body" : "mind", "__check", ...(n ? ["__skill:stealth"] : [])]), [], { ap: null })])])));
 cell("rolls: raises its Cover", roll({ raisesOwnCover: true }, "theirs"), W3(s => [nums([...AU.ignoredBy(s.me, "coverHigher", new Set())])]));
 cell("rolls: flanks with any ally", roll({ flanksWithAnyAlly: true }, "theirs"), W3(rolled((m, s, n) => oneByOne(s, n, () => BL.flanksWithAny(s.me, setOf(m), s.aimed)))));
-cell("rolls: a note", roll({ showsNote: { title: "x", text: "y" } }, "theirs"), W3(s => ["body", "mind"].map(k => nums(E.notesFor(s.me, k).map(x => x.name)))), { base: ["roll:attribute:body"] });
 cell("rolls against them: ignores Cover", roll({ ignores: { oneCoverLevel: true } }, "againstThem"), W3(rolled((m, s) => nums(AU.coverLoweredOn(s.aimed, s.me, setOf(m)))), them));
 
 /* ---- the numbers: a Defense at a roll (computeDC), Steadiness, the Speed of an Action, the others */

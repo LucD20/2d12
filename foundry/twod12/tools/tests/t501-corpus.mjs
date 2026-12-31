@@ -102,7 +102,7 @@ export const SYNTH_RULES = [
   ["act-ign-engaged", { ruleType: "rolls", whoseRolls: "theirs", ignores: { engagedBane: true }, raisesOwnCover: true, when: ["action:trait:ranged"] }],
   ["act-ign-daunted", { ruleType: "rolls", whoseRolls: "theirs", ignores: { conditions: ["daunted"] } }],
   ["act-emp", { ruleType: "rolls", whoseRolls: "theirs", empowered: { amount: 1 }, when: ["action:trait:spell"] }],
-  ["act-note-body", { ruleType: "rolls", whoseRolls: "theirs", showsNote: { title: "Note", text: "a note" }, when: ["roll:attribute:body"] }],
+  ["act-note-body", { ruleType: "rolls", whoseRolls: "theirs", when: ["roll:attribute:body"] }],
   ["gate-minesc2", { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 }, when: [{ atLeast: ["self:escalation", 2] }] }],
   ["gate-sees", { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { banes: 1 }, when: ["self:sees:origin"] }],
   ["gate-self-bloodied", { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 }, when: ["self:bloodied"] }],

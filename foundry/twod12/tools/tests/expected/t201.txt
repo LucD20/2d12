@@ -1,5 +1,4 @@
 the Zone block: true
 the canonical rules cover zone and grant: true
 the Grant's Tier 3 box: true
-the Version's Area rounds: true
 the rule is offered: true

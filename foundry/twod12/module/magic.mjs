@@ -158,7 +158,7 @@ export function spellEligibility(actorRanks, spellRanks, { innate = false, pathO
   };
 }
 
-/** Pure: evaluates every Overcast stretch on a spell given chosen stretches, actor ranks and available Surge (v0.1.67: the only limits). */
+/** Pure: evaluates every Overcast stretch on a spell given chosen stretches, actor ranks and available Surge (v0.1.68: the only limits). */
 export function overcastState(overcast, elig, { pickedSchool = [], pickedPath = [], surgeHave = 0, baseSurge = 0 } = {}) {
   const pSet = new Set(pickedPath), base = k => String(k).split(":")[0];
   const schoolList = (overcast?.school ?? []).filter(k => SCHOOL_STRETCHES[k]);

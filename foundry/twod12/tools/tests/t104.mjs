@@ -66,10 +66,10 @@ const old = { name: "Old Blessing", description: "", statuses: new Set(), flags:
   grants: [{ spec: "Weapon Attack", count: 2, left: 1, ap: 0, boons: 1, distinct: true, used: [] }],
   rules: [{ ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 }, empowered: { amount: 1 }, when: ["action:trait:melee", { not: "action:trait:ranged" }] },
     { ruleType: "rolls", whoseRolls: "theirs", extraDamage: [{ dice: "1d6", pool: "M", subtype: "Ho", tiers: [3], text: "Holy" }], when: ["action:trait:weapon"] },
-    { ruleType: "rolls", whoseRolls: "theirs", showsNote: { title: "Careful", text: "x" }, when: ["roll:attribute:body"] }, { ruleType: "stats", stat: "speed", amount: "floor(speed/2)", countsAs: "setTo" }] } } };
+    { ruleType: "stats", stat: "speed", amount: "floor(speed/2)", countsAs: "setTo" }] } } };
 old.getFlag = (s, k) => old.flags.twod12[k];
 const rb = sourceFromFlags(old);
-console.log(rb.rules.map(x => `${x.ruleType}${x.boonsAndBanes ? ` ${x.boonsAndBanes.boons ?? 0}/${x.boonsAndBanes.banes ?? 0} E${x.empowered?.amount ?? 0} when=${JSON.stringify(x.when)}` : ""}${x.extraDamage ? ` ${x.extraDamage[0].dice} ${x.extraDamage[0].pool} ${x.extraDamage[0].subtype} ${x.extraDamage[0].tiers}` : ""}${x.stat === "speed" ? ` ${x.countsAs} ${x.amount}` : ""}${x.showsNote ? ` ${x.showsNote.title} ${JSON.stringify(x.when)}` : ""}`).join(" | "));
+console.log(rb.rules.map(x => `${x.ruleType}${x.boonsAndBanes ? ` ${x.boonsAndBanes.boons ?? 0}/${x.boonsAndBanes.banes ?? 0} E${x.empowered?.amount ?? 0} when=${JSON.stringify(x.when)}` : ""}${x.extraDamage ? ` ${x.extraDamage[0].dice} ${x.extraDamage[0].pool} ${x.extraDamage[0].subtype} ${x.extraDamage[0].tiers}` : ""}${x.stat === "speed" ? ` ${x.countsAs} ${x.amount}` : ""}`).join(" | "));
 console.log("ends:", JSON.stringify(rb.ends.duration), JSON.stringify(rb.ends.theyUseAction));
 // and back: the same rules come out (duration unchanged)
 const back = appliedUpdate(old, rb, rb, "Old Blessing", "i");

@@ -15,7 +15,7 @@ const ch = (what, x = {}, when = []) => ({ ruleType: "changesAction", what, ...x
 const bb = { boonsAndBanes: { boons: 1, banes: 0 } }, dmg = { extraDamage: [{ dice: "1d6", pool: "B", subtype: "", tiers: [1, 2, 3] }] };
 const BASES = {
   "rolls: Boons": roll(bb), "rolls: Empowered": roll({ empowered: { amount: 1 } }), "rolls: extra damage": roll(dmg), "rolls: an Effect, no dice": roll({ extraDamage: [{ dice: "", pool: "B", subtype: "", tiers: [2, 3], ...fx }] }),
-  "rolls: less damage": roll({ lessDamage: { dice: "1d6" } }), "rolls: ignores cover": roll({ ignores: { lowCover: true } }), "rolls: a note": roll({ showsNote: { title: "N", text: "x" } }), "rolls against them: Boons": roll(bb, "againstThem"), "rolls against them: extra damage": roll(dmg, "againstThem"),
+  "rolls: less damage": roll({ lessDamage: { dice: "1d6" } }), "rolls: ignores cover": roll({ ignores: { lowCover: true } }), "rolls against them: Boons": roll(bb, "againstThem"), "rolls against them: extra damage": roll(dmg, "againstThem"),
   "stats: Defense": st("defense", { defense: "ward", countsAs: "bonus" }), "stats: Speed": st("speed", { countsAs: "bonus" }), "stats: Resistance": st("resistance", { subtype: "Fi" }), "stats: Immunity": st("immunity", { subtype: "Fi" }), "stats: Guard": st("guard"), "stats: Rally": st("rally"),
   "stats: Attributes": st("attributes", { attributes: ["body"] }), "stats: Frequency": st("frequencyUses", { frequency: "round" }), "stats: Overcast": st("overcastRank"), "stats: Size Rank": st("sizeRank"), "stats: Surge": st("surgeStart"),
   "AP: more": { ruleType: "actionPoints", how: "moreAtTurnStart", amount: 1 }, "AP: less": { ruleType: "actionPoints", how: "regainsLess", amount: 1 },

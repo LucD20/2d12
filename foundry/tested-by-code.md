@@ -744,7 +744,7 @@ Expect: She can use none.
 Do: Give her a chance to react.
 Expect: Her Reactions are refused with "its turn started with 0 AP".
 
-### n937-overcast-cap · v0.1.67 · The Overcast's limit is the Surge, and Carry twice
+### n937-overcast-cap · v0.1.68 · The Overcast's limit is the Surge, and Carry twice
 Setup: Give **Kaela (level 1)** Fire 2 and Evocation 3 (Choices, as the GM). In combat with an **Orc Warrior**, at Escalation 1.
 Do: With 0 Surge, open Fire Bolt's roll window and its Overcast.
 Expect: Every stretch is off ("Needs 1 Surge").

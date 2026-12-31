@@ -1,10 +1,9 @@
 // v0.0.939 (Lucas, 2026-12-23, "Build the extensions"; book, Chapter 10, Held Magic): [Sustained]. What a [Sustained] spell put on creatures and on
 // the map lasts its rounds; on each of its caster's turns after the one it was cast in, 1 AP, once, makes it last 1 more round. Paid from the HUD's
 // Situational tab during the turn, or asked once the AP of the turn's end are back (effects.mjs, the durations hook). Not an Action. Held: an applied
-// Effect (or a Zone) whose Ends say so (ends.originSustains), one its cause names [Sustained], and the conditions such an Effect brought with it.
+// Effect (or a Zone) its cause names [Sustained], and the conditions such an Effect brought with it.
 import { esc } from "./roll.mjs";
 import { sysLine } from "./sysmsg.mjs";
-import { effectEnds } from "./rulequery.mjs";
 import { registerSocketHandler, emitSocket } from "./socket.mjs";
 import { turnAt, turnAtPrior } from "./places.mjs";   // v0.1.21: the turn, whatever its index in the order now
 const F = "twod12";
@@ -33,10 +32,10 @@ export const canEndHeld = (combat, combatant) => !combat?.started || (!!combatan
 export function sustainCost(doc, originUuid) {
   const f = fl(doc), z = f.zone ?? null;
   if (!originUuid) return 0;
-  if (z) return z.originUuid !== originUuid || !f.duration || f.duration.expire === "eot" ? 0 : z.ends?.originSustains?.ap ?? ((z.cause?.traits ?? []).includes("sustained") ? 1 : 0);
+  if (z) return z.originUuid !== originUuid || !f.duration || f.duration.expire === "eot" ? 0 : (z.cause?.traits ?? []).includes("sustained") ? 1 : 0;
   if (doc.disabled || f.duration?.until !== "rounds") return 0;
   if ((doc.origin ?? "") !== originUuid && f.cause?.originUuid !== originUuid) return 0;
-  return effectEnds(doc)?.originSustains?.ap ?? ((f.cause?.traits ?? []).includes("sustained") ? 1 : 0);
+  return (f.cause?.traits ?? []).includes("sustained") ? 1 : 0;
 }
 /** Pure: the turn's key a payment is kept under. */
 export const sustainKey = (round, combatantId) => `${round}:${combatantId}`;
