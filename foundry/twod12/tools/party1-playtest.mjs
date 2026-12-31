@@ -297,8 +297,8 @@ export const PARTY1_CARDS = [
     body: [
       { label: "Passive", text: "Once a round, when your [Spell] Action deals damage to a creature that already has an ongoing [[Negative Effects|negative effect]] from one of your [Witch] Actions, it deals **1d8!** more damage to one such target of your choice (same pool and subtype as the spell)." }
     ],
-    foundry: { img: "icons/svg/blood.svg", folder: "Witch (Playtest)", automation: "silver", automationNote: "once a round, the damage window offers 1d8! of the spell's pool and subtype against a target with a negative effect that one of your [Witch] Actions gave (Hexing Stare, or a spell that Lay a Hex made [Witch]); a spell with a Save asks which creature takes it when you press Damage. By hand: an attack against several creatures adds it to each one it fits, and the card gives it to one.",
-      rules: [{ ruleType: "rolls", whoseRolls: "theirs", oncePer: "round", when: ["action:trait:spell", "target:negative-effect:witch"], extraDamage: [{ dice: "1d8!", asAction: true }] }] }
+    foundry: { img: "icons/svg/blood.svg", folder: "Witch (Playtest)", automation: "gold", automationNote: "once a round, the damage window offers 1d8! of the spell's pool and subtype against a target with a negative effect that one of your [Witch] Actions gave (Hexing Stare, or a spell that Lay a Hex made [Witch]); with several such targets you pick which one takes it, there or, for a spell with a Save, when you press Damage.",
+      rules: [{ ruleType: "rolls", whoseRolls: "theirs", oncePer: "round", oneTarget: true, when: ["action:trait:spell", "target:negative-effect:witch"], extraDamage: [{ dice: "1d8!", asAction: true }] }] }
   },
   {
     name: "Mind Needle",

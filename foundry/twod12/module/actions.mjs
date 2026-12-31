@@ -33,7 +33,7 @@ import { buildRollAnim, buildSharedRollAnim } from "./rollanim.mjs";
 import { fxTipHtml, hoverOf, tipAttrs, unset, deleteEffects } from "./util.mjs";   // v0.0.253: the effects' hover cards
 import { effectWhat, itemEnds } from "./rulequery.mjs";
 import { cardVars, cardHead, flavorHtml, apIcon, traitChevrons, categoryText, highlightText, metaRowHtml, effectiveFrequency, distanceText, distanceNote, areaText, cardColorFor, vsText, targetsRowHtml, targetEntries, requirementProblem, requirementTargetCondition, doomStatus } from "./config.mjs";
-import { collectBonuses, collectLessDamage, useTheirs, extraChoices, lowerDamage, expireOnUse, endArmed, countedBoons, splitOnce, withChosen } from "./bonus.mjs";
+import { collectBonuses, collectLessDamage, useTheirs, extraChoices, lowerDamage, expireOnUse, endArmed, countedBoons, splitOnce, withChosen, chosenTo } from "./bonus.mjs";
 import { notesFor, useOnceModifiers, resolveModifiers, saveUserSide, savesAgainst, applyEffects, originInfo, echoRounds, safeOnly, damageSteps, modifierList } from "./effects.mjs";
 import { spendAP, combatantOf, getAP } from "./combat.mjs";
 import { computeDC } from "./defense.mjs";
@@ -2670,6 +2670,7 @@ export async function rollDamage(message, { again = false, fresh = false, extras
     const spent = chosen.filter(k => onceBlocked(actor, k)), heldAll = [...(f.held ?? []), ...(f.results ?? []).flatMap(r => r.held ?? [])];
     if (spent.length) return ui.notifications.warn(`${heldAll.find(b => b.once === spent[0])?.effect ?? "That extra damage"} was already used this round.`);
   }
+  const to = f.results?.length ? chosenTo(f.results, chosen, reuse ? f.chosenTo : win?.to) : {};   // v0.1.43: an extra for one target, and which
   const oneR = { bonuses: f.bonuses ?? [], held: f.held ?? [] };
   const printed = item?.system.versions.find(v => v.ap === f.ap && (!f.mode || v.mode === f.mode)), version = withStretches(f.noMod && printed ? noModVersion(printed) : printed, f.stretches);   // v0.0.945
   if (!version) return ui.notifications.warn("The action or version no longer exists.");
@@ -2805,7 +2806,7 @@ export async function rollDamage(message, { again = false, fresh = false, extras
       const hasExtra = strainedExtraD(basicLines, r.tier, [r], preStrained).length > 0 || (Number(f.blood?.release) > 0 && r.uuid === f.targets?.[0]?.uuid);   // v0.0.604: Stoke's dice are the first target's own
       // v0.0.678 (E3, Dirty Fighting): a damage counted from each target's own Boons ([Boons]) differs per target: its own group when it does
       // v0.1.3 (C13, C14): and so does any extra or lower damage that is for one of them ("against its origin", "the next Roll against them")
-      const rb = kept(withChosen(r, chosen)), less = lessFor(r.uuid, r.tier, !!r.crit);   // v0.0.710: and the extras chosen on the card
+      const rb = kept(withChosen(r, chosen, to)), less = lessFor(r.uuid, r.tier, !!r.crit);   // v0.0.710: and the extras chosen on the card
       const own = [...rb.map(b => [b.effect, b.dmg, b.pool, b.sub, b.text]), ...less.map(l => [l.effect, l.dice])];
       // the audit, F1-002 (book, Chapter 1, Several Targets: a Critical "decided separately for each creature"): the Critical row is only for who rolled one
       const crit = r.tier === 3 && !!r.crit && !!String(version.critical ?? "").trim();
@@ -2862,11 +2863,13 @@ export async function rollDamage(message, { again = false, fresh = false, extras
     try { await markOnce(actor, [...lessUsed]); await message.setFlag("twod12", "action.lessOnce", [...lessUsed]); } catch (e) { console.warn("twod12 | less damage once a round", e); }
   }
   // v0.0.710: the extras chosen are spent now (each kept with the creatures it was against, for Low Blow's second use), and kept on the card
-  if (!reuse && chosen.length) {
+  // v0.1.43: and for the new targets of a Retarget (fresh), so the second use asks about them
+  const usedNow = fresh ? chosen.filter(k => onceBlocked(actor, k)) : reuse ? [] : chosen;
+  if (usedNow.length) {
     const vs = {};
-    for (const k of chosen) vs[k] = f.results?.length ? f.results.filter(r => r.tier >= 1 && (r.held ?? []).some(b => b.once === k)).map(r => r.uuid) : (f.targets ?? []).map(t => t.uuid).filter(Boolean);
-    try { await markOnce(actor, chosen, vs); } catch (e) { console.warn("twod12 | once per round", e); }
-    try { await message.setFlag("twod12", "action.chosen", chosen); } catch (e) { /* not the author: the re-roll won't add them again */ }
+    for (const k of usedNow) vs[k] = (to[k] ? [to[k]] : f.results?.length ? f.results.filter(r => r.tier >= 1 && (r.held ?? []).some(b => b.once === k)).map(r => r.uuid) : (f.targets ?? []).map(t => t.uuid).filter(Boolean)).map(u => docAt(u)?.uuid ?? u);   // v0.1.43: the actors, as Low Blow's "another creature" asks (againFor); they were the tokens
+    try { await markOnce(actor, usedNow, vs); } catch (e) { console.warn("twod12 | once per round", e); }
+    try { await message.setFlag("twod12", "action.chosen", chosen); if (Object.keys(to).length) await message.setFlag("twod12", "action.chosenTo", to); } catch (e) { /* not the author: the re-roll won't add them again */ }
   }
   // v0.0.764: what the window left out and typed, kept for "Roll the damage again" (it rolls straight with what was chosen)
   if (win && !reuse && (keep.off.length || keep.hand.length)) { try { await message.setFlag("twod12", "action.win", { off: keep.off, hand: keep.hand }); } catch (e) { /* not the author */ } }
@@ -2963,7 +2966,7 @@ export async function damageInput(message, actor = null) {
   for (const { once: key, bonus: b, per } of extraChoices(rows)) {
     const by = String(key).endsWith("#2") ? second.find(([n]) => n === String(b.effect).toLowerCase())?.[1] : "";
     extras.push({ id: `x:${key}`, kind: "once", key, name: b.effect, src: String(key).endsWith("#2") ? `second use${by ? ` (${by})` : ""}` : "", pool: b.pool === "M" ? "M" : "B", sub: b.sub === "W" ? wSub : b.sub ?? "",
-      t: b.dmg ?? "", per: multi ? per : null, cost: "once a round", warn: b.used ? "used this round already" : "", text: b.text ?? "" });
+      t: b.dmg ?? "", per: multi ? per : null, one: !!b.oneTarget, cost: "once a round", warn: b.used ? "used this round already" : "", text: b.text ?? "" });
   }
   // Empowered: the roll window's, or by hand here (its 1d6!, once a turn: by hand when used, a warning)
   const kinds = [], ks = new Set();
@@ -3108,10 +3111,15 @@ async function retargetCc(msg, toks) {
   const targets = toks.map(t => ({ uuid: t.document.uuid, name: t.name, disposition: t.document.disposition }));
   const preStrained = toks.filter(t => !!t.actor?.system?.strained).map(t => t.document.uuid);
   const tier = Math.max(...res.map(r => r.chk.tier));
-  const heldAll = (f.held ?? []).length ? f.held : (f.results?.[0]?.held ?? []);   // v0.0.710: the once-a-round extras stay offered (as the bonuses, kept from the roll)
+  // v0.0.710: the once-a-round extras stay offered. v0.1.43: asked again of each new target (one that isn't hexed has no Feed on Misery); a second use the roll had stays one
+  const printed = item.system.versions.find(v => v.ap === f.ap && (!f.mode || v.mode === f.mode)), had = [...(f.held ?? []), ...(f.results ?? []).flatMap(r => r.held ?? [])].map(b => b.once), at = toks.map(t => t.actor).filter(Boolean);
+  const second = new Map(actionLineRules(actor, viaView(item, f.via), traits.has("weapon") ? actor.items.get(f.weaponId) ?? null : null).filter(h => h.rule.secondUseOf).map(h => [String(h.rule.secondUseOf).toLowerCase(), lineState(h.rule)]));
+  const againFor = ta => (k, name) => had.includes(`${k}#2`) && againAllowed({ againNames: second, name, targetUuid: ta?.uuid, targetHurt: stateMet(second.get(String(name ?? "").toLowerCase()), ta?.system ?? {}), firstTargets: onceTargets(actor, k) });
+  const heldFor = r => (r.chk.tier > 0 && printed && !printed.noTiers ? splitOnce(collectBonuses(actor, new Set(f.igTraits ?? traits), r.chk.tier, { target: toks.find(t => t.document.uuid === r.uuid)?.actor ?? null, targets: at, mod: Number(f.attrVal) || 0, crit: !!r.chk.crit,
+    weapon: traits.has("weapon") ? actor.items.get(f.weaponId) ?? null : null, boons: countedBoons(r.chk), again: againFor(toks.find(t => t.document.uuid === r.uuid)?.actor), keepUsed: true, version: withStretches(f.noMod ? noModVersion(printed) : printed, f.stretches), ap: f.ap })).held : []);
   const upd = { content: CC.replaceCard(msg.content, old, model), ...(hadDmg ? unset("flags.twod12.ccDmg") : {}), "flags.twod12.cc": model, "flags.twod12.ccRoll": roll, "flags.twod12.action.targets": targets, "flags.twod12.action.preStrained": preStrained, "flags.twod12.action.tier": tier, "flags.twod12.action.crit": res.length === 1 && !!res[0].chk.crit, "flags.twod12.action.total": res.length === 1 ? res[0].chk.total : null,
-    "flags.twod12.action.results": res.length > 1 ? res.map(r => ({ uuid: r.uuid, name: r.name, tier: r.chk.tier, crit: r.chk.crit, bonuses: f.bonuses ?? [], held: heldAll, total: r.chk.total })) : null,
-    "flags.twod12.action.held": res.length > 1 ? [] : heldAll };
+    "flags.twod12.action.results": res.length > 1 ? res.map(r => ({ uuid: r.uuid, name: r.name, tier: r.chk.tier, crit: r.chk.crit, bonuses: f.bonuses ?? [], held: heldFor(r), total: r.chk.total })) : null,
+    "flags.twod12.action.held": res.length > 1 ? [] : heldFor(res[0]) };
   try { await msg.update(upd); } catch (e) { return ui.notifications.warn("Only the author of this card or the GM can change its targets."); }
   // v0.0.597 (playtest 20: the new card listed the old target and the new one, had no target button and a stray name at its bottom): the damage
   // rolled for the new rows replaces the old (fresh), it isn't added to it

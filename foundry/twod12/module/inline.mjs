@@ -1759,24 +1759,28 @@ async function saveDamageIn(msg) {
  * extra). Left out: a target's rules and "your next roll" (a Save Action makes no Roll), what counts a weapon's die or the roll's Boons, and
  * a Tier that deals no damage (no Damage button there yet: foundry-backlog.md).
  */
-export function saveExtras(user, cfg, rows, docOf) {
+export function saveExtras(user, cfg, rows, docOf, given = []) {   // v0.1.43: given, the once-a-round ones this card gave already (its Saves dealt a few at a time)
   if (!user || !cfg?.saveAction) return rows.map(() => []);
   const traits = rollTraits(cfg.actionTraits ?? [], null, cfg.source ?? "");   // as an attack's: its name and its Circle too
   return rows.map(r => {
     const target = docOf(r.uuid);
     if (!target || !r.comps?.length || (cfg.safe && safeSpares(cfg.actorUuid, r.uuid))) return [];
     const version = { [`t${r.tier}`]: r.comps.map(c => ({ pool: c.pool, subtype: c.sub, dice: c.formula || "1" })) };
-    return collectBonuses(user, traits, r.tier, { mod: cfg.mod ?? 0, target, targets: rows.map(x => docOf(x.uuid)).filter(Boolean), version, ap: cfg.ap ?? null, weapon: null, boons: 0 }).filter(b => b.dmg && !b.against && !b.spend);
+    return collectBonuses(user, traits, r.tier, { mod: cfg.mod ?? 0, target, targets: rows.map(x => docOf(x.uuid)).filter(Boolean), version, ap: cfg.ap ?? null, weapon: null, boons: 0, keepUsed: true }).filter(b => b.dmg && !b.against && !b.spend && (!b.used || given.includes(b.once)));
   });
 }
-/** v0.1.41: which creature takes a once-a-round extra on a Save card (null: none, it is kept for later this round). choice: extraChoices' entry. */
+/**
+ * v0.1.41: who takes a once-a-round extra on a Save card: their uuids (none: it is kept for later this round). choice: extraChoices' entry. v0.1.43: the
+ * creature picked, for a rule's oneTarget; else each one it fits, as on an attack, once its user says so.
+ */
 async function chooseExtra(cfg, choice, rows) {
   const can = rows.filter(r => choice.per[r.uuid]);
-  if (typeof document === "undefined") return can[0]?.uuid ?? null;
+  const one = !!choice.bonus.oneTarget && can.length > 1, all = one ? can.slice(0, 1) : can;
+  if (typeof document === "undefined") return all.map(r => r.uuid);
   const { pickBar } = await import("./pickbar.mjs"), tokOf = u => { try { const d = fromUuidSync(u); return d?.object ?? d?.getActiveTokens?.()[0] ?? null; } catch (e) { return null; } };
-  const pick = await pickBar({ icon: "fa-sparkle", cancel: "Not now", text: `<b>${esc(choice.bonus.effect)}</b> (once a round): which creature takes ${esc(choice.bonus.dmg)} more from ${esc(cfg.source || "the Action")}?`,
-    options: can.map((r, k) => { const tk = tokOf(r.uuid); return { id: String(k), label: r.name ?? tk?.name ?? "?", token: tk ?? undefined, img: tokenPic(tk) }; }) });
-  return pick === null || pick === undefined ? null : can[Number(pick)]?.uuid ?? null;
+  const pick = await pickBar({ icon: "fa-sparkle", cancel: "Not now", text: `<b>${esc(choice.bonus.effect)}</b> (once a round): ${one ? `which creature takes ${esc(choice.bonus.dmg)} more` : `${esc(can.map(r => r.name).join(", "))}: ${esc([...new Set(can.map(r => choice.per[r.uuid]))].join(" or "))} more`} from ${esc(cfg.source || "the Action")}?`,
+    options: !one ? [{ id: "0", label: "Use it" }] : can.map((r, k) => { const tk = tokOf(r.uuid); return { id: String(k), label: r.name ?? tk?.name ?? "?", token: tk ?? undefined, img: tokenPic(tk) }; }) });
+  return pick === null || pick === undefined ? [] : one ? [can[Number(pick)]?.uuid].filter(Boolean) : all.map(r => r.uuid);
 }
 async function dealSaveDamage(msg, st, ready) {
   const cfg = st.cfg, m = msg.getFlag("twod12", "cc");
@@ -1843,17 +1847,19 @@ async function dealSaveDamage(msg, st, ready) {
       st.releaseDone = true;
     }
   }
-  // v0.1.41: the user's own extra damage: what always applies to every creature it fits, a once-a-round one to the creature chosen now
+  // v0.1.41: the user's own extra damage: what always applies to every creature it fits, a once-a-round one when its user says so (chooseExtra)
   const usedOnce = {};
   try {
     const user = actor?.documentName === "Actor" ? actor : actor?.actor ?? null, docOf = u => { const d = fromUuidSync(u); return d?.documentName === "Actor" ? d : d?.actor ?? null; };
-    const rows = ready.map(({ r }, k) => ({ uuid: r.uuid, name: r.name, tier: r.result.tier, comps: (groups[gOf[k]]?.comps ?? []).filter(c => c.kind !== "E") })), found = saveExtras(user, cfg, rows, docOf);
+    const rows = ready.map(({ r }, k) => ({ uuid: r.uuid, name: r.name, tier: r.result.tier, comps: (groups[gOf[k]]?.comps ?? []).filter(c => c.kind !== "E") })), given = st.extraDone ?? [], found = saveExtras(user, cfg, rows, docOf, given);
     const mine = found.map(l => l.filter(b => !b.once));
     for (const x of extraChoices(rows.map((r, k) => ({ uuid: r.uuid, held: found[k].filter(b => b.once) })))) {
-      const to = await chooseExtra(cfg, x, rows), k = rows.findIndex(r => r.uuid === to);
-      if (k >= 0) { mine[k].push(found[k].find(b => b.once === x.once)); usedOnce[x.once] = [to]; }
+      // v0.1.43: given at an earlier press of Damage: the next creatures it fits take it too, unless it is for one
+      const before = given.includes(x.once), to = !before ? await chooseExtra(cfg, x, rows) : x.bonus.oneTarget ? [] : rows.filter(r => x.per[r.uuid]).map(r => r.uuid);
+      if (to.length && !before) usedOnce[x.once] = to.map(u => docOf(u)?.uuid ?? u);
+      rows.forEach((r, k) => { if (to.includes(r.uuid)) mine[k].push(...found[k].filter(b => b.once === x.once)); });
     }
-    const rolled = new Map(), made = new Map();
+    const rolled = new Map(st.extraRolls ?? []), made = new Map();
     for (let k = 0; k < rows.length; k++) {
       if (!mine[k].length) continue;
       const add = [], at = gOf[k];
@@ -1866,6 +1872,7 @@ async function dealSaveDamage(msg, st, ready) {
       if (!made.has(gk)) { made.set(gk, groups.length); groups.push({ ...groups[at], comps: [...groups[at].comps, ...add] }); }
       gOf[k] = made.get(gk);
     }
+    st.extraRolls = [...rolled]; st.extraDone = [...given, ...Object.keys(usedOnce)];   // the same dice for the next creature on that Tier
     if (user && Object.keys(usedOnce).length) await (await import("./once.mjs")).markOnce(user, Object.keys(usedOnce), usedOnce);
   } catch (e) { console.warn("twod12 | a Save's extra damage", e); }
   // v0.0.463 (Lucas, checklist v0.0.462, consecrated: "it shows both 1d6 and 1d8, but apply only applies the 1d8"): a Tier's group left with no
@@ -1878,6 +1885,7 @@ async function dealSaveDamage(msg, st, ready) {
   const stNow = foundry.utils.deepClone(liveMsg.getFlag("twod12", "saveCard")) ?? st;
   stNow.dealing = false;
   if (st.empDone) stNow.empDone = true;
+  if (st.extraRolls?.length) Object.assign(stNow, { extraDone: st.extraDone ?? [], extraRolls: st.extraRolls });
   if (st.releaseDone) stNow.releaseDone = true;
   stNow.tierDmg = { ...(stNow.tierDmg ?? {}), ...rolledNow, ...(st.tierDmg?.emp ? { emp: st.tierDmg.emp } : {}) };   // v0.0.756: kept for the Tier's next creature
   for (const { i } of ready) if (stNow.rows?.[i]) stNow.rows[i].damageDone = true;

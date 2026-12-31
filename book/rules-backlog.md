@@ -5,6 +5,13 @@ Not found here? The finished sections (no open item, before 2026-12-06) were mov
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
 
+## SEVERAL CREATURES CAN HOLD ONE (Lucas, 2026-12-31: "Grabbed replaces? Multiple creatures can hold one creature no?")
+
+It replaces the part of the 2026-11-18 rule ("Stack: Good, add that") that named Grabbed beside Daunted and Provoked; those two still come from one source at a time.
+
+- [x] **(Chapter 8, its intro and Grabbed, "Several holders"; the glossary; Foundry v0.1.43)** Each hold is separate: letting go, or leaving that holder's Reach, ends only that one. The same creature grabbing again renews its hold.
+- [x] **Claude's choices, for Lucas to confirm:** one Break Free ends every hold, against the highest Action DC (Chapter 1 already says "with several, the highest"); the Vulnerable stays 1 (the same condition doesn't stack); any holder can move or drag the creature, and taking it out of another holder's Reach ends that other hold, with no contest between holders.
+
 ## DICE THAT FIT THE FLAVOR, ON CLASS CARDS (Lucas, 2026-12-31: "Apply the new dice")
 
 His rule of 2026-12-28 stood only in the magic rules; now in `.claude/rules/cards.md` too. Averages against today's dice, one use at +2 against Defense 13.

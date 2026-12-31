@@ -85,6 +85,7 @@ export const TYPE_LINES = {
     L("lessDamage", "does", "Less damage", { applies: theirs, words: r => R.partSummary(r, "lessDamage") }),   // v0.0.864 (E6)
     L("showsNote", "shows", "Shows a note", { applies: r => notSaves(r) || r.showsNote, words: r => `the note “${r.showsNote?.title || "…"}”` }),
     L("oncePer", "limit", "Once a round", { applies: r => (notSaves(r) && !r.nextRollOnly) || r.oncePer, words: () => "once a round" }),
+    L("oneTarget", "to", "Only one target takes it", { applies: r => !!r.extraDamage && r.oncePer === "round" && r.whoseRolls === "theirs", seed: () => ({ oneTarget: true }), words: () => "one of the Action's targets takes the extra damage: its user picks which" }),   // v0.1.43
     L("nextRollOnly", "limit", "On the next roll only", { applies: r => (notSaves(r) && !r.oncePer) || r.nextRollOnly, words: () => "on the next roll only, then it is spent" })
   ],
   stats: [
