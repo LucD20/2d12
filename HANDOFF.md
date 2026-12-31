@@ -17,7 +17,7 @@ Read `CLAUDE.md` first, then this file, then `MASTER-PLAN.md` (the order of what
 - Should level 2's Talent slot offer the Combat Talents? (`foundry-backlog.md`, THE OLD CARDS)
 - `pack-level2-review` (level 2): the book, v0.1.31 to v0.1.55 done; the rest wait (`foundry-backlog.md`, LEVEL 2).
 - The Ruler's packs 6 to 10 (the SIM): build them or not (`book/ruler/stop-1.md`, the end).
-- The live runner's last 2 player parts (`foundry/to-test.md`; the 88 old tests: `foundry/test-reset/README.md`).
+- The first sign in window's 3 tests (`foundry/to-test.md`). The live runner is done: all 309 parts passed (`foundry/test-reset/README.md`).
 - The Kineticist's Air Gate: drafts paused until he works on them (`book/cards/kineticist-air-gate.md`).
 - Magic: `magic-rules-draft.md`, 12.
 - Much later: disarming a weapon (`book/bestiary-design.md`). Not yet: NPC Dominant Damage at Down (`book/rules-backlog.md`).
