@@ -1,0 +1,60 @@
+/* Round 5's page, and the new parts of the drawing. New tokens (they would go to styles/tokens.css and healthshape.mjs MAP_INK): Nonlethal is the violet of a
+   bruise. --hs-nl: on the dark of an empty line; -g: on dim Grit; -g-up: on bright Grit; -up: the tally is full; -m, -m-up: the frame's metal (F3) */
+:root, .theme-dark { --hs-nl: #a27fe0; --hs-nl-g: #45227f; --hs-nl-g-up: #6f47c0; --hs-nl-up: #d3bcff; --hs-nl-m: #8a5fd6; --hs-nl-m-up: #d3bcff; --hs-nl-ln: #1b0d33; }
+.theme-light { --hs-nl: #7a52c4; --hs-nl-g: #45227f; --hs-nl-g-up: #b795f2; --hs-nl-up: #5a2fae; --hs-nl-m: #8a5fd6; --hs-nl-m-up: #4f2699; --hs-nl-ln: #1b0d33; }
+twod12-health .hs-nl { fill: var(--hs-nl); }
+twod12-health .hs-nlg { fill: var(--hs-nl-g); }
+twod12-health .hs-loud .hs-nlg { fill: var(--hs-nl-g-up); }
+twod12-health .hs-nlu { fill: var(--hs-nl-up); }
+twod12-health .hs-nlt { fill: var(--hs-track); }
+twod12-health .hs-nlr { fill: none; stroke: var(--hs-nl-up); }
+twod12-health .hs-nlm { fill: var(--hs-nl-m); }
+twod12-health .hs-nlmu { fill: var(--hs-nl-m-up); }
+twod12-health .hs-nlmf { fill: var(--hs-nl-ln); }
+twod12-health .hs-nlmh { fill: none; stroke: white; stroke-width: 1; opacity: .45; }
+twod12-health .hs-nlms { fill: none; stroke: var(--hs-nl-ln); stroke-width: 1; opacity: .7; }
+/* the symbols' sheet shows both looks at once: each bar keeps its own look's colors (the same values as tokens.css and look-classic-tokens.css) */
+twod12-health[data-look="modern"] { --hs-v: #b63f36; --hs-r: #4a78c4; --hs-track: #14110e; --hs-line: #8d7650; }
+twod12-health[data-look="classic"] { --hs-v: #a3211c; --hs-r: #2746b4; --hs-track: #0b0a09; --hs-line: #000; }
+.theme-light twod12-health[data-look="modern"] { --hs-v: #a63a33; --hs-r: #3b63a8; --hs-track: #e9dfc9; --hs-line: #8a6c3a; }
+.theme-light twod12-health[data-look="classic"] { --hs-track: #d8ccb0; --hs-line: #3a2a18; }
+/* F1: the words keep a rim of what is behind the stripes */
+twod12-health .hs-t.hl { paint-order: stroke; stroke-width: 3.6px; stroke-linejoin: round; }
+twod12-health .hs-t.off.hl { stroke: var(--hs-track); }
+twod12-health .hs-t.on-g.hl { stroke: var(--hs-g); }
+twod12-health .hs-loud .hs-t.on-g.hl { stroke: var(--hs-g-up); }
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; }
+:where(button) { font: inherit; }
+body { background: var(--ui-bg); color: var(--ui-ink); font: 400 15px/1.4 var(--ui-font-body); }
+.pg { width: 1400px; margin: 0 auto; padding: 0 20px 40px; }
+.bar { position: sticky; top: 0; z-index: 90; display: flex; align-items: center; gap: 12px; margin: 0 -20px; padding: 10px 20px; background: var(--ui-bg); border-bottom: 1px solid var(--ui-rule-gold); }
+.pg h1 { margin: 0 auto 0 0; font: 700 23px/1.2 var(--ui-font-display); color: var(--ui-gold); }
+.pg h2 { margin: 26px 0 8px; font: 700 19px/1.25 var(--ui-font-display); color: var(--ui-gold); }
+.pb { height: 32px; margin-left: -1px; padding: 0 12px; border: 1px solid var(--ui-btn-secondary-border); background: var(--ui-btn-secondary-bg); color: var(--ui-ink); font: 600 14px/1 var(--ui-font-body); cursor: pointer; }
+.pb[aria-pressed="true"] { background: var(--ui-btn-primary-bg); border-color: var(--ui-rule-gold); color: var(--ui-btn-primary-ink); }
+.pb:focus-visible { outline: 2px solid var(--ui-gold); outline-offset: 2px; }
+.intro { margin: 12px 0 0; max-width: 980px; }
+.g3 { display: grid; grid-template-columns: 150px repeat(3, minmax(0, 1fr)); gap: 9px 22px; align-items: center; }
+.g3 .hd { align-self: end; font: 700 17px/1.25 var(--ui-font-display); color: var(--ui-gold); }
+.g3 .hd small { display: block; font: 400 14px/1.35 var(--ui-font-body); color: var(--ui-ink); }
+.st { font-weight: 600; line-height: 1.25; } .st small { display: block; font-size: 13.5px; font-weight: 400; color: var(--ui-mute); }
+.tks { display: grid; grid-template-columns: 110px repeat(7, minmax(0, 1fr)); gap: 0; align-items: stretch; }
+.tks > .st { align-self: center; padding-right: 10px; } .tks > .cap { padding: 0 0 4px 8px; font-size: 14px; }
+.map { position: relative; display: flex; align-items: flex-start; justify-content: center; gap: 10px; padding: 10px 4px 26px; background: #7b7a6c; background-image: linear-gradient(#0002 1px, transparent 1px), linear-gradient(90deg, #0002 1px, transparent 1px); background-size: 50px 50px; border-right: 1px solid #0004; border-bottom: 1px solid #0004; }
+.tk { position: relative; flex: none; width: var(--s); height: var(--s); } .tk + .tk { margin-top: 50px; }
+.tk > .art { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 1px solid #1a1510; }
+.tk > .hb { position: absolute; left: -2%; top: 86%; max-width: none; }
+.tk > .rib { position: absolute; left: 50%; top: 70%; transform: translate(-50%, -50%) scale(var(--k)); padding: 0 5px; border: 1.2px solid var(--b); border-radius: 2.5px; background: var(--g); color: var(--c); font: 800 8.8px/13px var(--ui-font-body); letter-spacing: .5px; white-space: nowrap; }
+.pl > div { display: grid; grid-template-columns: 556px 261px 300px; gap: 0 60px; align-items: start; margin-bottom: 22px; }
+.pl > div > h3 { grid-column: 1 / -1; margin: 0; font: 700 17px/1.25 var(--ui-font-display); color: var(--ui-gold); }
+.cap { margin: 4px 0 8px; font-size: 14px; color: var(--ui-mute); }
+/* the game's pieces out of their windows */
+.pg .blk .twod12.sheet.pcs.ps2 { height: auto; min-height: 0; display: block; overflow: visible; padding: 0; } .pg .blk .twod12-actor.themed { width: auto; min-width: 0; padding: 0; overflow: visible; }
+.pg .hudw.twod12-hud { position: static; display: block; width: 261px; height: auto; min-height: 0; padding: 0; margin: 0; border: 0; background: none; box-shadow: none; transform: none; } .hudw .h3-id { width: 261px; border: 1px solid var(--ui-rule-gold); }
+.trk { width: 300px; } .trk .twod12-ctw { background: var(--ui-bg); }
+.g3[data-part="hud"] > twod12-health { max-width: 239px; } .g3[data-part="row"] > twod12-health { max-width: 224px; }
+.ics { display: grid; grid-template-columns: 196px 116px 236px 236px 262px 262px; gap: 8px 10px; align-items: center; } .ics > .cap { margin: 0; } .ics .st small { font-size: 13px; color: var(--ui-ink); }
+.big2 { display: flex; gap: 8px; } .big2 img { width: 54px; height: 54px; } .two { display: grid; gap: 6px; } .ics .map { padding: 6px 2px 22px; background-position: 0 -10px; } .ics .tk + .tk { margin-top: 44px; }
+.ct-res.nl { margin-left: 2px; } .twod12-ct .ct-res.nl b { color: var(--ui-ink); }
