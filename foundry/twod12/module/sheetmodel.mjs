@@ -145,14 +145,15 @@ export const toDown = (pool, damage) => Math.max(0, (Number(pool) || 0) - (Numbe
 
 /**
  * Book, Chapter 4, Going Down: the Down state from the damage, or the condition the creature already has. s: { pool, totalDamage, nonlethal,
- * bodyDamage, mindDamage }; statuses: a Set of status ids. Returns { down, state, kind, check, note } or { down: false }.
+ * bodyDamage, mindDamage }; statuses: a Set of status ids; npc: an NPC dies or falls Unconscious (healthboxes.mjs npcDownWord). Returns { down, state, kind, check, note } or { down: false }.
  *   kind: "dying" | "shattered" | "" (the Table and the end-of-turn Check go with it); check: "Body" | "Mind" | "".
  */
-export function downState(s = {}, statuses = new Set()) {
+export function downState(s = {}, statuses = new Set(), npc = false) {
   const pool = Number(s.pool) || 0, dmg = Number(s.totalDamage) || 0;
   if (!(s.handStates ? s.atZero : pool > 0 && dmg >= pool)) return { down: false };   // v0.1.52: handStates, set by hand
   const has = k => !!statuses?.has?.(k);
   const out = (state, kind = "", note = "") => ({ down: true, state, kind, check: kind === "dying" ? "Body" : kind === "shattered" ? "Mind" : "", note });
+  if (npc) { const word = npcDownWord(s, statuses); return out(word, "", word === npcDownWord(s) ? s.zeroState || "" : ""); }
   if (s.handStates && has("dead")) return out("Dead");
   const hit = "Damage while fighting: a Body Check (Vigor damage) or a Mind Check (Resolve damage).";
   if (has("dying")) return out("Dying", "dying", has("unconscious") ? "Collapsed (Unconscious). End of turn: a Body Check." : `Keep fighting, or collapse (Unconscious). ${hit}`);
@@ -201,7 +202,7 @@ export function apPips(ap, regained, slowed = 0) {
 }
 
 /** How a Reaction's cost is paid: the Reaction Point first, the rest from the AP (moved here from combat.mjs in v0.0.297; combat.mjs re-exports it). */
-import { boxesOf, statesOf, nonlethalFull } from "./healthboxes.mjs";   // the three boxes (the trial of 2026-12-31)
+import { boxesOf, statesOf, nonlethalFull, npcDownWord } from "./healthboxes.mjs";   // the three boxes (the trial of 2026-12-31)
 import { payReaction } from "./roundrules.mjs";   // v0.0.365 (SIM-1): the rule itself is in roundrules.mjs (pure, shared with the automated playtest environment)
 export { payReaction };
 /**
