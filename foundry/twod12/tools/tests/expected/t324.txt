@@ -4,24 +4,24 @@ Archer: high 24 / low 12 | Rally 5
 the book: true true true true
 --- 2. the creatures (book/cards/stage0/bestiary.json and the sheets)
 Goblin Sneak: 3 ticks
-   Shiv: - / [V] 1d10 Pi / [V] 1d12+1 Pi | Critical [V] 1d10! Pi.
+   Shiv: - / [V] 1d4+3 Pi / [V] 1d4+5 Pi | Critical [V] 1d10! Pi.
    Jeer: - / [R] 1d10 Ps / [R] 1d10 Ps | Critical [R] 1d10! Ps.
-   Knife in the Back: - / [V] 1d12+5 Pi / [V] 1d12+11 Pi
+   Knife in the Back: - / [V] 1d8+7 Pi / [V] 1d8+13 Pi
    Goblin Shriek: - / - / -
 Grave Wisp: Vigor 9 Resolve 15 (Health 24)
    Slipping Touch: - / [R] 1d10 Co / [R] 1d12+1 Co | Critical [R] 1d10! Co.
    Guttering Glance: - / [R] 1d10 Ps / [R] 1d10 Ps | Critical [R] 1d10! Ps.
-   Pass Through: - / [R] 1d10 Co / [R] 1d12+3 Co
+   Pass Through: - / [R] 1d6+2 Co / [R] 1d6+6 Co
    Dying Flare: [R] 1d10 Co / [R] 1d10 Co / -
 Orc Warrior: Vigor 31 Resolve 19 (Health 50)
    Hamstringing Axe: - / [V] 1d10!+1 Sl / [V] 1d12!+7 Sl | Critical [V] 1d10! Sl.
-   Barbed Javelin: - / [V] 1d10!+1 Pi / [V] 1d10!+1 Pi | Critical [V] 1d10! Pi. | Lingering 1d10
+   Barbed Javelin: - / [V] 1d6!+3 Pi / [V] 1d6!+3 Pi | Critical [V] 1d10! Pi. | Lingering 1d10
    Cleaving Arc: - / [V] 1d12+5 Sl / [V] 1d12+11 Sl
    Blood for Blood: - / - / -
 Ogre Chieftain: Vigor 61 Resolve 38 (Health 99)
-   Crushing Grip: - / [V] 1d10!+1 Bl / [V] 1d12!+7 Bl | Critical [V] 1d10! Bl.
+   Crushing Grip: - / [V] 1d8!+2 Bl / [V] 1d8!+9 Bl | Critical [V] 1d10! Bl.
    Roar: - / [R] 1d10!+1 Ps / [R] 1d10!+1 Ps | Critical [R] 1d10! Ps.
-   Great Sweep: - / [V] 1d12+5 Bl / [V] 1d12+11 Bl
+   Great Sweep: - / [V] 1d6+8 Bl / [V] 1d6+14 Bl
    Hurled Goblin: - / [V] 1d10!+1 Bl / [V] 1d12!+4 Bl
    Crack the Ground: [V] 2d12+17 Bl / [V] 1d12+9 Bl / -
    Backhand: - / - / - | Effect 1d6[body,blunt]
@@ -36,4 +36,4 @@ its Rally Point heal: true | refused: true | the book: true
 --- 6. the one-time migrations before v0.0.519 gone (F-033)
 files gone: migrater.mjs true, fxmigrate.mjs true, fixrules.mjs true
 settings left: none (of 20) | settingsmigrate.mjs retired in Pack 3: true | the new-world defaults: true
-the version: 0.1.63 | its changelog entry: true
+the version: 0.1.64 | its changelog entry: true

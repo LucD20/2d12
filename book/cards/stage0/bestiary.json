@@ -72,11 +72,11 @@
     },
     {
      "label": "Tier 2",
-     "text": "[V] 1 + 1d10! Pi."
+     "text": "[V] 3 + 1d6! Pi."
     },
     {
      "label": "Tier 3",
-     "text": "[V] 1 + 1d10! Pi; [[Lingering]] 1d10 Pi (Bo/In)."
+     "text": "[V] 3 + 1d6! Pi; [[Lingering]] 1d10 Pi (Bo/In)."
     },
     {
      "label": "Critical",
@@ -243,11 +243,11 @@
     },
     {
      "label": "Tier 2",
-     "text": "[V] 1d10 Pi."
+     "text": "[V] 3 + 1d4 Pi."
     },
     {
      "label": "Tier 3",
-     "text": "[V] 1 + 1d12 Pi."
+     "text": "[V] 5 + 1d4 Pi."
     },
     {
      "label": "Critical",
@@ -330,11 +330,11 @@
     },
     {
      "label": "Tier 2",
-     "text": "[V] 5 + 1d12 Pi."
+     "text": "[V] 7 + 1d8 Pi."
     },
     {
      "label": "Tier 3",
-     "text": "[V] 11 + 1d12 Pi."
+     "text": "[V] 13 + 1d8 Pi."
     }
    ],
    "foundry": {
@@ -527,11 +527,11 @@
     },
     {
      "label": "Tier 2",
-     "text": "[R] 1d10 Co."
+     "text": "[R] 2 + 1d6 Co."
     },
     {
      "label": "Tier 3",
-     "text": "[R] 3 + 1d12 Co."
+     "text": "[R] 6 + 1d6 Co."
     }
    ],
    "foundry": {
@@ -621,11 +621,11 @@
     },
     {
      "label": "Tier 2",
-     "text": "[V] 1 + 1d10! Bl."
+     "text": "[V] 2 + 1d8! Bl."
     },
     {
      "label": "Tier 3",
-     "text": "[V] 7 + 1d12! Bl; Grabbed."
+     "text": "[V] 9 + 1d8! Bl; Grabbed."
     },
     {
      "label": "Critical",
@@ -708,11 +708,11 @@
     },
     {
      "label": "Tier 2",
-     "text": "[V] 5 + 1d12 Bl."
+     "text": "[V] 8 + 1d6 Bl."
     },
     {
      "label": "Tier 3",
-     "text": "[V] 11 + 1d12 Bl."
+     "text": "[V] 14 + 1d6 Bl."
     }
    ],
    "foundry": {
@@ -1074,11 +1074,11 @@
     },
     {
      "label": "Tier 2",
-     "text": "[V] 1d10 Sl."
+     "text": "[V] 1 + 1d8 Sl."
     },
     {
      "label": "Tier 3",
-     "text": "[V] 1 + 1d12 Sl."
+     "text": "[V] 3 + 1d8 Sl."
     },
     {
      "label": "Critical",
@@ -1115,11 +1115,11 @@
     },
     {
      "label": "Tier 2",
-     "text": "[R] 1d10 Fi."
+     "text": "[R] 3 + 1d4 Fi."
     },
     {
      "label": "Tier 3",
-     "text": "[R] 1 + 1d12 Fi."
+     "text": "[R] 3d4 Fi."
     },
     {
      "label": "Critical",
@@ -1343,11 +1343,11 @@
     },
     {
      "label": "Tier 2",
-     "text": "[R] 1d10! Ps."
+     "text": "[R] 1 + 1d8! Ps."
     },
     {
      "label": "Tier 3",
-     "text": "[R] 4 + 1d12! Ps; Half-Blinded (EoT)."
+     "text": "[R] 6 + 1d8! Ps; Half-Blinded (EoT)."
     },
     {
      "label": "Critical",
@@ -1522,11 +1522,11 @@
     },
     {
      "label": "Tier 2",
-     "text": "[V] 1d10! Pi."
+     "text": "[V] 2 + 1d6! Pi."
     },
     {
      "label": "Tier 3",
-     "text": "[V] 4 + 1d12! Pi."
+     "text": "[V] 7 + 1d6! Pi."
     },
     {
      "label": "Critical",
@@ -1563,11 +1563,11 @@
     },
     {
      "label": "Tier 2",
-     "text": "[V] 1d10! Fi."
+     "text": "[V] 2d4! Fi."
     },
     {
      "label": "Tier 3",
-     "text": "[V] 4 + 1d12! Fi; Lingering [V] 1d4 Fi (Bo/In)."
+     "text": "[V] 3 + 2d6! Fi; Lingering [V] 1d4 Fi (Bo/In)."
     },
     {
      "label": "Critical",
@@ -1612,7 +1612,7 @@
     },
     {
      "label": "Tier 3",
-     "text": "[V] 2d6! Bl; Prone."
+     "text": "[V] 4 + 1d6! Bl; Prone."
     }
    ],
    "foundry": {
@@ -1698,11 +1698,11 @@
     },
     {
      "label": "Tier 2",
-     "text": "[V] 1 + 1d10! Fi."
+     "text": "[V] 1d6! + 1d4! Fi."
     },
     {
      "label": "Tier 3",
-     "text": "[V] 7 + 1d12! Fi."
+     "text": "[V] 7 + 1d6! + 1d4! Fi."
     },
     {
      "label": "Critical",
@@ -1740,11 +1740,11 @@
     },
     {
      "label": "Tier 2",
-     "text": "[R] 1 + 1d10! Sl."
+     "text": "[R] 3 + 1d6! Sl."
     },
     {
      "label": "Tier 3",
-     "text": "[R] 7 + 1d12! Sl; Daunted of the templar (EoT)."
+     "text": "[R] 10 + 1d6! Sl; Daunted of the templar (EoT)."
     },
     {
      "label": "Critical",
@@ -1825,11 +1825,11 @@
     },
     {
      "label": "Tier 1",
-     "text": "[V] 13 + 2d12 Fi."
+     "text": "[V] 12 + 4d6 Fi."
     },
     {
      "label": "Tier 2",
-     "text": "[V] 9 + 1d12 Fi."
+     "text": "[V] 5 + 3d6 Fi."
     },
     {
      "label": "Tier 3",
@@ -1922,11 +1922,11 @@
     },
     {
      "label": "Tier 2",
-     "text": "[V] 1d10 Pi."
+     "text": "[V] 2 + 1d6 Pi."
     },
     {
      "label": "Tier 3",
-     "text": "[V] 1 + 1d12 Pi; Prone."
+     "text": "[V] 4 + 1d6 Pi; Prone."
     },
     {
      "label": "Critical",
@@ -2020,11 +2020,11 @@
     },
     {
      "label": "Tier 2",
-     "text": "[V] 5 + 1d12 Pi."
+     "text": "[V] 1 + 3d6 Pi."
     },
     {
      "label": "Tier 3",
-     "text": "[V] 11 + 1d12 Pi."
+     "text": "[V] 7 + 3d6 Pi."
     }
    ],
    "foundry": {

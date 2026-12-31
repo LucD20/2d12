@@ -11,10 +11,10 @@ await K.start([pr, 5, 5], [dur, 9, 5], [near, 7, 5], [far, 5, 8], [caster, 8, 8]
 // ---- 1: Word of Ash, used and applied
 const speak = async tier => { const r0 = K.resolveLost(dur), v0 = K.vigorLost(dur), [m] = await K.act(pr, "Word of Ash", [dur], tier), d = await K.rollDamage(m); await K.applyAll(d); return { sub: K.dmgOf(d).groups[0].comps.map(c => `${c.pool} ${c.sub}`).join(), r: K.resolveLost(dur) - r0, v: K.vigorLost(dur) - v0 }; };
 const two = await speak(2);
-check("Tier 2: its damage is Psychic and lands on Resolve, nothing on Vigor", two.sub === "M Ps" && two.r === 1 && two.v === 0, two);   // every die rolls 1: 1d10
+check("Tier 2: its damage is Psychic and lands on Resolve, nothing on Vigor", two.sub === "M Ps" && two.r === 2 && two.v === 0, two);   // every die rolls 1: 1 + 1d8!
 check("a Tier 2 gives no Half-Blinded", !K.fx(dur, "Half-Blinded"), dur.effects.map(e => e.name));
 const three = await speak(3), hb = K.fx(dur, "Half-Blinded");
-check("Tier 3: [R] Psychic again (4 + 1d12)", three.sub === "M Ps" && three.r === 5 && three.v === 0, three);
+check("Tier 3: [R] Psychic again (6 + 1d8!)", three.sub === "M Ps" && three.r === 7 && three.v === 0, three);
 check("and Durnik is Half-Blinded (EoT) by the priest", !!hb && hb.origin === pr.uuid && hb.flags.twod12.duration.until === "endOfTurn", dur.effects.map(e => [e.name, e.flags.twod12.duration]));
 K.ash.turnOf(dur); await K.endTurn();
 check("it ends with his turn", !K.fx(dur, "Half-Blinded"), dur.effects.map(e => e.name));

@@ -52,7 +52,7 @@ await aco.update({ "system.damage.bodyLethal": 0 }); await syl.token.update({ x:
 K.ash.turnOf(aco); await K.fresh(aco);
 await dur.token.update({ x: 700, y: 500 }, { twod12Move: "undo" });
 const [toss] = await K.act(aco, "Ember Toss", [dur], 2); await K.applyAll(await K.rollDamage(toss));
-check("Ember Toss, applied: Durnik loses Resolve and no Vigor", K.resolveLost(dur) === 1 && K.vigorLost(dur) === 0, dur.system.damage);
+check("Ember Toss, applied: Durnik loses Resolve and no Vigor", K.resolveLost(dur) === 4 && K.vigorLost(dur) === 0, dur.system.damage);
 
 // ---- 4: the Wolf's Bite
 await wolf.token.update({ x: 800, y: 500 }, { twod12Move: "undo" }); K.ash.turnOf(wolf); await K.fresh(wolf);
