@@ -37,9 +37,7 @@ console.log("--- 4. Feint: 1 Boon on a Tier 2, 2 Boons on a Tier 3");
 const FX = await import(ROOTURL + "module/effects.mjs");
 const made = [];
 const pc = { uuid: "A.d", name: "Durgan", isOwner: true, effects: [], createEmbeddedDocuments: async (t, docs) => { made.push(...docs); return docs; } };
-// v0.0.683: Feint's Boon is the Effect item "Feint (Boon)": 1 Boon, Boons by its value (the Tier 3's chip gives value 2)
-{ const fs = await import("node:fs"); const F0 = JSON.parse(fs.readFileSync(new URL("packs/_source/effects/feint-boon.effect.json", ROOTURL), "utf8")); const r0 = F0.system.rules[0];
-  console.log(`the Effect: ${F0.system.description.replace(/<[^>]+>/g, "")} | Boons ${r0.boonsAndBanes.boons}, by its value ${!!r0.boonsAndBanes.timesValue} | Favored ${!!r0.boonsAndBanes.favored} | when ${JSON.stringify(r0.when ?? [])}`); }
+// v0.1.55: Feint's Boon is a @Boon of its Tiers: 1 or 2, against the target
 const BD = (await import(ROOTURL + "module/basic-data.mjs")).BASIC_ACTIONS.feint.versions[0];
 console.log("the card:", BD.x2, "|", BD.x3);
 

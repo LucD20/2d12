@@ -1,0 +1,9 @@
+ok   nobody, a web, one holder: no Banes
+ok   the same holder twice is one
+one holder: no line
+ok   one holder: no line in the roll
+ok   two holders: 2 Banes, with no name
+ok   three holders: 4
+ok   an ally who frees them takes the same
+ok   a success ends every hold, a failure none
+VERDICT auto-pass (7 ok, 0 failed, 0 for Lucas's eyes)

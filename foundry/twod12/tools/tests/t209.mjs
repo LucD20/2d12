@@ -51,7 +51,7 @@ console.log("--- who is offered (tokens on the map)");
 globalThis.canvas = { ready: true, grid: { size: 100, isSquare: true }, tokens: { placeables: [] } };
 const mkItem = (id, name, sys) => ({ id, name, type: "action", getFlag: () => undefined, system: { reaction: true, reactionKind: "interrupt", reactsTo: "target", distance: "", frequency: "atwill", traits: new Set(), versions: [{ ap: 1 }], ...sys } });
 const mkTok = (id, name, x, disp, items, more = {}) => { const t = { id, name, document: { id, uuid: `Scene.s.Token.${id}`, x: x * 100, y: 0, width: 1, height: 1, disposition: disp, hidden: false }, setTarget() {} }; t.actor = { documentName: "Actor", uuid: `Actor.${id}`, name, type: "character", system: {}, statuses: new Set(), itemTypes: { action: items }, items: { get: i => items.find(x => x.id === i) }, getFlag: () => undefined, getActiveTokens: () => [t], testUserPermission: (u) => u.id === (more.owner ?? "gm"), ...more.actor }; return t; };
-const paladin = mkTok("pal", "Nari", 2, 1, [mkItem("sof", "Shield", { trigger: { moment: "damage", when: ["source:trait:strike", { or: ["target:is:self", { and: ["target:ally", { atMost: ["target:distance", 5] }] }] }] } }), mkItem("rbk", "Rebuke", { trigger: { moment: "actionRoll", when: ["action:trait:strike", "target:ally"] }, reactsTo: "user", reactionKind: "trigger", distance: "5" }), mkItem("di", "Interv", { trigger: { moment: "damage", when: [{ or: ["target:is:self", { and: ["target:ally", { atMost: ["target:distance", 5] }] }] }, "target:becomes:down"] }, frequency: "daily" })], { owner: "p1" });
+const paladin = mkTok("pal", "Nari", 2, 1, [mkItem("sof", "Shield", { trigger: { moment: "damage", when: ["source:trait:strike", { or: ["target:is:self", { and: ["target:ally", { atMost: ["target:distance", 5] }] }] }] } }), mkItem("rbk", "Test Card 97", { trigger: { moment: "actionRoll", when: ["action:trait:strike", "target:ally"] }, reactsTo: "user", reactionKind: "trigger", distance: "5" }), mkItem("di", "Interv", { trigger: { moment: "damage", when: [{ or: ["target:is:self", { and: ["target:ally", { atMost: ["target:distance", 5] }] }] }, "target:becomes:down"] }, frequency: "daily" })], { owner: "p1" });
 const archer = mkTok("arc", "Lana", 9, 1, [mkItem("cs", "Shot", { trigger: { moment: "damage", when: ["source:trait:strike", "target:ally", { atMost: ["target:distance", 10] }] }, reactsTo: "user" })], { owner: "p2" });
 const ally = mkTok("kry", "Krysta", 0, 1, []);
 const bandit = mkTok("ban", "Bandit", 1, -1, [mkItem("bw", "Bulwark", { trigger: { moment: "damage", when: ["source:trait:strike", "target:ally", { atMost: ["target:distance", 5] }] } })]);
@@ -157,13 +157,14 @@ console.log("v0.0.274: a new Move Action, a new key (Opportunity Attack again af
 
 console.log("--- the eight cards' moments (book texts unchanged)");
 const CG = await import(ROOTURL + "tools/cardgen.mjs");
-const cards = f => JSON.parse(fs.readFileSync(ROOT + "../../book/cards/" + f, "utf8")).cards;
-const all = [...cards("paladin.json"), ...cards("archer.json"), ...cards("basic-actions.json"), ...cards("set-aside/talents.json")];   // Opportunity Attack: set-aside/talents.json since the cleanup audit
-// v0.0.771 (stage 7b): the old cards (book/cards/paladin.json, archer.json, set aside) carry no trigger: only the stage 0 cards were rewritten (t518)
+const { MADE_UP_CARDS } = await import("./_made-up-cards.mjs");
+const cards = f => MADE_UP_CARDS[f] ?? JSON.parse(fs.readFileSync(ROOT + "../../book/cards/" + f, "utf8")).cards;
+const all = [...cards("paladin"), ...cards("archer"), ...cards("basic-actions.json"), ...cards("talents")];
+// v0.0.771 (stage 7b): the made-up cards carry no trigger: only the stage 0 cards were rewritten (t518)
 const show = (name, sys) => `${name}: ${JSON.stringify(sys.trigger ?? null)} on ${sys.reactsTo ?? "-"} (${sys.reactionKind})`;
-for (const n of ["Divine Intervention", "Shield of Faith", "Bulwark of Faith", "Covering Shot", "Rebuke", "Overwatch", "Opportunity Attack"]) console.log(show(n, CG.cardSystem(all.find(c => c.name === n), x => x)));
-const step = CG.inlineCards(all.find(c => c.name === "Beacon")).find(c => c.name === "Beacon's Step");
-console.log(show("Beacon's Step", CG.cardSystem(step, x => x)));
+for (const n of ["Test Card 34", "Test Card 109", "Test Card 15", "Test Card 27", "Test Card 97", "Test Card 85", "Test Card 83"]) console.log(show(n, CG.cardSystem(all.find(c => c.name === n), x => x)));
+const step = CG.inlineCards(all.find(c => c.name === "Test Card 08")).find(c => c.name === "Test Card 08's Step");
+console.log(show("Test Card 08's Step", CG.cardSystem(step, x => x)));
 const { BASIC_ACTIONS } = await import(ROOTURL + "module/basic-data.mjs");
 const { OA, OA_IS_BASIC } = await import("./oa-card.mjs");   // v0.0.407: set aside
 console.log("the card (set aside) carries no trigger (v0.0.771):", JSON.stringify(OA.trigger ?? null), "| no longer a Basic Action:", !OA_IS_BASIC);

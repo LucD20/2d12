@@ -9,12 +9,12 @@ globalThis.Hooks = { on() {}, once() {} }; globalThis.game = { settings: { get: 
 const G = await import(ROOTURL + "module/gen.mjs");
 console.log("--- the Boons as buttons");
 for (const t of ["[V] 1d4 Pi; 1 Bane (Pressure) on its next roll.", "Allies within 5 squares gain 1 Boon (Support) on their next [Weapon] Action.", "2 Boons (Field) on your next roll.", "2 Field Boons on your next roll. (the old order, still read)", "a Support Boon on the roll (no number: words)"]) console.log(" ", G.convertEffects(t));
-const C = await import(ROOTURL + "tools/content.mjs");
-// the Bestiary's rebuild (2026-11-25): the old Goblin Sneak's and Ogre Chieftain's cards left the packs; OLD_CLASS_DOCS keeps them for this machinery
-const act = (npc, n) => (C.actors.find(a => a.name === npc).items.find(i => i.name === n) ?? C.OLD_CLASS_DOCS.find(i => i.name === n)).system.versions[0];
-console.log("Dirty Trick, Tier 2:", act("Goblin Sneak", "Dirty Trick").x2, "| Rally the Tribe:", act("Ogre Chieftain", "Rally the Tribe").effects);
+const C = await import(ROOTURL + "tools/tests/_made-up.mjs");
+// the Bestiary's rebuild (2026-11-25): the old Goblin Sneak's and Ogre Chieftain's cards left the packs; MADE_UP_MORE keeps them for this machinery
+const act = (npc, n) => (C.actors.find(a => a.name === npc).items.find(i => i.name === n) ?? C.MADE_UP_MORE.find(i => i.name === n)).system.versions[0];
+console.log("Test Card 32, Tier 2:", act("Goblin Sneak", "Test Card 32").x2, "| Test Card 95:", act("Ogre Chieftain", "Test Card 95").effects);
 const inl = src("module/inline.mjs"), bon = src("module/bonus.mjs"), eff = src("module/effects.mjs");
-console.log("next:roll read:", inl.includes('key === "next") cfg.next'), "| stored as theyRoll (v0.0.750):", eff.includes('cfg.next === "roll" && !traits.length ? { theyRoll: true }'),
+console.log("next:roll read:", inl.includes('key === "next") cfg.next'), "| stored as theyRoll (v0.0.750):", eff.includes('cfg.next === "roll" && !uw.length ? { theyRoll: true }'),
   "| spent only by a roll:", bon.includes('if (r === true && rolled) return true;'), "| a Save or Check spends it:", (inl.match(/expireOnUse\(actor, (?:new Set\(\["__save", [^\n]*?\]\)|chipTraits\("ShakeOff", cfg, key\)|rollTr), new Set\(\), \{ rolled: true, /g) ?? []).length === 4,
   "| an Action's roll:", src("module/actions.mjs").includes("kept, { rolled, targetUuids: targetActorUuids, use: true, ...used })"), "| a Move doesn't:", src("module/move.mjs").includes('expireOnUse(c.actor, new Set(["move"]), new Set(), { use: true, ...dragUse(c.actor, spent ? 1 : 0) }).catch'));
 console.log("--- the Save Action's Nonlethal switch");

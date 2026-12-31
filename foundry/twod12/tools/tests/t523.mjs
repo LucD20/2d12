@@ -1,6 +1,6 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t523.mjs)
 // v0.0.773 (merged from pack-log-reader, its v0.0.757) (Lucas, 2026-12-14: the log reader, step 1 of the new SIM): the Encounter Log keeps the fight's map (mapexport.mjs) in its archive
-// and its JSON, in the SIM's text format ("#" wall or solid Tile, "~" Difficult Terrain, "." open), so book/ruler/sim/logreader.mjs can read it.
+// and its JSON, in the SIM's text format ("#" wall or solid Tile, "~" Difficult Terrain, "." open), so book/ruler/logs/logreader.mjs can read it.
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 const ROOTURL = new URL("../../", import.meta.url).href, ROOT = fileURLToPath(ROOTURL);

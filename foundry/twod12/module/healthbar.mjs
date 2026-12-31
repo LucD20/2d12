@@ -59,12 +59,12 @@ export function planHealthBar(sys = {}, statuses = new Set(), w = 100) {
 
   const has = k => !!statuses?.has?.(k);
   const dead = has("dead");
-  const down = !dead && (bdt + mdt > 0) && total >= pool;
+  const down = !dead && (sys?.handStates ? !!sys.atZero : (bdt + mdt > 0) && total >= pool);   // v0.1.52: set by hand
   // the Bestiary's rebuild (2026-11-25): a Minion's bar is its ticks (bdt is its ticks, its damage the ticks lost); at 1 tick left it counts as
   // Bloodied or Strained (data.mjs, roundrules.mjs minionState)
   const minion = !!sys?.isMinion;
-  const bloodied = !dead && (minion ? !!sys.bloodied : bdt > 0 && vTot >= bdt);
-  const strained = !dead && (minion ? !!sys.strained : mdt > 0 && rTot >= mdt);
+  const bloodied = !dead && (minion || sys?.handStates ? !!sys.bloodied : bdt > 0 && vTot >= bdt);
+  const strained = !dead && (minion || sys?.handStates ? !!sys.strained : mdt > 0 && rTot >= mdt);
 
   let downState = null;
   if (down) {

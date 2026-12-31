@@ -1,4 +1,4 @@
-// The map model (pack E2, 2026-10-29): positions on a square grid for the fights of spec.mjs, so movement and the conditions that act on it
+// The map model (pack E2, 2026-10-29): positions on a square grid for the fights of spec.mjs (the old SIM, archive/ruler-old/sim-2026-12/), so movement and the conditions that act on it
 // (Hindered, Immobilized, Prone, Slowed, Pushed, Pulled, Slid, Evade, Cover, range, Engaged) change what happens and can be priced (econ.mjs).
 // The book's rules it follows (Chapter 3 unless said): distances count every second diagonal as 2; Engaged = adjacent to an enemy; a [Ranged]
 // Action takes 2 Banes while you are Engaged and 1 Field Bane against a creature Engaged with someone else; Cover: a creature on the line from
@@ -11,7 +11,7 @@
 // Engaged's 2 Banes have no name, so they add on top); **Cover** is Low 1 / Medium 2 Field Banes and **High cover makes the roll Doomed** with no
 // Field Banes from the Cover (`map cover 2% 3, ...` draws it; the open field's default draws none); **Flanking** is 1 Field Boon per other flanker,
 // the cancels first (each ally of the target that threatens the flanker), then the limit of 2.
-// What it leaves out: walls and Line of Effect (an open field), Difficult Terrain, Collision, Large creatures, elevation (SIM-2: book/sim-brief.md).
+// What it leaves out: walls and Line of Effect (an open field), Difficult Terrain, Collision, Large creatures, elevation (SIM-2: archive/ruler-old/sim-2026-12/sim-brief.md).
 // This file has no import from spec.mjs: spec.mjs calls it and passes what it needs (W.hooks). The rules of the dice come from the system's calc.mjs.
 const C = await import(new URL("../../foundry/twod12/module/calc.mjs", import.meta.url).href);
 const GR = await import(new URL("../../foundry/twod12/module/gridrules.mjs", import.meta.url).href);   // SIM-2: Line of Effect and Cover by corners, a step's cost, Collision

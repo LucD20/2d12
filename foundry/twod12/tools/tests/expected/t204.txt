@@ -1,8 +1,8 @@
-Overwatch: no Use button true | fx [{"uuid":"{{fx:Overwatch (Weapon Attack)}}","mode":"auto"}] | rank mithril
-Deathmark: no Use button true | fx [] | rank diamond
-Open Season: no Use button true | fx [{"uuid":"{{fx:Open Season (Weapon Attack)}}","mode":"auto"}] | rank diamond
-Aim: no Use button true | fx [{"uuid":"{{fx:Aim (Weapon Attack, 1 Boon)}}","mode":"auto"}] | rank mithril
-Covering Fire: no Use button true | fx [{"uuid":"{{fx:Covering Fire}}","mode":"auto"}] | rank gold | area kept true 3 rounds
-Overwatch's grant says its line on a Tier 2 or more: (build the packs)
-Covering Fire's Zone (v0.0.411: Difficult Terrain and Hazardous Terrain for enemies): ["onMap","enemies","enemies","2 + @origin.wpn"] | Deathmark's grant: (build the packs)
-the two that keep a Use chip (Charge: the At-will count and Battering Charge; Cut Through: on a Critical): true
+Test Card 85: no Use button true | fx [{"uuid":"{{fx:Test Card 85 (Weapon Attack)}}","mode":"auto"}] | rank mithril
+Test Card 31: no Use button true | fx [] | rank diamond
+Test Card 81: no Use button true | fx [{"uuid":"{{fx:Test Card 81 (Weapon Attack)}}","mode":"auto"}] | rank diamond
+Test Card 02: no Use button true | fx [{"uuid":"{{fx:Test Card 02 (Weapon Attack, 1 Boon)}}","mode":"auto"}] | rank mithril
+Test Card 26: no Use button true | fx [{"uuid":"{{fx:Covering Fire}}","mode":"auto"}] | rank gold | area kept true 3 rounds
+Test Card 85's grant says its line on a Tier 2 or more: (build the packs)
+Covering Fire's Zone (v0.0.411: Difficult Terrain and Hazardous Terrain for enemies): ["onMap","enemies","enemies","2 + @origin.wpn"] | Test Card 31's grant: (build the packs)
+the two that keep a Use chip (Charge: the At-will count and Test Card 07; Test Card 29: on a Critical): true

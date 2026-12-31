@@ -3,6 +3,8 @@
 // Ch. 1 a Resist split across both pools), asked of its owner. The card itself is drawn by chatcards.mjs.
 // Order per creature: the damage per subtype, then Resist / Weak / Immune (once per subtype per Action), then Guard, then Health.
 // A rider (a Tier's own effects, the "After the damage" chain) lands only if the damage did: more than 0 after Resist and Immune (Ch. 1 Riders).
+import { giveFx } from "./byhand.mjs";   // v0.1.52
+import { statesAuto } from "./autolevel.mjs";
 import { eotWord } from "./fxrules.mjs";   // v0.1.21
 import { stateLinesFor, moveAltFor, moveAddFor, isMoveAddLine } from "./statelines.mjs";   // the core rework batch 2 & 3
 import * as CC from "./chatcards.mjs";
@@ -314,9 +316,10 @@ async function applyRow(s, i, factor = 1, { ask = true, rerun = false, msgId = "
   const took = { B: buckets.B.l + buckets.B.n, M: buckets.M.l + buckets.M.n, ...(Number.isFinite(buckets.ticks) ? { ticks: buckets.ticks } : {}) };
   const bd = (Number(undo["system.damage.bodyLethal"]) || 0) + (Number(undo["system.damage.bodyNonlethal"]) || 0) + took.B, md = (Number(undo["system.damage.mindLethal"]) || 0) + (Number(undo["system.damage.mindNonlethal"]) || 0) + took.M;
   let bl = sys.bdt > 0 && bd >= sys.bdt, st = sys.mdt > 0 && md >= sys.mdt;
-  const down = sys.pool > 0 && (bd + md) >= sys.pool;
+  let down = sys.pool > 0 && (bd + md) >= sys.pool;
   // a Minion: Bloodied or Strained at 1 tick left, by the pools of that damage (roundrules.mjs minionState)
   if (sys.isMinion) { const R = await import("./roundrules.mjs"), ms = R.minionState({ max: sys.ticksMax ?? sys.pool, lost: bd + md, by: took.ticks ? `${a.B > 0 ? "B" : ""}${a.M > 0 ? "M" : ""}` : sys.tickBy }); bl = ms.bloodied; st = ms.strained; }
+  if (!statesAuto()) { bl = !!sys.bloodied; st = !!sys.strained; down = !!sys.atZero; }   // v0.1.52: as set by hand
   const landed = CC.riderLands(a.B + a.M);
   const firstTime = !r.applied?.ridersDone;
   const E = await import("./effects.mjs");
@@ -354,18 +357,19 @@ async function applyRow(s, i, factor = 1, { ask = true, rerun = false, msgId = "
     try { dmgLogId = (await enclog.logDamageCard({ act: s.actLog ?? "", ig: hadGuard ? ig0 : 0, named, origin: src, target: actor, v: took.B, r: took.M, raw: rawLog, reducedBy: redBy, reducedSource: protActor, reducedNote: redParts.join(", "), ally: isAlly, note: g.crit ? "Critical" : "", extras: s.extras ?? [], mods: cuts, ...(minion ? { ticks: took.ticks, ticksFrom: Math.max(rawPre, a.B + a.M) } : {}), ...enclog.explodedOf(g.comps), countDice: s.rows.findIndex(x => x.g === r.g) === i, at: s.logAt ?? null })) || "";   /* v0.0.631: logAt, a Lingering's turn */ } catch (e) { console.warn("twod12 | encounter dmg log", e); }
     if (netTot > 0) {
       try { await (await import("./damagelog.mjs")).logDamage({ originUuid: s.originUuid ?? "", originName: src?.name ?? s.name ?? "", targetName: r.name, targetUuid: r.uuid ?? "", amount: netTot }); } catch (e) { console.warn("twod12 | damage log", e); }
-      try { await D.applyDownEffects({ ...s, fx: g.fx }, actor, r.uuid); } catch (e) { console.warn("twod12 | Down effects", e); }
+      try { await D.applyDownEffects({ ...s, fx: g.fx }, actor, r.uuid, game.messages?.get?.(msgId) ?? null); } catch (e) { console.warn("twod12 | Down effects", e); }
       try { await (await import("./triggers.mjs")).runDamageTriggers(src, actor, r.uuid, comps, { from: { strike: !!s.strike, tier: Number(r.tier) || 0, traits: [...(s.traits ?? [])], direct: !s.indirect }, cause: origin.cause }); } catch (e) { console.warn("twod12 | triggers", e); }
     }
   }
   if (firstTime) {
+    const card = game.messages?.get?.(msgId) ?? null;   // v0.1.52: where what isn't given by itself is written
     const auto = (g.fx ?? []).filter(x => x.mode === "auto" && (!x.rider || landed)).map(x => x.uuid);
-    if (auto.length) await E.applyEffects(auto, [r.uuid], origin);
+    await giveFx(auto, [r.uuid], origin, null, { msg: card });
     // v0.0.418 (playtest 5, G1-G3: Brutal Swing's Prone, Dread Whisper's Dazed, Snap Shot's Hindered): the Tier's conditions, when its damage landed
     if (landed && (g.conds ?? []).length) {
       const { applyConditionChip } = await import("./inline.mjs");
       let user = null; try { const d = s.originUuid ? await fromUuid(s.originUuid) : null; user = d?.documentName === "Actor" ? d : d?.actor ?? null; } catch (e) { user = null; }
-      for (const chip of g.conds) { try { await applyConditionChip(chip, { targets: [{ uuid: r.uuid, name: r.name, crit: !!r.crit }], actor: user, attrVal: Number.isFinite(s.originMod) ? s.originMod : null, cause: origin.cause, echo: s.echo ?? 0, safe: !!s.safe }); } catch (e) { console.warn("twod12 | a Tier's condition", chip, e); } }
+      for (const chip of g.conds) { try { await applyConditionChip(chip, { targets: [{ uuid: r.uuid, name: r.name, crit: !!r.crit }], actor: user, attrVal: Number.isFinite(s.originMod) ? s.originMod : null, cause: origin.cause, echo: s.echo ?? 0, safe: !!s.safe, held: card }); } catch (e) { console.warn("twod12 | a Tier's condition", chip, e); } }
     }
     // v0.0.440 (Lucas, checklist: Seizing Cut "didn't slide automatically"): the Tier's forced movement, then the conditions written after it
     // the audit, C1-010 (book, Chapter 3): the Tier's, the Critical's and the Bloodied / Strained lines' movements of one kind are one, at the highest value
@@ -389,7 +393,7 @@ async function applyRow(s, i, factor = 1, { ask = true, rerun = false, msgId = "
           else if (pick === "slid") moveText = moveText.replace(new RegExp(`@Move\\[${cfg.kind}\\b`), "@Move[slid");
         }
         // the Bestiary's rebuild: the movement's Collision belongs to this Action (no second tick on a Minion it already ticked)
-        if (moveText) try { await D.withTickScope(s.srcId || "", () => runTierMove(moveText, { targets: [{ uuid: r.uuid, name: r.name, crit: !!r.crit }], actor: user, attrVal: Number.isFinite(s.originMod) ? s.originMod : null, message: game.messages?.get?.(s.srcId) ?? null })); } catch (e) { console.warn("twod12 | a Tier's movement", e); }
+        if (moveText) try { await D.withTickScope(s.srcId || "", () => runTierMove(moveText, { targets: [{ uuid: r.uuid, name: r.name, crit: !!r.crit }], actor: user, attrVal: Number.isFinite(s.originMod) ? s.originMod : null, message: game.messages?.get?.(s.srcId) ?? null, held: card })); } catch (e) { console.warn("twod12 | a Tier's movement", e); }
       }
     }
   }
@@ -431,14 +435,14 @@ async function runChainIn(s, idx, msg = null) {
       for (const t of texts) {
         try { (await import("./enclog.mjs")).logStateChange(a, a?.system?.bloodied ? "Bloodied" : "Strained", { cardLine: `${s.name}: ${String(t).replace(/@\w+\[[^\]]*\](\{([^}]*)\})?/g, (_, __, l) => l ?? "").trim()}`, line: true }); } catch (e) { /* no log */ }   // v0.0.582: the card's line, not a new state
         if (isMoveAddLine(t)) continue;   // already folded into the Tier's single forced movement in applyRow
-        try { await runAfter(withoutMoves(t, r.moved ?? []), { save: !!s.save, actor: user, targets: [{ uuid: r.uuid, name: r.name, tier: r.tier, crit: !!r.crit, comps: s.groups?.[r.g]?.comps ?? [], factor: Number(r.applied?.factor) || 1 }], attrVal: Number.isFinite(s.originMod) ? s.originMod : null, message: msg, echo: s.echo ?? 0, safe: !!s.safe }); }
+        try { await runAfter(withoutMoves(t, r.moved ?? []), { save: !!s.save, actor: user, targets: [{ uuid: r.uuid, name: r.name, tier: r.tier, crit: !!r.crit, comps: s.groups?.[r.g]?.comps ?? [], factor: Number(r.applied?.factor) || 1 }], attrVal: Number.isFinite(s.originMod) ? s.originMod : null, message: msg, byItself: true, echo: s.echo ?? 0, safe: !!s.safe }); }
         catch (e) { console.warn("twod12 | a Bloodied / Strained line", e); }
       }
     }
   }
   if (!s.after || !afterList.length) return;
   // pack TALENTS-PT: each target's damage as dealt (its group's components and the factor applied: Ricochet's half, bounce.mjs)
-  await runAfter(s.after, { save: !!s.save, actor: actor?.documentName === "Actor" ? actor : (actor?.actor ?? null), targets: afterList.map(r => ({ uuid: r.uuid, name: r.name, tier: r.tier, crit: !!r.crit, comps: s.groups?.[r.g]?.comps ?? [], factor: Number(r.applied?.factor) || 1 })), attrVal: Number.isFinite(s.originMod) ? s.originMod : null, areaPoint: s.areaPoint ?? null, message: msg, echo: s.echo ?? 0, safe: !!s.safe });
+  await runAfter(s.after, { save: !!s.save, actor: actor?.documentName === "Actor" ? actor : (actor?.actor ?? null), targets: afterList.map(r => ({ uuid: r.uuid, name: r.name, tier: r.tier, crit: !!r.crit, comps: s.groups?.[r.g]?.comps ?? [], factor: Number(r.applied?.factor) || 1 })), attrVal: Number.isFinite(s.originMod) ? s.originMod : null, areaPoint: s.areaPoint ?? null, message: msg, byItself: true, echo: s.echo ?? 0, safe: !!s.safe });
 }
 async function lockSource(s) {
   const src = s.srcId ? game.messages.get(s.srcId) : null;

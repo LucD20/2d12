@@ -11,8 +11,8 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | 05-characters.md | Chapter 5: Characters | core | Part II: Characters | 9.6 | 125 |
 | 06-basic-actions.md | Chapter 6: Basic Actions | core | Part III: Reference | 0.9 | 74 |
 | 07-traits.md | Chapter 7: Traits | core | Part III: Reference | 10.9 | 159 |
-| 08-conditions.md | Chapter 8: Conditions | core | Part III: Reference | 14.9 | 164 |
-| 09-glossary.md | Chapter 9: Glossary | core | Part III: Reference | 53.3 | 314 |
+| 08-conditions.md | Chapter 8: Conditions | core | Part III: Reference | 15.9 | 170 |
+| 09-glossary.md | Chapter 9: Glossary | core | Part III: Reference | 53.5 | 314 |
 | 10-magic.md | Chapter 10: Magic | core | Part IV: Magic | 16.7 | 294 |
 | 11-folk.md | Folk | folk |  | 4.1 | 100 |
 | 12-paladin.md | Paladin | paladin |  | 2.0 | 77 |
@@ -277,20 +277,20 @@ Open (to be decided) boxes: 156: "The list of Tags (Profane, Metal, Beast, Undea
 - 22:   ### Empowered
 - 29:   ### Exhausted
 - 49:   ### Grabbed
-- 73:   ### Half-Blinded
-- 77:   ### Hindered
-- 89:   ### Immobilized
-- 101:   ### Imperiled
-- 110:   ### Lingering
-- 120:   ### Pressed
-- 124:   ### Provoked
-- 128:   ### Prone
-- 137:   ### Quickened
-- 141:   ### Riled
-- 145:   ### Slowed
-- 151:   ### Staggered
-- 155:   ### Vulnerable
-- 161:   ### Winded
+- 79:   ### Half-Blinded
+- 83:   ### Hindered
+- 95:   ### Immobilized
+- 107:   ### Imperiled
+- 116:   ### Lingering
+- 126:   ### Pressed
+- 130:   ### Provoked
+- 134:   ### Prone
+- 143:   ### Quickened
+- 147:   ### Riled
+- 151:   ### Slowed
+- 157:   ### Staggered
+- 161:   ### Vulnerable
+- 167:   ### Winded
 
 Open (to be decided) boxes: 26: "How the die grows at later Stages is not written yet."
 

@@ -1,5 +1,5 @@
 {
- "_about": "The Weapon Techniques written in the card Structure (book/cards/card-structure.md): the two Basic bows (book/cards/bows-redesign.md) and the two Basic swords (book/cards/swords-redesign.md), decided with Lucas on 2026-11-16. THE BOOK reads these; Foundry reads these since pack F3 part 2 (v0.0.412) laid over ../gear.json (load.mjs FOUNDRY_OVERLAY: Skirmish Shot, Heartseeker, Guarded Cut and Reaping Sweep leave Foundry); the ruler still reads ../gear.json (its Skirmish Shot, Heartseeker, Guarded Cut and Reaping Sweep are set aside in the book) until the Foundry pass. 'weapon' names the Technique's weapon; 'mastery' the Mastery that unlocks it.",
+ "_about": "The Weapon Techniques written in the card Structure (book/cards/card-structure.md): the two Basic bows (book/cards/bows-redesign.md) and the two Basic swords (book/cards/swords-redesign.md), decided with Lucas on 2026-11-16. The book, Foundry (load.mjs loadFoundryCards) and the Ruler read these. 'weapon' names the Technique's weapon; 'mastery' the Mastery that unlocks it.",
  "structure": 2,
  "cards": [
   {
@@ -327,16 +327,16 @@
     "img": "icons/svg/shield.svg",
     "noOffhandBane": true,
     "automation": "gold",
-    "automationNote": "damage by Tier runs with no off-hand Bane; applies canonical Boss Punch (Boon) Effect (1 Boon on Tier 1, 2 Boons on Tiers 2 and 3).",
+    "automationNote": "damage by Tier runs with no off-hand Bane; you gain 1 Boon (Tier 1) or 2 (Tiers 2 and 3) on your next [Strike] Action against the target.",
     "version": {
      "sub": [
       [
        "gains 1 Boon.",
-       "@Effect[{{fx:Boss Punch (Boon)}}|who:targets|value:1]{gains 1 Boon}."
+       "@Boon[1|traits:strike|vs:target]{gains 1 Boon}."
       ],
       [
        "gains 2 Boons.",
-       "@Effect[{{fx:Boss Punch (Boon)}}|who:targets|value:2]{gains 2 Boons}."
+       "@Boon[2|traits:strike|vs:target]{gains 2 Boons}."
       ]
      ]
     }

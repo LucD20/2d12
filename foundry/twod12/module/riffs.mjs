@@ -74,16 +74,16 @@ function playRiff(side, name, result) {
 }
 
 /** The sounds of one roll: cue(name, opts) as playRollCue; result({ tier, crit }) when the total takes its color, giving how many ms it rings. */
-export function rollVoice(anim, msg = null) {
-  if (!guitarOn()) return { cue: playRollCue, result: r => { if (r?.crit) playRollCue("crit"); return 0; } };
+export function rollVoice(anim, msg = null, { guitar = guitarOn(), side: own = null } = {}) {   // guitar, side (v0.1.50): a sample's own
+  if (!guitar) return { cue: playRollCue, result: r => { if (r?.crit) playRollCue("crit"); return 0; } };
   loadRiffs();
-  const side = sideOfAnim(anim, msg);
+  const side = own ?? sideOfAnim(anim, msg);
   let n = 0;
   return {
     side,
     cue(cue, opts = {}) {
-      const own = cue === "bane" || cue === "explode" || cue === "dmgTotal";
-      if (!playRiff(side, riffFor(cue, { n: own ? n : ++n }), cue === "dmgTotal")) playRollCue(cue, opts);
+      const fixed = cue === "bane" || cue === "explode" || cue === "dmgTotal";
+      if (!playRiff(side, riffFor(cue, { n: fixed ? n : ++n }), cue === "dmgTotal")) playRollCue(cue, opts);
     },
     result({ tier = 0, crit = false } = {}) {
       const second = crit && !!critTurn[side];

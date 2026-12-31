@@ -7,8 +7,8 @@ const stub = () => { globalThis.foundry = { applications: { api: { DialogV2: { p
 const shown = []; let pick = "";
 const PICK = async o => { shown.push(`${o.text} [${o.options.map(x => x.l).join(", ")}]`); return pick; };   // v0.0.412: the pick window (was a DialogV2)
 stub(); globalThis.game = { settings: { get: () => true } };
-const { allDocs: docs0 , OLD_CLASS_DOCS } = await import(ROOTURL + "tools/content.mjs");
-const docs = [...docs0, ...OLD_CLASS_DOCS];   // v0.0.411 (pack F3): pack R's class cards (OLD_CLASS_DOCS) after the compendium's
+const { allDocs: docs0 , MADE_UP_MORE } = await import(ROOTURL + "tools/tests/_made-up.mjs");
+const docs = [...docs0, ...MADE_UP_MORE];   // v0.0.411 (pack F3): pack R's class cards (MADE_UP_MORE) after the compendium's
 stub();
 const W = (name, traits) => ({ name, type: "weapon", system: { traits: new Set(traits), masteryGroup: "" } });
 globalThis.game = { settings: { get: () => true }, packs: new Map([["twod12.weapons", { getDocuments: async () => [W("Longbow", ["ranged", "projectile", "twohanded"]), W("Crossbow", ["ranged", "projectile", "reload"]), W("Javelin", ["thrown", "melee"])] }]]) };
@@ -27,10 +27,10 @@ const docOf = n => docs.find(d => d.name === n && (d.type === "feature" || d.sys
 const rulesOf = n => docOf(n).system.rules ?? [];
 
 console.log("--- the compendium");
-for (const n of ["Sharpshooter", "Bow Mastery"]) console.log(n.padEnd(13), JSON.stringify(RQ.itemRules(docOf(n).system).filter(r => r.ruleType === "changesAction" && r.what === "startingMastery").map(r => ({ masteryProperty: r.masteryProperty, masteryValue: r.masteryValue }))));
-const lana = character([feat("sh", "Sharpshooter", rulesOf("Sharpshooter")), feat("mq", "Marked Quarry", rulesOf("Mark Quarry"))]);
-console.log("Lana (Sharpshooter):", JSON.stringify(M.startMasteryOf(lana)));
-console.log("an NPC with it: none (Mastery is for characters):", M.startMasteryOf(character([feat("sh", "Sharpshooter", rulesOf("Sharpshooter"))], { type: "npc" })).length, "| a character without one:", M.startMasteryOf(character([])).length);
+for (const n of ["Test Card 108", "Test Card 11"]) console.log(n.padEnd(13), JSON.stringify(RQ.itemRules(docOf(n).system).filter(r => r.ruleType === "changesAction" && r.what === "startingMastery").map(r => ({ masteryProperty: r.masteryProperty, masteryValue: r.masteryValue }))));
+const lana = character([feat("sh", "Test Card 108", rulesOf("Test Card 108")), feat("mq", "Test Card 75", rulesOf("Test Card 74"))]);
+console.log("Lana (Test Card 108):", JSON.stringify(M.startMasteryOf(lana)));
+console.log("an NPC with it: none (Mastery is for characters):", M.startMasteryOf(character([feat("sh", "Test Card 108", rulesOf("Test Card 108"))], { type: "npc" })).length, "| a character without one:", M.startMasteryOf(character([])).length);
 
 console.log("--- choosing the weapon");
 pick = "crossbow";
@@ -41,8 +41,8 @@ await lana.setFlag(F, "mastery", { crossbow: { name: "Crossbow", value: 5 } });
 await M.chooseStartMastery(lana, "sh", { picker: PICK });
 console.log("chosen again with 5 Mastery: it stays 5:", M.masteryOf(lana).crossbow.value);
 
-console.log("--- made from scratch: a Talent \"Javelin Thrower\" (a Thrown weapon at 2 Mastery), next to Sharpshooter");
-const kai = character([feat("sh", "Sharpshooter", rulesOf("Sharpshooter")), feat("jt", "Javelin Thrower", [{ ruleType: "changesAction", what: "startingMastery", masteryProperty: "thrown", masteryValue: 2 }])]);
+console.log("--- made from scratch: a Talent \"Javelin Thrower\" (a Thrown weapon at 2 Mastery), next to Test Card 108");
+const kai = character([feat("sh", "Test Card 108", rulesOf("Test Card 108")), feat("jt", "Javelin Thrower", [{ ruleType: "changesAction", what: "startingMastery", masteryProperty: "thrown", masteryValue: 2 }])]);
 pick = "javelin";
 await M.chooseStartMastery(kai, "jt", { picker: PICK });
 console.log("only Thrown weapons offered:", shown.at(-1));
@@ -55,4 +55,4 @@ await M.chooseStartMastery(character([feat("x", "Odd", [{ type: "mastery", mstTr
 console.log("an unknown item: nothing asked:", shown.length === before);
 
 console.log("--- the editor's sentences");
-for (const x of [rulesOf("Sharpshooter").find(x => x.what === "startingMastery"), { ruleType: "changesAction", what: "startingMastery", masteryProperty: "thrown", masteryValue: 2 }]) console.log(RQ.itemRules({ rules: [x] }).map(r => FX.plainText(FX.sentence(r))).join(" ; "));
+for (const x of [rulesOf("Test Card 108").find(x => x.what === "startingMastery"), { ruleType: "changesAction", what: "startingMastery", masteryProperty: "thrown", masteryValue: 2 }]) console.log(RQ.itemRules({ rules: [x] }).map(r => FX.plainText(FX.sentence(r))).join(" ; "));

@@ -9,6 +9,36 @@ real Foundry (a size, a drag, a sound, a second screen): `live-tests/` does it t
 
 ## Tested by code
 
+### n1052-one-next-roll · v0.1.55 · Boons on one next roll, and Mirror Flicker's Banes
+Do: Use Feint, Boss Punch and Needling Word on an orc, then attack another creature, then the orc.
+Expect: 1 or 2 Boons by Tier, on the attack against the orc only, spent by it. Two Feints: the higher counts. Unused, they end with the turn.
+Do: Have an orc Strike an ally near a creature with Mirror Flicker, with and without its stretch.
+Expect: On a Tier 2 the Strike has 1 Bane (Pressure), 2 with the stretch, and nothing is left after it. Eclipse's and Mirror Flicker's on one Action add up.
+
+### n1051-pull · v0.1.55 · Moving a creature that others hold
+Do: Have a creature grabbed by two allies and two enemies. Drag them with one ally, and fail the roll; next turn, pass it.
+Expect: With the allies alone, nothing is asked. With the enemies, the bar asks for Body or Appeal against their highest DC. A Tier 1 stops you for the turn; a Tier 2 or 3 frees your movement of them for the turn. "They are willing" needs no roll.
+Do: Move them with an Action that rolled.
+Expect: No second roll: that roll is compared with the highest DC.
+
+### n1050-area-taken-back · v0.1.49 · A placed Area whose use stops
+Do: Cast Burning Ground. Cast it again elsewhere: Place, choose Heighten, place again, and have Eclipse disrupt it. Then Place and close the window. Then aim at two targets with a stretch, remove one with ×, and have Eclipse cancel the stretch.
+Expect: After the disruption and after closing, only the first Zone stands and closing costs nothing. The removed target isn't asked about.
+
+### n1049-stretches-by-tier · v0.1.49 · What a stretch gives on each Tier
+Do: Cast Earth Uppercut, Grave Toll, False Omen and Frays of Sleep with and without their own stretch, and get each Tier.
+Expect: Earth Uppercut: Pushed 1 on a Tier 2 or 3. Grave Toll: Winded 2 (1 round, or EoT on a Tier 2). False Omen: 1 Bane (Pressure) on the target's next Save. Frays of Sleep: no Evade (2 rounds, 1 round, EoT).
+
+### n1048-stretch-rules · v0.1.47 · A stretch that changes its own spell's roll
+Do: Use Eclipse with and without its own stretch. Cast Mind Needle with and without its stretch at a creature behind Medium Cover, and cancel the stretch with Eclipse.
+Expect: Eclipse's Boon counts only with the stretch. Medium Cover is ignored only with Mind Needle's stretch, and its 2 Banes return when the stretch is cancelled.
+Do: Use Veil Wall with its stretch and roll a Save.
+Expect: The Save has 1 Bane (Pressure).
+
+### n1047-cancelled-casting · v0.1.44 · A casting disrupted or cut back
+Do: Near a creature with Eclipse, cast Burning Ground twice, Stonebind Grit on two creatures (its stretch) and Flash Flood, and force Eclipse's Tiers.
+Expect: Burning Ground disrupted: its earlier Zone stays. Stretches cancelled on Stonebind Grit: its caster is asked who is no longer a target. Flash Flood's Save has Eclipse's Boon by name.
+
 ### n1046-eclipse-tiers · v0.1.42 · Eclipse's Tiers, and reaching up
 Do: Have an enemy PC cast Fire Bolt, Grave Toll and Root Anchor near a creature with Eclipse, and force each Tier of Eclipse.
 Expect: Tier 1: 1 Bane on the roll, 1 Boon on the Saves, or Riled 1. Tier 2 with no stretches: 2 Banes, 2 Boons, or Dazed 1. Tier 3: the spell is disrupted and what was spent stays spent.
@@ -576,7 +606,7 @@ Rev: 3
 ### n879-borrowed-pace · v0.0.942 · Borrowed Pace: the Speed cap, the copied Prone, the +1 Speed
 Setup: A started combat.
 Do: Have **Tirza (level 1)** cast Borrowed Pace on a **Wolf** (Speed 7) until it rolls Tier 1.
-Expect: The Wolf gains only Borrowed Pace (Bound), no Hindered. Tirza has Borrowed Pace (Pace) and 1 more Speed. The Wolf's Speed equals her new Speed.
+Expect: The Wolf gains only Borrowed Pace, no Hindered. Tirza has Borrowed Pace (Pace) and 1 more Speed. The Wolf's Speed equals her new Speed.
 Do: Make Tirza Prone (Token HUD).
 Expect: The Wolf becomes Prone.
 Do: Give Tirza Hindered for 1 round.
@@ -1713,3 +1743,32 @@ Do: Attack the orc with Thaugrim, from the player's screen, until a Tier 1.
 Expect: The orc's Escalation goes up by 1, once in the fight.
 Do: Use Cinder Stride from the other player's screen.
 Expect: The Trail is on the map for everyone.
+
+### v150-by-hand · v0.1.50 · AP, movement and Reactions by hand
+Setup: **Aveline (level 1)** and an **Orc Warrior** in a fight, on the Orc's turn.
+Do: Switch AP off, then use an Action and a Reaction.
+Expect: Nothing is taken and nothing is asked. The + and the − still work.
+Do: Switch Movement off and drag past an enemy, twice the Speed.
+Expect: The token goes; no AP and no squares are spent. An Evade's squares are still counted.
+Do: Switch Offer Reactions off, then set off Push Through.
+Expect: Nobody is offered a Reaction.
+
+### v152-conditions-states · v0.1.52 · Conditions, Bloodied and Down by hand
+Setup: **Aveline (level 1)** and two **Orc Warriors** in a fight.
+Do: Switch Conditions and Effects off, then hit both orcs with a Pressed 2, roll a Save, run a chain, use an Action with no roll.
+Expect: Nothing lands. Each waits on the card with its creature's name; a click gives it once, as it would have landed. A new target drops the old one's.
+Do: Switch Bloodied, Strained and Down off, then deal damage past Vigor and past the Health Pool.
+Expect: The orc is neither Bloodied nor Down.
+Do: Set Bloodied, then Dead, by hand.
+Expect: The sheet, the bars and the rules follow. Unconscious with health left is asleep, not Down.
+
+### v154-turns-areas · v0.1.54 · Boons, turns, Escalation and areas by hand
+Setup: **Aveline (level 1)**, **Kaela (level 1)** and an **Orc Warrior** in a fight.
+Do: Switch Boons and Banes off and open a roll window.
+Expect: No line starts ticked. A roll that skips the window opens it when a line waits for its tick.
+Do: Switch Turn start and end off; end the turn of a creature with Lingering and Pressed 2.
+Expect: Both wait on its End of Turn card. A click deals the damage, another ends Pressed.
+Do: Switch Escalation off and start a round.
+Expect: One line asks. Clicked twice, it raises everyone by 1, once.
+Do: Switch Auras and Zones off and walk into a Zone, then out.
+Expect: One line names the creature. The click gives the Effect, and it stays after leaving. Switched on again, it goes.

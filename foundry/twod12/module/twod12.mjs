@@ -12,6 +12,8 @@ import { registerMasteryHooks } from "./mastery.mjs";
 import { registerChatScroll } from "./chatscroll.mjs";   // v0.0.343
 import { registerFearLine } from "./fearline.mjs";   // v0.0.345
 import { renderReports } from "./rxreport.mjs";   // v0.0.930: the Reactions report under a card
+import { renderJobs, giveJob, giveSame } from "./byhand.mjs";   // v0.1.52
+import { statesAuto } from "./autolevel.mjs";
 import { renderFollow, renderDamageUsed, registerDamageUsed, addHealButton } from "./followup.mjs";
 import { registerChecklist, startChecklist } from "./checklist.mjs";   // v0.0.425
 import { registerZoneTip } from "./zonetip.mjs";   // v0.0.350   // v0.0.347
@@ -99,12 +101,15 @@ import * as HUD from "./hud.mjs";
 import { WEAPON_DOC } from "./weaponprops.mjs";
 import { registerSettingsUi } from "./settingsui.mjs";
 import { registerSettingsWindow, openSettingsWindow } from "./settingswin.mjs";
+import { registerAutomationSettings } from "./autolevel.mjs";
+import { registerFirstSignIn, openFirstSignIn } from "./firstsignin.mjs";
 
 Hooks.once("init", () => {
   try { registerExplodingDice(); } catch (e) { console.warn("twod12 | exploding dice", e); }   // v0.0.407: a die written with ! (explode.mjs)
   growable(CONFIG.ui?.combat);   // v0.1.26: the popped-out Combat window
   try { registerTheme(); } catch (e) { console.warn("twod12 | theme", e); }
   try { registerSettingsUi(); } catch (e) { console.warn("twod12 | settings UI", e); }
+  try { registerAutomationSettings(); registerFirstSignIn(); } catch (e) { console.warn("twod12 | first sign in", e); }   // v0.1.50: AP, movement and Reactions by hand; the first sign in window
   try { registerSettingsWindow(); } catch (e) { console.warn("twod12 | settings window", e); }   // v0.0.801: the 2d12 Settings window
   try { HUD.registerHudSettings(); HUD.registerHud(); globalThis.__twod12Hud = HUD; } catch (e) { console.warn("twod12 | HUD", e); }   // v0.0.376 (STYLE-2): the HUD   // v0.0.369 (STYLE-1): dark (the default) or light, on <html>
   registerReactionSettings();   // v0.0.272 (pack RX): the Reactions message's auto-skip timer
@@ -205,6 +210,7 @@ Hooks.once("init", () => {
   });
   CONFIG.Combat.documentClass = TwoD12Combat;
   game.twod12 = {
+    firstSignIn: () => openFirstSignIn(),   // v0.1.50: opens it again
     settingsWindow: () => openSettingsWindow(),   // v0.0.801: the 2d12 Settings window
     dockInfo: () => import("./turndock.mjs").then(m => m.dockInfo()),   // v0.0.363: where the Turn Breakdown and its button went
     rulerTrace: () => import("./rulertrace.mjs").then(m => m.rulerTrace()),   // v0.1.6: what each square of a drag was priced, and why
@@ -338,7 +344,7 @@ Hooks.once("init", () => {
   game.settings.register("twod12", "diceSoNiceOff", { scope: "world", config: false, type: Boolean, default: false });   // v0.0.766: Dice So Nice switched off once per world   // v0.0.696: Dice So Nice switched on once per world alongside Quick Insert
   game.settings.register("twod12", "rollAnim", { name: "Roll animation", hint: "The dice fly to a bar at the bottom; a click or Space skips it.", scope: "client", config: true, type: Boolean, default: false });   // v0.0.763 (Lucas: "disable dice so nice and the animation by default, just so tests are faster"): off until switched on
   game.settings.register("twod12", "fastDiceDefaults2", { scope: "client", config: false, type: Boolean, default: false });   // v0.0.763: the two switched off once per client
-  game.settings.register("twod12", "triggerCallouts", { name: "Trigger callouts", hint: "When a Reaction, a Passive or Escalation triggers: a card at the left edge and a ping on its token.", scope: "client", config: true, type: Boolean, default: true });
+  game.settings.register("twod12", "triggerCallouts", { name: "Trigger callouts", hint: "When a Reaction, a Passive or Escalation triggers: a card above the HUD and a ping on its token.", scope: "client", config: true, type: Boolean, default: true });
   game.settings.register("twod12", "diagonalsApplied", { scope: "world", config: false, type: Boolean, default: false });
   game.settings.register("twod12", "unlockPacks", { name: "Keep the system's compendiums unlocked", hint: "A system update rebuilds them and loses any edit.", scope: "world", config: true, type: Boolean, default: true, onChange: () => import("./basic.mjs").then(m => m.unlockSystemPacks()) });   // v0.0.191
   game.settings.register("twod12", "tokenDefaultsV215", { scope: "world", config: false, type: Boolean, default: false });   // v0.0.215: core token rotation off, once
@@ -455,7 +461,7 @@ Hooks.on("getChatLogEntryContext", (_app, items) => { try { items.push(rollAgain
 Hooks.on("twod12.escalationChanged", async actor => { if (!game.user.isActiveGM) return; try { const { applyReachedEffects } = await import("./automation.mjs"); await applyReachedEffects(actor); } catch (e) { console.warn("twod12 | the rung's effects", e); } });
 Hooks.on("renderChatMessageHTML", (msg, html) => { import("./startstack.mjs").then(m => m.bindStartStack(msg, html)).catch(() => {}); });   // v0.0.345: the start-of-the-encounter stack
 Hooks.on("renderChatMessageHTML", (msg, html) => { import("./automation.mjs").then(m => m.bindTriggerCard(msg, html)).catch(() => {}); });   // v0.0.604: Direction 3 trigger chat cards
-Hooks.on("renderChatMessageHTML", (msg, html) => { try { renderFollow(msg, html); renderReports(msg, html, canPan); renderDamageUsed(msg, html); addHealButton(msg, html); } catch (e) { console.warn("twod12 | follow-ups", e); } });   // v0.0.347: follow-ups inside their card; the Damage button used
+Hooks.on("renderChatMessageHTML", (msg, html) => { try { renderFollow(msg, html); renderJobs(msg, html); renderReports(msg, html, canPan); renderDamageUsed(msg, html); addHealButton(msg, html); } catch (e) { console.warn("twod12 | follow-ups", e); } });   // v0.0.347: follow-ups inside their card; the Damage button used
 Hooks.on("renderChatMessageHTML", bindInitCard);   // v0.0.206: the Initiative card's rows open on click
 Hooks.on("renderChatMessageHTML", chatChips);   // v0.0.180: no line between trait groups at the start or end of a wrapped row
 // v0.0.177: a light of size N reaches an N Emanation (the half square Foundry leaves out is added), and Regions snap to whole squares.
@@ -516,7 +522,7 @@ function bindDocumentHandlers(doc) {
   doc.addEventListener("keydown", ev => { if (ev.key === "Enter" && ev.target.matches?.("[data-cc-book]")) { ev.preventDefault(); ev.target.click(); } });
   doc.addEventListener("dragstart", ev => {
     const inl = ev.target.closest?.("[data-twod12-inline]");
-    if (!inl || !["Condition", "Effect"].includes(inl.dataset.twod12Inline)) return;
+    if (!inl || !["Condition", "Effect", "Boon"].includes(inl.dataset.twod12Inline)) return;
     if (!inl.closest?.(".chat-message, .message, #chat-log")) return;
     try { ev.dataTransfer.setData("text/plain", JSON.stringify({ type: "twod12Chip", kind: inl.dataset.twod12Inline, cfg: JSON.parse(inl.dataset.cfg), messageId: inl.closest("[data-message-id]")?.dataset.messageId ?? "", ...(inl.dataset.typed !== undefined ? { typed: inl.dataset.typed, typedLabel: labelOf(inl) } : {}) })); } catch (err) { /* no data */ }
   });
@@ -529,6 +535,7 @@ function bindDocumentHandlers(doc) {
         try { const { openChip } = await import("./inline.mjs"); if (await openChip(inl.dataset.twod12Inline, JSON.parse(inl.dataset.cfg), { message: game.messages.get(inl.closest("[data-message-id]")?.dataset.messageId) ?? null })) return; } catch (err) { console.warn("twod12 | chip name", err); }
       }
       const cm = game.messages.get(inl.closest("[data-message-id]")?.dataset.messageId) ?? null, cx = { message: cm, ...typedCtx(inl) };
+      if (cm && await giveSame(cm, inl.dataset.twod12Inline, JSON.parse(inl.dataset.cfg))) return;   // v0.1.52
       try { await handleInline(inl.dataset.twod12Inline, JSON.parse(inl.dataset.cfg), cx); await typedDone(inl, cm, cx); } catch (err) { console.error("twod12 | inline roll failed", err); }
       return;
     }
@@ -553,6 +560,7 @@ function bindDocumentHandlers(doc) {
     if (!b) return;
     const msg = game.messages.get(b.closest("[data-message-id]")?.dataset.messageId);
     if (!msg) return;
+    if (b.dataset.twod12 === "byHand") { ev.preventDefault(); return giveJob(msg, b.dataset.job); }   // v0.1.52: what the card holds, given now
     if (b.dataset.twod12 === "endMove") return endMovement(b.dataset.combatant);
     if (b.dataset.twod12 === "clearMove") return clearLooseMove();
     if (b.dataset.twod12 === "evadeAdvance") return evadeAsAdvance(b.dataset.combatant);
@@ -631,7 +639,7 @@ Hooks.on("updateActor", (actor, changes, options, userId) => {
   if (userId === game.user.id && foundry.utils.hasProperty(changes, "system.level") && options.twod12Class !== "skip")
     classLevelChange(actor, options.twod12FromLevel, actor.system.level).then(done => { if (!done) grantClassFeatures(actor); });
   // Bloodied / Strained follow the damage thresholds.
-  if (game.user.isActiveGM && foundry.utils.hasProperty(changes, "system.damage")) {
+  if (game.user.isActiveGM && statesAuto() && foundry.utils.hasProperty(changes, "system.damage")) {
     actor.toggleStatusEffect("bloodied", { active: actor.system.bloodied });
     actor.toggleStatusEffect("strained", { active: actor.system.strained });
   }
@@ -654,7 +662,7 @@ Hooks.on("deleteItem", (item, options, userId) => {
  */
 const askingDown = new Set();
 async function checkDead(actor) {
-  if (!game.user.isActiveGM || actor?.type !== "npc") return;
+  if (!game.user.isActiveGM || actor?.type !== "npc" || !statesAuto()) return;
   const s = actor.system, down = !!s.atZero;
   let want = null;
   if (down) {
@@ -679,7 +687,7 @@ function registerDeadHooks() {
   // A Down creature whose damage drops below its Health Pool is no longer Down and wakes up at once.
   Hooks.on("preUpdateActor", (actor, changes, options) => { options.twod12WasDown = !!actor.system?.atZero; options.twod12OldDamage = actor.system?.totalDamage ?? 0; });
   Hooks.on("updateActor", async (actor, changes, options) => {
-    if (!game.user.isActiveGM || !options.twod12WasDown) return;
+    if (!game.user.isActiveGM || !options.twod12WasDown || !statesAuto()) return;
     // Back above zero: no longer Down, and an Unconscious creature wakes up.
     if (!actor.system?.atZero) {
       if (actor.statuses?.has("unconscious")) await actor.toggleStatusEffect("unconscious", { active: false });

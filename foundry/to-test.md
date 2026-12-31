@@ -35,10 +35,50 @@ differ):
   she was the Strafe Archer), Tobin (Scoundrel, Get Under Its Skin and Heckle, since v0.0.678), Party 1 (since v0.0.786, armor since v0.0.893: Durnik Hearthguard, Paladin;
   Thaugrim, Weaponmaster (was the Fighter until v0.0.936); Tirza, Witch; Ragde, Kineticist); the NPCs Goblin Sneak, Orc Warrior, Grave Wisp, Ogre Chieftain, and since v0.0.836 the Ash Cult (Ash Acolyte, Ash Priest, Pyre Guard, Ash Templar) and the Wolf.
 
+## Run 1: First sign in
+
+Setup: Any world, loaded with this version as the GM.
+
+### first-sign-in · v0.1.52 · The first sign in window
+Do: Load the world.
+Expect: The window opens by itself about 2 seconds after the world is ready, after any question about updating the sheets. The three loops play. The level picked fits your present settings.
+Do: Switch AP off, then Movement off.
+Expect: The example at the right changes to that switch, on its Off side. "2 changed" shows above the list.
+Do: Press Next, pick Classic, then play each sound.
+Expect: The whole interface turns Classic at once, and each Play button is heard.
+Do: Press Finish and load the world again.
+Expect: It doesn't open. 2d12 Settings shows what you picked.
+Do: In a fight, use an Action, then drag a token through an enemy's space.
+Expect: The Action takes no AP. The drag goes through and spends nothing.
+
+### conditions-by-hand · v0.1.52 · Conditions, Bloodied and Down by hand
+Setup: **Aveline (level 1)** and an **Orc Warrior** in a fight. In 2d12 Settings, switch off "Conditions and Effects" and "Bloodied, Strained and Down".
+Do: Hit the Orc Warrior with Thwart Cut and apply the damage.
+Expect: The orc has no Pressed. Under the card: "Orc Warrior: Pressed 2".
+Do: Click that "Pressed 2" twice.
+Expect: The orc is Pressed 2, once. The line shows a check.
+Do: Deal the orc damage past its Vigor, then past its whole Health Pool.
+Expect: No Bloodied, no skull, no Down window.
+Do: Set Bloodied from the token's palette.
+Expect: The token, the sheet and the HUD say Bloodied.
+Do: Switch "Bloodied, Strained and Down" on again.
+Expect: The orc's sheet and HUD say Down, from the damage it has.
+
+### turns-by-hand · v0.1.54 · Turns, Escalation and areas by hand
+Setup: **Kaela (level 1)**, **Tobin (level 1)** and an **Orc Warrior** in a fight, in round 1. In 2d12 Settings, switch off "Boons and Banes", "Turn start and end", "Escalation" and "Auras and Zones".
+Do: Give Kaela Lingering and Pressed 2 until the end of her turn, then end her turn.
+Expect: Her End of Turn card has a line: "Kaela: Lingering, Pressed 2 ends". Each click does its part and shows a check.
+Do: Go to round 2 and click the line.
+Expect: "Round 2: Escalation +1". The click raises everyone by 1.
+Do: Use Tobin's Hearthward, then walk Kaela in and out.
+Expect: One line names her. The click gives the Effect, and it stays when she leaves.
+Do: Attack the orc with a flanking ally.
+Expect: Flanking is in the roll window, not ticked.
+
 ## With players
 
 ### live-run-player · v0.1.30 · The live runner's parts for a second screen
-Setup: A new, empty world of this version (Dice So Nice may be off), no fight begun, and a Script macro with the text of `foundry/live-tests/macro.js`. Make a user with the role Player and log it in from another browser or a private window. Keep the GM's tab in front.
+Setup: A new, empty world of this version (Dice So Nice may be off), no fight begun, and a Script macro with the text of `foundry/live-tests/macro.js`. Press Finish on the First sign in window on each screen. Make a user with the role Player and log it in from another browser or a private window. Keep the GM's tab in front.
 Do: Run the macro, press "Com jogador" and do what it asks on each screen.
 Expect: 2 short parts: the Initiative window with its four Attributes, and the guitar on the player's side. The report has a line for each, to paste to Claude.
 Do: In the chat, put the mouse on a button like "Pressed 1".

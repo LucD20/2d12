@@ -567,10 +567,10 @@ export function exportJson(log, creatures = [], { title = "Encounter", outcome =
     title, outcome, rounds: st.rounds,
     party: st.party, enemies: st.enemies, difficulty: st.difficulty.label, rpCost: Math.round(st.difficulty.cost * 10) / 10,
     creatures: st.rows,
-    actions: actionStats(log, creatures),   // v0.0.859: each Action's row (book/ruler/sim/logreader.mjs reads it)
+    actions: actionStats(log, creatures),   // v0.0.859: each Action's row (book/ruler/logs/logreader.mjs reads it)
     sectionR: st.sectionR,
     log: (log ?? []).filter(e => !e.off),
-    ...(map?.grid?.length ? { map } : {}),   // v0.0.757: the scene's squares ("#" wall, "~" Difficult Terrain), for book/ruler/sim/logreader.mjs
+    ...(map?.grid?.length ? { map } : {}),   // v0.0.757: the scene's squares ("#" wall, "~" Difficult Terrain), for book/ruler/logs/logreader.mjs
     ...(mapStart?.grid?.length ? { mapStart } : {})
   }, null, 2);
 }

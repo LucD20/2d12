@@ -5,12 +5,18 @@ Not found here? The finished sections (no open item, before 2026-12-06) were mov
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
 
+## THE OLD CARDS LEAVE THE CARD FILES (Lucas, 2026-12-31: "We will save them as text only in a specific place so no problems happen")
+
+- [x] **(no rule changed; v0.1.53)** The cards of the old Paladin and Archer, the Escalation abilities, the placeholder Techniques and the first Talents are text in `archive/old-cards/`. `book/cards/` holds current cards only. The card gallery went from 292 cards to 234; no chapter changed.
+
 ## SEVERAL CREATURES CAN HOLD ONE (Lucas, 2026-12-31: "Grabbed replaces? Multiple creatures can hold one creature no?")
 
 It replaces the part of the 2026-11-18 rule ("Stack: Good, add that") that named Grabbed beside Daunted and Provoked; those two still come from one source at a time.
 
 - [x] **(Chapter 8, its intro and Grabbed, "Several holders"; the glossary; Foundry v0.1.43)** Each hold is separate: letting go, or leaving that holder's Reach, ends only that one. The same creature grabbing again renews its hold.
-- [x] **Claude's choices, for Lucas to confirm:** one Break Free ends every hold, against the highest Action DC (Chapter 1 already says "with several, the highest"); the Vulnerable stays 1 (the same condition doesn't stack); any holder can move or drag the creature, and taking it out of another holder's Reach ends that other hold, with no contest between holders.
+- [x] **(Chapter 8, Several holders; the glossary; Foundry v0.1.45)** **Break Free against several holders** (Lucas, 2026-12-31: "one break free but takes 2 banes for each extra holder"; "Yes, add it with those three details"): one roll ends every hold, against the highest Action DC. The Banes have no name (a name would stop them at 2; at most 4 count on a roll); an ally who makes the roll takes them too; only holders count. With equal Modifiers: 72%, 58%, 45% for 1, 2, 3 holders.
+- [x] **(Chapter 8, Several holders; confirmed by Lucas, 2026-12-31: "Yes keep all others")** The Vulnerable stays 1; taking the creature out of another holder's Reach ends that other hold.
+- [x] **(Chapter 8, Pulling; the glossary; Foundry v0.1.55)** **Moving a creature that others hold** (Lucas, 2026-12-31: "Any holder can move or drag: only if the holders are willling, otherwise they must roll to "pull", like a Grab vs the DC of the highest holder"). Claude's details, confirmed by Lucas the same day ("Yes"): Body or Appeal; no AP; one roll decides it for the turn; only unwilling holders' DCs count; a movement whose Action already rolled uses that roll.
 
 ## DICE THAT FIT THE FLAVOR, ON CLASS CARDS (Lucas, 2026-12-31: "Apply the new dice")
 
@@ -20,8 +26,10 @@ His rule of 2026-12-28 stood only in the magic rules; now in `.claude/rules/card
 - [x] **(book; Foundry v0.1.38)** **The dice beside the weapon hit:** Binding Light 3 / 3 / 2 + 1d4! (3.5, was 3.8); Get Under Its Skin 1d4! / 1d4! / 2d4! (3.8, was 4.0).
 - [x] **(book; Foundry v0.1.38)** **The +1d4! features:** Follow-Through +3; Feed on Misery +1d8!, only against a negative effect from one of your [Witch] Actions; Dirty Fighting stays.
 - [x] **Cheap Distraction stays as it is.** The change was Claude's draft; Lucas, 2026-12-31: "why we changing cheap distraction again?" Dropped.
-- [ ] **Fire Bolt, Earth Uppercut and Elemental Blast (Fire) now share 1d4! / 1d8! / 1d12!.** Claude's proposal: Uppercut flat plus dice, the Blast many small dice.
-- [ ] **Next (Lucas, 2026-12-31): the Bloodied and Strained pass:** "I see no reason to actually use this mechanic, so more cards needs it or classes need to 'abuse' it more. And current strained/bloodied need to be stronger". See the "Not yet" of 2026-12-18 below and `research/hurt-states-worth-chasing.md`.
+- [x] **(book; Foundry v0.1.46)** **Fire Bolt, Earth Uppercut and Elemental Blast (Fire) no longer share 1d4! / 1d8! / 1d12!** (Lucas, 2026-12-31: "Apply"). Fire Bolt keeps it: one dart, one die. Earth Uppercut, one slab: 2 / 2 + 1d4! / 4 + 1d6!, Critical 1d8! as before (5.2, as before). The Blast, several lashes: 1 / 2d4! / 2d6!, Critical 2d4! (5.4, was 5.3); its Flavor line now says lashes.
+- [x] **(book; Foundry v0.1.51)** **The damage dice guide** (Lucas, 2026-12-31: "make just a nice instructions of this and make one more pass on the cards"; mixed dice such as 1d4 + 1d8 are fine with him; "Apply the 7 cards with that Frays version"): `book/dice-guide.md`, after the research (`book/research/dice-shape.md`). Mind Needle, Frays of Sleep, Shatter Spear, Backdraft, Heat Haze, and the Power Versions of Rime Strike and Tempest Strike; every average as before.
+- [ ] **The creatures' dice** (`book/dice-guide.md`, section 6): three groups of four cards share a ladder, and Sweep the Legs (Pyre Guard).
+- [ ] **Next (Lucas, 2026-12-31): the Bloodied and Strained pass:** "I see no reason to actually use this mechanic, so more cards needs it or classes need to 'abuse' it more. And current strained/bloodied need to be stronger". See the "Not yet" of 2026-12-18 below and `research/hurt-states-worth-chasing.md`. **Researched 2026-12-31, options put to Lucas, nothing applied: `research/hurt-states-core.md`.**
 
 ## LEVEL 2: THE REVIEW APPLIED (Lucas, 2026-12-30: "Apply and start fixing")
 
@@ -45,7 +53,7 @@ His answers and the numbers: `book/level2-review/README.md`; each fix's reason: 
 - [x] **Affinity and Circle** (Lucas, 2026-12-30: "Yes, apply Circle and Affinity across the book"). Affinity is a caster's number in a Path or a School (was rank); Circle is a spell's, the higher of the two it writes, Heighten included. "Rank" is now an NPC's rank or the Size Rank only. Older records keep "rank".
 - [x] **Is Guard overused?** (Lucas, 2026-12-30: "i like the guard changes"). It doesn't stack, so sources cancel out. Bear the Blow: your part is reduced by 3, no Guard. Iron Grit: 1 Boon on your next Strike this turn, no Guard.
 - [x] **Reaching up: a Counter against a higher Circle** (Lucas, 2026-12-31: "Should we allow attempts to do at lower circle but doomed (with a lower limit or drawback of course, so a circle 1 doesn't fully counter a circle 5)?", then "Yes, write the rule"): 1 Circle higher, after Heighten, can be tried; the roll is Doomed and a Tier 3 counts as a Tier 2. A bigger gap, or a card with no roll: no try. Chapter 10, Counter. Built in v0.1.42.
-- [x] **Eclipse** (2026-12-31): it can't answer a spell cast as a Reaction; the card says so.
+- [x] **Eclipse** (2026-12-31; Claude's assumption, listed before Lucas said to build it): it can't answer a spell cast as a Reaction; the card says so.
 - [x] **Veiled Cast and Heighten** (Lucas, 2026-12-31: "yes, it must cover the higher circle"): X covers the spell's Circle after Heighten; the card says so.
 - [x] **Veiled Cast's Bane is on the Saves of the casting alone,** not on an area's later ones (Lucas: "You decide, taking into account balance and flavor"). 1 AP shouldn't pay for every round of a lasting area, and its Flavor is the surprise: "it lands before anyone looks up".
 - [ ] **A counterspell for each Path** (Lucas), Eclipse staying the general one.

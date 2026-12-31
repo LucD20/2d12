@@ -1,7 +1,7 @@
 # The encounter score's test (2026-12-01)
 
 Lucas asked to test the encounter score (`bestiary-design.md`, "The budget as a calculation") against the playtests, try upgrades,
-and compare. The SIM (`../sim/`) still runs the old frozen Bestiary and class files, so this is a separate, rank-level dice model.
+and compare. The old SIM is archived, so this is a separate, rank-level dice model.
 
 - `pt.py`: the score against the eight playtests on today's numbers (13 to 20).
 - `mc.py`: the rank-level fight (today's ranks; PCs of 45.5 Health and about 17.8 a turn; best kill order; Down PCs stop acting; zipper turns).

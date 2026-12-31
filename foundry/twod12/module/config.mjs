@@ -305,12 +305,12 @@ export const TWOD12 = {
       hm: [[6.5, 10, 13.25, 16.5, 19.75], [7.75, 11.5, 15.5, 19.25, 23.25], [13, 19.25, 25.5, 32, 38.5]],
       basic: [[[3, 4], [4, 6.5], [5, 7.5], [6.5, 9.5], [7.5, 11]], [[4, 6.5], [6, 9], [7.5, 11.5], [9, 14], [10.5, 16]], [[6, 9], [8.5, 12.5], [10.5, 15.5], [12.5, 19.5], [15, 22.5]]] }
   },
-  // Stage 0 (levels 1 to 3) in the book's Bestiary (pack "Stage 0 into the book", 2026-11-12; fitted by book/ruler/sim/stage0fit.mjs, reported in
+  // Stage 0 (levels 1 to 3) in the book's Bestiary (pack "Stage 0 into the book", 2026-11-12; fitted by archive/ruler-old/sim-2026-12/sim/stage0fit.mjs, reported in
   // book/ruler/stage0.md): ready numbers, exactly the book's tables. health: an NPC's Vigor or Resolve by rating (each has its own rating; the Health Pool
   // is the two added; no Attribute, no multiplier). basic / s1 / s2 / s3: the damage as written (Tier 2, Tier 3), a flat part plus at most one small die,
   // the Modifier already in it, for the Basic attack and the 1 AP, 2 AP and 3 AP Specials. v0.0.433 (the Bestiary audit): read by npcbudget.mjs and the
   // ruler; its damage rows are the old damage-only yardstick (the book now builds damage from the turn budget). Lucas, 2026-11-12 (after the first fit): a Minion has no Reaction Point and up to 3 Minions can share a turn slot (squad); it has 6 + 6 Health
-  // (one hit to kill was tried and dropped: it was worth half its CV); a Grunt has 3 AP a turn (ap), as a Minion; a Standard's Medium 2 AP Special is half a step up (4 + 1d6 on Tier 2); the automated playtest environment reads it (book/ruler/sim/core.mjs npcS0).
+  // (one hit to kill was tried and dropped: it was worth half its CV); a Grunt has 3 AP a turn (ap), as a Minion; a Standard's Medium 2 AP Special is half a step up (4 + 1d6 on Tier 2); the automated playtest environment reads it (archive/ruler-old/sim-2026-12/sim/core.mjs npcS0).
   // A ranged NPC attack pays for its range with this many steps of damage rating (the Bestiary, Ranged attacks; measured: four ranged Standards at full damage are a hard fight).
   npcRangedStep: 1,
   // An NPC's CV moves by about this much for each step its Health and damage ratings sit above or below Medium in total (the Bestiary, Ratings; a Defense or a Modifier step counts half a step: npcbudget.mjs cvSteps).
@@ -318,7 +318,7 @@ export const TWOD12 = {
   // An NPC's Armor or Ward Defense by rating (the Bestiary since 2026-11-12: two points a step going up, so a Defense rating is worth half a CV step; every Stage). Read by npcbudget.mjs.
   npcDefense: { minion: [10, 11, 12, 13], grunt: [10, 11, 13, 15, 17], standard: [10, 11, 13, 15, 17], elite: [11, 12, 14, 16, 18] },
   // The Bestiary's turn budget (pack "The Bestiary's turn budget", 2026-11-12; the book's Bestiary, "The turn budget"; calibrated by
-  // book/ruler/sim/calib.mjs, reported in book/ruler/budget.md). Points are damage: toDamage turns them into Tier 2 / Tier 3 averages (a Medium
+  // archive/ruler-old/sim-2026-12/sim/calib.mjs, reported in book/ruler/budget.md). Points are damage: toDamage turns them into Tier 2 / Tier 3 averages (a Medium
   // Standard's Basic attack is 25 points: 3.5 / 5.5). perAp: a rank's points an AP at Medium (its Basic attack), times rating; turnAp: how many AP its
   // turn budget counts; size: the premium of a 2 AP and a 3 AP Action; round: the Round premium; encounter: an Encounter Action is this times the Round
   // one; over: how far a best turn may go over the budget; riders: the flat price of a rider (Setup one size up, Tier 3 only one size down); explode: the price of an exploding die (written 1d6!) on an
@@ -375,7 +375,7 @@ export const TWOD12 = {
   // +1 once an encounter on a Critical and on the class's hook. momentumMax: the party's Momentum (roundrules.mjs momentumAfter).
   escalation: { min: 1, max: 6, momentumMax: 4 },
   npcSpeeds: [3, 4, 5, 6, 7],   // the Builder's Speed choices (5 by default); any other Speed is Custom
-  // npcSpecial (the Specials' damage multipliers, 1 / 1.4 / 2.2 / 3.5): removed by the cleanup audit (2026-11-26); only the old Builder model and the SIM read it (its frozen copy: book/ruler/sim/tables.mjs)
+  // npcSpecial (the Specials' damage multipliers, 1 / 1.4 / 2.2 / 3.5): removed by the cleanup audit (2026-11-26); only the old Builder model and the SIM read it (its frozen copy: archive/ruler-old/sim-2026-12/sim/tables.mjs)
   // A Stage 1 PC's damage a turn against a Defense (ruler: book/ruler/defense.mjs, mean of the Paladin's and the Archer's turn), for the Builder's check.
   // v0.0.181: checked against the P1 and A1 main turns (book/ruler/report.md: 24.7 / 23.1 / 21.4 at Defense 12 / 13 / 14), within 2%: kept.
   pcDamageVsDefense: { 11: 27.0, 12: 25.2, 13: 23.3, 14: 21.3, 15: 19.2, 16: 17.3 },

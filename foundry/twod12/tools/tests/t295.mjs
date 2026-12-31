@@ -6,7 +6,7 @@
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 const ROOTURL = new URL("../../", import.meta.url).href, ROOT = fileURLToPath(ROOTURL), src = f => fs.readFileSync(ROOT + f, "utf8");
-const C = await import(ROOTURL + "tools/content.mjs");   // sets up Foundry stand-ins
+const C = await import(ROOTURL + "tools/tests/_made-up.mjs");   // sets up Foundry stand-ins
 const EX = await import(ROOTURL + "module/explode.mjs");
 const PR = await import(ROOTURL + "module/preview.mjs");
 const CA = await import(ROOTURL + "module/calc.mjs");
@@ -36,7 +36,7 @@ console.log("no Fists card:", !BASIC_ACTIONS.fists);
 console.log("an NPC's Basic Attack (its Fists) gets the Weapon Modifier on T2/T3:", src("module/actions.mjs").includes('actor.type === "npc" && item.getFlag?.("twod12", "basic") !== "basicWeaponAttack"'));
 
 console.log("--- Class basicLine canonical rules (Sworn Blade, Steady Draw)");
-const docOf = (type, name) => [...C.docs, ...C.deprecatedDocs.filter(d => C.REMOVED_B5.includes(d.name))].find(d => d.type === type && d.name === name);
+const docOf = (type, name) => [...C.docs, ...C.MADE_UP_PICKS].find(d => d.type === type && d.name === name);
 const sworn = docOf("feature", "Sworn Blade"), steady = docOf("feature", "Steady Draw");
 console.log("Sworn Blade rules:", JSON.stringify(sworn?.system?.rules?.map(r => [r.ruleType, r.what, r.when, r.cardLine])), "| Steady Draw rules:", JSON.stringify(steady?.system?.rules?.map(r => [r.ruleType, r.what, r.when, r.cardLine, r.extraDice, r.spendForDice])));
 const baItem = { name: BASIC_ACTIONS.basicWeaponAttack.name, system: { ...BASIC_ACTIONS.basicWeaponAttack, traits: new Set(BASIC_ACTIONS.basicWeaponAttack.traits) }, flags: { twod12: { basic: "basicWeaponAttack" } } };

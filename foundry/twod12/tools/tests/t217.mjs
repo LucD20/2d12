@@ -104,7 +104,7 @@ console.log("retarget: no Boon dice any more, a third d12 for a target that reac
 
 console.log("--- the sources in the code");
 const act = src("module/actions.mjs"), inl = src("module/inline.mjs"), fl = src("module/flanking.mjs"), cont = src("tools/content.mjs");
-console.log("High cover: Doomed, no Field Banes:", act.includes('else if (cov.banes >= 3) extraMods.push({ id: "syn:cover", name: "High cover (Doomed)", boons: 0, banes: 0, doomed: true'), "| several targets:", act.includes('else if (cov?.banes >= 3) { row.doomed = true; row.note.push({ text: "High cover", cls: "bane" }); }'));
+console.log("High cover: Doomed, no Field Banes:", act.includes('const high = !covIgn.length && cov?.banes >= 3') && act.includes(': high ? { id: "syn:cover", name: "High cover (Doomed)", boons: 0, banes: 0, doomed: true'), "| several targets:", act.includes('else if (high) { row.doomed = true; row.note.push({ text: "High cover", cls: "bane" }); }'));
 console.log("Low / Medium cover, Obscured, Long, the Engaged target are Field:", (act.match(/bb: "field"/g) ?? []).length >= 10, "| range unnamed, Engaged (you) Doomed since v0.0.407:", /id: "syn:engaged", name: "You are Engaged \(Doomed\)", boons: 0, banes: 0, doomed: true, match/.test(act));
 console.log("Saves: Cover gives Field Boons up to 2, High cover Favored:", inl.includes("const n = Math.min(2, c.level)") && inl.includes('id: "syn:save:cover", name: c.label, boons: 0, banes: 0, favored: true'));
 console.log("Flanking (batch 4): a flat 1 with a partner opposite, the cancel:", fl.includes("flankBoon(partners.length > 0, cancelledBy.length)") && src("module/roundrules.mjs").includes("boons: raw && !(Number(cancels) > 0) ? 1 : 0"));   // v0.0.365 (SIM-1): the rule in roundrules.mjs
@@ -122,7 +122,7 @@ const wpn = (name, traits) => ({ id: name, name, system: { traits: new Set(trait
 const cr = (name, weapons) => ({ name, system: { reach: 1 }, statuses: new Set(), itemTypes: { weapon: weapons, action: [], talent: [], feature: [] }, items: { get: () => null, filter: () => [] }, effects: [] });
 const tk = (name, row, col, disp, actor) => ({ id: name, name, actor, document: { x: col * 100, y: row * 100, width: 1, height: 1, disposition: disp, hidden: false, elevation: 0 } });
 const paladin = tk("Paladin", 0, 0, 1, cr("Paladin", [wpn("Greatsword", ["melee", "twohanded"])])), archer = tk("Archer", 2, 1, 1, cr("Archer", [wpn("Crossbow", ["ranged", "twohanded"])]));
-const goblin = tk("Goblin", 1, 1, -1, cr("Goblin", [wpn("Rusty Knife", ["melee"])])), fighter = tk("Fighter", 1, 2, 1, cr("Fighter", [wpn("Sword", ["melee"])])), orc = tk("Orc", 0, 1, -1, cr("Orc", [wpn("Cleaver", ["melee"])]));
+const goblin = tk("Goblin", 1, 1, -1, cr("Goblin", [wpn("Test Card 104", ["melee"])])), fighter = tk("Fighter", 1, 2, 1, cr("Fighter", [wpn("Sword", ["melee"])])), orc = tk("Orc", 0, 1, -1, cr("Orc", [wpn("Test Card 23", ["melee"])]));
 let toks = [paladin, archer, goblin];
 console.log("Paladin and an Archer around the Goblin:", FL.flankingFor(paladin, goblin, toks).boons, "Boons |", FL.flankingWhyNot(paladin, goblin, toks));
 toks = [paladin, archer, goblin, fighter];

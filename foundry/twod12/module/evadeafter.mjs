@@ -1,6 +1,8 @@
 // v0.0.880 (Lucas, last-gasp: "The evade appeared before dying flare triggered"; book, Chapter 2: the Evade waits for the Reactions its damage
 // brings): an Action's own Evade (Darting Blade, Quick Shots) starts once its card's damage has landed on every target and no stack that damage
 // opened (a creature going Down: Dying Flare, Judge's 0R) is still open. A card with no damage to land starts it at once.
+import { isDown } from "./util.mjs";
+
 const F = "twod12";
 const pending = new Map();   // card message id -> { start, at }
 const WAIT_MS = 600;          // the Down stack opens a moment after the damage lands (moment.mjs landedMoment)
@@ -28,7 +30,7 @@ async function fallenOf(msg) {
   for (const r of msg.getFlag?.(F, "ccDmg")?.rows ?? []) {
     let d = null; try { d = fromUuidSync(r.uuid); } catch (e) { d = null; }
     const a = d?.documentName === "Actor" ? d : d?.actor;
-    if (!a || !(a.system?.atZero || a.statuses?.has?.("unconscious") || a.statuses?.has?.("dead"))) continue;
+    if (!a || !isDown(a)) continue;
     if (!(a.itemTypes?.action ?? []).some(i => (isLastGasp(i) || isAutoFeature(i)) && i.system.reactsTo === "self")) continue;
     out.push({ cards: later.filter(m => (m.getFlag?.(F, "action")?.actorUuid ?? m.getFlag?.(F, "saveCard")?.cfg?.actorUuid) === a.uuid)
       .map(m => ({ saves: (m.getFlag(F, "saveCard")?.rows ?? []).map(x => ({ uuid: x.uuid, rolled: !!x.result })) })) });

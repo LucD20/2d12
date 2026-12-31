@@ -9,8 +9,8 @@ const docs = [];
 const walk = d => { for (const f of fs.readdirSync(d)) { const p = path.join(d, f); if (fs.statSync(p).isDirectory()) walk(p); else if (f.endsWith(".json") && !f.startsWith("_folder")) docs.push({ pack: path.basename(path.dirname(p)), ...JSON.parse(fs.readFileSync(p, "utf8")) }); } };
 walk(SRC);
 globalThis.foundry ??= { utils: {} };
-const C = await import(ROOTURL + "tools/content.mjs");   // batch 5 (v0.0.507): the removed Arts and Escalation abilities, still read as fixtures
-const REMOVED = C.deprecatedDocs.filter(d => C.REMOVED_B5.includes(d.name));
+const C = await import(ROOTURL + "tools/tests/_made-up.mjs");   // batch 5 (v0.0.507): the removed Arts and Escalation abilities, still read as fixtures
+const REMOVED = C.MADE_UP_PICKS;
 const byId = new Map(docs.map(d => [`${d.pack}:${d._id}`, d])), byName = (pack, name) => docs.find(d => d.pack === pack && d.name === name) ?? REMOVED.find(d => d.pack === pack && d.name === name);
 console.log("documents:", docs.length);
 // every Compendium.twod12.<pack>.Item.<id> found anywhere in the Items resolves
@@ -19,7 +19,7 @@ for (const d of docs) for (const m of JSON.stringify(d.system ?? {}).matchAll(/C
 console.log("references:", refs, "| broken:", broken.length ? broken.join("; ") : "none");
 const nameOf = u => { const m = u.match(/Compendium\.twod12\.(\w+)\.Item\.(\w{16})/); return byId.get(`${m[1]}:${m[2]}`)?.name; };
 const paladin = byName("classes", "Paladin").system;
-console.log("Paladin features:", paladin.features.map(f => nameOf(f.uuid)).join(", "), "| Divine Connection kept for testing (not in the class):", !!byName("features", "Divine Connection") && !paladin.features.some(f => nameOf(f.uuid) === "Divine Connection"), "| its id is the old one:", byName("features", "Divine Connection")?._id);
+console.log("Paladin features:", paladin.features.map(f => nameOf(f.uuid)).join(", "), "| Test Card 33 kept for testing (not in the class):", !!byName("features", "Test Card 33") && !paladin.features.some(f => nameOf(f.uuid) === "Test Card 33"), "| its id is the old one:", byName("features", "Test Card 33")?._id);
 // v0.0.181 (P1): the book's Paladin: the level list in today's structure, the Hallmark Action, the new cards, Guard and the old cards' folder.
 const featLv = n => byName("features", n).system.level;
 // v0.0.185 (pack C2): the level list is the class's levels (sections), no more pick Features.
@@ -37,17 +37,17 @@ console.log("Smite:", act("Smite").traits.join(","), act("Smite").frequency, "|"
 console.log("Binding Light:", act("Binding Light").versions.map((v, i) => `${v.ap} AP ${tiersOf("Binding Light", i)} | ${[v.x1, v.x2, v.x3].map(txt).join(" / ")}`).join(" || "));
 console.log("Lay On Hands:", act("Lay On Hands").targets, "| Setup:", txt(act("Lay On Hands").setup), "|", act("Lay On Hands").versions.map(v => `${v.ap} AP: ${txt(v.effects)}`).join(" || "));
 for (const n of ["Shield of Faith", "Rebuke", "Bulwark of Faith"]) console.log(`${n}:`, act(n).frequency, act(n).reactionKind, JSON.stringify(act(n).trigger ?? null), act(n).reactsTo, `| ${act(n).versions.map(v => v.ap + "R").join("/")} | ${act(n).triggerText} | ${act(n).versions.map(v => `${txt(v.effects)} [after: ${v.after}]`).join(" || ")}`);
-for (const n of ["Word of Radiance", "Reckoning"]) console.log(`${n}:`, `Escalation ${act(n).escalation}`, act(n).frequency, `${act(n).versions[0].ap} AP`, act(n).targets, "|", act(n).areaCfg ? `${act(n).areaCfg.size} ${act(n).areaCfg.shape} (${act(n).areaCfg.targets})` : "no area", "|", tiersOf(n, 0), "|", act(n).versions[0].after);
+for (const n of ["Word of Radiance", "Test Card 98"]) console.log(`${n}:`, `Escalation ${act(n).escalation}`, act(n).frequency, `${act(n).versions[0].ap} AP`, act(n).targets, "|", act(n).areaCfg ? `${act(n).areaCfg.size} ${act(n).areaCfg.shape} (${act(n).areaCfg.targets})` : "no area", "|", tiersOf(n, 0), "|", act(n).versions[0].after);
 console.log("Consecrated Ground:", txt(act("Consecrated Ground").versions[0].effects), "| the Zone:", JSON.stringify(byName("effects", "Consecrated Ground").system.zone?.inside ?? {}).slice(0, 300));
 console.log("--- the passives and effects");
 const feat = n => byName("features", n).system, fx = n => byName("effects", n).system;
-for (const n of ["Kindled Wrath", "Armor of Faith", "Roving Judgment", "Weight of Judgment", "Tireless Vigil", "Hallowed Stance"]) console.log(`${n}: ${feat(n).category}, escalation passive ${!!feat(n).escalationPassive} | ${txt(feat(n).description)} | rules ${(feat(n).rules ?? []).map(r => r.ruleType === "atMoment" ? `${r.ruleType}:${r.moment}/${r.does}` : r.ruleType === "changesAction" ? `${r.ruleType}:${r.what}` : r.ruleType).join(",")}`);
-console.log("the old cards out of Foundry:", ["Divine Power", "Holy Wrath", "Beacon", "Final Verdict", "Hallowed Dawn", "Radiant Zeal", "Font of Mercy", "Miraculous Recovery", "Divine Intervention"].filter(n => docs.some(d => d.name === n && ["actions", "features"].includes(d.pack))).join(", ") || "all gone",
-  "| old cards kept in their folder:", docs.filter(d => d.name === "Vow of Enmity").map(d => d.name).join(", "), "| in no level:", !paladin.levels.some(l => l.sections.some(x => x.items.map(nameOf).some(n => ["Vow of Enmity", "Call to Arms"].includes(n)))));
+for (const n of ["Kindled Wrath", "Test Card 03", "Test Card 103", "Test Card 127", "Test Card 121", "Test Card 50"]) console.log(`${n}: ${feat(n).category}, escalation passive ${!!feat(n).escalationPassive} | ${txt(feat(n).description)} | rules ${(feat(n).rules ?? []).map(r => r.ruleType === "atMoment" ? `${r.ruleType}:${r.moment}/${r.does}` : r.ruleType === "changesAction" ? `${r.ruleType}:${r.what}` : r.ruleType).join(",")}`);
+console.log("the Test Cards out of Foundry:", ["Test Card 35", "Test Card 57", "Test Card 08", "Test Card 41", "Test Card 49", "Test Card 93", "Test Card 45", "Test Card 79", "Test Card 34"].filter(n => docs.some(d => d.name === n && ["actions", "features"].includes(d.pack))).join(", ") || "all gone",
+  "| Test Cards kept in their folder:", docs.filter(d => d.name === "Test Card 126").map(d => d.name).join(", "), "| in no level:", !paladin.levels.some(l => l.sections.some(x => x.items.map(nameOf).some(n => ["Test Card 126", "Test Card 16"].includes(n)))));
 // v0.0.183: the four builds of the ruler, and one NPC per role (the Bestiary's examples)
 for (const f of ["aveline-level-1", "durgan-level-1", "sylwen-level-1", "kaela-level-1"]) {
   const pc = JSON.parse(fs.readFileSync(path.join(SRC, `pcs/${f}.pc.json`), "utf8")), ids = pc.items.map(i => i._id);
-  console.log(`${pc.name}:`, pc.items.filter(i => ["feature", "action", "talent"].includes(i.type) && !i.flags?.twod12?.basic && !/^(Fists|Lock & Loose|Reaping Sweep)$/.test(i.name)).map(i => i.name).join(", "), "| ids unique:", new Set(ids).size === ids.length);
+  console.log(`${pc.name}:`, pc.items.filter(i => ["feature", "action", "talent"].includes(i.type) && !i.flags?.twod12?.basic && !/^(Fists|Test Card 70|Test Card 96)$/.test(i.name)).map(i => i.name).join(", "), "| ids unique:", new Set(ids).size === ids.length);
 }
 for (const f of fs.readdirSync(path.join(SRC, "npcs")).filter(f => f.endsWith(".json") && !f.startsWith("_")).sort()) {
   const n = JSON.parse(fs.readFileSync(path.join(SRC, "npcs", f), "utf8"));

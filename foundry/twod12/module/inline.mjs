@@ -1,9 +1,12 @@
 // Inline rolls for chat, descriptions and card text:
+import { giveFx, holdChip, GIVES } from "./byhand.mjs";   // v0.1.52
+import { conditionsAuto } from "./autolevel.mjs";
 import { tokenPic } from "./tokenpic.mjs";   // v0.0.956: a token's picture at its size
 import { expireOnUse, collectBonuses, extraChoices } from "./bonus.mjs";   // v0.0.458
-import { slugOf, actionSlugOf, testTerm } from "./facts.mjs";   // v0.0.771 (P1): a chip's Action
+import { slugOf, toSlug, actionSlugOf, testTerm } from "./facts.mjs";   // v0.0.771 (P1): a chip's Action
 import { BASIC_ACTIONS } from "./basic-data.mjs";
-import { useFactsOf } from "./rulequery.mjs";
+import { useFactsOf, momentFacts, triggerTest } from "./rulequery.mjs";
+import { onceNow } from "./once.mjs";
 import { chipWhen } from "./fxrules.mjs";
 // @Check[body|dc:14|adj:2|boon:1|bane:2|traits:divine]   @Damage[(1d4+1)[body,slash],1d6[mind,holy]]
 // @Save[appeal|dc:13|t1:1d6[mind,holy]|t2:"text"|t3:0]   @Template[emanation|distance:2|targets:enemies|self:no|places:yes]
@@ -129,7 +132,7 @@ export function parseInline(kind, inner) {
       else if (/^label\s*:/i.test(s)) cfg.label = s.replace(/^label\s*:\s*/i, "");
       else if (/^crit\s*:/i.test(s)) cfg.crit = yes(s.replace(/^crit\s*:\s*/i, ""));   // v0.0.249: only the targets that rolled a Critical
       else if (/^tier\s*:/i.test(s)) cfg.tier = Math.max(0, Number(s.replace(/^tier\s*:\s*/i, "")) || 0);   // v0.0.267: only the targets that rolled that Tier or more
-      else if (/^down\s*:/i.test(s)) cfg.down = yes(s.replace(/^down\s*:\s*/i, ""));   // v0.0.360; v0.1.35: down:no is false, no option is undefined
+      else if (/^when\s*:/i.test(s)) cfg.when = chipWhen(s.replace(/^when\s*:\s*/i, ""));   // v0.1.55: was down:
       else if (/^to\s*:/i.test(s)) cfg.to = s.replace(/^to\s*:\s*/i, "").trim().toLowerCase();   // v0.0.409 (Shield of Faith): to:trigger, the Reaction's triggering creature
       else if (/^on\s*:/i.test(s)) cfg.onTiers = s.replace(/^on\s*:\s*/i, "").split(",").map(x => Number(x.trim())).filter(n => [1, 2, 3].includes(n));   // v0.0.358: exactly these Tiers (on:2)
       else if (/^(value|rounds?)\s*:\s*(?!eot$)(?=.*[a-z@(])/i.test(s.trim())) (cfg.exprs ??= {})[/^value/i.test(s.trim()) ? "value" : "rounds"] = s.replace(/^[a-z]+\s*:\s*/i, "").toLowerCase().replace(/\s+/g, "");   // v0.0.358: a formula (value:pow, rounds:stage)
@@ -242,7 +245,6 @@ export function parseInline(kind, inner) {
     // v0.0.358 (Lucas: "most number fields should allow a formula"): area, near, count and min read a formula too (refs.mjs evalExpr: pow, mod, stage, speed/2...),
     // worked out for the creature when the chip is used (handleInline)
     else if (["area", "near", "count", "min"].includes(key) && /[a-z@(]/i.test(val)) (cfg.exprs ??= {})[key] = val.toLowerCase().replace(/\s+/g, "");
-    else if (key === "down") cfg.down = yes(val);   // v0.0.360 (Deathmark): only for the targets the damage put Down (a step's "Only when the target goes Down")
     else if (key === "on") cfg.onTiers = val.split(",").map(x => Number(x.trim())).filter(n => [1, 2, 3].includes(n));   // v0.0.358: exactly these Tiers (on:2, on:1,3)
     else if (key === "area") cfg.area = Math.max(0, Number(val) || 0);
     else if (key === "pick") cfg.pick = yes(val);
@@ -256,7 +258,7 @@ export function parseInline(kind, inner) {
     else if (key === "when") cfg.when = chipWhen(val);   // v0.1.42 (Eclipse): when:action:overcast, when:action:rolls,not action:overcast
     else if (key === "extra") cfg.extra = val.toLowerCase().replace(/\s+/g, "");
     else if (key === "bb") cfg.bb = ({ field: "field", environment: "environment", pressure: "pressure", support: "support", item: "item" })[val.toLowerCase()] ?? "";   // v0.0.301 (PACK BB): @Boon[-1|bb:pressure] = 1 Pressure Bane
-    else if (key === "next") cfg.next = val.toLowerCase();   // v0.0.458: @Boon[-1|bb:pressure|next:roll]: spent by the next roll of any kind
+    else if (key === "next") cfg.next = val.toLowerCase();   // v0.0.458: @Boon[-1|bb:pressure|next:roll]: spent by the next roll of any kind; v0.1.55: next:save, by the next Save
     else if (key === "must") cfg.must = yes(val);   // pack TALENTS-PT (book, Chapter 3: a movement you must make): the Setup warns when squares are left
     else if (key === "still") cfg.still = yes(val);   // pack TALENTS-PT: this movement doesn't count as leaving your square (Ricochet's Setup)
     else if (key === "stow") cfg.stow = val.toLowerCase();   // Darting Blade: prompt to stow the Setup-drawn weapon after Evade
@@ -475,7 +477,7 @@ export function registerInline() {
       if (kind === "Cleave") return inlineEl("Cleave", cfg, cfg.label ?? match[3] ?? `Cleave ${cfg.n}`, "fa-crosshairs");
       if (kind === "Boon") {
         if (match[3]) cfg.name = match[3];
-        const n = Math.abs(cfg.n), what = cfg.traits.length ? cfg.traits.map(t => TWOD12.traits[t] ?? t).join(" ") : "Roll";
+        const n = Math.abs(cfg.n), what = cfg.next === "save" ? "Save" : `${cfg.traits.length ? cfg.traits.map(t => TWOD12.traits[t] ?? t).join(" ") : "Roll"}${cfg.vs === "target" ? " against the target" : ""}`;
         return inlineEl("Boon", cfg, cfg.label ?? match[3] ?? `${bbAmount(n, cfg.bb, cfg.n < 0 ? "Bane" : "Boon")} on the next ${what}`, cfg.n < 0 ? "fa-chevron-down" : "fa-chevron-up");   // v0.0.780: "1 Bane (Pressure)"
       }
       if (kind === "Rally") return inlineEl("Rally", cfg, cfg.label ?? match[3] ?? `${cfg.n} Rally Point${cfg.n === 1 ? "" : "s"}${cfg.extra ? ` (+${healText(cfg.extra)})` : ""}`, "fa-heart-pulse");
@@ -717,7 +719,7 @@ export async function doCheck(kind, cfg, ctx = {}) {
     const vsMod = v => (v?.banes ? [{ id: "syn:vs", name: v.banes === 1 ? "A second creature" : `${v.banes} more creatures`, boons: 0, banes: v.banes, match: true, where: label, text: "" }] : []);
     // the audit, R2-016 (book, Chapter 2, Against a creature): the creatures this roll is against: a dc:targets or vs: Check's, and the one an Action
     // targets though its roll has a set DC (ctx.against: Rouse); their rules on rolls against them count, and how each perceives the other
-    const foesOf = list => (kind !== "Check" ? [] : ctx.against ? [ctx.against] : chipRollTargets(cfg, list)), xMods = (v, list) => [...vsMod(v), ...foesOf(list).flatMap(a => senseModsVs(actor, a))];
+    const foesOf = list => (kind !== "Check" ? [] : ctx.against ? [ctx.against] : chipRollTargets(cfg, list)), xMods = (v, list) => [...(kind === "Save" ? castGives(ctx.message) : []), ...vsMod(v), ...foesOf(list).flatMap(a => senseModsVs(actor, a))];
     const rollTr = chipTraits(kind, cfg, key), fromSet = fromList.length ? new Set(fromList) : null;
     const linkW = ctx.chainLink || ctx.about ? ` (${ctx.chainLink || ctx.about})` : "";   // v0.0.783: "link 2 of 4" in the window and the log
     const data = await askRoll(actor, {
@@ -1043,10 +1045,13 @@ export async function runAfter(text, ctx = {}, { side = "" } = {}) {
     // v0.0.267: a chip for a Tier (tier:2) or a Critical (crit:yes) runs for the targets that rolled it; a target without a result (a click by hand) passes
     // v0.0.334: after a Save Action, tier:N means that Tier or worse for the target (tier:1: only those who rolled a Tier 1)
     if (cfg.onTiers?.length) { targets = (targets ?? []).filter(t => t.tier === undefined || cfg.onTiers.includes(Number(t.tier) || 0)); if (!targets.length) continue; }   // v0.0.358
-    // v0.1.35: down:no: only those that aren't (Death's Reprieve: "If this keeps the target from going Down"); a target that says it (t.down) is believed
-    // v0.0.360: down:yes: only the targets that are Down now (the damage is applied before the chain runs); it replaces the Effect mode "when the target is Down"
-    if (cfg.down !== undefined) { const kept = []; for (const t of targets ?? []) { let a = null; try { const d = await fromUuid(t.uuid); a = d?.documentName === "Actor" ? d : (d?.actor ?? null); } catch (e) { a = null; } if (!!(t.down ?? a?.system?.atZero) === cfg.down) kept.push(t); } targets = kept; if (!targets.length) continue; }
+    // v0.1.55 (was down:): a chip's when:, of each target once the damage landed ("target:becomes:down": they are Down now; "not ...": they aren't:
+    // Death's Reprieve, "If this keeps the target from going Down"); a target that says it (t.down) is believed
+    if (cfg.when?.length) { const kept = []; for (const t of targets ?? []) { let a = null; try { const d = await fromUuid(t.uuid); a = d?.documentName === "Actor" ? d : (d?.actor ?? null); } catch (e) { a = null; }
+      if (a && triggerTest(cfg.when, momentFacts("damage", { targets: [{ actor: a, becomes: new Set(t.down ?? a.system?.atZero ? ["down"] : []) }] })).answer === "holds") kept.push(t); } targets = kept; if (!targets.length) continue; }
     if (cfg.tier || cfg.crit) { targets = (targets ?? []).filter(t => t.tier === undefined ? true : (!cfg.tier || (ctx.save ? (Number(t.tier) || 0) <= cfg.tier : (Number(t.tier) || 0) >= cfg.tier)) && (!cfg.crit || t.crit)); if (!targets.length) continue; }
+    // v0.1.52: with "Conditions and Effects" off, what a chain gives by itself waits for a click (byhand.mjs); a step clicked on the card is a click
+    if (ctx.byItself && GIVES.has(m[1]) && !conditionsAuto()) { try { await holdChip(m[1], m[2], { ...ctx, targets, message: ctx.message ?? ctx.held ?? null }, cfg, m[3] ?? ""); } catch (e) { console.warn("twod12 | a held chip", e); } continue; }
     try { await handleInline(m[1], cfg, { ...ctx, targets, message: ctx.message ?? null }); } catch (e) { console.error("twod12 | after the damage", e); }
   }
 }
@@ -1392,6 +1397,7 @@ export async function dropChip(kind, cfg, tokenDoc, message = null) {
   // v0.0.421 (the audit): through handleInline, which works out the formula options (value:pow, rounds:stage...)
   if (kind === "Condition") return handleInline("Condition", { ...cfg, crit: false, to: "" }, { targets, message });
   if (kind === "Effect") return handleInline("Effect", { ...cfg, who: "targets" }, { targets, message });
+  if (kind === "Boon") return handleInline("Boon", { ...cfg, self: false }, { targets, message });   // v0.1.55
 }
 /** Pure (v0.0.421, the audit): the conditions a Tier's text gives by itself: its @Condition chips, but not one written after a movement ("Slid 1,
  *  then Grabbed": it waits for that movement, a button to click after it, or the movement would meet the condition's Immobilized). */
@@ -1405,17 +1411,16 @@ export const tierEffectChips = text => { const s = String(text ?? ""), mi = s.se
  * one creature's Save, everyone's and the Resolve button, so none of them leaves a kind out. Their origin is the Action's user.
  * Returns the names it gave: { effects, chips }.
  */
-export async function giveSaveTier(cfg, tier, actor) {
+export async function giveSaveTier(cfg, tier, actor, msg = null) {
   // v0.0.950 (Lucas, n883: "It didnt show her picture (to identify the hex) and extend didnt work"): what a Save gives keeps its cause, as an attack's does
-  const cause = { actionName: cfg.source ?? "", tier, ap: cfg.ap ?? null, traits: [...(cfg.actionTraits ?? [])] };
+  const cause = { actionName: cfg.source ?? "", tier, ap: cfg.ap ?? null, traits: [...(cfg.actionTraits ?? [])], ...(cfg.answers ? { answers: cfg.answers } : {}) };   // v0.1.55: answers, whose Action this Reaction answered (answeredActionOver)
   const text = cfg.tiers[`t${tier}`], uuids = [...new Set([...parseParts(text).uuids, ...(cfg.fx?.[`t${tier}`] ?? [])])], effects = [], given = [];
   if (uuids.length) {
-    await applyEffects(uuids, [actor.uuid], { ...originInfo(cfg.actorUuid ?? ""), ...echoRounds(cfg.echo), ...safeOnly(cfg.safe), cause });
-    for (const u of uuids) effects.push((await fromUuid(u))?.name ?? "?");
+    if (await giveFx(uuids, [actor.uuid], { ...originInfo(cfg.actorUuid ?? ""), ...echoRounds(cfg.echo), ...safeOnly(cfg.safe), cause }, null, { msg })) for (const u of uuids) effects.push((await fromUuid(u))?.name ?? "?");
   }
   const chips = chipsNow(saveTierChips(text), cfg.answered), user = chips.length && cfg.actorUuid ? await Promise.resolve(fromUuid(cfg.actorUuid)).catch(() => null) : null;
   for (const chip of chips) {
-    try { await applyConditionChip(chip, { targets: [{ uuid: actor.uuid, name: actor.name }], actor: user, cause, echo: cfg.echo ?? 0, safe: !!cfg.safe }); given.push(chip.match(/\{([^}]*)\}/)?.[1] || chip.match(/^@\w+\[([^|\]]*)/)[1]); } catch (e) { console.warn("twod12 | a Tier's condition or Effect", e); }
+    try { await applyConditionChip(chip, { targets: [{ uuid: actor.uuid, name: actor.name }], actor: user, cause, echo: cfg.echo ?? 0, safe: !!cfg.safe, held: msg }); if (conditionsAuto()) given.push(chip.match(/\{([^}]*)\}/)?.[1] || chip.match(/^@\w+\[([^|\]]*)/)[1]); } catch (e) { console.warn("twod12 | a Tier's condition or Effect", e); }
   }
   return { effects, chips: given };
 }
@@ -1458,9 +1463,13 @@ export async function runTierMove(text, ctx = {}) {
   return true;
 }
 export async function applyConditionChip(chip, ctx = {}) {
+  if (ctx.zone === undefined ? !conditionsAuto() : !ctx.zone) {   // v0.1.52 (zone: an area's own: true when it is given with the square, by "Auras and Zones")
+    const h = String(chip).match(/^@(Condition|Effect|Boon)\[([^\]]*)\]/);
+    if (h) { const cfg = parseInline(h[1], h[2]); return holdChip(h[1], h[2], { ...ctx, message: ctx.held ?? ctx.message ?? null }, cfg); }
+  }
   const b = String(chip).match(/^@Boon\[([^\]]*)\]/);
   if (b) return handleInline("Boon", parseInline("Boon", b[1]), ctx);
-  const ef = String(chip).match(/^@Effect\[([^\]]*)\]/);   // v0.0.683: a no-damage Tier's Effect (Feint's Boon)
+  const ef = String(chip).match(/^@Effect\[([^\]]*)\]/);   // v0.0.683: a no-damage Tier's Effect
   if (ef) return handleInline("Effect", parseInline("Effect", ef[1]), ctx);
   const m = String(chip).match(/^@Condition\[([^\]]*)\]/);
   if (!m) return;
@@ -1597,6 +1606,8 @@ export function saveActionCfg(actor, item, version, src) {
     fx: Object.fromEntries([1, 2, 3].map(n => [`t${n}`, [...(version.fx?.all ?? []), ...(version.fx?.[`t${n}`] ?? [])].filter(x => x?.uuid && (x.mode ?? "auto") === "auto").map(x => x.uuid)])), after: String(version.after ?? "").trim() };
 }
 
+/** v0.1.44 (Flash Flood, with no [Save] trait): what its user's rules give the Saves a card's text asks for, kept on the card as the Action was used (actions.mjs saveGives); what is for the casting alone (once) only on the turn it was cast. */
+export const castGives = msg => { const g = msg?.getFlag?.("twod12", "action")?.saveGives; return (g?.list ?? []).filter(m => !m.once || g.at === onceNow("turn", game.combat)); };
 /** v0.0.747: the Save Action a Save card's row turns the saver's rules around against: its traits and its user. */
 const saveUse = cfg => { let user = null; try { const d = cfg?.actorUuid ? fromUuidSync(cfg.actorUuid) : null; user = d?.documentName === "Actor" ? d : d?.actor ?? null; } catch (e) { /* none */ } return { actionTraits: cfg?.actionTraits ?? [], user, fromYou: !!cfg?.fromYou, userGives: cfg?.userGives ?? [] }; };
 /** v0.0.419: the token ids that give no Cover against the area: its creatures (the targets) and the creature using the Action. */
@@ -1656,6 +1667,7 @@ export async function postSaveCard(cfg, ctx = {}) {
   if (!(cfg.attr in TWOD12.attributes)) return ui.notifications.warn(`Unknown attribute: ${cfg.attr}`);
   wentTo(ctx, targets);
   if (!targets.length) return ui.notifications.warn("Target at least one token first.");
+  { const g = castGives(ctx.message); if (g.length) cfg = { ...cfg, userGives: g }; }   // v0.1.44
   const st = { cfg, color: ctx.message?.getFlag?.("twod12", "action")?.color ?? "", rows: targets.map(t => ({ uuid: t.uuid, name: t.name, result: null })), tierDmg: await prerollTiers(cfg, targets) };
   await ChatMessage.create({ content: await saveCardHtml(st), flags: { twod12: { saveCard: st } } });
 }
@@ -1917,7 +1929,7 @@ export async function retargetSave(msg) {
   try { await writeSaveCard(msg, st); } catch (e) { return ui.notifications.warn("Only the author of this card or the GM can change its targets."); }
   if (fresh.length) {
     let actor = null; try { actor = st.cfg?.actorUuid ? await fromUuid(st.cfg.actorUuid) : null; } catch (e) { actor = null; }
-    try { await runAfter(st.chain.chips, { actor, targets: fresh.map(r => ({ uuid: r.uuid, name: r.name })), attrVal: st.chain.attrVal ?? null, message: msg, source: st.chain.source ?? "" }); }
+    try { await runAfter(st.chain.chips, { actor, targets: fresh.map(r => ({ uuid: r.uuid, name: r.name })), attrVal: st.chain.attrVal ?? null, message: msg, byItself: true, source: st.chain.source ?? "" }); }
     catch (e) { console.warn("twod12 | the Save card's chain after a retarget", e); }
   }
 }
@@ -2027,7 +2039,7 @@ export async function saveRollAll(msg) {
     if (st.cc) {
       chk.dcLabel = "DC";
       const r = ccRowOf(chk, actor.name, row.uuid, TWOD12.attributes[key]);
-      if (!comps.length) await giveSaveTier(cfg, chk.tier, actor);
+      if (!comps.length) await giveSaveTier(cfg, chk.tier, actor, msg);
       const result = { total: chk.total, tier: chk.tier, row: r, ccComps: comps.map(c => ({ pool: c.pool, sub: c.sub, nl: c.nl, total: c.total, formula: c.formula, dice: c.dice, kind: c.kind ?? "D" })), tierDmg: shared || needsRoll(comps) ? null : comps };
       if (game.user.isGM || msg.isAuthor) await storeSaveResult(msg.id, idx, result);
       else game.socket.emit("system.twod12", { type: "saveResult", messageId: msg.id, idx, result });
@@ -2101,7 +2113,7 @@ async function saveRollInner(msg, idx) {
   if (st.cc) {   // v0.0.283: the new Save card: the result is drawn on the card; the damage waits for its Damage button (effects with no damage land now)
     chk.dcLabel = "DC";
     const r = ccRowOf(chk, actor.name, row.uuid, TWOD12.attributes[key]);
-    if (!comps.length) await giveSaveTier(cfg, chk.tier, actor);   // v0.0.418 (playtest 5): with damage, they ride on the Damage button when it lands
+    if (!comps.length) await giveSaveTier(cfg, chk.tier, actor, msg);   // v0.0.418 (playtest 5): with damage, they ride on the Damage button when it lands
     const result = { total: chk.total, tier: chk.tier, crit: !!chk.crit, row: r, ccComps: comps.map(c => ({ pool: c.pool, sub: c.sub, nl: c.nl, total: c.total, formula: c.formula, dice: c.dice, kind: c.kind ?? "D" })), tierDmg: shared || needsRoll(comps) ? null : comps };   // v0.0.784: crit, the saver's own (Q4)
     if (game.user.isGM || msg.isAuthor) await storeSaveResult(msg.id, idx, result);
     else game.socket.emit("system.twod12", { type: "saveResult", messageId: msg.id, idx, result });
@@ -2112,7 +2124,7 @@ async function saveRollInner(msg, idx) {
   let dealt = null;   // v0.0.320: Resist / Weak / Immune; v0.0.432: the riders happen whatever damage is dealt (Ch. 1 Riders)
   if (comps.length) { dealt = await dealDamageEx(actor, comps, { tick: { tier: chk.tier, save: true, action: msg?.id ?? "" } }); bits.push(dealt.text); amount = comps.reduce((s, c) => s + c.total, 0); }   // the Bestiary's rebuild: a Minion's ticks by its own Save
   bits.push(...parts.texts); extras.push(...parts.texts);
-  for (const n of (await giveSaveTier(cfg, chk.tier, actor)).effects) { bits.push(`\u2726 ${n}`); extras.push(`\u2726 ${n}`); }
+  for (const n of (await giveSaveTier(cfg, chk.tier, actor, msg)).effects) { bits.push(`\u2726 ${n}`); extras.push(`\u2726 ${n}`); }
   const tip = `${TWOD12.attributes[key]} ${sgn(mod)}${chk.adj ? `, modifier ${sgn(chk.adj)}` : ""}: 2d12 ${chk.d1.join("+")} + ${chk.d2.join("+")}${chk.bo ? `, +${chk.bo} Boon${chk.bo === 1 ? "" : "s"}` : ""}${chk.ba ? `, \u2212${chk.ba} Bane${chk.ba === 1 ? "" : "s"}` : ""}${chk.five ? `, 5 b/b: ${chk.five === "favored" ? "Favored" : "Doomed"}` : ""}${chk.doubles ? ", doubles" : ""} = ${chk.total} vs DC ${dc} (${saveLabels(dc)[chk.tier - 1]})${comps.length ? `. Damage: ${comps.map(c => `${c.formula} [${c.dice.map(d => d.results.join("+")).join(" ")}] = ${c.total}`).join("; ")}` : ""}`;
   const result = {
     total: chk.total, tier: chk.tier, crit: !!chk.crit, tip, dmg: bits.join("; "), amount, extra: extras.join("; "), tierDmg: shared ? null : comps,
@@ -2123,7 +2135,7 @@ async function saveRollInner(msg, idx) {
   return true;
 }
 
-/** @Boon: put boons or banes on the next matching roll of the card's targets (or of the user, with self:yes). */
+/** @Boon: put boons or banes on the next matching roll of the card's targets (or of the user, with self:yes). v0.1.55: vs:target: on the user's next one against each target. */
 async function boonFlow(cfg, ctx = {}) {
   const f = ctx.message?.getFlag?.("twod12", "action");
   let src = ctx.actor ?? null;
@@ -2136,13 +2148,15 @@ async function boonFlow(cfg, ctx = {}) {
     const fromCard = list.map(t => { try { const d = fromUuidSync(t.uuid); return d?.documentName === "Actor" ? d : d?.actor ?? null; } catch (e) { return null; } }).filter(Boolean);
     actors = fromCard.length ? fromCard : [...game.user.targets].map(t => t.actor).filter(Boolean);
   }
+  const aims = cfg.vs === "target" && !cfg.self ? actors.filter(a => a !== src) : null;
+  if (aims) actors = src && aims.length ? [src] : [];
   wentTo(ctx, actors);
   if (!actors.length) return ui.notifications.warn(cfg.self ? "Select your token first." : "Target a creature first.");
   const origin = { ...originInfo(src?.uuid ?? null), ...echoRounds(chipEcho(ctx)), ...safeOnly(chipSafe(ctx)), cause: chipCause(ctx, src) };
   // v0.0.781 (the new Stacking): the Boon is its card's effect (its Rules name), so two different cards' Boons both count, one card's once
   let card = null;
   try { card = f?.itemId ? (src?.items?.get?.(f.itemId) ?? null) : (ctx.item ?? null); } catch (e) { card = null; }
-  const slug = card ? actionSlugOf(card) : "";
-  for (const a of actors) await applyBoonEffect(a, slug ? { ...cfg, slug } : cfg, origin);
+  const slug = card ? actionSlugOf(card) : toSlug("effect", origin.cause?.actionName ?? "");   // v0.1.55: on a damage or Save card, its Action's name
+  for (const a of actors) for (const aim of aims ?? [null]) await applyBoonEffect(a, { ...cfg, ...(slug ? { slug } : {}), ...(aim ? { aim: aim.uuid } : {}) }, origin);
   ui.notifications.info(`${actors.map(a => a.name).join(", ")}: ${cfg.name || "effect"} applied.`);
 }

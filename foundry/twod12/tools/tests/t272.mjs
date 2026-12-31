@@ -6,12 +6,12 @@
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 const ROOTURL = new URL("../../", import.meta.url).href, ROOT = fileURLToPath(ROOTURL), src = f => fs.readFileSync(ROOT + f, "utf8");
-const C = await import(ROOTURL + "tools/content.mjs");
-const all = [...C.docs, ...C.deprecatedDocs.filter(d => C.REMOVED_B5.includes(d.name)), ...C.pcs.flatMap(a => a.items ?? [])];
+const C = await import(ROOTURL + "tools/tests/_made-up.mjs");
+const all = [...C.docs, ...C.MADE_UP_PICKS, ...C.pcs.flatMap(a => a.items ?? [])];
 const card = n => all.find(x => x.name === n && x.type === "action");
 const v0 = n => card(n).system.versions[0];
-console.log("Effect above the roll:", ["Reckoning"].map(n => `${n} ${!!v0(n).effectFirst}`).join(", "));
-console.log("Tiers written:", `Reckoning ${v0("Reckoning").tiersWritten}`, `| Basic Attack ${v0("Basic Attack").tiersWritten ?? "(all)"}`);
+console.log("Effect above the roll:", ["Test Card 98"].map(n => `${n} ${!!v0(n).effectFirst}`).join(", "));
+console.log("Tiers written:", `Test Card 98 ${v0("Test Card 98").tiersWritten}`, `| Basic Attack ${v0("Basic Attack").tiersWritten ?? "(all)"}`);
 const { BASIC_ACTIONS } = await import(ROOTURL + "module/basic.mjs");
 console.log("Basic Actions' Specials:", `Basic Attack ${JSON.stringify(BASIC_ACTIONS.basicWeaponAttack.lines?.map(l => l.label))}`, `| Steel Yourself special ${!!BASIC_ACTIONS.rally.special}`);
 const M = src("module/cardmodel.mjs");

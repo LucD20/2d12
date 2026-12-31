@@ -49,7 +49,7 @@ const walk = d => { for (const f of fs.readdirSync(d, { withFileTypes: true })) 
 if (fs.existsSync(src)) walk(src);
 check("every pack document (descriptions, cards, Effect names)", !packBad.length, packBad);
 const cards = new URL("../../book/cards/", ROOTURL), cardBad = [];
-for (const sub of ["", "stage0/", "set-aside/"]) {
+for (const sub of ["", "stage0/"]) {
   const d = new URL(sub, cards);
   for (const f of fs.readdirSync(d).filter(x => x.endsWith(".json") && x !== "structure.json")) fs.readFileSync(new URL(f, d), "utf8").split("\n").forEach((l, i) => { if (OLD.test(l) && !l.includes("{{fx:")) cardBad.push(`${sub}${f}:${i + 1}`); });
 }

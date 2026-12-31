@@ -42,7 +42,7 @@ ok("once a turn, at damage (v0.1.8)", at("damage", "givesEffect", { ...fx, onceP
 isn("Empowered once a round", rolls("theirs", { empowered: {}, oncePer: "round" }));
 isn("a Boon and Empowered once a round: a warning", rolls("theirs", { boonsAndBanes: { boons: 1 }, empowered: {}, oncePer: "round" }));
 isn("ignores Low cover on the next roll", rolls("theirs", { ignores: { lowCover: true }, nextRollOnly: true }));
-isn("a toll once an encounter", { ruleType: "changesAction", what: "toll", ap: 1, orSquares: 1, oncePer: "encounter", when: ["action:name:charge"] });
+isn("a toll once an encounter", { ruleType: "changesAction", what: "toll", dice: "1d6", orSquares: 1, oncePer: "encounter", when: ["action:name:charge"] });
 for (const [l, r] of [["a Boon once a round", rolls("theirs", { boonsAndBanes: { boons: 1 }, oncePer: "round" })], ["less damage once a round", rolls("theirs", { lessDamage: { dice: "1d6" }, oncePer: "round" })], ["Empowered on the next roll", rolls("theirs", { empowered: {}, nextRollOnly: true })], ["an Effect once a turn, after an Action", at("actionUse", "givesEffect", { ...fx, oncePer: "turn", ...own })]]) ok(l, r);
 check("the editor: a toll's \"once\" is a turn's only", (h => h.includes('"turn"') && !h.includes('"encounter"'))(String(FS.FIELDS.changesAction.oncePer({ ruleType: "changesAction", what: "toll" }))) && String(FS.FIELDS.changesAction.oncePer({ ruleType: "changesAction", what: "surgeCost" })).includes('"encounter"'));
 
@@ -83,7 +83,7 @@ for (const [l, e, where, n] of [["a Save, on the map", { save: { attribute: "bod
 
 console.log("--- 10. \"+ Only when…\" leaves out what its reader never knows");
 const fams = (r, host = "effect") => new Set(X.familiesFor(r, { host }).slots.flatMap(s => s.fams.map(f => f.key)));
-const use = fams(at("actionUse", "givesEffect", { ...fx, ...own })), res = fams({ ruleType: "stats", stat: "resistance", subtype: "Fi", amount: 5 }), toll = fams({ ruleType: "changesAction", what: "toll", ap: 1, orSquares: 1 });
+const use = fams(at("actionUse", "givesEffect", { ...fx, ...own })), res = fams({ ruleType: "stats", stat: "resistance", subtype: "Fi", amount: 5 }), toll = fams({ ruleType: "changesAction", what: "toll", dice: "1d6", orSquares: 1 });
 check("after an Action: its targets, each by itself (v0.1.8), and its AP", use.has("target:condition") && !use.has("target:becomes") && use.has("action:ap"), [...use].filter(k => k.startsWith("target:")));
 check("a Resistance: who acts, not the target (it is the target)", res.has("user:tag") && !res.has("target:tag"));
 check("a toll: no Path, no Reaction; the Action's name", !toll.has("action:path") && !toll.has("action:reaction") && toll.has("action:name"));

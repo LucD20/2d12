@@ -1,8 +1,8 @@
-// The SIM's thin walls (map.mjs `;wall`), against a second reading that shares no code with it, on a table map: The Burnt Chapel, as the Encounter
+// The map model's thin walls (map.mjs `;wall`), against a second reading that shares no code with it, on a table map: The Burnt Chapel, as the Encounter
 // Log exported it (chapel.json, v0.0.972).   node book/ruler/check/walls.mjs   (about 10 seconds)
 import assert from "node:assert/strict";
 import fs from "node:fs";
-const U = new URL("../", import.meta.url).href, S = await import(U + "spec.mjs"), M = S.MP, { fightsOf, simMap } = await import(U + "sim/logreader.mjs");
+const U = new URL("../", import.meta.url).href, M = await import(U + "map.mjs"), { fightsOf, simMap } = await import(U + "logs/logreader.mjs");
 const raw = JSON.parse(fs.readFileSync(new URL("./chapel.json", import.meta.url), "utf8")), text = simMap(fightsOf(raw)[0]), G = M.parseMap(text, "chapel");
 const W0 = { M: { grid: G }, pcs: [], foes: [] }, H = G.h, sq = (c, r) => ({ x: c + 1, y: H - 2 - r });   // column and row of the scene, from 0
 
@@ -46,16 +46,4 @@ assert.equal(M.force("push", o, p, 3, WP), 1); assert.equal(p.damage, 4);       
 assert.throws(() => M.parseMap(";wall 1 2 3\n###\n#P#\n#N#\n###"), /can't be read/);
 { const doc = M.parseMap(";wall 0 1 1 1 s\n###\n#P#\n#N#\n###"), X = { M: { grid: doc } }; assert.equal(M.coverAt(doc.pcStart[0], { pos: doc.npcStart[0] }, X), 4); assert.equal(M.barred(doc, doc.pcStart[0], doc.npcStart[0]), false); }   // sight only: no Line of Effect, but a creature can walk through
 
-// ---- fights in the chapel: nobody walks through a wall
-const lines = text.split("\n"), k0 = lines.findIndex(l => l.startsWith("#")), put = (c, r, ch) => { const i = k0 + r + 1; assert(".PN~".includes(lines[i][c + 1])); lines[i] = lines[i].slice(0, c + 1) + ch + lines[i].slice(c + 2); };
-put(6, 6, "."); put(7, 6, "."); for (const c of [2, 3, 4, 5]) for (const r of [5, 6]) if (!isPillar(c, r)) put(c, r, "P"); for (const c of [15, 16, 17, 18]) for (const r of [6, 7]) put(c, r, "N");
-Object.assign(S.RULES, S.RULES_BOOK);
-const F = S.parseFights(fs.readFileSync(new URL("../fights.txt", import.meta.url), "utf8")), party = F.party.map(f => S.parseSpec(fs.readFileSync(new URL(`../rework/${f}.txt`, import.meta.url), "utf8"), `rework/${f}`));
-const map = { ...S.MAP, grid: M.parseMap(lines.join("\n"), "chapel") }, back = q => [q.x !== undefined ? q.x - 1 : q[0] - 1, H - 2 - (q.y !== undefined ? q.y : q[1])];
-let walked = 0, fights = 0;
-for (const e of F.encounters.filter(x => /^(4 Standards|Elite \+ 2)/.test(x.name))) for (let s = 1; s <= 30; s++) {
-  const r = S.fight(party, e.npcs.map(q => S.npcOf(q.role, q.rating, F.level, q)), S.rng(s), { log: true, map, policy: S.POLICIES.plan, npcPolicy: S.planPolicy }); fights++;
-  for (const m of r.log) if (m.type === "move" && m.path) for (let i = 1; i < m.path.length; i++) { const u = back(m.path[i - 1]), v = back(m.path[i]); assert(!step2(u, v), `${e.name}, seed ${s}: ${u} > ${v}`); walked++; }
-}
-assert(walked > 500);
-console.log(`thin walls: ok (${n} lines of Cover and ${steps} steps against the second reading, ${none} with no Line of Effect, ${shut} shut; ${fights} fights in the chapel, ${walked} steps walked, none through a wall)`);
+console.log(`thin walls: ok (${n} lines of Cover and ${steps} steps against the second reading, ${none} with no Line of Effect, ${shut} shut)`);

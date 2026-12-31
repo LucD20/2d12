@@ -249,7 +249,7 @@ export const PARTY1_CARDS = [
       { label: "Tier 3", text: "No effect." }
     ],
     overcast: { school: ["carry"], stretches: [{ surge: 1, text: "While the target is Riled by this spell, Obscured doesn't apply to your Actions against them." }] },
-    foundry: { img: "icons/svg/eye.svg", folder: "Witch (Playtest)", automation: "gold", automationNote: "the Mind Save, then Riled 2 (Tier 1) or Riled 1 (Tier 2) for 1 round. Its Overcast (not usable at Affinity 1)." }
+    foundry: { img: "icons/svg/eye.svg", folder: "Witch (Playtest)", automation: "gold", automationNote: "the Mind Save, then Riled 2 (Tier 1) or Riled 1 (Tier 2) for 1 round. Its Overcast (not usable at Affinity 1); by hand: its own stretch." }
   },
   {
     name: "Lay a Hex",
@@ -316,13 +316,13 @@ export const PARTY1_CARDS = [
       { label: "Special", text: "Ignores Low Cover." },
       { label: "Attack", text: "Power vs. Ward Defense" },
       { label: "Tier 1", text: "[R] 1d4! Ps." },
-      { label: "Tier 2", text: "[R] 1d6! Ps." },
-      { label: "Tier 3", text: "[R] 2d6! Ps." },
+      { label: "Tier 2", text: "[R] 1 + 1d4! Ps." },
+      { label: "Tier 3", text: "[R] 5 + 1d4! Ps." },
       { label: "Critical", text: "Riled 1 (EoT)." },
       { label: "Strained", text: "On Tier 3, the target's Low, Medium or High Cover against your Actions and your allies' Actions is reduced by 1 level (EoT)." }
     ],
     overcast: { school: ["carry"], stretches: [{ surge: 1, text: "Also ignores Medium Cover." }] },
-    foundry: { img: "icons/svg/lightning.svg", folder: "Spells", rules: [{ ruleType: "rolls", whoseRolls: "theirs", ignores: { lowCover: true }, when: ["action:name:mind-needle"] }], automation: "gold", automationNote: "the attack (Low Cover ignored), the damage by Tier, its Critical's Riled 1 (EoT); Strained, on Tier 3, Mind Needle (Exposed) on the target: their Cover 1 level lower against you and your allies' Actions (EoT; v0.0.863). Its Overcast (not usable at Affinity 1).",
+    foundry: { img: "icons/svg/lightning.svg", folder: "Spells", rules: [{ ruleType: "rolls", whoseRolls: "theirs", ignores: { lowCover: true }, when: ["action:name:mind-needle"] }, { ruleType: "rolls", whoseRolls: "theirs", ignores: { mediumCover: true }, when: ["action:name:mind-needle", "action:stretch:1"] }], automation: "gold", automationNote: "the attack (Low Cover ignored), the damage by Tier, its Critical's Riled 1 (EoT); Strained, on Tier 3, Mind Needle (Exposed) on the target: their Cover 1 level lower against you and your allies' Actions (EoT; v0.0.863). Its Overcast: with its own stretch, Medium Cover is ignored too.",
       stateLines: { strained: "On Tier 3, the target's Low, Medium or High Cover against your Actions and your allies' Actions is @Effect[{{fx:Mind Needle (Exposed)}}|who:targets|on:3]{reduced by 1 level} (EoT)." } }
 
   },
@@ -368,7 +368,7 @@ export const PARTY1_CARDS = [
       { label: "Special", text: "While woven, if the target's Speed (before this spell limits it) is higher than yours (without this bonus), you have +1 Speed (Support)." }
     ],
     overcast: { school: ["carry", "echo"], stretches: [{ surge: 1, text: "While woven, once a round after the target finishes moving with an Action, you can Evade 1." }] },
-    foundry: { img: "icons/svg/wing.svg", folder: "Spells", version: { sub: [["@Condition[hindered]", "Hindered"], ["@Condition[prone]", "Prone"]], fx: { t1: ["{{fx:Borrowed Pace (Bound)}}", "{{fx:Borrowed Pace (Pace)}}"], t2: ["{{fx:Borrowed Pace}}", "{{fx:Borrowed Pace (Pace)}}"] } }, automation: "silver", automationNote: "the Appeal Save; the target's Speed can't exceed yours (without this bonus), and on Tier 1 they gain Prone or Hindered when an enemy's Action gives you one; you have +1 Speed (Support) while they are faster than you; 2 rounds, ending when you go Down or become Bloodied or Strained. Casting another [Woven] spell ends it (v0.0.937), and so does End it in the HUD's Situational tab (v0.0.974). By hand: the Overcast's Evade." }
+    foundry: { img: "icons/svg/wing.svg", folder: "Spells", version: { sub: [["@Condition[hindered]", "Hindered"], ["@Condition[prone]", "Prone"]], fx: { t1: ["{{fx:Borrowed Pace}}", "{{fx:Borrowed Pace (Pace)}}"], t2: ["{{fx:Borrowed Pace}}", "{{fx:Borrowed Pace (Pace)}}"] } }, automation: "silver", automationNote: "the Appeal Save; the target's Speed can't exceed yours (without this bonus), and on Tier 1 they gain Prone or Hindered when an enemy's Action gives you one; you have +1 Speed (Support) while they are faster than you; 2 rounds, ending when you go Down or become Bloodied or Strained. Casting another [Woven] spell ends it (v0.0.937), and so does End it in the HUD's Situational tab (v0.0.974). By hand: the Overcast's Evade." }
   },
   {
     name: "Frays of Sleep",
@@ -384,12 +384,12 @@ export const PARTY1_CARDS = [
     target: "One enemy",
     body: [
       { label: "Save", text: "Mind" },
-      { label: "Tier 1", text: "[R] 2d6! Ps; for 2 rounds, the target's [Strike] Actions deal 3 less damage to each target (minimum 0), and the target is Hindered 1 and takes 1 Bane on all Rolls." },
-      { label: "Tier 2", text: "[R] 1d8! Ps; for 1 round, the target's [Strike] Actions deal 3 less damage to each target (minimum 0)." },
+      { label: "Tier 1", text: "[R] 2 + 2d4! Ps; for 2 rounds, the target's [Strike] Actions deal 3 less damage to each target (minimum 0), and the target is Hindered 1 and takes 1 Bane on all Rolls." },
+      { label: "Tier 2", text: "[R] 2 + 1d4! Ps; for 1 round, the target's [Strike] Actions deal 3 less damage to each target (minimum 0)." },
       { label: "Tier 3", text: "[R] 1d4! Ps." }
     ],
-    overcast: { school: ["carry", "echo"], stretches: [{ surge: 1, text: "The target can't use Evade while this spell lasts (EoT on Tier 3)." }] },
-    foundry: { img: "icons/svg/sleep.svg", folder: "Spells", version: { sub: [["@Condition[hindered|value:1]", "@Condition[hindered|value:1|rounds:2]"], ["for 2 rounds, the target's [Strike]", "for @Effect[{{fx:Frays of Sleep}}|who:targets|rounds:2]{2 rounds}, the target's [Strike]"], ["for 1 round, the target's [Strike]", "for @Effect[{{fx:Frays of Sleep}}|who:targets|rounds:1]{1 round}, the target's [Strike]"]] }, automation: "gold", automationNote: "its 1 Surge, paid on use (refused without it); the Mind Save, the Resolve Psychic damage by Tier; v0.0.864: the target's [Strike] Actions deal 3 less damage, not below 0 (Frays of Sleep, 2 rounds on a Tier 1, 1 round on a Tier 2); Tier 1 also gives Hindered 1 and 1 Bane on all Rolls for 2 rounds. Its Overcast (not usable at Affinity 1)." }
+    overcast: { school: ["carry", "echo"], stretches: [{ surge: 1, text: "The target can't use Evade while this spell lasts (EoT on Tier 3).", tiers: [1, 2, 3], gives: "@Effect[{{fx:Frays of Sleep (No Evade)}}|who:targets|rounds:2|on:1]{no Evade} @Effect[{{fx:Frays of Sleep (No Evade)}}|who:targets|rounds:1|on:2]{no Evade} @Effect[{{fx:Frays of Sleep (No Evade)}}|who:targets|eot|on:3]{no Evade (EoT)}" }] },
+    foundry: { img: "icons/svg/sleep.svg", folder: "Spells", version: { sub: [["@Condition[hindered|value:1]", "@Condition[hindered|value:1|rounds:2]"], ["for 2 rounds, the target's [Strike]", "for @Effect[{{fx:Frays of Sleep}}|who:targets|rounds:2]{2 rounds}, the target's [Strike]"], ["for 1 round, the target's [Strike]", "for @Effect[{{fx:Frays of Sleep}}|who:targets|rounds:1]{1 round}, the target's [Strike]"]] }, automation: "gold", automationNote: "its 1 Surge, paid on use (refused without it); the Mind Save, the Resolve Psychic damage by Tier; v0.0.864: the target's [Strike] Actions deal 3 less damage, not below 0 (Frays of Sleep, 2 rounds on a Tier 1, 1 round on a Tier 2); Tier 1 also gives Hindered 1 and 1 Bane on all Rolls for 2 rounds. Its Overcast (not usable at Affinity 1): no Evade, for as long as its Tier says." }
   },
   {
     name: "Reach Spell",
@@ -496,7 +496,7 @@ export const PARTY1_CARDS = [
     category: "Kineticist Feature",
     level: 1,
     structure: 2,
-    flavor: "You whip a lash of flame from your open hand.",
+    flavor: "You whip lashes of flame from your open hand, one after another.",
     frequency: "At-will",
     cost: "1 AP",
     traits: ["kineticist", "power", "strike", "ranged"],
@@ -505,10 +505,10 @@ export const PARTY1_CARDS = [
     body: [
       { label: "Requirement", text: "Your Fire Gate is active." },
       { label: "Attack", text: "Power vs. Armor Defense" },
-      { label: "Tier 1", text: "[R] 1d4! Fi." },
-      { label: "Tier 2", text: "[R] 1d8! Fi." },
-      { label: "Tier 3", text: "[R] 1d12! Fi." },
-      { label: "Critical", text: "[R] 1d10! Fi; one square the target occupies becomes [HT: Turn]: [V] 2 Fi (1 round)." },
+      { label: "Tier 1", text: "[R] 1 Fi." },
+      { label: "Tier 2", text: "[R] 2d4! Fi." },
+      { label: "Tier 3", text: "[R] 2d6! Fi." },
+      { label: "Critical", text: "[R] 2d4! Fi; one square the target occupies becomes [HT: Turn]: [V] 2 Fi (1 round)." },
       { label: "Bloodied", text: "On Tier 3, one square the target occupies becomes [HT: Turn]: [V] 2 Fi (1 round)." }
     ],
     foundry: { img: "icons/svg/fire.svg", folder: "Kineticist (Playtest)",
@@ -552,8 +552,8 @@ export const PARTY1_CARDS = [
         heading: "1 AP",
         body: [
           { label: "Save", text: "Instinct" },
-          { label: "Tier 1", text: "[V] 2d8! Fi." },
-          { label: "Tier 2", text: "[V] 2d6! Fi." },
+          { label: "Tier 1", text: "[V] 1d12! + 1d4! Fi." },
+          { label: "Tier 2", text: "[V] 1d8! + 1d4! Fi." },
           { label: "Tier 3", text: "[V] 1d6! Fi." },
           { label: "Effect", text: "The Area becomes [HT: Turn]: [V] 1d4! Fi (1 round)." }
         ],
@@ -626,7 +626,7 @@ export const PARTY1_CARDS = [
       { label: "Effect", text: "One square the target occupies, chosen by you, on solid ground becomes Difficult Terrain (2 rounds)." }
     ],
     overcast: { school: ["carry", "echo"], stretches: [{ surge: 1, text: "Target a second creature adjacent to the first and within Distance." }] },
-    foundry: { img: "icons/svg/net.svg", folder: "Spells", version: { sub: [["Hindered and Steadiness −2 (2 rounds)", "@Condition[hindered|rounds:2]{Hindered} and @Effect[{{fx:Stonebind Grit}}|who:targets|value:2|rounds:2]{Steadiness −2} (2 rounds)"], ["Hindered and Steadiness −1 (1 round)", "@Condition[hindered|rounds:1]{Hindered} and @Effect[{{fx:Stonebind Grit}}|who:targets|value:1|rounds:1]{Steadiness −1} (1 round)"], ["One square the target occupies, chosen by you, on solid ground becomes Difficult Terrain (2 rounds).", "One square the target occupies, chosen by you, on solid ground becomes @Template[emanation|distance:0|at:target|one:yes|difficult:yes|rounds:2|quick:yes]{Difficult Terrain} (2 rounds)."]] }, automation: "gold", automationNote: "the Body Save, then Hindered and Steadiness −2 (2 rounds) on a Tier 1, Hindered and Steadiness −1 (1 round) on a Tier 2; v0.0.864: the button on its Effect makes the target's square Difficult Terrain (2 rounds). Its Overcast (not usable at Affinity 1)." }
+    foundry: { img: "icons/svg/net.svg", folder: "Spells", version: { sub: [["Hindered and Steadiness −2 (2 rounds)", "@Condition[hindered|rounds:2]{Hindered} and @Effect[{{fx:Stonebind Grit}}|who:targets|value:2|rounds:2]{Steadiness −2} (2 rounds)"], ["Hindered and Steadiness −1 (1 round)", "@Condition[hindered|rounds:1]{Hindered} and @Effect[{{fx:Stonebind Grit}}|who:targets|value:1|rounds:1]{Steadiness −1} (1 round)"], ["One square the target occupies, chosen by you, on solid ground becomes Difficult Terrain (2 rounds).", "One square the target occupies, chosen by you, on solid ground becomes @Template[emanation|distance:0|at:target|one:yes|difficult:yes|rounds:2|quick:yes]{Difficult Terrain} (2 rounds)."]] }, automation: "gold", automationNote: "the Body Save, then Hindered and Steadiness −2 (2 rounds) on a Tier 1, Hindered and Steadiness −1 (1 round) on a Tier 2; v0.0.864: the button on its Effect makes the target's square Difficult Terrain (2 rounds). Its Overcast (not usable at Affinity 1); by hand: its own stretch." }
   },
   {
     name: "Heat Shimmer",
@@ -932,14 +932,10 @@ export function registerParty1Effects({ add, fxSys, track = () => {} }) {
   // caster: +1 Speed (Support) while the target is faster. 2 rounds, ending early when the caster goes Down or becomes Bloodied or Strained ([Woven])
   const WOVEN = { duration: { until: "rounds", rounds: 2 }, originBecomes: ["down", "bloodied", "strained"] }, HELD = { exclusiveGroup: "woven" };   // v0.0.937 (book, Held Magic): one [Woven] spell at a time
   const CAP = { ruleType: "stats", stat: "speed", amount: "@origin.speed", countsAs: "atMost" };
-  const COPY = { ruleType: "atMoment", moment: "effectGain", does: "copiesApplied", when: ["target:is:origin", { or: ["applied:condition:prone", "applied:condition:hindered"] }] };
-  add("effects", "effect", "Borrowed Pace (Bound)", "icons/svg/wing.svg", fxSys(
-    "<p>Your Speed can't exceed the caster's, and when the caster becomes Prone or Hindered, you gain the same, for as long (2 rounds, while the caster holds the spell).</p>",
-    [CAP, COPY], { negative: true, ends: WOVEN, ifAppliedAgain: HELD }), "Spells");
-  track();
+  const COPY = { ruleType: "atMoment", moment: "effectGain", does: "copiesApplied", when: ["target:is:origin", { equals: ["cause:tier", 1] }, { or: ["applied:condition:prone", "applied:condition:hindered"] }] };
   add("effects", "effect", "Borrowed Pace", "icons/svg/wing.svg", fxSys(
-    "<p>Your Speed can't exceed the caster's (2 rounds, while the caster holds the spell).</p>",
-    [CAP], { negative: true, ends: WOVEN, ifAppliedAgain: HELD }), "Spells");
+    "<p>Your Speed can't exceed the caster's (2 rounds, while the caster holds the spell). If it came from a Tier 1, when the caster becomes Prone or Hindered, you gain the same, for as long.</p>",
+    [CAP, COPY], { negative: true, ends: WOVEN, ifAppliedAgain: HELD }), "Spells");
   track();
   add("effects", "effect", "Borrowed Pace (Pace)", "icons/svg/wing.svg", fxSys(
     "<p>+1 Speed (Support) while the creature you hold with Borrowed Pace is faster than you (2 rounds, while you hold the spell).</p>",
@@ -951,6 +947,10 @@ export function registerParty1Effects({ add, fxSys, track = () => {} }) {
   add("effects", "effect", "Frays of Sleep", "icons/svg/sleep.svg", fxSys(
     "<p>Your [Strike] Actions deal 3 less damage, not below 0. If it came from a Tier 1, you also take 1 Bane on all Rolls.</p>",
     [{ ruleType: "rolls", whoseRolls: "theirs", when: ["action:trait:strike"], lessDamage: { dice: "3" } }, { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { banes: 1 }, when: [{ equals: ["cause:tier", 1] }] }],
+    { negative: true, ends: { duration: { until: "rounds", rounds: 2 } } }), "Spells");
+  // v0.1.49: its Overcast: its own Effect, since a Tier 3 gives it alone; its length is on each Tier's chip
+  add("effects", "effect", "Frays of Sleep (No Evade)", "icons/svg/sleep.svg", fxSys("<p>You can't use Evade.</p>",
+    [{ ruleType: "limits", blocksActions: true, when: ["action:name:evade"] }],
     { negative: true, ends: { duration: { until: "rounds", rounds: 2 } } }), "Spells");
   track();
 }

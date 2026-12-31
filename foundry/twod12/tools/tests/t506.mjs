@@ -45,10 +45,10 @@ check(`${n} rules say the table's words`, !bad.length, bad.slice(0, 3));
 console.log(`  of them said from their terms: ${ruleHosts().reduce((t, h) => t + h.system.rules.filter(r => FR.saidFromTermsOk(FR.normRule(r))).length, 0)} (the table's proposals: ${rows.filter(l => cells(l).length === 6 && cells(l)[4].startsWith(PROP)).length})`);
 
 console.log("--- endings (44 parts on 32 hosts)");
-const ORDER = ["time", "save", "originState", "action", "leave", "unthreatened", "higherGuard"];
+const ORDER = ["time", "save", "originState", "action", "answeredActionOver", "leave", "unthreatened", "higherGuard"];
 const partKey = p => (K.OLD_PART[p] === "originState" ? "down / originState" : K.OLD_PART[p] ?? p);
 const partWords = (h, p) => { const c = row.get(`${h.name} · ${partKey(p)}`); return c[3].startsWith(PROP) ? c[3].slice(PROP.length) : c[1].replace(/^Lasts /, "").replace(/\.$/, ""); };
-const endWords = h => K.endParts(h.system.ends).map(([p]) => p).sort((a, b) => ORDER.indexOf(K.OLD_PART[a]) - ORDER.indexOf(K.OLD_PART[b])).map(p => partWords(h, p));
+const endWords = h => K.endParts(h.system.ends).map(([p]) => p).sort((a, b) => ORDER.indexOf(K.OLD_PART[a] ?? a) - ORDER.indexOf(K.OLD_PART[b] ?? b)).map(p => partWords(h, p));
 n = 0; bad = [];
 for (const h of endHosts()) {
   const all = FR.normEnds(h.system.ends);
@@ -60,7 +60,7 @@ for (const h of endHosts()) {
 }
 check(`${n} ending parts say the table's words`, !bad.length, bad.slice(0, 3));
 // an applied Effect holds its creature on the ending (effects.mjs createEffect): the same words from it
-const feint = ruleHosts().find(h => h.name === "Feint (Boon)");
+const feint = (await import("./_aimed.mjs")).AIMED;
 const applied = FR.normEnds(feint.system.ends), aimCtx = { aimName: "Goblin A" };
 check("an applied Feint (Boon)'s ending names its creature", FR.endsSentence(applied, aimCtx) === "Lasts until the end of their turn, or until they use a [Strike] Action whose targets include Goblin A.", FR.endsSentence(applied, aimCtx));
 
@@ -130,9 +130,6 @@ expectWhy("Prone r2", chipWhy("Prone", "ranged-projectile", { onTarget: true }))
 expectWhy("Prone r3", chipWhy("Prone", "melee-strike", { onTarget: true }));
 expectWhy("Provoked r1", chipWhy("Provoked", "melee-strike", { targets: [ogre] }));
 expectWhy("Provoked r1", chipWhy("Provoked", "melee-strike", { targets: [goblin], origin: "" }), 1);
-expectWhy("Boss Punch (Boon) r1", chipWhy("Boss Punch (Boon)", "melee-strike", { targets: [ogre], aim: "Actor.goblin" }));
-expectWhy("Feint (Boon) r1", chipWhy("Feint (Boon)", "melee-strike", { targets: [ogre], aim: "Actor.goblin" }));
-expectWhy("Needling Word (Boon) r1", chipWhy("Needling Word (Boon)", "melee-strike", { targets: [ogre], aim: "Actor.goblin" }));
 expectWhy("Heckle (Doomed) r1", chipWhy("Heckle (Doomed)", "melee-strike", { targets: [ogre], aim: "Actor.goblin" }));
 expectWhy("Hide (Tier 3) r1", chipWhy("Hide (Tier 3)", "melee-strike", { targets: [ogre] }));
 expectWhy("Hide (Tier 3) r1", chipWhy("Hide (Tier 3)", "seek", { targets: [goblin] }), 1);

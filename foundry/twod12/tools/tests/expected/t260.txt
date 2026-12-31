@@ -3,7 +3,7 @@ Actions: 138 | lines missing from a face: none
 e.g. Smite: Smite dice | Attack | # 2 AP | Tier 1 | Tier 2 | Tier 3 | # 3 AP | Effect
 e.g. Channel Elements (Modes): # Earth Gate | Effect | # Fire Gate | Effect | Special
 --- 2. the same lines as the book's card (book/cards/structure.json)
-the same lines: 133 of 137 | not in the book: Hearth's Warmth
+the same lines: 132 of 136 | not in the book: Hearth's Warmth, Test Card 98
 Channel Elements:
     Foundry # Earth Gate | Effect | # Fire Gate | Effect | Special
     book    Effect | Special

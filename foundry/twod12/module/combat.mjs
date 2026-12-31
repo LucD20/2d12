@@ -16,6 +16,7 @@ import { endUpdate, endMoveState } from "./movestate.mjs";   // v0.0.831: how a 
 import { payReaction } from "./sheetmodel.mjs";
 import { rulesOfType, effectRules, numberOf } from "./rulequery.mjs";
 import { trace } from "./trace.mjs";
+import { apAuto, turnsAuto } from "./autolevel.mjs";   // v0.1.50: AP paid by hand
 import { placeOf, slotOf, turnAt, sideOfPlace, layOut, justBefore, placeByRoll } from "./places.mjs";   // v0.1.21: the places in the turn order
 const F = "twod12";
 const warn = m => ui.notifications.warn(m);
@@ -112,7 +113,9 @@ export function pickAmbiguous(list, currentId, controlledTokenIds = []) {
 
 
 /** Set a combatant's AP and say so in the chat. */
-export async function setAP(c, value, why = "", { quiet = false, reaction = false, kind: as = "", rap = null, patch = null, extra = null, archive = null } = {}) {   // patch (v0.0.361): more of the combatant's changes, written with the AP in one update
+export async function setAP(c, value, why = "", { quiet = false, reaction = false, kind: as = "", rap = null, patch = null, extra = null, archive = null, pay = false } = {}) {   // pay (v0.1.50): a payment, or one taken back: nothing changes while AP are paid by hand (autolevel.mjs)
+  if (pay && !apAuto()) return;
+  // patch (v0.0.361): more of the combatant's changes, written with the AP in one update
   // extra (v0.0.595): more fields on the Turn Log line (the regain's Slowed and round, the turn start's Quickened); archive: the ended turn's key,
   // its Turn Log kept as flags.twod12.endLog (with the regain's line) for the End of Turn line, written in the same update
   // Nobody holds more than their most AP (4, or more while Quickened); the GM's own edits in the tracker are not limited.
@@ -177,7 +180,7 @@ export async function spendAP(actor, cost, label = "", { quiet = false, reaction
     return true;
   }
   // v0.0.243 (book, Reactions): a Reaction is paid with the Reaction Point first, then with AP (kept from the turn, or the turn's own on its own turn).
-  const have = getAP(c), rap = reaction ? getRAP(c) : 0, pay = payReaction(cost, have, rap);
+  const have = getAP(c), rap = reaction ? getRAP(c) : 0, byHand = !apAuto(), pay = byHand ? { fromAp: 0, fromRap: 0 } : payReaction(cost, have, rap);   // v0.1.50: paid by hand: no question, nothing taken
   if (c.getFlag(F, "frozen") && pay.fromAp > 0) {
     const ok = await (await import("./pickwindow.mjs")).pickConfirm({ title: `${label}: AP frozen`, tone: "warn", confirm: "Use it anyway", text: `<b>${esc(c.name)}</b> swapped Initiative: their AP are frozen until their turn.` });   // v0.0.415 (pack CL): was a DialogV2
     if (!ok) return false;
@@ -199,7 +202,7 @@ export async function spendAP(actor, cost, label = "", { quiet = false, reaction
   if (upd) await c.update(Object.fromEntries(Object.entries(upd).map(([k, v]) => [`flags.${F}.${k}`, v])));
   if (pay.fromRap) await setRAP(c, rap - pay.fromRap);
   // v0.0.274: a kept AP that pays a Reaction is simply one AP less at the start of the next turn
-  await setAP(c, Math.max(0, have - pay.fromAp), label, { quiet, reaction, rap: reaction ? { b: rap, a: rap - pay.fromRap } : null });
+  await setAP(c, Math.max(0, have - pay.fromAp), label, { pay: true, quiet, reaction, rap: reaction ? { b: rap, a: rap - pay.fromRap } : null });
   return true;
 }
 
@@ -494,7 +497,7 @@ async function startTurn(combat) {
     try { const { postMessages } = await import("./automation.mjs"); await postMessages(c.actor, "turn"); } catch (e) { console.warn("twod12 | turn messages", e); }
     import("./moment.mjs").then(M => M.startTurnMoment(c.actor)).catch(e => console.warn("twod12 | starts its turn", e));   // v0.1.8 (book, Chapter 2, What a Reaction Responds To): nothing waits on it
     // v0.0.261 (Consecrated Ground): the heals of the Zones it stands in
-    try { const { healAtTurnStart } = await import("./areafx.mjs"); await healAtTurnStart(c); } catch (e) { console.warn("twod12 | area heals", e); }   // v0.0.327 (PACK ZONE): Zones and Auras, each row's Who
+    try { const { healAtTurnStart } = await import("./areafx.mjs"); if (turnsAuto()) await healAtTurnStart(c); else await (await import("./byhand.mjs")).holdHeals(c); } catch (e) { console.warn("twod12 | area heals", e); }   // v0.0.327 (PACK ZONE): Zones and Auras, each row's Who
   }
   await takeSnapshot(combat);
 }
@@ -644,7 +647,7 @@ export async function performSwap(combat, aId, bId, userId = null, place = null)
   await combat.updateEmbeddedDocuments("Combatant", rows, next ? { combatTurn: goes } : {});
   if (next && goes !== turn0) await combat.update({ turn: goes }, { turnEvents: false, diff: false });
   if (first) await combat.setFlag(F, "places", first.layout);
-  await setAP(payer, left - 1, `swap with ${B?.name ?? "an empty place"}`, { kind: "act" });
+  await setAP(payer, left - 1, `swap with ${B?.name ?? "an empty place"}`, { kind: "act", pay: true });
   // v0.1.11: its Encounter Log line, at the head of B's turn
   try { (await import("./enclog.mjs")).logSwap(A.token ?? A.actor, B ? B.token ?? B.actor : null, { ap: 1, ...(next ? { next: next.token ?? next.actor } : {}), slot: combat.turns.findIndex(c => c.id === A.id) + 1, t: turnAt(combat, B ?? next) }); } catch (e) { console.warn("twod12 | the Swap's log line", e); }
   const idx = combat.turns.findIndex(c => c.id === (B ?? next).id);

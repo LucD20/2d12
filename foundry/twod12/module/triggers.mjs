@@ -1,7 +1,8 @@
 // On damage (Round 11 of the rules, Tags): "When you deal [Holy] damage to a creature with the [Profane] Tag, that creature gains [an Effect]"
 // (Profane Judgment). A setting of an Effect or of a passive; the trigger runs when the damage is applied to the target. The roll dialog says
 // beforehand that it can trigger, and a chat line says when it did.
-import { applyEffects, originInfo } from "./effects.mjs";
+import { giveFx } from "./byhand.mjs";   // v0.1.52
+import { originInfo } from "./effects.mjs";
 import { momentRules, valueFromRule } from "./automation.mjs";
 import { tagChoices, TWOD12 } from "./config.mjs";
 import { mapGate } from "./escalation.mjs";
@@ -73,10 +74,10 @@ export async function runDamageTriggers(source, target, targetUuid, comps, { fro
   if (!hits.length) return;
   for (const h of hits) { const kept = {}; stampOnce(h.rule, h.bearer, kept, h.key); await writeOnce(h.bearer, kept); }
   // given together (effects.mjs applyEffects: what holds one of them asks about all), apart only when their rules say other values
-  const byValue = new Map();
+  const byValue = new Map(); let given = true;
   for (const h of hits) { h.value = valueFromRule(h.rule, await fromUuid(h.fxUuid).catch(() => null), target); byValue.set(h.value, [...(byValue.get(h.value) ?? []), h.fxUuid]); }
-  for (const [value, uuids] of byValue) await applyEffects(uuids, [targetUuid], { ...originInfo(source?.uuid ?? ""), ...(cause ? { cause } : {}) }, value === undefined ? null : { value });
-  if (typeof ChatMessage === "undefined") return;
+  for (const [value, uuids] of byValue) given = await giveFx(uuids, [targetUuid], { ...originInfo(source?.uuid ?? ""), ...(cause ? { cause } : {}) }, value === undefined ? null : { value }, { lead: `<b>${esc([...new Set(hits.filter(h => uuids.includes(h.fxUuid)).map(h => h.source))].join(", "))}</b> triggers:` });
+  if (!given || typeof ChatMessage === "undefined") return;   // v0.1.52: held, its line said so
   // v0.0.415 (pack CL): a sysLine each (was a plain block)
   const { sysLine } = await import("./sysmsg.mjs");
   const lines = hits.map(h => sysLine("fa-bolt", `<b>${esc(h.source)}</b> triggers: ${esc(target.name)} gains <b>${esc(fxName(h.fxUuid))}${h.value === undefined ? "" : ` ${h.value}`}</b>.`));

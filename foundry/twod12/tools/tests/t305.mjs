@@ -50,8 +50,8 @@ const FX = await import(ROOTURL + "module/effects.mjs");
 const BN = await import(ROOTURL + "module/bonus.mjs");
 const CR = await import(ROOTURL + "module/condrules.mjs");
 const MM = await import(ROOTURL + "module/moment.mjs");
-// v0.0.683: Feint's Boon is the Effect item "Feint (Boon)" (the Tier's @Effect chip applies it: value 2 on a Tier 3, the creature from the target)
-const FEINT_FX = JSON.parse(fs.readFileSync(new URL("packs/_source/effects/feint-boon.effect.json", ROOTURL), "utf8"));
+// v0.1.55: an aimed Effect item of the shape Feint's Boon had (_aimed.mjs)
+const FEINT_FX = structuredClone((await import("./_aimed.mjs")).AIMED);
 const feintItem = { ...FEINT_FX, uuid: `Compendium.twod12.effects.Item.${FEINT_FX._id}` };
 // v0.0.686 (the audit, B1): Feint's Critical an Effect item too, "Feinted (Critical)" on the target, its origin the feinter
 const NORX = JSON.parse((await import("node:fs")).readFileSync(new URL("packs/_source/effects/feinted-critical.effect.json", ROOTURL), "utf8"));

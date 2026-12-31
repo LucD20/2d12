@@ -2,9 +2,21 @@
 
 Not found here? The finished sections (no open item, before 2026-12-06) were moved word for word to `archive/backlogs/foundry-backlog-to-2026-12-09.md` on 2026-12-09: grep in `archive/backlogs/`.
 
-Current version: **v0.1.30**. Tests: `node tools/tests/run.mjs` (724 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog); to v0.0.999, `archive/backlogs/changelog-to-v0.0.999.md`.
+Current version: **v0.1.53**. Tests: `node tools/tests/run.mjs` (732 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog); to v0.0.999, `archive/backlogs/changelog-to-v0.0.999.md`.
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
+
+## THE OLD CARDS (2026-12-31, `pack-old-cards`; the log: `archive/audits/old-cards-2026-12-31.md`)
+
+- [x] **(v0.1.53: `load.mjs`, `cards.py`, `content.mjs`; t802)** The old cards are text in `archive/old-cards/`; the tests use made-up cards (`tools/tests/_made-up.mjs`); the old SIM is archived.
+- [x] **(v0.1.53: the filter left `content.mjs`)** The 13 Combat Talents of v0.1.31 weren't in the compendium.
+- [ ] **(Lucas decides)** The class window's Talent slot offers only Skill Talents (`config.mjs` `talentsSetAside`, `classwindow.mjs`): the Combat Talents are in the compendium, but level 2 doesn't offer them. They can be dragged onto the sheet.
+
+## FIRST SIGN IN (2026-12-31, `mockups/first-sign-in/`)
+
+- [x] **(v0.1.50: `firstsignin.mjs`, `autolevel.mjs`)** The window, the three levels, and switches for AP, Movement and Offer Reactions.
+- [x] **(v0.1.52: `byhand.mjs`, `autolevel.mjs handStates`)** Conditions and Effects; Bloodied, Strained and Down.
+- [x] **(v0.1.54: `byhand.mjs`, `turnend.mjs holdAtEnd`, `zone.mjs offersIn`)** The last four: Boons and Banes; Turn start and end; Escalation; Auras and Zones. All twelve switches are built.
 
 ## PACK-ZENITH PARSER BACKLOG (2026-12-29, holistic audit)
 
@@ -43,13 +55,20 @@ The book is done (`book/rules-backlog.md`, LEVEL 2). The source list: `book/leve
 - [x] **(v0.1.41: `inline.mjs saveExtras`)** **Feed on Misery on a spell with a Save:** Damage asks which creature takes it.
 - [x] **(v0.1.43: `rolls.oneTarget`)** **A once-a-round extra for one target only** (Feed on Misery; Lucas, 2026-12-31: "Add it yes"): the damage window asks which creature takes it.
 - [x] **(v0.1.43: `effects.mjs createEffect`)** **Several creatures can hold one** (Lucas, 2026-12-31; book, Chapter 8, Several holders).
+- [x] **(v0.1.45: `move.mjs holderBanes`)** **Break Free: 2 Banes for each holder beyond the first** (Lucas, 2026-12-31).
 - [ ] **Extra damage on a Save's Tier that deals none** (found in v0.1.41): the book adds it on every Tier; the Save card has no Damage button there. No card needs it yet. For Lucas: an extra marked "Tiers 2 and 3" on a Save, where a high Tier is the target's success.
 - [x] **(v0.1.41: `effects.mjs sameGiver`)** **The same condition from two creatures:** both are kept, the one that doesn't apply faint, each with its giver and time (Lucas, 2026-12-31: "foundry shouldn't delete old conditions, but keep them in there by faded").
 - [x] **(v0.1.41)** **An Effect with no cause:** a Zone spell after Lay a Hex keeps its [Witch]; a Condition raised by `add:` and an `@Boon` button's Banes keep what gave them.
 - [x] **(v0.1.37: `chooseX`, `action:circle`, `savesAgainstThem`; n1043)** **6. X Surge** chosen on use, with the Circle it covers: Veiled Cast.
 - [x] **(v0.1.42; n1046)** **Reaching up:** a Counter against a spell 1 Circle higher (book, Chapter 10).
 - [ ] **Talents that stretch reaching up** (an idea, not decided): 2 Circles up; not Doomed at 1 up; a Tier 3 kept.
-- [ ] **A recast that is disrupted** (found in v0.1.42): a [Sustained] spell cast again ends its earlier Zone before the Reactions come, so a disrupted one loses both.
+- [x] **(v0.1.44; n1047)** **A recast that is disrupted** keeps its earlier Zone. In the same version: the caster drops a target that came from a cancelled stretch, and what a user gives the Saves counts for a Save asked for in a card's text.
+- [x] **(v0.1.49) Four stretches that give something on a Tier:** Earth Uppercut (Pushed 1), Grave Toll (Winded 2), False Omen (1 Bane on the next Save), Frays of Sleep (no Evade). In data: the stretch's `tiers` and `gives`; a chip's `on:` gives each Tier its own length. Lucas said yes 2026-12-31.
+- [x] **(v0.1.49) The audit of v0.1.36 to v0.1.47:** `takeAreaBack` and `rangeOn` (`actions.mjs`), one Tier cap, one `isDown` and `isHeldRule`, two Effects merged by `cause:tier`, a check that refuses a chip's `when:` after the damage and its `down:` in a Tier.
+- [ ] **Left by the audit:** `useAction` is about 2,000 lines (its cancel and disrupt block could be its own file); a Save card's damage is marked dealt before its once-a-round question is answered, so a reload during the question loses it; choosing Heighten after Place asks to place again.
+- [x] **(v0.1.55) The four merges** (Lucas, 2026-12-31: "build the merges"): a chip's `when:` replaces `down:` (the fact `target:becomes:down` already existed); "Thrown Off (Banes)" for Eclipse and Mirror Flicker, whose Tier 2 now works by itself; `vs:target` and `next:save` on `@Boon` for Feint, Boss Punch, Needling Word and False Omen; the toll's AP price is gone. Still by hand: Mirror Flicker's Tier 1 (the forced Evade, then its Banes or the disruption).
+- [x] **(v0.1.55) Pulling** (Chapter 8): `held.mjs pullFree`. A creature on the holder's side of the fight counts as willing; "They are willing" on the bar covers the rest.
+- [x] **(v0.1.47) A stretch that changes the casting's own rolls** (Eclipse's 1 Boon, Mind Needle's Medium Cover, Veil Wall's Bane): Lucas said yes 2026-12-31: one new fact, `action:stretch:n` ("stretch n of this casting is chosen and not cancelled"), asked by the card's own `rules[]`. It replaces `rules[]` on a stretch (Step 2, below). A cancel reads Cover again and takes back what the stretch gave. Still by hand: a stretch bought more than once (Veil Wall's), and one that changes the damage. A [Save] Action's Cover isn't read by its name or its stretches (no card needs it; the check says so).
 - [ ] **7. Walls:** placing, breaking, Passable (Rime Barrier, Veil Wall, Sundering Blow).
 - [ ] **8. Smaller ones:** a stretch bought more than once (`each`), a [Chain] of Attacks (Arc Lightning), Hoarfrost's two damages, the Overreach switch, halved Guard and healing (Hollow Siphon). Built in v0.1.42: Eclipse's Tier results (n1046). Built in v0.1.39: Heighten (n1044). Built in v0.1.37: Eclipse's DC and its Counter test. Built in v0.1.36: the Metal Tag, Weapon Infusion's [Ranged], Heat Shimmer on Stand.
 - [ ] **Weapon Infusion (Thrown) on an Action whose Distance is Reach:** nothing is asked, so it keeps Reach and [Melee] (by hand). Only a Distance in squares is offered the other one.
@@ -137,7 +156,7 @@ He approved all 19 fixes. How to build each, its files, risks and tests: `book/a
 
 **Left after v0.1.21 (his answers of 2026-12-27 are built; what is open is by hand):**
 
-- [x] **(v0.1.22: `optional` on a distance rule; `split.mjs` distanceChoice; t593, t639)** **C1-011** Weapon Infusion (Thrown) asks which Distance the Action has.
+- [x] **(v0.1.22: `optional` on a distance rule; `split.mjs` changeChoice; t593, t639)** **C1-011** Weapon Infusion (Thrown) asks which Distance the Action has.
 - [x] **(v0.1.22: `shareHalf` counts your own Resistance, `shareHalfUnresisted` is Bear the Blow's; t780)** **X1-004, Shield the Faithful (Ash Templar).**
 - [x] **(v0.1.22: a creature that falls keeps the new place, Lucas: "just keep initiative 'rearranged'"; t763, t768)** **R1-014, when a creature gets up between its two places.**
 - [x] **(v0.1.22: `ignores.flankingBoon`; t787)** **F2-001, Almain Rivet:** no Boon from flanking against them.
@@ -296,7 +315,7 @@ He approved all 19 fixes. How to build each, its files, risks and tests: `book/a
 ### A SPELL'S STRETCHES AS DATA (Lucas, 2026-12-23: "Build step 1 & Echo")
 
 - [x] **(v0.0.952)** **Step 1, the field:** an Action has `overcast: { school: [carry, echo, safe], stretches: [{ surge, text, tiers, gives }] }`. `tiers` are the Tiers it adds to; `gives` is the Effect or button it adds there. Its source is the book's card files; `cards.py` and `magic.mjs overcastRows` write the line from it. The sheet edits it.
-- [ ] **Step 2, rules on a stretch (when the next spells are written; needs Lucas's go):** a stretch may hold `rules[]`, counted for that cast only (the same rule types as an Effect's). That covers "Also ignores Medium Cover" by itself. It needs one extension: the chosen stretches as a source of rules during the use.
+- [x] **Step 2, rules on a stretch (v0.1.47: built as the fact `action:stretch:n` instead: LEVEL 2, above). As first planned:** a stretch may hold `rules[]`, counted for that cast only (the same rule types as an Effect's). That covers "Also ignores Medium Cover" by itself. It needs one extension: the chosen stretches as a source of rules during the use.
 - **Still by hand after both:** a stretch that adds a target (Fire Bolt) or places a second object (the Stone Slab).
 - [x] **(v0.1.23: a stretch with `gives` and no Tier goes on the area, `magic.mjs` areaStretches; t790)** **Burning Ground's stretch:** its Lingering goes to each creature the fire affects.
 
@@ -480,7 +499,7 @@ A new one goes in t637's `KNOWN`, red on purpose, until its fix takes its line o
 - [x] **(v0.0.852: `ignoresGuard` a `rolls` key, "all" or N, read for each target by `bonus.mjs guardIgnoredBy`; `guard.mjs absorbGuardIgnoring`; the card's row says "Guard (3 ignored)"; Gap Thrust a rule about itself, its Action field gone)** Ignoring N Guard. `ignoresGuard` is on or off today (`damage.mjs` `applyToActor`, `guard.mjs` `absorbGuard`, the preview in `ccdamage.mjs`). The book: the Guard counts as N lower and loses only what it took (Chapter 4, "Ignoring Guard").
 - [x] **(v0.0.853: `config.mjs weaponPropertyRules`, built in by `passives.mjs propertySources` from each wielded weapon, PCs and NPCs; `weapon.system.puncture`; the Greatpick has both)** `Vicious` (1[D] more on a Critical) and `Puncture 3 (Mail)` on the Greatpick (`tools/content.mjs` has it as melee, two-handed, pierce, with neither). Raven's Beak is a draft in `book/playtests/playtest-drafts/party-1.md`, not built. Until then: by hand at the table.
 - [x] **(v0.0.856: the fact `weapon:is:host`, "with this weapon"; one property source for each weapon; Lucas, 2026-12-18: "Build weapon is host")** Two wielded weapons that both have Puncture with different materials: the roll marked the property, not which weapon, so a Strike with either read both rules.
-- [ ] **(v0.0.855)** The Orc Warrior, Ogre Chieftain, Ash Priest and Pyre Guard carry placeholder weapons (Handaxe, Mace, Spear: the book's Gear table, not the compendium, `foundry/deprecated/`); a GM can't drag them from the compendium until the weapon passes (Lucas: "a warpick pass will bring the correct weapons").
+- [ ] **(v0.0.855)** The Orc Warrior, Ogre Chieftain, Ash Priest and Pyre Guard carry placeholder weapons (Handaxe, Mace, Spear: the book's Gear table, not the compendium); a GM can't drag them from the compendium until the weapon passes (Lucas: "a warpick pass will bring the correct weapons").
 
 ## THE GATES AND THE HEXES (v0.0.883, `pack-gates-hexes`; the book's decisions: `book/rules-backlog.md`, same heading; not tried in Foundry)
 
@@ -962,8 +981,8 @@ The 62 deterministic rules were run on the modular stylesheets, the templates an
 - [x] **(v0.0.604: `system.surge`, `roundrules.mjs` surgeStart / surgeAfterRound / surgeOnRaise / surgeSpend, `escalation.mjs`, the HUD's Surge cell; nothing spends it yet at rank 1; t364) Surge (the book, Chapter 10, a trial):** every PC's counter: Escalation at the start, +1 at each round after the first (not while Unconscious), +1 on any other Escalation raise that isn't wasted at 6; gone at the end. Nothing spends it at level 1 but printed costs and Overcast (none usable at rank 1).
 - [x] **(v0.0.604: the ranks on the card's bar (`cardmodel.mjs` ranks, `actioncard.mjs`), Overcast after the Tiers (`linesAfter`), the Power help text; [Mod] on a Save Action already used the DC's Modifier (`inline.mjs saveActionCfg`); t365) The magic traits** (keys and help added to `config.mjs` on 2026-12-01, no version: spell, innate, fire, evocation, sorcerer); a card's **ranks on its bar** (`cardmodel.mjs`, the book's `ranks` field); the Power trait's help text no longer says "no Attribute is added" (the Fire Sorcerer's Hallmarks write [Mod]); [Mod] on a Save Action is its DC's Modifier.
 - [x] **(v0.0.604: each damage line notes "(N exploded)", the analysis report counts "Exploding dice: X of Y" by creature, each roll once: `enclog.mjs explodedOf`, `ccdamage.mjs`; t365) Explosions in the Encounter Log (Lucas, 2026-12-01: "lets keep as is and apply explosion tracking to the log"; he asked: "on damage, does the encounter report keep track of explosions?" It doesn't: the damage card marks each exploded die (`dmgcard.mjs`, `d.ex`), but `enclog.mjs` logs only each instance's total).** Each damage line notes its explosions ("Ogre takes 14 Fi (1 exploded)"), and the analysis export counts them (dice rolled, dice that exploded, per creature). For watching the Sorcerer's three exploding dice (Heartfire's Tier 3) against the weapons'.
-- [ ] **Left (updated 2026-12-22):** Mastery for a Path or a School; Stoke's dice on a spell with no Tiers (on a Save spell: built in v0.1.11); Surge outside an encounter. Built since: armor's Surge cost (v0.0.772), ranks and Overcast's stretches (v0.0.905 to v0.0.908).
-- [ ] **Overcast's cap isn't checked (read in the code, 2026-12-22):** `magic.mjs overcastState` looks at the Surge you have and the spare ranks, never at Escalation minus 1 (magic-design 104). No effect until a rank allows a stretch.
+- [ ] **Left (updated 2026-12-31):** Stoke's dice on a spell with no Tiers (on a Save spell: built in v0.1.11). Built since: Mastery for a Path or a School and Surge outside an encounter (v0.0.937), armor's Surge cost (v0.0.772), ranks and Overcast's stretches (v0.0.905 to v0.0.908).
+- [x] **(v0.0.937: `stretchCap`, `magic.mjs`) Overcast's cap isn't checked (read in the code, 2026-12-22):** `magic.mjs overcastState` looks at the Surge you have and the spare ranks, never at Escalation minus 1 (magic-design 104). No effect until a rank allows a stretch.
 - [ ] **The roll window and a Kineticist's spells (read in the code, not seen in Foundry):** `rollinput.mjs` calls `spellEligibility` without `pathOnly`, which `pcsheet.mjs` passes, so the window should warn "Missing rank: Alteration 1" on Ragde's Fault Line. To check with Ragde.
 
 ## THE ENCOUNTER SCORE (the book, 2026-12-01; built in v0.0.600)

@@ -1,13 +1,107 @@
 {
  "groups": [
   {
+   "name": "Run 1: First sign in",
+   "items": [
+    {
+     "id": "first-sign-in",
+     "v": "v0.1.52",
+     "title": "The first sign in window",
+     "steps": [
+      {
+       "do": "Load the world.",
+       "expect": "The window opens by itself about 2 seconds after the world is ready, after any question about updating the sheets. The three loops play. The level picked fits your present settings."
+      },
+      {
+       "do": "Switch AP off, then Movement off.",
+       "expect": "The example at the right changes to that switch, on its Off side. \"2 changed\" shows above the list."
+      },
+      {
+       "do": "Press Next, pick Classic, then play each sound.",
+       "expect": "The whole interface turns Classic at once, and each Play button is heard."
+      },
+      {
+       "do": "Press Finish and load the world again.",
+       "expect": "It doesn't open. 2d12 Settings shows what you picked."
+      },
+      {
+       "do": "In a fight, use an Action, then drag a token through an enemy's space.",
+       "expect": "The Action takes no AP. The drag goes through and spends nothing."
+      }
+     ],
+     "do": "Load the world. Switch AP off, then Movement off. Press Next, pick Classic, then play each sound. Press Finish and load the world again. In a fight, use an Action, then drag a token through an enemy's space.",
+     "expect": "The window opens by itself about 2 seconds after the world is ready, after any question about updating the sheets. The three loops play. The level picked fits your present settings. The example at the right changes to that switch, on its Off side. \"2 changed\" shows above the list. The whole interface turns Classic at once, and each Play button is heard. It doesn't open. 2d12 Settings shows what you picked. The Action takes no AP. The drag goes through and spends nothing.",
+     "rev": 1
+    },
+    {
+     "id": "conditions-by-hand",
+     "v": "v0.1.52",
+     "title": "Conditions, Bloodied and Down by hand",
+     "setup": "**Aveline (level 1)** and an **Orc Warrior** in a fight. In 2d12 Settings, switch off \"Conditions and Effects\" and \"Bloodied, Strained and Down\".",
+     "steps": [
+      {
+       "do": "Hit the Orc Warrior with Thwart Cut and apply the damage.",
+       "expect": "The orc has no Pressed. Under the card: \"Orc Warrior: Pressed 2\"."
+      },
+      {
+       "do": "Click that \"Pressed 2\" twice.",
+       "expect": "The orc is Pressed 2, once. The line shows a check."
+      },
+      {
+       "do": "Deal the orc damage past its Vigor, then past its whole Health Pool.",
+       "expect": "No Bloodied, no skull, no Down window."
+      },
+      {
+       "do": "Set Bloodied from the token's palette.",
+       "expect": "The token, the sheet and the HUD say Bloodied."
+      },
+      {
+       "do": "Switch \"Bloodied, Strained and Down\" on again.",
+       "expect": "The orc's sheet and HUD say Down, from the damage it has."
+      }
+     ],
+     "do": "**Aveline (level 1)** and an **Orc Warrior** in a fight. In 2d12 Settings, switch off \"Conditions and Effects\" and \"Bloodied, Strained and Down\". Hit the Orc Warrior with Thwart Cut and apply the damage. Click that \"Pressed 2\" twice. Deal the orc damage past its Vigor, then past its whole Health Pool. Set Bloodied from the token's palette. Switch \"Bloodied, Strained and Down\" on again.",
+     "expect": "The orc has no Pressed. Under the card: \"Orc Warrior: Pressed 2\". The orc is Pressed 2, once. The line shows a check. No Bloodied, no skull, no Down window. The token, the sheet and the HUD say Bloodied. The orc's sheet and HUD say Down, from the damage it has.",
+     "rev": 1
+    },
+    {
+     "id": "turns-by-hand",
+     "v": "v0.1.54",
+     "title": "Turns, Escalation and areas by hand",
+     "setup": "**Kaela (level 1)**, **Tobin (level 1)** and an **Orc Warrior** in a fight, in round 1. In 2d12 Settings, switch off \"Boons and Banes\", \"Turn start and end\", \"Escalation\" and \"Auras and Zones\".",
+     "steps": [
+      {
+       "do": "Give Kaela Lingering and Pressed 2 until the end of her turn, then end her turn.",
+       "expect": "Her End of Turn card has a line: \"Kaela: Lingering, Pressed 2 ends\". Each click does its part and shows a check."
+      },
+      {
+       "do": "Go to round 2 and click the line.",
+       "expect": "\"Round 2: Escalation +1\". The click raises everyone by 1."
+      },
+      {
+       "do": "Use Tobin's Hearthward, then walk Kaela in and out.",
+       "expect": "One line names her. The click gives the Effect, and it stays when she leaves."
+      },
+      {
+       "do": "Attack the orc with a flanking ally.",
+       "expect": "Flanking is in the roll window, not ticked."
+      }
+     ],
+     "do": "**Kaela (level 1)**, **Tobin (level 1)** and an **Orc Warrior** in a fight, in round 1. In 2d12 Settings, switch off \"Boons and Banes\", \"Turn start and end\", \"Escalation\" and \"Auras and Zones\". Give Kaela Lingering and Pressed 2 until the end of her turn, then end her turn. Go to round 2 and click the line. Use Tobin's Hearthward, then walk Kaela in and out. Attack the orc with a flanking ally.",
+     "expect": "Her End of Turn card has a line: \"Kaela: Lingering, Pressed 2 ends\". Each click does its part and shows a check. \"Round 2: Escalation +1\". The click raises everyone by 1. One line names her. The click gives the Effect, and it stays when she leaves. Flanking is in the roll window, not ticked.",
+     "rev": 1
+    }
+   ],
+   "setup": "Any world, loaded with this version as the GM."
+  },
+  {
    "name": "With players",
    "items": [
     {
      "id": "live-run-player",
      "v": "v0.1.30",
      "title": "The live runner's parts for a second screen",
-     "setup": "A new, empty world of this version (Dice So Nice may be off), no fight begun, and a Script macro with the text of `foundry/live-tests/macro.js`. Make a user with the role Player and log it in from another browser or a private window. Keep the GM's tab in front.",
+     "setup": "A new, empty world of this version (Dice So Nice may be off), no fight begun, and a Script macro with the text of `foundry/live-tests/macro.js`. Press Finish on the First sign in window on each screen. Make a user with the role Player and log it in from another browser or a private window. Keep the GM's tab in front.",
      "steps": [
       {
        "do": "Run the macro, press \"Com jogador\" and do what it asks on each screen.",
@@ -18,7 +112,7 @@
        "expect": "The hand that points, not the one that grabs. Dragged onto a token, it still applies there."
       }
      ],
-     "do": "A new, empty world of this version (Dice So Nice may be off), no fight begun, and a Script macro with the text of `foundry/live-tests/macro.js`. Make a user with the role Player and log it in from another browser or a private window. Keep the GM's tab in front. Run the macro, press \"Com jogador\" and do what it asks on each screen. In the chat, put the mouse on a button like \"Pressed 1\".",
+     "do": "A new, empty world of this version (Dice So Nice may be off), no fight begun, and a Script macro with the text of `foundry/live-tests/macro.js`. Press Finish on the First sign in window on each screen. Make a user with the role Player and log it in from another browser or a private window. Keep the GM's tab in front. Run the macro, press \"Com jogador\" and do what it asks on each screen. In the chat, put the mouse on a button like \"Pressed 1\".",
      "expect": "2 short parts: the Initiative window with its four Attributes, and the guitar on the player's side. The report has a line for each, to paste to Claude. The hand that points, not the one that grabs. Dragged onto a token, it still applies there.",
      "rev": 2
     }

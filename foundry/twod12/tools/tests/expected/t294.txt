@@ -27,6 +27,6 @@ before {} now {"b":true}: ["after-B"]
 before {"b":true} now {"b":true}: ["before-B","after-B"]
 before {"s":true} now {"s":true}: ["after-S"]
 before {"b":true} now {}: ["before-B"]
-the Ogre's Overhead Smash carries its placeholder line: {"bloodied":"On a Tier 2 or 3, the target is @Move[pushed|distance:1] more."}
+the Ogre's Test Card 84 carries its placeholder line: {"bloodied":"On a Tier 2 or 3, the target is @Move[pushed|distance:1] more."}
 --- batch 1's cards: Break Free, Lean, Steel Yourself
 Break Free: action 23 | Lean: Lean | Steel Yourself: 1/2

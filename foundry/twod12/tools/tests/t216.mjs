@@ -44,7 +44,7 @@ const OAD = (await import("./oa-card.mjs")).OA;
 const oa = asItem({ _id: "oa", name: OAD.name, type: "action", flags: { twod12: { basic: "opportunityAttack" } }, system: { ...OAD, category: "Basic Action", level: 0 } });
 const fx = (name, flags) => ({ id: name, name, disabled: false, statuses: new Set(), flags: { twod12: flags }, getFlag: (s, k) => flags[k] });
 const actor = { id: "pal", uuid: "Actor.pal", name: "Paladin", type: "character", items: { get: () => null }, itemTypes: { weapon: [], feature: [], talent: [], action: [] }, statuses: new Set(), getFlag: () => undefined,
-  effects: [fx("Frightened", { rules: [{ ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { banes: 1 } }] }), fx("Radiant Zeal", { rules: [{ ruleType: "rolls", whoseRolls: "theirs", extraDamage: [{ dice: "1d6", pool: "M", subtype: "Ho", tiers: [1, 2, 3] }], when: ["action:trait:strike"] }] })],
+  effects: [fx("Frightened", { rules: [{ ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { banes: 1 } }] }), fx("Test Card 93", { rules: [{ ruleType: "rolls", whoseRolls: "theirs", extraDamage: [{ dice: "1d6", pool: "M", subtype: "Ho", tiers: [1, 2, 3] }], when: ["action:trait:strike"] }] })],
   system: { attributes: { body: 2, mind: 1, appeal: 1, instinct: 0 }, weaponAttribute: "body", weaponMod: 2, powerAttribute: "mind", powerMod: 2, signatureAttribute: "body", signatureMod: 2, signatureFrom: "weapon", escalation: 1 } };
 cbt.actor = actor;
 
@@ -91,6 +91,6 @@ console.log("an NPC's cost once (costPill writes AP):", S.costPill([2, 3]), "|",
   "| links don't break inside a word:", css.includes(".twod12.acard.d2 a.content-link, .twod12.acard.d2 a.twod12-inline.book { word-break: normal; overflow-wrap: normal; white-space: nowrap; }"));
 globalThis.fromUuid = async () => null;
 const { buildFeatureCard } = await import(ROOTURL + "module/actioncard.mjs");
-const dp = asItem(load("features/kindled-wrath.feature.json"));   // v0.0.630: from the compendium (the level 4 PCs are gone)   // v0.0.409 (pack F2): Divine Power left with pack R's Paladin
+const dp = asItem(load("features/kindled-wrath.feature.json"));   // v0.0.630: from the compendium (the level 4 PCs are gone)   // v0.0.409 (pack F2): Test Card 35 left with pack R's Paladin
 const fc = await buildFeatureCard(dp, { actor });
 console.log("a Feature's card, in the Action card's look (v0.0.411):", /acard d2 st feat/.test(fc), "| its line:", txt(fc.match(/<div class="st-l"><b>[^<]*<\/b>[\s\S]*?<\/div>/)?.[0]).slice(0, 70), "| the Flavor first:", fc.indexOf("st-flavor") >= 0 && fc.indexOf("st-flavor") < fc.indexOf("st-l"), "| no title bar:", !/ahead|ac-head/.test(fc));

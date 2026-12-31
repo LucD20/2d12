@@ -213,6 +213,9 @@ fam("action", "with-release", { points: ["U2"], marks: "S", words: W(() => "that
 // v0.1.35 (the Escalation hooks of level 2): the use was Overcast; how many enemies the Action damaged, or affected at all (affected.mjs counts them as each
 // lands: until one does, they are unknown and the rule waits)
 fam("action", "overcast", { points: ["U2"], marks: "S", words: W(() => "that was Overcast", () => "that wasn't Overcast") });
+// v0.1.47 (Eclipse: "+1 Surge: gain 1 Boon on this roll"): the casting has the Nth of its card's own Overcast stretches, chosen and not cancelled (rulequery.mjs eventOf, the mark
+// __stretch:N of the roll's set). Asked beside the card's action:name
+fam("action", "stretch", { values: "open", points: ["R1"], marks: "S", words: W(v => `with its Overcast stretch ${v}`, v => `without its Overcast stretch ${v}`) });
 // v0.1.42 (Eclipse: "If the spell has no roll and no Save"): its user rolls, or its targets make a Save (rulequery.mjs versionRolls)
 fam("action", "rolls", { points: ["U2"], marks: "S", words: W(() => "that has a roll or a Save", () => "with no roll and no Save") });
 const enemiesW = (op, n, yes = true) => (yes && op !== "equals" ? `${n} or ${op === "atLeast" ? "more" : "fewer"} enemies` : cmpW(op, n, ` enem${Number(n) === 1 ? "y" : "ies"}`, yes));
@@ -278,7 +281,7 @@ const MENU = {
   "user:mark": "made by a creature they marked…", "user:tag": "made by a creature with a Tag…", "user:distance": "made by a creature within N squares", "user:guard": "made by a creature with Guard…", "user:ally": "made by an ally", "user:enemy": "made by an enemy", "user:hears": "made by a creature that can hear them", "user:flanks": "made by a creature flanking them", "user:engaged": "made by an Engaged creature",
   "origin:bloodied": "is Bloodied", "origin:strained": "is Strained", "origin:condition": "has a Condition…", "origin:effect": "has an Effect…", "origin:negative-effect": "has a negative effect…", "origin:engaged": "is Engaged", "origin:guard": "has Guard…", "origin:material": "wears a material…",
   "action:targets": "an Action whose targets include…", "action:trait": "has a trait…", "action:path": "is of a Path…", "action:school": "is of a School…", "action:name": "is a named Action…", "action:ap": "its printed AP is…", "action:circle": "the spell's Circle is…", "action:paid": "the AP it cost is…",
-  "action:frequency": "has a Frequency…", "action:reaction": "is a Reaction", "action:with-release": "a release went into it", "action:moved-user": "it moved its user", "action:overcast": "it was Overcast", "action:rolls": "it has a roll or a Save", "action:damaged": "the enemies it damaged are…", "action:affected": "the enemies it damaged, moved or gave a Condition to are…", "action:tier": "the Tier it got is…",
+  "action:frequency": "has a Frequency…", "action:reaction": "is a Reaction", "action:with-release": "a release went into it", "action:moved-user": "it moved its user", "action:overcast": "it was Overcast", "action:rolls": "it has a roll or a Save", "action:stretch": "its own Overcast stretch number… was chosen", "action:damaged": "the enemies it damaged are…", "action:affected": "the enemies it damaged, moved or gave a Condition to are…", "action:tier": "the Tier it got is…",
   "source:trait": "against an Action with a trait…", "source:path": "against a spell of a Path…", "source:school": "against a spell of a School…", "source:tier": "from a Tier…", "roll:save": "is a Save", "roll:check": "is a Check", "roll:attribute": "is made with an Attribute…", "roll:skill": "is a Check with a skill…", "roll:critical": "is a Critical",
   "weapon:property": "has a property…", "weapon:is": "is this weapon", "action:chosen": "is what its Feature chose", "action:via": "is used from an Action's card…", "damage:pool": "deals damage to a pool…", "damage:subtype": "deals damage of a subtype…",
   "cause:ap": "its Version's AP was…", "cause:tier": "the Tier it got on them was…", "cause:trait": "had a trait…", "cause:path": "was of a Path…", "cause:school": "was of a School…", "cause:valued": "it was given with a value",
@@ -561,6 +564,7 @@ function testFact(s, facts) {
     case "action:reaction": return yes(v.reaction);
     case "action:with-release": return yes(v.withRelease);
     case "action:overcast": return yes(v.overcast);
+    case "action:stretch": return yes(v.stretches ? v.stretches.has(val) : null);   // v0.1.47
     case "action:rolls": return yes(v.rolls);   // v0.1.42
     case "action:moved-user": return yes(v.movedUser);   // v0.0.788
     case "source:trait": return yes(has(v.traits, val));
@@ -691,3 +695,5 @@ export function causeOf(context) {
   if (!(tier > 0) && !Number.isFinite(ap) && !traits.length && !paths.size && !schools.size) return null;
   return { tier: tier > 0 ? tier : null, ap: Number.isFinite(ap) ? ap : null, traits: new Set(traits), paths, schools };
 }
+/** Pure (v0.1.47): the stretches a rule's `when` asks about (action:stretch): ["1"]. */
+export const askedStretches = when => [...JSON.stringify(when ?? []).matchAll(/"action:stretch:([^"]+)"/g)].map(m => m[1]);

@@ -1,5 +1,5 @@
 // v0.0.407 (Stage 0 in Foundry; the Bestiary, "Actions: the turn budget", "Ratings", "Building an encounter"): the Bestiary's pure numbers for an
-// NPC, one copy for the system's Builder and for the ruler (book/ruler/sim/budget.mjs imports these, as it imports roundrules.mjs). Nothing here
+// NPC, one copy for the system's Builder and for the ruler (archive/ruler-old/sim-2026-12/sim/budget.mjs imports these, as it imports roundrules.mjs). Nothing here
 // reads Foundry: numbers in, numbers out. The price list is config.mjs npcBudget; the Stage 0 tables config.mjs npcStage0 and npcDefense.
 import { TWOD12 } from "./config.mjs";
 

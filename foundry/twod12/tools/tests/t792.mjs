@@ -65,7 +65,7 @@ console.log("--- a card that couldn't be changed");
 console.log("--- Foundry's own pictures the cards ask for");
 {
   // not in Foundry 14 (the second live run asked for each one)
-  const none = /icons\/svg\/(door-open|fog|hammer|dagger|hand|frost|cloud)\.svg/, files = ["tools/content.mjs", "tools/party1-playtest.mjs", "module/basic-data.mjs", "../../book/cards/bestiary.json", ...fs.readdirSync(`${ROOT}../../book/cards/stage0`).map(f => `../../book/cards/stage0/${f}`)].filter(f => fs.statSync(ROOT + f).isFile());
+  const none = /icons\/svg\/(door-open|fog|hammer|dagger|hand|frost|cloud)\.svg/, files = ["tools/content.mjs", "tools/party1-playtest.mjs", "module/basic-data.mjs", ...fs.readdirSync(`${ROOT}../../book/cards/stage0`).map(f => `../../book/cards/stage0/${f}`)].filter(f => fs.statSync(ROOT + f).isFile());
   const hit = files.filter(f => none.test(fs.readFileSync(ROOT + f, "utf8"))); say("none that isn't there", !hit.length, hit);
 }
 console.log(bad ? `${bad} BAD` : "all ok");

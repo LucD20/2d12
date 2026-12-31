@@ -131,13 +131,15 @@ export function dmgChips(list) {
 }
 /** v0.0.358: "On" is four switches (the Tiers it runs on, or a Critical alone); none lit can't be: it means every Tier. */
 const onChips = (st, i, isSave) => { const lit = A.stepTiers(st, isSave); return `<span class="as-on">${[["t1", "Tier 1"], ["t2", "Tier 2"], ["t3", "Tier 3"], ...(isSave ? [] : [["crit", "A Critical"]])].map(([k, l]) => `<button type="button" class="as-onb ${k}${lit.includes(k) ? " on" : ""}" data-as="tiertog" data-i="${i}" data-v="${k}" aria-pressed="${lit.includes(k)}">${l}</button>`).join("")}</span>`; };
+const BOON_OPTS = ["bb", "vs", "next", "traits"];   // v0.1.55: a Boon step's own rows
 function stepPane(st, i, m) {
   const k = A.STEP_KINDS[st.kind], isSave = m.isSave, o = key => A.optGet(st, key);
   if (st.kind === "text") return `<h4>Plain text<span class="as-ord"><button type="button" data-as="stepmove" data-i="${i}" data-d="-1">↑ Earlier</button><button type="button" data-as="stepmove" data-i="${i}" data-d="1">↓ Later</button><button type="button" data-as="stepdel" data-i="${i}">× Remove</button></span></h4>${grid([["Text", field(`step.${i}.text`, st.text, "", "wide")]])}`;
   const rows = [];
   const byTier = A.moveByTier(st);
   if (!byTier) rows.push(["On", onChips(st, i, isSave)]);
-  rows.push(["Only", seg(`step.${i}.@down`, !A.optHas(st, "down") ? "" : /^(yes|true|1|y)$/i.test(o("down")) ? "yes" : "no", [["", "Always"], ["yes", "If they go Down"], ["no", "If they aren't Down"]], "w")]);   // v0.0.360 (Deathmark; it was an Effect's mode); v0.1.35: no
+  const when = o("when").trim(), down = { "": "", "target:becomes:down": "yes", "not target:becomes:down": "no" }[when];
+  rows.push(["Only", seg(`step.${i}.@down`, down ?? "other", [["", "Always"], ["yes", "If they go Down"], ["no", "If they aren't Down"], ...(down === undefined ? [["other", when]] : [])], "w")]);   // v0.0.360 (Deathmark); v0.1.35: no; v0.1.55: the chip's when:
   if (st.kind === "Move") {
     const lit = A.stepTiers(st, isSave);
     rows.push(["Moves", seg(`step.${i}.head`, String(st.head).toLowerCase(), [["pushed", "Pushed"], ["pulled", "Pulled"], ["slid", "Slid"], ["evade", "Evade (you)"]], "w")],
@@ -162,9 +164,14 @@ function stepPane(st, i, m) {
   } else if (st.kind === "Effect") {
     rows.push(["Effect", m.names[st.head] ? `<div class="fr-dropped"><span class="fr-dk">Effect</span><b>${esc(m.names[st.head])}</b></div>` : `<div class="fr-drop" data-as-drop="step.${i}">Drop an Effect here</div>`],
       ["Who", seg(`step.${i}.opt.who`, String(o("who")).toLowerCase(), [["", "The target"], ["targets", "The targets"], ["self", "You"]], "w")]);
+  } else if (st.kind === "Boon") {
+    rows.push(["Amount", `${field(`step.${i}.head`, st.head, "1", "as-n2")} <span class="fr-m">below 0: Banes</span>`],
+      ["Name", seg(`step.${i}.opt.bb`, String(o("bb")).toLowerCase(), [["", "None"], ...["field", "environment", "pressure", "support", "item"].map(x => [x, cap(x)])], "w")],
+      ["On", seg(`step.${i}.opt.vs`, String(o("vs")).toLowerCase(), [["", "The target's next roll"], ["target", "Your next one against the target"]], "w")],
+      ["Which roll", `${seg(`step.${i}.opt.next`, String(o("next")).toLowerCase() === "save" ? "save" : "", [["", "An Action"], ["save", "A Save"]], "w")} ${field(`step.${i}.opt.traits`, o("traits"), "traits: strike, weapon", "")}`]);
   } else if (st.kind === "EndEffect") rows.push(["Ends", seg(`step.${i}.head`, /^any$/i.test(st.head) ? "any" : "eot1", [["eot1", "One EoT / 1 round effect"], ["any", "Any one effect"]], "w")]);
   else if (st.kind === "Pause") rows.push(["Button", field(`step.${i}.head`, st.head, "After the damage", "wide")]);
-  const known = new Set(["down", "on", "tier", "crit", "distance", "t1", "t2", "t3", "pick", "area", "from", "value", "rounds", "duration", "eot", "side", "who", "near", ...(TWOD12.stages ?? []).map(x => `s${x.n}`)]);
+  const known = new Set([...(st.kind === "Boon" ? BOON_OPTS : []), "when", "on", "tier", "crit", "distance", "t1", "t2", "t3", "pick", "area", "from", "value", "rounds", "duration", "eot", "side", "who", "near", ...(TWOD12.stages ?? []).map(x => `s${x.n}`)]);
   const other = st.opts.filter(([key]) => !known.has(String(key).toLowerCase())).map(([key, v]) => (v == null ? key : `${key}:${v}`)).join("|");
   rows.push(["Other", `${field(`step.${i}.@other`, other, "option:value|option:value", "wide")}`]);
   const ordBtns = `<span class="as-ord"><button type="button" data-as="stepmove" data-i="${i}" data-d="-1">↑ Earlier</button><button type="button" data-as="stepmove" data-i="${i}" data-d="1">↓ Later</button><button type="button" data-as="stepdel" data-i="${i}">× Remove</button></span>`;
@@ -298,13 +305,13 @@ export function wireActionTab(sheet, root) {
         if (k === "text") s.text = String(fn(s.text));
         else if (k === "head") s.head = String(fn(s.head)).trim();
         else if (k === "@on") A.setStepOn(s, fn(A.stepOn(s, isSave())), isSave());
-        else if (k === "@down") A.optSet(s, "down", fn(""));
+        else if (k === "@down") { if (fn("") !== "other") A.optSet(s, "when", { yes: "target:becomes:down", no: "not target:becomes:down" }[fn("")] ?? ""); }
         else if (k === "@bytier") { if (A.moveByTier(s)) { const d = A.optGet(s, "distance") || A.optGet(s, "t1") || A.optGet(s, "t2") || A.optGet(s, "t3") || "1"; for (const t of ["t1", "t2", "t3"]) A.optSet(s, t, ""); A.optSet(s, "distance", d); } else { const d = A.optGet(s, "distance") || "1"; A.optSet(s, "tier", ""); A.optSet(s, "crit", ""); A.optSet(s, "distance", ""); for (const t of (isSave() ? ["t1", "t2"] : ["t1", "t2", "t3"])) A.optSet(s, t, d); } }
         else if (k === "@movewho") { const v = fn(""); A.optSet(s, "pick", v === "target" ? "" : "yes"); if (v === "area") { if (!A.optGet(s, "area")) A.optSet(s, "area", 2); } else A.optSet(s, "area", ""); }
         else if (k === "@dur") { const v = fn(""); s.opts = s.opts.filter(([key, val]) => !(val == null && /^(eot|\d+)$/i.test(key))); A.optSet(s, "rounds", ""); A.optSet(s, "duration", ""); if (v === "eot") s.opts.push(["eot", null]); else if (v === "rounds") A.optSet(s, "rounds", 1); }
         else if (k === "@rounds") { s.opts = s.opts.filter(([key, val]) => !(val == null && /^\d+$/.test(key))); A.optSet(s, "rounds", Math.max(1, Number(fn(1)) || 1)); }
         else if (k === "@stages") { if (A.hasStages(s)) { s.opts = s.opts.filter(([key]) => !/^s\d+$/i.test(key)); st.stageOpen = -1; } else st.stageOpen = i; }
-        else if (k === "@other") { const known = new Set(["down", "on", "tier", "crit", "distance", "t1", "t2", "t3", "pick", "area", "from", "value", "rounds", "duration", "eot", "side", "who", "near", ...(TWOD12.stages ?? []).map(x => `s${x.n}`)]); const keep = s.opts.filter(([key]) => known.has(String(key).toLowerCase())); const add = String(fn("")).split("|").map(x => x.trim()).filter(Boolean).map(x => { const j = x.indexOf(":"); return j < 0 ? [x, null] : [x.slice(0, j).trim(), x.slice(j + 1).trim()]; }).filter(([key]) => !known.has(String(key).toLowerCase())); s.opts = [...keep, ...add]; }
+        else if (k === "@other") { const known = new Set([...(s.kind === "Boon" ? BOON_OPTS : []), "when", "on", "tier", "crit", "distance", "t1", "t2", "t3", "pick", "area", "from", "value", "rounds", "duration", "eot", "side", "who", "near", ...(TWOD12.stages ?? []).map(x => `s${x.n}`)]); const keep = s.opts.filter(([key]) => known.has(String(key).toLowerCase())); const add = String(fn("")).split("|").map(x => x.trim()).filter(Boolean).map(x => { const j = x.indexOf(":"); return j < 0 ? [x, null] : [x.slice(0, j).trim(), x.slice(j + 1).trim()]; }).filter(([key]) => !known.has(String(key).toLowerCase())); s.opts = [...keep, ...add]; }
         else if (k.startsWith("opt.")) A.optSet(s, k.slice(4), String(fn(A.optGet(s, k.slice(4))) ?? "").trim().replace(/[|\[\]]/g, ""));
       });
     }

@@ -44,4 +44,3 @@ Orc Warrior: standard | Vigor 31 Resolve 19 | Arms 2 Power 2 | Attributes {"body
     Hauberk:undefined, Hamstringing Axe:gold, Barbed Javelin:gold, Cleaving Arc:silver, Blood for Blood:gold(damage), Cornered:gold
 Ogre Chieftain: elite | Vigor 61 Resolve 38 | Arms 2 Power 2 | Attributes {"body":3,"mind":-1,"appeal":1,"instinct":1} | AD 14 WD 12 | Speed 5 |  tags ["ogre"]  Reach 2 Steadiness 1 Size 4 | ogre-chieftain.png
     Crushing Grip:silver, Roar:gold, Great Sweep:gold, Hurled Goblin:silver, Crack the Ground:gold, Backhand:gold(turnEnd), Natural Armor (Leather):gold
-the old cards out of the packs, kept as fixtures: true

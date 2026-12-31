@@ -11,8 +11,8 @@ const deep = () => new Proxy(class {}, { get: (t, k) => (k in t ? t[k] : k === "
 const stub = () => { globalThis.foundry = deep(); globalThis.foundry.utils = { deepClone: o => JSON.parse(JSON.stringify(o ?? null)) }; };
 stub(); globalThis.Hooks = { on() {}, once() {} }; globalThis.CONFIG = { Canvas: {}, statusEffects: [] }; globalThis.game = { settings: { get: () => false }, user: {} }; globalThis.ui = {}; globalThis.canvas = {};
 for (const n of ["Combat", "Roll", "ChatMessage", "Actor", "Item", "TextEditor", "Application", "Token", "TokenDocument", "Region", "RegionDocument"]) globalThis[n] ??= class {};
-const C = await import(ROOTURL + "tools/content.mjs");
-const ALLDOCS = [...C.allDocs, ...C.OLD_CLASS_DOCS];   // v0.0.411 (pack F3): pack R's class cards (OLD_CLASS_DOCS) after the compendium's stub();
+const C = await import(ROOTURL + "tools/tests/_made-up.mjs");
+const ALLDOCS = [...C.allDocs, ...C.MADE_UP_MORE];   // v0.0.411 (pack F3): pack R's class cards (MADE_UP_MORE) after the compendium's stub();
 const A = await import(ROOTURL + "module/aftersteps.mjs");
 const { actionTabHtml } = await import(ROOTURL + "module/actionsheet.mjs");
 const { instanceText } = await import(ROOTURL + "module/actions.mjs");
@@ -31,7 +31,7 @@ const one = (n, ap) => { const d = acts.find(x => x.name === n), v = d.system.ve
 const say = (n, ap) => { const { v, save } = one(n, ap); return A.parseAfter(v.after).map(s => A.stepSentence(s, save)).join(" "); };
 console.log("Rebuke:", say("Rebuke", 1));
 console.log("Word of Radiance:", say("Word of Radiance", 2));   // v0.0.409 (pack F2): Smite has no chain now
-console.log("Marksman's Shot:", say("Marksman's Shot", 2));
+console.log("Test Card 76:", say("Test Card 76", 2));
 const st = A.parseAfter("@Condition[vulnerable|value:2|eot|tier:3]")[0];
 console.log("a bare option kept:", A.writeStep(st), "| its label:", A.stepLabel(st), "| an unknown option kept:", A.writeAfter(A.parseAfter("@Move[pushed|distance:2|terrain:ignore|foo:bar]")));
 console.log("text between chips kept:", A.writeAfter(A.parseAfter("first @Pause[After the damage] then @Guard[rally|who:pick]")));
@@ -48,7 +48,7 @@ console.log("--- Fill from the Tier text (D14)");
 const f1 = A.fillSteps({ x1: "@Move[pushed|distance:2], and @Condition[frightened|rounds:1]{Frightened} of you for 1 round.", x2: "@Move[pushed|distance:1]", x3: "No effect." }, true);
 console.log("Rebuke's words:", A.writeAfter(f1.steps), "| left:", f1.left.length);
 const f2 = A.fillSteps({ x3: "@Condition[vulnerable|value:2|eot]", critical: "@Condition[blinded|eot]" }, false);
-console.log("Marksman's Shot's words:", A.writeAfter(f2.steps));
+console.log("Test Card 76's words:", A.writeAfter(f2.steps));
 const f3 = A.fillSteps({ x2: "@Condition[hindered|eot]" }, false);
 console.log("v0.0.358: a condition on a Tier 2 only is said (on:2), nothing is left:", A.writeAfter(f3.steps), f3.left.length);
 console.log("v0.0.358: the Tiers as four switches:", [[1], [2], [3], [1, 2], [2, 3], [1, 3], [1, 2, 3], []].map(t => `${t.join("") || "-"}:${A.writeStep(A.setStepTiers({ kind: "Condition", head: "prone", label: "", opts: [] }, t, false)).replace("@Condition[prone", "").replace("]", "") || "(all)"}`).join(" "), "| on a Save:", [[1], [2], [1, 2], [3]].map(t => `${t.join("")}:${A.writeStep(A.setStepTiers({ kind: "Condition", head: "prone", label: "", opts: [] }, t, true)).replace("@Condition[prone", "").replace("]", "")}`).join(" "), "| a Critical:", A.writeStep(A.setStepTiers({ kind: "Condition", head: "prone", label: "", opts: [["tier", "3"]] }, [], false, true)));
@@ -87,8 +87,8 @@ console.log("--- an Action holds rules (D17)");
 const data = src("module/data.mjs"), a0 = data.indexOf("export class ActionData"), a1 = data.indexOf("const tierDamage");
 console.log("the model:", data.slice(a0, a1).includes("...rulesFields()"), "| read as passives:", src("module/passives.mjs").includes("(t.action ?? []).filter(hasAnyRules)"));
 const { passiveSources } = await import(ROOTURL + "module/passives.mjs");
-const MQ_RULES = [{ ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 }, when: ["action:trait:projectile", "action:trait:strike", "target:mark:marked"] }, { ruleType: "rolls", whoseRolls: "theirs", extraDamage: [{ dice: "[Mod]", pool: "B", subtype: "W", tiers: [1] }], when: ["action:trait:projectile", "action:trait:strike", "target:mark:marked"] }, { ruleType: "atMoment", moment: "encounterStart", does: "offersAction", action: { name: "Mark Quarry" } }, { ruleType: "atMoment", moment: "stateChange", when: ["target:mark:marked", "target:becomes:down"], does: "offersAction", action: { name: "Mark Quarry" } }];   // Mark Quarry's rules (the old card)
-const fake = { itemTypes: { feature: [], talent: [], action: [{ id: "a1", name: "Mark Quarry", uuid: "Item.a1", system: { rules: MQ_RULES}, getFlag: () => "" }, { id: "a2", name: "Smite", system: { rules: [] }, getFlag: () => "" }] } };
+const MQ_RULES = [{ ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 }, when: ["action:trait:projectile", "action:trait:strike", "target:mark:marked"] }, { ruleType: "rolls", whoseRolls: "theirs", extraDamage: [{ dice: "[Mod]", pool: "B", subtype: "W", tiers: [1] }], when: ["action:trait:projectile", "action:trait:strike", "target:mark:marked"] }, { ruleType: "atMoment", moment: "encounterStart", does: "offersAction", action: { name: "Test Card 74" } }, { ruleType: "atMoment", moment: "stateChange", when: ["target:mark:marked", "target:becomes:down"], does: "offersAction", action: { name: "Test Card 74" } }];   // Test Card 74's rules (the old card)
+const fake = { itemTypes: { feature: [], talent: [], action: [{ id: "a1", name: "Test Card 74", uuid: "Item.a1", system: { rules: MQ_RULES}, getFlag: () => "" }, { id: "a2", name: "Smite", system: { rules: [] }, getFlag: () => "" }] } };
 const ps = passiveSources(fake);
 console.log("an Action with rules is a source, one without isn't:", ps.length, ps[0]?.name, "| its act rule:", JSON.stringify(ps[0]?.rules?.find(r => r.ruleType === "rolls" && r.extraDamage?.length)?.extraDamage?.[0] ?? null));
 
@@ -121,16 +121,16 @@ const { evalExpr } = await import(ROOTURL + "module/refs.mjs");
 console.log("a trigger's distance term takes a formula:", src("module/moment.mjs").includes("formula: raw => RQ.numberOf(raw, { actor, "), "| pow+2 with Power 3:", evalExpr("pow+2", who));
 console.log("the area tooltip asks what is under the mouse:", src("module/zonetip.mjs").includes("document.elementFromPoint(ev.clientX, ev.clientY)") && src("module/zonetip.mjs").includes("if (!overMap(ev)) return hide();"));
 console.log("--- v0.0.360 (Lucas: \"fix those 3 from this pack before merging\")");
-const mkq = ALLDOCS.find(d => d.name === "Mark Quarry"), arc = ALLDOCS.find(d => d.name === "Archer" && d.type === "class");
-// v0.0.411 (pack F3): Mark Quarry left with pack R's Archer (its old card, OLD_CLASS_DOCS, still holds its rules for old worlds; Judge uses the mark now)
-console.log("Mark Quarry (the old card) holds the mark's rules:", mkq.type, (mkq.system.settings ?? []).map(x => x.type).join(","), "| not in the compendium:", !C.allDocs.some(d => d.name === "Mark Quarry" || d.name === "Marked Quarry"), "| the Archer no longer grants it:", !JSON.stringify(arc.system.levels).includes(C.uuidOf("actions", "Mark Quarry")));
+const mkq = ALLDOCS.find(d => d.name === "Test Card 74"), arc = ALLDOCS.find(d => d.name === "Archer" && d.type === "class");
+// v0.0.411 (pack F3): Mark Quarry left with pack R's Archer (its old card, MADE_UP_MORE, still holds its rules for old worlds; Judge uses the mark now)
+console.log("Test Card 74 (the old card) holds the mark's rules:", mkq.type, (mkq.system.settings ?? []).map(x => x.type).join(","), "| not in the compendium:", !C.allDocs.some(d => d.name === "Test Card 74" || d.name === "Test Card 75"), "| the Archer no longer grants it:", !JSON.stringify(arc.system.levels).includes(C.uuidOf("actions", "Test Card 74")));
 const sylwen = C.pcs.find(x => /^Sylwen/.test(x.name));
-console.log("Sylwen has no quarry:", !sylwen.items.some(i => /Quarry/.test(i.name)), "| the old card stays for the ruler only:", C.CARDS.every(c => c.name !== "Marked Quarry"));
-const oldPc = { itemTypes: { talent: [], feature: [{ id: "f1", type: "feature", name: "Marked Quarry", uuid: "Actor.a.Item.f1", system: { rules: MQ_RULES, actions: [C.uuidOf("actions", "Mark Quarry")] }, getFlag: () => "" }],
-  action: [{ id: "a1", type: "action", name: "Mark Quarry", uuid: "Actor.a.Item.a1", system: { rules: MQ_RULES }, getFlag: (s, k) => ({ featureId: "f1", sourceUuid: C.uuidOf("actions", "Mark Quarry") }[k]) }] } };
+console.log("Sylwen has no quarry:", !sylwen.items.some(i => /Quarry/.test(i.name)), "| the old card stays for the ruler only:", C.CARDS.every(c => c.name !== "Test Card 75"));
+const oldPc = { itemTypes: { talent: [], feature: [{ id: "f1", type: "feature", name: "Test Card 75", uuid: "Actor.a.Item.f1", system: { rules: MQ_RULES, actions: [C.uuidOf("actions", "Test Card 74")] }, getFlag: () => "" }],
+  action: [{ id: "a1", type: "action", name: "Test Card 74", uuid: "Actor.a.Item.a1", system: { rules: MQ_RULES }, getFlag: (s, k) => ({ featureId: "f1", sourceUuid: C.uuidOf("actions", "Test Card 74") }[k]) }] } };
 const notYet = { itemTypes: { talent: [], feature: oldPc.itemTypes.feature, action: [{ ...oldPc.itemTypes.action[0], system: { rules: [] } }] } };
 console.log("an old character with the Feature and the updated Action counts the mark once:", passiveSources(oldPc).map(x => x.name).join(","), "| before its Action is updated, the Feature still works:", passiveSources(notYet).map(x => x.name).join(","));
-const dmk = ALLDOCS.find(d => d.name === "Deathmark"), lnl = ALLDOCS.find(d => d.name === "Lock & Loose");
-console.log("Deathmark's Weapon Attack is a step:", A.stepSentence(A.parseAfter(dmk.system.versions[0].after)[0], false).replace(/Compendium\.[\w.]+/, "…"), "| no Effect mode left:", JSON.stringify(dmk.system.versions[0].fx), "| the chain only runs it for a target that is Down:", src("module/inline.mjs").includes("if (cfg.down !== undefined) {") && parseInline("Effect", "x|who:targets|down:yes").down === true && parseInline("Effect", "x|down:no").down === false && parseInline("Effect", "x").down === undefined);
-console.log("Lock & Loose's Hindered is a step on a Tier 2:", A.stepTiers(A.parseAfter(lnl.system.versions[0].after)[0], false).join(""), "| no per-Tier slot left in the compendium:", ALLDOCS.filter(d => d.type === "action").every(d => (d.system.versions ?? []).every(v => !["t1", "t2", "t3"].some(k => v.fx?.[k]?.length) && !(v.fx?.all ?? []).some(x => x.mode && x.mode !== "auto"))));
+const dmk = ALLDOCS.find(d => d.name === "Test Card 31"), lnl = ALLDOCS.find(d => d.name === "Test Card 70");
+console.log("Test Card 31's Weapon Attack is a step:", A.stepSentence(A.parseAfter(dmk.system.versions[0].after)[0], false).replace(/Compendium\.[\w.]+/, "…"), "| no Effect mode left:", JSON.stringify(dmk.system.versions[0].fx), "| the chain only runs it for a target that is Down:", src("module/inline.mjs").includes("if (cfg.when?.length) {") && parseInline("Effect", "x|who:targets|when:target:becomes:down").when[0] === "target:becomes:down" && parseInline("Condition", "x|when:not target:becomes:down").when[0].not === "target:becomes:down" && parseInline("Effect", "x").when === undefined);
+console.log("Test Card 70's Hindered is a step on a Tier 2:", A.stepTiers(A.parseAfter(lnl.system.versions[0].after)[0], false).join(""), "| no per-Tier slot left in the compendium:", ALLDOCS.filter(d => d.type === "action").every(d => (d.system.versions ?? []).every(v => !["t1", "t2", "t3"].some(k => v.fx?.[k]?.length) && !(v.fx?.all ?? []).some(x => x.mode && x.mode !== "auto"))));
 console.log("the by-Stage row reads TWOD12.stages:", src("module/actionsheet.mjs").includes("(TWOD12.stages ?? []).map((x, j)"));

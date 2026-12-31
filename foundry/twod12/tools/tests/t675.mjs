@@ -26,6 +26,7 @@ const TERMS = {
   "action:trait": ["action:trait:spell", true, false, true], "action:path": ["action:path:fire", true, false, true], "action:school": ["action:school:evocation", true, false, false],
   "action:name": ["action:name:hb-ember", true, false, false], "action:ap": [{ atLeast: ["action:ap", 2] }, true, false, null], "action:circle": [{ atMost: ["action:circle", 1] }, true, null, true],
   "action:frequency": ["action:frequency:round", true, false, false], "action:reaction": ["action:reaction", true, false, false],
+  "action:stretch": ["action:stretch:1", false, false, false],
   "action:via": ["action:via:hb-card", true, false, false], "action:chosen": ["action:chosen:host", true, false, false],
   // the weapon: Ember and Wide use none (a thing that isn't there: no), Plain is a [Weapon] Action read without its weapon
   "weapon:property": ["weapon:property:light", false, null, false], "weapon:is": ["weapon:is:host", false, null, false]
@@ -77,7 +78,7 @@ check("a movement hands its Action to that reader", fs.readFileSync(`${ROOT}/mod
 
 console.log("--- the readers of one Basic Action: the Advance's toll, the Evade's squares");
 const basicTerms = (name, trait) => ({ ...Object.fromEntries(Object.entries(TERMS).map(([k, [t]]) => [k, [t, false]])), "action:name": [`action:name:${name}`, true], "action:trait": trait ? [`action:trait:${trait}`, true] : ["action:trait:move", false], "action:frequency": ["action:frequency:at-will", true], "action:circle": [TERMS["action:circle"][0], null] });
-reader("The Advance's toll", w => ["changesAction", { what: "toll", ap: 1, orSquares: 1, when: w }], () => HK.tollFor(c, { traits: ["move"], basicKey: "advance" }), { items: [["Advance", null, 1]], terms: basicTerms("advance", "move") });
+reader("The Advance's toll", w => ["changesAction", { what: "toll", dice: "1d6", orSquares: 1, when: w }], () => HK.tollFor(c, { traits: ["move"], basicKey: "advance" }), { items: [["Advance", null, 1]], terms: basicTerms("advance", "move") });
 reader("The Evade's squares", w => ["changesAction", { what: "evadeSquares", squares: 1, when: w }], () => HK.evadeBonus(c) > 0, { items: [["Evade", null, 1]], terms: { ...basicTerms("evade", ""), "action:ap": [{ atLeast: ["action:ap", 2] }, null] } });
 
 console.log("--- a Reaction: the block names it, and the rest of the rule is asked too");

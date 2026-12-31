@@ -1,5 +1,5 @@
 {
-  "_about": "The Paladin's Stage 0 cards in the card Structure of 2026-11-16 (book/cards/card-structure.md). THE BOOK reads these in the place of the cards of the same name in ../paladin.json; Foundry reads these since pack F2 (v0.0.409; load.mjs loadFoundryCards, each card's `foundry` block: its automation; a block's `foundry` is its Version's, a one-Version card's is `foundry.version`); the ruler still reads ../paladin.json until its own pass. Format: name, category and level (data, not printed), flavor, traits, escalation, frequency, cost (the bar's text: '2 AP', '1R', '1 or 2 AP', 'Passive'), distance, area, target, body (labeled lines in play order: {label, text}), blocks (a Version or a Mode: heading, traits only it has, its own distance / target, its body).",
+  "_about": "The Paladin's Stage 0 cards in the card Structure of 2026-11-16 (book/cards/card-structure.md). The book, Foundry (load.mjs loadFoundryCards, each card's `foundry` block: its automation; a block's `foundry` is its Version's, a one-Version card's is `foundry.version`) and the Ruler read these. Format: name, category and level (data, not printed), flavor, traits, escalation, frequency, cost (the bar's text: '2 AP', '1R', '1 or 2 AP', 'Passive'), distance, area, target, body (labeled lines in play order: {label, text}), blocks (a Version or a Mode: heading, traits only it has, its own distance / target, its body).",
   "structure": 2,
   "cards": [
     {
@@ -244,7 +244,7 @@
         "automation": "gold",
         "basicAttack": true,
         "engagedOk": true,
-        "automationNote": "the damage, the Pull, and the Bloodied Pull-or-Slide choice; its Critical row's 1d10!; not Doomed for being Engaged."
+        "automationNote": "the damage, the Pull, and the Bloodied Pull-or-Slide choice; its Critical row's 2d4!; not Doomed for being Engaged."
       }
     },
     {
@@ -472,66 +472,6 @@
       }
     },
     {
-      "name": "Armor of Faith",
-      "category": "Paladin Escalation Passive",
-      "level": 1,
-      "flavor": "Each time you answer for an ally, your god's light settles on you like mail.",
-      "escalation": 2,
-      "cost": "Passive",
-      "body": [
-        {
-          "label": "Passive",
-          "text": "When you use a [Divine] Reaction (not Judge's 0R), you gain Guard equal to 1 + your Power Modifier."
-        }
-      ],
-      "foundry": {
-        "img": "icons/svg/shield.svg",
-        "automation": "bronze",
-        "automationNote": "Not automated yet: gain the Guard (1 + your Power Modifier, the higher kept) by hand each time you use a [Divine] Reaction, while your Escalation is 2 or more. Its rule waits for a moment the engine doesn't have (a Reaction used)."
-      }
-    },
-    {
-      "name": "Roving Judgment",
-      "category": "Paladin Escalation Passive",
-      "level": 1,
-      "flavor": "Your eye passes from one guilty foe to the next, and your god's attention follows it.",
-      "escalation": 2,
-      "cost": "Passive",
-      "body": [
-        {
-          "label": "Passive",
-          "text": "The 1 AP use of Judge costs you 0 AP."
-        }
-      ],
-      "foundry": {
-        "img": "icons/svg/eye.svg",
-        "automation": "gold",
-        "automationNote": "Judge's 1 AP Version costs 0 AP while your Escalation is 2 or more.",
-        "rules": [
-          {
-            "ruleType": "changesAction",
-            "what": "apCost",
-            "toAp": 0,
-            "when": [
-              "action:name:judge",
-              {
-                "equals": [
-                  "action:ap",
-                  1
-                ]
-              },
-              {
-                "atLeast": [
-                  "self:escalation",
-                  2
-                ]
-              }
-            ]
-          }
-        ]
-      }
-    },
-    {
       "name": "Kindled Wrath",
       "category": "Paladin Feature",
       "level": 2,
@@ -698,111 +638,6 @@
           "diceRule": "profane",
           "after": "@Move[pushed|distance:1|t1:3|t2:2|t3:1|pick:yes|from:area]"
         }
-      }
-    },
-    {
-      "name": "Weight of Judgment",
-      "category": "Paladin Escalation Passive",
-      "level": 2,
-      "flavor": "Your judgment hangs on your foe like a chain, and its steps drag.",
-      "escalation": 4,
-      "cost": "Passive",
-      "body": [
-        {
-          "label": "Passive",
-          "text": "A creature Judged by you has their Speed reduced by 2 (to a minimum of 1)."
-        }
-      ],
-      "foundry": {
-        "img": "icons/svg/downgrade.svg",
-        "automation": "bronze",
-        "automationNote": "the Speed of the creature you Judged: by hand (its Speed reduced by 2, to a minimum of 1)."
-      }
-    },
-    {
-      "name": "Tireless Vigil",
-      "category": "Paladin Escalation Passive",
-      "level": 2,
-      "flavor": "The longer the fight lasts, the less escapes you: your guard is on two allies at once.",
-      "escalation": 4,
-      "cost": "Passive",
-      "body": [
-        {
-          "label": "Passive",
-          "text": "When you regain AP, you also gain 1 AP that pays only for [Divine] Reactions. If you haven't spent it when your next turn starts, you lose it."
-        }
-      ],
-      "foundry": {
-        "img": "icons/svg/eye.svg",
-        "automation": "silver",
-        "automationNote": "the AP only for [Divine] Reactions, gained when you regain AP while your Escalation is 4 or more and lost when your turn starts (the diamond on the HUD); that it pays only for [Divine] Reactions: by hand."
-      }
-    },
-    {
-      "name": "Reckoning",
-      "category": "Paladin Escalation Action",
-      "level": 3,
-      "flavor": "You stride among your foes, and your god's light breaks from you and throws them back.",
-      "escalation": 6,
-      "frequency": "Encounter",
-      "cost": "0 AP",
-      "body": [
-        {
-          "label": "Setup",
-          "text": "You Advance."
-        },
-        {
-          "label": "Effect",
-          "text": "Each target is Pushed 2."
-        },
-        {
-          "label": "Save",
-          "text": "Appeal"
-        },
-        {
-          "label": "Tier 1 or 2",
-          "text": "Daunted of you (1 round)."
-        }
-      ],
-      "traits": [
-        "power",
-        "save",
-        "area",
-        "divine"
-      ],
-      "area": "2 Emanation",
-      "target": "All enemies in the Area",
-      "foundry": {
-        "img": "icons/svg/sun.svg",
-        "folder": "Paladin",
-        "automation": "gold",
-        "areaCfg": {
-          "targets": "enemies",
-          "center": true
-        },
-        "automationNote": "the Setup's Advance (the button), then the Emanation around you, the Pushes one by one and the Appeal Save: Daunted of you (1 round) on a Tier 1 or 2.",
-        "version": {
-          "after": "@Move[pushed|distance:2|pick:yes|from:area] @Condition[daunted|rounds:1]"
-        }
-      }
-    },
-    {
-      "name": "Hallowed Stance",
-      "category": "Paladin Escalation Passive",
-      "level": 3,
-      "flavor": "Your god's light carries you: wherever you are needed, you are already there.",
-      "escalation": 6,
-      "cost": "Passive",
-      "body": [
-        {
-          "label": "Passive",
-          "text": "Once on your turn, a [Divine] Action you use gains \"Setup: You Advance 3.\""
-        }
-      ],
-      "foundry": {
-        "img": "icons/svg/statue.svg",
-        "automation": "silver",
-        "automationNote": "a [Divine] Action you use shows \"Setup: You Advance 3\" with its button while your Escalation is 6 or more; once on your turn: by hand."
       }
     }
   ]

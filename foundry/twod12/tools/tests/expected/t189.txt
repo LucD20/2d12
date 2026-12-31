@@ -4,7 +4,7 @@ Vigor 4/20, Resolve 6/10, heal 5: {"bodyLethal":1,"mindLethal":4,"bodyNonlethal"
 more heal than damage: {"bodyLethal":3,"mindLethal":0,"bodyNonlethal":0,"mindNonlethal":1} | nothing to heal: {"bodyLethal":0,"mindLethal":0,"bodyNonlethal":0,"mindNonlethal":0}
 the Rally window: Krysta heals 6 Rally Points 2 of 3 left Vigor 12 &rarr; 17 / 20 Resolve 8 &rarr; 9 / 10 Split evenly between the two. Change the split Cancel Use 1 Rally Point | two bars: 2 | the split behind its link: true
 the plan caps each bucket and the total: {"bodyLethal":6}
-the effects that can be ended: ["Prone EoT","Harried 1 round"] | any: 1
+the effects that can be ended: ["Prone EoT","Test Card 52 1 round"] | any: 1
 --- the chips
 The target can use @Rally[1|extra:1d6+pow]{1 Rally Point (+1d6+Pow)}, healing 1d6 + your Power Modifier more.
 heal @Heal[3d6+pow|s2:4d6+pow|s3:6d6+pow]{Heal 3d6 + Pow} (4d6 at Stage 2, 6d6 at Stage 3) and is @Condition[enfeebled|value:1] and @Condition[vulnerable|value:2|rounds:1]. Bright light in a @Template[emanation|distance:2|rounds:eot] (EoT).
@@ -15,7 +15,7 @@ texts: 3d6 + Pow | twice a Rally Point's heal | three times a Rally Point's heal
 Lay On Hands: 1 AP: The target gains @Guard[4+pow]{Guard 4 + Pow}. | 2 AP: The target gains @Guard[4+pow]{Guard 4 + Pow} and can use @Rally[1]. | rank: silver
 Shield of Faith: The target takes half of that damage, and the triggering creature is @Condition[provoked|value:1|rounds:1|to:trigger]{Provoked 1} by you (1 round). | after: @Condition[provoked|value:1|rounds:1|to:trigger]
 Bulwark of Faith: 1R: The target gains @Guard[rally]{Guard RP}, before the damage. After the damage, they are @Move[slid|distance:1]. || @Guard[rally] @Pause[After the damage] @Move[slid|distance:1]
-Mithril cards: Brawler, Aim | the tracker lists them: true
+Mithril cards: Test Card 13, Test Card 02
 no 'until the end / start of X turn' left in the cards: true
 the book: a heal to several creatures is rolled once: true | the light effect: true
 --- the code

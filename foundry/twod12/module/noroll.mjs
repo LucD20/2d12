@@ -86,7 +86,7 @@ export function reachProblem(reaches, dist, targetName = "the target") {
 /* ------------------------------------------------------------------ Foundry */
 const F = "twod12", SOCKET = "system.twod12";
 /** Pure (v0.1.35): can this "After the damage" step run by itself? It has nothing to choose: conditions and Effects on the target alone. */
-export const runsItself = chips => (chips ?? []).length > 0 && chips.every(c => /^@(?:Condition|Effect)\[/.test(c) && !/\|\s*who\s*:\s*(?!targets)/i.test(c));
+export const runsItself = chips => (chips ?? []).length > 0 && chips.every(c => /^@(?:Condition|Effect|Boon)\[/.test(c) && !/\|\s*who\s*:\s*(?!targets)/i.test(c));
 /** The held damage landed on this creature (down: is it Down now?): its Reactions' cards unlock their "After the damage" step (on the client that may update each card). */
 export function afterLanded(actor, { down = null } = {}) {
   if (!actor) return;
@@ -104,7 +104,7 @@ async function unlockHere(ids, down = null) {
     try { await msg.update({ [`flags.${F}.cc.afterWait`]: null });
       // v0.1.35 (Death's Reprieve): a step with nothing to choose runs now, on the creature the damage landed on
       const f = msg.getFlag(F, "action"), steps = chainOf(f?.after), { applyAfter } = await import("./actions.mjs");
-      for (const [k, st] of steps.entries()) if (/^after the damage/i.test(st.label) && runsItself(st.chips)) await applyAfter(msg, "", k, { down });
+      for (const [k, st] of steps.entries()) if (/^after the damage/i.test(st.label) && runsItself(st.chips)) await applyAfter(msg, "", k, { down, byItself: true });
     } catch (e) { console.warn("twod12 | After the damage", e); }
   }
 }

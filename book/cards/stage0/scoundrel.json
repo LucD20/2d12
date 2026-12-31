@@ -1,5 +1,5 @@
 {
- "_about": "The Scoundrel's Stage 0 cards in the card Structure (book/cards/card-structure.md), decided with Lucas on 2026-12-04 and 05 (book/cards/scoundrel-redesign.md). THE BOOK reads these (a new file: no old file to replace); Foundry reads them too since v0.0.678 (load.mjs FOUNDRY_STRUCTURE; each card's `foundry` block). Format: see paladin.json.",
+ "_about": "The Scoundrel's Stage 0 cards in the card Structure (book/cards/card-structure.md), decided with Lucas on 2026-12-04 and 05 (book/cards/scoundrel-redesign.md). THE BOOK reads these ; Foundry reads them too since v0.0.678 (load.mjs FOUNDRY_FILES; each card's `foundry` block). Format: see paladin.json.",
  "structure": 2,
  "cards": [
   {
@@ -154,12 +154,12 @@
     "automation": "gold",
     "basicAttack": true,
     "stateLines": {
-     "strained": "On a Tier 2 or 3, it has @Effect[{{fx:Needling Word (Boon)}}|who:targets|value:2]{2 Boons} instead."
+     "strained": "On a Tier 2 or 3, it has @Boon[2|traits:weapon|vs:target]{2 Boons} instead."
     },
     "version": {
-     "after": "@Effect[{{fx:Needling Word (Boon)}}|who:targets|on:2,3]"
+     "after": "@Boon[1|traits:weapon|vs:target|on:2,3]"
     },
-    "automationNote": "the damage and its Critical row's 1d10!; on a Tier 2 or 3 you gain Needling Word (Boon): 1 Boon on your next [Weapon] Action against the target this turn (2 Boons on a Strained target). It ends on your next [Weapon] Action against that target."
+    "automationNote": "the damage and its Critical row's 2d4!; on a Tier 2 or 3 you gain 1 Boon on your next [Weapon] Action against the target this turn (2 Boons on a Strained target). It ends on your next [Weapon] Action against that target."
    }
   },
   {

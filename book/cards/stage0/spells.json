@@ -165,7 +165,7 @@
     },
     {
      "label": "Tier 1",
-     "text": "[V] 2d4! Fi."
+     "text": "[V] 2 + 1d6! Fi."
     },
     {
      "label": "Tier 2",
@@ -301,7 +301,7 @@
     "img": "icons/svg/frozen.svg",
     "folder": "Spells",
     "automation": "silver",
-    "automationNote": "the Attack, the damage by Tier and the Critical. By hand: the buttons of the damage in parentheses against a Prone or Immobilized target or one on Difficult Terrain, and Prone's Bane, which doesn't apply (switch it off in the roll window). Its Overcast (not at Affinity 1).",
+    "automationNote": "the Attack, the damage by Tier and the Critical. By hand: the buttons of the damage in parentheses against a Prone or Immobilized target or one on Difficult Terrain, and Prone's Bane, which doesn't apply (switch it off in the roll window). Its Overcast (not at Affinity 1); by hand: its own stretch.",
     "version": {
      "tiers": [
       "[V] 1d4! Co",
@@ -350,7 +350,7 @@
     },
     {
      "label": "Tier 3",
-     "text": "[V] 2d6! + [Mod] Co."
+     "text": "[V] 1 + 1d12! + [Mod] Co."
     },
     {
      "label": "Critical",
@@ -369,7 +369,7 @@
     "stretches": [
      {
       "surge": 1,
-      "text": "the shards deal [V] 1d10! Co instead of 1d4! Co."
+      "text": "the shards deal [V] 2d4! Co instead of 1d4! Co."
      }
     ]
    },
@@ -377,7 +377,7 @@
     "img": "icons/svg/ice-aura.svg",
     "folder": "Spells",
     "automation": "silver",
-    "automationNote": "the Attack, the damage by Tier and the Critical. By hand: the Cone of shards behind the target, and the rebound from a wall. Its Overcast (not at Affinity 1).",
+    "automationNote": "the Attack, the damage by Tier and the Critical. By hand: the Cone of shards behind the target, and the rebound from a wall. Its Overcast (not at Affinity 1); by hand: its own stretch.",
     "version": {
      "sub": [
       [
@@ -426,7 +426,7 @@
     "img": "icons/svg/waterfall.svg",
     "folder": "Spells",
     "automation": "silver",
-    "automationNote": "the 2 Burst Zone (2 rounds): a creature that ends its turn Prone in it takes [V] 1d6! Co. By hand: the damage when a creature falls Prone in it, the Instinct Save when the water forms (the button), the Push from the center, and the fires that go out. Its Overcast (not at Affinity 1).",
+    "automationNote": "the 2 Burst Zone (2 rounds): a creature that ends its turn Prone in it takes [V] 1d6! Co. By hand: the damage when a creature falls Prone in it, the Instinct Save when the water forms (the button), the Push from the center, and the fires that go out. Its Overcast (not at Affinity 1); by hand: its own stretch.",
     "areaCfg": {
      "targets": "all",
      "keep": true,
@@ -489,7 +489,7 @@
     "img": "icons/svg/ice-aura.svg",
     "folder": "Spells",
     "automation": "bronze",
-    "automationNote": "its cost. By hand: the Wall and its squares that break. Its Overcast (not at Affinity 1).",
+    "automationNote": "its cost. By hand: the Wall and its squares that break. Its Overcast (not at Affinity 1); by hand: its own stretch.",
     "version": {
      "sub": [
       [
@@ -603,7 +603,7 @@
     "img": "icons/svg/circle.svg",
     "folder": "Spells",
     "automation": "bronze",
-    "automationNote": "its cost and its 1 Surge. By hand: the two sigils and the teleport. Its Overcast (not at Affinity 1)."
+    "automationNote": "its cost and its 1 Surge. By hand: the two sigils and the teleport. Its Overcast (not at Affinity 1); by hand: its own stretch."
    }
   },
   {
@@ -632,15 +632,15 @@
     },
     {
      "label": "Tier 1",
-     "text": "[V] 1d4! Bl."
+     "text": "[V] 2 Bl."
     },
     {
      "label": "Tier 2",
-     "text": "[V] 1d8! Bl."
+     "text": "[V] 2 + 1d4! Bl."
     },
     {
      "label": "Tier 3",
-     "text": "[V] 1d12! Bl."
+     "text": "[V] 4 + 1d6! Bl."
     },
     {
      "label": "Critical",
@@ -658,7 +658,9 @@
     "stretches": [
      {
       "surge": 1,
-      "text": "on a Tier 2 or 3, the target is also Pushed 1."
+      "text": "on a Tier 2 or 3, the target is also Pushed 1.",
+      "tiers": [2, 3],
+      "gives": "@Move[pushed|distance:1]"
      }
     ]
    },
@@ -666,7 +668,7 @@
     "img": "icons/svg/mountain.svg",
     "folder": "Spells",
     "automation": "gold",
-    "automationNote": "the Attack (Low Cover ignored), the damage by Tier and the Critical; on a Bloodied target, Prone on a Tier 3. Its Overcast (not at Affinity 1).",
+    "automationNote": "the Attack (Low Cover ignored), the damage by Tier and the Critical; on a Bloodied target, Prone on a Tier 3. Its Overcast (not at Affinity 1): the Push of its own stretch.",
     "rules": [
      {
       "ruleType": "rolls",
@@ -722,7 +724,7 @@
     "img": "icons/svg/mystery-man.svg",
     "folder": "Spells",
     "automation": "bronze",
-    "automationNote": "its cost. By hand: the double, its Flanking, and what happens when an enemy hits it. Its Overcast (not at Affinity 1)."
+    "automationNote": "its cost. By hand: the double, its Flanking, and what happens when an enemy hits it. Its Overcast (not at Affinity 1); by hand: its own stretch."
    }
   },
   {
@@ -776,7 +778,7 @@
     "img": "icons/svg/degen.svg",
     "folder": "Spells",
     "automation": "silver",
-    "automationNote": "the Body Save, then the hold on the target for 2 rounds, ending when you become Bloodied or Strained, go Down or cast another [Woven] spell; the Guard button. By hand: halving the Guard and healing they gain, and pressing the button once a round when they take Vigor damage. Its Overcast (not at Affinity 1).",
+    "automationNote": "the Body Save, then the hold on the target for 2 rounds, ending when you become Bloodied or Strained, go Down or cast another [Woven] spell; the Guard button. By hand: halving the Guard and healing they gain, and pressing the button once a round when they take Vigor damage. Its Overcast (not at Affinity 1); by hand: its own stretch.",
     "version": {
      "fx": {
       "t1": [
@@ -836,7 +838,7 @@
     "img": "icons/svg/windmill.svg",
     "folder": "Spells",
     "automation": "silver",
-    "automationNote": "the ward on the target: [Ranged] Actions against them take 1 Bane (Environment); 1 AP on each of your turns sustains it. By hand: their Evade 1 after an enemy's Tier 1. Its Overcast (not at Affinity 1).",
+    "automationNote": "the ward on the target: [Ranged] Actions against them take 1 Bane (Environment); 1 AP on each of your turns sustains it. By hand: their Evade 1 after an enemy's Tier 1. Its Overcast (not at Affinity 1); by hand: its own stretch.",
     "version": {
      "fx": {
       "all": [
@@ -883,7 +885,7 @@
     "img": "icons/svg/oak.svg",
     "folder": "Spells",
     "automation": "gold",
-    "automationNote": "on the target: while on solid ground, +2 Steadiness, 1 Boon on Body Saves, and Guard 3 when cast and at the start of each of their turns; 1 AP on each of your turns sustains it. Its Overcast (not at Affinity 1).",
+    "automationNote": "on the target: while on solid ground, +2 Steadiness, 1 Boon on Body Saves, and Guard 3 when cast and at the start of each of their turns; 1 AP on each of your turns sustains it. Its Overcast (not at Affinity 1); by hand: its own stretch.",
     "version": {
      "fx": {
       "all": [
@@ -934,7 +936,7 @@
     "img": "icons/svg/net.svg",
     "folder": "Spells",
     "automation": "silver",
-    "automationNote": "the 1 Emanation Zone: Difficult Terrain; 1 AP on each of your turns sustains it. By hand: the Body Save of a creature that tries to leave (the button). Its Overcast (not at Affinity 1).",
+    "automationNote": "the 1 Emanation Zone: Difficult Terrain; 1 AP on each of your turns sustains it. By hand: the Body Save of a creature that tries to leave (the button). Its Overcast (not at Affinity 1); by hand: its own stretch.",
     "areaCfg": {
      "targets": "all",
      "keep": true,
@@ -993,7 +995,7 @@
     "img": "icons/svg/windmill.svg",
     "folder": "Spells",
     "automation": "bronze",
-    "automationNote": "the Line on the map; 1 AP on each of your turns sustains it. By hand: which end is downwind, and what moving along it costs or gives. Its Overcast (not at Affinity 1).",
+    "automationNote": "the Line on the map; 1 AP on each of your turns sustains it. By hand: which end is downwind, and what moving along it costs or gives. Its Overcast (not at Affinity 1); by hand: its own stretch.",
     "areaCfg": {
      "targets": "all",
      "keep": true,
@@ -1049,7 +1051,21 @@
     "img": "icons/svg/invisible.svg",
     "folder": "Spells",
     "automation": "bronze",
-    "automationNote": "its cost and its 1 Surge. By hand: the Wall, what it hides, the Mind Saves and sustaining it. Its Overcast (not at Affinity 1).",
+    "automationNote": "its cost and its 1 Surge; with its own Overcast stretch, bought once, 1 Bane (Pressure) on the Saves of its card's button. By hand: the stretch bought more than once, the Wall, what it hides, when the Mind Saves are made, and sustaining it.",
+    "rules": [
+     {
+      "ruleType": "rolls",
+      "whoseRolls": "savesAgainstThem",
+      "boonsAndBanes": {
+       "banes": 1,
+       "named": "pressure"
+      },
+      "when": [
+       "action:name:veil-wall",
+       "action:stretch:1"
+      ]
+     }
+    ],
     "version": {
      "sub": [
       [
@@ -1119,7 +1135,7 @@
     "img": "icons/svg/lightning.svg",
     "folder": "Spells",
     "automation": "silver",
-    "automationNote": "the Attack and the damage by Tier. By hand: the chain (roll against the first target, then against the second unless the first roll was a Tier 1), the distance between them, and its Overreach. Its Overcast (not at Affinity 1)."
+    "automationNote": "the Attack and the damage by Tier. By hand: the chain (roll against the first target, then against the second unless the first roll was a Tier 1), the distance between them, and its Overreach. Its Overcast (not at Affinity 1); by hand: its own stretch."
    }
   },
   {
@@ -1168,7 +1184,9 @@
     "stretches": [
      {
       "surge": 1,
-      "text": "each affected creature with a Tier 1 or 2 is Winded 2 instead of Winded 1."
+      "text": "each affected creature with a Tier 1 or 2 is Winded 2 instead of Winded 1.",
+      "tiers": [1, 2],
+      "gives": "@Condition[winded|value:2|rounds:1|on:1]{2 instead (1 round)} @Condition[winded|value:2|eot|on:2]{2 instead (EoT)}"
      }
     ]
    },
@@ -1176,7 +1194,7 @@
     "img": "icons/svg/skull.svg",
     "folder": "Spells",
     "automation": "silver",
-    "automationNote": "the Body Save, the damage and Winded by Tier. By hand: its Overreach. Its Overcast (not at Affinity 1)."
+    "automationNote": "the Body Save, the damage and Winded by Tier; its Overcast (not at Affinity 1): Winded 2 with its own stretch. By hand: its Overreach."
    }
   },
   {
@@ -1227,7 +1245,9 @@
     "stretches": [
      {
       "surge": 1,
-      "text": "on a Tier 1 or 2, each affected creature's next Save before the end of their next turn takes 1 Bane (Pressure)."
+      "text": "on a Tier 1 or 2, each affected creature's next Save before the end of their next turn takes 1 Bane (Pressure).",
+      "tiers": [1, 2],
+      "gives": "@Boon[-1|bb:pressure|next:save]{1 Bane (Pressure)}"
      }
     ]
    },
@@ -1235,7 +1255,7 @@
     "img": "icons/svg/terror.svg",
     "folder": "Spells",
     "automation": "silver",
-    "automationNote": "the Mind Save, the damage and Daunted by Tier. By hand: that Phantom damage puts no one Down, and its Overreach. Its Overcast (not at Affinity 1)."
+    "automationNote": "the Mind Save, the damage and Daunted by Tier; its Overcast (not at Affinity 1): the Bane of its own stretch. By hand: that Phantom damage puts no one Down, and its Overreach."
    }
   },
   {
@@ -1366,14 +1386,27 @@
     "img": "icons/svg/daze.svg",
     "folder": "Spells",
     "automation": "silver",
-    "automationNote": "offered by itself when a creature would cast a spell (held), up to 1 Circle above what it can Counter (then the roll is Doomed and a Tier 3 counts as a Tier 2); its Heighten; its 1 Surge; its roll against the Action DC of the held spell; each Tier's result. By hand: its own stretch's Boon; a Boon a cancelled stretch gave the spell's roll; the Boons on a Save the spell asks for in its text with no [Save] trait; and a second target that a cancelled stretch gave (take it off by hand).",
+    "automationNote": "offered by itself when an enemy would cast a spell (held), up to 1 Circle above what it can Counter (then the roll is Doomed and a Tier 3 counts as a Tier 2); its Heighten; its 1 Surge; its roll against the Action DC of the held spell; each Tier's result. A Save the spell asks for in its text has the Boons too, and its caster is asked who is no longer a target when a cancelled stretch had given one more. Its own stretch gives its 1 Boon. By hand: whether you notice the spell.",
+    "rules": [
+     {
+      "ruleType": "rolls",
+      "whoseRolls": "theirs",
+      "boonsAndBanes": {
+       "boons": 1
+      },
+      "when": [
+       "action:name:eclipse",
+       "action:stretch:1"
+      ]
+     }
+    ],
     "heldAction": {
      "t2": "cancelStretches",
      "t3": "disrupt"
     },
     "version": {
-     "x1": "The spell still happens, but its roll takes @Effect[{{fx:Eclipse (Banes)}}|who:targets|value:1|when:action:rolls]{1 Bane} (Pressure), or its targets gain 1 Boon on their Saves against it. If the spell has no roll and no Save, the target is @Condition[riled|value:1|rounds:1|when:not action:rolls].",
-     "x2": "Cancel all Overcast stretches on the spell (their Surge is still spent; if cancelling Carry puts a target outside the spell's base Distance, the spell is disrupted). Also, the spell's roll takes @Effect[{{fx:Eclipse (Banes)}}|who:targets|value:1|when:action:rolls,action:overcast]{1 Bane} (Pressure), or its targets gain 1 Boon on their Saves against it (@Effect[{{fx:Eclipse (Banes)}}|who:targets|value:2|when:action:rolls,not action:overcast]{2 instead} if it had no Overcast stretches); if it has no roll and no Save, the target is @Condition[dazed|value:1|when:not action:rolls]."
+     "x1": "The spell still happens, but its roll takes @Effect[{{fx:Thrown Off (Banes)}}|who:targets|value:1|when:action:rolls]{1 Bane} (Pressure), or its targets gain 1 Boon on their Saves against it. If the spell has no roll and no Save, the target is @Condition[riled|value:1|rounds:1|when:not action:rolls].",
+     "x2": "Cancel all Overcast stretches on the spell (their Surge is still spent; if cancelling Carry puts a target outside the spell's base Distance, the spell is disrupted). Also, the spell's roll takes @Effect[{{fx:Thrown Off (Banes)}}|who:targets|value:1|when:action:rolls,action:overcast]{1 Bane} (Pressure), or its targets gain 1 Boon on their Saves against it (@Effect[{{fx:Thrown Off (Banes)}}|who:targets|value:2|when:action:rolls,not action:overcast]{2 instead} if it had no Overcast stretches); if it has no roll and no Save, the target is @Condition[dazed|value:1|when:not action:rolls]."
     },
     "trigger": {
      "moment": "actionUse",
@@ -1443,7 +1476,7 @@
     "reactsTo": "target",
     "heldLess": 8,
     "version": {
-     "after": "@Pause[After the damage] @Condition[winded|value:1|rounds:1|down:no]{Winded 1 (1 round)}"
+     "after": "@Pause[After the damage] @Condition[winded|value:1|rounds:1|when:not target:becomes:down]{Winded 1 (1 round)}"
     }
    }
   },
@@ -1494,7 +1527,9 @@
     "stretches": [
      {
       "surge": 1,
-      "text": "on a Tier 2, the Strike takes 2 Banes (Pressure) instead of 1."
+      "text": "on a Tier 2, the Strike takes 2 Banes (Pressure) instead of 1.",
+      "tiers": [2],
+      "gives": "@Effect[{{fx:Thrown Off (Banes)}}|who:targets|value:2]{2 Banes (Pressure)}"
      }
     ]
    },
@@ -1502,7 +1537,11 @@
     "img": "icons/svg/mystery-man.svg",
     "folder": "Spells",
     "automation": "silver",
-    "automationNote": "offered by itself when an enemy uses a [Strike] Action against you or an ally (held); its 1 Surge and the Mind Save. By hand: each Tier's result on the Strike. Its Overcast (not at Affinity 1).",
+    "automationNote": "offered by itself when an enemy uses a [Strike] Action against you or an ally (held); its 1 Surge and the Mind Save; on a Tier 2, the Strike's Bane (2 with its Overcast; not at Affinity 1). By hand: the Tier 1's Evade, or its disruption; its button gives the 2 Banes.",
+    "version": {
+     "x1": "The target must @Move[evade|distance:1] into an unoccupied square of your choice that they can enter (not Hazardous Terrain or a Deadly Hazard). If there is none, if they can't Evade, or if no target of the Strike is still within its Distance and Line of Effect, the Strike is disrupted; otherwise the Strike takes @Effect[{{fx:Thrown Off (Banes)}}|who:targets|value:2]{2 Banes (Pressure)}.",
+     "x2": "The Strike takes @Effect[{{fx:Thrown Off (Banes)}}|who:targets|value:1]{1 Bane (Pressure)}."
+    },
     "trigger": {
      "moment": "actionUse",
      "when": [

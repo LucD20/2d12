@@ -1,24 +1,20 @@
 Paladin: Repertoire  | Passives  | Actives 
 Archer: Repertoire  | Passives  | Actives 
-the book's Talents: 15
-  Challenge          ok combat 1
-  Heavy Blows        ok combat 1 | Great Weapon | rules rolls
-  Whirlwind          ok combat 1 | needs talent:Heavy Blows | Great Weapon | grants Whirlwind
-  Bloodlust          ok combat 1 | grants Bloodlust
-  Brawler            ok combat 1 | Unarmed | grants Pummel | rules changesAction
-  Kickboxer          ok combat 1 | needs talent:Brawler | Unarmed | grants Leg Sweep
-  Aim                ok combat 1 | Marksman | grants Aim
-  Long Draw          ok combat 1 | Marksman | rules rolls
-  Steady Nerves      ok combat 1 | Marksman | rules rolls
-  Battering Charge   ok mobility 1
-  Cut Through        ok mobility 1 | grants Cut Through
-  Lesser Blessing    ok magic 1 | Divine
-  Sacred Weapon      ok magic 1 | needs talent:Lesser Blessing or trait:divine | Divine | grants Sacred Weapon
-  Hand of Mercy      ok magic 1 | needs trait:divine | Divine | grants Hand of Mercy
-  Class Expertise    ok combat 5 | needs level:5
+the made-up Talents: 13
+  Test Card 55       ok combat 1 | Great Weapon | rules rolls
+  Test Card 128      ok combat 1 | needs talent:Test Card 55 | Great Weapon | grants Test Card 128
+  Test Card 10       ok combat 1 | grants Test Card 10
+  Test Card 13       ok combat 1 | Unarmed | grants Test Card 91 | rules changesAction
+  Test Card 63       ok combat 1 | needs talent:Test Card 13 | Unarmed | grants Test Card 68
+  Test Card 02       ok combat 1 | Marksman | grants Test Card 02
+  Test Card 71       ok combat 1 | Marksman | rules rolls
+  Test Card 114      ok combat 1 | Marksman | rules rolls
+  Test Card 07       ok mobility 1
+  Test Card 29       ok mobility 1 | grants Test Card 29
+  Test Card 69       ok magic 1 | Divine
+  Test Card 105      ok magic 1 | needs talent:Test Card 69 or trait:divine | Divine | grants Test Card 105
+  Test Card 21       ok combat 5 | needs level:5
 no Talent Action offered twice (an Action's category is not "Talent..."): false
-Leg Sweep: a kick true | no free hand needed true | Kickboxer grants it Leg Sweep
-old cards: Paladin Hallowed Dawn (1 Bane), Hallowed Dawn (Bright light 1), Smite (Bright light 1), Smite (Bright light 2), Lay On Hands (Holy Strike), Consecrated Ground (1 Bane), Divine Power (1 Bane), Beacon (+1 Defense), Divine Vigil (Boon against Fear), Divine Surge, Radiant Zeal, Aegis, Mercy's Reward, Divine Vigil, Avenger's Oath, Vow of Enmity, Rebuke (old), Champion's Challenge, Divine Retribution, Call to Arms, Judgment, Sanctified Ground
-old cards: Archer Precise Aim (1 Boon), Precise Aim (2 Boons), Double Shot (2 Attacks), Rolling Shot (Weapon Attack), Rolling Shot (+1d6 Pi), Rolling Shot (+2d6 Pi), Covering Shot (Weapon Attack, 1 Boon), Overwatch (Weapon Attack), Deathmark (Weapon Attack), Open Season (the Quarry), Open Season (Weapon Attack), Covering Fire (1 Bane), Covering Fire (+1 Defense), Precise Aim, Hunter's Focus, Quick Draw, Wing Clip, True Shot, Suppressing Fire, Steady Aim, Vanish (+1 Defense), Pinning Shot, Twin Shot, Perfect Shot, Bow Mastery, Patient Hunter, Harried, Killer's Focus
+Test Card 68: a kick true | no free hand needed true | Test Card 63 grants it Test Card 68
 lowercase Bane / Boon in the texts: none
 Rally Points written in words: none

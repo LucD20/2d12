@@ -1,6 +1,7 @@
 // v0.0.292 (PACK ROLL-DIALOG): what the roll dialog shows, built from what useAction (actions.mjs) already computed: the Versions (traits, meta line,
 // Tier table), the Modifier chips (each source by name, its scope: shared, or one creature's), the creatures and their Defenses, the blocked states.
 // The dialog itself is rolldlg.mjs (pure) and rollwindow.mjs (the window).
+import { boonsAuto } from "./autolevel.mjs";   // v0.1.54
 import { tokenPic } from "./tokenpic.mjs";   // v0.0.956: a token's picture at its size
 import { apLessOf } from "./hooks.mjs";
 import { areaWords } from "./linearea.mjs";
@@ -18,16 +19,18 @@ import { spendCant, priceTail } from "./price.mjs";
 import { versionCardLines } from "./cardlines.mjs";   // Pack CARD-ONE step 3
 import { scopeOfId } from "./rolldlg.mjs";   // P1b: the scope of a modifier id
 import { mapGate, inEncounter, escalationOf } from "./escalation.mjs";   // v0.0.854: the target's side, for the willing chip
-import { actorMagicRanks, formatSpellRanks, isSpellAction, overcastOfAction, parseSpellRanksFull, spellEligibility, classMagicPlan } from "./magic.mjs";
+import { givesOn, actorMagicRanks, formatSpellRanks, isSpellAction, overcastOfAction, parseSpellRanksFull, spellEligibility, stretchMarks, classMagicPlan } from "./magic.mjs";
 import { plainEnrichers } from "./sheetmodel.mjs";
 import { stretchCap } from "./roundrules.mjs";
-import { overcastRanks, itemIdMarks } from "./rulequery.mjs";   // v0.0.939
-/** v0.0.945 (Lucas: Blood Bloom's stretch showed "@Condition[bleed"): a spell's Overcast with each text's buttons drawn (html), and what it gives its Tiers drawn (givesHtml). */
+import { overcastRanks, itemIdMarks, stretchesAsked } from "./rulequery.mjs";   // v0.0.939
+/** v0.0.945 (Lucas: Blood Bloom's stretch showed "@Condition[bleed"): a spell's Overcast with each text's buttons drawn (html), and what it gives each of its Tiers drawn (givesHtml: { tier: html }). */
 async function drawnOvercast(item) {
   const ov = overcastOfAction(item), TE = foundry.applications?.ux?.TextEditor?.implementation;
   const draw = async t => { try { return highlightText(await TE.enrichHTML(t, { relativeTo: item })); } catch (e) { return esc(plainEnrichers(t)); } };
-  return { ...ov, path: await Promise.all(ov.path.map(async p => ({ ...p, html: await draw(p.text), givesHtml: p.gives ? await draw(p.gives) : "" }))) };
+  return { ...ov, path: await Promise.all(ov.path.map(async p => ({ ...p, html: await draw(p.text), givesHtml: p.gives ? Object.fromEntries(await Promise.all((p.tiers ?? []).map(async n => [n, await draw(givesOn(p.gives, n))]))) : {} }))) };
 }
+/** v0.1.54: a Boons and Banes line that applies starts ticked, or, with "Boons and Banes" off, waits for its tick. */
+const begins = () => (boonsAuto() ? "on" : "off");
 /** Pure but for the map's side (v0.0.854): the "Willing target (Favored)" chip of each target that is the roller, its ally, or Unconscious. */
 export function willingChips(actor, creatures, c = {}) {
   const actorOf = u => (c.perT ?? []).find(p => p.actorUuid === u)?.actor ?? (c.targetToken?.actor?.uuid === u ? c.targetToken.actor : null) ?? (c.aimed ?? []).find(tk => tk.actor?.uuid === u)?.actor ?? null;
@@ -37,7 +40,7 @@ export function willingChips(actor, creatures, c = {}) {
     if (!t) continue;
     const out1 = !!t.statuses?.has?.("unconscious"), mine = t === actor || t.uuid === actor?.uuid || mapGate("side", actor, t) === "ally";
     if (!out1 && !mine) continue;
-    out.push({ id: `syn:willing|${cr.uuid}`, scope: cr.uuid, row: "boons", kind: "fav", n: 1, label: "Willing target", start: out1 ? "on" : "off", tip: "" });
+    out.push({ id: `syn:willing|${cr.uuid}`, scope: cr.uuid, row: "boons", kind: "fav", n: 1, label: "Willing target", start: out1 ? begins() : "off", tip: "" });
   }
   return out;
 }
@@ -80,14 +83,14 @@ export function modChips(mods, creatures = [], multi = false) {
     // v0.0.301 (PACK BB): a source that makes the roll Doomed or Favored (High cover: Doomed, and no Field Banes)
     if (!m.info && (m.doomed || m.favored) && !(m.boons || m.banes)) {
       const scope = scopeOf(m.id), label = cleanLabel(m.name, scope !== "shared" ? tgtName(scope) : "");
-      chips.push({ id: m.id, fx: m.id, scope, row: m.doomed ? "banes" : "boons", kind: m.doomed ? "doom" : "fav", n: 1, label, start: m.match ? "on" : "na", force: !m.match, why: m.naWhy || m.predicate || "", tip: m.predicate ?? "", text: m.text ?? "", where: m.where ?? "", lasts: m.lasts ?? "", rule: m.rule ?? null });
+      chips.push({ id: m.id, fx: m.id, scope, row: m.doomed ? "banes" : "boons", kind: m.doomed ? "doom" : "fav", n: 1, label, start: m.match ? begins() : "na", force: !m.match, why: m.naWhy || m.predicate || "", tip: m.predicate ?? "", text: m.text ?? "", where: m.where ?? "", lasts: m.lasts ?? "", rule: m.rule ?? null });
       continue;
     }
     if (m.info || !(m.boons || m.banes)) continue;
     const scope = scopeOf(m.id), boon = (m.boons ?? 0) >= (m.banes ?? 0) && m.boons > 0, n = boon ? m.boons : m.banes;
     const label0 = cleanLabel(m.name, scope !== "shared" ? tgtName(scope) : "");
     const label = n > 1 && !/\d/.test(label0) ? `${label0} ×${n}` : label0;
-    chips.push({ id: m.id, fx: m.id, scope, row: boon ? "boons" : "banes", kind: boon ? "boon" : "bane", n, bb: m.bb ?? "", label, start: m.match ? "on" : "na", force: !m.match, why: m.naWhy || m.predicate || "", tip: m.predicate ?? "", text: m.text ?? "", where: m.where ?? "", lasts: m.lasts ?? "", rule: m.rule ?? null });
+    chips.push({ id: m.id, fx: m.id, scope, row: boon ? "boons" : "banes", kind: boon ? "boon" : "bane", n, bb: m.bb ?? "", label, start: m.match ? begins() : "na", force: !m.match, why: m.naWhy || m.predicate || "", tip: m.predicate ?? "", text: m.text ?? "", where: m.where ?? "", lasts: m.lasts ?? "", rule: m.rule ?? null });
   }
   return chips;
 }
@@ -140,13 +143,13 @@ export async function rollDialogInput(c) {
     if (c.saveAct) markTheirs(actor, chips);
     // Favored and Doomed the roll already knows: your own (Unconscious) and the target's (Hidden, Hidden to it)
     const doom = doomStatus(actor);
-    if (doom) chips.push({ id: "syn:doom", scope: "shared", row: "banes", kind: "doom", n: 1, label: doom, start: "on", tip: "" });
+    if (doom) chips.push({ id: "syn:doom", scope: "shared", row: "banes", kind: "doom", n: 1, label: doom, start: begins(), tip: "" });
     if (!c.multi && single && c.rollsAtOthers && !c.saveAct) {
       const hidden = c.seen === "hidden" || c.seen === "unsensed";
-      if (hidden) chips.push({ id: "syn:tdoom", scope: single, row: "banes", kind: "doom", n: 1, label: c.seen === "hidden" ? "Hidden" : "Unsensed", start: "on", tip: c.seen === "hidden" ? `By ${c.seenWhy} only` : "" });
-      if (c.unseenYou) chips.push({ id: "syn:tfav", scope: single, row: "boons", kind: "fav", n: 1, label: c.mine === "hidden" ? "Hidden to it" : "Unsensed to it", start: "on", tip: "" });
+      if (hidden) chips.push({ id: "syn:tdoom", scope: single, row: "banes", kind: "doom", n: 1, label: c.seen === "hidden" ? "Hidden" : "Unsensed", start: begins(), tip: c.seen === "hidden" ? `By ${c.seenWhy} only` : "" });
+      if (c.unseenYou) chips.push({ id: "syn:tfav", scope: single, row: "boons", kind: "fav", n: 1, label: c.mine === "hidden" ? "Hidden to it" : "Unsensed to it", start: begins(), tip: "" });
     }
-    if (c.multi && !c.saveAct) for (const p of c.perT) (p.note ?? []).forEach((nt, k) => chips.push({ id: `syn:pnote|${p.actorUuid}|${k}`, scope: p.actorUuid, row: nt.cls === "boon" ? "boons" : "banes", kind: nt.cls === "boon" ? "fav" : "doom", n: 1, label: nt.text, start: "on",
+    if (c.multi && !c.saveAct) for (const p of c.perT) (p.note ?? []).forEach((nt, k) => chips.push({ id: `syn:pnote|${p.actorUuid}|${k}`, scope: p.actorUuid, row: nt.cls === "boon" ? "boons" : "banes", kind: nt.cls === "boon" ? "fav" : "doom", n: 1, label: nt.text, start: begins(),
       tip: "" }));
     // v0.0.854 (book, Chapter 2, Willing and Unwilling: "An Action that rolls against a willing creature is Favored", chosen before the dice): a
     // target on the roller's side (or the roller) offers "Willing target", off; an Unconscious target counts as willing, so it starts on
@@ -208,7 +211,7 @@ export async function rollDialogInput(c) {
       const I = await import("./inline.mjs"), attr = it.vs && it.vs !== "roll" ? it.vs : "body";
       const toks = c.multi ? (c.perT ?? []).map(p => ({ uuid: p.actorUuid, tk: p.token })) : c.targetToken?.actor ? [{ uuid: c.targetToken.actor.uuid, tk: c.targetToken }] : [];
       const ex = I.saveAreaIds(toks.map(x => ({ uuid: x.tk?.document?.uuid ?? x.tk?.uuid })), actor.uuid), point = c.areaOutcome?.point ?? null;
-      const userGives = savesAgainst(actor, rollTraits([...c.useTraits, ...itemIdMarks(item)], c.src, actionSlugOf(item)), { ap: c.versions?.[0]?.ap ?? null, targets: toks.map(x => x.tk?.actor).filter(Boolean) });   // v0.1.37; the first Version's AP: this list is one for every Version (the Save card reads the AP paid)
+      const userGives = savesAgainst(actor, rollTraits([...c.useTraits, ...itemIdMarks(item), ...stretchMarks(c.opts.rdState?.overcast?.path)], c.src, actionSlugOf(item)), { ap: c.versions?.[0]?.ap ?? null, targets: toks.map(x => x.tk?.actor).filter(Boolean) });   // v0.1.37; the first Version's AP: this list is one for every Version (the Save card reads the AP paid)
       saveTargets = {};
       for (const { uuid, tk } of toks) {
         const doc = tk?.document ?? tk, ta = doc?.actor;
@@ -234,6 +237,7 @@ export async function rollDialogInput(c) {
       innate,
       elig: spellEligibility(actorRanks, parsed, { innate, pathOnly: !!classMagicPlan(actor?.items?.find?.(i => i.type === "class"))?.pathOnly, stretchRanks: overcastRanks(actor, item, actorRanks) }),
       cap: stretchCap({ encounter: inEncounter(actor), npc: actor?.type === "npc", escalation: escalationOf(actor) ?? 0, round: globalThis.game?.combat?.round ?? 0 }),   // v0.0.937
+      asked: stretchesAsked(actor, actionSlugOf(item)),   // v0.1.47: the stretches a rule asks about: choosing one reads the Action again (rollwindow.mjs)
       overcast: await drawnOvercast(item)
     };
   }

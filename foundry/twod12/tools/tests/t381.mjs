@@ -17,7 +17,7 @@ globalThis.fromUuid = async () => null; globalThis.fromUuidSync = () => null;
 const TR = await import(ROOTURL + "module/trail.mjs");
 const IN = await import(ROOTURL + "module/inline.mjs");
 const FX = await import(ROOTURL + "module/fxrules.mjs");
-const C = await import(ROOTURL + "tools/content.mjs");
+const C = await import(ROOTURL + "tools/tests/_made-up.mjs");
 const cellOf = p => canvas.grid.getOffset(p), show = cs => cs.map(c => `${c.i},${c.j}`).join(" ");
 
 console.log("--- 1. the Trail's squares (pure)");

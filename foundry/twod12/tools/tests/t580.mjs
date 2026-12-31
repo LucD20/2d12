@@ -2,7 +2,7 @@
 // v0.0.859 (Lucas, 2026-12-18: "enhance the log a bit to be able to price Actions more clearly, with their properties and traits"): an Action's
 // log line keeps its card (traits, Frequency, the weapon with its properties, Technique); a damage line keeps the Action line it came from, the
 // Guard it ignored and its named parts (Vicious, a Talent's bonus); the analysis gets an Actions table (uses, AP, tiers, damage a use and an AP)
-// and the JSON its rows (enclog.mjs actionCard, weaponWords, actionStats, cardCell; read over fights by book/ruler/sim/logreader.mjs).
+// and the JSON its rows (enclog.mjs actionCard, weaponWords, actionStats, cardCell; read over fights by book/ruler/logs/logreader.mjs).
 import fs from "node:fs";
 import * as K from "./t501-corpus.mjs";
 K.stubs();
@@ -65,7 +65,7 @@ const act = src("module/actions.mjs"), cc = src("module/ccdamage.mjs");
 check("the Action's log line gets its traits and weapon", /logAction\(.*traits: useTraits, weapon:/.test(act));
 check("both damage cards carry the Action's log line", (act.match(/actLog: f\.logId/g) ?? []).length === 2);
 check("the damage card logs act, ig and named", /act: s\.actLog/.test(cc) && /ig: hadGuard \? ig0 : 0/.test(cc) && /named\b/.test(cc));
-check("the SIM's log reader reads the rows", /export function actionTotals/.test(fs.readFileSync(new URL("../../book/ruler/sim/logreader.mjs", ROOTURL), "utf8")));
+check("the SIM's log reader reads the rows", /export function actionTotals/.test(fs.readFileSync(new URL("../../book/ruler/logs/logreader.mjs", ROOTURL), "utf8")));
 
 console.log(fails ? `${fails} FAILED` : "all pass");
 if (fails) process.exitCode = 1;

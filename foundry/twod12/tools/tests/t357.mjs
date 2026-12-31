@@ -18,7 +18,7 @@ globalThis.game = { items: [], packs: [], settings: { get() { return false; } },
 globalThis.fromUuid = async () => null; globalThis.fromUuidSync = () => null;
 
 const { TwoD12ItemSheet } = await import(ROOTURL + "module/item-sheet.mjs");
-const C = await import(ROOTURL + "tools/content.mjs");
+const C = await import(ROOTURL + "tools/tests/_made-up.mjs");
 globalThis.game = { items: [], packs: [], settings: { get() { return false; } }, user: { isGM: true, id: "gm" }, i18n: { localize: s => s }, combat: null };
 const HK = await import(ROOTURL + "module/hooks.mjs");
 const MV = await import(ROOTURL + "module/move.mjs");
@@ -38,10 +38,10 @@ const stage0Legacy = stage0Files.filter(f => {
 console.log("stage0 JSON files with legacy hooks/settings:", stage0Legacy.length ? stage0Legacy.join(",") : "none");
 
 const byName = (n, t) => C.allDocs.find(d => d.name === n && (!t || d.type === t)) ?? C.actors.flatMap(a => a.items ?? []).find(i => i.name === n && (!t || i.type === t));
-const checkCards = ["Judge", "Sworn Blade", "Kindled Wrath", "Shifting Aim", "Steady Draw", "Thrill of the Kill", "Cornered", "Drifting", "Armor of Faith", "Roving Judgment", "Lean and Loose", "Blade and Bow", "Fleet", "Divine Vigil", "Bow Mastery"];
+const checkCards = ["Judge", "Sworn Blade", "Kindled Wrath", "Shifting Aim", "Steady Draw", "Thrill of the Kill", "Cornered", "Drifting", "Test Card 03", "Test Card 103", "Test Card 67", "Test Card 09", "Test Card 44", "Test Card 38", "Test Card 11"];
 // v0.0.750 (final-spec 4.7): Armor of Faith's and Blade and Bow's rules left the card files (no reader for "a Reaction used", no fact for the last
 // Strike's traits): their automationNote says what the players do, until those are built
-const ruleless = new Set(["Armor of Faith", "Blade and Bow"]);
+const ruleless = new Set(["Test Card 03", "Test Card 09"]);
 const badCards = checkCards.filter(n => {
   if (ruleless.has(n)) { const d = byName(n); return !d || d.system?.rules?.length || !/^Not automated yet/.test(d.system?.automationNote ?? ""); }
   const d = byName(n);
@@ -50,11 +50,11 @@ const badCards = checkCards.filter(n => {
 console.log("all 15 canonical Stage 0 / class cards carry rules[] and zero hooks/settings:", badCards.length === 0, badCards.join(","));
 
 const mkActor = (items, sys = {}) => ({ type: "character", uuid: "Actor.a", system: { escalation: 6, bloodied: false, powerMod: 2, ...sys }, items, effects: [] });
-const rv = byName("Roving Judgment", "feature"), ll = byName("Lean and Loose", "feature"), af = byName("Armor of Faith", "feature");
-const sb = byName("Sworn Blade", "feature"), sd = byName("Steady Draw", "feature"), fl = byName("Fleet", "feature");
+const rv = byName("Test Card 103", "feature"), ll = byName("Test Card 67", "feature"), af = byName("Test Card 03", "feature");
+const sb = byName("Sworn Blade", "feature"), sd = byName("Steady Draw", "feature"), fl = byName("Test Card 44", "feature");
 const dr = byName("Drifting", "feature"), co = byName("Cornered", "feature"), sa = byName("Shifting Aim", "feature"), kw = byName("Kindled Wrath", "feature"), tk = byName("Thrill of the Kill", "feature");
-console.log("effectiveAp Roving Judgment (Judge 1 AP -> 0):", HK.effectiveAp(mkActor([rv]), { name: "Judge", system: { markKind: "judge" }, getFlag: () => "" }, { ap: 1 }),
-  "| Lean and Loose (Leaning 1 AP -> 0):", HK.effectiveAp(mkActor([ll]), { system: {}, getFlag: () => "leaning" }, { ap: 1 }));
+console.log("effectiveAp Test Card 103 (Judge 1 AP -> 0):", HK.effectiveAp(mkActor([rv]), { name: "Judge", system: { markKind: "judge" }, getFlag: () => "" }, { ap: 1 }),
+  "| Test Card 67 (Leaning 1 AP -> 0):", HK.effectiveAp(mkActor([ll]), { system: {}, getFlag: () => "leaning" }, { ap: 1 }));
 console.log("basicLineRules Sworn Blade + Steady Draw:", HK.actionLineRules(mkActor([sb, sd]), { system: {}, flags: { twod12: { basic: "basicWeaponAttack" } } }).map(x => `${x.item.name}:${HK.lineState(x.rule)}:${HK.spendDeCount(x.rule)}`).join(", "));
 // v0.0.763 (Lucas: "Build it so a card line works on any Action"): a card line whose `when` names Smite is on Smite's card, not the Basic Attack's
 const sbSmite = { ...sb, system: { ...sb.system, rules: (sb.system.rules ?? []).map(r => ({ ...r, when: ["action:name:smite"] })) } };
@@ -67,7 +67,7 @@ console.log("actionLineRules on Smite:", onCard({ name: "Smite", system: {}, fla
   const m = CM.cardModel(smItem, { actor: mkActor([sbSmite]) });
   console.log("Smite's Versions with the Strained line:", m.versions.map(v => `${v.ap} AP ${(v.resolved ?? v.lines).filter(l => l.label === "Strained").length}`).join(", "));
 }
-console.log("evadeBonus Fleet:", HK.evadeBonus(mkActor([fl])), "| isDrifting:", MV.isDrifting(mkActor([dr])), "| non-drifting:", MV.isDrifting(mkActor([])));
+console.log("evadeBonus Test Card 44:", HK.evadeBonus(mkActor([fl])), "| isDrifting:", MV.isDrifting(mkActor([dr])), "| non-drifting:", MV.isDrifting(mkActor([])));
 // v0.0.750 (stage 5): Cornered is a rule with a `when` (stateBoonChips is gone; modifierList reads it)
 { const RQ = await import(ROOTURL + "module/rulequery.mjs"); const cr = (co.system.rules ?? [])[0]; const h = b => RQ.ruleHolds(cr, RQ.rollFacts(mkActor([co], { bloodied: b }), new Set(["body", "__action"]), { name: "Shove" }));
   console.log("Cornered's when (bloodied Shove / healthy):", h(true), "/", h(false)); }

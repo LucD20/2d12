@@ -30,6 +30,7 @@ import { speedFor, basicSpeed } from "./speedmods.mjs";   // v0.0.772 (P2, C5): 
 import { stepCorners, cornerOf, solidCorner, creatureIn, creaturesIn, straightCells } from "./corners.mjs";
 import { lineSteps } from "./linearea.mjs";
 import { newMoveAction } from "./moveseq.mjs";   // v0.0.274
+import { apAuto, moveAuto } from "./autolevel.mjs";   // v0.1.50: AP or movement kept by hand
 import { unset, wentTo } from "./util.mjs";   // v0.0.277: removing a key without the legacy "-=" syntax
 import { moveLimitBreaks, hasEventTerms } from "./fxrules.mjs";
 import { areaDifficult } from "./areafx.mjs";
@@ -82,7 +83,7 @@ import { spendState, oneSquareApart, wholeCost, clumsyIn, movedLeg, extraCostOf,
 import { moveState, isAdvance, terrainOf, terrainFree, terrainFirst, endUpdate, endMoveState, grantUpdate, setTerrainFlag, currentUndo, undoWith, moveBefore } from "./movestate.mjs";   // v0.0.831: the combatant's movement state
 import { squareHard, stepCostOf, enterCostOf, freeSquare, spaceOf } from "./moverules.mjs";   // v0.0.833: what a square costs a mover, written once
 import { moveKind, moveOpts, repositionOpts, revertRecorded } from "./moveops.mjs";   // v0.0.834: the kind of a move, in one option
-import { draggedBy, dragOfPiece, barredAreas, dragStarts, afterDragPiece, moveHeld } from "./held.mjs";   // v0.1.1: Dragging a held creature
+import { draggedBy, dragOfPiece, barredAreas, dragStarts, afterDragPiece, moveHeld, isHeldRule } from "./held.mjs";   // v0.1.1: Dragging a held creature
 import { planMove } from "./moveplan.mjs";   // v0.0.830: the drag's checks and price
 export { planMove };
 export * from "./movepay.mjs";
@@ -130,6 +131,14 @@ export function heldDc(actor) {
   const read = e => e.getFlag?.(F, "actionDc") ?? e.flags?.[F]?.actionDc ?? e.getFlag?.(F, "immobileDc") ?? e.flags?.[F]?.immobileDc;
   const dcs = (actor?.effects ?? []).filter(e => !e.disabled && effectRules(e).some(r => r.ruleType === "coreBehavior" && r.behavior === "forcedMoveLock")).map(e => Number(read(e))).filter(Number.isFinite);
   return dcs.length ? Math.max(...dcs) : TWOD12.baseDC;
+}
+/**
+ * v0.1.45 (Lucas, 2026-12-31: "one break free but takes 2 banes for each extra holder"; book, Chapter 8, Several holders): the Banes of a roll to
+ * break `held` free: 2 for each creature that holds them beyond the first, whoever rolls. Only holders count, not a web. Pure.
+ */
+export function holderBanes(held) {
+  const by = new Set([...(held?.effects ?? [])].filter(isHeldRule).map(e => String(e.origin ?? "")));
+  return 2 * Math.max(0, by.size - 1);
 }
 /**
  * Pure (pack TALENTS-PT; book, Break Free): the Check Break Free rolls: Body or Instinct, the higher (Body on a tie), against the Action DC of what
@@ -188,11 +197,12 @@ async function payMovement(c, cost, dest = null, { par = null, logMode = "", und
   const paid = spendState(moveState(c, PLAN_FLAGS), { cost, ...speeds, oneSquare: stepIsOneSquare(undoCtx?.from, undoCtx?.to), par });
   const { useEvade, useFree, spent, evadeEnded, crawlEnded } = paid, evade = paid.next.evadeMove, free = paid.next.freeMove, left = paid.next.moveLeft;
   let enclogId = "";
+  const apSpent = apAuto() ? spent : 0;   // v0.1.50: AP kept by hand
   if (paid.short) warn(`${c.name} has no Speed.`);
   // v0.0.223: the Encounter Log; v0.0.631 (playtest 25, B6: "Advance 10" with Speed 5): with the AP the drag spent
   // v0.0.712: the squares it moved from and to (an undone movement's line is struck, its squares with it)
   const sqs = at ?? (undoCtx?.doc ? { from: tokenSquare(undoCtx.doc, undoCtx.from), to: tokenSquare(undoCtx.doc, undoCtx.to) } : null);
-  try { enclogId = logMove(c.token?.object ?? c.actor, logMode || (useEvade ? "Evade" : "Advance"), cost, setupLogName, logVs, useEvade ? 0 : spent, sqs) || ""; } catch (e) { /* no log */ }
+  try { enclogId = logMove(c.token?.object ?? c.actor, logMode || (useEvade ? "Evade" : "Advance"), cost, setupLogName, logVs, useEvade ? 0 : apSpent, sqs) || ""; } catch (e) { /* no log */ }
   // v0.0.736: a new Advance is a new Action: the Effects that lasted through the last one end (bonus.mjs endArmed), started before any await so
   // the deletion goes out ahead of the move's Reactions (moment.mjs moveMoment)
   if (spent && !useEvade) { newMoveAction(c.id); endArmed(c.actor).catch(() => {}); }   // v0.0.274: a drag that spends AP is a new Advance (a new Move Action for the Reactions); before any await
@@ -200,7 +210,7 @@ async function payMovement(c, cost, dest = null, { par = null, logMode = "", und
   // stayed for the rest of the turn, so a later Advance's area and cost ignored Difficult Terrain (an ally's space too)
   // v0.0.832: the undo entry goes in the same update, on the combatant (Lucas: the list is shared and survives a reload); a Sneak's piece
   // leaves the square it ends on (movestate.mjs sneakPiece)
-  if (snap) { snap.enclogId = enclogId; snap.spentAp = spent; snap.openedBanner = !snap.bannerBefore && spent > 0 && !useEvade && walk > 0; }
+  if (snap) { snap.enclogId = enclogId; snap.spentAp = apSpent; snap.openedBanner = !snap.bannerBefore && spent > 0 && !useEvade && walk > 0; }
   const sneakAt = c.getFlag(F, "sneaking") && useFree > 0 && dest ? { [`flags.${F}.sneakAt`]: { x: dest.x, y: dest.y } } : (c.getFlag(F, "sneakAt") ? unset(`flags.${F}.sneakAt`) : {});
   await c.update({ ...(crawlEnded ? endUpdate("crawlSpent") : {}), [`flags.${F}.evadeMove`]: evade, [`flags.${F}.freeMove`]: free, [`flags.${F}.moveLeft`]: left, ...(spent && !useEvade ? { [`flags.${F}.advOwn`]: true, [`flags.${F}.advInteract`]: false } : {}), ...(evadeEnded ? endUpdate("evadeSpent") : {}), ...(par !== null && par !== undefined ? { [`flags.${F}.diagPar`]: num(par) % 2 } : {}), ...sneakAt, ...(snap?.tokenId ? { [`flags.${F}.moveUndo`]: undoWith(undoList(c), snap) } : {}) });   // v0.0.532 (playtest 11): the diagonals' count of every drag, not only an Evade's
   // v0.0.876 (E9): a refused toll's squares are moved: it falls. v0.1.36: an Evade's too, once its own squares are used (as an Evade, or as the Advance it was turned into), and nothing follows it
@@ -216,13 +226,13 @@ async function payMovement(c, cost, dest = null, { par = null, logMode = "", und
   const ap = getAP(c);
   const sq = Math.round(cost * 100) / 100;
   const what = useEvade ? `Evade ${sq} sq, no reactions` : `Advance ${sq} sq`;
-  if (spent) await setAP(c, Math.max(0, ap - spent), what, { quiet: !useEvade && walk > 0 });   // v0.0.197: the movement's own line says it
+  if (spent) await setAP(c, Math.max(0, ap - spent), what, { quiet: !useEvade && walk > 0, pay: true });   // v0.0.197: the movement's own line says it
   // v0.0.196 (Lucas): while the movement banner is up it says what is left, so the drags post nothing; a drag that spends AP (moving the
   // token without using Advance first) is an Advance: it opens the banner, and its Speed left counts there.
-  if (spent && !useEvade && walk > 0) { if (bannerOn(c) && moveBar && !moveBar.logged()) moveBar.add(paid.bought, spent); else moveBanner(c, "walk", paid.bought, "Advance", { drag: true, ap: spent }); }
+  if (spent && !useEvade && walk > 0) { if (bannerOn(c) && moveBar && !moveBar.logged()) moveBar.add(paid.bought, apSpent); else moveBanner(c, "walk", paid.bought, "Advance", { drag: true, ap: apSpent }); }
   if (snap) refreshUndoButton();
   // v0.0.418 (Lucas, playtest 5, C6): no chat line for a drag of free movement ("Advance 2 sq. 4 sq left"): the movement bar and the strip say it
-  if (spent && ap < spent) warn(`${c.name} did not have enough AP for that movement.`);
+  if (apSpent && ap < apSpent) warn(`${c.name} did not have enough AP for that movement.`);
 }
 
 /** The distance of a @Move button: a number, or an expression such as walk/2 (rounded up). */
@@ -941,7 +951,7 @@ export async function endMovement(combatantId) {
   // v0.0.219 (Lucas): giving up a Charge before it moves takes it back: its AP are refunded.
   if (charging) {
     const back = num(charging.refund);
-    if (back > 0) await setAP(c, getAP(c) + back, "Charge given up", { quiet: true });
+    if (back > 0) await setAP(c, getAP(c) + back, "Charge given up", { quiet: true, pay: true });
     // v0.0.221 (Lucas: still greyed): the use is taken back on the actor it was used from (an NPC's sheet opened from the sidebar is not its token's
     // actor) and on the combatant's actor.
     try {
@@ -1219,8 +1229,9 @@ export function dragRangeSquares(c, combat = globalThis.game?.combat) {
   const walk = num(c.actor ? basicSpeed(c.actor, "advance") : 0);   // v0.0.781: a dragged move is an Advance (its Speed rules count)
   if (fr + ml > 0) return { squares: Math.round((fr + ml) * 100) / 100, par, kind: "walk", fresh: walk >= 1 && fr >= walk };   // v0.0.792: an untouched Advance
   if (combat.combatant?.id !== c.id) return { squares: 0, par: 0, kind: "walk" };
+  if (!moveAuto()) return { squares: 0, par: 0, kind: "walk" };   // v0.1.50: no Advance is bought by a drag
   const next = newAdvanceSpeed(c);   // v0.0.942
-  if (getAP(c) >= 1 && next > 0) return { squares: next, par, kind: "walk", fresh: next >= 1 };
+  if ((getAP(c) >= 1 || !apAuto()) && next > 0) return { squares: next, par, kind: "walk", fresh: next >= 1 };
   return { squares: 0, par: 0, kind: "walk" };
 }
 
@@ -1360,7 +1371,7 @@ async function undoNow(c, tokenId, target, { alreadyMoved, backTo }) {
     if (c && globalThis.game?.combat?.combatants?.has?.(c.id)) {
       const f = entry.flags;
       const patch = {
-        [`flags.${F}.ap`]: f.ap,
+        ...(apAuto() ? { [`flags.${F}.ap`]: f.ap } : {}),   // v0.1.50: AP kept by hand stay as they are
         [`flags.${F}.evadeMove`]: f.evadeMove,
         [`flags.${F}.freeMove`]: f.freeMove,
         [`flags.${F}.moveLeft`]: f.moveLeft,
@@ -1510,13 +1521,18 @@ export function registerMovement() {
       // v0.0.793 (Cuir Bouilli): its first square of Difficult Terrain is used ("dt0"); v0.0.832: written in the creature's queue
       const st1 = plan.setTerrain ? { ...st0, ignoreTerrain: plan.setTerrain } : st0;
       if (!plan.ok) {
+        if (!moveAuto()) return;   // v0.1.50: movement kept by hand: no drag is refused
         warn(plan.why);   // v0.1.25 (Lucas): a refused drag keeps Cuir Bouilli's free square (plan.setTerrain is a paid piece's alone)
         if (plan.log) { try { logBlocked(doc, plan.log.what, plan.log.mode); } catch (e) { /* no log */ } }
         if (plan.openCharge) { try { if (!chargePickOpen()) openChargePicker(c, doc.object); } catch (e) { /* no canvas */ } }
         return false;
       }
       if (!plan.charge) return;
-      const { origin, to, path } = pc, { squares, par } = plan;
+      // v0.1.50 (movement kept by hand): a drag buys nothing. The squares an Action gave (an Evade's, an Advance's) are still counted down, so what
+      // ends with them ends, never past what is left
+      const given = moveAuto() ? Infinity : Math.floor(num(st1?.evadeMove) || num(st1?.freeMove) + num(st1?.moveLeft));
+      if (given < 1) return;
+      const { origin, to, path } = pc, { par } = plan, squares = Math.min(plan.squares, given);
       const undoCtx = { doc, from: { x: origin.x, y: origin.y, elevation: doc.elevation ?? 0 }, to: { x: to.x, y: to.y, elevation: to.elevation ?? doc.elevation ?? 0 }, histLen: Array.isArray(doc.movementHistory) ? doc.movementHistory.length : 0, movementId: movement?.id ?? "" };
       const dragged = draggedBy(c, st0);
       if (dragged.length) { dragStarts(c); undoCtx.dragged = dragged.map(t => ({ uuid: t.document.uuid, x: t.document.x, y: t.document.y })); }
@@ -1538,6 +1554,7 @@ export function registerMovement() {
         if (dragged.length) await afterDragPiece(c, [...path.slice(0, -1), undoCtx.to]);
       }, after).catch(e => console.error("twod12 | could not charge movement", e));
     } catch (e) {
+      if (!moveAuto()) return console.error("twod12 | the move could not be checked", e);
       console.error("twod12 | the move could not be checked: refused", e);
       warn(`${doc?.name ?? "That token"}'s move could not be checked, so it was refused (the error is in the console, F12). The GM's Alt-drag still moves it, as Forced Movement.`);
       return false;

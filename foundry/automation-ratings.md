@@ -5,6 +5,8 @@ mithril nor diamond, only from bronze to gold." This is Claude's reading of what
 automationNote and the code. Since v0.0.418 (Lucas, playtest 5: Mithril and Diamond retired) **this rating is the card's `automation` field** (the diamond
 on the card shows it; editable on the item). Not checked in Foundry itself: Lucas's tests stay the source of truth.
 
+**Not kept up since v0.0.871:** the rating in force is the card's own `automation` field, and what is by hand its `automationNote`; where a row here differs, the card is right.
+
 **The scale**
 - **Gold:** the whole card runs: its roll, damage, conditions, movement (a button counts), and every limit it states is checked.
 - **Silver:** it runs, but one limit or a minor part is left to the player (named).
@@ -36,7 +38,7 @@ on the card shows it; editable on the item). Not checked in Foundry itself: Luca
 | Haul | Gold | |
 | Rouse | Gold | (Aid until v0.0.999) v0.1.0: Quickened 1 on use; the rolls against Daunted and (2 AP) Vulnerable open by themselves and their Tier lowers or ends the condition |
 | Demoralize | Gold |  |
-| Feint | Gold | (v0.0.527: 1 Boon on a Tier 2, 2 Boons on a Tier 3, as an Effect on your next [Strike] against the target this turn; v0.0.683: the Effect item "Feint (Boon)", from its Tier text; v0.0.686: its Critical is the Effect item "Feinted (Critical)", a button in its Critical row) |
+| Feint | Gold | (v0.0.527: 1 Boon on a Tier 2, 2 Boons on a Tier 3, as an Effect on your next [Strike] against the target this turn; v0.0.683: from its Tier text; v0.1.55: a `@Boon` button; v0.0.686: its Critical is the Effect item "Feinted (Critical)", a button in its Critical row) |
 | Tend (was Heal, v0.0.520) | Silver | the Check against DC 13 and the Rally Point button on the card; standing from Prone on Tier 3 by hand. |
 | Tumble | Silver | the movement (the Advance or the Evade) passes enemies' spaces and the diagonal between two of them (never ending in one); the card posts first: its Appeal and Instinct Checks roll against the targeted creatures' DC (v0.0.510). |
 | Hide | Gold | v0.0.513: the roll against each targeted creature's Instinct DC; Tier 2 or 3: Unsensed (it can't see you) or Hidden (your High Cover) to it, per creature; v0.0.631: Tier 3's Bane on its Seek and Point Out, the Effect Hide (Tier 3) on each of those creatures (1 round). |

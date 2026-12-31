@@ -10,14 +10,14 @@ const deep = () => new Proxy(class {}, { get: (t, k) => (k in t ? t[k] : k === "
 const stub = () => { globalThis.foundry = deep(); globalThis.foundry.utils = { deepClone: o => JSON.parse(JSON.stringify(o ?? null)) }; };
 stub(); globalThis.Hooks = { on() {}, once() {} }; globalThis.CONFIG = { Canvas: {}, statusEffects: [] }; globalThis.game = { settings: { get: () => false }, user: {} }; globalThis.ui = {}; globalThis.canvas = {};
 for (const n of ["Combat", "Roll", "ChatMessage", "Actor", "Item", "TextEditor", "Application", "Token", "TokenDocument", "Region", "RegionDocument"]) globalThis[n] ??= class {};
-const C = await import(ROOTURL + "tools/content.mjs"); stub();
+const C = await import(ROOTURL + "tools/tests/_made-up.mjs"); stub();
 const G = await import(ROOTURL + "module/gencard.mjs");
 const W = await import(ROOTURL + "module/genwindow.mjs");
 const src = n => fs.readFileSync(ROOT + n, "utf8");
 const dmg = l => (l ?? []).map(i => `${i.pool}${i.useW ? ` ${i.wCount}W` : ""}${i.dice ? ` ${i.dice}` : ""}${i.useAt ? " Mod" : ""}${i.subtype ? ` ${i.subtype}` : ""}`).join(" + ");
 
 console.log("--- a pasted card (Rebuke, as the mockup writes it)");
-const REBUKE = `Rebuke                         Divine Power 1 · Turn · 1R
+const REBUKE = `Rebuke                         Test Card 35 1 · Turn · 1R
 [Power] [Save] [Divine]
 Trigger: An enemy within 5 squares makes a [Strike] Action against an ally.
 Targets: The triggering creature
@@ -35,7 +35,7 @@ console.log("its Version:", v.ap, "AP | tiers:", dmg(v.t1), "/", dmg(v.t2), "/",
 console.log("the Tier text stays words (no button twice):", v.x1, "|", v.x2, "|", v.x3);
 
 console.log("--- several Versions, and a line that isn't read");
-const sm = G.parseCard(`Smite    Divine Power 1 · Round · 1/2/3 AP\n[Signature] [Weapon] [Strike] [Divine]\nTargets: One creature\nDistance: weapon\nTier 1: [V] 1[W] | [V] 1[W] + [R] 1d6 Ho | [V] 1[W] + [R] 1d8 Ho\nTier 2: [V] 1[W] + [R] 1d6 Ho | [V] 1[W] + [R] 2d6 Ho | [V] 1[W] + [R] 2d8 Ho\nTier 3: [V] 1[W] + [R] 1d8 Ho | [V] 1[W] + [R] 2d10 Ho | [V] 1[W] + [R] 3d8 Ho\nEffects (3 AP): You or one ally in the light gain Guard 1d8.\nsomething the reader doesn't know\nYour weapon blazes with holy light.`);
+const sm = G.parseCard(`Smite    Test Card 35 1 · Round · 1/2/3 AP\n[Signature] [Weapon] [Strike] [Divine]\nTargets: One creature\nDistance: weapon\nTier 1: [V] 1[W] | [V] 1[W] + [R] 1d6 Ho | [V] 1[W] + [R] 1d8 Ho\nTier 2: [V] 1[W] + [R] 1d6 Ho | [V] 1[W] + [R] 2d6 Ho | [V] 1[W] + [R] 2d8 Ho\nTier 3: [V] 1[W] + [R] 1d8 Ho | [V] 1[W] + [R] 2d10 Ho | [V] 1[W] + [R] 3d8 Ho\nEffects (3 AP): You or one ally in the light gain Guard 1d8.\nsomething the reader doesn't know\nYour weapon blazes with holy light.`);
 const ss = G.cardSystem(sm).system;
 console.log("3 Versions from 1/2/3 AP:", ss.versions.map(x => x.ap).join(","), "| a row across them:", ss.versions.map(x => dmg(x.t3)).join(" / "), "| Effects (3 AP):", ss.versions.map(x => (x.effects ? "yes" : "-")).join(""));
 console.log("the unread line:", sm.lines.filter(l => !l.ok).map(l => l.text).join(" / "), "| the Flavor:", sm.flavor);
@@ -44,7 +44,7 @@ console.log("a block per Version:", bs.versions.map(x => `${x.ap}: ${dmg(x.t1) |
 console.log("an Area line:", JSON.stringify(G.areaOf("2 Emanation")), JSON.stringify(G.areaOf("Line 10")), JSON.stringify(G.areaOf("Aura 2")), "| moments:", ["An ally within 5 squares would go Down.", "A Strike would damage an ally within 5 squares.", "An enemy within 10 squares moves closer to you.", "An ally takes damage."].map(t => JSON.stringify(G.momentOf(t))).join(", "));
 
 console.log("--- every Action of the compendium, written as text and read back");
-const acts = [...C.docs, ...C.deprecatedDocs.filter(d => C.REMOVED_B5.includes(d.name))].filter(d => d.type === "action"), norm = l => JSON.stringify((l ?? []).map(i => [i.pool || "B", !!i.useW, i.useW ? i.wCount || 1 : 1, i.dice || "", !!i.useAt, i.subtype || ""]));
+const acts = [...C.docs, ...C.MADE_UP_PICKS].filter(d => d.type === "action"), norm = l => JSON.stringify((l ?? []).map(i => [i.pool || "B", !!i.useW, i.useW ? i.wCount || 1 : 1, i.dice || "", !!i.useAt, i.subtype || ""]));
 let same = 0; const diff = [];
 for (const d of acts) {
   const s = d.system, card = G.parseCard(G.cardText(d.name, s)), o = G.cardSystem(card, s).system, bad = [];
@@ -57,7 +57,7 @@ for (const d of acts) {
   if (bad.length) diff.push(`${d.name} (${bad.join(", ")})`); else same++;
 }
 console.log(`${same} of ${acts.length} the same | not: ${diff.join("; ")}`);
-console.log("  (Divine Retribution is a Split Action: two Versions per cost; Hide has no Version and gets one; v0.0.409: an Art's Modes are not in the text format yet)");
+console.log("  (Test Card 36 is a Split Action: two Versions per cost; Hide has no Version and gets one; v0.0.409: an Art's Modes are not in the text format yet)");
 
 console.log("--- filling an Action keeps what the text doesn't hold");
 // v0.0.409 (pack F2): Smite's Effects (3 AP Afterglow) and Bulwark of Faith's steps

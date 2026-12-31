@@ -29,11 +29,9 @@ console.log("  wiring: damage passes the state before", has(dm, "const stateBefo
   "| the source's Tier rides along", has(mo, "export const damageSource", "tier"));
 const to = JSON.parse(src("packs/_source/actions/take-the-opening.action.json")).system;
 console.log("  the card:", JSON.stringify(to.trigger), to.reactsTo, "| its 1 Boon:", JSON.stringify(to.rules[0].when), to.rules[0].boonsAndBanes.boons, "| automation", to.automation);
-console.log("--- Feint (Boon), an Effect item");
-const fb = JSON.parse(src("packs/_source/effects/feint-boon.effect.json")).system;
-console.log("  self", fb.appliedToUser, "| valued", fb.hasValue, "| when", JSON.stringify(fb.rules[0].when), "| timesValue", fb.rules[0].boonsAndBanes.timesValue, "| ends", fb.ends.duration?.until, JSON.stringify(fb.ends.theyUseAction));
+console.log("--- Feint's Boon, written in its Tiers (v0.1.55: a @Boon)");
 const I = await import(ROOTURL + "module/inline.mjs"), { BASIC_ACTIONS } = await import(ROOTURL + "module/basic-data.mjs");
 const v = BASIC_ACTIONS.feint.versions[0];
-console.log("  its Tiers carry it:", I.tierEffectChips(v.x2).length, I.tierEffectChips(v.x3)[0]?.includes("value:2"), "| none on a Tier 1:", I.tierEffectChips(v.x1).length, "| a chip after a movement waits:", I.tierEffectChips("@Move[pushed|distance:1] then @Effect[X]").length);
+console.log("  its Tiers carry it:", I.tierConditionChips(v.x2).join(), I.tierConditionChips(v.x3).join(), "| none on a Tier 1:", I.tierConditionChips(v.x1).length, "| a chip after a movement waits:", I.tierEffectChips("@Move[pushed|distance:1] then @Effect[X]").length);
 console.log("  no code builds it:", !src("module/effects.mjs").includes("applyFeintEffect") && !src("module/actions.mjs").includes("applyFeintEffect"), "| a no-damage Tier's Effect applies:", has(src("module/inline.mjs"), "@Effect", 'handleInline("Effect", parseInline("Effect"'));
 console.log("  its end against the same creature: by behaviour in t453 (A1)");

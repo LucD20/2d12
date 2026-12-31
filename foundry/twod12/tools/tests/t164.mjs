@@ -6,19 +6,19 @@
 // It also checks that the cards whose rules were hidden carry them as settings or fields, and that no compendium item has hidden flags.
 import { fileURLToPath as rootPath } from "node:url"; const ROOTURL = new URL("../../", import.meta.url).href, ROOT = rootPath(ROOTURL);
 import fs from "node:fs";
-const { allDocs: docs0 , OLD_CLASS_DOCS } = await import(ROOTURL + "tools/content.mjs");
-const docs = [...docs0, ...OLD_CLASS_DOCS];   // v0.0.411 (pack F3): pack R's class cards (OLD_CLASS_DOCS) after the compendium's
+const { allDocs: docs0 , MADE_UP_MORE } = await import(ROOTURL + "tools/tests/_made-up.mjs");
+const docs = [...docs0, ...MADE_UP_MORE];   // v0.0.411 (pack F3): pack R's class cards (MADE_UP_MORE) after the compendium's
 const { BASIC_ACTIONS } = await import(ROOTURL + "module/basic.mjs");
 
 const core = new Set([...Object.values(BASIC_ACTIONS).map(b => b.name), "Fists"]);
 const cards = [...new Set(docs.filter(d => !d.system?.isCondition && !["weapon", "armor", "folk", "class"].includes(d.type)).map(d => d.name))].filter(n => !core.has(n));
-console.log("cards checked:", cards.length, "| e.g.", ["Mark Quarry", "Brawler", "Pummel", "Sharpshooter", "Armor of Faith"].every(n => cards.includes(n)));
+console.log("cards checked:", cards.length, "| e.g.", ["Test Card 74", "Test Card 13", "Test Card 91", "Test Card 108", "Test Card 03"].every(n => cards.includes(n)));
 
 /** The source with comments blanked and the allowed regions (migrations) blanked; line numbers are kept. */
 function scrub(src) {
   let out = src.replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, " "));
   out = out.split("\n").map(l => l.replace(/(^|[^:"'`\\])\/\/.*$/, "$1")).join("\n");
-  for (const re of [/export async function giveSettingsV\d+\s*\(/g, /static migrateData\s*\(/g, /export function paladinLeftovers\s*\(/g, /export function archerLeftovers\s*\(/g, /export function b5NamesList\s*\(/g]) {   // v0.0.409: the Paladin migration's list of old cards
+  for (const re of [/export async function giveSettingsV\d+\s*\(/g, /static migrateData\s*\(/g, /export function paladinLeftovers\s*\(/g, /export function archerLeftovers\s*\(/g, /export function b5NamesList\s*\(/g]) {   // v0.0.409: the Paladin migration's list of Test Cards
     let m;
     while ((m = re.exec(out))) {
       let i = out.indexOf("{", m.index), depth = 0, j = i;
@@ -34,9 +34,9 @@ for (const f of fs.readdirSync(ROOT + "module").filter(f => f.endsWith(".mjs")))
   lines.forEach((l, i) => { for (const n of cards) if ([`"${n}"`, `'${n}'`, "`" + n + "`"].some(q => l.includes(q))) hits.push(`${f}:${i + 1} ${n}`); });
 }
 console.log("card names in module/ code:", hits.length ? hits.join(" ; ") : "none");
-const scrubbed = scrub('const a = "Brawler"; // "Pummel"\n/* "Elusive" */\nstatic migrateData(s) { if (s.x === "Sharpshooter") { s.y = 1; } return s; }\nconst b = "Elusive";');
-console.log("the scan itself: a name in code is caught, in a comment or a migration it isn't:", ["Brawler", "Pummel", "Sharpshooter", "Elusive"].map(n => `${n} ${scrubbed.includes(`"${n}"`)}`).join(", "));
-console.log("no name list of cards (an array of card names) left:", !fs.readdirSync(ROOT + "module").some(f => /\[\s*"(Sharpshooter|Bow Mastery|Marked Quarry|Brawler)"/.test(scrub(fs.readFileSync(ROOT + "module/" + f, "utf8")))));
+const scrubbed = scrub('const a = "Test Card 13"; // "Test Card 91"\n/* "Elusive" */\nstatic migrateData(s) { if (s.x === "Test Card 108") { s.y = 1; } return s; }\nconst b = "Elusive";');
+console.log("the scan itself: a name in code is caught, in a comment or a migration it isn't:", ["Test Card 13", "Test Card 91", "Test Card 108", "Elusive"].map(n => `${n} ${scrubbed.includes(`"${n}"`)}`).join(", "));
+console.log("no name list of cards (an array of card names) left:", !fs.readdirSync(ROOT + "module").some(f => /\[\s*"(Test Card 108|Test Card 11|Test Card 75|Test Card 13)"/.test(scrub(fs.readFileSync(ROOT + "module/" + f, "utf8")))));
 console.log("archer.mjs and paladin.mjs are gone (the mark is module/mark.mjs):", !fs.existsSync(ROOT + "module/archer.mjs"), !fs.existsSync(ROOT + "module/paladin.mjs"), fs.existsSync(ROOT + "module/mark.mjs"));
 
 console.log("--- the cards whose rules were hidden carry them on the item");
@@ -45,7 +45,7 @@ const types = n => {
   const sys = doc(n).system;
   return (sys.rules ?? []).map(r => r.ruleType === "changesAction" ? String(r.what ?? "").toLowerCase() : r.does === "offersAction" ? `offersAction/${r.moment}/${r.action?.name}` : r.ruleType).join(", ");
 };
-for (const n of ["Mark Quarry", "Sharpshooter", "Bow Mastery", "Brawler"]) console.log((n === "Mark Quarry" ? "Marked Quarry" : n).padEnd(14), types(n));
-console.log("Weapon used: Pummel", doc("Pummel", "action").system.weaponUse, "| Leg Sweep", doc("Leg Sweep", "action").system.weaponUse, "| no Fists Basic Action", !BASIC_ACTIONS.fists);
+for (const n of ["Test Card 74", "Test Card 108", "Test Card 11", "Test Card 13"]) console.log((n === "Test Card 74" ? "Test Card 75" : n).padEnd(14), types(n));
+console.log("Weapon used: Test Card 91", doc("Test Card 91", "action").system.weaponUse, "| Test Card 68", doc("Test Card 68", "action").system.weaponUse, "| no Fists Basic Action", !BASIC_ACTIONS.fists);
 // v0.0.334: the Basic Actions in the compendium carry only their basic key (what makes a dragged one work as the built-in Basic Action)
 console.log("compendium items with hidden flags:", docs.filter(d => d.flags && Object.keys(d.flags.twod12 ?? {}).filter(k => !(k === "basic" && d.folder === "Basic Actions")).length).map(d => d.name).join(", ") || "none", "| Basic Actions with only their key:", docs.filter(d => d.folder === "Basic Actions").length);

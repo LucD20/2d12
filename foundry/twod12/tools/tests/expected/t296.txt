@@ -1,10 +1,10 @@
 --- 1. Chat card Took line (only state chips; RWI in breakdown only)
 took lines (no Resist/Weak tag):  | Resist still in breakdown: true
---- 2. Dirty Trick @Boon tier rider + Circling Shot / Thwart Cut / Darting Blade inline parsing
+--- 2. Test Card 32 @Boon tier rider + Circling Shot / Thwart Cut / Darting Blade inline parsing
 tierConditionChips @Boon: ["@Boon[-1|bb:pressure|next:roll]"]
 parseInline threaten: true | stow: drawn | nofarther: target
 tierMoveThen Circling Shot: {"move":"evade|distance:1|nofarther:target","conds":[]}
---- 3. Overhead Smash Bloodied additive push (moveAddFor)
+--- 3. Test Card 84 Bloodied additive push (moveAddFor)
 T1 bloodied: 0 | T2 unbloodied: 0 | T2 bloodied: 1 | isMoveAddLine: true
 --- 4. Quick Shots Critical AP gain (critRowAp)
 gain 1 AP: 1 | Prone: 0

@@ -1,4 +1,5 @@
-import { turnEnder, atTurnEnd, turnEnding, markEnding } from "./turnend.mjs";   // v0.0.984: whose turn ended
+import { turnsAuto } from "./autolevel.mjs";   // v0.1.54
+import { turnEnder, atTurnEnd, turnEnding, markEnding, holdAtEnd, heldAtEnd } from "./turnend.mjs";   // v0.0.984: whose turn ended
 import { placeOf, slotOf, turnAt } from "./places.mjs";   // v0.1.21: a slot is a place in the turn order
 import { allEffects } from "./passives.mjs";
 import { effectOff } from "./escalation.mjs";
@@ -134,27 +135,29 @@ export function damageSteps(actor, traits, target = null, { newAction = false, t
   return out;
 }
 
-/** A one-off effect from a @Boon button: N boons (banes when negative) on the creature's next matching roll, ending at the end of its turn or after some rounds. */
+/** A one-off effect from a @Boon button: N boons (banes when negative) on the creature's next matching roll, ending at the end of its turn or after some rounds.
+ *  v0.1.55: next "save": its next Save; aim: only against that creature (vs:target); the amount is the Effect's value, so of two from one card the higher counts. */
 export async function applyBoonEffect(actor, cfg, origin) {
   if (!actor.isOwner) return game.socket.emit(SOCKET, { type: "applyBoon", actorUuid: actor.uuid, cfg, origin });
   const n = Number(cfg.n) || 0;
   if (!n) return;
   const traits = cfg.traits ?? [];
-  const what = traits.length ? traits.map(t => TWOD12.traits[t] ?? t).join(" ") : "Roll";
+  const save = cfg.next === "save", what = save ? "Save" : traits.length ? traits.map(t => TWOD12.traits[t] ?? t).join(" ") : "Roll", card = origin?.cause?.actionName ?? "";
   const bb = bbKey(cfg.bb);   // v0.0.301 (PACK BB): a named one; v0.0.780: "1 Bane (Pressure)", the name after the amount
-  const name = cfg.name || `${bbAmount(Math.abs(n), bb, n < 0 ? "Bane" : "Boon")} on the next ${what}`;
+  const given = cfg.name && !/\d\s+(?:boon|bane)/i.test(cfg.name) ? cfg.name : "";   // v0.1.55: the button's "gains 1 Boon" is no name: its card's ("Feint (Boon)")
+  const name = given || (card && `${card} (${n < 0 ? "Bane" : "Boon"}) ${Math.abs(n)}`) || cfg.name || `${bbAmount(Math.abs(n), bb, n < 0 ? "Bane" : "Boon")} on the next ${what}`;
   const d = Number(cfg.rounds) > 0 ? { until: "rounds", rounds: Number(cfg.rounds) + (Number(origin?.extraRounds) || 0) } : { until: "endOfTurn", rounds: 1 };
   const own = combatantOf(actor);
   // v0.0.750 (stage 5): the new shapes (a `when` of its traits; Ends: theyRoll, their next roll of any kind, or theyUseAction with its traits)
-  const tw = traits.map(t => `action:trait:${toSlug("trait", t)}`);
-  const rules = [normRule({ id: "boon", ruleType: "rolls", whoseRolls: "theirs", ...(tw.length ? { when: tw } : {}), boonsAndBanes: { ...(n > 0 ? { boons: n } : { banes: -n }), ...(bb ? { named: bb } : {}) } })];
-  const ends = normEnds({ duration: d.until === "rounds" ? { until: "rounds", rounds: d.rounds } : { until: "endOfTurn" }, ...(cfg.next === "roll" && !traits.length ? { theyRoll: true } : tw.length ? { theyUseAction: { when: tw } } : {}) });
+  const tw = save ? ["roll:save"] : traits.map(t => `action:trait:${toSlug("trait", t)}`), rw = [...tw, ...(cfg.aim ? ["target:is:aim"] : [])], uw = [...tw, ...(cfg.aim ? ["action:targets:aim"] : [])];
+  const rules = [normRule({ id: "boon", ruleType: "rolls", whoseRolls: "theirs", ...(rw.length ? { when: rw } : {}), boonsAndBanes: { ...(n > 0 ? { boons: 1 } : { banes: 1 }), timesValue: true, ...(bb ? { named: bb } : {}) } })];
+  const ends = normEnds({ duration: d.until === "rounds" ? { until: "rounds", rounds: d.rounds } : { until: "endOfTurn" }, ...(save ? { theyRoll: { when: tw } } : cfg.next === "roll" && !uw.length ? { theyRoll: true } : uw.length ? { theyUseAction: { when: uw } } : {}) });
   await actor.createEmbeddedDocuments("ActiveEffect", [{
     name, img: n < 0 ? "icons/svg/downgrade.svg" : "icons/svg/upgrade.svg", origin: origin?.actorUuid ?? null, showIcon: 2,
     flags: { [F]: {
       duration: d, remaining: d.rounds, slotInit: slotOf(own), originSlot: origin?.slot ?? null,
       originCombatantId: origin?.combatantId ?? "", anchorSlot: origin?.anchorSlot ?? null, anchorCombatantId: origin?.anchorCombatantId ?? "", appliedRound: origin?.round ?? null, appliedTurn: origin?.turn ?? null, cause: causeFrom(origin),   // v0.1.41: its cause, as any Effect's
-      description: "", rules, ends, ifAppliedAgain: {}, spent: [], ...(cfg.slug ? { slug: `boon-${cfg.slug}` } : {})   // v0.0.781: its card's
+      description: "", rules, ends, ifAppliedAgain: {}, spent: [], value: Math.abs(n), ...(cfg.aim ? { aimUuid: cfg.aim } : {}), ...(cfg.slug ? { slug: `boon-${cfg.slug}` } : {})   // v0.0.781: its card's
     } }
   }]);
 }
@@ -245,7 +248,7 @@ export function modifierList(actor, traits, targetActors = [], from = null, { wi
   const out = [], again = twinSeen();   // v0.1.5: the same effect from two origins, once on one roll
   // v0.0.750 (the Effect redesign, stage 5): the roll's facts, built once (rulequery.mjs rollFacts); each rule's `when` read at its point: its now
   // terms by rulesOfType, its roll's terms over the roll, its target's terms once for each target (decision 6: Hide (Tier 3)'s Bane goes on the
-  // line of the target that is its origin). A rule that names an Action (Cornered) or a creature (Feint (Boon)) the roll misses shows an n/a chip
+  // line of the target that is its origin). A rule that names an Action (Cornered) or a creature (Feint's Boon) the roll misses shows an n/a chip
   // with its reason (4.6 row 8). Shifting Aim's "moved since its last Strike" and Cornered's Shove are read here too (no hooks.mjs chips).
   const tUuids = (targetActors ?? []).map(t => t?.uuid).filter(Boolean);
   // v0.1.3: ap, the printed AP of the Version the roll is for ("1 Boon with Actions of 2 AP or more"); a Save or a Check has none
@@ -629,13 +632,15 @@ export async function createEffect(actor, item, origin, over = null, extra = {})
     // v0.1.41: a Condition from another giver or Action neither covers nor is covered: both stay. One that takes its AP the moment it is gained (Dazed) is
     // compared with all of them: a weaker one takes nothing more
     const atOnce = rules.some(r => r.ruleType === "actionPoints" && r.how === "losesNow"), me = { origin: origin?.actorUuid, action: causeFrom(origin).actionName };
-    // a second Action of the same holder renews its hold (held.mjs, hands.mjs let go of one)
-    const beside = e => s.isCondition && !atOnce && !hold && keeps(e) && !sameGiver({ origin: e.origin, action: e.getFlag(F, "cause")?.actionName }, me);
+    // a second Action of the same holder renews its hold (held.mjs, hands.mjs let go of one). v0.1.55: so does an Effect on the answered Action (rulequery.mjs sameKey)
+    const beside = e => (s.isCondition || ends?.answeredActionOver) && !atOnce && !hold && keeps(e) && !sameGiver({ origin: e.origin, action: e.getFlag(F, "cause")?.actionName }, me);
     olds = olds.filter(e => !beside(e));
-    const same = olds.filter(keeps);
+    // v0.1.49: one of its group at a time (Held Magic's [Woven]): the same source's new one ends the earlier one, so that one covers nothing
+    const renewed = e => !!again.exclusiveGroup && (again.exclusiveGroupMax || 1) === 1 && !!origin?.actorUuid && e.origin === origin.actorUuid;
+    const same = olds.filter(e => keeps(e) && !renewed(e));
     // v0.0.781: a tie renews (the new one replaces it, Guard and all), except a new linked one: an own instance as strong keeps it (t84)
     if (same.some(e => covers(instOf(e), now) && (extra.linkedTo || !covers(now, instOf(e))))) return;
-    old = olds.filter(e => !keeps(e) || covers(now, instOf(e))).map(e => e.id);
+    old = olds.filter(e => !keeps(e) || renewed(e) || covers(now, instOf(e))).map(e => e.id);
   }
   { const e2 = { ...ends }; delete e2.duration; if (d.until) e2.duration = d.until === "rounds" ? { until: "rounds", rounds: d.rounds } : { until: d.until }; ends = normEnds(e2); }
   if (old.length) await deleteEffects(actor, old);
@@ -1019,14 +1024,18 @@ export function registerEffectHooks() {
     };
     // v0.1.21 (the audit, R1-006; Chapter 2, The End of Your Turn): found now, so what is gained in these steps isn't among them; the EoT ones go after the turn's
     // Check and damage, the counts of rounds after its AP (turnend.mjs)
+    const due1 = async x => {   // v0.1.54: "Turn start and end" off: what ends now waits on the End of Turn card; the counts go on
+      if (x.step !== "end" || turnsAuto()) return apply(x);
+      if (!gone(x.doc) && !endedIds.has(x.doc.getFlag?.(F, "linkedTo"))) holdAtEnd(prior, (await import("./byhand.mjs")).endJob(x));
+    };
     const counts = x => { const d = x.doc?.getFlag?.(F, "duration"); return ["rounds", "fading"].includes(d?.until ?? (d?.type && d.expire !== "eot" ? "rounds" : "")); };
     markEnding(ended?.id, true);
-    const parts = [atTurnEnd(prior, "effects", async () => { await ready; for (const x of steps) if (!counts(x)) await apply(x); }).finally(() => markEnding(ended?.id, false)),
-      atTurnEnd(prior, "rounds", async () => { await ready; for (const x of steps) if (counts(x)) await apply(x); })];
+    const parts = [atTurnEnd(prior, "effects", async () => { await ready; for (const x of steps) if (!counts(x)) await due1(x); }).finally(() => markEnding(ended?.id, false)),
+      atTurnEnd(prior, "rounds", async () => { await ready; for (const x of steps) if (counts(x)) await due1(x); })];
     await Promise.all(parts);
     // v0.0.362 (Lucas: the Turn Breakdown): one line "End of X's Turn" in the chat, unfolding into that turn's breakdown with what ticked and ended
     // v0.0.595 (playtest 19): after the regain of the AP (combat.mjs endOfTurn), which keeps the turn's log for this line (it wiped it before)
-    try { if (ended) { await (await import("./combat.mjs")).turnEndSettled(combat); const { postTurnEnd } = await import("./turndock.mjs"); await postTurnEnd(combat, ended, done.map(x => ({ name: x.name, on: x.on, step: x.step, rem: x.rem, ...(x.fading ? { fading: true } : {}) })), when); } } catch (err) { console.warn("twod12 | End of turn", err); }
+    try { if (ended) { await (await import("./combat.mjs")).turnEndSettled(combat); const { postTurnEnd } = await import("./turndock.mjs"); const card = await postTurnEnd(combat, ended, done.map(x => ({ name: x.name, on: x.on, step: x.step, rem: x.rem, ...(x.fading ? { fading: true } : {}) })), when); await (await import("./byhand.mjs")).postHeld(card, heldAtEnd(prior)); } else await (await import("./byhand.mjs")).postHeld(null, heldAtEnd(prior)); } catch (err) { console.warn("twod12 | End of turn", err); }
     if (due.length) try { await (await import("./combat.mjs")).turnEndSettled(combat); await (await import("./sustain.mjs")).askSustain(ended, due, all.filter(x => waits.has(x.doc)), when, apply); } catch (err) { console.warn("twod12 | Sustained", err); }   // v0.0.939
   });
 }

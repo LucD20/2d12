@@ -475,5 +475,5 @@ export async function postTurnEnd(combat, c, ticks, prior = null) {
   if (!c || !combat || typeof globalThis.ChatMessage === "undefined") return;
   // v0.0.595: the log its regain kept (endLog), so the turn's Actions are on the line (playtest 19: the regain wiped them)
   const m = modelFor(combat, c, { ticks, key: prior ? `${prior.round}:${turnAtPrior(combat, prior) ?? 0}` : null, round: prior?.round ?? null, ended: true });
-  await ChatMessage.create({ content: endCardHtml(m), flags: { [F]: { turnEnd: { combatantId: c.id, round: combat.round } } } });
+  return ChatMessage.create({ content: endCardHtml(m), flags: { [F]: { turnEnd: { combatantId: c.id, round: combat.round } } } });
 }

@@ -13,8 +13,12 @@ const queues = new Map();
 export async function addFollow(msg, line) {
   if (!msg) return;
   if (!(msg.isOwner || game.user.isGM)) { game.socket.emit(SOCKET, { type: "followUp", msgId: msg.id, line }); return; }
+  return changeFollow(msg, cur => [...cur, line]);
+}
+/** v0.1.52: a change to a message's follow-ups, after the ones already waiting (byhand.mjs: a held chip given). */
+export async function changeFollow(msg, change) {
   const prev = queues.get(msg.id) ?? Promise.resolve();
-  const next = prev.then(async () => { const cur = msg.getFlag(F, "follow") ?? []; await msg.setFlag(F, "follow", [...cur, line]); }).catch(e => console.warn("twod12 | follow-up", e));
+  const next = prev.then(async () => { await msg.setFlag(F, "follow", change(msg.getFlag(F, "follow") ?? [])); }).catch(e => console.warn("twod12 | follow-up", e));
   queues.set(msg.id, next);
   return next;
 }

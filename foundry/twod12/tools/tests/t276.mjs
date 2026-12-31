@@ -10,14 +10,14 @@ globalThis.Combat = class {}; globalThis.CONFIG = { time: {}, TextEditor: { enri
 globalThis.Hooks = { on() {}, once() {} }; globalThis.ui = { notifications: { info() {}, warn() {} } };
 globalThis.foundry = { applications: { api: { DialogV2: {}, ApplicationV2: class {} }, ux: { TextEditor: { implementation: { enrichHTML: async t => t } } } }, utils: { deepClone: o => JSON.parse(JSON.stringify(o)), mergeObject: (a, b) => ({ ...a, ...b }) } };
 globalThis.game = { settings: { get: () => false }, user: { id: "u" }, combat: null, items: [], packs: new Map(), actors: [] };
-const C = await import(ROOTURL + "tools/content.mjs");
+const C = await import(ROOTURL + "tools/tests/_made-up.mjs");
 const CM = await import(ROOTURL + "module/cardmodel.mjs"), AC = await import(ROOTURL + "module/actioncard.mjs"), SM = await import(ROOTURL + "module/sheetmodel.mjs");
 foundry.applications.ux = { TextEditor: { implementation: { enrichHTML: async t => t } } };   // content.mjs brings its own stand-ins
-const all = [...C.docs, ...C.actors.flatMap(a => a.items ?? []), ...C.OLD_CLASS_DOCS];   // the Bestiary's rebuild (2026-11-25): Avenge Kin is kept in OLD_CLASS_DOCS
+const all = [...C.docs, ...C.actors.flatMap(a => a.items ?? []), ...C.MADE_UP_MORE];   // the Bestiary's rebuild (2026-11-25): Test Card 04 is kept in MADE_UP_MORE
 const item = n => { const d = all.find(x => x.name === n && x.type === "action"); return { id: n, name: d.name, getFlag: () => undefined, system: { ...d.system, traits: new Set(d.system.traits ?? []) } }; };
 const strip = h => h.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 console.log("--- the short card's model: what it leaves out");
-for (const n of ["Snap Shot", "Smite", "Avenge Kin", "Ground Slam", "Rebuke"]) {
+for (const n of ["Snap Shot", "Smite", "Test Card 04", "Test Card 46", "Rebuke"]) {
   const m = CM.cardModel(item(n)), s = CM.shortModel(m);
   console.log(`${n}: full [${CM.modelLabels(m).join(", ")}] distance "${m.grid.distance}" | short [${CM.modelLabels(s).join(", ")}] distance "${s.grid.distance}" flavor "${s.flavor}"`);
 }

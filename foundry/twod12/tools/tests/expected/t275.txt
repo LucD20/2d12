@@ -7,7 +7,7 @@ EoT on M3: M1's turn ends null | M3's own end
 another creature now alone at that initiative does not end it (v0.0.613, B7: by its combatant): null
 --- the rest
 an NPC Down on more Nonlethal falls Unconscious; equal, the GM picks: true
-Avenge Kin offered by itself: null (an old card: no trigger since v0.0.771)
+Test Card 04 offered by itself: null (an old card: no trigger since v0.0.771)
 the Elite rank no longer turns Escalation on (leaving it turns it off): true
 v0.0.665: the Builder's turn budget and its notes are gone (Chapter 14 prices no Action): true
 --- v0.0.434: Lucas's answers to questions 4, 7, 10 and 12
@@ -20,6 +20,6 @@ v0.0.665: the Builder's turn budget and its notes are gone (Chapter 14 prices no
 (19) an Elite's Extreme Modifier counts as High: true | a Standard's doesn't: true
 (11) v0.0.523: the Empowered die explodes for every creature (a Minor enemy's too): true true 1d6! | no rank-based explode left in the system: true true true
 (3) no Guard from unspent AP for an NPC (v0.0.535: for no creature): true
-(8) the Ogre is Large: 4 | (29) Rally the Tribe's traits: []
+(8) the Ogre is Large: 4 | (29) Test Card 95's traits: []
 --- v0.0.436: half a step or less counts as none (Lucas: "round within half a step")
 a Standard at -0.5: 100 | +0.5: 100 | -1: 85 | an Elite at +1.5: 245

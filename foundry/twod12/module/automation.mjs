@@ -5,6 +5,8 @@
 //   Only against my marked target: the creature an Action with "Marks the target" marked (Mark Quarry). The mark is the actor flag twod12.quarry.
 //   Ignore a Bane: a Bane rule that matching Actions don't take (one range Bane less; the Engaged Banes).
 //   Rally Points: each Rally Point heals more, for the creature and its allies within N squares.
+import { giveFx, holdRule } from "./byhand.mjs";   // v0.1.52
+import { conditionsAuto, turnsAuto } from "./autolevel.mjs";
 import { onceKey, onceOf, onceOk, stampOnce, writeOnce } from "./once.mjs";   // v0.1.8: one place for every "once"
 import { turnAt } from "./places.mjs";   // v0.1.21: the turn, whatever its index in the order now
 export { onceKey, onceBlocked, onceTargets, markOnce, ownIndex } from "./once.mjs";
@@ -255,12 +257,13 @@ export const escalationRung = r => Math.max(0, ...(r?.when ?? []).map(t => (Arra
 /** The creature's rules that give an Effect when its turn starts, or when an encounter does. */
 const startRules = (actor, moment, does = "givesEffect") => momentRules(actor, moment, does, momentFacts(moment, { self: actor, user: { actor } }));
 /** Gives the creature the Effect of each of those rules, its duration started again (giveFromRule). Returns the uuids of what it gave. */
-async function giveAtStart(actor, rules, { origin = {}, extra = {} } = {}) {
+async function giveAtStart(actor, rules, { origin = {}, extra = {}, hold = false } = {}) {
   const { originInfo } = await import("./effects.mjs"), given = [];
-  for (const { rule } of rules) {
+  for (const { rule, effect } of rules) {
     const fx = await fromUuid(rule.effect.uuid);
     if (fx?.type !== "effect") continue;
-    await giveFromRule(rule, fx, actor, { ...originInfo(actor.uuid), ...origin }, { renew: true, extra });
+    if (hold || !conditionsAuto()) await holdRule(rule, fx, actor, { ...originInfo(actor.uuid), ...origin }, { e: effect, opts: { renew: true, extra } });
+    else await giveFromRule(rule, fx, actor, { ...originInfo(actor.uuid), ...origin }, { renew: true, extra });
     given.push(rule.effect.uuid);
   }
   return given;
@@ -278,7 +281,7 @@ const TURN_START = { origin: { escalation: true }, extra: { turnStart: true } };
 export async function applyTurnStartEffects(actor) { return oneAtATime(actor, () => turnStartEffects(actor)); }
 async function turnStartEffects(actor) {
   if (!actor) return 0;
-  const given = await giveAtStart(actor, startRules(actor, "turnStart"), TURN_START);
+  const given = await giveAtStart(actor, startRules(actor, "turnStart"), { ...TURN_START, hold: !turnsAuto() });
   // v0.0.194: when each was given (the Escalation block reads it: given this turn-cycle and gone = "Used"; still there = "Ready").
   const c = globalThis.game?.combat;
   if (given.length && c?.started && actor.isOwner) {
@@ -320,7 +323,7 @@ export async function applyAfterActionMoments(actor, item, ap = 0, { released = 
   if (!actor || !item) return [];
   const hits = afterUseRules(actor, item, "givesEffect", { ...use, released, paid: ap });
   if (!hits.length) return [];
-  const { originInfo, applyEffects } = await import("./effects.mjs"), once = {}, out = [];
+  const { originInfo } = await import("./effects.mjs"), once = {}, out = [];
   for (const x of hits) {
     const { rule: r, effect: e, index } = x;
     const key = onceKey(e, "a", index);
@@ -329,9 +332,10 @@ export async function applyAfterActionMoments(actor, item, ap = 0, { released = 
     let fx = null; try { fx = await fromUuid(r.effect.uuid); } catch (err) { fx = null; }
     if (fx?.type !== "effect") continue;
     if (r.givesTo === "target") {   // v0.1.8: each target it holds for gains it
-      for (const t of x.targets) { const value = valueFromRule(r, fx, t.actor); await applyEffects([fx.uuid], [t.uuid ?? t.actor.uuid], originInfo(actor.uuid), { toTarget: true, ...(value === undefined ? {} : { value }) }); out.push({ name: fx.name, value, to: t.name ?? t.actor.name }); await gainLine(actor, e, fx, value, `after ${item.name}`, t.name ?? t.actor.name); }
+      for (const t of x.targets) { const value = valueFromRule(r, fx, t.actor); if (!await giveFx([fx.uuid], [t.uuid ?? t.actor.uuid], originInfo(actor.uuid), { toTarget: true, ...(value === undefined ? {} : { value }) }, { lead: `<b>${escHtml(shortName(e.name))}</b>:` })) continue; out.push({ name: fx.name, value, to: t.name ?? t.actor.name }); await gainLine(actor, e, fx, value, `after ${item.name}`, t.name ?? t.actor.name); }
       continue;
     }
+    if (!conditionsAuto()) { await holdRule(r, fx, actor, originInfo(actor.uuid), { times: r.effectValue?.how === "raiseBy" ? timesOf(x) : 1, why: `after ${item.name}`, e }); continue; }
     const got = await giveOwn(r, fx, actor, originInfo(actor.uuid), r.effectValue?.how === "raiseBy" ? timesOf(x) : 1);
     if (!got.changed) continue;
     out.push({ name: fx.name, value: got.value });
@@ -391,7 +395,7 @@ async function takeBackRoll(actor, msgId) {
  */
 export async function applyRollMoments(actor, item, targets, { msg = null, extraRounds = {}, again = false, combat = globalThis.game?.combat, causeTraits = null, ...use } = {}) {
   if (!actor || !item) return [];
-  const { applyEffects, originInfo } = await import("./effects.mjs");
+  const { originInfo } = await import("./effects.mjs");
   const msgId = msg?.id ?? "";
   const back = {};   // v0.1.8: what this card's roll had used, given back
   if (again && msgId) {
@@ -407,7 +411,7 @@ export async function applyRollMoments(actor, item, targets, { msg = null, extra
     if (fx?.type !== "effect") continue;
     const from = t => ({ ...originInfo(actor.uuid), ...extraRounds, cause: { actionName: item.name, ap: use.ap ?? use.paid ?? 0, traits: [...(causeTraits ?? use.traits ?? [])], tier: t.tier } });
     if (r.givesTo === "target") {
-      for (const t of on) { const value = valueFromRule(r, fx, t.actor); await applyEffects([fx.uuid], [t.uuid ?? t.actor.uuid], from(t), { toTarget: true, fromRoll: msgId, ...(value === undefined ? {} : { value }) }); out.push({ name: fx.name, value, to: t.name, against: "" }); }
+      for (const t of on) { const value = valueFromRule(r, fx, t.actor); if (!await giveFx([fx.uuid], [t.uuid ?? t.actor.uuid], from(t), { toTarget: true, fromRoll: msgId, ...(value === undefined ? {} : { value }) }, { msg, lead: `<b>${escHtml(shortName(e.name))}</b>:` })) continue; out.push({ name: fx.name, value, to: t.name, against: "" }); }
     } else {
       let one = on[0];
       const same = JSON.stringify([r.when ?? [], on.map(t => t.actor.uuid)]);
@@ -418,6 +422,7 @@ export async function applyRollMoments(actor, item, targets, { msg = null, extra
         if (!one) continue;
       }
       let got = null;
+      if (!conditionsAuto()) { await holdRule(r, fx, actor, from(one), { msg, e, opts: { over: { ...(r.against ? { aim: one.actor.uuid } : {}), fromRoll: msgId } } }); stampOnce(r, actor, now, key, { combat, msg: msgId }); continue; }
       for (let k = 0; k < (!r.against && r.effectValue?.how === "raiseBy" ? timesOf(x) : 1); k++) {   // v0.1.8: a raise adds up, once for each target that fits
         const g = await giveFromRule(r, fx, actor, from(one), { over: { ...(r.against ? { aim: one.actor.uuid } : {}), fromRoll: msgId } });
         if (g.raised && msgId && flagOf(g.raised, "raisedAtRoll")?.msg !== msgId) await g.raised.setFlag(F, "raisedAtRoll", { msg: msgId, was: g.was });

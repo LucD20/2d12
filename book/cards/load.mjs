@@ -1,4 +1,4 @@
-// The cards (book/cards/*.json) for Node: the Foundry build (tools/content.mjs, tools/gen-basic.mjs) and the ruler (book/ruler/spec.mjs).
+// The cards (book/cards/*.json) for Node: the Foundry build (tools/content.mjs, tools/gen-basic.mjs) and the Ruler (book/ruler/exact/foundry.mjs).
 // One source per card; the format: book/cards/README.md. No dependency.
 import fs from "node:fs";
 import path from "node:path";
@@ -6,38 +6,23 @@ import { fileURLToPath } from "node:url";
 
 export const CARDS_DIR = path.dirname(fileURLToPath(import.meta.url));
 
-/**
- * The set-aside cards (the cleanup audit, 2026-11-26): set-aside/*.json (the placeholder weapons' Techniques, the Talents set aside in the book,
- * Opportunity Attack). No live build shows them: they are read only for the checks (a name written twice, the book's set-aside list) and as the
- * fixtures of the tests (content.mjs deprecatedDocs, foundry/deprecated/) and the frozen ruler, each asking for them with { setAside: true }.
- */
-export const SET_ASIDE_DIR = "set-aside";
 const readFile = (dir, f, label) => {
   try { return JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")); }
   catch (e) { throw new Error(`${label}: ${e.message}`); }
 };
-/**
- * Every card of every file, in file order (each knows its `_file`). Throws on a card with no name or a name written twice, the set-aside
- * files' names included. With { setAside: true } the set-aside cards are returned too, each in its file's place (`_file` "set-aside/<file>").
- */
-export function loadCards(dir = CARDS_DIR, { setAside = false } = {}) {
-  const out = [], seen = new Map(), aside = path.join(dir, SET_ASIDE_DIR);
-  const files = fs.readdirSync(dir).filter(f => f.endsWith(".json")).map(f => ({ f, label: f, from: dir }));
-  if (fs.existsSync(aside)) files.push(...fs.readdirSync(aside).filter(f => f.endsWith(".json")).map(f => ({ f, label: `${SET_ASIDE_DIR}/${f}`, from: aside, aside: true })));
-  files.sort((a, b) => (a.f < b.f ? -1 : a.f > b.f ? 1 : 0));
-  for (const { f, label, from, aside: isAside } of files) {
-    const data = readFile(from, f, label);
-    for (const c of data.cards ?? []) {
-      if (!c.name) throw new Error(`${label}: a card has no name`);
-      if (seen.has(c.name)) throw new Error(`${label}: the card "${c.name}" is also in ${seen.get(c.name)}`);
-      seen.set(c.name, label);
-      if (!isAside || setAside) out.push({ ...c, _file: label });
+/** Every card of book/cards/*.json, in file order (each knows its `_file`): the Basic Actions. Throws on a card with no name or a name written twice. */
+export function loadCards(dir = CARDS_DIR) {
+  const out = [], seen = new Map();
+  for (const f of fs.readdirSync(dir).filter(f => f.endsWith(".json")).sort()) {
+    for (const c of readFile(dir, f, f).cards ?? []) {
+      if (!c.name) throw new Error(`${f}: a card has no name`);
+      if (seen.has(c.name)) throw new Error(`${f}: the card "${c.name}" is also in ${seen.get(c.name)}`);
+      seen.set(c.name, f);
+      out.push({ ...c, _file: f });
     }
   }
   return out;
 }
-/** Is this card one of set-aside/? */
-export const isSetAside = c => String(c?._file ?? "").startsWith(`${SET_ASIDE_DIR}/`);
 
 export const isReaction = c => Boolean(c.interrupt || c.trigger);
 export const hasVersions = c => Array.isArray(c.versions) && c.versions.length > 0;
@@ -55,23 +40,11 @@ export const stripLinks = s => String(s ?? "").replace(/\[\[([^\]|]+)\|([^\]]+)\
 export const stripBold = s => String(s ?? "").replace(/\*\*(.+?)\*\*/g, "$1");
 
 /* ------------------------------------------------------------------ the Structure (2026-11-16) for Foundry (pack F2, v0.0.409) */
-// The book draws stage0/*.json itself (cards.py). Foundry reads a class's Structure cards once its Foundry pass is done (FOUNDRY_STRUCTURE): each
-// is turned into the old card shape below (versions, tiers, effects, vs, interrupt / trigger, setup, notes), so cardgen.mjs builds the item as
-// before. The class's old file stays for the ruler (spec.mjs reads loadCards: the ruler's builds are written on the old cards until its own pass).
+// Every card but the Basic Actions is written in the Structure, in stage0/. The book draws it itself (cards.py); Foundry reads it through
+// fromStructure (below), which gives the shape cardgen.mjs builds an item from.
 export const STRUCTURE_DIR = "stage0";
-/**
- * v0.0.412 (pack F3 part 2): a Structure file laid OVER an old file: its cards replace the old cards of the same name, its new names are added,
- * and the old file's other cards stay, but the ones listed in `drop` (the gear: the two bows' and the two swords' Techniques; the placeholder
- * weapons keep theirs).
- */
-export const FOUNDRY_OVERLAY = { "set-aside/gear.json": { file: "gear.json", drop: ["Skirmish Shot", "Heartseeker", "Guarded Cut", "Reaping Sweep"] },
-  "set-aside/talents.json": { file: "talents-pt.json" },   // pack TALENTS-PT (2026-11-20): the four playtest Talents (Ricochet takes the old Talent's place)
-  // the Bestiary's rebuild (2026-11-25, book/bestiary-design.md): a rebuilt creature's cards (stage0/bestiary.json, each with its `npc`); its old cards
-  // leave Foundry and stay in ../bestiary.json as the fixtures of the tests that exercised their machinery (content.mjs OLD_CLASS_DOCS)
-  // (the Goblin Sneak's, the Grave Wisp's and the Ogre Chieftain's old cards too, 2026-11-25: the Foundry pass of the four playtest creatures)
-  "bestiary.json": { file: "bestiary.json", drop: ["Cleaver", "Brutal Swing", "Avenge Kin", "Rusty Knife", "Dirty Trick", "Chilling Touch", "Dread Whisper", "Club", "Overhead Smash", "Ground Slam", "Rally the Tribe", "Low Blow"] } };   // v0.0.678: Low Blow, the deprecated Bandit Thug's card, leaves for the Scoundrel's
-/** The Structure files Foundry reads in the place of the old file's cards (the whole old file leaves Foundry). */
-export const FOUNDRY_STRUCTURE = { "paladin.json": "paladin.json", "archer.json": "archer.json", "sorcerer.json": "sorcerer.json", "spells.json": "spells.json", "combat-talents.json": "combat-talents.json", "folk.json": "folk.json", "skill-talents.json": "skill-talents.json", "scoundrel.json": "scoundrel.json" };   // v0.0.678: the Scoundrel (its Foundry pass, version 2)   // v0.0.663: the four Skill Talents (book, Chapter 11)   // v0.0.658: the folk features (book, Chapter 11)   // v0.0.604: the Sorcerer (Fire Bloodline) and the first spells (new files: no old file to replace)   // v0.0.411 (pack F3): the Archer too
+/** The Structure files Foundry builds, in this order (the Out-of-Combat Spells and Party 1's classes: content.mjs, party1-playtest.mjs). */
+export const FOUNDRY_FILES = ["gear.json", "talents-pt.json", "bestiary.json", "paladin.json", "archer.json", "sorcerer.json", "spells.json", "combat-talents.json", "folk.json", "skill-talents.json", "scoundrel.json"];
 const costAp = cost => { const m = String(cost ?? "").match(/(\d+)/); return m ? Number(m[1]) : 0; };
 /** The lines of a body ([{ label, text }]) sorted into the old card's fields (pure). */
 export function readBody(lines = []) {
@@ -225,26 +198,12 @@ export function loadStructure(dir = path.join(CARDS_DIR, STRUCTURE_DIR)) {
   }
   return out;
 }
-/**
- * The cards Foundry builds (pack F2, v0.0.409): loadCards(), with each file of FOUNDRY_STRUCTURE replaced by its Structure file (read through
- * fromStructure). The ruler keeps loadCards(). The set-aside files are laid under it in their old places (so an overlay's card keeps its place)
- * and left out, unless { setAside: true }.
- */
-export function loadFoundryCards(dir = CARDS_DIR, { setAside = false } = {}) {
-  const all = loadCards(dir, { setAside: true }), st = loadStructure(path.join(dir, STRUCTURE_DIR));
-  const out = [], over = new Map();
-  for (const [oldFile, o] of Object.entries(FOUNDRY_OVERLAY)) for (const c of st[o.file] ?? []) over.set(c.name, { c, oldFile });
-  const dropped = new Set(Object.values(FOUNDRY_OVERLAY).flatMap(o => o.drop ?? []));
-  for (const c of all) {
-    if (FOUNDRY_STRUCTURE[c._file] || dropped.has(c.name)) continue;
-    const o = over.get(c.name);
-    if (o && o.oldFile === c._file) { out.push(fromStructure(o.c)); over.delete(c.name); } else out.push(c);
+/** The cards Foundry builds: the Basic Actions, then each Structure file. One name can be two kinds of card (Climb: a Basic Action and a Creature Feature). */
+export function loadFoundryCards(dir = CARDS_DIR) {
+  const st = loadStructure(path.join(dir, STRUCTURE_DIR)), out = loadCards(dir), seen = new Set(out.map(c => `${c.category}/${c.name}`));
+  for (const f of FOUNDRY_FILES) for (const c of st[f] ?? []) {
+    if (seen.has(`${c.category}/${c.name}`)) throw new Error(`${f}: the card "${c.name}" is also in another file`);
+    seen.add(`${c.category}/${c.name}`); out.push(fromStructure(c));
   }
-  for (const { c } of over.values()) out.push(fromStructure(c));   // an overlay's new names
-  const names = new Set(out.map(c => c.name));
-  for (const [oldFile, newFile] of Object.entries(FOUNDRY_STRUCTURE)) for (const c of st[newFile] ?? []) {
-    if (names.has(c.name)) throw new Error(`${newFile}: the card "${c.name}" is also in another file`);
-    names.add(c.name); out.push(fromStructure(c));
-  }
-  return setAside ? out : out.filter(c => !isSetAside(c));
+  return out;
 }

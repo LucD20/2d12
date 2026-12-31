@@ -1,12 +1,12 @@
 Weapon Attack: ["Targets: One creature","Distance: Weapon ✦ Vs. AD"]
-Call to Arms (Escalation): ["1 Escalation","Targets: One Down ally","Distance: 3 sq."]
+Test Card 16 (Escalation): ["1 Escalation","Targets: One Down ally","Distance: 3 sq."]
 Volley (a Save): ["Targets: All creatures in the Area, you included ✦ Area: 2 Emanation within your weapon's normal range","Instinct Save"]
-Rimebrand (Self): ["Vs. DC 13"]
+Test Card 100 (Self): ["Vs. DC 13"]
 nothing: []
-title bar: |Smite|Round|1AP|Divine Power 1| | no Frequency: true
+title bar: |Smite|Round|1AP|Test Card 35 1| | no Frequency: true
 no Check field: true | checkAttr reads only the traits: body
 Action data has no check: true | the editor has no 'Other roll': true
-OT: no [HT] on Rain of Arrows and Covering Fire: true | Covering Fire kept 3 rounds: false
+OT: no [HT] on Test Card 94 and Covering Fire: true | Covering Fire kept 3 rounds: false
 Opportunity Attack is no longer a Basic Action: true
-Opportunity Attack makes a Weapon Attack: false | Vow of Enmity 3 AP Tier 3: true
+Opportunity Attack makes a Weapon Attack: false
 weapon checked before anything: true | windows minimized while placing, then back: true | Volley: true

@@ -28,6 +28,7 @@ import { absorbGuard, absorbGuardIgnoring } from "./guard.mjs";
 import { choicesOf, waitText, listNames, landedWords, keyParts, fightNumbers } from "./together.mjs";   // v0.0.995: one Action's damage on several creatures
 import { tokenNameShown } from "./sitnames.mjs";
 import { scaleUp, halveSubs } from "./share.mjs";   // v0.0.797-798: halving each subtype once
+import { apAuto, offersReactions } from "./autolevel.mjs";   // v0.1.50
 import { moveActionOf } from "./moveseq.mjs";   // v0.0.274: once per Move Action
 import { damagedLately } from "./once.mjs";
 import * as O from "./rxoverlay.mjs";   // v0.0.275 (pack RX-2): the map overlay
@@ -54,7 +55,7 @@ export function becameSet(before, after, down = false) {
 /* ------------------------------------------------------------------ pure pieces (tests) */
 /** Pure: would this damage (after the Guard) take the creature to its Health Pool? */
 export function wouldGoDown(actor, a) {
-  const s = actor?.system ?? {}, pool = Number(s.pool) || 0, now = Number(s.totalDamage) || 0;
+  const s = actor?.system ?? {}, pool = s.handStates ? 0 : Number(s.pool) || 0, now = Number(s.totalDamage) || 0;
   const incoming = (a?.B?.l ?? 0) + (a?.B?.n ?? 0) + (a?.M?.l ?? 0) + (a?.M?.n ?? 0);
   return pool > 0 && incoming > 0 && now < pool && now + incoming >= pool;
 }
@@ -428,7 +429,7 @@ const placesOf = p => { const w = p?.at ?? p?.token; return Array.isArray(w) ? w
  * Returns { rows, blocked, misses } (misses: each watching Reaction left out, with the first term that failed: the console line).
  */
 export async function collectTriggered(ev) {
-  const rows = [], blocked = [], misses = [];
+  const rows = [], blocked = [], misses = [], offers = offersReactions();
   const combat = globalThis.game?.combat ?? null;
   if (!combat?.started) return { rows, blocked, misses };
   const events = Array.isArray(ev.events) ? ev.events.map(e => ({ ...ev, ...e, events: undefined })) : [ev];
@@ -453,6 +454,7 @@ export async function collectTriggered(ev) {
         // Reaction: what stops Reactions (Staggered, its Frequency spent, its cost) stops it (blockedWhy below)
         const auto = isAutoFeature(item) || (!!item.system.reaction && isLastGasp(item));
         if (!auto && !(item.system.reaction || item.system.reactionUse)) continue;
+        if (!auto && !offers) continue;   // v0.1.50: the table offers no Reactions
         // v0.1.8 (Lucas, the Effects review, 9): one that goes off by itself answers its own creature too, when its trigger says so ("you down an enemy",
         // "you go Down"); never what such a Feature did (two that deal damage when you deal damage would never stop)
         if (own && !(auto && ownTrigger(tr.when) && !byAuto(e, actor))) continue;
@@ -681,7 +683,7 @@ const cloneHeld = a => ({ B: { ...a.B }, M: { ...a.M }, ...(a.subs ? { subs: str
 /** v0.0.995: what this damage would make of a PC, its Guard counted ("Bloodied", "Strained", "Down"); an NPC's state is not told. */
 export function stateWord(actor, a, ig = 0) {
   const s = actor?.system ?? {}, d = s.damage ?? {}, n = k => Number(d[k]) || 0;
-  if (!actor || actor.type === "npc") return "";
+  if (!actor || actor.type === "npc" || s.handStates) return "";
   const left = absorbGuardIgnoring(s.guard, cloneHeld(a), ig).a;
   const now = [n("bodyLethal") + n("bodyNonlethal"), n("mindLethal") + n("mindNonlethal")], add = [left.B.l + left.B.n, left.M.l + left.M.n];
   const at = (k, line) => line > 0 && now[k] < line && now[k] + add[k] >= line;
@@ -1288,6 +1290,7 @@ async function moveBack(msg, st, toStart = false) {
     // v0.0.462 (Lucas, checklist v0.0.459: "If I move twice ... 'back to where it started' refund all the movement, not only the last"): all the way
     // back restores the movement as before only when this drag bought its Advance (its AP); otherwise it gives back this drag's squares alone
     const flags = whole && (Number(now.ap) || 0) < (Number(b.flags.ap) || 0) ? { ...b.flags } : backRefund(b.flags, now, cost);
+    if (!apAuto()) delete flags.ap;   // v0.1.50: AP kept by hand stay as they are
     flags.diagPar = keptDiagonals(b, whole ? 0 : steps, st.base?.path);   // v0.0.969: the diagonals still walked this turn
     try { await c.update(Object.fromEntries(Object.entries(flags).map(([k, v]) => [`flags.${F}.${k}`, v]))); } catch (e) { console.warn("twod12 | movement refund", e); }
   }
@@ -1612,7 +1615,7 @@ export function landedMoments(all) {
       return [...(x.dealt > 0 ? [{ ...e, moment: "damage" }] : []), ...(x.becomes.size ? [{ ...e, moment: "stateChange" }] : [])];
     });
     const several = hit.length > 1, downs = hit.filter(h => h.down), all1 = downs.length === hit.length;
-    const plain = landedWords(hit.map(h => ({ name: `<b>${nameOf(h.subject)}</b>`, dealt: h.dealt, down: h.down }))) + (user && !all1 ? ` from <b>${nameOf(user)}</b>` : "");
+    const plain = hit.every(h => !h.dealt && !h.down) ? hit.map(h => `<b>${nameOf(h.subject)}</b> is ${[...h.became].map(b => b[0].toUpperCase() + b.slice(1)).join(" and ")}`).join(", ") : landedWords(hit.map(h => ({ name: `<b>${nameOf(h.subject)}</b>`, dealt: h.dealt, down: h.down }))) + (user && !all1 ? ` from <b>${nameOf(user)}</b>` : "");
     const base = { kind: "landed", label: all1 ? "Down" : from?.strike ? "Strike" : "Damage", face: faceOf(user ?? subject), ...cardOf(from), msgId: dmgMsgId, ...(downs.length && !user ? { keepDown: true } : {}),
       ...(several ? { target: { name: `${hit.length} creatures` }, targets: hit.map(h => ({ ...faceOf(h.subject), dealt: h.dealt, down: h.down })) } : { target: faceOf(subject), dealt: hit[0].dealt }) };
     // v0.0.638 (Lucas, 2026-12-03, idea A: "one stack per event"): a Down's stack has its key (Judge's 0R on a fallen mark joins it: markedDownMoment)

@@ -23,14 +23,14 @@ console.log("--- (3) A Special about the roll above the Attack line");
 const L = await import(new URL("../../../../book/cards/load.mjs", import.meta.url).href);
 const rb = L.readBody([{ label: "Setup", text: "s" }, { label: "Special", text: "before" }, { label: "Attack", text: "Weapon vs. Armor Defense" }, { label: "Tier 1", text: "a" }, { label: "Tier 2", text: "b" }, { label: "Tier 3", text: "c" }, { label: "Special", text: "after" }]);
 console.log("the loader: before the roll a card line", JSON.stringify(rb.lines), "| after it the notes", JSON.stringify(rb.notes));
-const C = await import(ROOTURL + "tools/content.mjs");
+const C = await import(ROOTURL + "tools/tests/_made-up.mjs");
 for (const n of ["Darting Blade", "Smite"]) { const d = C.docs.find(x => x.name === n); console.log(n, "| lines above the roll:", JSON.stringify(d.system.lines ?? []), "| Special at the end:", JSON.stringify(d.system.special ?? "")); }
 
 console.log("--- (4) The Bestiary");
-// the Bestiary's rebuild (2026-11-25): the old Goblin's and Ogre's cards left the packs (OLD_CLASS_DOCS keeps them); the old chapter's bullets are
+// the Bestiary's rebuild (2026-11-25): the old Goblin's and Ogre's cards left the packs (MADE_UP_MORE keeps them); the old chapter's bullets are
 // in its archive, the new chapter writes the NPCs' melee Distance "Reach (X)"
 for (const a of C.actors) for (const x of a.items ?? []) if (["Hamstringing Axe"].includes(x.name) && x.type === "action") { const v = x.system.versions[0]; console.log(`${a.name}: ${x.name} | Tier 2 ${v.x2} | Tier 3 ${v.x3} | Effect "${v.effects}" | after ${v.after ?? "-"}`); }
-for (const x of C.OLD_CLASS_DOCS) if (["Club", "Overhead Smash", "Dirty Trick"].includes(x.name)) { const v = x.system.versions[0]; console.log(`(old) ${x.name} | Tier 2 ${v.x2} | Tier 3 ${v.x3} | Effect "${v.effects}" | after ${v.after ?? "-"}`); }
+for (const x of C.MADE_UP_MORE) if (["Test Card 24", "Test Card 84", "Test Card 32"].includes(x.name)) { const v = x.system.versions[0]; console.log(`(old) ${x.name} | Tier 2 ${v.x2} | Tier 3 ${v.x3} | Effect "${v.effects}" | after ${v.after ?? "-"}`); }
 console.log("the book's bullets:", (fs.readFileSync(ROOT + "../../archive/book-drafts/14-bestiary-to-2026-11-25.md", "utf8").match(/, and Pushed \d\./g) ?? []).length, "Pushed (archived) |", (book("rules-src/14-bestiary.md").match(/Reach \((1|2)\)/g) ?? []).length, "Reach (X)");
 const CF = src("module/config.mjs");
 console.log("Foundry's Distance: an NPC's melee \"Reach (X)\":", CF.includes("if (wants === \"melee\" && r.melee && npcOf && !String(r.melee).includes(\"/\")) return `Reach (${r.melee})`;") && CF.includes("return a?.type === \"npc\" && n > 0 ? `Reach (${n})` : \"Reach\";"));

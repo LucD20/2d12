@@ -59,4 +59,8 @@ const cl = new Set(), root = { classList: { toggle: (c, on) => (on ? cl.add(c) :
 applyLook("classic", root); const on = [...cl].join(); applyLook("modern", root);
 console.log("looks:", Object.values(LOOKS).join(" / "), "| Classic's class:", on, "| Modern's:", [...cl].join() || "none", "| loaded last:", styles.slice(-2).join(", "));
 console.log("each player's own, Modern unless changed, at once:", /"look", \{[^\n]*scope: "client"[^\n]*default: "modern", onChange: v => lookChanged\(v\)/.test(src("module/twod12.mjs")), "| in 2d12 Settings:", src("module/settingsui.mjs").includes('"look",'));
+// v0.1.48 (Lucas: "like it is in the PCs tab, appearing beside it"): the HUD's heart and brain stand left of the bar, never over its fill
+{ const css = f => src(`styles/${f}`), px = (s, k) => Number(new RegExp(`--${k}:\\s*(-?\\d+)px`).exec(s)?.[1]);
+  const cl = css("look-classic.css"), left = Number(/\.hb-bar::before \{[^}]*inset: -2px 0 -2px (-?\d+)px/.exec(cl)?.[1]), size = Number(/\.hb-bar::before \{[^}]*var\(--pool-icon\) 0 50% \/ (\d+)px/.exec(cl)?.[1]);
+  console.log("HUD pools, Classic: room left of the bar", px(css("look-classic-tokens.css"), "look-hud-pool-out"), "| symbol from", left, "to", left + size, "(the cap is 7 wide) | Modern:", px(css("tokens.css"), "look-hud-pool-out")); }
 if (bad) process.exit(1);

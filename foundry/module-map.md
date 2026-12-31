@@ -12,6 +12,9 @@ A new, renamed or deleted file: `node tools/maps.mjs` adds or drops its line (a 
 - `levels.mjs`: Foundry V14 Scene Levels: whether two things are on the same level
 - `theme.mjs`: dark or light, following Foundry's own color schemes
 - `settingsui.mjs`: the settings' groups, which the 2d12 settings window lists; grouping inside Foundry's own window is the fallback
+- `firstsignin.mjs`: the first sign in window: the automation levels and switches (GM), the Me settings, each with its example
+- `autolevel.mjs`: the levels of automation, and for each of the twelve switches whether the system does it or a hand
+- `byhand.mjs`: the switches off: what a card, a turn, a round or an area would do by itself waits as a line, and a click does it
 - `settingswin.mjs`: the 2d12 settings window: Table and Me tabs, Quick setup presets
 - `toolbox.mjs`: the 2d12 Tools drawer: the system's Token Controls buttons behind one button
 - `hotbar.mjs`: dragging an Action to the hotbar makes a macro; the public helpers for macros
@@ -250,7 +253,7 @@ A new, renamed or deleted file: `node tools/maps.mjs` adds or drops its line (a 
 - `moveplan.mjs`: one drag: refused or not, and its price
 - `movepay.mjs`: who pays a movement: free squares, an Advance's, AP
 - `movestate.mjs`: the movement kept on the combatant, and every update to it
-- `toll.mjs`: a price asked before a movement starts (Crooked Step): the bar, the damage or AP, the cut movement
+- `toll.mjs`: a price asked before a movement starts (Crooked Step): the bar, the damage, the cut movement
 - `moveseq.mjs`: which Move Action a movement belongs to
 - `moveops.mjs`: what kind of move a token's update is (forced, its own, a step of an Action)
 - `movearea.mjs`: the squares a movement can reach
