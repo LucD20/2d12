@@ -43,7 +43,9 @@
 - **Health half as big again** makes fights about 40% longer: no.
 - **Counting down (Lucas: players greatly dislike adding damage to a pool):** Health is three boxes, for a Standard Vigor 17, Resolve 17 and a shared Reserve 16 (working name). Damage empties its own box, then the Reserve, then the other box. Vigor 0: Bloodied. Resolve 0: Strained. All 0: Down. It matches the damage-adding rule in 2.6 million random hits (no healing tried).
 - **Lucas said yes to building it as a trial, the look first:** `foundry/mockups/health-shapes/`.
-- **Still open:** the Reserve's name; Dying or Shattered by the box that emptied first; healing undoes the damage of one type, the creature's choice, so the boxes refill in the reverse order (this replaces "the Reserve first", which fails once one type has gone past the Reserve).
+- **The name (Lucas, 2026-12-31: "let's name it Grit"):** the shared box is **Grit**, not Reserve.
+- **The look, round 1 (Lucas):** no ring around the token (pop-out art) and no candle bar; a sturdier core and wings, or two bars over one emptying from right to left; a symbol beside the bar as in Classic, no circled icons.
+- **Still open:** Dying or Shattered by the box that emptied first; healing undoes the damage of one type, the creature's choice, so the boxes refill in the reverse order (this replaces "the Reserve first", which fails once one type has gone past the Reserve).
 
 ## Rejected before (don't propose again)
 
