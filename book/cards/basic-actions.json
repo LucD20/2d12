@@ -1,5 +1,5 @@
 {
-  "_about": "The Basic Actions (Core Rules, Chapter 6). One source per card: book/cards/README.md says what each field means. The book renders a card where its chapter writes @@CARD:Name@@; Foundry builds module/basic-data.mjs from it (node tools/gen-basic.mjs); the ruler reads it (spec.mjs).",
+  "_about": "The Basic Actions (Core Rules, Chapter 6). One source per card: book/cards/README.md says what each field means. The book renders a card where its chapter writes @@CARD:Name@@; Foundry builds module/basic-data.mjs from it (node tools/gen-basic.mjs); the Ruler reads it (exact/foundry.mjs).",
   "cards": [
     {
       "name": "Advance",

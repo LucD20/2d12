@@ -5,19 +5,19 @@
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 const ROOTURL = new URL("../../", import.meta.url).href, ROOT = fileURLToPath(ROOTURL), src = f => fs.readFileSync(ROOT + f, "utf8");
-const C = await import(ROOTURL + "tools/content.mjs");
+const C = await import(ROOTURL + "tools/tests/_made-up.mjs");
 const mv = await import(ROOTURL + "module/move.mjs"), SH = await import(ROOTURL + "module/share.mjs"), OB = await import(ROOTURL + "module/objects.mjs");
 const BO = await import(ROOTURL + "module/bounce.mjs"), MK = await import(ROOTURL + "module/mark.mjs"), ST = await import(ROOTURL + "module/setup.mjs");
 const { parseInline } = await import(ROOTURL + "module/inline.mjs"), { parseTierFull } = await import(ROOTURL + "module/gen.mjs"), { tierTokens } = await import(ROOTURL + "tools/cardgen.mjs");
 const { cardModel, modelLabels } = await import(ROOTURL + "module/cardmodel.mjs"), R = await import(ROOTURL + "module/fxrules.mjs");
-const doc = (t, n) => [...C.docs, ...C.deprecatedDocs.filter(d => C.REMOVED_B5.includes(d.name))].find(d => d.type === t && d.name === n);
+const doc = (t, n) => [...C.docs, ...C.MADE_UP_PICKS].find(d => d.type === t && d.name === n);
 
 console.log("--- the cards in the compendium");
 for (const [t, n] of [["talent", "Take Aim"], ["action", "Take Aim"], ["talent", "Cold Domain"], ["action", "Rime Strike"], ["talent", "Shared Burden"], ["action", "Oath of Burden"], ["action", "Bear the Blow"], ["talent", "Ricochet"], ["action", "Ricochet"], ["effect", "Take Aim"]]) {
   const d = doc(t, n);
   console.log(`  ${t.padEnd(6)} ${n.padEnd(15)} ${d ? `ok ${d.folder ?? "-"} | ${d.system.automation || "-"}` : "MISSING"}`);
 }
-console.log("the old Talents still set aside:", !C.docs.some(d => d.type === "talent" && d.system?.group !== "skill" && !["Take Aim", "Cold Domain", "Shared Burden", "Ricochet"].includes(d.name)), "| the old Ricochet replaced:", C.deprecatedDocs.every(d => d.name !== "Ricochet" || d.type !== "talent"));
+console.log("the old Talents still set aside:", !C.docs.some(d => d.type === "talent" && d.system?.group !== "skill" && !["Take Aim", "Cold Domain", "Shared Burden", "Ricochet"].includes(d.name)), "| the old Ricochet replaced:", C.MADE_UP.every(d => d.name !== "Ricochet" || d.type !== "talent"));
 const giv = { Sylwen: "Take Aim", Aveline: "Cold Domain", Durgan: "Shared Burden", Kaela: "Ricochet" };
 for (const p of C.pcs) {
   const who = p.name.split(" ")[0], tals = p.items.filter(i => i.type === "talent" && i.system?.group !== "skill").map(i => i.name), acts = p.items.filter(i => i.flags?.twod12?.talentId).map(i => i.name);

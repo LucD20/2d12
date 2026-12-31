@@ -9,14 +9,14 @@ globalThis.Hooks = { on() {}, once() {} }; globalThis.ui = { notifications: { in
 globalThis.foundry = { applications: { api: { DialogV2: {}, ApplicationV2: class {} }, ux: { TextEditor: { implementation: { enrichHTML: async t => t } } } }, utils: { deepClone: o => JSON.parse(JSON.stringify(o)) } };
 const emitted = [];
 globalThis.game = { settings: { get: () => true }, time: { worldTime: 0 }, user: { id: "u" }, combat: null, items: [], packs: new Map(), actors: [], socket: { emit: (n, d) => emitted.push(d) } };
-const { allDocs: docs0, uuidOf , OLD_CLASS_DOCS } = await import(ROOTURL + "tools/content.mjs");
-const docs = [...docs0, ...OLD_CLASS_DOCS];   // v0.0.411 (pack F3): pack R's class cards (OLD_CLASS_DOCS) after the compendium's
+const { allDocs: docs0, uuidOf , MADE_UP_MORE } = await import(ROOTURL + "tools/tests/_made-up.mjs");
+const docs = [...docs0, ...MADE_UP_MORE];   // v0.0.411 (pack F3): pack R's class cards (MADE_UP_MORE) after the compendium's
 globalThis.game = { settings: { get: () => true }, time: { worldTime: 0 }, user: { id: "u" }, combat: null, items: [], packs: new Map(), actors: [], socket: { emit: (n, d) => emitted.push(d) } };   // (content.mjs puts its own stand-in)
 const E = await import(ROOTURL + "module/effects.mjs"), B = await import(ROOTURL + "module/bonus.mjs"), AU = await import(ROOTURL + "module/automation.mjs");
 const F = "twod12";
 // v0.0.409 (pack F2): pack R's Paladin Features (Font of Mercy, Radiant Zeal) left the compendium; their settings still test the machinery, built from
 // the old card file the ruler keeps (book/cards/paladin.json, cardgen featureSystem)
-const { resolveRefs } = await import(ROOTURL + "tools/content.mjs"), G0 = await import(ROOTURL + "tools/cardgen.mjs"), L0 = await import(ROOTURL + "../../book/cards/load.mjs");
+const { resolveRefs } = await import(ROOTURL + "tools/tests/_made-up.mjs"), G0 = await import(ROOTURL + "tools/cardgen.mjs"), L0 = await import(ROOTURL + "../../book/cards/load.mjs");
 const oldFeature = name => { const c = L0.loadCards().find(x => x.name === name && x._file === "paladin.json" && !G0.isAction(x)); return c ? { name, type: "feature", system: G0.featureSystem(c, resolveRefs) } : undefined; };
 const card = name => docs.find(d => d.name === name && ["feature", "talent"].includes(d.type)) ?? oldFeature(name) ?? docs.find(d => d.name === name && d.type === "effect") ?? docs.find(d => d.name === name && d.type === "action" && d.system.rules?.length);   // v0.0.360: an Action that holds rules
 const rulesOf = name => card(name)?.system.rules ?? [];
@@ -42,14 +42,14 @@ const shot = T("ranged", "projectile", "strike", "weapon");
 const show = list => list.map(b => `${b.effect} +${b.dmg}${b.sub ? " " + b.sub : ""} [${b.pool}]${b.once ? " (once)" : ""}`).join(", ") || "none";
 
 console.log("--- the cards carry rules (no code tests their names)");
-for (const n of ["Font of Mercy", "Radiant Zeal", "Killer's Focus", "Long Draw", "Steady Nerves", "Sharpshooter", "Mark Quarry", "Hunter's Focus"]) {   // v0.0.360: Marked Quarry's rules are on the Mark Quarry Action
+for (const n of ["Test Card 45", "Test Card 93", "Test Card 64", "Test Card 71", "Test Card 114", "Test Card 108", "Test Card 74", "Test Card 60"]) {   // v0.0.360: Test Card 75's rules are on the Test Card 74 Action
   const sys = card(n)?.system ?? {};
   const text = RQ.itemRules(sys).map(r => FX.plainText(FX.sentence(r))).join(" | ");
-  console.log((n === "Mark Quarry" ? "Marked Quarry" : n).padEnd(15), text);
+  console.log((n === "Test Card 74" ? "Test Card 75" : n).padEnd(15), text);
 }
 const src = f => fs.readFileSync(ROOT + f, "utf8");
 const code = ["module/actions.mjs", "module/mark.mjs", "module/rally.mjs", "module/effects.mjs", "module/bonus.mjs"].map(src).join("\n");
-console.log("no hasFeature(name) left:", !/hasFeature\(/.test(code), "| paladin.mjs gone:", !fs.existsSync(ROOT + "module/paladin.mjs"), "| Mark Quarry marks by its box:", docs.find(d => d.name === "Mark Quarry").system.marksTarget === true);
+console.log("no hasFeature(name) left:", !/hasFeature\(/.test(code), "| paladin.mjs gone:", !fs.existsSync(ROOT + "module/paladin.mjs"), "| Test Card 74 marks by its box:", docs.find(d => d.name === "Test Card 74").system.marksTarget === true);
 
 console.log("--- once per round (the engine; no compendium card uses it on its own bonus now)");
 const onceFx = { id: "fxonce", name: "Test Focus", disabled: false, statuses: new Set(), flags: {}, getFlag: (s, k) => ({ rules: [{ ruleType: "rolls", whoseRolls: "theirs", oncePer: "round", extraDamage: [{ dice: "1d6", pool: "B", subtype: "Pi", tiers: [1, 2, 3] }], when: ["action:trait:projectile"] }] })[k] };
@@ -61,7 +61,7 @@ await AU.markOnce(arc, [kf.once]);
 console.log("used this turn-cycle:", show(B.collectBonuses(arc, shot, 2)), "| next round, before its turn:", (game.combat.round = 3, game.combat.turn = 0, show(B.collectBonuses(arc, shot, 2))), "| at its turn:", (game.combat.turn = 1, show(B.collectBonuses(arc, shot, 2))));
 game.combat = null;
 
-console.log("--- v0.0.187: Killer's Focus and Radiant Zeal give an Effect at the start of each turn, used up by the Action");
+console.log("--- v0.0.187: Test Card 64 and Test Card 93 give an Effect at the start of each turn, used up by the Action");
 const effectDoc = name => docs.find(d => d.name === name && d.type === "effect");
 globalThis.fromUuid = async u => { const d = docs.find(x => x.type === "effect" && uuidOf("effects", x.name) === u); return d ? { uuid: u, name: d.name, img: d.img, type: "effect", system: { duration: { rounds: 1 }, conditions: [], linked: "", minEscalation: 0, expireOn: [], expireAll: false, ...d.system, expireOn: new Set(d.system.expireOn ?? []) }, toObject: () => ({ system: d.system }) } : null; };
 const live = a => {   // applied effects that behave like Foundry's (created, read, deleted)
@@ -70,22 +70,22 @@ const live = a => {   // applied effects that behave like Foundry's (created, re
   a.deleteEmbeddedDocuments = async (k, ids) => { a.effects = a.effects.filter(e => !ids.includes(e.id)); };
   return a;
 };
-console.log("the Features:", ["Killer's Focus", "Radiant Zeal"].map(n => `${n}: ${(card(n)?.system.rules ?? []).map(x => `${x.ruleType} at ${x.moment} Escalation ${(x.when ?? []).find(t => t?.atLeast?.[0] === "self:escalation")?.atLeast[1]}`).join(", ")} | Escalation Passive ${card(n)?.system.escalationPassive}`).join(" ; "));
-console.log("the Effects:", ["Killer's Focus", "Radiant Zeal"].map(n => { const d = effectDoc(n).system; const exp = (d.ends?.theyUseAction?.when ?? []).map(t => String(t).replace(/^action:trait:/, "")), esc = (d.rules ?? []).flatMap(r => r.when ?? []).find(t => t?.atLeast?.[0] === "self:escalation")?.atLeast[1] ?? 0; return `${n}: ends after ${exp.join(" + ")}, works at Escalation ${esc}`; }).join(" ; "));
-const kfa = live(creature("Lonny", ["Killer's Focus"], { escalation: 1 }));
+console.log("the Features:", ["Test Card 64", "Test Card 93"].map(n => `${n}: ${(card(n)?.system.rules ?? []).map(x => `${x.ruleType} at ${x.moment} Escalation ${(x.when ?? []).find(t => t?.atLeast?.[0] === "self:escalation")?.atLeast[1]}`).join(", ")} | Escalation Passive ${card(n)?.system.escalationPassive}`).join(" ; "));
+console.log("the Effects:", ["Test Card 64", "Test Card 93"].map(n => { const d = effectDoc(n).system; const exp = (d.ends?.theyUseAction?.when ?? []).map(t => String(t).replace(/^action:trait:/, "")), esc = (d.rules ?? []).flatMap(r => r.when ?? []).find(t => t?.atLeast?.[0] === "self:escalation")?.atLeast[1] ?? 0; return `${n}: ends after ${exp.join(" + ")}, works at Escalation ${esc}`; }).join(" ; "));
+const kfa = live(creature("Lonny", ["Test Card 64"], { escalation: 1 }));
 console.log("its turn at Escalation 1:", await AU.applyTurnStartEffects(kfa), "Effect(s)", kfa.effects.map(e => e.name));
 kfa.system.escalation = 2;
 console.log("at Escalation 2:", await AU.applyTurnStartEffects(kfa), "| again next turn (replaced, not stacked):", await AU.applyTurnStartEffects(kfa), kfa.effects.map(e => e.name), "| from Escalation (ends with the encounter):", kfa.effects[0]?.getFlag(F, "fromEscalation"));
 console.log("its bonus:", show(B.collectBonuses(kfa, shot, 2)), "| Escalation spent to 1:", (kfa.system.escalation = 1, show(B.collectBonuses(kfa, shot, 2))), (kfa.system.escalation = 2, ""));
 console.log("unticked in the dialog: the effect stays:", await B.expireOnUse(kfa, shot, new Set([kfa.effects[0].id])), kfa.effects.length, "| used: it ends:", await B.expireOnUse(kfa, shot), kfa.effects.length);
-const rza = live(creature("Abe", ["Radiant Zeal"], { escalation: 1 }));
+const rza = live(creature("Abe", ["Test Card 93"], { escalation: 1 }));
 await AU.applyTurnStartEffects(rza);
-console.log("Radiant Zeal: a Strike:", show(B.collectBonuses(rza, T("strike", "weapon", "melee"), 1)), "| not a Strike:", show(B.collectBonuses(rza, T("self"), 1)));
-const pal = creature("Ivo2", ["Radiant Zeal"], { escalation: 1 });
+console.log("Test Card 93: a Strike:", show(B.collectBonuses(rza, T("strike", "weapon", "melee"), 1)), "| not a Strike:", show(B.collectBonuses(rza, T("self"), 1)));
+const pal = creature("Ivo2", ["Test Card 93"], { escalation: 1 });
 const dlg = src("module/actions.mjs");
 console.log("roll dialog: Bonus chips", dlg.includes('name="bonusOn"'), "| unticked ones left out", dlg.includes("!bonusOff.has(bonusKey(b))"), "| their effect kept", dlg.includes("await expireOnUse(actor, rollTraits(useTraits, src, item.name), kept);"), "| turn start wired", src("module/combat.mjs").includes("await applyTurnStartEffects(c.actor);"));
-console.log("--- Marked Quarry and Hunter's Focus: only against the marked creature");
-const lana = creature("Krysta", ["Mark Quarry"], { effects: ["Hunter's Focus"] });
+console.log("--- Test Card 75 and Test Card 60: only against the marked creature");
+const lana = creature("Krysta", ["Test Card 74"], { effects: ["Test Card 60"] });
 const orc = creature("Orc"), gob = creature("Goblin");
 await lana.setFlag(F, "quarry", { uuid: "Scene.s.Token.Orc", name: "Orc" });
 const boonsVs = t => E.modifierList(lana, shot, [t]).filter(m => m.boons).map(m => `${m.name} ${m.boons}`).join(", ") || "none";
@@ -97,17 +97,17 @@ console.log("[Mod] in a Bonus Damage:", ["[Mod]", "1d6 + [Mod]", "1d4"].map(d =>
 
 // Pack R-classes (v0.0.235): Elusive is gone from the Archer (its "once per round" Bane on the attacker was tested here); the once-per-round mechanic stays tested by Killer's Focus above.
 
-console.log("--- Ignore a Bane: Long Draw, Steady Nerves (now a Talent: no Escalation), Sharpshooter");
-const ign = creature("Lonny", ["Long Draw", "Steady Nerves", "Sharpshooter"], { escalation: 0 });
+console.log("--- Ignore a Bane: Test Card 71, Test Card 114 (now a Talent: no Escalation), Test Card 108");
+const ign = creature("Lonny", ["Test Card 71", "Test Card 114", "Test Card 108"], { escalation: 0 });
 console.log("range Bane less, a Shot:", JSON.stringify(AU.ignoredBy(ign, "rangeBane", shot)), "| a thrown dagger:", JSON.stringify(AU.ignoredBy(ign, "rangeBane", T("ranged", "strike", "weapon"))));
 console.log("Engaged (you), Escalation 0:", JSON.stringify(AU.ignoredBy(ign, "engagedSelf", shot)), "| Escalation 2:", (ign.system.escalation = 2, JSON.stringify(AU.ignoredBy(ign, "engagedSelf", shot))));
 console.log("Engaged target, a Shot:", JSON.stringify(AU.ignoredBy(ign, "engagedTarget", shot)), "| a Power Action:", JSON.stringify(AU.ignoredBy(ign, "engagedTarget", T("power", "ranged", "strike"))));
 
-console.log("--- Rally Points: Font of Mercy (power + 2, allies within 5, Escalation 1)");
+console.log("--- Rally Points: Test Card 45 (power + 2, allies within 5, Escalation 1)");
 console.log("formulas:", ["power + 2", "signature", "ceil(level/2)", "3", "alert(1)"].map(f => `${f} = ${AU.evalStat(f, pal)}`).join(" | "));
-console.log("a Paladin without Font of Mercy, Escalation 1:", JSON.stringify(await AU.rallyBonusFor(pal)), "| Escalation 0:", (pal.system.escalation = 0, JSON.stringify(await AU.rallyBonusFor(pal))));
-const fom = creature("Ivo", ["Font of Mercy"], { escalation: 1 });
-console.log("Font of Mercy, Escalation 1:", JSON.stringify(await AU.rallyBonusFor(fom)));
+console.log("a Paladin without Test Card 45, Escalation 1:", JSON.stringify(await AU.rallyBonusFor(pal)), "| Escalation 0:", (pal.system.escalation = 0, JSON.stringify(await AU.rallyBonusFor(pal))));
+const fom = creature("Ivo", ["Test Card 45"], { escalation: 1 });
+console.log("Test Card 45, Escalation 1:", JSON.stringify(await AU.rallyBonusFor(fom)));
 
 console.log("--- the editor's sentences");
 const S = x => RQ.itemRules({ rules: [x] }).map(r => FX.plainText(FX.sentence(r))).join(" ; ");

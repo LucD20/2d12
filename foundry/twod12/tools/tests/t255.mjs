@@ -13,18 +13,19 @@ const L = await import(ROOTURL + "../../book/cards/load.mjs");
 console.log("--- the Structure for Foundry (load.mjs)");
 const body = L.readBody([{ label: "Attack", text: "Weapon vs. Armor Defense" }, { label: "Tier 1", text: "[R] 1d6 Ho." }, { label: "Tier 1 or 2", text: "Prone." }, { label: "Effect", text: "A." }, { label: "Special", text: "B." }, { label: "Judged", text: "C." }, { label: "Save", text: "Appeal" }]);
 console.log("readBody:", JSON.stringify({ vs: body.vs, tiers: body.tiers, or: body.or, seq: body.seq, rules: body.rules }));
-const st = L.loadStructure().__proto__ ? L.loadStructure() : {};
-console.log("the Structure files:", Object.keys(st).join(", "), "| Foundry reads:", JSON.stringify(L.FOUNDRY_STRUCTURE));
-const fc = L.loadFoundryCards(), old = L.loadCards();
-console.log("Foundry's cards: no card of the old paladin.json:", !fc.some(c => c._file === "paladin.json"), "| the ruler still reads it:", old.some(c => c._file === "paladin.json"), "| every stage0 Paladin card:", st["paladin.json"].every(c => fc.some(x => x.name === c.name)));
-const by = n => fc.find(c => c.name === n);
+const st = L.loadStructure();
+console.log("the Structure files:", Object.keys(st).join(", "), "| Foundry reads:", JSON.stringify(L.FOUNDRY_FILES));
+const fc = L.loadFoundryCards();
+console.log("Foundry's cards: every stage0 Paladin card:", st["paladin.json"].every(c => fc.some(x => x.name === c.name)));
+const { MADE_UP_CARDS } = await import("./_made-up-cards.mjs");
+const by = n => fc.find(c => c.name === n) ?? MADE_UP_CARDS.picks.find(c => c.name === n);
 console.log("Judge (two blocks, Special first):", JSON.stringify(by("Judge").versions.map(v => [v.ap, v.effects.slice(0, 40)])));
 console.log("Rebuke (Save, Tier 1 or 2, Effect):", JSON.stringify(by("Rebuke").versions[0]), by("Rebuke").vs, by("Rebuke").trigger);
 console.log("Binding Light's Tier 1 is damage (the final period dropped):", by("Binding Light").versions[0].tiers[0]);
 const modeCard = L.fromStructure({ name: "Sample Art", category: "Art", traits: ["divine"], cost: "1 AP", distance: "Self", blocks: [{ heading: "Kindle", target: "You", body: [{ label: "Effect", text: "You shed light." }] }, { heading: "Glare", traits: ["power", "save"], distance: "5 sq.", target: "One enemy you can see", body: [{ label: "Save", text: "Instinct" }, { label: "Tier 1", text: "Blinded (EoT)." }] }] });
 console.log("Modes from Structure:", modeCard.versions.map(v => `${v.mode}${v.modeTraits ? `[${v.modeTraits}]` : ""}${v.modeDistance ? ` ${v.modeDistance}` : ""}${v.modeTargets ? ` (${v.modeTargets})` : ""}${v.modeVs ? ` vs ${v.modeVs}` : ""}`).join(" | "));
 console.log("Smite's Foundry tiers and dice rule:", by("Smite").versions[0].tiers.join(" / "), "|", by("Smite").versions[0].foundry?.diceRule, "| no foundry.tiers left on the Version:", by("Smite").versions[0].foundry?.tiers === undefined);
-console.log("a Passive is a Feature's text:", by("Armor of Faith").text, "| its rung:", by("Armor of Faith").escalation);
+console.log("a Passive is a Feature's text:", by("Test Card 03").text, "| its rung:", by("Test Card 03").escalation);
 
 console.log("--- an Art's Modes (split.mjs)");
 const S = await import(ROOTURL + "module/split.mjs");
@@ -63,7 +64,7 @@ const ac = src("module/actions.mjs"), dm = src("module/damage.mjs"), se = src("m
 console.log("an Art asks its Mode in the pick window:", ac.includes("const modes = artModes(item);") && ac.includes('await import("./pickwindow.mjs")') && ac.includes("modeView(item, mode)"));
 console.log("Smite's dice at the roll, the chip and its Reaction AP:", ac.includes("ruledDice(inst.dice, ctx.diceRule") && src("module/rollinput.mjs").includes('special: "smite"') && ac.includes("await C.setAP(cb, C.getAP(cb) - 1, `${item.name}: 1 more die`)"));   // v0.0.535: 1 AP (no Reaction Point)
 console.log("Judge's mark kind, no reduction (v0.0.527), Profane in the triggers:", ac.includes("it.markKind") && !dm.includes("judgeReductions") && tr.includes('tags.add("profane")'));
-console.log("the canonical rules: Roving Judgment's cost (Hallowed Stance & Tireless Vigil retired in Batch 5; Armor of Faith's Guard hook in the Effects cleanup):", src("module/hooks.mjs").includes("export function effectiveAp(") && !ac.includes("reactionGuardRules("));
+console.log("the canonical rules: Test Card 103's cost (Test Card 50 & Test Card 121 retired in Batch 5; Test Card 03's Guard hook in the Effects cleanup):", src("module/hooks.mjs").includes("export function effectiveAp(") && !ac.includes("reactionGuardRules("));
 console.log("Half-Blinded: the status and the Sight:", tw.includes('["half-blinded", CI("half-blinded")]') && se.includes('const halfBlind = !!halfBlindRule;'));   // v0.0.741: Half-Blinded is read from its rule (sight obscured)
 console.log("Consecrated Ground's Guard at the start of a turn:", af.includes('for (const guard of rowsOf(a, "gainsGuard"))'), "| Shield of Faith's Taunted on the triggering creature:", inl.includes('cfg.to === "trigger" && f?.triggerUuid') && mo.includes("triggerUuid: data.sourceUuid"));
 console.log("Escalation abilities up to 6:", eb.includes("Math.min(6, rung)") && eb.includes("escalationRung"));

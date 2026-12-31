@@ -202,7 +202,7 @@ Execute these steps **in order** so no layer is missed or left half-wired:
    - Author the card/effect using the new canonical field (in `rules[]`).
 6. **Tests & Verification:**
    - Add a dedicated unit test `tools/tests/tNNN.mjs` covering: `normRule` / sentence / hover card / `ruleIssues`, `rulequery.mjs` evaluation (including the `when` + host gating), runtime behavior, and `fxsheet.mjs` render/save round-trip.
-   - Run full verification: `node tools/tests/run.mjs` (0 changed, 0 failed — including `t164`, `t264`, `t337`, `t353`), `node book/ruler/spec.mjs --check`.
+   - Run full verification: `node tools/tests/run.mjs` (0 changed, 0 failed — including `t164`, `t264`, `t337`, `t353`), `node book/ruler/check/check.mjs`.
    - Update `system.json`, `docs/reference.md`, `foundry/to-test.md` + `node tools/build-checklist.mjs`, `foundry/foundry-backlog.md`, and `HANDOFF.md`.
 
 ---
@@ -231,6 +231,6 @@ When pulling `pack-effects-unify-4` (or `v0.0.606+`) into a parallel feature bra
    - Bump `foundry/twod12/system.json` to a version **higher than both branches** (above `0.0.609`), merge both branches' changelog entries into `docs/reference.md` (the copy `foundry/reference.md` is gone since 2026-12-09).
    - Merge `foundry/to-test.md` (keeping failed/open tests + new tests from both branches, without re-adding already-pruned passed tests) and run `node foundry/twod12/tools/build-checklist.mjs`.
    - Refresh local `packs/_source` (`node foundry/twod12/tools/build-packs.mjs || true`).
-   - Run syntax check on all `foundry/twod12/module/*.mjs`, `node foundry/twod12/tools/tests/run.mjs` (0 failed; `t353` parity 100% matched; `t164`, `t264`, `t268`, `t337`, `t354`–`t358` all ok), and `node book/ruler/spec.mjs --check` (`ok`).
+   - Run syntax check on all `foundry/twod12/module/*.mjs`, `node foundry/twod12/tools/tests/run.mjs` (0 failed; `t353` parity 100% matched; `t164`, `t264`, `t268`, `t337`, `t354`–`t358` all ok), and `node book/ruler/check/check.mjs`.
 
 **Done once (v0.0.612, 2026-12-02):** this branch was merged into the Sorcerer line (`claude/gifted-hopper-offo0i`: v0.0.604 to v0.0.606) under these rules; the record is `archive/foundry-plans/merge-plan-effects.md`, section 6. The Sorcerer line's tests t353 to t363 became t364 to t374; its Fireblood and Unburnt were ported from `Feature.hooks` to `rules[]` with the two options above (Lucas, Sorcerer S31).

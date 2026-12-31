@@ -2,7 +2,7 @@
 // v0.0.146 (Pass B of the core rules update): Slowed and Quickened, the AP cap, Round = once per turn-cycle, no Round default for Weapon,
 // no swapping while Down, Reload as a Weapon Action against DC 13, Imperiled and Immobilized texts.
 import { fileURLToPath as rootPath } from "node:url"; const ROOTURL = new URL("../../", import.meta.url).href, ROOT = rootPath(ROOTURL);
-const CDOCS = (await import(ROOTURL + "tools/content.mjs")).allDocs, cdoc = (n, t = "action") => CDOCS.find(d => d.name === n && d.type === t);   // v0.0.230 (pack CS): the cards are data (book/cards), read from the built content
+const CDOCS = (await import(ROOTURL + "tools/tests/_made-up.mjs")).allDocs, cdoc = (n, t = "action") => CDOCS.find(d => d.name === n && d.type === t);   // v0.0.230 (pack CS): the cards are data (book/cards), read from the built content
 const BD = (await import(ROOTURL + "module/basic-data.mjs")).BASIC_ACTIONS;   // v0.0.227 (pack CS): the Basic Actions are data generated from book/cards
 import fs from "node:fs";
 globalThis.Combat = class {}; globalThis.CONFIG = {};
@@ -41,7 +41,7 @@ console.log("Reload is [Handle, Signature, Weapon]:", JSON.stringify(BD.reload.t
 console.log("Imperiled: Slowed 1:", content.includes("you are Slowed 1 for that turn"), "| Immobilized: 1 AP [Move] (v0.0.224):", content.includes("by spending 1 AP [Move]"));
 // v0.0.409 (pack F2): the redesigned Smite is an Encounter Action; Binding Light is the Paladin's Round weapon Strike
 // v0.0.412: Reaping Sweep left with the Greatsword; Seizing Cut is the Arming Sword's Technique
-console.log("Binding Light, Seizing Cut and Lock & Loose say Round:", ["Binding Light", "Seizing Cut", "Lock & Loose"].every(n => cdoc(n).system.distance === "weapon" && cdoc(n).system.frequency === "round"));
+console.log("Binding Light, Seizing Cut and Test Card 70 say Round:", ["Binding Light", "Seizing Cut", "Test Card 70"].every(n => cdoc(n).system.distance === "weapon" && cdoc(n).system.frequency === "round"));
 // v0.0.748 (Lucas on v0.0.747: Slowed 2 "added 2 extra pips in the combat strip"): Slowed takes nothing when it comes, so the AP stay filled (hudview.mjs apSquares)
 { const H = await import(new URL("../../module/hudview.mjs", import.meta.url).href);
   console.log("Slowed 2 just applied (4 AP, most 2):", H.apSquares({ ap: 4, max: 2, slowed: 2 }).map(c => c || "-").join(" "), "| after the regain (2 AP):", H.apSquares({ ap: 2, max: 2, slowed: 2 }).map(c => c || "-").join(" ")); }

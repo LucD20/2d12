@@ -6,7 +6,6 @@ import { fileURLToPath as rootPath } from "node:url"; const ROOTURL = new URL(".
 const G = await import(ROOTURL + "tools/cardgen.mjs");
 const L = await import(new URL("../../../../book/cards/load.mjs", import.meta.url).href);
 const C = await import(ROOTURL + "module/config.mjs");
-const R = await import(new URL("../../../../book/ruler/spec.mjs", import.meta.url).href);
 void rootPath;
 const pairs = [["[V] 1[W] + [Mod] + [R] 1d6 Ho", "[B] 1[W] + [Mod] + [M] 1d6 Ho"], ["[V] [Mod] Pi", "[B] [Mod] Pi"], ["[R] 2d8 Ho", "[M] 2d8 Ho"]];
 console.log("tier tokens (Tier 1):", pairs.map(([n, o]) => `${G.tierTokens(n, true, 1)} ${G.tierTokens(n, true, 1) === G.tierTokens(o, true, 1) ? "=" : "!="} old`).join(" | "));
@@ -16,5 +15,3 @@ const save = p => E.convertEffects(`Appeal Save: 1d6 / 1d4 / 0 [${p}] Holy`);
 console.log("inline Save:", save("R"), "| the same as [M]:", save("R") === save("M"), "| [V] as [B]:", save("V") === save("B"));
 const pretty = s => C.prettyDamage(s).replace(/\s+/g, " ");
 console.log("card colors the same:", pairs.every(([n, o]) => pretty(n) === pretty(o)), "| a Resolve tag is the brain:", pretty("[R] 1d6").includes("dti-r"));
-const d = s => JSON.stringify(R.parseDamage(s));
-console.log("ruler the same:", pairs.every(([n, o]) => d(n) === d(o)), "| Resolve counted as Mind:", R.parseDamage("[V] 1[W] + [R] 2d8").mind.dice.length === 1);

@@ -8,9 +8,9 @@ const ROOTURL = new URL("../../", import.meta.url).href, ROOT = fileURLToPath(ne
 globalThis.foundry = { applications: { api: { DialogV2: {}, ApplicationV2: class {} }, ux: { TextEditor: { implementation: {} } } }, utils: { deepClone: o => JSON.parse(JSON.stringify(o)) } };
 globalThis.Hooks = { on() {}, once() {} }; globalThis.CONFIG = { statusEffects: [] }; globalThis.Combat = class {}; globalThis.game = { settings: { get: () => true } };
 const src = n => fs.readFileSync(ROOT + n, "utf8");
-const C = await import(ROOTURL + "tools/content.mjs");
-const doc = (n, t) => [...C.docs, ...C.deprecatedDocs.filter(d => C.REMOVED_B5.includes(d.name))].find(d => d.name === n && (!t || d.type === t));
-const nameOf = u => [...C.docs, ...C.deprecatedDocs.filter(d => C.REMOVED_B5.includes(d.name))].find(d => [C.uuidOf("actions", d.name), C.uuidOf("features", d.name)].includes(u))?.name ?? "?";
+const C = await import(ROOTURL + "tools/tests/_made-up.mjs");
+const doc = (n, t) => [...C.docs, ...C.MADE_UP_PICKS].find(d => d.name === n && (!t || d.type === t));
+const nameOf = u => [...C.docs, ...C.MADE_UP_PICKS].find(d => [C.uuidOf("actions", d.name), C.uuidOf("features", d.name)].includes(u))?.name ?? "?";
 
 console.log("--- the class and the cards");
 const arc = doc("Archer", "class").system;
@@ -19,9 +19,9 @@ console.log("Weapon +2 / Power +1, Speed +1:", arc.modHigh, arc.modLow, arc.modO
 const s = n => doc(n, "action").system;
 console.log("Quick Shots' Tiers:", ["t1", "t2", "t3"].map(t => s("Quick Shots").versions[0][t].map(i => (i.useW ? `${i.wCount}[W]` : "") + (i.useAt ? "Mod" : "")).join("+")).join(" / "), "| traits:", s("Quick Shots").traits.join(","), "| Critical:", s("Quick Shots").versions[0].critical);
 console.log("Snap Shot and Slip Away:", ["Snap Shot", "Slip Away"].map(n => `${n} ${s(n).reactionKind} ${s(n).trigger?.moment}`).join(" | "), "| Volley:", s("Volley").areaCfg.shape, s("Volley").areaCfg.size, s("Volley").versions[0].after);
-console.log("the canonical rules:", ["Shifting Aim", "Lean and Loose", "Blade and Bow", "Clear Lines", "Opening Shot", "One More Arrow", "Fleet"].map(n => `${n} ${(doc(n, "feature").system.rules ?? []).map(r => r.ruleType === "changesAction" ? `${r.ruleType}:${r.what}` : r.ruleType).join(",")}`).join(" | "), "| Thrill of the Kill:", JSON.stringify((doc("Thrill of the Kill", "feature").system.rules ?? []).map(r => [r.ruleType, r.moment, r.does])));
+console.log("the canonical rules:", ["Shifting Aim", "Test Card 67", "Test Card 09", "Test Card 22", "Test Card 82", "Test Card 80", "Test Card 44"].map(n => `${n} ${(doc(n, "feature").system.rules ?? []).map(r => r.ruleType === "changesAction" ? `${r.ruleType}:${r.what}` : r.ruleType).join(",")}`).join(" | "), "| Thrill of the Kill:", JSON.stringify((doc("Thrill of the Kill", "feature").system.rules ?? []).map(r => [r.ruleType, r.moment, r.does])));
 console.log("Covering Fire's Zone:", JSON.stringify(doc("Covering Fire", "effect").system.zone.inside.find(r => r.row === "hazardousTerrain")?.damage), doc("Covering Fire", "effect").system.ends.duration.rounds, "rounds");
-console.log("no quarry in the compendium (but the old cards' folder):", !C.docs.some(d => /Quarry/.test(d.name) && !/old cards/.test(d.folder ?? "")), "| the pregens:", C.pcs.filter(p => p.items.some(i => i.type === "class" && i.name === "Archer")).map(p => `${p.name.split(" ")[0]}: ${p.items.filter(i => ["action", "feature"].includes(i.type) && !i.flags?.twod12?.basic).map(i => i.name).join(", ")}`).join(" || "));
+console.log("no quarry in the compendium (but the Test Cards' folder):", !C.docs.some(d => /Quarry/.test(d.name) && !/Test Cards/.test(d.folder ?? "")), "| the pregens:", C.pcs.filter(p => p.items.some(i => i.type === "class" && i.name === "Archer")).map(p => `${p.name.split(" ")[0]}: ${p.items.filter(i => ["action", "feature"].includes(i.type) && !i.flags?.twod12?.basic).map(i => i.name).join(", ")}`).join(" || "));
 console.log("Projectile and Firearm (the keys are projectile and firearm since v0.0.594):", (await import(ROOTURL + "module/config.mjs")).TWOD12.traits.projectile, (await import(ROOTURL + "module/config.mjs")).TWOD12.traits.firearm);
 
 console.log("--- the turn's Strike state (hooks.mjs)");
@@ -40,5 +40,5 @@ console.log("Called Out:", ["hidden", "obscured", "clear", "unsensed"].map(l => 
 
 console.log("--- the wiring");
 const ac = src("module/actions.mjs"), cv = src("module/cover.mjs"), mv = src("module/move.mjs"), mk = src("module/mark.mjs"), dm = src("module/damage.mjs"), ri = src("module/rollinput.mjs");
-console.log("the roll dialog's chips, the Strike noted:", !ri.includes("strikeHookChipsFor") && ac.includes("noteStrike(actor, useTraits)"), "| Fleet:", mv.includes("evadeBonus(actor)"));
-console.log("Thrill of the Kill (who damaged it):", dm.includes("noteHurtBy(actor, by)") && src("module/states.mjs").includes("damagedLately(a, actor, combat)"), "| Lean and Loose:", ac.includes("effectiveAp(actor, item, version)") && src("module/hooks.mjs").includes("export function effectiveAp("));
+console.log("the roll dialog's chips, the Strike noted:", !ri.includes("strikeHookChipsFor") && ac.includes("noteStrike(actor, useTraits)"), "| Test Card 44:", mv.includes("evadeBonus(actor)"));
+console.log("Thrill of the Kill (who damaged it):", dm.includes("noteHurtBy(actor, by)") && src("module/states.mjs").includes("damagedLately(a, actor, combat)"), "| Test Card 67:", ac.includes("effectiveAp(actor, item, version)") && src("module/hooks.mjs").includes("export function effectiveAp("));

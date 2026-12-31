@@ -15,11 +15,11 @@ const AU = await import(ROOTURL + "module/automation.mjs");
 const EF = await import(ROOTURL + "module/effects.mjs");
 const MV = await import(ROOTURL + "module/move.mjs");
 const CF = await import(ROOTURL + "module/config.mjs");
-const CN = await import(ROOTURL + "tools/content.mjs");
+const CN = await import(ROOTURL + "tools/tests/_made-up.mjs");
 
 console.log("--- 1. Chat card Took line (only state chips; RWI in breakdown only)");
 const dmgHtml = CC.damageCardHtml({
-  name: "Cleaver", nl: false,
+  name: "Test Card 23", nl: false,
   groups: [{ tier: 2, crit: false, comps: [{ pool: "B", sub: "S", total: 12, dice: [] }], riders: [], rows: [0, 1] }],
   rows: [
     { uuid: "a", name: "Orc", g: 0, applied: { took: { B: 10, M: 0 }, mods: [{ kind: "resist", sub: "S", label: "Resist Slash", v: -2 }], state: "bloodied", factor: 1 } },
@@ -29,14 +29,14 @@ const dmgHtml = CC.damageCardHtml({
 const tooks = [...dmgHtml.matchAll(/<span class="cc-took">([\s\S]*?)<\/span>(?=<\/span>)/g)].map(m => m[1].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim());
 console.log("took lines (no Resist/Weak tag):", tooks.join(" | "), "| Resist still in breakdown:", dmgHtml.includes("Resist Slash"));
 
-console.log("--- 2. Dirty Trick @Boon tier rider + Circling Shot / Thwart Cut / Darting Blade inline parsing");
+console.log("--- 2. Test Card 32 @Boon tier rider + Circling Shot / Thwart Cut / Darting Blade inline parsing");
 console.log("tierConditionChips @Boon:", JSON.stringify(IN.tierConditionChips("@Boon[-1|bb:pressure|next:roll]{1 Bane (Pressure)} on its next roll.")));
 console.log("parseInline threaten:", IN.parseInline("Condition", "pressed|value:2|eot|threaten:yes").threaten,
   "| stow:", IN.parseInline("Move", "evade|distance:2|stow:drawn").stow,
   "| nofarther:", IN.parseInline("Move", "evade|distance:1|nofarther:target").noFarther);
 console.log("tierMoveThen Circling Shot:", JSON.stringify(IN.tierMoveThen("you @Move[evade|distance:1|nofarther:target]{Evade 1} to a square.")));
 
-console.log("--- 3. Overhead Smash Bloodied additive push (moveAddFor)");
+console.log("--- 3. Test Card 84 Bloodied additive push (moveAddFor)");
 const smashLines = { bloodied: "On a Tier 2 or 3, the target is @Move[pushed|distance:1]{Pushed 1} more." };
 console.log("T1 bloodied:", SL.moveAddFor(smashLines, {}, { b: true }, 1, "pushed"),
   "| T2 unbloodied:", SL.moveAddFor(smashLines, {}, { b: false }, 2, "pushed"),

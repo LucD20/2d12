@@ -305,7 +305,7 @@ SCENES.rollanim = { ms: 5600, async make(v) {
 } };
 SCENES.skip = { ms: 5200, async make(v) {
   await K.makeMap({ x: 0, w: 186, cx: 1400, cy: 500, scale: .9 }); await K.token("orc", { ...ORC, x: 1350, y: 440 }); K.makeChat({ x: 186, w: 294 });
-  hudBox(HV.colsHtml([{ key: "round", label: "Round", fq: FQ.round, lines: [line("Thwart Cut", "round", [{ ap: 1, label: "1 AP" }]), line("Commandment", "round", [{ ap: 1, label: "1 AP" }])] }]), { x: 4, y: 158, w: 178 });
+  hudBox(HV.colsHtml([{ key: "round", label: "Round", fq: FQ.round, lines: [line("Thwart Cut", "round", [{ ap: 1, label: "1 AP" }]), line("Drawing Light", "round", [{ ap: 1, label: "1 AP" }])] }]), { x: 4, y: 158, w: 178 });
   const it = C.item("Thwart Cut"), V = [await C.rollVersion(it, 0)], inp = { name: it.name, flavor: "", freq: "round", freqLabel: "Round", freqColor: FQ.round, versions: V, ap: V[0].ap, roll: { name: "Weapon", mod: 2 }, canForce: false, multi: false, designer: false, showOdds: true, rollModes: [["publicroll", "Public Roll"]], rollMode: "publicroll", chips: [], creatures: [{ uuid: "orc", name: "Orc Warrior", img: IMG.orc, def: "AD", dc: 15, dcParts: ["10"] }] };
   const st = RD.newState(inp); st.fold = {}; const card = await smite({ name: "Thwart Cut" });
   return async () => {

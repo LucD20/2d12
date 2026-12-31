@@ -5,9 +5,9 @@
 import { fileURLToPath as rootPath } from "node:url"; const ROOTURL = new URL("../../", import.meta.url).href;
 globalThis.foundry ??= { utils: {} };
 const L = await import(ROOTURL + "module/classlevels.mjs");
-const C = await import(ROOTURL + "tools/content.mjs");
+const C = await import(ROOTURL + "tools/tests/_made-up.mjs");
 const PACK = { feature: "features", talent: "features", action: "actions" };
-const byUuid = new Map([...C.docs, ...C.deprecatedDocs.filter(d => C.REMOVED_B5.includes(d.name))].filter(d => PACK[d.type]).map(d => [C.uuidOf(PACK[d.type], d.name), d]));
+const byUuid = new Map([...C.docs, ...C.MADE_UP_PICKS].filter(d => PACK[d.type]).map(d => [C.uuidOf(PACK[d.type], d.name), d]));
 const info = u => { const d = byUuid.get(u); return d ? { uuid: u, name: d.name, type: d.type, frequency: d.system.frequency ?? "", escalation: d.system.escalation ?? 0, category: d.system.category ?? "" } : null; };
 const U = n => [...byUuid].find(([, d]) => d.name === n && PACK[d.type])?.[0];
 const N = u => info(u)?.name ?? u;
@@ -50,32 +50,32 @@ console.log("the book's example (Body or Appeal, Appeal or Instinct): Appeal mov
 console.log("an Attribute chosen at an earlier level can't be chosen:", JSON.stringify(L.setAttr({}, dist, "d", 0, "appeal", ["appeal"])));
 for (const [id, n] of [["pal1hall", "Binding Light"], ["pal1react", "Shield of Faith"]]) picks = L.togglePick(picks, pal.levels[0].sections.find(s => s.id === id), U(n));
 show(L.levelModel(pal, 1, { info, talents, picks, attrs }), "all but the Talent");
-picks = L.togglePick(picks, pal.levels[0].sections.find(s => s.id === "pal1skill"), U("Heavy Blows"));
+picks = L.togglePick(picks, pal.levels[0].sections.find(s => s.id === "pal1skill"), U("Test Card 55"));
 const m1 = L.levelModel(pal, 1, { info, talents, picks, attrs });
 console.log("with the Skill Talent: complete", m1.complete, `(${m1.made} of ${m1.total})`);
 console.log("what confirm gives:", L.levelPlan(pal, 1, m1).map(g => `${N(g.uuid)} (${g.title})`).join(", "));
 
 console.log("--- the same item in two sections");
 const two = { levels: [{ sections: [
-  { id: "a", title: "First", kind: "items", mode: "choice", pick: 1, items: [U("Hallowed Stance"), U("Tireless Vigil")] },
-  { id: "b", title: "Second", kind: "items", mode: "choice", pick: 1, items: [U("Hallowed Stance"), U("Tireless Vigil")] }] }] };
-let tp = L.togglePick({}, two.levels[0].sections[0], U("Hallowed Stance"));
-show(L.levelModel(two, 1, { info, picks: tp }), "Hallowed Stance chosen in First");
-console.log("also in (Levels window):", L.alsoIn(two, 1, two.levels[0].sections[0], U("Tireless Vigil")).join(", "));
-tp = L.togglePick(tp, two.levels[0].sections[1], U("Tireless Vigil"));
-show(L.levelModel(two, 1, { info, picks: tp }), "Tireless Vigil chosen in Second");
-show(L.levelModel(two, 1, { info, owned: [U("Hallowed Stance"), U("Tireless Vigil")] }), "both owned from before");
+  { id: "a", title: "First", kind: "items", mode: "choice", pick: 1, items: [U("Test Card 50"), U("Test Card 121")] },
+  { id: "b", title: "Second", kind: "items", mode: "choice", pick: 1, items: [U("Test Card 50"), U("Test Card 121")] }] }] };
+let tp = L.togglePick({}, two.levels[0].sections[0], U("Test Card 50"));
+show(L.levelModel(two, 1, { info, picks: tp }), "Test Card 50 chosen in First");
+console.log("also in (Levels window):", L.alsoIn(two, 1, two.levels[0].sections[0], U("Test Card 121")).join(", "));
+tp = L.togglePick(tp, two.levels[0].sections[1], U("Test Card 121"));
+show(L.levelModel(two, 1, { info, picks: tp }), "Test Card 121 chosen in Second");
+show(L.levelModel(two, 1, { info, owned: [U("Test Card 50"), U("Test Card 121")] }), "both owned from before");
 
 console.log("--- level up: only that level's sections; what the character owns leaves the choices");
-const owned = [U("Judge"), U("Smite"), U("Binding Light"), U("Hold the Line"), U("Armor of Faith"), U("Word of Radiance"), U("Heavy Blows")];
+const owned = [U("Judge"), U("Smite"), U("Binding Light"), U("Hold the Line"), U("Test Card 03"), U("Word of Radiance"), U("Test Card 55")];
 show(L.levelModel(pal, 2, { info, talents, owned }), "Paladin level 2");
 const t2 = L.levelModel(pal, 2, { info, talents, owned }).sections.find(x => x.s.kind === "talent");
-console.log("the level 2 Talent doesn't offer Heavy Blows (owned):", !t2.list.includes(U("Heavy Blows")), `| ${t2.list.length} Talents offered`);
+console.log("the level 2 Talent doesn't offer Test Card 55 (owned):", !t2.list.includes(U("Test Card 55")), `| ${t2.list.length} Talents offered`);
 show(L.levelModel(pal, 3, { info, owned }), "Paladin level 3");
-show(L.levelModel(arc, 2, { info, talents, owned: [U("Sharpshooter"), U("Marked Quarry"), U("Double Shot"), U("Aim"), U("Killer's Focus"), U("Pinning Shot")] }), "Archer level 2");
+show(L.levelModel(arc, 2, { info, talents, owned: [U("Test Card 108"), U("Test Card 75"), U("Test Card 39"), U("Test Card 02"), U("Test Card 64"), U("Test Card 88")] }), "Archer level 2");
 console.log("Repertoire filter: Any", L.candidates({ kind: "repertoire", freq: "any" }, pal, info).map(N).join(", "), "| Turn", L.candidates({ kind: "repertoire", freq: "turn" }, pal, info).map(N).join(", "), "| Passive", L.candidates({ kind: "repertoire", freq: "passive" }, pal, info).length);
-const withPassive = { ...pal, repertoire: [...pal.repertoire, U("Tireless Vigil")] };
-console.log("a Feature in the Repertoire is Passive:", L.candidates({ kind: "repertoire", freq: "passive" }, withPassive, info).map(N).join(", "), "| and in Any:", L.candidates({ kind: "repertoire", freq: "any" }, withPassive, info).includes(U("Tireless Vigil")));
+const withPassive = { ...pal, repertoire: [...pal.repertoire, U("Test Card 121")] };
+console.log("a Feature in the Repertoire is Passive:", L.candidates({ kind: "repertoire", freq: "passive" }, withPassive, info).map(N).join(", "), "| and in Any:", L.candidates({ kind: "repertoire", freq: "any" }, withPassive, info).includes(U("Test Card 121")));
 const grantedRep = { levels: [{ sections: [{ id: "g", title: "Core", kind: "items", mode: "granted", items: [U("Word of Radiance")] }, { id: "r", title: "Encounter Pick", kind: "repertoire", pick: 1, freq: "encounter" }] }], repertoire: pal.repertoire };
 show(L.levelModel(grantedRep, 1, { info }), "a Repertoire pick excludes what this level grants");
 show(L.levelModel(grantedRep, 1, { info, owned: [U("Bulwark of Faith")] }), "and what the character owns");

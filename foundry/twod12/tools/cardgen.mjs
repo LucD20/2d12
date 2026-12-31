@@ -8,11 +8,10 @@ globalThis.Hooks ??= { on() {} }; globalThis.Combat ??= class {}; globalThis.CON
 const { parseTierFull, convertEffects } = await import("../module/gen.mjs");
 const { TWOD12 } = await import("../module/config.mjs");   // v0.0.792: the skills, for a card whose roll line names one
 const { loadFoundryCards, isReaction, hasVersions, splitTier, isDamage, stripLinks, stripBold } = await import(new URL("../../../book/cards/load.mjs", import.meta.url).href);   // a URL, not a path: a Windows path is not a valid ESM import (v0.0.231)
-// v0.0.409 (pack F2): Foundry's cards: the old files, with the Paladin's replaced by its Structure cards (load.mjs loadFoundryCards; the ruler keeps loadCards)
 export const loadCards = loadFoundryCards;
 // v0.0.246 (cards 1, Lucas): the book's [[links]] stay links in Foundry. A link to a card of the compendium opens that item (anyone can read it: Hide);
 // any other link is a book link (@Book[Heading]{label}: the book's anchor; the Journal import comes later). A Basic Action has no compendium item: a book link.
-const CARD_BY_NAME = new Map(loadCards(undefined, { setAside: true }).map(c => [c.name.toLowerCase(), c]));   // the set-aside cards too: the deprecated items' links stay as they were
+const CARD_BY_NAME = new Map(loadCards().map(c => [c.name.toLowerCase(), c]));
 export function foundryLinks(text) {
   return String(text ?? "").replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (m, ref, label) => {
     const r = ref.trim(), l = (label ?? r).trim(), c = CARD_BY_NAME.get(r.toLowerCase());

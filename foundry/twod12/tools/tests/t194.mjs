@@ -13,5 +13,6 @@ console.log("no hover card handed to the tooltip manager (v0.0.420, the tooltip 
 console.log("a picker uses the card's targets first:", inl.includes("if (ctx.targets?.length && cfg.who !== \"self\" && cfg.who !== \"pick\"") && inl.includes("if (list.length) return { origin, who: list };"), "| Guard RP shows the number:", inl.includes("export function rallyForDoc(") && inl.includes("lbl.replace(/\\bRP\\b/, String(rp))"));
 console.log("linked conditions chained and sorted after their effect:", sh.includes('linkedTo, linkedName: parent?.name') && sh.includes("conditions.sort((x, y) =>") && hbs.includes('<i class="fa-solid fa-link cc-link"'));
 console.log("inline Actions as Granted tickets with their own icon, out of the list:", sh.includes('for (const it of actions.filter(i => i.getFlag("twod12", "inlineOf")))') && sh.includes('!i.getFlag("twod12", "inlineOf")).map(actRow)') && hbs.includes("{{#if inline}}fa-scroll{{else}}fa-gift{{/if}}"));
-const cards = JSON.parse(fs.readFileSync(ROOT + "../../book/cards/paladin.json", "utf8")).cards, by = n => cards.find(c => c.name === n);
-console.log("Bulwark's chain: the Guard, then the Slid on the card's target:", by("Bulwark of Faith").versions[0].foundry.after, "| Shield's:", by("Shield of Faith").versions[0].foundry.after);
+const { MADE_UP_CARDS } = await import("./_made-up-cards.mjs");
+const cards = MADE_UP_CARDS.paladin, by = n => cards.find(c => c.name === n);
+console.log("Bulwark's chain: the Guard, then the Slid on the card's target:", by("Test Card 15").versions[0].foundry.after, "| Shield's:", by("Test Card 109").versions[0].foundry.after);

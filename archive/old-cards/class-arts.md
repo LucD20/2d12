@@ -1,5 +1,7 @@
 # Set-Aside Class Arts (Archived Text)
 
+> **Old. Not in the game.** Text only, so nothing can load it. Don't use these cards as an example, a measure or a source of rules: the words they use may no longer exist.
+
 Archived on 2026-12-30 (Lucas: "remove all arts from foundry and book and save only as texts"). These six Level 1 multi-mode Class Arts left the classes on 2026-11-25 and were removed from `book/cards/stage0/` and Foundry on 2026-12-30. Kept here as plain text in case any mode is later recycled into a Talent, Spell, or class feature.
 
 ---

@@ -122,7 +122,7 @@ const wpn = (name, traits) => ({ id: name, name, system: { traits: new Set(trait
 const cr = (name, weapons) => ({ name, system: { reach: 1 }, statuses: new Set(), itemTypes: { weapon: weapons, action: [], talent: [], feature: [] }, items: { get: () => null, filter: () => [] }, effects: [] });
 const tk = (name, row, col, disp, actor) => ({ id: name, name, actor, document: { x: col * 100, y: row * 100, width: 1, height: 1, disposition: disp, hidden: false, elevation: 0 } });
 const paladin = tk("Paladin", 0, 0, 1, cr("Paladin", [wpn("Greatsword", ["melee", "twohanded"])])), archer = tk("Archer", 2, 1, 1, cr("Archer", [wpn("Crossbow", ["ranged", "twohanded"])]));
-const goblin = tk("Goblin", 1, 1, -1, cr("Goblin", [wpn("Rusty Knife", ["melee"])])), fighter = tk("Fighter", 1, 2, 1, cr("Fighter", [wpn("Sword", ["melee"])])), orc = tk("Orc", 0, 1, -1, cr("Orc", [wpn("Cleaver", ["melee"])]));
+const goblin = tk("Goblin", 1, 1, -1, cr("Goblin", [wpn("Test Card 104", ["melee"])])), fighter = tk("Fighter", 1, 2, 1, cr("Fighter", [wpn("Sword", ["melee"])])), orc = tk("Orc", 0, 1, -1, cr("Orc", [wpn("Test Card 23", ["melee"])]));
 let toks = [paladin, archer, goblin];
 console.log("Paladin and an Archer around the Goblin:", FL.flankingFor(paladin, goblin, toks).boons, "Boons |", FL.flankingWhyNot(paladin, goblin, toks));
 toks = [paladin, archer, goblin, fighter];

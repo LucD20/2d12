@@ -223,7 +223,7 @@ html.look-classic { --look-dock-out: 1px; }`;
 /* ------------------------------------------------------------------ the HUD (live), Aveline selected */
 const st = (ap, o = {}) => ({ ap, label: `${ap} AP`, ...o });
 const ln = (name, freq, stamps, o = {}) => ({ id: name.toLowerCase().replace(/\W+/g, "-"), name, freq, fqColor: FREQ_COLORS[freq], dist: "", pools: "", sub: "", stamps, ...o });
-const act = [ln("Judge", "atwill", [st(0), st(1)]), ln("Binding Light", "round", [st(2), st(3)]), ln("Commandment", "round", [st(1)]), ln("Thwart Cut", "round", [st(1)]), ln("Smite", "encounter", [st(2)])];
+const act = [ln("Judge", "atwill", [st(0), st(1)]), ln("Binding Light", "round", [st(2), st(3)]), ln("Drawing Light", "round", [st(1)]), ln("Thwart Cut", "round", [st(1)]), ln("Smite", "encounter", [st(2)])];
 const cols = HV.FREQ_ORDER.map(k => ({ key: k, label: HV.FREQ_LABEL[k], fq: FREQ_COLORS[k], lines: act.filter(l => l.freq === k) })).filter(c => c.lines.length);
 const defs = [{ key: "ad", word: "AD", label: "AD", value: 15, tip: "" }, { key: "wd", word: "WD", label: "WD", value: 12, tip: "" },
   ...[["body", "Body", "Bo", "+3"], ["mind", "Mind", "Mi", "0"], ["appeal", "Appeal", "Ap", "+2"], ["instinct", "Instinct", "In", "+1"]].map(([key, word, label, value]) => ({ word, label, value, hud: "attr", data: { key } }))];

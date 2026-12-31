@@ -290,7 +290,7 @@ function deriveHealth(m) {
 }
 
 // v0.0.665 (the NPC Builder remade): npcBuild, npcLead, npcModRatings and npcModValue (an NPC's numbers from the old ratings tables) are gone: its
-// numbers are typed (NpcData; npcnumbers.mjs). The SIM keeps its frozen copy (book/ruler/sim/tables.mjs).
+// numbers are typed (NpcData; npcnumbers.mjs). The SIM keeps its frozen copy (archive/ruler-old/sim-2026-12/sim/tables.mjs).
 
 export class NpcData extends CharacterData {
   static defineSchema() {

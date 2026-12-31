@@ -37,7 +37,7 @@ export const atWillRepeat = (usesBefore, strike = true) => { const n = atWillBan
 export const ESC_MIN = TWOD12.escalation.min, ESC_MAX = TWOD12.escalation.max;
 /**
  * Pack R's ladder (1 to 3; Momentum an on / off switch that started an encounter at 2), before Stage 0. The system no longer uses it (v0.0.407: the
- * Stage 0 block below); the ruler's RULES_R still models it (book/ruler/sim/core.mjs), as the class cards in the ruler are written on it until the
+ * Stage 0 block below); the ruler's RULES_R still models it (archive/ruler-old/sim-2026-12/sim/core.mjs), as the class cards in the ruler are written on it until the
  * class card sessions. The numbers are pack R's, fixed here.
  */
 export const ESC_MAX_R = 3, ESC_MOMENTUM_R = 2;
@@ -74,7 +74,7 @@ export function encounterScore(cvs, nPcs) {
   return { score, raw, band: band.label, cls: band.cls, T, Q, n, enemies: units.length };
 }
 // The Elite Escalation ladder (ELITE_RUNGS, ELITE_RUNGS_LADDER, eliteFirstAttackBoons, eliteRoundSpecials, eliteEncounterBack): removed by the cleanup
-// audit (2026-11-26, Lucas: "Remove the Default ladder"); the SIM keeps its frozen copy (book/ruler/sim/tables.mjs).
+// audit (2026-11-26, Lucas: "Remove the Default ladder"); the SIM keeps its frozen copy (archive/ruler-old/sim-2026-12/sim/tables.mjs).
 
 /* ---- Stage 0 in the book (2026-11-12, pack "Stage 0 into the book"; Ch. 2, Escalation and Momentum; Ch. 3, Ranged Combat While Engaged) ---- */
 // The book's rules since that pack; the system's callers use them since v0.0.407 (pack "Stage 0 in Foundry": escalation.mjs, actions.mjs, combat.mjs),
@@ -259,7 +259,7 @@ export function rollerConditionMods({ frightened = false, provoked = 0, againstP
  * A damage die that explodes (Ch. 1, Exploding Dice; Lucas, 2026-11-12): its top face counts as one less and it is rolled again, as a 12 does on the
  * 2d12 (every die gains 0.5 on average). rollFace(sides) rolls one die. A die explodes where its formula writes ! (1d6!): every weapon's die ([W]), and
  * any creature's card that writes it; the Empowered die always. v0.0.523 (Lucas, 2026-11-26): no rank's dice are an exception (the old npcDieExplodes,
- * a Minor enemy's dice never exploding, is the SIM's frozen copy now: book/ruler/sim/tables.mjs).
+ * a Minor enemy's dice never exploding, is the SIM's frozen copy now: archive/ruler-old/sim-2026-12/sim/tables.mjs).
  */
 export function explodingDie(rollFace, sides) { let f = rollFace(sides), t = 0; while (sides > 1 && f === sides) { t += sides - 1; f = rollFace(sides); } return t + f; }
 /** Empowered (Ch. 8; Lucas, 2026-11-13): the first time a creature deals damage on each of its turns it adds this die, exploding (1d6!). No value. */

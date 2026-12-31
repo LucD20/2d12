@@ -20,14 +20,14 @@ Build one command that passes or fails on this exact bug, every time, in seconds
 Claude cannot run Foundry, so where the loop lives depends on the bug:
 
 - **The pure rules** (`module/calc.mjs`, `roundrules.mjs`, `config.mjs`, `cardmodel.mjs`, and any module the tests already import with stand-ins for Foundry, such as `combat.mjs` in t342): the loop is a test in `foundry/twod12/tools/tests/`. A test is a script that prints; the runner compares its output with `tools/tests/expected/tNN.txt` (FAIL if it throws, CHANGED if the output differs).
-- **The ruler and the SIM:** `node book/ruler/spec.mjs --check` must print only "ok".
+- **The ruler:** the checks in `book/ruler/check/` (`node book/ruler/check/check.mjs` and the others `.claude/rules/ruler.md` lists).
 - **Foundry itself** (hooks, sheets, the HUD, chat cards, the canvas): the loop is Lucas's. The red is a Do / Expect entry in `foundry/to-test.md` (the Do names the PC or NPC to test with) plus a console line that prints the state at the moment it goes wrong. Precedent: v0.0.582 caught the late regain at the next turn change and wrote the hook's prior state to the console (`foundry/twod12/module/combat.mjs`, the `console.warn` in the missed-regain safety net); Lucas's report showed "found" was always the new creature, and v0.0.584 fixed the cause.
 
 ```bash
 cd foundry/twod12 && node tools/tests/run.mjs            # all tests
 cd foundry/twod12 && node tools/tests/run.mjs t342       # one test
 cd foundry/twod12 && node tools/tests/t342.mjs           # its raw output
-node book/ruler/spec.mjs --check                          # prints only "ok"
+node book/ruler/check/check.mjs                           # the ruler's core
 ```
 
 **A Foundry-side bug runs across sessions:** Phases 1 and 4 ship as a version with the console line and the checklist entry; Lucas plays; his report and the console output come back; only then are the hypotheses ranked or killed. Say so in the report, and don't pretend a fix is confirmed before his test.

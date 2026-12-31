@@ -12,8 +12,8 @@ const users = [{ id: "gm", isGM: true }, { id: "p1" }, { id: "p2" }];
 globalThis.game = { settings: { get: () => true }, user: { id: "gm", isGM: true, isActiveGM: true }, users, combat: null, items: [], packs: new Map(), actors: { contents: [] } };
 globalThis.ChatMessage = { create: async d => { posted.push(d); return d; }, getSpeaker: ({ actor }) => ({ alias: actor?.name }) };
 globalThis.canvas = { ready: false, scene: { tokens: [] }, tokens: { placeables: [] } };
-const { docs: docs0 , OLD_CLASS_DOCS } = await import(ROOTURL + "tools/content.mjs");
-const docs = [...docs0, ...OLD_CLASS_DOCS];   // v0.0.411 (pack F3): pack R's class cards (OLD_CLASS_DOCS) after the compendium's
+const { docs: docs0 , MADE_UP_MORE } = await import(ROOTURL + "tools/tests/_made-up.mjs");
+const docs = [...docs0, ...MADE_UP_MORE];   // v0.0.411 (pack F3): pack R's class cards (MADE_UP_MORE) after the compendium's
 globalThis.game = { settings: { get: () => true }, user: { id: "gm", isGM: true, isActiveGM: true }, users, combat: null, items: [], packs: new Map(), actors: { contents: [] } };   // (content.mjs puts its own stand-ins)
 globalThis.Hooks = { on(n, fn) { (hooks[n] ??= []).push(fn); }, once() {} };
 globalThis.foundry.applications.ux.TextEditor.implementation.enrichHTML = async t => t.replace(/@Use\[([^\]]+)\]/g, (m, x) => `<a data-twod12-inline="Use">${x}</a>`);   // stands for Foundry's enricher
@@ -31,15 +31,15 @@ function creature(name, features = [], { owner = "p1", escalation = 0 } = {}) {
     testUserPermission: u => u.isGM || u.id === owner, getActiveTokens: () => [{ document: { uuid: `Scene.s.Token.${name}` } }], flags
   };
 }
-const mq = docs.find(d => d.name === "Mark Quarry" && d.type === "action").system.rules;   // v0.0.360: on the Action
+const mq = docs.find(d => d.name === "Test Card 74" && d.type === "action").system.rules;   // v0.0.360: on the Action
 
 console.log("--- its rules post messages");
 const msgs = RQ.itemRules({ rules: mq }).filter(r => r.does === "offersAction").map(r => ({ ruleType: r.ruleType, moment: r.moment, action: r.action?.name }));
 console.log(JSON.stringify(msgs));
 console.log("an empty one (no text, no Action) produces no message:", AU.messagesFor(creature("Test", [["Empty", [{ ruleType: "atMoment", moment: "encounterStart", does: "postsMessage", message: { to: "ownersAndGm", text: "" } }]]]), "encounter").length);
 
-console.log("--- Marked Quarry: the start of an encounter (the old reminder, now from its rules)");
-const lana = creature("Lana", [["Marked Quarry", mq]]), orc = creature("Orc", [], { owner: "none" });
+console.log("--- Test Card 75: the start of an encounter (the old reminder, now from its rules)");
+const lana = creature("Lana", [["Test Card 75", mq]]), orc = creature("Orc", [], { owner: "none" });
 await lana.setFlag(F, "quarry", { uuid: "Scene.s.Token.Goblin", name: "Goblin" });
 game.actors.contents = [lana, orc];
 MK.registerMarkHooks();

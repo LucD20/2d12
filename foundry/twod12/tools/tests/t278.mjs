@@ -11,15 +11,15 @@ const A = src("module/actions.mjs"), CSS = src("styles/system.css"), THEME = src
 
 console.log("--- the automations");
 console.log("a Setup runs when the dialog's Roll is pressed, then the Action again from the new square:", A.includes("if (setupLater && (!rdData.restart || rdData.rollAfter)) {") && A.includes("setupRan: true, setupDone: true, stanceRan: st.stance, noHandle: true"));
-console.log("Reckoning: the on-use chain after the Save card:", A.indexOf("// A Save Action: a Save card for the creatures in the area") < A.indexOf("if ((it.trigger?.moment && version.noTiers || saveNoDamage) && String(version.after"));
+console.log("Test Card 98: the on-use chain after the Save card:", A.indexOf("// A Save Action: a Save card for the creatures in the area") < A.indexOf("if ((it.trigger?.moment && version.noTiers || saveNoDamage) && String(version.after"));
 const I = await import(ROOTURL + "module/inline.mjs");
 console.log("Seizing Cut's Tier 3, its movement then its condition:", JSON.stringify(I.tierMoveThen("@Move[slid|distance:1], then @Condition[grabbed]{Grabbed}.")), "| a self movement isn't one:", I.tierMoveThen("You @Move[evade|distance:1]."));
 console.log("a click on a condition applies it (its rule on a right-click):", src("module/twod12.mjs").includes('const NAMES_ITEM = new Set(["Effect", "Use"]);'));
 const H = await import(ROOTURL + "module/hud.mjs");
 console.log("the Basic Actions in alphabetical order (v0.0.921):", H.basicOrder([{ bkey: "stand", name: "Stand" }, { bkey: "fists", name: "Fists" }, { bkey: "advance", name: "Advance" }]).map(x => x.name).join(", "));
-const Cn = await import(ROOTURL + "tools/content.mjs");
-const avenge = [...Cn.actors.flatMap(a => a.items ?? []), ...Cn.OLD_CLASS_DOCS].find(x => x.name === "Avenge Kin");   // the Bestiary's rebuild (2026-11-25): kept in OLD_CLASS_DOCS
-console.log("Avenge Kin aims at the attacker:", avenge?.system?.reactsTo ?? "(an old card: no trigger since v0.0.771)");
+const Cn = await import(ROOTURL + "tools/tests/_made-up.mjs");
+const avenge = [...Cn.actors.flatMap(a => a.items ?? []), ...Cn.MADE_UP_MORE].find(x => x.name === "Test Card 04");   // the Bestiary's rebuild (2026-11-25): kept in MADE_UP_MORE
+console.log("Test Card 04 aims at the attacker:", avenge?.system?.reactsTo ?? "(an old card: no trigger since v0.0.771)");
 const { halveComps } = await import(ROOTURL + "module/conditions.mjs");
 console.log("Shake Off's half rounds up (book, Rounding): 1 →", halveComps([{ total: 1 }])[0].total, "| 7 →", halveComps([{ total: 7 }])[0].total, "| 3 + 2 →", halveComps([{ total: 3 }, { total: 2 }]).map(c => c.total).join(" + "));
 
@@ -34,7 +34,7 @@ const CC = await import(ROOTURL + "module/chatcards.mjs");
 const inst = CC.instancesOf([{ pool: "B", sub: "Sl", kind: "W", total: 5, dice: [{ results: [5] }], weapon: "Hunting Bow" }, { pool: "B", sub: "Sl", kind: "E", total: 4, dice: [{ results: [4] }], label: "Empowered", emp: 4 }]);
 console.log("the Empowered die is a named part, no '−4 Flat':", inst[1].src, JSON.stringify(inst[1].mods));
 const { withMoreW } = await import(ROOTURL + "module/actions.mjs");
-console.log("One More Arrow's [W] a part of its own:", JSON.stringify(withMoreW([{ pool: "B", useW: true, wCount: 1 }], 1, "One More Arrow").map(i => [i.wCount, i.source ?? ""])));
+console.log("Test Card 80's [W] a part of its own:", JSON.stringify(withMoreW([{ pool: "B", useW: true, wCount: 1 }], 1, "Test Card 80").map(i => [i.wCount, i.source ?? ""])));
 console.log("a Requirement only warns:", A.includes("if (H0.needsStayed(item.system?.requirements)) { const H = H0; if ((await H.leftThisTurn(actor)) === true && warnOnly("), "| Immobilized still stops a move:", A.includes("&& refuse(`${actor.name} is Immobilized and can't move"));
 const r = { tier: 2, total: 15, dc: 13, dice: [7, 8], mod: 0, boons: 0, banes: 0 };
 const save = applied => CC.saveCardHtml({ name: "Word of Radiance", saveName: "Appeal Save", dc: 13, creatures: [{ uuid: "a", name: "Orc", result: r, hasDamage: true, damageDone: applied }], tiers: { 1: { parts: [] }, 2: { parts: [] }, 3: { parts: [] } },

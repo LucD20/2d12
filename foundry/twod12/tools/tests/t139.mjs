@@ -1,6 +1,6 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t139.mjs)
 import { fileURLToPath as rootPath } from "node:url"; const ROOTURL = new URL("../../", import.meta.url).href, ROOT = rootPath(ROOTURL);
-const CDOCS = (await import(ROOTURL + "tools/content.mjs")).allDocs, cdoc = (n, t = "action") => CDOCS.find(d => d.name === n && d.type === t);   // v0.0.232 (pack CS): the cards are data (book/cards), read from the built content
+const CDOCS = (await import(ROOTURL + "tools/tests/_made-up.mjs")).allDocs, cdoc = (n, t = "action") => CDOCS.find(d => d.name === n && d.type === t);   // v0.0.232 (pack CS): the cards are data (book/cards), read from the built content
 import fs from "node:fs";
 // v0.0.169 (F1): the Foundry system follows the book: [Ranged] Engaged banes, Fists as an ordinary weapon (Non-threatening; Brawler removes it), the Basic
 // Actions (Shove with 3 versions, Relocate, the Fists card as a Weapon Action), Collision counted from the destination the origin chose, Steadiness.
@@ -33,14 +33,14 @@ console.log("--- Fists are an ordinary weapon");
 const fi = fx.fistsItemData();
 console.log("the Fists item:", JSON.stringify({ traits: fi.system.traits, range: fi.system.range, damage: [fi.system.damage.t1.count, fi.system.damage.t2.mod, fi.system.damage.t3.die] }), "| a weapon property list has Non-threatening:", !!cf.TWOD12 && JSON.stringify(Object.keys(cf.TWOD12.traits ?? {})).includes("nonthreatening"));
 console.log("no Fists Basic Action (2026-12-15: the Fists are used with the Basic Attack):", !("fists" in b.BASIC_ACTIONS), "| an NPC has the Basic Attack:", b.wanted({ type: "npc" }, "basicWeaponAttack"));
-console.log("Pummel uses only the Fists, Leg Sweep is a kick (Fists, no free hand: v0.0.188); Brawler removes Non-threatening:", CDOCS.filter(d => d.type === "action" && d.system.weaponUse === "fists" && !d.flags?.twod12?.basic).length === 1 && cdoc("Leg Sweep").system.weaponUse === "kick" && cdoc("Brawler", "talent").system.rules?.some(x => x.ruleType === "changesAction" && x.what === "weaponProperty" && x.weapons === "fists" && x.property === "nonthreatening"));
+console.log("Test Card 91 uses only the Fists, Test Card 68 is a kick (Fists, no free hand: v0.0.188); Test Card 13 removes Non-threatening:", CDOCS.filter(d => d.type === "action" && d.system.weaponUse === "fists" && !d.flags?.twod12?.basic).length === 1 && cdoc("Test Card 68").system.weaponUse === "kick" && cdoc("Test Card 13", "talent").system.rules?.some(x => x.ruleType === "changesAction" && x.what === "weaponProperty" && x.weapons === "fists" && x.property === "nonthreatening"));
 console.log("--- the Basic Actions");
 const ladder = d => d.versions.map(v => `${v.ap}AP: ${[v.x1, v.x2, v.x3].map(x => (x.match(/distance:(\d)/)?.[1] ?? "0")).join("/")}`).join(" | ");
 console.log("Shove  ", ladder(b.BASIC_ACTIONS.shove), "|", b.BASIC_ACTIONS.shove.traits.join("/"));
 console.log("Relocate", ladder(b.BASIC_ACTIONS.relocate), "|", b.BASIC_ACTIONS.relocate.traits.join("/"), "|", b.BASIC_ACTIONS.relocate.requirements);
 console.log("no old Reposition Basic Action:", !b.BASIC_ACTIONS.reposition, "| Haul (v0.0.170):", !!b.BASIC_ACTIONS.haul, "| Trip says SR:", b.BASIC_ACTIONS.trip.requirements);
-console.log("Cut Through's Critical uses Relocate:", cdoc("Cut Through").system.versions[0].critical.includes("@Use[Relocate|nohandle:yes|label:Relocate (1A)]"));
+console.log("Test Card 29's Critical uses Relocate:", cdoc("Test Card 29").system.versions[0].critical.includes("@Use[Relocate|nohandle:yes|label:Relocate (1A)]"));
 console.log("--- the Engaged banes are for [Ranged] Actions");
 const act = src("module/actions.mjs");
-console.log('the Engaged Banes are a [Ranged] use\'s:', act.includes('if (tr.has("ranged") && selfToken) {'), "| Steady Nerves says [Ranged]:", cdoc("Steady Nerves", "talent").system.description.includes("Your [Ranged] Actions don't take the Banes for being Engaged."));
+console.log('the Engaged Banes are a [Ranged] use\'s:', act.includes('if (tr.has("ranged") && selfToken) {'), "| Test Card 114 says [Ranged]:", cdoc("Test Card 114", "talent").system.description.includes("Your [Ranged] Actions don't take the Banes for being Engaged."));
 console.log("SR in requirements:", JSON.stringify(cf.requirementProblem({ requirements: "The target's SR is at most 1 higher than yours." }, { system: { size: 3 } }, { system: { size: 5 } })), "| the old wording still works:", JSON.stringify(cf.requirementProblem({ requirements: "The target's Size is at most 1 higher than yours." }, { system: { size: 3 } }, { system: { size: 5 } })));

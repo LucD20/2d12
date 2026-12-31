@@ -19,7 +19,7 @@ const wo = { name: "Krysta", damage: { bodyLethal: 8, bodyNonlethal: 0, mindLeth
 const w1 = H.healWinHtml(wo, { n: 1, values: { bodyLethal: 5, mindLethal: 1 }, split: false }), strip = h => h.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 console.log("the Rally window:", strip(w1), "| two bars:", (w1.match(/class="hw2-bar /g) ?? []).length, "| the split behind its link:", w1.includes('data-hw="split"') && !w1.includes('data-hw="step"'));
 console.log("the plan caps each bucket and the total:", JSON.stringify(H.planHealing({ bodyLethal: 9, mindLethal: 5 }, { bodyLethal: 8, mindLethal: 2 }, 6)));
-console.log("the effects that can be ended:", JSON.stringify(H.endableEffects({ effects: [{ id: "a", name: "Prone", getFlag: (s, k) => ({ duration: { until: "endOfTurn" } })[k] }, { id: "b", name: "Hindered", getFlag: (s, k) => ({ duration: { until: "rounds", rounds: 2 }, remaining: 2 })[k] }, { id: "c", name: "Mark", getFlag: (s, k) => ({ duration: { type: "" } })[k] }, { id: "d", name: "Harried", getFlag: (s, k) => ({ duration: { until: "rounds", rounds: 2 }, remaining: 1 })[k] }] }, "eot1").map(x => `${x.name} ${x.dur}`)), "| any:", H.endableEffects({ effects: [{ id: "b", name: "Hindered", getFlag: (s, k) => ({ duration: { until: "rounds", rounds: 2 }, remaining: 2 })[k] }, { id: "c", name: "Mark", getFlag: (s, k) => ({ duration: { type: "" } })[k] }] }, "any").length);
+console.log("the effects that can be ended:", JSON.stringify(H.endableEffects({ effects: [{ id: "a", name: "Prone", getFlag: (s, k) => ({ duration: { until: "endOfTurn" } })[k] }, { id: "b", name: "Hindered", getFlag: (s, k) => ({ duration: { until: "rounds", rounds: 2 }, remaining: 2 })[k] }, { id: "c", name: "Mark", getFlag: (s, k) => ({ duration: { type: "" } })[k] }, { id: "d", name: "Test Card 52", getFlag: (s, k) => ({ duration: { until: "rounds", rounds: 2 }, remaining: 1 })[k] }] }, "eot1").map(x => `${x.name} ${x.dur}`)), "| any:", H.endableEffects({ effects: [{ id: "b", name: "Hindered", getFlag: (s, k) => ({ duration: { until: "rounds", rounds: 2 }, remaining: 2 })[k] }, { id: "c", name: "Mark", getFlag: (s, k) => ({ duration: { type: "" } })[k] }] }, "any").length);
 console.log("--- the chips");
 console.log(convertEffects("The target can use 1 Rally Point, healing 1d6 + your Power Modifier more."));
 console.log(convertEffects("heal 3d6 + your Power Modifier (4d6 at Stage 2, 6d6 at Stage 3) and is Enfeebled 1 and Vulnerable 2 (1 round). Bright light in a 2 Emanation (EoT)."));
@@ -28,7 +28,7 @@ const heal = I.parseInline("Heal", "3d6+pow|s2:4d6+pow|s3:6d6+pow|side:allies"),
 console.log("Heal:", heal.formula, JSON.stringify(heal.stages), heal.side, "| the Stage's formula:", I.stagedFormula(heal, 1), I.stagedFormula(heal, 2), I.stagedFormula(heal, 3), "| Rally extra:", rally.extra, "| Condition value and side:", cond.value, cond.side, "| rounds:eot:", tpl.expire);
 console.log("texts:", I.healText("3d6+pow"), "|", I.healText("rp*2"), "|", I.healText("rp*3"), "| with Pow 3:", I.withPow("1 Rally Point (+1d6+Pow)", 3), "|", I.withPow("Heal 3d6 + Pow", 2), "| none:", I.withPow("Heal 3d6 + Pow", null));
 console.log("--- the cards");
-const cards = G.loadCards(undefined, { setAside: true }), byName = n => cards.find(c => c.name === n);   // the set-aside cards too (Brawler, Aim)
+const cards = [...G.loadCards(), ...(await import("./_made-up-cards.mjs")).MADE_UP_CARDS.talents], byName = n => cards.find(c => c.name === n);
 const loh = G.cardSystem(byName("Lay On Hands"));
 console.log("Lay On Hands:", loh.versions.map(v => `${v.ap} AP: ${v.effects}`).join(" | "), "| rank:", loh.automation);
 // v0.0.409 (pack F2): Hallowed Dawn and Miraculous Recovery left Foundry with pack R's Paladin; the redesigned cards' chains
@@ -36,7 +36,7 @@ const sf = G.cardSystem(byName("Shield of Faith"));
 console.log("Shield of Faith:", sf.versions[0].effects, "| after:", sf.versions[0].after);
 const bw = G.cardSystem(byName("Bulwark of Faith"));
 console.log("Bulwark of Faith:", bw.versions.map(v => `${v.ap}R: ${v.effects} || ${v.after}`).join(" | "));
-console.log("Mithril cards:", cards.filter(c => c.foundry?.automation === "mithril").map(c => c.name).join(", "), "| the tracker lists them:", cards.filter(c => c.foundry?.automation === "mithril").every(c => src("../../book/cards/with-lucas.txt").includes(c.name)));
+console.log("Mithril cards:", cards.filter(c => c.foundry?.automation === "mithril").map(c => c.name).join(", "));
 console.log("no 'until the end / start of X turn' left in the cards:", !cards.some(c => /until the (end|start) of (your|their|its) next turn|before the end of its next turn/i.test(JSON.stringify({ ...c, _note: "" }))));
 console.log("the book: a heal to several creatures is rolled once:", src("../../book/rules-src/04-health.md").includes("A heal to several creatures is rolled once"), "| the light effect:", !!C.docs.find(d => d.name === "Afterglow"));
 console.log("--- the code");
