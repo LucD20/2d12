@@ -62,8 +62,8 @@ A [Nonlethal] Action can deal Lethal damage by taking a Bane, and any other Acti
 
 When your Vigor, your Resolve and your Grit are all at 0, you are **Down**. Follow these steps in order:
 
-1. **Nonlethal damage ≥ 50% of your Health Pool:** you fall **Unconscious**.
-2. **Some Nonlethal damage, but under 50%, and the damage that took you Down was Nonlethal** (no Lethal component in that blow): choose to fall **Unconscious** or keep fighting as **Desperate**.
+1. **Your Nonlethal damage is equal to or higher than your full Grit** (the most Grit you can have, not what is left): choose to fall **Unconscious** or keep fighting as **Desperate**, with a [[Desperate|Check each turn]].
+2. **Some Nonlethal damage, but less than your full Grit, and the damage that took you Down was Nonlethal** (no Lethal component in that blow): choose to fall **Unconscious** or keep fighting as **Desperate**.
 3. **Otherwise** (no Nonlethal damage, or any Lethal component took you Down): check your **Dominant Damage** and become **Dying** or **Shattered**.
 
 ### Getting Back Up
@@ -216,10 +216,22 @@ The first time in an encounter that you become Bloodied, your body gives way: yo
 
 You are **Down** and still fighting. You are [[Slowed]] 1, or increase your Slowed value by 1 (to a maximum of 3), while Desperate.
 
-- If your Nonlethal damage reaches 50% of your Health Pool, you fall **Unconscious**.
-- If you take any **Lethal** damage, check your Dominant Damage and become **Dying** or **Shattered** instead of Desperate.
+- **If you take any Lethal damage,** check your Dominant Damage and become **Dying** or **Shattered** instead of Desperate.
+- **If Nonlethal damage takes your total to your full Grit or higher,** choose again: fall Unconscious, or keep fighting. That damage asks for no Check.
+- **While your Nonlethal damage is equal to or higher than your full Grit,** make a Check at the end of each of your turns, and whenever you take more Nonlethal damage: a Body Check if your Dominant Damage is Vigor, a Mind Check if it is Resolve. After the Check, you may choose to fall Unconscious.
 
-*Example:* your Health Pool is 46, and you have 5 left: you have lost 28 to Lethal damage and 13 to Nonlethal damage. You take 5 Nonlethal damage and go Down with 18 Nonlethal, which is under 23 (50%). You choose to fight on as **Desperate**. You then take 5 more Nonlethal damage, reaching 23, and fall **Unconscious**. Your 28 Lethal damage and all conditions remain.
+| Roll | Result |
+|---|---|
+| **Tier 1** | You fall **Unconscious**. |
+| **Tier 2** | No effect. |
+| **Tier 3** | No effect. |
+
+*Example:* Drak has 22 Vigor, 16 Grit and 12 Resolve. Swords have dealt him 28 Lethal Vigor damage, and a spell 12 Lethal Resolve damage: he has 10 Grit left.
+
+1. A club deals him 10 Nonlethal Vigor damage. He goes Down with 10 Nonlethal damage, less than his full Grit of 16, and fights on as **Desperate**.
+2. The club deals him 6 more. His Nonlethal damage is now 16, his full Grit. He chooses to keep fighting.
+3. At the end of his turn he makes a Body Check, as Vigor is his Dominant Damage. On a Tier 1 he falls **Unconscious**; he rolls a Tier 2 and stands.
+4. A sword deals him 5 Lethal damage. He is now **Dying** instead of Desperate, and rolls on the Dying Table.
 
 ### Dying
 

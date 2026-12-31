@@ -7,12 +7,12 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | 01-roll.md | Chapter 1: The Roll | core | Part I: Core Rules | 31.0 | 336 |
 | 02-turns.md | Chapter 2: Turns and Actions | core | Part I: Core Rules | 51.9 | 490 |
 | 03-movement.md | Chapter 3: Movement and the Environment | core | Part I: Core Rules | 75.2 | 716 |
-| 04-health.md | Chapter 4: Health | core | Part I: Core Rules | 18.5 | 275 |
+| 04-health.md | Chapter 4: Health | core | Part I: Core Rules | 19.5 | 287 |
 | 05-characters.md | Chapter 5: Characters | core | Part II: Characters | 9.7 | 125 |
 | 06-basic-actions.md | Chapter 6: Basic Actions | core | Part III: Reference | 0.9 | 74 |
 | 07-traits.md | Chapter 7: Traits | core | Part III: Reference | 10.9 | 159 |
 | 08-conditions.md | Chapter 8: Conditions | core | Part III: Reference | 16.0 | 170 |
-| 09-glossary.md | Chapter 9: Glossary | core | Part III: Reference | 53.9 | 316 |
+| 09-glossary.md | Chapter 9: Glossary | core | Part III: Reference | 54.1 | 316 |
 | 10-magic.md | Chapter 10: Magic | core | Part IV: Magic | 16.6 | 294 |
 | 11-folk.md | Folk | folk |  | 4.1 | 100 |
 | 12-paladin.md | Paladin | paladin |  | 2.0 | 77 |
@@ -202,9 +202,9 @@ Open (to be decided) boxes: 102: "Swimming, currents and holding your breath are
 - 199:   ### Strained
 - 207:   ### Breaking Point
 - 215:   ### Desperate
-- 224:   ### Dying
-- 258:   ### Shattered
-- 262:   ### Unconscious
+- 236:   ### Dying
+- 270:   ### Shattered
+- 274:   ### Unconscious
 
 Open (to be decided) boxes: 8: "Grit, the Breaking Point and NPCs that break are on trial."; 110: "The entries of the Dying and Shattered Tables are placeholders."
 

@@ -65,7 +65,7 @@
 | [[Buffs\|**Debuff**]] | A Buff that harms the Action it modifies. |
 | [[Defenses\|**Defense**]] | Armor Defense (11 + Defense points + items + bonuses − penalties), Ward Defense (12 + Defense points + Ward value + items + bonuses − penalties), or an Attribute DC (11 + the Attribute with its Stage increases). "+1 Defense" raises all of them. |
 | [[Defense Points\|**Defense points**]] | Points your class and your Stages give; each raises your Armor Defense or your Ward Defense by 1, or your Vigor or your Resolve by 4 (more from Stage 1). |
-| [[Desperate\|**Desperate**]] | You are Down and still fighting (some Nonlethal damage, and a Nonlethal blow took you Down): Slowed 1, or your Slowed value + 1 (at most 3). |
+| [[Desperate\|**Desperate**]] | You are Down and still fighting (a Nonlethal blow took you Down, or your Nonlethal damage is at your full Grit or higher): Slowed 1, or your Slowed value + 1 (at most 3). At your full Grit or higher, a Check at the end of each of your turns and when you take Nonlethal damage: on a Tier 1, you fall Unconscious. |
 | [[Difficult Terrain\|**Difficult Terrain**]] | Each square counts 1 more (2, or 3 for a second diagonal). An ally's space and an Unconscious creature's are Difficult Terrain; an enemy's space blocks your movement; a dead creature's doesn't affect it. |
 | [[Sight Senses\|**Dim-light Sight**]] | A Sight Sense: Dim light counts as Bright for you. |
 | [[Dismiss\|**Dismiss**]] | A Basic Action (At-will, 1 AP, [Subtle]): end one ongoing spell or [Magical] effect you created, with no sight or Line of Effect needed. Can't end an [Unbound] effect. |

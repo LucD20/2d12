@@ -1867,8 +1867,8 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <h2 id="going-down">Going Down</h2>
 <p>When your Vigor, your Resolve and your Grit are all at 0, you are <strong><span class="kw-neg">Down</span></strong>. Follow these steps in order:</p>
 <ol>
-<li><strong>Nonlethal damage ≥ 50% of your Health Pool:</strong> you fall <strong>Unconscious</strong>.</li>
-<li><strong>Some Nonlethal damage, but under 50%, and the damage that took you <span class="kw-neg">Down</span> was Nonlethal</strong> (no Lethal component in that blow): choose to fall <strong>Unconscious</strong> or keep fighting as <strong>Desperate</strong>.</li>
+<li><strong>Your Nonlethal damage is equal to or higher than your full Grit</strong> (the most Grit you can have, not what is left): choose to fall <strong>Unconscious</strong> or keep fighting as <strong>Desperate</strong>, with a <a class="xref" href="#desperate">Check each turn</a>.</li>
+<li><strong>Some Nonlethal damage, but less than your full Grit, and the damage that took you <span class="kw-neg">Down</span> was Nonlethal</strong> (no Lethal component in that blow): choose to fall <strong>Unconscious</strong> or keep fighting as <strong>Desperate</strong>.</li>
 <li><strong>Otherwise</strong> (no Nonlethal damage, or any Lethal component took you <span class="kw-neg">Down</span>): check your <strong>Dominant Damage</strong> and become <strong>Dying</strong> or <strong>Shattered</strong>.</li>
 </ol>
 <h3 id="getting-back-up">Getting Back Up</h3>
@@ -2016,10 +2016,39 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <h3 id="desperate">Desperate</h3>
 <p>You are <strong><span class="kw-neg">Down</span></strong> and still fighting. You are <a class="xref" href="#slowed">Slowed</a> 1, or increase your Slowed value by 1 (to a maximum of 3), while Desperate.</p>
 <ul>
-<li>If your Nonlethal damage reaches 50% of your Health Pool, you fall <strong>Unconscious</strong>.</li>
-<li>If you take any <strong>Lethal</strong> damage, check your Dominant Damage and become <strong>Dying</strong> or <strong>Shattered</strong> instead of Desperate.</li>
+<li><strong>If you take any Lethal damage,</strong> check your Dominant Damage and become <strong>Dying</strong> or <strong>Shattered</strong> instead of Desperate.</li>
+<li><strong>If Nonlethal damage takes your total to your full Grit or higher,</strong> choose again: fall Unconscious, or keep fighting. That damage asks for no Check.</li>
+<li><strong>While your Nonlethal damage is equal to or higher than your full Grit,</strong> make a Check at the end of each of your turns, and whenever you take more Nonlethal damage: a <span class="at-body">Body</span> Check if your Dominant Damage is Vigor, a <span class="at-mind">Mind</span> Check if it is Resolve. After the Check, you may choose to fall Unconscious.</li>
 </ul>
-<p><em>Example:</em> your Health Pool is 46, and you have 5 left: you have lost 28 to Lethal damage and 13 to Nonlethal damage. You take 5 Nonlethal damage and go <span class="kw-neg">Down</span> with 18 Nonlethal, which is under 23 (50%). You choose to fight on as <strong>Desperate</strong>. You then take 5 more Nonlethal damage, reaching 23, and fall <strong>Unconscious</strong>. Your 28 Lethal damage and all conditions remain.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Roll</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Tier 1</strong></td>
+<td>You fall <strong>Unconscious</strong>.</td>
+</tr>
+<tr>
+<td><strong>Tier 2</strong></td>
+<td>No effect.</td>
+</tr>
+<tr>
+<td><strong>Tier 3</strong></td>
+<td>No effect.</td>
+</tr>
+</tbody>
+</table></div>
+<p><em>Example:</em> Drak has 22 Vigor, 16 Grit and 12 Resolve. Swords have dealt him 28 Lethal Vigor damage, and a spell 12 Lethal Resolve damage: he has 10 Grit left.</p>
+<ol>
+<li>A club deals him 10 Nonlethal Vigor damage. He goes <span class="kw-neg">Down</span> with 10 Nonlethal damage, less than his full Grit of 16, and fights on as <strong>Desperate</strong>.</li>
+<li>The club deals him 6 more. His Nonlethal damage is now 16, his full Grit. He chooses to keep fighting.</li>
+<li>At the end of his turn he makes a <span class="at-body">Body</span> Check, as Vigor is his Dominant Damage. On a Tier 1 he falls <strong>Unconscious</strong>; he rolls a Tier 2 and stands.</li>
+<li>A sword deals him 5 Lethal damage. He is now <strong>Dying</strong> instead of Desperate, and rolls on the Dying Table.</li>
+</ol>
 <h3 id="dying">Dying</h3>
 <p>You are <a class="xref" href="#slowed">Slowed</a> 1, or increase your Slowed value by 1 (to a maximum of 3), while Dying.</p>
 <p>When you become Dying for the first time in an encounter, roll on the Dying Table. Then choose to <strong>collapse</strong> or <strong>keep fighting</strong>. If you become Dying again in the same encounter, don't roll: choose to collapse or keep fighting.</p>
@@ -2753,7 +2782,7 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 </tr>
 <tr>
 <td><a class="xref" href="#desperate"><strong>Desperate</strong></a></td>
-<td>You are <span class="kw-neg">Down</span> and still fighting (some Nonlethal damage, and a Nonlethal blow took you <span class="kw-neg">Down</span>): Slowed 1, or your Slowed value + 1 (at most 3).</td>
+<td>You are <span class="kw-neg">Down</span> and still fighting (a Nonlethal blow took you <span class="kw-neg">Down</span>, or your Nonlethal damage is at your full Grit or higher): Slowed 1, or your Slowed value + 1 (at most 3). At your full Grit or higher, a Check at the end of each of your turns and when you take Nonlethal damage: on a Tier 1, you fall Unconscious.</td>
 </tr>
 <tr>
 <td><a class="xref" href="#difficult-terrain"><strong>Difficult Terrain</strong></a></td>
