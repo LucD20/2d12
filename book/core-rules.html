@@ -1880,7 +1880,7 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <p>When healing brings any of the three above 0, you are no longer <span class="kw-neg">Down</span>: Desperate, Dying and Shattered end, and if you are Unconscious, you wake up at once.</p>
 <h3 id="npcs-going-down">NPCs Going Down</h3>
 <p>When an NPC goes <span class="kw-neg">Down</span>, they <strong>die</strong> if they have more Lethal damage, or fall <strong>Unconscious</strong> if they have more Nonlethal damage. If they are equal, the GM chooses.</p>
-<p>Whether their Vigor or their Resolve ran out first changes nothing. An NPC who surrenders or flees does so because the GM decides it, never because a number reached 0.</p>
+<p>It doesn't matter which ran out first, their Vigor or their Resolve. The GM decides if an NPC surrenders or flees.</p>
 <h3 id="dominant-damage">Dominant Damage</h3>
 <p>When you go <span class="kw-neg">Down</span>, your <strong>Dominant Damage</strong> is the one that ran out first: Vigor if your Vigor reached 0 before your Resolve, Resolve if it was the other way round. One that rose above 0 and ran out again counts from the last time. If the same damage took both to 0, the creature that goes <span class="kw-neg">Down</span> chooses.</p>
 <p>You know which Dominant Damage a creature has if you perceive them (Hidden is enough).</p>
@@ -2005,22 +2005,20 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <div class="callout example"><div class="ctitle">Example</div><p>Nick's party is three days from the nearest town, and he has <span class="kw-rally">1 Rally Point</span> left of his 6. They wall themselves into a dry cave and nothing finds them: after the rough Rest he has <span class="kw-rally">3 Rally Points</span>, no damage, and the <span class="at-body">Body</span> Wound he took yesterday. A second rough Rest the next day would give him nothing more (he is already at half); only a Rest in a safe place heals that Wound.</p></div>
 <h2 id="health-states">Health States</h2>
 <h3 id="bloodied">Bloodied</h3>
-<p>You are Bloodied while your Vigor is at 0. While you are Bloodied, your body falters: your <strong>Speed</strong> is lowered by 1 (to a minimum of 1).</p>
+<p>You are Bloodied while your Vigor is at 0. While you are Bloodied, your <strong>Speed</strong> is lowered by 1 (to a minimum of 1).</p>
 <h3 id="strained">Strained</h3>
-<p>You are Strained while your Resolve is at 0. While you are Strained, your mind frays: each Action you spend <a class="xref" href="#surge">Surge</a> on costs <strong>1 more Surge</strong>. It is 1 more for the whole Action, however many <a class="xref" href="#overcast">Overcast</a> stretches you buy, and an Action you spend no Surge on stays free of it.</p>
-<p>Bloodied and Strained end as soon as healing brings that number above 0: your Speed and your Surge costs go back at once. Actions and features use them too: a card's <strong>Bloodied</strong> and <strong>Strained</strong> lines (see <a class="xref" href="#effect-timing">Effect Timing</a>), or "when an ally becomes Bloodied".</p>
+<p>You are Strained while your Resolve is at 0. While you are Strained, each Action you spend <a class="xref" href="#surge">Surge</a> on costs <strong>1 more Surge</strong>, however many <a class="xref" href="#overcast">Overcast</a> stretches you buy. A spell you cast for no Surge still costs none.</p>
+<p>Bloodied and Strained end as soon as healing brings that number above 0. Actions and features use them too: a card's <strong>Bloodied</strong> and <strong>Strained</strong> lines (see <a class="xref" href="#effect-timing">Effect Timing</a>), or "when an ally becomes Bloodied".</p>
 <p>Every creature knows whether a creature they perceive is Bloodied or Strained: the GM says so when an NPC becomes either.</p>
 <h3 id="breaking-point">Breaking Point</h3>
-<p>The first time in an encounter that you become Bloodied, your body gives way: you fall <strong><a class="xref" href="#prone">Prone</a></strong>. The first time in an encounter that you become Strained, your mind slips: you are <strong><a class="xref" href="#dazed">Dazed</a> 1</strong>.</p>
+<p>The first time in an encounter that you become Bloodied, you fall <strong><a class="xref" href="#prone">Prone</a></strong>. The first time in an encounter that you become Strained, you are <strong><a class="xref" href="#dazed">Dazed</a> 1</strong>.</p>
 <ul>
 <li>It happens once the whole Action that dealt the damage is resolved.</li>
-<li>It doesn't happen if that damage took you <span class="kw-neg">Down</span>, if you dealt it to yourself, or if you are a <a class="xref" href="bestiary.html#minions">Minion</a>. That time doesn't count as your first.</li>
-<li><strong>Hurting yourself only delays it.</strong> If your own damage made you Bloodied, it happens the next time you take Vigor damage from anything else while you are still Bloodied. If your own damage made you Strained, the next Resolve damage does the same.</li>
-</ul>
-<div class="callout example"><div class="ctitle">Example</div><p>Lana's own spell takes her Resolve to 0. She is Strained, but not Dazed. A goblin then deals 3 Resolve damage to her, which lowers her Grit: now she is Dazed 1.</p></div>
-<ul>
 <li>If one Action makes you both, both happen.</li>
+<li>It doesn't happen if you are a <a class="xref" href="bestiary.html#minions">Minion</a>, if that damage took you <span class="kw-neg">Down</span>, or if you dealt it to yourself. That time doesn't count as your first.</li>
+<li>If your own damage made you Bloodied, you fall Prone the next time you take Vigor damage from anything else while you are still Bloodied. If your own damage made you Strained, you are Dazed 1 the next time you take Resolve damage from anything else while you are still Strained.</li>
 </ul>
+<div class="callout example"><div class="ctitle">Example</div><p>Lana's own spell takes her Resolve to 0. She is Strained, and she isn't Dazed yet. Then a goblin deals 3 Resolve damage to her, and she is Dazed 1.</p></div>
 <h3 id="desperate">Desperate</h3>
 <p>You are <strong><span class="kw-neg">Down</span></strong> and still fighting. You are <a class="xref" href="#slowed">Slowed</a> 1, or increase your Slowed value by 1 (to a maximum of 3), while Desperate.</p>
 <ul>
@@ -2899,7 +2897,7 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 </tr>
 <tr>
 <td><a class="xref" href="#exhausted"><strong>Exhausted</strong></a></td>
-<td>A condition with a value: less Speed, <span class="kw-bane">Banes</span> on all Rolls, less full Grit. With none left, you fall Unconscious.</td>
+<td>A condition with a value: less Speed, <span class="kw-bane">Banes</span> on all Rolls, less Grit. With no full Grit left, you fall Unconscious.</td>
 </tr>
 <tr>
 <td><a class="xref" href="#exploding-dice"><strong>Exploding</strong></a></td>

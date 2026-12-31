@@ -12,7 +12,7 @@ export function breakingKinds(words, { down = false, own = false, minion = false
 }
 /** Pure: the line's words, before its chips. late: the ones its own damage had put off. */
 export const breakingText = (name, kinds, late = []) => { const w = l => l.map(k => (k === "bloodied" ? "Bloodied" : "Strained")).join(" and ");
-  return `<b>${esc(name)}</b> ${[kinds.length ? `is ${w(kinds)} for the first time` : "", late.length ? `became ${w(late)} by their own damage, and is hurt again` : ""].filter(Boolean).join(", and ")}, a Breaking Point. Once the whole Action is resolved:`; };
+  return `<b>${esc(name)}</b> ${[kinds.length ? `is ${w(kinds)} for the first time` : "", late.length ? `is hurt again after becoming ${w(late)} by their own damage` : ""].filter(Boolean).join(", and ")}: a Breaking Point. Once the whole Action is resolved:`; };
 
 /** Pure: the ones its own damage put off ("?bloodied") that this hit sets off: still in that state, damage of that type, not its own, not Down. */
 export function breakingLate({ now = {}, words = [], hit = {}, down = false, own = false, flag = null, cid = "none" } = {}) {

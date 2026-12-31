@@ -750,7 +750,7 @@ export function ledger(inp0, st) {
     }));
     const picked = ov.rows.filter(r => r.on).map(r => r.name);
     const haveSurge = Math.max(0, Math.trunc(Number(inp.spell?.surge)) || 0);
-    out.push({ id: "overcast", title: "Overcast", openText: `${haveSurge} Surge available${inp.spell?.strained ? "; Strained: 1 more an Action" : ""}`, foldText: picked.length ? `${picked.join(", ")} (+${ov.extraSurge} Surge)` : "", right: ov.extraSurge ? `+${ov.extraSurge} Surge` : `${haveSurge} Surge`, lines: ovLines });
+    out.push({ id: "overcast", title: "Overcast", openText: `${haveSurge} Surge available${inp.spell?.strained ? ". Strained: 1 more an Action" : ""}`, foldText: picked.length ? `${picked.join(", ")} (+${ov.extraSurge} Surge)` : "", right: ov.extraSurge ? `+${ov.extraSurge} Surge` : `${haveSurge} Surge`, lines: ovLines });
   }
   if (v?.noTiers) {
     // the audit, R1-013 (book, Chapter 4): an Action with no roll and no Save switches Lethal and Nonlethal at no cost, when you use it

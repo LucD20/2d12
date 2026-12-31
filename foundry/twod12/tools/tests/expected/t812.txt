@@ -15,7 +15,7 @@ ok   Strained by its own damage, then 3 Resolve damage: [["?strained"],["straine
 ok   not: Vigor damage; its own again; the hit takes it Down; healed first; another encounter: [0,0,0,0,0]
 ok   then not again: [["?strained","strained"],0,0]
 ok   that hit undone: put off again; a smaller undo: no: [["?strained"],["?strained","strained"]]
-ok   the line: "Lana became Strained by their own damage, and is hurt again, a Breaking Point. Once the whole Action is resolved:"
+ok   the line: "Lana is hurt again after becoming Strained by their own damage: a Breaking Point. Once the whole Action is resolved:"
 --- Strained: an Action you spend Surge on costs 1 more, once
 ok   a spell with no cost: 0; with Carry 1, Strained 2; its own cost 2 (Strained's in it) and Carry: 3: [[0,""],[1,""],[0,""],[2,"Needs 1 Surge"],[3,""]]
 ok   with 1 Surge, a stretch needs 2 while Strained: [0,"Needs 2 Surge"]

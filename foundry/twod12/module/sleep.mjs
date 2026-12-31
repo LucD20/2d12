@@ -59,7 +59,7 @@ export async function setExhausted(actor, n) {
         showIcon: 2,
         flags: { [F]: { counter: "exhausted", value: n, baseName: "Exhausted", rules } },
         description:
-          "<p>Speed reduced by the value (minimum 1); the value as a penalty on all Rolls; the full Grit reduced by 3 times the value; with none left, Unconscious. Each Sleep reduces it by 2.</p>"
+          "<p>Speed lowered by the value (minimum 1), as many Banes on all your Rolls, and full Grit lowered by 3 times the value. With no full Grit left, you fall Unconscious. Each Sleep lowers the value by 2.</p>"
       }
     ]);
   }
@@ -118,7 +118,7 @@ export async function syncExhausted(actor) {
   if (out) {
     await actor.setFlag(F, "exhaustedOut", true);
     if (!cold) await actor.toggleStatusEffect("unconscious", { active: true });
-    return void (await post(actor, `<b>${esc(actor.name)}</b> is Exhausted ${actor.system.exhaustedNow} and has no full Grit left: <b>Unconscious</b>, and a Sleep starts. They can't wake up until their full Grit is above 0.`));
+    return void (await post(actor, `<b>${esc(actor.name)}</b> is Exhausted ${actor.system.exhaustedNow} and has no full Grit left. They fall <b>Unconscious</b>, start a Sleep, and can't wake up until their full Grit is above 0.`));
   }
   await actor.unsetFlag(F, "exhaustedOut");
   if (cold && !actor.system.atZero) { await actor.toggleStatusEffect("unconscious", { active: false }); await post(actor, `<b>${esc(actor.name)}</b> has Grit again and wakes up.`); }

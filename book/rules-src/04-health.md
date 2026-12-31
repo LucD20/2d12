@@ -74,7 +74,7 @@ When healing brings any of the three above 0, you are no longer Down: Desperate,
 
 When an NPC goes Down, they **die** if they have more Lethal damage, or fall **Unconscious** if they have more Nonlethal damage. If they are equal, the GM chooses.
 
-Whether their Vigor or their Resolve ran out first changes nothing. An NPC who surrenders or flees does so because the GM decides it, never because a number reached 0.
+It doesn't matter which ran out first, their Vigor or their Resolve. The GM decides if an NPC surrenders or flees.
 
 ### Dominant Damage
 
@@ -192,27 +192,27 @@ Far from anywhere safe, the party can take a **rough Rest** instead: a day (24 h
 
 ### Bloodied
 
-You are Bloodied while your Vigor is at 0. While you are Bloodied, your body falters: your **Speed** is lowered by 1 (to a minimum of 1).
+You are Bloodied while your Vigor is at 0. While you are Bloodied, your **Speed** is lowered by 1 (to a minimum of 1).
 
 ### Strained
 
-You are Strained while your Resolve is at 0. While you are Strained, your mind frays: each Action you spend [[Surge]] on costs **1 more Surge**. It is 1 more for the whole Action, however many [[Overcast]] stretches you buy, and an Action you spend no Surge on stays free of it.
+You are Strained while your Resolve is at 0. While you are Strained, each Action you spend [[Surge]] on costs **1 more Surge**, however many [[Overcast]] stretches you buy. A spell you cast for no Surge still costs none.
 
-Bloodied and Strained end as soon as healing brings that number above 0: your Speed and your Surge costs go back at once. Actions and features use them too: a card's **Bloodied** and **Strained** lines (see [[Effect Timing]]), or "when an ally becomes Bloodied".
+Bloodied and Strained end as soon as healing brings that number above 0. Actions and features use them too: a card's **Bloodied** and **Strained** lines (see [[Effect Timing]]), or "when an ally becomes Bloodied".
 
 Every creature knows whether a creature they perceive is Bloodied or Strained: the GM says so when an NPC becomes either.
 
 ### Breaking Point
 
-The first time in an encounter that you become Bloodied, your body gives way: you fall **[[Prone]]**. The first time in an encounter that you become Strained, your mind slips: you are **[[Dazed]] 1**.
+The first time in an encounter that you become Bloodied, you fall **[[Prone]]**. The first time in an encounter that you become Strained, you are **[[Dazed]] 1**.
 
 - It happens once the whole Action that dealt the damage is resolved.
-- It doesn't happen if that damage took you Down, if you dealt it to yourself, or if you are a [[Minions|Minion]]. That time doesn't count as your first.
-- **Hurting yourself only delays it.** If your own damage made you Bloodied, it happens the next time you take Vigor damage from anything else while you are still Bloodied. If your own damage made you Strained, the next Resolve damage does the same.
+- If one Action makes you both, both happen.
+- It doesn't happen if you are a [[Minions|Minion]], if that damage took you Down, or if you dealt it to yourself. That time doesn't count as your first.
+- If your own damage made you Bloodied, you fall Prone the next time you take Vigor damage from anything else while you are still Bloodied. If your own damage made you Strained, you are Dazed 1 the next time you take Resolve damage from anything else while you are still Strained.
 
 > [!example]
-> Lana's own spell takes her Resolve to 0. She is Strained, but not Dazed. A goblin then deals 3 Resolve damage to her, which lowers her Grit: now she is Dazed 1.
-- If one Action makes you both, both happen.
+> Lana's own spell takes her Resolve to 0. She is Strained, and she isn't Dazed yet. Then a goblin deals 3 Resolve damage to her, and she is Dazed 1.
 
 ### Desperate
 

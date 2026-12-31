@@ -38,7 +38,7 @@ say("not: Vigor damage; its own again; the hit takes it Down; healed first; anot
 const set = B.breakingWrote(put, "c", [], [], { late: ["strained"], before: 20 });
 say("then not again", [set.kinds, late({ flag: set }).length, B.breakingKinds(["Strained"], { cid: "c", flag: set }).length], [["?strained", "strained"], 0, 0]);
 say("that hit undone: put off again; a smaller undo: no", [B.breakingUndone(set, "c", [], 20).kinds, B.breakingUndone(set, "c", [], 22).kinds], [["?strained"], ["?strained", "strained"]]);
-say("the line", B.breakingText("Lana", [], ["strained"]).replace(/<[^>]+>/g, ""), "Lana became Strained by their own damage, and is hurt again, a Breaking Point. Once the whole Action is resolved:");
+say("the line", B.breakingText("Lana", [], ["strained"]).replace(/<[^>]+>/g, ""), "Lana is hurt again after becoming Strained by their own damage: a Breaking Point. Once the whole Action is resolved:");
 
 console.log("--- Strained: an Action you spend Surge on costs 1 more, once");
 const M = await import(ROOTURL + "module/magic.mjs"), elig = { spellRanks: { paths: [{ key: "fire", label: "Fire", rank: 1 }], schools: [{ key: "evocation", label: "Evocation", rank: 1 }] }, actorRanks: { paths: { fire: 3 }, schools: { evocation: 3 } }, pathSlots: 2, schoolSlots: 2 };
