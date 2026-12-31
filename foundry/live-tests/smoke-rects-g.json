@@ -1,1 +1,16 @@
-{}
+{
+ "#twod12-first": {"left": 300, "top": 60, "width": 980, "height": 720},
+ "#twod12-first .fs-pane": {"left": 300, "top": 120, "width": 980, "height": 600},
+ "#twod12-first .fs-status": {"left": 320, "top": 380, "width": 480, "height": 22},
+ "#twod12-first .fs-row": {"left": 310, "top": 410, "width": 490, "height": 38},
+ "#twod12-first .fs-row[data-row=\"autoAp\"]": {"left": 310, "top": 560, "width": 490, "height": 38},
+ "#twod12-first .fs-row[data-row=\"autoMovement\"]": {"left": 310, "top": 600, "width": 490, "height": 38},
+ "#twod12-first .fs-row[data-row=\"autoAp\"] .sw-tog i": {"left": 730, "top": 568, "width": 34, "height": 18},
+ "#twod12-first .fs-row[data-row=\"autoMovement\"] .sw-tog i": {"left": 730, "top": 608, "width": 34, "height": 18},
+ "#twod12-first .fs-ex video": {"left": 830, "top": 400, "width": 440, "height": 220},
+ "#twod12-first .sw-foot .go": {"left": 1190, "top": 735, "width": 70, "height": 30},
+ ".chat-log .follow": {"left": 1250, "top": 500, "width": 330, "height": 30},
+ ".chat-log .fl-line": {"left": 1255, "top": 505, "width": 320, "height": 22},
+ ".chat-log [data-twod12=\"byHand\"]": {"left": 1400, "top": 506, "width": 70, "height": 20},
+ ".chat-log [data-twod12=\"byHand\"] + [data-twod12=\"byHand\"]": {"left": 1475, "top": 506, "width": 90, "height": 20}
+}
