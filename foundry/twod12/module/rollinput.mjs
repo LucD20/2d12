@@ -18,10 +18,9 @@ import { cleanLabel, versionButtons } from "./cardview.mjs";
 import { spendCant, priceTail, timeWord } from "./price.mjs";
 import { versionCardLines } from "./cardlines.mjs";   // Pack CARD-ONE step 3
 import { scopeOfId } from "./rolldlg.mjs";   // P1b: the scope of a modifier id
-import { mapGate, inEncounter, escalationOf } from "./escalation.mjs";   // v0.0.854: the target's side, for the willing chip
+import { mapGate } from "./escalation.mjs";   // v0.0.854: the target's side, for the willing chip
 import { givesOn, actorMagicRanks, formatSpellRanks, isSpellAction, overcastOfAction, parseSpellRanksFull, spellEligibility, stretchMarks, classMagicPlan } from "./magic.mjs";
 import { plainEnrichers } from "./sheetmodel.mjs";
-import { stretchCap } from "./roundrules.mjs";
 import { overcastRanks, itemIdMarks, stretchesAsked } from "./rulequery.mjs";   // v0.0.939
 /** v0.0.945 (Lucas: Blood Bloom's stretch showed "@Condition[bleed"): a spell's Overcast with each text's buttons drawn (html), and what it gives each of its Tiers drawn (givesHtml: { tier: html }). */
 async function drawnOvercast(item) {
@@ -236,7 +235,6 @@ export async function rollDialogInput(c) {
       baseSurge: Math.max(0, Math.trunc(Number(c.surgeCost)) || 0),
       innate,
       elig: spellEligibility(actorRanks, parsed, { innate, pathOnly: !!classMagicPlan(actor?.items?.find?.(i => i.type === "class"))?.pathOnly, stretchRanks: overcastRanks(actor, item, actorRanks) }),
-      cap: stretchCap({ encounter: inEncounter(actor), npc: actor?.type === "npc", escalation: escalationOf(actor) ?? 0, round: globalThis.game?.combat?.round ?? 0 }),   // v0.0.937
       asked: stretchesAsked(actor, actionSlugOf(item)),   // v0.1.47: the stretches a rule asks about: choosing one reads the Action again (rollwindow.mjs)
       overcast: await drawnOvercast(item)
     };

@@ -41,7 +41,7 @@ console.log("--- 4. game.twod12.coreUi()");
 console.log("names Foundry doesn't have:", unknownNames("a { --button-text-color: var(--ui-ink); --gone-color: red; }", "button { --button-text-color: #fff; color: var(--button-text-color); }").join(), "| parts looked for:", Object.keys(PARTS).length);
 console.log("variables core.css sets:", new Set(decls.filter(d => d.p.startsWith("--")).map(d => d.p)).size);
 
-console.log("--- 5. What Lucas's V14 showed (v0.1.68)");
+console.log("--- 5. What Lucas's V14 showed (v0.1.69)");
 console.log("the players' box is styled past the scope, for the HUD carries it:", /html\.twod12-core #players > /.test(css), "| each rule there waits for the switch:", none([...css.slice(css.search(/\n}\s*\n\s*html\.twod12-core #players/) + 2).matchAll(/([^{}]+)\{/g)].map(m => m[1].trim()).filter(x => !x.startsWith("html.twod12-core #players"))));
 console.log("the writing tools:", /\.editor-menu \{ background: var\(--ui-band\)/.test(css), "| Classic's well is the part written in:", classic.includes(":is(#chat-message:not(prose-mirror), #chat-message > .editor-container)"));
 console.log("Classic's line only beside a list:", none(paint.filter(s => /#sidebar-content/.test(s) && !/\.expanded:not\(\.active-chat\)/.test(s))));

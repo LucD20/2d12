@@ -6,7 +6,7 @@
 
 > Wait, fighter is gone for weapon master (2026-12-30)
 
-The Fighter became the Weaponmaster on 2026-12-22 (`rules-backlog.md`). His "Improving basic actions doesnt make an interesting class" (2026-12-21) was about the Fighter before that: it is no verdict on the Weaponmaster. **Decided (Lucas, 2026-12-30: "Stay as is"): the Weaponmaster doesn't change.** Everything below is Claude's reading, kept only in case the class is opened again.
+The Fighter became the Weaponmaster on 2026-12-22 (`rules-backlog.md`). His "Improving basic actions doesnt make an interesting class" (2026-12-21) was about the Fighter before that: it is no verdict on the Weaponmaster. Everything below is Claude's reading.
 
 ## What the class has today, level 1
 

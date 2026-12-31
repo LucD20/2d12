@@ -45,7 +45,7 @@ if (S === "play") {
   document.body.insertAdjacentHTML("beforeend", `<div id="twod12-dock" class="twod12-dockwrap">${TD.dockHtml(TD.dockModel({ who: "Aveline", round: 2, ap: 3 }))}</div>`);
   CK.insertBar(document.querySelector("#chat")); await new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok))); TD.placeDock();
 }
-// v0.1.68: the players' box stands inside the HUD, as hud.mjs placePlayers puts it, over the party strip with nobody in it
+// v0.1.69: the players' box stands inside the HUD, as hud.mjs placePlayers puts it, over the party strip with nobody in it
 if (S === "play") { const HV = await import("../../twod12/module/hudview.mjs"); document.body.insertAdjacentHTML("beforeend", `<div class="twod12-hud is-strip" style="position:absolute;left:8px;bottom:6px;width:230px"><div class="hud-players"></div><div class="hud-main">${HV.partyStripHtml({ momentum: 0 })}</div></div>`); document.querySelector(".hud-players").append(document.querySelector("#players")); }
 TH.themeChatCards(document, THEME); TH.themePortals(document, THEME); TH.themeCoreMessages(document, LOOK !== "off", THEME);
 await document.fonts.ready; document.body.dataset.ready = "1";

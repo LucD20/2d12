@@ -11,13 +11,12 @@
 // Do: Roll the Saves and apply the damage.
 // Expect: An orc with a Tier 1 takes the damage and gets Lingering without another click. An orc with a Tier 2 or 3 doesn't get it.
 // Run on the whole system started (_x-d.mjs): the real roll window, the area placed by a click on the map, the real Save card, its own buttons.
-// The setup's "enough Surge" needs more than Surge: in a fight a PC spends at most its Escalation level - 1 on stretches (roundrules.mjs stretchCap), so 3 or more.
 import { bench, check, needsEyes, done, F } from "./_x-d.mjs";
 const T = await bench(), K = T.K;
 const kaela = K.actor("Kaela (level 1)"), orcs = ["Orc one", "Orc two", "Orc three"].map(name => K.actor("Orc Warrior", { name }));
 await kaela.update({ "system.magic": { paths: { fire: 2 }, schools: { evocation: 1 } } });
 await T.fight([kaela, 2, 2], [orcs[0], 6, 2], [orcs[1], 7, 2], [orcs[2], 7, 3]);
-await kaela.update({ "system.escalation": 3, "system.surge": 4 });
+await kaela.update({ "system.escalation": 1, "system.surge": 4 });
 T.aim(kaela, ...orcs);
 
 const line = w => w.element.querySelector('[data-act="overcast"][data-kind="path"]')?.closest(".rd-line"), tier = (w, n) => K.text([...w.element.querySelectorAll(".rdc-l")].map(e => e.outerHTML).find(h => K.text(h).startsWith(`Tier ${n}`)));

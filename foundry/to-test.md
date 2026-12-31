@@ -119,7 +119,7 @@ Expect: The head has a bronze line. The fields, tick boxes, sliders and tabs are
 Do: Open **Aveline (level 1)** and 2d12 Settings beside them.
 Expect: Both look as they did in v0.1.59.
 
-### core-ui-classic · v0.1.68 · Foundry's interface in Classic
+### core-ui-classic · v0.1.69 · Foundry's interface in Classic
 Setup: Look on Classic, Foundry's color schemes on Dark.
 Do: Look at the same bars, then open Configure Settings and a journal page.
 Expect: Bronze and leather like the sheet's, on Foundry's bars and windows too. The page itself stays easy to read.

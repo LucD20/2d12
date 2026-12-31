@@ -473,6 +473,8 @@ An Action whose card says **Escalation N** can be used only while your Escalatio
 
 **dE**, the **Escalation die**, is a die with twice your Escalation's sides, **at least a d4**: a d4 at Escalation 1 and 2, a d6 at 3, a d8 at 4, a d10 at 5 and a d12 at 6. It never explodes. A card writes how many to roll: "2dE" at Escalation 3 is 2d6. It is the Escalation of the creature using the card, when they roll.
 
+**[E]** is the Escalation itself, as a number: "1 + [E] more damage" at Escalation 3 is 4 more. It is read as dE is: from the creature using the card, when they roll.
+
 ### Momentum
 
 **Momentum** is the edge your party builds over an expedition: a number from **0 to 4** that the whole party shares. Each of you starts an encounter at Escalation 1 + Momentum, so at 5 at most.

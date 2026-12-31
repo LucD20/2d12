@@ -19,7 +19,7 @@ a popped-out one stays: chat-message themed theme-light
 --- 4. game.twod12.coreUi()
 names Foundry doesn't have: --gone-color | parts looked for: 10
 variables core.css sets: 100
---- 5. What Lucas's V14 showed (v0.1.68)
+--- 5. What Lucas's V14 showed (v0.1.69)
 the players' box is styled past the scope, for the HUD carries it: true | each rule there waits for the switch: yes
 the writing tools: true | Classic's well is the part written in: true
 Classic's line only beside a list: yes
