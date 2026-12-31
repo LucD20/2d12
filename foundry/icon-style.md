@@ -4,7 +4,7 @@ Lucas on the Build tab mockup's pictures: "Oh nice, these items look quite cool.
 
 **Where they are:** the art `foundry/twod12/tools/icon-art.mjs`; `node tools/gen-card-icons.mjs` writes `foundry/twod12/icons/cards/<slug>.svg`; `tools/content.mjs` gives each card its icon by name (packs, NPCs, pregens). A card with no art keeps its old Foundry icon.
 
-**How a batch goes:** drawn by an agent on the Fable model, on a sheet in `foundry/mockups/icon-sheets/` first. Lucas reviews the sheet. Only then the art moves to `icon-art.mjs` and into a version.
+**How a batch goes:** drawn by an agent on Opus at high effort (CLAUDE.md, the mockups' rule), on a sheet in `foundry/mockups/icon-sheets/` first. Lucas reviews the sheet. Only then the art moves to `icon-art.mjs` and into a version.
 
 ## The rules
 

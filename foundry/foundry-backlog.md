@@ -504,7 +504,8 @@ A new one goes in t637's `KNOWN`, red on purpose, until its fix takes its line o
 - [x] **(v0.0.909: gone, with Party 1's other Combat Talents; Strong Back fills the slot)** **Weapon Infusion** wasn't in Ragde's Skill Talent slot.
 - [x] **(v0.0.907: the icons of the sheets)** 83 cards and 32 conditions ("Add all icons").
 - [x] **(v0.0.919: A, a hairline between rows and under the stats, 24 px pictures; the windows too)** **Dividers and smaller pictures on the Build tab** (Lucas, 2026-12-22: "Build A at 24 px"). Mockup: `foundry/mockups/build-dividers/`.
-- [ ] **More icons:** Basic Actions (32), Weapon Techniques (10), the NPCs' cards: on a sheet first.
+- [ ] **More icons (202: Basic Actions, spells, classes, folk, weapons, armor, NPC cards, Features, Talents, Sour Milk): drawn, waiting for Lucas on `mockups/icon-sheets-2/`.** To build once approved: move `art-final.json` into `tools/icon-art.mjs`, run `gen-card-icons.mjs`; `content.mjs` `paint` takes weapons, armor, classes and folk too; the pictures in `module/basic-data.mjs` and `fists.mjs`; aliases: Raised Shield (Raise Shield), Anointed in Ash (Anoint in Ash), Feinted (Feint).
+- [x] **(v0.1.83)** An effect shows its card's painted picture (Fireblood and 30 more).
 - [x] **(v0.0.905: the Magic step in creation; v0.0.907: in the Choices window)** Paths and Schools, then their spells.
 - [x] **(v0.0.908: only in the Magic step, 4 spells each as the book says)** A caster picked spells twice (Lucas: "Only magic step").
 - [x] **(v0.0.909: Burning Ground added)** **Kaela knew 2 spells;** the fourth waits for one more spell of Fire 1 and Evocation 1.
