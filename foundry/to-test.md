@@ -15,7 +15,23 @@ the first of these that fits:
 3. **Watch** (`## Watch: who`): what shows itself when that creature acts in a playtest. The bar never asks about it: Lucas opens it from the List
    and reports only what looks wrong. **Claude closes it:** after a playtest where that creature did it and Lucas reported nothing about it,
    delete the test and say so in the review.
-4. **With players** (`## With players`): what needs a second client or Dice So Nice; for a day when someone is connected.
+4. **With players** (`## Run 1: First sign in
+
+Setup: Any world, loaded with this version as the GM.
+
+### first-sign-in · v0.1.49 · The first sign in window
+Do: Load the world.
+Expect: The window opens by itself about 2 seconds after the world is ready, after any question about updating the sheets. The three loops play. The level picked fits your present settings.
+Do: Switch AP off, then Movement off.
+Expect: The example at the right changes to that switch, on its Off side. "2 changed" shows above the list.
+Do: Press Next, pick Classic, then play each sound.
+Expect: The whole interface turns Classic at once, and each Play button is heard.
+Do: Press Finish and load the world again.
+Expect: It doesn't open. 2d12 Settings shows what you picked.
+Do: In a fight, use an Action, then drag a token through an enemy's space.
+Expect: The Action takes no AP. The drag goes through and spends nothing.
+
+## With players`): what needs a second client or Dice So Nice; for a day when someone is connected.
 
 **How Claude keeps it** (`foundry/twod12/tools/build-checklist.mjs` builds `foundry/twod12/checklist.json` from this file; t268 fails when they
 differ):
@@ -38,7 +54,7 @@ differ):
 ## With players
 
 ### live-run-player · v0.1.30 · The live runner's parts for a second screen
-Setup: A new, empty world of this version (Dice So Nice may be off), no fight begun, and a Script macro with the text of `foundry/live-tests/macro.js`. Make a user with the role Player and log it in from another browser or a private window. Keep the GM's tab in front.
+Setup: A new, empty world of this version (Dice So Nice may be off), no fight begun, and a Script macro with the text of `foundry/live-tests/macro.js`. Press Finish on the First sign in window on each screen. Make a user with the role Player and log it in from another browser or a private window. Keep the GM's tab in front.
 Do: Run the macro, press "Com jogador" and do what it asks on each screen.
 Expect: 2 short parts: the Initiative window with its four Attributes, and the guitar on the player's side. The report has a line for each, to paste to Claude.
 Do: In the chat, put the mouse on a button like "Pressed 1".

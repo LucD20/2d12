@@ -4,6 +4,7 @@
 // keeps one button that opens it (the rows are taken out of Foundry's form on ready; if that fails, settingsui.mjs's accordions still show them).
 // The pure part (the rows, the presets, the HTML) takes plain objects, so tools/tests/t553.mjs runs it without Foundry.
 import { SETTINGS_GROUPS, settingsWindowState } from "./settingsui.mjs";
+import { LEVELS } from "./autolevel.mjs";
 
 const F = "twod12";
 const ApplicationV2 = globalThis.foundry?.applications?.api?.ApplicationV2;
@@ -18,7 +19,7 @@ export const GM_ONLY_KEYS = ["timeBar"];
 export const PRESETS = {
   world: [
     { id: "hide", label: "Hide numbers from players", set: { hideEnemyDefenses: true, hideTargetDetails: true, rollDialogStats: "gm" } },
-    { id: "auto", label: "Full automation", set: { autoApplyDamage: true, enforceHands: true, reactionTimerOn: true } },
+    ...LEVELS.map(l => ({ id: l.id, label: l.name, set: l.set })),   // v0.1.49: the first sign in's levels (it was one, "Full automation")
     { id: "def", label: "Defaults", defaults: true }
   ],
   client: [
@@ -173,14 +174,28 @@ export function windowHtml(st) {
 
 // ---- Foundry -----------------------------------------------------------------------------------------------------------------------------
 
-const regOf = key => {
+export const regOf = key => {
   const s = game.settings.settings.get(`${F}.${key}`);
   if (s) return s;
   const m = game.settings.menus?.get?.(`${F}.${key}`);
   return m ? { ...m, menu: true } : null;
 };
 const mayWorld = () => { try { return game.user.can?.("SETTINGS_MODIFY") ?? game.user.isGM; } catch (e) { return !!game.user?.isGM; } };
-const read = key => { try { return game.settings.get(F, key); } catch (e) { return undefined; } };
+export const readSetting = key => { try { return game.settings.get(F, key); } catch (e) { return undefined; } };
+
+/** Write the rows whose value changed (cur) and read them back into saved. Returns { reload: one of them needs it, failed: the rows not saved (each warned) }. */
+export async function saveRows(rows, cur, saved) {
+  let reload = false; const failed = [];
+  for (const r of rows.filter(x => isUnsaved(x, cur, saved))) {
+    try { await game.settings.set(F, r.key, cur[r.key]); saved[r.key] = plainValue(r, readSetting(r.key)); if (r.reload) reload = true; }
+    catch (e) { failed.push(r); console.warn("twod12 | settings window: could not save", r.key, e); ui.notifications?.warn?.(`${r.name}: not saved.`); }
+  }
+  return { reload, failed };
+}
+export async function askReload() {
+  const { pickConfirm } = await import("./pickwindow.mjs");
+  if (await pickConfirm({ title: "2d12 Settings", text: "Reload the page?", note: "A setting you saved takes effect after a reload.", confirm: "Reload now", cancel: "Later" })) globalThis.location?.reload();
+}
 
 export class SettingsWindow extends (ApplicationV2 ?? class {}) {
   static DEFAULT_OPTIONS = { id: "twod12-settings", classes: ["twod12", "t12-setwin"], window: { title: "2d12 Settings", resizable: true }, position: { width: 900, height: 720 } };
@@ -189,7 +204,7 @@ export class SettingsWindow extends (ApplicationV2 ?? class {}) {
     super(o);
     this.rows = buildRows(regOf);
     this.saved = {};
-    for (const r of this.rows) if (r.kind !== "menu") this.saved[r.key] = plainValue(r, read(r.key));
+    for (const r of this.rows) if (r.kind !== "menu") this.saved[r.key] = plainValue(r, readSetting(r.key));
     this.cur = { ...this.saved };
     this.st = { tab: mayWorld() ? "world" : "client", group: "", preset: "", filter: "" };
   }
@@ -248,16 +263,10 @@ export class SettingsWindow extends (ApplicationV2 ?? class {}) {
   async _save() {
     const gm = mayWorld();
     const todo = this.rows.filter(r => (r.who !== "world" || gm) && isUnsaved(r, this.cur, this.saved));
-    let reload = false;
-    for (const r of todo) {
-      try { await game.settings.set(F, r.key, this.cur[r.key]); this.saved[r.key] = plainValue(r, read(r.key)); if (r.reload) reload = true; }
-      catch (e) { console.warn("twod12 | settings window: could not save", r.key, e); ui.notifications?.warn?.(`${r.name}: not saved.`); }
-    }
+    const { reload } = await saveRows(todo, this.cur, this.saved);
     this.cur = { ...this.cur, ...Object.fromEntries(todo.map(r => [r.key, this.saved[r.key]])) };
     this.render();
-    if (!reload) return;
-    const { pickConfirm } = await import("./pickwindow.mjs");
-    if (await pickConfirm({ title: "2d12 Settings", text: "Reload the page?", note: "A setting you saved takes effect after a reload.", confirm: "Reload now", cancel: "Later" })) globalThis.location?.reload();
+    if (reload) await askReload();
   }
 }
 

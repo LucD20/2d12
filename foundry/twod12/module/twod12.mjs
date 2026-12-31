@@ -99,12 +99,15 @@ import * as HUD from "./hud.mjs";
 import { WEAPON_DOC } from "./weaponprops.mjs";
 import { registerSettingsUi } from "./settingsui.mjs";
 import { registerSettingsWindow, openSettingsWindow } from "./settingswin.mjs";
+import { registerAutomationSettings } from "./autolevel.mjs";
+import { registerFirstSignIn, openFirstSignIn } from "./firstsignin.mjs";
 
 Hooks.once("init", () => {
   try { registerExplodingDice(); } catch (e) { console.warn("twod12 | exploding dice", e); }   // v0.0.407: a die written with ! (explode.mjs)
   growable(CONFIG.ui?.combat);   // v0.1.26: the popped-out Combat window
   try { registerTheme(); } catch (e) { console.warn("twod12 | theme", e); }
   try { registerSettingsUi(); } catch (e) { console.warn("twod12 | settings UI", e); }
+  try { registerAutomationSettings(); registerFirstSignIn(); } catch (e) { console.warn("twod12 | first sign in", e); }   // v0.1.49: AP, movement and Reactions by hand; the first sign in window
   try { registerSettingsWindow(); } catch (e) { console.warn("twod12 | settings window", e); }   // v0.0.801: the 2d12 Settings window
   try { HUD.registerHudSettings(); HUD.registerHud(); globalThis.__twod12Hud = HUD; } catch (e) { console.warn("twod12 | HUD", e); }   // v0.0.376 (STYLE-2): the HUD   // v0.0.369 (STYLE-1): dark (the default) or light, on <html>
   registerReactionSettings();   // v0.0.272 (pack RX): the Reactions message's auto-skip timer
@@ -205,6 +208,7 @@ Hooks.once("init", () => {
   });
   CONFIG.Combat.documentClass = TwoD12Combat;
   game.twod12 = {
+    firstSignIn: () => openFirstSignIn(),   // v0.1.49: opens it again
     settingsWindow: () => openSettingsWindow(),   // v0.0.801: the 2d12 Settings window
     dockInfo: () => import("./turndock.mjs").then(m => m.dockInfo()),   // v0.0.363: where the Turn Breakdown and its button went
     rulerTrace: () => import("./rulertrace.mjs").then(m => m.rulerTrace()),   // v0.1.6: what each square of a drag was priced, and why
@@ -338,7 +342,7 @@ Hooks.once("init", () => {
   game.settings.register("twod12", "diceSoNiceOff", { scope: "world", config: false, type: Boolean, default: false });   // v0.0.766: Dice So Nice switched off once per world   // v0.0.696: Dice So Nice switched on once per world alongside Quick Insert
   game.settings.register("twod12", "rollAnim", { name: "Roll animation", hint: "The dice fly to a bar at the bottom; a click or Space skips it.", scope: "client", config: true, type: Boolean, default: false });   // v0.0.763 (Lucas: "disable dice so nice and the animation by default, just so tests are faster"): off until switched on
   game.settings.register("twod12", "fastDiceDefaults2", { scope: "client", config: false, type: Boolean, default: false });   // v0.0.763: the two switched off once per client
-  game.settings.register("twod12", "triggerCallouts", { name: "Trigger callouts", hint: "When a Reaction, a Passive or Escalation triggers: a card at the left edge and a ping on its token.", scope: "client", config: true, type: Boolean, default: true });
+  game.settings.register("twod12", "triggerCallouts", { name: "Trigger callouts", hint: "When a Reaction, a Passive or Escalation triggers: a card above the HUD and a ping on its token.", scope: "client", config: true, type: Boolean, default: true });
   game.settings.register("twod12", "diagonalsApplied", { scope: "world", config: false, type: Boolean, default: false });
   game.settings.register("twod12", "unlockPacks", { name: "Keep the system's compendiums unlocked", hint: "A system update rebuilds them and loses any edit.", scope: "world", config: true, type: Boolean, default: true, onChange: () => import("./basic.mjs").then(m => m.unlockSystemPacks()) });   // v0.0.191
   game.settings.register("twod12", "tokenDefaultsV215", { scope: "world", config: false, type: Boolean, default: false });   // v0.0.215: core token rotation off, once

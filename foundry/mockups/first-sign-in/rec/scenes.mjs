@@ -257,7 +257,7 @@ const level = big => ({ size: big ? [560, 320] : [300, 262], ms: 7600, async mak
     if (v === "full") { await wait(80); await K.hurt(orc, { bodyLethal: 7 }); await wait(500); await K.give(orc, "Pressed", { value: 2 }); await P.to(rest, 500); }
     else {
       await wait(350); const ap = $('[data-twod12="ccApply"]'); await P.to(ap, 600); await wait(150); await P.click(ap); K.repost(li, c); await K.hurt(orc, { bodyLethal: 7 });
-      await wait(300); const chip = $(".cc-out a.twod12-inline, a.twod12-inline, .twod12-inline"); await P.to(chip, 550); await wait(150); await P.click(chip); await K.give(orc, "Pressed", { value: 2 });
+      await wait(300); await K.give(orc, "Pressed", { value: 2 });   // no switch for conditions yet: they land with the damage
       if (v === "none") { const plate = $(".tp"), r = plate.getBoundingClientRect(), fl = document.createElement("div"); await P.to(plate, 550, .5, .7); fl.id = "twod12-apfloat"; fl.innerHTML = '<button type="button" data-tc="apminus">&minus;</button><span class="af-lbl">AP</span><button type="button" data-tc="applus">+</button>'; fl.style.cssText = `display:flex;position:absolute;z-index:60;left:${r.left + r.width / 2 - 45}px;top:${r.bottom + 3}px`; K.stage.append(fl); const m = fl.querySelector("button"); await P.to(m, 300); for (const n of [3]) { await wait(200); await P.click(m); av.f.ap = n; await strip(cmb, at); } }
       else await P.to(rest, 500);
     }

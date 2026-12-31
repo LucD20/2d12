@@ -36,9 +36,8 @@ The system's own modules and stylesheets draw the chat cards, Combat Strip, HUD 
 
 - **Layout A** (Lucas, 2026-12-31: "A"). The HUD's heart and brain beside the bar: built in the system, v0.1.48.
 
-## To decide
+- **Built in v0.1.49** (Lucas: "All look good, as recommended"): `twod12/module/firstsignin.mjs`; `rec/real.mjs` clicks through the built one. It starts from the world's own values (Full on a new one, Skip off), with six switches: the three that had a setting, and AP, Movement, Offer Reactions. A second GM sees only Me. The levels are in the Quick setup too. The level loops were filmed again: conditions land with the damage at every level, as they do today.
 
-- Three switches have a setting today (`autoApplyDamage`, `reactionTimerOn`, `enforceHands`); the other nine need one, and a way to turn their automation off. Which come first?
-- The level a new world starts on, if the GM presses Later. Today's defaults are Damage on, Free hand on, Skip off: none of the three levels.
-- Does a second GM see the Table step, or only the first one to finish it?
-- "Full automation" in the settings window's Quick setup: should it become these three levels?
+## Left
+
+- Six switches: Boons and Banes, Conditions and Effects, Bloodied / Strained / Down, Turn start and end, Escalation, Auras and Zones. Their loops are in `media/`.

@@ -12,6 +12,7 @@
 import { moveRulesFor } from "./move.mjs";
 import { spaceSplit } from "./movearea.mjs";
 import { combatantOf } from "./combat.mjs";
+import { moveAuto } from "./autolevel.mjs";   // v0.1.49: movement kept by hand: Foundry's own route
 
 const F = "twod12";
 const MAX_NODES = 200000;
@@ -258,7 +259,7 @@ export function registerPathfinding() {
       const plain = () => original.call(this, waypoints, options);
       try {
         const c = options?.constrainOptions;
-        if (!on() || !squareGrid() || c?.ignoreWalls || !Array.isArray(waypoints) || waypoints.length < 2 || moduleRoutes()) return plain();
+        if (!on() || !moveAuto() || !squareGrid() || c?.ignoreWalls || !Array.isArray(waypoints) || waypoints.length < 2 || moduleRoutes()) return plain();
         if (game.user?.isGM && game.keyboard?.isModifierActive?.("Alt")) return plain();   // the Alt drag: Forced Movement goes straight (v0.0.350)
       } catch (e) { return plain(); }
       // V14's contract: { result, promise, cancel }, the route computed at once (lucd20-automations v0.28.3: a promise alone kept Foundry's line)

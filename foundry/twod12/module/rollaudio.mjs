@@ -2,9 +2,12 @@
 // Zero external audio assets; respects twod12.combatSfx and Foundry's core.globalInterfaceVolume (matching impactfx.mjs).
 
 const F = "twod12";
-let audioCtx = null;
+let audioCtx = null, sample = false;
+/** v0.1.49: the first sign in window's samples sound even with this player's sounds off. */
+export const sampling = on => { sample = !!on; };
 
 function sfxEnabled() {
+  if (sample) return true;
   try { return globalThis.game?.settings?.get?.(F, "combatSfx") !== false; }
   catch (e) { return true; }
 }
