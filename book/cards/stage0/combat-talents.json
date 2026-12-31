@@ -434,19 +434,6 @@
    "foundry": {
     "img": "icons/svg/sword.svg",
     "folder": "Talents (playtest)",
-    "trigger": {
-     "moment": "stateChange",
-     "when": [
-      "self:own-turn",
-      "user:is:self",
-      "source:direct",
-      "source:trait:melee",
-      "source:trait:strike",
-      "target:enemy",
-      "target:becomes:down"
-     ]
-    },
-    "reactsTo": "self",
     "automation": "silver",
     "automationNote": "the Advance 2 button and the Basic Attack button. By hand: use it when your [Melee, Strike] Action puts an enemy Down on your turn, and the 1 Surge is paid on use.",
     "version": {
