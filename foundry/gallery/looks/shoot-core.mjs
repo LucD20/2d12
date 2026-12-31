@@ -19,9 +19,11 @@ const contrast = () => { const lin = x => { x /= 255; return x <= 0.03928 ? x / 
     let g = [75, 72, 65]; for (const c of layers.reverse()) g = over(c, g); const f = over(px(getComputedStyle(e).color), g), a = lum(f), b = lum(g), r = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
     if (r < 4.5) out.push(`${r.toFixed(2)} "${e.textContent.trim().slice(0, 25)}" ${e.tagName.toLowerCase()}.${e.getAttribute("class") ?? ""}`); }
   return [...new Set(out)]; };
-const shots = {}, low = [], moved = [], leaks = [], jobs = [];
+const shots = {}, low = [], moved = [], leaks = [], off = [], jobs = [];
 for (const s of ["play", "lists"]) for (const theme of ["dark", "light"]) for (const look of ["off", "modern", "classic"]) jobs.push(async () => { const key = `${s}-${theme}-${look}`, pg = await open(`core.html?s=${s}&look=${look}&theme=${theme}`);
-  await pg.waitForTimeout(200); shots[key] = { png: (await pg.screenshot()).toString("base64"), boxes: await pg.evaluate(boxes) }; if (look !== "off") low.push(...(await pg.evaluate(contrast)).map(x => `${key} ${x}`)); await pg.close(); });
+  await pg.waitForTimeout(200); shots[key] = { png: (await pg.screenshot()).toString("base64"), boxes: await pg.evaluate(boxes) }; 
+  if (s === "play") { const b = await pg.evaluate(() => ["#chat .chat-message", ".twod12-timebar", ".twod12-dock"].map(q => { const r = document.querySelector(q).getBoundingClientRect(); return [r.left, r.right]; })); if (b.some(x => Math.abs(x[0] - b[0][0]) > 0.5 || Math.abs(x[1] - b[0][1]) > 0.5)) off.push(`${key} messages ${b[0]} | clock ${b[1]} | dock ${b[2]}`); }
+  if (look !== "off") low.push(...(await pg.evaluate(contrast)).map(x => `${key} ${x}`)); await pg.close(); });
 jobs.push(async () => { const pg = await open("core.html?s=play&look=modern&theme=dark&win=light"); low.push(...(await pg.evaluate(contrast)).map(x => `dark table, light windows ${x}`)); shots.mixed = { png: (await pg.screenshot()).toString("base64") }; await pg.close(); });
 // ours: the live pages of looks/ and looks/rest/, with core.css put first and Foundry's stand-in under it, the class off, then on
 const PROPS = ["color", "backgroundColor", "backgroundImage", "borderTopColor", "borderTopWidth", "borderRadius", "boxShadow", "fontFamily", "fontSize", "width", "height", "accentColor", "outlineColor"];
@@ -42,5 +44,5 @@ for (const s of ["play", "lists"]) for (const t of ["dark", "light"]) { for (con
   for (const l of ["off", "modern", "classic"]) { const pg = await browser.newPage(); await pg.setContent(`<body style="margin:0"><img src="data:image/png;base64,${shots[`${s}-${t}-${l}`].png}">`); await (await pg.$("img")).screenshot({ path: `${HERE}/shots/core-${s}-${t}-${l}.jpg`, type: "jpeg", quality: 86 }); await pg.close(); } }
 { const pg = await browser.newPage(); await pg.setContent(`<body style="margin:0"><img src="data:image/png;base64,${shots.mixed.png}">`); await (await pg.$("img")).screenshot({ path: `${HERE}/shots/core-mixed.jpg`, type: "jpeg", quality: 86 }); await pg.close(); }
 const say = (t, l) => console.log(`${t}: ${l.length}${l.length ? `\n  ${l.sort().slice(0, Number(process.env.MAX) || 40).join("\n  ")}` : ""}`);
-say("text under 4.5:1", low); say("boxes of Foundry's that grew or shrank (over 3 px)", moved); say(`elements of ours that core.css changes (of ${seen})`, leaks);
+say("text under 4.5:1", low); say("the clock or the Turn dock off the messages' edges", off); say("boxes of Foundry's that grew or shrank (over 3 px)", moved); say(`elements of ours that core.css changes (of ${seen})`, leaks);
 await browser.close(); server.close(); if (leaks.length || moved.length) process.exitCode = 1;

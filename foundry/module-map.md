@@ -24,6 +24,7 @@ A new, renamed or deleted file: `node tools/maps.mjs` adds or drops its line (a 
 - `catalog.mjs`: `game.twod12.catalog()`: every option of the world and the compendiums, as links
 - `perf.mjs`: `game.twod12.perfInfo()`: what keeps running on this client, to read a slow table
 - `trace.mjs`: the debug record kept in memory for a playtest's Fail report
+- `chatedges.mjs`: the left and right edges of the chat's messages, for the time bar and the Turn dock (v0.1.61)
 - `clock.mjs`: the World Clock: its window, its quick bar and moving the time
 
 ## Rolls and their windows

@@ -13,6 +13,7 @@
 import { eotWord, roundsSaid } from "./fxrules.mjs";   // v0.1.21
 import { esc, perFrame } from "./util.mjs";
 import { ICON } from "./ticker.mjs";
+import { chatEdges, alignTimeBars } from "./chatedges.mjs";   // v0.1.61
 import { hudTopAt } from "./hudtop.mjs";
 import { TWOD12 } from "./config.mjs";
 import { orderName } from "./sitnames.mjs";
@@ -323,14 +324,15 @@ export function placeDock() {
   dock.classList.remove("floating");
   dock.style.display = "";
   const r = form.getBoundingClientRect();
-  dock.style.left = `${Math.round(r.left)}px`;
-  dock.style.width = `${Math.round(r.width)}px`;
+  const e = chatEdges(form.closest("#sidebar") ? document.getElementById("chat") : document.getElementById("chat-notifications"), form) ?? r;   // v0.1.61: the messages' edges, not the input's block
+  dock.style.left = `${e.left}px`;
+  dock.style.width = `${e.right - e.left}px`;
   dock.style.bottom = `${Math.round(window.innerHeight - r.top + 4)}px`;
   const hgt = Math.ceil(dock.getBoundingClientRect().height + 8);
   padLog(form.closest("#sidebar") ? hgt : 0);
   liftNotes(form, form.closest("#sidebar") ? 0 : hgt);
 }
-const placeSoon = perFrame(placeDock);
+const placeSoon = perFrame(() => { alignTimeBars(); placeDock(); });
 // v0.0.937: the areas the input moves between (and the input's block itself) watched for their size: a redraw places the strip again
 const watched = new WeakSet();
 let areaRO = null;
@@ -450,6 +452,7 @@ export function registerTurnDock({ pendingSteps: ps } = {}) {
   // v0.0.363: the dock follows the chat input (the sidebar opened, closed or on another tab, the window resized)
   // v0.0.937: a second late try (V14 moves the input after the tab's animation), and the areas it moves between watched for their size
   for (const h of ["collapseSidebar", "changeSidebarTab", "renderSidebar", "renderChatLog", "controlToken"]) Hooks.on(h, () => { placeSoon(); setTimeout(placeDock, 450); setTimeout(placeDock, 1200); watchAreas(); });   // v0.0.597: controlToken (the HUD under a floating dock shows or hides)
+  Hooks.on("renderChatMessageHTML", placeSoon);   // v0.1.61: the first message, or the scroll bar it brings, moves the column's edge
   if (typeof window !== "undefined") window.addEventListener("resize", placeSoon);
   if (typeof document !== "undefined") watchAreas();
   // v0.0.364: Foundry redraws the chat's buttons on its own (a part of the chat, the input moving to the floating area): watch for them.

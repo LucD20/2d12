@@ -220,7 +220,7 @@ html.look-classic #twod12-apfloat .af-lbl { color: var(--cl-name-2); }
 html.look-classic #twod12-apfloat .af-sep { background: var(--cl-brz); }
 
 /* ---------------------------------------------------------------- 15. The Turn dock and the end-of-turn card (chrome.css 2) */
-html.look-classic .twod12-dock.tt { border-color: transparent; border-radius: 0; border-image: var(--art-rim-hud) 7 / 4px / 3px stretch; box-shadow: 0 3px 10px var(--cl-drop); }
+html.look-classic .twod12-dock.tt { border-color: transparent; border-radius: 0; border-image: var(--art-rim-hud) 7 / 4px / 0 stretch; box-shadow: 0 3px 10px var(--cl-drop); }
 html.look-classic .twod12.chat.turnend.tt { border-color: var(--cl-brz); border-left-color: var(--cl-brz-hi); border-radius: 0; box-shadow: inset 1px 1px 0 var(--cl-i-hi), inset -1px -1px 0 var(--cl-i-lo); }
 html.look-classic .twod12.tt .tt-hd { background: var(--clr-nameplate); box-shadow: var(--clr-band-sh); }
 html.look-classic .twod12.tt .tt-hd .tt-ttl { color: var(--cl-name); text-shadow: 0 1px 0 var(--cl-edge); }
@@ -370,7 +370,7 @@ html.look-classic .t12-setwin .sw-foot .sw-count, html.look-classic .t12-setwin 
 
 /* ---------------------------------------------------------------- 23. The drawers and the bars on the map (chrome.css 3, overlays.css 1 to 5) */
 /* each small panel: a bronze rim; its head, where it has one, the leather band */
-html.look-classic :is(.twod12-toolbox, #token-hud .status-effects.twod12-statuspal, .twod12-zonetip, .twod12-timebar, #twod12-lightpop, .twod12-lightpop, .twod12-linebar, .twod12-fxtip) { border-color: transparent; border-radius: 0; border-image: var(--art-rim-hud) 7 / 4px / 3px stretch; }
+html.look-classic :is(.twod12-toolbox, #token-hud .status-effects.twod12-statuspal, .twod12-zonetip, #twod12-lightpop, .twod12-lightpop, .twod12-linebar, .twod12-fxtip) { border-color: transparent; border-radius: 0; border-image: var(--art-rim-hud) 7 / 4px / 3px stretch; }
 html.look-classic .twod12-toolbox .tbx-head { background: var(--clr-nameplate); border-bottom-color: var(--cl-edge); box-shadow: var(--clr-band-sh); }
 html.look-classic .twod12-toolbox .tbx-head :is(.tbx-ttl, .tbx-ttl i) { color: var(--cl-name); text-shadow: 0 1px 0 var(--cl-edge); }
 html.look-classic .twod12-toolbox .tbx-head .tbx-close { color: var(--cl-name-2); }
@@ -410,6 +410,8 @@ html.look-classic .twod12-linebar kbd { background: var(--clr-well); border-colo
 html.look-classic .twod12-linebar.twod12-leanbar .lb-corners button.lb-corner.on .nm { color: var(--ui-ink); }
 html.look-classic .twod12-linebar.twod12-leanbar .lb-corners button.lb-corner.dim kbd { color: var(--ui-mute); }
 html.look-classic .twod12-linebar .lb-ic { color: var(--cl-lab); }
+/* v0.1.61: on the messages' edges: the rim stays inside its box (the Turn dock's too, section 15) */
+html.look-classic .twod12-timebar { border-color: transparent; border-radius: 0; border-image: var(--art-rim-hud) 7 / 4px / 0 stretch; }
 html.look-classic .twod12-timebar .tb-time { color: var(--cl-lab); }
 html.look-classic :is(#twod12-lightlevel, #twod12-lightpop) .lb-track { border-color: var(--cl-edge); border-radius: 0; box-shadow: inset 0 2px 2px rgba(0,0,0,.35); }
 html.look-classic :is(#twod12-lightlevel, #twod12-lightpop) .lb-text { background: var(--clr-well); border-color: var(--clr-well-bd); border-radius: 1px; box-shadow: var(--clr-down); }

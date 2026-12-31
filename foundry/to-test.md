@@ -123,6 +123,14 @@ Expect: Bronze and leather like the sheet's, on Foundry's bars and windows too. 
 Do: Right-click an actor in the sidebar and hover a few entries.
 Expect: The menu has the same paint, and the entry under the mouse stands out.
 
+### chat-edges · v0.1.61 · The clock and the Turn dock on the chat's edges
+Do: As the GM, open the chat with a few messages in it and look at the clock above them.
+Expect: Its left and right sides are in line with the messages.
+Do: Start a combat with Aveline and one enemy, and look at Aveline's Turn dock.
+Expect: Both its sides are in line with the messages too.
+Do: Change the look to Classic in 2d12 Settings.
+Expect: Both are still in line with the messages.
+
 ### core-ui-switch · v0.1.60 · Light, and the switch
 Do: Set both of Foundry's color schemes to Light and look at each part in both looks.
 Expect: Light panels with dark words everywhere, the chat's messages too.

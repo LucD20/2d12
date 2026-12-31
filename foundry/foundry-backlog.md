@@ -9,6 +9,7 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 ## FOUNDRY'S OWN INTERFACE (2026-12-31, `pack-core-theme`; how: `twod12/styles/STYLE-MAP.md` section 8)
 
 - [x] **(v0.1.60: `styles/core.css`, Modern and Classic, the switch "Style Foundry's interface", `game.twod12.coreUi()`)** Foundry's interface in the system's look (`mockups/core-theme/build-plan.md`).
+- [x] **(v0.1.61: `chatedges.mjs`; t805)** The clock over the chat was narrower than the messages, and the Turn dock stuck out at the left (Lucas, 2026-12-31).
 - [ ] Correct the variable names V14 changed, from what `game.twod12.coreUi()` prints in Lucas's Foundry (the names were read in V13).
 - [ ] Not styled: notifications and the pause mark (their colors mean something, or sit on the map), the token's and tiles' HUDs, the setup screens (a system's styles don't load there), modules' own colors.
 

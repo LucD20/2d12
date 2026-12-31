@@ -37,5 +37,13 @@ const config = win("scene-config sheet", "map", "Configure Scene", `<nav class="
 const menu = `<nav id="context-menu" class="themed theme-${THEME}" style="right:310px;top:220px"><ol>${[["eye", "View Character Art"], ["edit", "Configure Ownership", 1], ["copy", "Duplicate"], ["trash", "Delete"]].map(([i, t, h]) => `<li class="context-item${h ? " hov" : ""}">${ic(i)}<span>${t}</span></li>`).join("")}</ol></nav>`;
 const tip = `<aside id="tooltip" style="right:352px;top:128px">Actors</aside><ol id="notifications"><li class="notification success">The scene was saved.</li></ol>`;
 document.body.insertAdjacentHTML("afterbegin", `<div id="interface">${left}${hotbar}${sidebar}</div>${S === "lists" ? journal + config + menu + tip : settings + dialog}`);
-TH.themeChatCards(document, THEME); TH.themeCoreMessages(document, LOOK !== "off", THEME);
+// v0.1.61: the real time bar and Turn dock, placed by the real code. The message box's block is wider than the messages at the left, as in Lucas's Foundry
+if (S === "play") {
+  globalThis.foundry ??= {}; globalThis.CONFIG = { time: {} }; globalThis.game = { user: { isGM: true }, time: { worldTime: 36000 }, settings: { get: () => true } }; globalThis.ui = {};
+  const TD = await import("../../twod12/module/turndock.mjs"), CK = await import("../../twod12/module/clock.mjs");
+  const block = document.createElement("div"), ctls = document.querySelector("#chat .chat-controls"); ctls.before(block); block.append(ctls, document.querySelector("#chat .chat-form")); block.style.marginLeft = "-5px";
+  document.body.insertAdjacentHTML("beforeend", `<div id="twod12-dock" class="twod12-dockwrap">${TD.dockHtml(TD.dockModel({ who: "Aveline", round: 2, ap: 3 }))}</div>`);
+  CK.insertBar(document.querySelector("#chat")); await new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok))); TD.placeDock();
+}
+TH.themeChatCards(document, THEME); TH.themePortals(document, THEME); TH.themeCoreMessages(document, LOOK !== "off", THEME);
 await document.fonts.ready; document.body.dataset.ready = "1";

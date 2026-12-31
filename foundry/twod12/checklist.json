@@ -212,6 +212,28 @@
      "rev": 1
     },
     {
+     "id": "chat-edges",
+     "v": "v0.1.61",
+     "title": "The clock and the Turn dock on the chat's edges",
+     "steps": [
+      {
+       "do": "As the GM, open the chat with a few messages in it and look at the clock above them.",
+       "expect": "Its left and right sides are in line with the messages."
+      },
+      {
+       "do": "Start a combat with Aveline and one enemy, and look at Aveline's Turn dock.",
+       "expect": "Both its sides are in line with the messages too."
+      },
+      {
+       "do": "Change the look to Classic in 2d12 Settings.",
+       "expect": "Both are still in line with the messages."
+      }
+     ],
+     "do": "As the GM, open the chat with a few messages in it and look at the clock above them. Start a combat with Aveline and one enemy, and look at Aveline's Turn dock. Change the look to Classic in 2d12 Settings.",
+     "expect": "Its left and right sides are in line with the messages. Both its sides are in line with the messages too. Both are still in line with the messages.",
+     "rev": 1
+    },
+    {
      "id": "core-ui-switch",
      "v": "v0.1.60",
      "title": "Light, and the switch",
