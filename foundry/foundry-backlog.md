@@ -9,7 +9,8 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 ## FIRST SIGN IN (2026-12-31, `mockups/first-sign-in/`)
 
 - [x] **(v0.1.50: `firstsignin.mjs`, `autolevel.mjs`)** The window, the three levels, and switches for AP, Movement and Offer Reactions.
-- [ ] **Six switches left:** Boons and Banes, Conditions and Effects, Bloodied / Strained / Down, Turn start and end, Escalation, Auras and Zones. Each needs a setting and one gate in its automation; then the level texts and `ALWAYS_TEXT` change.
+- [x] **(v0.1.52: `byhand.mjs`, `autolevel.mjs handStates`)** Conditions and Effects; Bloodied, Strained and Down.
+- [ ] **Four switches left:** Boons and Banes, Turn start and end, Escalation, Auras and Zones. Each needs a setting and one gate in its automation; then the level texts and `ALWAYS_TEXT` change.
 
 ## PACK-ZENITH PARSER BACKLOG (2026-12-29, holistic audit)
 

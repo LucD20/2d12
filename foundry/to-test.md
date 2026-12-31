@@ -15,23 +15,7 @@ the first of these that fits:
 3. **Watch** (`## Watch: who`): what shows itself when that creature acts in a playtest. The bar never asks about it: Lucas opens it from the List
    and reports only what looks wrong. **Claude closes it:** after a playtest where that creature did it and Lucas reported nothing about it,
    delete the test and say so in the review.
-4. **With players** (`## Run 1: First sign in
-
-Setup: Any world, loaded with this version as the GM.
-
-### first-sign-in · v0.1.50 · The first sign in window
-Do: Load the world.
-Expect: The window opens by itself about 2 seconds after the world is ready, after any question about updating the sheets. The three loops play. The level picked fits your present settings.
-Do: Switch AP off, then Movement off.
-Expect: The example at the right changes to that switch, on its Off side. "2 changed" shows above the list.
-Do: Press Next, pick Classic, then play each sound.
-Expect: The whole interface turns Classic at once, and each Play button is heard.
-Do: Press Finish and load the world again.
-Expect: It doesn't open. 2d12 Settings shows what you picked.
-Do: In a fight, use an Action, then drag a token through an enemy's space.
-Expect: The Action takes no AP. The drag goes through and spends nothing.
-
-## With players`): what needs a second client or Dice So Nice; for a day when someone is connected.
+4. **With players** (`## With players`): what needs a second client or Dice So Nice; for a day when someone is connected.
 
 **How Claude keeps it** (`foundry/twod12/tools/build-checklist.mjs` builds `foundry/twod12/checklist.json` from this file; t268 fails when they
 differ):
@@ -50,6 +34,35 @@ differ):
 - The names: the compendium's PCs Aveline (Paladin, Smite), Durgan (Paladin, Lay On Hands), Sylwen (Archer, Quick Shots), Kaela (Sorcerer, Fire Bloodline, since v0.0.604;
   she was the Strafe Archer), Tobin (Scoundrel, Get Under Its Skin and Heckle, since v0.0.678), Party 1 (since v0.0.786, armor since v0.0.893: Durnik Hearthguard, Paladin;
   Thaugrim, Weaponmaster (was the Fighter until v0.0.936); Tirza, Witch; Ragde, Kineticist); the NPCs Goblin Sneak, Orc Warrior, Grave Wisp, Ogre Chieftain, and since v0.0.836 the Ash Cult (Ash Acolyte, Ash Priest, Pyre Guard, Ash Templar) and the Wolf.
+
+## Run 1: First sign in
+
+Setup: Any world, loaded with this version as the GM.
+
+### first-sign-in · v0.1.52 · The first sign in window
+Do: Load the world.
+Expect: The window opens by itself about 2 seconds after the world is ready, after any question about updating the sheets. The three loops play. The level picked fits your present settings.
+Do: Switch AP off, then Movement off.
+Expect: The example at the right changes to that switch, on its Off side. "2 changed" shows above the list.
+Do: Press Next, pick Classic, then play each sound.
+Expect: The whole interface turns Classic at once, and each Play button is heard.
+Do: Press Finish and load the world again.
+Expect: It doesn't open. 2d12 Settings shows what you picked.
+Do: In a fight, use an Action, then drag a token through an enemy's space.
+Expect: The Action takes no AP. The drag goes through and spends nothing.
+
+### conditions-by-hand · v0.1.52 · Conditions, Bloodied and Down by hand
+Setup: **Aveline (level 1)** and an **Orc Warrior** in a fight. In 2d12 Settings, switch off "Conditions and Effects" and "Bloodied, Strained and Down".
+Do: Hit the Orc Warrior with Thwart Cut and apply the damage.
+Expect: The orc has no Pressed. Under the card: "Orc Warrior: Pressed 2".
+Do: Click that "Pressed 2" twice.
+Expect: The orc is Pressed 2, once. The line shows a check.
+Do: Deal the orc damage past its Vigor, then past its whole Health Pool.
+Expect: No Bloodied, no skull, no Down window.
+Do: Set Bloodied from the token's palette.
+Expect: The token, the sheet and the HUD say Bloodied.
+Do: Switch "Bloodied, Strained and Down" on again.
+Expect: The orc's sheet and HUD say Down, from the damage it has.
 
 ## With players
 

@@ -1,4 +1,6 @@
 // Inline rolls for chat, descriptions and card text:
+import { giveFx, holdChip, GIVES } from "./byhand.mjs";   // v0.1.52
+import { conditionsAuto } from "./autolevel.mjs";
 import { tokenPic } from "./tokenpic.mjs";   // v0.0.956: a token's picture at its size
 import { expireOnUse, collectBonuses, extraChoices } from "./bonus.mjs";   // v0.0.458
 import { slugOf, actionSlugOf, testTerm } from "./facts.mjs";   // v0.0.771 (P1): a chip's Action
@@ -1048,6 +1050,8 @@ export async function runAfter(text, ctx = {}, { side = "" } = {}) {
     // v0.0.360: down:yes: only the targets that are Down now (the damage is applied before the chain runs); it replaces the Effect mode "when the target is Down"
     if (cfg.down !== undefined) { const kept = []; for (const t of targets ?? []) { let a = null; try { const d = await fromUuid(t.uuid); a = d?.documentName === "Actor" ? d : (d?.actor ?? null); } catch (e) { a = null; } if (!!(t.down ?? a?.system?.atZero) === cfg.down) kept.push(t); } targets = kept; if (!targets.length) continue; }
     if (cfg.tier || cfg.crit) { targets = (targets ?? []).filter(t => t.tier === undefined ? true : (!cfg.tier || (ctx.save ? (Number(t.tier) || 0) <= cfg.tier : (Number(t.tier) || 0) >= cfg.tier)) && (!cfg.crit || t.crit)); if (!targets.length) continue; }
+    // v0.1.52: with "Conditions and Effects" off, what a chain gives by itself waits for a click (byhand.mjs); a step clicked on the card is a click
+    if (ctx.byItself && GIVES.has(m[1]) && !conditionsAuto()) { try { await holdChip(m[1], m[2], { ...ctx, targets, message: ctx.message ?? ctx.held ?? null }, cfg, m[3] ?? ""); } catch (e) { console.warn("twod12 | a held chip", e); } continue; }
     try { await handleInline(m[1], cfg, { ...ctx, targets, message: ctx.message ?? null }); } catch (e) { console.error("twod12 | after the damage", e); }
   }
 }
@@ -1406,17 +1410,16 @@ export const tierEffectChips = text => { const s = String(text ?? ""), mi = s.se
  * one creature's Save, everyone's and the Resolve button, so none of them leaves a kind out. Their origin is the Action's user.
  * Returns the names it gave: { effects, chips }.
  */
-export async function giveSaveTier(cfg, tier, actor) {
+export async function giveSaveTier(cfg, tier, actor, msg = null) {
   // v0.0.950 (Lucas, n883: "It didnt show her picture (to identify the hex) and extend didnt work"): what a Save gives keeps its cause, as an attack's does
   const cause = { actionName: cfg.source ?? "", tier, ap: cfg.ap ?? null, traits: [...(cfg.actionTraits ?? [])] };
   const text = cfg.tiers[`t${tier}`], uuids = [...new Set([...parseParts(text).uuids, ...(cfg.fx?.[`t${tier}`] ?? [])])], effects = [], given = [];
   if (uuids.length) {
-    await applyEffects(uuids, [actor.uuid], { ...originInfo(cfg.actorUuid ?? ""), ...echoRounds(cfg.echo), ...safeOnly(cfg.safe), cause });
-    for (const u of uuids) effects.push((await fromUuid(u))?.name ?? "?");
+    if (await giveFx(uuids, [actor.uuid], { ...originInfo(cfg.actorUuid ?? ""), ...echoRounds(cfg.echo), ...safeOnly(cfg.safe), cause }, null, { msg })) for (const u of uuids) effects.push((await fromUuid(u))?.name ?? "?");
   }
   const chips = chipsNow(saveTierChips(text), cfg.answered), user = chips.length && cfg.actorUuid ? await Promise.resolve(fromUuid(cfg.actorUuid)).catch(() => null) : null;
   for (const chip of chips) {
-    try { await applyConditionChip(chip, { targets: [{ uuid: actor.uuid, name: actor.name }], actor: user, cause, echo: cfg.echo ?? 0, safe: !!cfg.safe }); given.push(chip.match(/\{([^}]*)\}/)?.[1] || chip.match(/^@\w+\[([^|\]]*)/)[1]); } catch (e) { console.warn("twod12 | a Tier's condition or Effect", e); }
+    try { await applyConditionChip(chip, { targets: [{ uuid: actor.uuid, name: actor.name }], actor: user, cause, echo: cfg.echo ?? 0, safe: !!cfg.safe, held: msg }); if (conditionsAuto()) given.push(chip.match(/\{([^}]*)\}/)?.[1] || chip.match(/^@\w+\[([^|\]]*)/)[1]); } catch (e) { console.warn("twod12 | a Tier's condition or Effect", e); }
   }
   return { effects, chips: given };
 }
@@ -1459,6 +1462,10 @@ export async function runTierMove(text, ctx = {}) {
   return true;
 }
 export async function applyConditionChip(chip, ctx = {}) {
+  if (!ctx.zone && !conditionsAuto()) {   // v0.1.52 (zone: an area's own, given with the square)
+    const h = String(chip).match(/^@(Condition|Effect|Boon)\[([^\]]*)\]/);
+    if (h) { const cfg = parseInline(h[1], h[2]); return holdChip(h[1], h[2], { ...ctx, message: ctx.held ?? ctx.message ?? null }, cfg); }
+  }
   const b = String(chip).match(/^@Boon\[([^\]]*)\]/);
   if (b) return handleInline("Boon", parseInline("Boon", b[1]), ctx);
   const ef = String(chip).match(/^@Effect\[([^\]]*)\]/);   // v0.0.683: a no-damage Tier's Effect (Feint's Boon)
@@ -1921,7 +1928,7 @@ export async function retargetSave(msg) {
   try { await writeSaveCard(msg, st); } catch (e) { return ui.notifications.warn("Only the author of this card or the GM can change its targets."); }
   if (fresh.length) {
     let actor = null; try { actor = st.cfg?.actorUuid ? await fromUuid(st.cfg.actorUuid) : null; } catch (e) { actor = null; }
-    try { await runAfter(st.chain.chips, { actor, targets: fresh.map(r => ({ uuid: r.uuid, name: r.name })), attrVal: st.chain.attrVal ?? null, message: msg, source: st.chain.source ?? "" }); }
+    try { await runAfter(st.chain.chips, { actor, targets: fresh.map(r => ({ uuid: r.uuid, name: r.name })), attrVal: st.chain.attrVal ?? null, message: msg, byItself: true, source: st.chain.source ?? "" }); }
     catch (e) { console.warn("twod12 | the Save card's chain after a retarget", e); }
   }
 }
@@ -2031,7 +2038,7 @@ export async function saveRollAll(msg) {
     if (st.cc) {
       chk.dcLabel = "DC";
       const r = ccRowOf(chk, actor.name, row.uuid, TWOD12.attributes[key]);
-      if (!comps.length) await giveSaveTier(cfg, chk.tier, actor);
+      if (!comps.length) await giveSaveTier(cfg, chk.tier, actor, msg);
       const result = { total: chk.total, tier: chk.tier, row: r, ccComps: comps.map(c => ({ pool: c.pool, sub: c.sub, nl: c.nl, total: c.total, formula: c.formula, dice: c.dice, kind: c.kind ?? "D" })), tierDmg: shared || needsRoll(comps) ? null : comps };
       if (game.user.isGM || msg.isAuthor) await storeSaveResult(msg.id, idx, result);
       else game.socket.emit("system.twod12", { type: "saveResult", messageId: msg.id, idx, result });
@@ -2105,7 +2112,7 @@ async function saveRollInner(msg, idx) {
   if (st.cc) {   // v0.0.283: the new Save card: the result is drawn on the card; the damage waits for its Damage button (effects with no damage land now)
     chk.dcLabel = "DC";
     const r = ccRowOf(chk, actor.name, row.uuid, TWOD12.attributes[key]);
-    if (!comps.length) await giveSaveTier(cfg, chk.tier, actor);   // v0.0.418 (playtest 5): with damage, they ride on the Damage button when it lands
+    if (!comps.length) await giveSaveTier(cfg, chk.tier, actor, msg);   // v0.0.418 (playtest 5): with damage, they ride on the Damage button when it lands
     const result = { total: chk.total, tier: chk.tier, crit: !!chk.crit, row: r, ccComps: comps.map(c => ({ pool: c.pool, sub: c.sub, nl: c.nl, total: c.total, formula: c.formula, dice: c.dice, kind: c.kind ?? "D" })), tierDmg: shared || needsRoll(comps) ? null : comps };   // v0.0.784: crit, the saver's own (Q4)
     if (game.user.isGM || msg.isAuthor) await storeSaveResult(msg.id, idx, result);
     else game.socket.emit("system.twod12", { type: "saveResult", messageId: msg.id, idx, result });
@@ -2116,7 +2123,7 @@ async function saveRollInner(msg, idx) {
   let dealt = null;   // v0.0.320: Resist / Weak / Immune; v0.0.432: the riders happen whatever damage is dealt (Ch. 1 Riders)
   if (comps.length) { dealt = await dealDamageEx(actor, comps, { tick: { tier: chk.tier, save: true, action: msg?.id ?? "" } }); bits.push(dealt.text); amount = comps.reduce((s, c) => s + c.total, 0); }   // the Bestiary's rebuild: a Minion's ticks by its own Save
   bits.push(...parts.texts); extras.push(...parts.texts);
-  for (const n of (await giveSaveTier(cfg, chk.tier, actor)).effects) { bits.push(`\u2726 ${n}`); extras.push(`\u2726 ${n}`); }
+  for (const n of (await giveSaveTier(cfg, chk.tier, actor, msg)).effects) { bits.push(`\u2726 ${n}`); extras.push(`\u2726 ${n}`); }
   const tip = `${TWOD12.attributes[key]} ${sgn(mod)}${chk.adj ? `, modifier ${sgn(chk.adj)}` : ""}: 2d12 ${chk.d1.join("+")} + ${chk.d2.join("+")}${chk.bo ? `, +${chk.bo} Boon${chk.bo === 1 ? "" : "s"}` : ""}${chk.ba ? `, \u2212${chk.ba} Bane${chk.ba === 1 ? "" : "s"}` : ""}${chk.five ? `, 5 b/b: ${chk.five === "favored" ? "Favored" : "Doomed"}` : ""}${chk.doubles ? ", doubles" : ""} = ${chk.total} vs DC ${dc} (${saveLabels(dc)[chk.tier - 1]})${comps.length ? `. Damage: ${comps.map(c => `${c.formula} [${c.dice.map(d => d.results.join("+")).join(" ")}] = ${c.total}`).join("; ")}` : ""}`;
   const result = {
     total: chk.total, tier: chk.tier, crit: !!chk.crit, tip, dmg: bits.join("; "), amount, extra: extras.join("; "), tierDmg: shared ? null : comps,
