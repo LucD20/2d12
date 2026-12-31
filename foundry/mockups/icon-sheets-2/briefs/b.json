@@ -1,0 +1,140 @@
+{
+ "Arc Lightning": {
+  "type": "action",
+  "category": "Spell",
+  "text": "traits :[ chain , focus , power , ranged , spell , strike ], flavor : A jagged arc leaps from one foe to the next, snapping back up your arm if you force it farther."
+ },
+ "Backdraft": {
+  "type": "action",
+  "category": "Spell",
+  "text": "traits :[ area , focus , power , save , spell ], flavor : You clap the fire down in front of you and let it throw you clear."
+ },
+ "Briar Snare": {
+  "type": "action",
+  "category": "Spell",
+  "text": "traits :[ area , focus , power , spell , sustained ], flavor : Thorny vines erupt from the soil and tighten around anyone who tries to pull free."
+ },
+ "Brittle Frost": {
+  "type": "action",
+  "category": "Spell",
+  "text": "traits :[ focus , power , save , spell , woven ], flavor : Pale rime creeps over iron and hide alike until the next blow cracks it open."
+ },
+ "Death's Reprieve": {
+  "type": "action",
+  "category": "Spell",
+  "text": "traits :[ power , spell ], reactionKind : interrupt , triggerText : An Action's damage would bring the target's total damage to their Health Pool or more. , flavor : A cold hand catches their spirit at the threshold and shoves it back into their chest."
+ },
+ "Earth Uppercut": {
+  "type": "action",
+  "category": "Spell",
+  "text": "traits :[ power , spell , strike ], description : Special: Ignores Low Cover. , flavor : A slab of stone erupts from below to catch your foe under the chin."
+ },
+ "Eclipse": {
+  "type": "action",
+  "category": "Spell",
+  "text": "traits :[ focus , power , spell ], reactionKind : interrupt , triggerText : The target would cast a spell you notice, other than as a Reaction, that you can Counter. , flavor : You hook a strand of their casting and yank it off course."
+ },
+ "False Omen": {
+  "type": "action",
+  "category": "Spell",
+  "text": "traits :[ focus , illusion , phantom , power , save , spell ], flavor : A rapid cascade of visions of their own ruin fractures their nerve."
+ },
+ "Flash Flood": {
+  "type": "action",
+  "category": "Spell",
+  "text": "traits :[ area , power , spell ], flavor : Freezing water wells up from the ground, drowning embers and biting at anyone knocked down."
+ },
+ "Grave Toll": {
+  "type": "action",
+  "category": "Spell",
+  "text": "traits :[ focus , power , save , spell ], flavor : A hollow bell rings in their chest, sapping their breath, and yours if you strike it too hard."
+ },
+ "Hoarfrost": {
+  "type": "action",
+  "category": "Spell",
+  "text": "traits :[ focus , power , ranged , spell , strike ], description : Special: Prone's Bane doesn't apply to this Action. If the target is Prone or Immobilized, or the ground they stand on is Difficult Terrain for them (not from Darkness, a creature's space or a condition), use the damage in parentheses. , flavor : Frost snaps across their boots and bites harder when they can't keep their footing."
+ },
+ "Hollow Siphon": {
+  "type": "action",
+  "category": "Spell",
+  "text": "traits :[ focus , power , save , spell , woven ], flavor : A cold gray thread drinks the vigor from their wounds and wraps it around you like a shroud."
+ },
+ "Mirror Flicker": {
+  "type": "action",
+  "category": "Spell",
+  "text": "traits :[ focus , illusion , power , save , spell , visual ], reactionKind : interrupt , triggerText : The target uses a [Strike] Action against you or an ally. , flavor : For a heartbeat the mark stands a pace to the left, and the blade chases the ghost."
+ },
+ "Phantom Double": {
+  "type": "action",
+  "category": "Spell",
+  "text": "traits :[ focus , illusion , power , spell , visual ], flavor : A shimmering twin steps out of your shadow, blade raised and eyes locked on your foe."
+ },
+ "Rime Barrier": {
+  "type": "action",
+  "category": "Spell",
+  "text": "traits :[ area , focus , power , spell ], flavor : A ridge of jagged, waist-high ice erupts from the ground with a sharp crack."
+ },
+ "Root Anchor": {
+  "type": "action",
+  "category": "Spell",
+  "text": "traits :[ focus , power , spell , sustained ], flavor : Tough pale roots twine up your boots and brace your stance against the floor."
+ },
+ "Shatter Spear": {
+  "type": "action",
+  "category": "Spell",
+  "text": "traits :[ focus , power , ranged , spell , strike ], flavor : A lance of clear ice drives through your foe and bursts into a fan of shards behind them."
+ },
+ "Slipstream": {
+  "type": "action",
+  "category": "Spell",
+  "text": "traits :[ area , focus , power , spell , sustained ], flavor : A narrow corridor of rushing air carries allies forward and shoves foes off balance."
+ },
+ "Stone Aegis": {
+  "type": "action",
+  "category": "Spell",
+  "text": "traits :[ power , spell ], reactionKind : interrupt , triggerText : An enemy's [Strike] Action would damage the target. , flavor : A slab of rough stone snaps up from the floor to catch the blow."
+ },
+ "Twin Sigils": {
+  "type": "action",
+  "category": "Spell",
+  "text": "traits :[ focus , power , spell ], flavor : Two pale rings of starlight burn into the floor, folding the space between them."
+ },
+ "Veil Wall": {
+  "type": "action",
+  "category": "Spell",
+  "text": "traits :[ area , focus , illusion , power , spell , sustained , visual ], flavor : A solid-looking curtain of stone or mist rises where nothing stands, fooling eye and foot alike."
+ },
+ "Wind Ward": {
+  "type": "action",
+  "category": "Spell",
+  "text": "traits :[ focus , power , spell , sustained ], flavor : A brisk ring of crosswinds coils around you, knocking arrows off their line."
+ },
+ "Afterglow": {
+  "type": "effect",
+  "text": "description : The creature sheds Bright light in a 2 Emanation (Dim light 2 more) and is Vulnerable 1, for 1 round (Smite's Afterglow)."
+ },
+ "Ash Catches": {
+  "type": "effect",
+  "text": "description : Lingering [V] 1d4 Fi (Bo/In): the ash of Anoint in Ash caught fire. At the end of each of your turns, you take 1d4 Fire Vigor damage; Shake Off ends it."
+ },
+ "Cinder Mantle": {
+  "type": "effect",
+  "text": "description : Guard equal to 2 + your Power Modifier (1 round). It ends when that Guard is gone, or when you gain a higher Guard than it from another effect."
+ },
+ "Fire Gate": {
+  "type": "effect",
+  "text": "description : Your Fire Gate is active (Channel Elements): you can use Heat Haze. It ends at the end of the encounter or when you switch Gates."
+ },
+ "Shimmering Heat": {
+  "type": "effect",
+  "text": "description : While you are inside Heat Shimmer: whenever you spend AP on an Action on your turn during which you don't leave your square, you take [V] 2 Fi after it resolves."
+ },
+ "Stoked": {
+  "type": "effect",
+  "text": "description : Stoke is readied: your next [Fire, Spell] Action this turn deals [V] 1d8! Fi more for each Fireblood stack you have, and the stacks are spent. Unused by the end of your turn, you lose 1 stack."
+ },
+ "Thrown Off": {
+  "type": "effect",
+  "text": "description : The Action you are using takes 1 Bane (Pressure) on its roll for each 1 of this Effect's value, or its targets gain that many Boons on their Saves against it."
+ }
+}

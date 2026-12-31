@@ -141,3 +141,5 @@ export function iconSvg([a, b, art], { size = 128 } = {}) {
 }
 /** The card's icon path, or "" when it isn't drawn yet. */
 export const iconOf = name => (name in ART ? `systems/twod12/icons/cards/${slug(name)}.svg` : "");
+/** v0.1.83: an effect's icon: its own, else its card's ("Quick Study (Lowest Defense)" is Quick Study's), or "". */
+export const effectIconOf = name => iconOf(name) || iconOf(String(name).replace(/ \([^)]*\)$/, ""));

@@ -1,0 +1,146 @@
+{
+ "Cleave Through": {
+  "type": "action",
+  "category": "Combat Talent",
+  "text": "traits :[], reactionKind : trigger , triggerText : On your turn, your [Melee, Strike] Action puts an enemy Down. , flavor : The momentum of the kill carries your blade straight into the next foe."
+ },
+ "Defy": {
+  "type": "action",
+  "category": "Combat Talent",
+  "text": "traits :[ focus ], reactionKind : interrupt , triggerText : You would make a Save. , flavor : You plant your heels and refuse to give ground."
+ },
+ "Footwork Lure": {
+  "type": "action",
+  "category": "Combat Talent",
+  "text": "traits :[ arms , melee , strike , weapon ], flavor : A half-step back draws them off balance right into the space you left."
+ },
+ "Goading Mark": {
+  "type": "action",
+  "category": "Combat Talent",
+  "text": "traits :[ appeal , mind ], description : Special: Before you roll, choose how you do it: with a look or a gesture, this Action gains @Book[Visual] Visual ; with your voice or another noise, it gains @Book[Auditory] Auditory . , flavor : You dare them to look away, and step in the instant they do."
+ },
+ "Interpose": {
+  "type": "action",
+  "category": "Combat Talent",
+  "text": "traits :[ move ], reactionKind : interrupt , triggerText : An enemy uses an Action with no [Area] trait that targets the target and not you. , flavor : You throw yourself into the line of fire and shove your ally clear."
+ },
+ "Pinning Fire": {
+  "type": "action",
+  "category": "Combat Talent",
+  "text": "traits :[ area , arms , focus , ranged , weapon ], flavor : You hold your breath on the killing ground and wait for the first fool to step into it."
+ },
+ "Sundering Blow": {
+  "type": "action",
+  "category": "Combat Talent",
+  "text": "traits :[ arms , melee , strike , weapon ], description : Special: If you target a square of a solid [Wall] created this encounter, it breaks (no roll). Then you can make this Strike against a creature adjacent to that square and farther from you than it, whatever your weapon's Range; that Wall gives no Cover. , flavor : You drive your weapon straight through the barrier and into whoever was hiding behind it."
+ },
+ "Veiled Cast": {
+  "type": "action",
+  "category": "Combat Talent",
+  "text": "traits :[ focus , spellweave , subtle ], flavor : You fold the spell into a half-truth: no hand moves, no word is heard, and it lands before anyone looks up."
+ },
+ "Battle Rhythm": {
+  "type": "feature",
+  "category": "Weaponmaster Feature",
+  "text": "description : Once an encounter, when your [Weapon, Strike] Action boosted by @Book[Follow-Through] Follow-Through gets a Tier 2 or 3, your Escalation increases by 1. , flavor : One clean opening pulls you straight into the rhythm of the fight."
+ },
+ "Cutting Feint": {
+  "type": "feature",
+  "category": "Weaponmaster Feature",
+  "text": "description : You can use @Book[Feint] Feint at your Melee weapon's melee Range if greater, and you can roll your Signature Modifier instead of Mind; on a Tier 2 or 3, the target also takes 1 Bane (Pressure) on their next [Strike] Action against you (1 round). , flavor : A twitch of the blade draws their eyes and spoils their swing."
+ },
+ "Follow-Through": {
+  "type": "feature",
+  "category": "Weaponmaster Feature",
+  "text": "description : Once per turn, after you get a Tier 2 or 3 on Feint , Grab , Shove , Trip , or a Weapon Technique , your next [Weapon, Strike] Action this turn against that same target gains 1 Boon and deals 1 + [E] more damage on Tier 2 or 3 (same pool and subtype as the weapon; on a multi-target Action, only to that target). If your next [Weapon, Strike] Action doesn't target that creature, Follow-Through is lost. Basic Attacks that a Weapon Technique gives you don't trigger Follow-Through. , flavor : You step into the opening your maneuver just made and drive the blade home."
+ },
+ "Iron Nerve": {
+  "type": "feature",
+  "category": "Weaponmaster Feature",
+  "text": "description : When you use @Book[Shake Off] Shake Off , @Book[Break Free] Break Free or @Book[Stand] Stand , your next [Strike] Action this turn gains 1 Boon. Shake Off's Save also gains 1 Boon. , flavor : You grit your teeth, shrug off the burn, and keep your guard up."
+ },
+ "Arcane Initiate": {
+  "type": "talent",
+  "category": "Talent",
+  "group": "combat",
+  "text": "description : Choose one Path or one School you don't already have: you open it at Affinity 1. Choose one Circle 1 spell with Frequency Round or Turn from that Path or School (even without its other half): you know it as an Encounter spell (its Frequency becomes Encounter). This is the spell that Affinity gives you. , flavor : You open a first door into the weave and bring one spell back through it."
+ },
+ "Born to the Weight": {
+  "type": "feature",
+  "category": "Dwarf Feature",
+  "text": "description : @Book[Armor Categories and Drawbacks] Bulky doesn't apply to you: Heavy armor doesn't lower your Speed. Its other drawbacks still apply. , flavor : Your people learned to walk with a mountain on their backs."
+ },
+ "Coven's Due": {
+  "type": "feature",
+  "category": "Witch Feature",
+  "text": "description : Once an encounter, when an enemy gets a Tier 1 on a Save against one of your [Witch] Actions, your Escalation increases by 1. , flavor : Every stumble under your curse sharpens your grip on the fight."
+ },
+ "Gate Spells": {
+  "type": "feature",
+  "category": "Kineticist Feature",
+  "text": "description : Each open Gate gives you Affinity 1 in its elemental Path and lets you cast spells of that Path without meeting their School requirements. You can cast the spells of a Gate's Path only while that Gate is active; spells you already cast keep running if you switch Gates. , flavor : Behind each door, an element leans its weight and waits."
+ },
+ "Gates Thrown Wide": {
+  "type": "feature",
+  "category": "Kineticist Feature",
+  "text": "description : Once an encounter, after one of your [Kineticist] Actions or a spell of your active Gate's Path damages, moves or gives a condition to 2 or more enemies, or after you use @Book[Channel Elements] Channel Elements to switch to a different active Gate, your Escalation increases by 1. , flavor : The elements answer harder when you push the Gate wide."
+ },
+ "Hearth Domain": {
+  "type": "talent",
+  "category": "Talent",
+  "group": "combat",
+  "text": "description : You gain the Action @UUID[Compendium.twod12.actions.Item.5k4hblcM508KW24C] Hearthward . , flavor : You carry the warmth of the hearth, drawn from a home vow, a healer's oath, or a sun god."
+ },
+ "Jack of Trades": {
+  "type": "feature",
+  "category": "Weaponmaster Feature",
+  "text": "description : Start with Mastery 5 in two weapons or shields of your choice (Unarmed doesn't count). , flavor : Whatever the fight asks for, you brought it."
+ },
+ "Master of One": {
+  "type": "feature",
+  "category": "Weaponmaster Feature",
+  "text": "description : Start with Mastery 10 in one weapon or shield of your choice (Unarmed doesn't count). , flavor : One weapon, ten thousand mornings."
+ },
+ "Natural Armor": {
+  "type": "feature",
+  "category": "Feature",
+  "text": "description : The creature counts as wearing Cloth. A worn armor's material replaces it. , flavor : Its hide turns a blade as well as a smith's work."
+ },
+ "Press the Advantage": {
+  "type": "feature",
+  "category": "Weaponmaster Feature",
+  "text": "description : Your @Book[Basic Attack] Basic Attack gains, after its Tiers: Tier 2: you can Push the target 1. Tier 3: you can Push them 2. When you Push a creature this way, you can Advance up to the number of squares the creature was Pushed (after Steadiness), in a straight line toward the last square of the Push. , flavor : Every step it gives up, you take."
+ },
+ "Second Wind": {
+  "type": "feature",
+  "category": "Weaponmaster Feature",
+  "text": "description : When you use @Book[Steel Yourself] Steel Yourself , you also gain 3 Guard (4 Guard on its 2 AP Version). , flavor : You've been hit before. You know how to breathe through it."
+ },
+ "Single Gate": {
+  "type": "feature",
+  "category": "Kineticist Feature",
+  "text": "description : You gain +1 starting Surge, your Affinity in the Earth Path counts as 1 higher for Overcast once it is 2 or higher, and gain 2 uses per encounter of Living Stone. , flavor : One door, thrown so wide the bedrock groans."
+ },
+ "Sour Milk": {
+  "type": "talent",
+  "category": "Talent",
+  "group": "skill",
+  "text": "description : When someone wrongs you or an ally, you may put a small curse on them with a Spellcraft Check. You must see them or hold something of theirs. The DC is higher when the wrong was slight, or when they know how to turn a curse aside. You can try once for each wrong. Tier 1: The bad luck comes home with you: something small of yours goes wrong, and the GM picks when. Tier 2: Small misfortunes follow them until they make it right: milk sours, dogs bark at them, a bootlace snaps on the stairs. It never wounds anyone. They know they are cursed, and by whom. Tier 3: As Tier 2, and people around them notice and keep their distance. , flavor : The milk sours, the dog won't settle, and th"
+ },
+ "Storm Domain": {
+  "type": "talent",
+  "category": "Talent",
+  "group": "combat",
+  "text": "description : You gain the Action @UUID[Compendium.twod12.actions.Item.pbbTXOBYZLC1OEMs] Tempest Strike . , flavor : You carry the fury of the squall, drawn from a storm-swept home, a sea oath, or a sky god."
+ },
+ "Unchecked Power": {
+  "type": "feature",
+  "category": "Sorcerer Feature",
+  "text": "description : Once an encounter, after you resolve a spell you Overcast or Overreached, or a [Spell] Action that damaged 2 or more enemies, your Escalation increases by 1. , flavor : Letting the magic run hot only feeds the fire."
+ },
+ "Weaponmaster's Basic Attack": {
+  "type": "feature",
+  "category": "Weaponmaster Feature",
+  "text": "description : Your Basic Attack gains, above its Attack line: Bloodied: You may roll against the target's Instinct DC instead of their Armor Defense. , flavor : A wounded foe watches the blade and forgets its feet."
+ }
+}

@@ -20,8 +20,10 @@ for (const [d1, d2, tier] of [[3, 4, 1], [6, 9, 2]]) {
   const { tirza, aco, bare, tier: got, img } = await run(d1, d2), s = T.seals(tirza), pic = s[0];
   check(`(a Tier ${tier} on the Acolyte's Save, and it has Borrowed Pace)`, got === tier && T.names(aco).some(n => n.startsWith("Borrowed Pace")), [got, T.names(aco)]);
   check(`a Tier ${tier}: one seal on Tirza's token, a teal diamond`, bare === 0 && s.length === 1 && pic.back[0].points === 4 && pic.back[0].stroke === TEAL, s);
-  const own = aco.effects.find(e => e.name.startsWith("Borrowed Pace"))?.img;
-  check(`a Tier ${tier}: the seal has the spell's own picture, not its Effect's generic one (Lucas, v0.1.25)`, !!img && pic?.pic === img && img !== own, [pic?.pic, img, own]);
+  // v0.1.83: the Effect shows its card's picture too, so it is given another one here: the seal must not follow it
+  const fx = aco.effects.find(e => e.name.startsWith("Borrowed Pace")); await fx.update({ img: "icons/svg/aura.svg" });
+  const own = fx.img, again = T.seals(tirza)[0]?.pic;
+  check(`a Tier ${tier}: the seal has the spell's own picture, not its Effect's generic one (Lucas, v0.1.25)`, !!img && pic?.pic === img && again === img && own === "icons/svg/aura.svg", [pic?.pic, again, img, own]);
   if (tier !== 1) continue;
   const now = await row(tirza);
   check('her Situational tab: Borrowed Pace, "Held on Ash Acolyte"', now.sit && now.text.includes("Held on Ash Acolyte"), now.text);

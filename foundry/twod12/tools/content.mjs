@@ -26,7 +26,7 @@ export const PACKS = {
 };
 
 // v0.0.683: the ids in tools/ids.mjs (gen-basic.mjs reads them too)
-import { iconOf } from "./icon-art.mjs";
+import { iconOf, effectIconOf } from "./icon-art.mjs";
 import { areaWords } from "../module/linearea.mjs";
 import { startingMasteryAt } from "../module/roundrules.mjs";
 import { idOf, uuidOf } from "./ids.mjs";
@@ -925,7 +925,8 @@ for (let i = docs.length - 1; i >= 0; i--) if (docs[i].type === "weapon" && PLAC
 }
 {
   // the painted icons (tools/icon-art.mjs; the style: foundry/icon-style.md): a card with one shows it everywhere (the packs, the NPCs, the pregens)
-  const paint = d => { if (["action", "feature", "talent"].includes(d.type) && iconOf(d.name)) d.img = iconOf(d.name); };
+  const paint = d => { if (["action", "feature", "talent"].includes(d.type) && iconOf(d.name)) d.img = iconOf(d.name);
+    if (d.type === "effect" && !/\/conditions\//.test(d.img ?? "") && effectIconOf(d.name)) d.img = effectIconOf(d.name); };   // v0.1.83: an effect shows its card's picture
   docs.forEach(paint);
   for (const a of [...actors, ...pcs]) (a.items ?? []).forEach(paint);
 }

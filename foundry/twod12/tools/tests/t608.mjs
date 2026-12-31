@@ -16,3 +16,7 @@ const P = "systems/twod12/icons/conditions/";
 console.log("a sheet's condition:", U.condPic(P + "token/prone.svg"), "|", U.condPic(P + "prone.svg"), "| twice:", U.condPic(U.condPic(P + "token/prone.svg")) === P + "painted/prone.svg", "| another picture:", U.condPic("icons/svg/aura.svg"), "| none:", JSON.stringify(U.condPic()));
 console.log("a pill keeps the line:", U.condGlyphHtml(P + "token/prone.svg").includes(P + "prone.svg"), "| the token set untouched:", (await import(ROOTURL + "module/tokenhalo.mjs").catch(() => null))?.lineIconOf?.(P + "token/prone.svg") ?? "not loaded");
 console.log("a card's icon:", iconOf("Fault Line"), "| not drawn:", JSON.stringify(iconOf("Advance")));
+// v0.1.83 (Lucas: "Make the icons for things that don't have yet, like fire blood"): an effect whose card is painted shows that picture, in the packs and on every actor
+const { docs, actors, pcs } = await import(ROOTURL + "tools/content.mjs"), { effectIconOf } = await import(ROOTURL + "tools/icon-art.mjs");
+const fx = [...docs, ...[...actors, ...pcs].flatMap(a => a.items ?? [])].filter(d => d.type === "effect" && !/\/conditions\//.test(d.img ?? "") && effectIconOf(d.name));
+console.log("Fireblood's effect:", docs.find(d => d.type === "effect" && d.name === "Fireblood")?.img, "| a part of a card:", effectIconOf("Quick Study (Lowest Defense)"), "| every effect of a painted card shows it:", fx.length > 0 && fx.every(d => d.img === effectIconOf(d.name)));
