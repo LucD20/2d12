@@ -102,11 +102,6 @@ export const NPC_SURGE_START = 1;
  * Momentum, or would have but has 4 already: what was spent comes back. Otherwise the Surge is never above the Momentum.
  */
 export const surgeOutside = (surge, momentum, { gained = false } = {}) => { const m = momentumOf(momentum); return gained ? m : Math.min(m, Math.max(0, Math.trunc(Number(surge)) || 0)); };
-/**
- * Pure (v0.0.937; book, Overcast, "The most you can spend"): the most Surge one casting can spend on stretches: the Escalation minus 1; an NPC uses the
- * round's number; null (no limit) outside an encounter.
- */
-export const stretchCap = ({ encounter = false, npc = false, escalation = 0, round = 0 } = {}) => (encounter ? Math.max(0, (Math.trunc(Number(npc ? round : escalation)) || 0) - 1) : null);
 
 /* ---- Mastery (Ch. 15) and the ranks it gives (Ch. 10, Ranks) ---- */
 export const MASTERY_STEPS = [10, 20, 30, 45, 60];

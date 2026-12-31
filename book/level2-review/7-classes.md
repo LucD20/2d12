@@ -11,7 +11,7 @@ Judged at HEAD (19bb8506). Chances: computed with 2d12, exploding 12s and Double
 | Unchecked Power | Fix (small): timing |
 | Elemental Surge | Fix (small): "affects", a switch bought for 1 AP, the name |
 | Coven's Due | Fix (small): too wide, hard to track |
-| Battle Rhythm | Ask Lucas (Weaponmaster "stays as is") |
+| Battle Rhythm | Ask Lucas |
 | Cutting Feint | Fix (duration), then Ask Lucas |
 | Iron Grit | Rework (no use without a Lingering), then Ask Lucas |
 | The level 2 rows | Ask Lucas (they collide with T18) and Fix |
@@ -79,11 +79,11 @@ Strength: Signature +2 for Mind +0 lifts Feint's success against DC 12 from 65% 
 
 ## 3. Questions for Lucas
 
-**1. The Weaponmaster: does "Stay as is" (2026-12-30) cancel this?** Written 2026-12-29, it changes:
+**1. The Weaponmaster.** Written 2026-12-29, it changes:
 - Level 1: Fundamentals are chosen from **six**, not four (Cutting Feint, Iron Grit new).
 - Level 2: Battle Rhythm, a Combat Talent and a third Fundamental. The set-aside level 2 was **Combat Hallmark** and a Talent; no reason is written for dropping it.
 
-*Recommendation:* read "as is" as level 1: take the two new Fundamentals out for now, and the third pick with them (3 of 4 is hardly a choice). Keep a level 2 row; choose between Battle Rhythm and Combat Hallmark.
+*Recommendation:* take the two new Fundamentals out for now, and the third pick with them (3 of 4 is hardly a choice). Keep a level 2 row; choose between Battle Rhythm and Combat Hallmark.
 
 **2. A Skill Talent at level 2, against T18?** *Recommendation:* yes, as a class extra, and reword Chapter 5: "Your class can give you one more at another level."
 

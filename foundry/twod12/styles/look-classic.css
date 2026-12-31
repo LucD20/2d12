@@ -148,6 +148,7 @@ html.look-classic .twod12-hud.twod12-hud :is(.hb-st:not(.no), .hb-btn, .twod12-l
 html.look-classic .twod12-hud.twod12-hud :is(.hb-btn.q:disabled, .twod12-linebar :is(.lb-opt, .lb-you, .lb-tie):disabled) { background: transparent; box-shadow: none; border-style: dashed; color: var(--ui-mute); }
 html.look-classic .twod12-hud.twod12-hud .twod12-linebar .lb-opt:not(:disabled) :is(.n, .nm) { color: var(--cl-plate-ink); }
 html.look-classic .twod12-hud.twod12-hud :is(.hb-ln .h3-dist:not(.d-in, .d-long, .d-out), .hb-ln .h3-dist .h3-pool:not(.v, .r), .twod12-hotbar .page-number, .hb-thint) { color: var(--cl-quiet); }
+html.look-classic .twod12-hud.twod12-hud .hb-strip > .hb-none { border-color: var(--cl-brz); border-radius: 0; }
 html.look-classic .twod12-hud.twod12-hud .hb-mom b { color: var(--cl-lab); }
 
 /* 13. The AP marks (Lucas, 2026-12-22: "The AP chips should all be the same, sheet, chat, strip etc"): one set of pictures on the sheet, the HUD, the
@@ -880,14 +881,15 @@ html.look-classic.twod12-core #scene-navigation .scene:is(.active, .view) { back
 html.look-classic.twod12-core #scene-navigation .scene-player { border-color: var(--cl-edge); box-shadow: inset 1px 1px 0 rgba(255,255,255,.4), inset -1px -1px 0 rgba(0,0,0,.35); }
 
 /* the players: a small panel in the bronze rim, each color an enamelled stud. The hotbar: sunk wells in a bronze edge */
-html.look-classic.twod12-core #players:not(:where(.twod12, :is(.twod12, .twod12-actor, .twod12-styled, .placeable-hud, [id^="twod12-"], [class*="twod12-"]:not(html, body, .application, .window-content, .chat-message, button, a, i)) *)) { border-color: transparent; border-radius: 0; border-image: var(--art-rim-hud) 7 / 4px / 3px stretch; box-shadow: var(--clr-win-sh); }
+html.look-classic.twod12-core #players > :is([id^="players-"]:not(button), :has(li)) { border-radius: 0; box-shadow: inset 0 0 0 1px var(--cl-edge), inset 0 0 0 3px var(--cl-brz), inset 0 0 0 4px var(--cl-edge); }
 html.look-classic.twod12-core #players .player-active { border-color: var(--cl-edge); box-shadow: inset 1px 1px 0 rgba(255,255,255,.4), inset -1px -1px 0 rgba(0,0,0,.35); }
 html.look-classic.twod12-core #hotbar .slot { background-color: var(--cl-well); border-color: var(--clr-core-bd); border-radius: 1px; box-shadow: var(--clr-core-slot); }
 html.look-classic.twod12-core #hotbar .slot:hover { border-color: var(--cl-brz-hi); }
 html.look-classic.twod12-core #hotbar .slot .key { background: var(--cl-lit), var(--cl-plate); color: var(--cl-plate-ink); box-shadow: -1px 1px 0 var(--cl-edge); }
 
 /* the sidebar: a bronze seam down its edge; a folder is a strap (a color the GM gave it stays under the light, with Foundry's own ink) */
-html.look-classic.twod12-core #sidebar-content { border-left-color: var(--cl-edge); box-shadow: var(--clr-core-seam); }
+/* only beside a list: the chat has no background, and a closed sidebar would leave the line at the screen's edge (v0.1.69) */
+html.look-classic.twod12-core #sidebar-content.expanded:not(.active-chat) { border-left-color: var(--cl-edge); box-shadow: var(--clr-core-seam); }
 html.look-classic.twod12-core .directory .folder > .folder-header, html.look-classic.twod12-core .directory .directory-item.folder:not(:has(> .folder-header)) { background-image: var(--cl-strap-lit); border-bottom-color: var(--cl-strap-line); box-shadow: inset 3px 0 0 var(--cl-brz), inset 0 1px 0 var(--cl-strap-hi); }
 html.look-classic.twod12-core .directory .folder:not([style]) > .folder-header:not([style]), html.look-classic.twod12-core .directory .directory-item.folder:not([style], :has(> .folder-header)) { color: var(--cl-strap-ink); }
 
@@ -897,7 +899,10 @@ html.look-classic.twod12-core .chat-message:not(.tw-framed):is(.whisper, .blind)
 html.look-classic.twod12-core .chat-message:not(.tw-framed) .message-header .message-sender { color: var(--cl-lab); }
 html.look-classic.twod12-core .chat-message:not(.tw-framed) .dice-roll :is(.dice-formula, .dice-total):not(:where(.twod12, :is(.twod12, .twod12-actor, .twod12-styled, .placeable-hud, [id^="twod12-"], [class*="twod12-"]:not(html, body, .application, .window-content, .chat-message, button, a, i)) *)) { background: var(--cl-well); border-color: var(--cl-w-lo) var(--cl-w-hi) var(--cl-w-hi) var(--cl-w-lo); border-radius: 1px; box-shadow: inset 0 2px 2px var(--cl-w-sh); }
 html.look-classic.twod12-core .chat-message:not(.tw-framed) .dice-roll .dice-formula:not(:where(.twod12, :is(.twod12, .twod12-actor, .twod12-styled, .placeable-hud, [id^="twod12-"], [class*="twod12-"]:not(html, body, .application, .window-content, .chat-message, button, a, i)) *)) { color: var(--cl-quiet); }
-html.look-classic.twod12-core #chat-message { background: var(--clr-well); border-color: var(--clr-well-bd); border-radius: 1px; box-shadow: var(--clr-down); }
+/* V14's message box is an editor: the well is the part that is written in, the tools over it a strap (v0.1.69) */
+html.look-classic.twod12-core :is(#chat-message:not(prose-mirror), #chat-message > .editor-container) { background: var(--clr-well); border-color: var(--clr-well-bd); border-radius: 1px; box-shadow: var(--clr-down); }
+html.look-classic.twod12-core .editor-menu:not(:where(.twod12, :is(.twod12, .twod12-actor, .twod12-styled, .placeable-hud, [id^="twod12-"], [class*="twod12-"]:not(html, body, .application, .window-content, .chat-message, button, a, i)) *)) { background: var(--clr-strap-win); border-radius: 1px; box-shadow: inset 0 1px 0 var(--cl-strap-hi), 0 0 0 1px var(--cl-edge); color: var(--cl-strap-ink); }
+html.look-classic.twod12-core .editor-menu:not(:where(.twod12, :is(.twod12, .twod12-actor, .twod12-styled, .placeable-hud, [id^="twod12-"], [class*="twod12-"]:not(html, body, .application, .window-content, .chat-message, button, a, i)) *)) button { color: var(--cl-strap-ink); }
 
 /* Foundry's windows: the bronze frame and the leather title, as section 18 */
 html.look-classic.twod12-core .application:has(> .window-header):not(.twod12, .twod12-actor, .twod12-styled, [id^="twod12-"]) { border-radius: 0; border-color: transparent; border-style: solid; border-image: var(--art-rim-hud) 7 / 4px / 3px stretch; box-shadow: var(--clr-win-sh); }

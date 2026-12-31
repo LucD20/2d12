@@ -105,7 +105,7 @@ Each Path has a usual damage and a usual condition; any spell can use another. [
   - **Echo:** +1 round to its duration.
   - **Safe:** its damage affects only your enemies; its other effects still affect everyone. A card can also print Safe as its own.
 - **A spell's own stretches** cost their printed price and a spare **Path** rank. [104] **[in]** "+1 creature" is only ever one of these. [135]
-- **The cap:** in one casting you spend at most **Escalation minus 1** Surge on Overcast. A printed cost doesn't count. Outside an encounter the Surge you hold is the only limit. [70, 71, 104] **[write]**
+- **No cap:** the Surge you hold and the spare ranks are the only limits. [161] **[in]**
 - **An area doesn't grow.** A bigger area is another spell. [61] **[guide]**
 
 ---
@@ -178,7 +178,7 @@ Each Path has a usual damage and a usual condition; any spell can use another. [
 
 **For whoever writes spells [guide].** A spell that bends a rule gets its Surge from four questions: what it touches, how long, who, can they answer it. One expensive answer is 1 Surge, two are 2, three or more are 2 and Encounter, or a redesign. A bend on AP, Strikes or Surge is always Encounter, and one that gives AP never gives more than it costs. [140, 141; unplayed] A spell keys on what any creature can have (a Resistance), not on a Tag. [Lucas, 2026-12-20, `bestiary-design.md`]
 
-**NPC casters, for Chapter 14.** They start with 1 Surge and gain 1 a round; a stat block can say otherwise. They spend at most the round's number minus 1 on Overcast. Armor's drawbacks are the stat block's business. [72, 100, 103] **[write]** 72 and 90 also give an Elite the PC's rule; Elites no longer have Escalation.
+**NPC casters, for Chapter 14.** They start with 1 Surge and gain 1 a round; a stat block can say otherwise. Overcast has no cap for them either [161]. Armor's drawbacks are the stat block's business. [72, 100, 103] **[write]** 72 and 90 also give an Elite the PC's rule; Elites no longer have Escalation.
 
 ---
 

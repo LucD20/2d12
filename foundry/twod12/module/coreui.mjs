@@ -14,7 +14,7 @@ export function unknownNames(ours, foundry) {
   return [...set].filter(k => !known.has(k)).sort();
 }
 /** The parts core.css paints by selector: each must be on the page when that part of Foundry is on screen. */
-export const PARTS = { "Scene controls": "#scene-controls .ui-control", "Scenes": "#scene-navigation .scene", "Players": "#players", "Hotbar": "#hotbar .slot", "Sidebar tabs": "#sidebar .ui-control",
+export const PARTS = { "Scene controls": "#scene-controls .ui-control", "Scenes": "#scene-navigation .scene", "Players": "#players", "Players' box": '#players > :is([id^="players-"]:not(button), :has(li))', "Writing tools": ".editor-menu", "Hotbar": "#hotbar .slot", "Sidebar tabs": "#sidebar .ui-control",
   "Sidebar lists": ".directory .directory-item", "Chat messages": ".chat-message .message-header .message-sender", "Chat input": "#chat-message" };
 
 export function coreUiInfo(doc = globalThis.document) {
@@ -24,6 +24,8 @@ export function coreUiInfo(doc = globalThis.document) {
     foundry: globalThis.game?.version ?? "?", on: !!doc?.documentElement?.classList?.contains("twod12-core"), look: doc?.documentElement?.classList?.contains("look-classic") ? "classic" : "modern",
     ourSheetLoaded: !!mine, rules: mine ? [...rulesOf(mine)].length : 0, foundrySheets: core.map(s => s.href.split("/").pop()),
     namesNotInThisFoundry: mine ? unknownNames(text([mine]), text(core)) : [], partsNotOnThePage: Object.keys(PARTS).filter(k => !doc.querySelector(PARTS[k])) };
+  // v0.1.69: which part draws the players' box (the console's answer names it, for a box that still looks like Foundry's)
+  info.players = [doc.querySelector("#players"), ...(doc.querySelectorAll("#players > *") ?? [])].filter(Boolean).map(e => { const c = getComputedStyle(e), r = e.getBoundingClientRect(); return `${e.localName}#${e.id} ${Math.round(r.width)}x${Math.round(r.height)} ${c.backgroundColor} radius ${c.borderRadius} border ${c.borderWidth}`; });
   console.log("twod12 | Foundry's interface:", JSON.stringify(info, null, 1));
   return info;
 }

@@ -36,9 +36,9 @@ check("Carry can be bought again with one more rank", st(elig(1, 3), { pickedSch
 const twice = st(elig(1, 3), { pickedSchool: ["carry", "carry:2"] });
 check("twice: 2 Surge, +4 squares", twice.carry === 2 && twice.extraSurge === 2 && M.applyCarryDistance("6 / 12 / 18 sq.", twice.carry) === "10 / 16 / 22 sq.");
 check("Safe is bought once", !st(elig(1, 3), { pickedSchool: ["safe"] }).rows.some(r => r.id.startsWith("safe:")));
-check("the cap: Escalation minus 1; an NPC the round minus 1; none outside", R.stretchCap({ encounter: true, escalation: 3 }) === 2 && R.stretchCap({ encounter: true, escalation: 1 }) === 0 && R.stretchCap({ encounter: true, npc: true, round: 4 }) === 3 && R.stretchCap({}) === null);
-const lana = c => st(elig(2, 2), { pickedSchool: ["carry"], cap: c }).rows.find(r => r.kind === "path");
-check("the book's example (Fire 2, Evocation 2): both at Escalation 3, one at 2", !lana(2).disabled && lana(1).why === "At most 1 Surge on stretches now", [lana(2), lana(1)]);
+// v0.1.68 (Lucas: "Do all three"): no limit of its own; the Surge held and the spare Affinities are the only ones
+const lana = n => st(elig(2, 2), { pickedSchool: ["carry"], surgeHave: n }).rows.find(r => r.kind === "path");
+check("the book's example (Fire 2, Evocation 2): both with 2 Surge, one with 1", !lana(2).disabled && lana(1).why === "Needs 1 Surge", [lana(2), lana(1)]);
 const kinE = M.spellEligibility({ paths: { earth: 2 }, schools: {} }, "Earth 1 • Alteration 1", { pathOnly: true });
 check("the Kineticist: one spare Path rank buys one stretch, Echo or the spell's own", kinE.ok && !st(kinE).rows.find(r => r.id === "echo").disabled && st(kinE, { pickedSchool: ["echo"] }).rows.find(r => r.kind === "path").disabled);
 const two = M.spellEligibility({ paths: { fire: 1, earth: 2 }, schools: {} }, { paths: [{ key: "fire", label: "Fire", rank: 1 }, { key: "earth", label: "Earth", rank: 1 }], schools: [] });

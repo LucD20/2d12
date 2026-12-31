@@ -103,7 +103,7 @@
   "Cheap Distraction": {"print":"5a596b46ea","needs":["condition"],"why":"Not priced: Staggered, Dazed 1 and Vulnerable 1."},
   "Take the Opening": {"print":"d45da9a451","needs":["turn"],"why":"Its own Boon is in the price. Not priced: how often its Trigger comes.","boons":1},
   "Heckle": {"blow":{"doomed":true,"only":"a Round or Encounter Action"},"print":"f11d2a0f3e","needs":["blow","condition"],"why":"One enemy Action is Doomed against one target; Riled 1."},
-  "Swing and a Miss (Feature)": {"print":"15a0480aaa","needs":["turn"],"why":"1 Escalation once an encounter."},
+  "Swing and a Miss (Feature)": {"print":"1c515fc900","needs":["turn"],"why":"1 Escalation and [R] 1dE Ps to the attacker, once an encounter, when they miss. Not priced."},
   "Combat Hallmark (Feature)": {"print":"30444f4977","needs":["turn"],"why":"The Signature Modifier on one Combat Talent."},
   "Master of One (Feature)": {"print":"a21a832676","needs":["none"],"why":"Mastery, which adds nothing to one Action's damage at level 1."},
   "Jack of Trades (Feature)": {"print":"6a844eba37","needs":["none"],"why":"Mastery, which adds nothing to one Action's damage at level 1."},
