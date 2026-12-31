@@ -307,11 +307,11 @@
    "book": [
     [
      "book/cards/structure.json",
-     "[V] 1 + 1d10! Pi; [[Lingering]] 1d10 Pi (Bo/In)."
+     "[V] 3 + 1d6! Pi; [[Lingering]] 1d10 Pi (Bo/In)."
     ]
    ],
    "work": [
-    "Needs 9. Below 9: 28 less 4 doubles = 24, which deal nothing. The other 120 pairs deal 1 + 6 = 7.",
+    "Needs 9. Below 9: 28 less 4 doubles = 24, which deal nothing. The other 120 pairs deal 3 + 4 = 7.",
     "Critical: 8-8 to 12-12 (5), and a 12 beside b with a reroll + b of 18 or more: 2 x (21/12 + 45/144) = 4.125. Each adds 6.",
     "(120 x 7 + 9.125 x 6) / 144 = 6.214."
    ],
@@ -327,14 +327,14 @@
       {
        "pool": "V",
        "sub": "Pi",
-       "dice": "1 + 1d10!"
+       "dice": "3 + 1d6!"
       }
      ],
      "t3": [
       {
        "pool": "V",
        "sub": "Pi",
-       "dice": "1 + 1d10!"
+       "dice": "3 + 1d6!"
       }
      ],
      "crit": [
@@ -737,14 +737,14 @@
       {
        "pool": "V",
        "sub": "Pi",
-       "dice": "1 + 1d10!"
+       "dice": "3 + 1d6!"
       }
      ],
      "t3": [
       {
        "pool": "V",
        "sub": "Pi",
-       "dice": "1 + 1d10!"
+       "dice": "3 + 1d6!"
       }
      ],
      "crit": [

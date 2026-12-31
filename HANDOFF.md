@@ -26,7 +26,7 @@ Read `CLAUDE.md` first, then this file, then `MASTER-PLAN.md` (the order of what
 ## Known to be broken or behind
 
 - The card gallery's reference shots predate the UI overhaul: all 98 differ (`node tools/gallery/shoot.mjs --update` once the look is settled).
-- **The Ruler:** works on today's cards; the old SIM is archived. Packs 6 to 10 wait.
+- **The Ruler:** reads today's cards; the old SIM is archived. Packs 6 to 10 wait.
 - Three creature cards leave something by hand: Pass Through, Hurled Goblin, Crushing Grip (`foundry/automation-ratings.md`).
 
 ## Which file is current, by topic

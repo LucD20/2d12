@@ -23,7 +23,7 @@ const live = liveCards(), notes = readNotes(), price = (c, o = {}) => priceCard(
 for (const g of file.goldens) {
   const c = live.cards.find(x => x.name === g.card && x.npc === (g.npc ?? "") && x.type !== "talent");
   if (!c) { miss(`by hand: ${g.card} isn't a live card`); continue; }
-  const p = price(c, { ...(g.target ? { target: g.target } : {}), mod: g.mod ?? null, weapon: g.weapon ?? "" }), row = p.rows.find(r => r.version === (g.version ?? 0) && (g.state === undefined || r.state === g.state));
+  const p = price(c, { ...(g.target ? { target: g.target } : {}), mod: g.mod ?? null, weapon: g.weapon ?? "" }), row = p.rows.find(r => r.version === (g.version ?? 0) && (g.state === undefined || r.state === g.state) && (g.against === undefined || r.against === g.against));
   const got = row ? onTargets(row, g.creatures ?? 1) : NaN;
   if (!near(got, value(g.expect))) miss(`by hand: ${full(p)}${g.state ? ` (${g.state})` : ""}: ${got}, wanted ${value(g.expect)}${p.errors.length ? ` (${p.errors[0]})` : ""}`);
 }
@@ -79,11 +79,13 @@ for (const [text, want] of [["[V] 1[W] + 1[D] + [Mod]", "V Sl 9 + 1d6!, V Sl 1d6
 // the roll each card prints ("Arms vs. Armor Defense", "Save: Instinct"), straight from the book's files
 const printed = {}, walk = (o, name) => { if (Array.isArray(o)) o.forEach(x => walk(x, name)); else if (o && typeof o === "object") { const n = o.name && o.body ? `${o.npc ? `${o.npc}: ` : ""}${o.name}` : name; if (["Attack", "Save"].includes(o.label)) (printed[n] ??= new Set()).add(o.label === "Save" ? `${o.text} Save` : o.text.replace(" Defense", "")); Object.values(o).forEach(x => walk(x, n)); } };
 for (const f of fs.readdirSync(new URL("../../cards/stage0/", import.meta.url)).filter(f => f.endsWith(".json"))) walk(JSON.parse(fs.readFileSync(new URL(`../../cards/stage0/${f}`, import.meta.url), "utf8")), "");
-let rolls = 0;
+let rolls = 0; const apart = new Set();
 for (const p of priced) for (const r of p.rows.filter(r => ["attack", "attribute", "save"].includes(r.kind))) if (printed[full(p)]) {
   rolls++; const here = r.kind === "save" ? r.against : `${r.uses[0].toUpperCase()}${r.uses.slice(1)} vs. ${r.against}`;
-  if (![...printed[full(p)]].some(x => x === here)) miss(`${full(p)} rolls "${here}" here and prints "${[...printed[full(p)]].join(" / ")}"`);
+  const agrees = [...printed[full(p)]].some(x => x === here); if (file.knownRolls[full(p)] && !agrees) apart.add(full(p));
+  if (!agrees && !file.knownRolls[full(p)]) miss(`${full(p)} rolls "${here}" here and prints "${[...printed[full(p)]].join(" / ")}"`);
 }
+for (const k of Object.keys(file.knownRolls)) if (!apart.has(k)) miss(`${k} rolls what it prints now: take it out of cards.json's knownRolls`);
 if (rolls < 60) miss(`only ${rolls} rolls could be compared with the book's files`);
 const sides = presence(live), names = l => l.map(full).sort().join(", "), wasThere = l => [...l].sort().join(", ");
 if (names(sides.bookOnly) !== wasThere(file.bookOnly)) miss(`the cards only in the book changed: ${names(sides.bookOnly)}`);
@@ -104,7 +106,9 @@ for (const card of live.cards.filter(c => c.type === "action")) for (const [ti, 
       if (ti || mod !== null || notes[full(p)]?.each) continue;   // its note's own damage: checked by hand above
       ask(what, { card: p.name, ...(p.npc ? { npc: p.npc } : {}), version: r.version, mod: 2, arms: 2, power: 2, ...(card.system.traits.includes("save") ? { save: 1 } : { dc: 13 }) }, a => { const theirs = [...(a.damages ?? []), ...Object.values(a.later ?? {}).flat()]; if (!theirs.some(d => near(avg([d]), avg([r.damages[0]])) && d.pool === r.damages[0].pool && d.sub === r.damages[0].sub) && !near(avg(theirs), r.one)) miss(`the second reader: ${what}: ${r.one} here, ${JSON.stringify(theirs)} there`); });
     } else if (r.kind === "uses") {
-      ask(what, request({ ...r, kind: "attack", arms: r.mod, power: r.mod }, r.use.name, r.use.npc, 0, tgt, { boons: r.use.boons ?? 0, banes: r.use.banes ?? 0 }), a => same(what, r.one, a.mean * r.use.times));
+      ask(what, request({ ...r, kind: "attack", arms: r.mod, power: r.mod }, r.use.name, r.use.npc, 0, tgt, { boons: r.use.boons ?? 0, banes: r.use.banes ?? 0 }), a => same(what, r.one, (a.mean - (r.use.noMod ? (r.odds.t2 + r.odds.t3) * r.mod : 0)) * r.use.times));   // noMod: the Basic Attack without its [Mod], on Tiers 2 and 3
+    } else if (r.stateData?.instead) {
+      continue;   // its note's other damage (Hoarfrost): checked by hand above
     } else {
       const s = r.stateData ?? {}, more = s.more ? (r.odds.t1 + r.odds.t2 + r.odds.t3) * s.more : 0;   // Vicious Swing: 2 more on every Tier, all three deal damage
       ask(what, request(r, p.name, p.npc, r.version, tgt, s.more ? {} : s), a => {

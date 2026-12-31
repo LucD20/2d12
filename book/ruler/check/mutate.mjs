@@ -18,6 +18,11 @@ const text = Object.fromEntries([...CORE, ...CARDS, ...FIGHT, P].map(f => [f, fs
 
 /* ---- the mistakes already seen: [what, file, the line, the broken line] */
 const KNOWN = [
+  ["an Effect's damage on some Tiers counted as sure", `${X}cards.mjs`, "/\\bTier \\d/.test(before(text, index))", "false"],
+  ["a Basic Attack without its [Mod] keeps it", `${X}cards.mjs`, "noMod: p.mod === \"no\"", "noMod: false"],
+  ["a Condition the card asks about is one it gives", `${X}cards.mjs`, "if (tag === \"Condition\" && asksAt(text, index)) continue;", ""],
+  ["the other damage of a state is left out", `${X}cards.mjs`, "if (state.instead?.[k]) tiers[k]", "if (false) tiers[k]"],
+  ["one shot into an Area hits everyone in it", `${X}cards.mjs`, "n > 1 || s.areaCfg?.size ? 1", "n > 1 ? 1"],
   ["a Save's Tiers turned over", `${X}roll.mjs`, "return { ...o, save: true }", "return { ...o, t1: o.t3, t3: o.t1, save: true }"],
   ["the user's Doomed makes the Save Doomed", `${X}roll.mjs`, "favored: !!(t.favored || target.favored || against.doomed)", "favored: !!(target.favored || against.doomed), doomedToo: 1"],
   ["the user's Boons are Banes on the Save", `${X}roll.mjs`, "(against.boons ?? 0)", "(against.boons ?? 0) + (own.boons ?? 0)"],
@@ -81,7 +86,7 @@ const KNOWN = [
   ["the band's edges moved", R, "\"high\": 0.35", "\"high\": 0.4"],
   ["every Strike of the turn at full odds, for how long it lasts", D, "for (const b of blows) {", "for (const b of blows.map(() => blows[0])) {"],
   ["exactly 0 Health left is still up", D, "filter(([x]) => x > 0)", "filter(([x]) => x >= 0)"],
-  ["two blows shared by two creatures counted twice", K, "max: n > 1 ? 1 : base.max, ", ""],
+  ["two blows shared by two creatures counted twice", K, "max: n > 1 || s.areaCfg?.size ? 1 : base.max, ", ""],
   ["halved damage takes whole ticks from a Minion", `${X}hit.mjs`, "cuts: target.half ? [\"half\"] : []", "cuts: []"],
   ["a Strike at a creature already Down counts", D, "hits += alive;", "hits += 1;"],
   ["ticks as Health", D, "return ticks ? new Map(h.ticks.map((p, n) => [n, p])) : h.dist;", "return h.dist;"],

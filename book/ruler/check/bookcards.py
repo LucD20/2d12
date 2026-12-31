@@ -18,8 +18,10 @@ anything that can't be read with certainty.
 
 Keys an answer has only when there is something to say:
   damages    on a card with Tiers: what its Effect lines deal besides the Tiers
-  linked     other Actions this one makes (a Basic Attack...): their damage is theirs
-  uncounted  damage the card writes under a condition, in no number of the answer
+  linked     other Actions this one makes (a Basic Attack...): their damage is theirs,
+             less what this card takes off it, written after the name
+  uncounted  damage the card writes under a condition (or for a price: Overcast,
+             Overreach), in no number of the answer
   ownBoons   Boons the card gives its own roll, already in the mean
   vicious    the weapon's extra 1[D] on a Critical: in the mean, not in "crit"
 
@@ -108,7 +110,7 @@ WEAPONS = weapon_tables()
 
 CARD_KEYS = {
     "name", "category", "level", "flavor", "traits", "escalation", "frequency", "cost",
-    "distance", "area", "target", "body", "blocks", "after", "overcast", "ranks",
+    "distance", "area", "target", "body", "blocks", "after", "overcast", "overreach", "ranks",
     "weapon", "mastery", "npc", "talent", "book", "ruler", "foundry", "_note",
     "versions", "vs", "rollLabel", "rules", "notes", "requirement", "requirements"}
 PART_KEYS = {"heading", "traits", "distance", "area", "target", "body", "foundry",
@@ -117,6 +119,8 @@ TIER_LABELS = {"Tier 1": ["t1"], "Tier 2": ["t2"], "Tier 3": ["t3"], "Critical":
                "Tier 1 or 2": ["t1", "t2"], "Tier 2 or 3": ["t2", "t3"]}
 # Labels whose text can't change what this card's own hit deals to a fresh target.
 QUIET = {"Requirement", "Trigger", "Interrupt", "Setup"}
+# The costs of the out-of-combat spells: a time in place of AP.
+CASTING_TIMES = {"10 minutes · 0 Surge", "1 hour · 0 Surge"}
 STATES = {"Bloodied", "Strained", "Bloodied/Strained"}
 
 
@@ -136,8 +140,9 @@ def lines_of(body):
 
 
 def one_cost(text):
-    """'2 AP', '1R', '2 AP · 1 Surge' -> the AP; None when it isn't one cost."""
-    m = re.fullmatch(r"(\d+)(?: AP|R)(?: · \d+ Surge)?", text)
+    """'2 AP', '1R', '2 AP · 1 Surge', '1 AP · X Surge' -> the AP; None when it isn't
+    one cost."""
+    m = re.fullmatch(r"(\d+)(?: AP|R)(?: · (?:\d+|X) Surge)?", text)
     return int(m[1]) if m else None
 
 
@@ -179,6 +184,8 @@ def versions_of(card):
         if cost is None or cost == "Passive":
             if not {lab for lab, _ in shared} & {"Passive"}:
                 raise Unread(f"no cost and no Passive line: {cost!r}")
+        elif cost in CASTING_TIMES:
+            pass                              # cast out of combat: it has no AP
         else:
             ap = one_cost(cost)
             if ap is None:
@@ -263,7 +270,7 @@ ROLL = re.compile(r"\bBoons?\b|\bBanes?\b|Favored|Doomed")
 
 # Exact words that name damage and deal none on the hit itself.
 NOT_DEALT = [
-    "the target's [Strike] Actions deal 3 less damage (min 0)",
+    "the target's [Strike] Actions deal 3 less damage to each target (minimum 0)",
     "breaks if one Action deals 5+ damage",
     "an Action with no Tiers deals it to one creature its damage hits when you use it "
     "(if it hits no creature when used, the extra dice fizzle)",
@@ -273,9 +280,25 @@ NOT_DEALT = [
     "The templar takes half of that damage (rounded up), and the ally takes the rest",
     "before the damage. After the damage, they are Slid 1",
     "You take half of that damage (rounded up); your Bound Ally takes the rest "
-    "(Chapter 1, Halving and splitting damage). The split is made before Guard: each of "
-    "you then applies your own Weakness and Guard to your part; your Resistance and "
-    "Immunity don't reduce your part, your Bound Ally's do reduce theirs",
+    "(Chapter 1, Halving and splitting damage). Your part is reduced by 3 (minimum 0). "
+    "Each of you then applies your own Weakness and Guard to your part; your Resistance "
+    "and Immunity don't reduce your part, your Bound Ally's do reduce theirs",
+    "The Action targets you instead of them, whatever its Distance and Line of Effect, "
+    "and its damage to you is reduced by 3 (minimum 0)",
+    "when you or an ally would take damage from an enemy or a hazard while in the Area, "
+    "you can reduce that damage by 3 (minimum 0)",
+    "Reduce that Action's damage to the target by 5 (minimum 0)",
+    "Reduce that damage by 8 (minimum 0)",
+    # What the user gains when somebody else's damage lands.
+    "once a round when they take Vigor damage, you gain Guard 3",
+    "once a round when they take Vigor damage, you gain Guard 2",
+    # Hazardous Terrain and Lingering that are only named.
+    ", and while it is Hazardous Terrain, it is Difficult Terrain",
+    "(not Hazardous Terrain or a Deadly Hazard)",
+    "Hazardous Terrain that deals Fire damage from a spell or magical effect you can "
+    "Counter (Water vs. Fire) has no effect in the Area's squares while this spell lasts",
+    "End one ongoing spell or [Magical] effect you created, including Lingering or "
+    "conditions from your spells",
     "the Minion takes no damage and triggers no Reactions",
     "the first time the target takes Fire damage while they have this Weakness",
     "This Strike's damage ignores Guard",
@@ -294,6 +317,25 @@ CONDITIONAL = [
     "The second creature takes half of the damage dealt to the target, before the target's Resistance, "
     "Weakness, Immunity and Guard (Chapter 1, Halving and splitting damage), then "
     "applies their own",
+    # Shatter Spear: damage to the others, and to the target only if a wall is in the way.
+    "On a Tier 2 or 3, shards burst into a Cone 2 from the target's square (any square "
+    "they occupy if Large or bigger), straight or on a corner, whose first square is "
+    "farther from you than the target: each other creature in the Cone takes [V] 1d4! Co "
+    "(no roll)",
+    "If a wall (Low or Full) or solid obstacle occupies the first square of the Cone, the "
+    "shards rebound into the target for [V] 1d4! Co instead",
+    # Crooked Step: on the target's later turns, and the target can choose to fall instead.
+    "For 2 rounds, the first time on each of the target's turns they move with an Action, "
+    "they choose one: they take [R] 1d10! Ps, or they fall Prone after their first square "
+    "and the Action ends",
+    # Flash Flood and Briar Snare: a Save inside an Effect. The answer has no Tiers for it.
+    "After the water forms, each creature in the Area makes an Instinct Save against your "
+    "Power DC: Tier 1, Prone; Tier 2, [V] 1d4! Co and Pushed 1 from the Burst's center; "
+    "Tier 3, No effect",
+    "the first time each creature tries to leave the Area in a turn-cycle using their own "
+    "movement, Evade included (not Forced Movement or Reposition), they must make a Body "
+    "Save against your Power DC: Tier 1, their movement ends in the square they are "
+    "leaving and they take [V] 1d4! Pi; Tier 2, they take [V] 1d4! Pi; Tier 3, No effect",
 ]
 # Special lines about this card's own roll that change nothing with the request's Boons.
 NOT_A_BOON = ["You don't take the off-hand Bane on this Strike",
@@ -301,6 +343,12 @@ NOT_A_BOON = ["You don't take the off-hand Bane on this Strike",
 OWN_BOON = "This Action has 1 Boon."
 PROFANE_D8 = "Against a Profane creature, the damage dice are d8s."
 LIGHT_ONLY = "You make this Strike with a Light weapon you hold."
+# Hoarfrost. CHOICE: the target is fresh, on plain ground: the damage outside the parentheses.
+PARENTHESES = ("Prone's Bane doesn't apply to this Action. If the target is Prone or "
+               "Immobilized, or the ground they stand on is Difficult Terrain for them (not "
+               "from Darkness, a creature's space or a condition), use the damage in "
+               "parentheses.")
+NO_MOD = " (without adding [Mod] to its damage)"      # Opportunity Attack's Basic Attack
 SMITE_DICE = ("[R] 1d6! Ho for each Escalation you have, at most 4 dice. "
               "Against a Profane creature they are 1d8!s.")
 HEAT_DICE = ("1d6! Fi for each Fireblood stack you have when you cast it, added to the damage "
@@ -316,6 +364,7 @@ def must_be_quiet(text, where, uncounted):
             left = left.replace(words, " ")
     for words in NOT_DEALT:
         left = left.replace(words, " ")
+    left = left.replace("Basic Attack against the target" + NO_MOD, " ")
     if DAMAGE.search(left):
         raise Unread(f"damage words not understood in {where}: {text!r}")
 
@@ -526,7 +575,13 @@ class Reader:
                       lingering, text)
         text = re.sub(r"(?:Hazardous Terrain (?:for every creature |for \d+ rounds ))?"
                       r"\[HT: [A-Z][A-Za-z, ]*\]: "
-                      rf"\[([VR])\] ({number}) ({SUBS})(?=\.| \()", terrain, text)
+                      rf"\[([VR])\] ({number}) ({SUBS})(?=\.| \(|, and while it is "
+                      r"Hazardous Terrain, it is Difficult Terrain\.)", terrain, text)
+        # Flash Flood. CHOICE: given like any other Hazardous Terrain, whose damage also
+        # waits for the creature to do what it names.
+        text = re.sub(r"The water is Hazardous Terrain only for Prone creatures: it affects a "
+                      r"creature that falls Prone in the Area or ends their turn Prone in the "
+                      rf"Area: \[([VR])\] ({number}) ({SUBS})(?=\.)", terrain, text)
         return found, text
 
     def effect(self, text, uncounted):
@@ -566,6 +621,13 @@ class Reader:
         text = text[:-1] if text.endswith(".") else text
         first, _, riders = text.partition("; ")
         now = []
+        either = re.fullmatch(r"([^()]+) \(or ([^()]+)\)", first)
+        if either:
+            if PARENTHESES not in self.labels.get("Special", []):
+                raise Unread(f"no line this reader knows says when to use {either[2]!r}")
+            self.damage(either[2], tier)      # it must be readable too
+            uncounted.append(f"{tier}: {either[2]} instead, when the Special line says so.")
+            first = either[1]
         if re.match(r"\[[VR]\]|your Smite dice|\d", first, re.I):
             if first != "0":
                 now = self.damage(first, tier)
@@ -578,6 +640,10 @@ class Reader:
     def linked(self, text):
         """The other Actions a line makes, by name."""
         names = re.findall(r"\bBasic [Aa]ttacks?\b", text)
+        if "Basic Attack against the target" + NO_MOD in text:
+            if len(names) != 1:
+                raise Unread(f"which Basic Attack has no [Mod]? {text!r}")
+            names = [names[0] + NO_MOD]
         if self.card.get("npc"):
             names += re.findall(r"\buses ([A-Z][a-z]+(?: [A-Z][a-z]+)*) against the target", text)
         return names
@@ -613,6 +679,8 @@ class Reader:
                 m = re.match(r"As Tier (\d)", text)
                 if m and (now[f"t{m[1]}"] or later[f"t{m[1]}"]):
                     raise Unread(f"unreadable Tier {text!r}")
+                if m and any(said.startswith(f"t{m[1]}: ") for said in uncounted):
+                    uncounted.append(f"{tier}: {text}")
         # 01-roll.md, The Tiers: "a Tier that isn't written does nothing."
         hits = any(now.values())
 
@@ -637,10 +705,10 @@ class Reader:
                 if DAMAGE.search(text):
                     raise Unread(f"a Passive that adds damage to another Action has no use "
                                  f"of its own: {text!r}")
-            elif text in (PROFANE_D8, OWN_BOON, LIGHT_ONLY, SMITE_DICE, HEAT_DICE):
+            elif text in (PROFANE_D8, OWN_BOON, LIGHT_ONLY, SMITE_DICE, HEAT_DICE, PARENTHESES):
                 continue
             else:                             # Special, and the words a card defines
-                if self.v["ap"] is not None or has_tiers:
+                if self.v["label"] != "Passive" or has_tiers:
                     must_be_quiet(text, label, uncounted)
                 if hits:
                     left = text
@@ -651,6 +719,14 @@ class Reader:
         for stretch in self.card.get("overcast", {}).get("stretches", []):
             if DAMAGE.search(plain(stretch["text"])):
                 uncounted.append(f"+{stretch['surge']} Surge: {plain(stretch['text'])}")
+        if "overreach" in self.card:
+            # 10-magic.md, Overreach: "something more, for a price ... you choose to before
+            # any roll". The plain price is the spell without it; the damage is the caster's.
+            more = self.card["overreach"]
+            if set(more) != {"cost", "text"} or \
+                    not re.fullmatch(r"\[R\] \d+d\d+! Nonlethal", more["cost"]):
+                raise Unread(f"unreadable Overreach {more!r}")
+            uncounted.append(f"Overreach, for {more['cost']} to you: {plain(more['text'])}")
 
         answer = {"ap": self.v["ap"], "tiers": None}
         damages = self.fold(later_effects)
@@ -848,33 +924,41 @@ BY_HAND = [
      ["R 3d6! Ho", "V 8 + 1d4! Sl / R 3d6! Ho", "V 11 + 1d6! Sl / R 4d6! Ho", "-"]),
     ("Smite|version=1|weapon=Longsword|escalation=6|profane",
      ["R 5d8! Ho", "V 8 + 1d4! Sl / R 5d8! Ho", "V 11 + 1d6! Sl / R 6d8! Ho", "-"]),
-    ("Drawing Light", ["R 1d4! Ho", "R 1d8! Ho", "R 2d6! Ho", "R 1d10! Ho"]),
+    ("Drawing Light", ["R 2 Ho", "R 2 + 1d4! Ho", "R 2 + 2d4! Ho", "R 2d4! Ho"]),
     ("Binding Light|version=1|weapon=Arming Sword",
-     ["R 1d6 Ho", "V 5 + 1d4! Sl / R 1d6 Ho", "V 6 + 1d6! Sl / R 1d8 Ho", "-"]),
+     ["R 3 Ho", "V 5 + 1d4! Sl / R 3 Ho", "V 6 + 1d6! Sl / R 2 + 1d4! Ho", "-"]),
     ("Word of Radiance|save", ["R 3d6 Ho", "R 2d6 Ho", "R 1d6 Ho", "-"]),
     ("Word of Radiance|save|profane", ["R 3d8 Ho", "R 2d8 Ho", "R 1d8 Ho", "-"]),
     ("Seizing Cut|weapon=Arming Sword", ["-", "V 5 + 1d4! Sl", "V 6 + 1d6! Sl", "-"]),
     ("Hacking Draw|weapon=Kukri", ["V 1d4! Sl", "V 2 + 2d4! Sl", "V 5 + 3d6! Sl", "-"]),
     ("Raven's Beak|weapon=Mattock", ["V 2 + 1d4! Pi", "V 6 + 2d6! Pi", "V 11 + 4d6! Pi", "-"]),
     ("Get Under Its Skin|version=1|weapon=Buckler",
-     ["R 1d6 Ps", "V 2 + 1d4! Bl / R 1d6 Ps", "V 3 + 1d4! Bl / R 1d10 Ps", "-"]),
+     ["R 1d4! Ps", "V 2 + 1d4! Bl / R 1d4! Ps", "V 3 + 1d4! Bl / R 2d4! Ps", "-"]),
     ("Cheap Distraction|weapon=Dirk", ["V 2 + 1d4! Pi", "V 4 + 2d4! Pi", "V 10 + 2d4! Pi", "-"]),
     ("Elemental Blast (Earth)", ["V 2 Bl", "V 3 + 1d4! Bl", "V 5 + 1d6! Bl", "V 1d8! Bl"]),
-    ("Heat Haze|version=1|save", ["V 2d8! Fi", "V 2d6! Fi", "V 1d6! Fi", "-"]),
-    ("Fault Line|version=1|save", ["V 2 + 1d6! Bl", "V 2 + 1d4! Bl", "V 1d4! Bl", "-"]),
+    ("Heat Haze|version=1|save", ["V 1d12! + 1d4! Fi", "V 1d8! + 1d4! Fi", "V 1d6! Fi", "-"]),
+    ("Fault Line|version=1|save", ["V 1d8! Bl", "V 1d6! Bl", "V 1d4! Bl", "-"]),
     ("Heartfire|stacks=2", ["V 2 + 1d6! Fi", "V 2 + 1d8! + 2d6! Fi", "V 2 + 2d8! + 2d6! Fi", "-"]),
     ("Blood Bloom|save", ["V 2 + 2d4! Fi", "V 2 + 1d4! Fi", "V 2 Fi", "-"]),
-    ("Fire Bolt", ["V 1d4! Fi", "V 1d8! Fi", "V 2d6! Fi", "V 1d10! Fi"]),
-    ("Mind Needle", ["R 1d4! Ps", "R 1d6! Ps", "R 2d6! Ps", "-"]),
-    ("Frays of Sleep|save", ["R 2d6! Ps", "R 1d8! Ps", "R 1d4! Ps", "-"]),
+    ("Fire Bolt", ["V 1d4! Fi", "V 1d8! Fi", "V 1d12! Fi", "V 1d10! Fi"]),
+    ("Mind Needle", ["R 1d4! Ps", "R 1 + 1d4! Ps", "R 5 + 1d4! Ps", "-"]),
+    ("Frays of Sleep|save", ["R 2 + 2d4! Ps", "R 2 + 1d4! Ps", "R 1d4! Ps", "-"]),
     ("Vicious Swing|weapon=Greataxe", ["V 2 Sl", "V 6 + 2d6! Sl", "V 12 + 4d8! Sl", "-"]),
     ("Rime Strike|weapon=Longsword", ["-", "V 8 + 1d4! Co", "V 11 + 1d6! Co", "-"]),
-    ("Rime Strike|version=1", ["-", "V 2d6! Co", "V 2d8! + 1d4! Co", "-"]),
+    ("Rime Strike|version=1", ["-", "V 1d8! + 1d4! Co", "V 2d8! + 1d4! Co", "-"]),
     ("Ricochet|weapon=Hunting Bow", ["-", "V 3 + 1d4! Pi", "V 4 + 1d4! Pi", "-"]),
     ("Hamstringing Axe|npc=Orc Warrior", ["-", "V 1 + 1d10! Sl", "V 7 + 1d12! Sl", "V 1d10! Sl"]),
     ("Dying Flare|npc=Grave Wisp|save", ["R 1d10 Co", "R 1d10 Co", "-", "-"]),
     ("Crack the Ground|npc=Ogre Chieftain|save", ["V 17 + 2d12 Bl", "V 9 + 1d12 Bl", "-", "-"]),
-    ("Brand of Dread|npc=Ash Templar", ["-", "R 1 + 1d10! Sl", "R 7 + 1d12! Sl", "R 1d10! Sl"]),
+    ("Brand of Dread|npc=Ash Templar", ["-", "R 3 + 1d6! Sl", "R 10 + 1d6! Sl", "R 1d10! Sl"]),
+    ("Hoarfrost", ["V 1d4! Co", "V 1d8! Co", "V 1d8! + 1d4! Co", "V 1d8! Co"]),
+    ("Shatter Spear", ["V 1d4! Co", "V 2 + 1d8! Co", "V 3 + 1d12! Co", "V 1d8! Co"]),
+    ("Arc Lightning", ["V 1d4! El", "V 2 + 1d6! El", "V 2 + 1d10! El", "V 1d6! El"]),
+    ("Grave Toll|save", ["V 5 + 1d6! Un", "V 3 + 1d4! Un", "V 3 Un", "-"]),
+    ("False Omen|save", ["R 3d4! Ps", "R 2d4! Ps", "R 1d4! Ps", "-"]),
+    ("Crooked Step|save", ["-", "-", "-", "-"]),
+    ("Hollow Siphon|save", ["-", "-", "-", "-"]),
+    ("Mirror Flicker|save", ["-", "-", "-", "-"]),
     ("Howl|npc=Wolf", ["-", "R 1d10 Ps", "R 2d6 Ps", "R 1d10! Ps"]),
 ]
 # (request, where in the answer, what it says)
@@ -883,6 +967,9 @@ OTHER_HAND = [
     ("Backhand|npc=Ogre Chieftain", "damages", "V 1d6 Bl"),
     ("Kindling|npc=Ash Acolyte", "damages", "V 2 Fi"),
     ("Burning Ground|version=1", "damages", "V 2 + 1d6! Fi"),
+    ("Flash Flood", "damages", "V 1d6! Co"),
+    ("Briar Snare", "damages", "-"),
+    ("Opportunity Attack", "damages", "-"),
     ("Cinder Stride", "damages", "V 2 Fi"),
     ("Heat Shimmer", "damages", "V 2 Fi"),
     ("Stoke|stacks=3", "damages", "V 3d8! Fi"),
@@ -903,6 +990,8 @@ AVERAGES = [
     ("Heartfire|stacks=1", 10.95), ("Heartfire|stacks=2", 13.84), ("Heartfire|stacks=3", 16.73),
     ("Frays of Sleep|save=2", 5.30), ("Word of Radiance|save=0", 7.79),
     ("Word of Radiance|save=1", 7.40), ("Word of Radiance|save=2", 7.04),
+    # Counted over the 144 pairs, apart from the referee.
+    ("Hoarfrost", 5.47), ("Shatter Spear", 6.91), ("Grave Toll|save", 6.34),
 ]
 
 
@@ -962,6 +1051,16 @@ def self_test():
     check("Hammer Then Beak is two Basic Attacks", (pair.get("damages"), pair.get("linked")),
           ([], ["Basic Attacks"]))
 
+    # Damage under a condition: said, never counted.
+    for text, count in (("Hoarfrost", 5), ("Shatter Spear", 3), ("Crooked Step|save", 2),
+                        ("Flash Flood", 1), ("Briar Snare", 2), ("Grave Toll|save", 1),
+                        ("Arc Lightning", 1), ("False Omen|save", 1)):
+        check(f"uncounted of {text}",
+              len(answer_one(cards, spelled(text)).get("uncounted", [])), count)
+    check("Opportunity Attack is a Basic Attack without [Mod]",
+          answer_one(cards, spelled("Opportunity Attack")).get("linked"),
+          ["Basic Attack" + NO_MOD])
+
     # What must be refused.
     for text in ("No Such Card", "Barbed Javelin", "Smite|weapon=Longsword", "Basic Attack",
                  "Basic Attack|weapon=Sword", "Fire Bolt|weapon=Dirk", "Fire Bolt|version=1",
@@ -992,10 +1091,22 @@ def self_test():
             ("Smite", "with 1 more Smite die", "with 2 more Smite dice", {"version": 1}),
             ("Quick Shots", "but Tier 2 is", "but on Tier 2", {"version": 1}),
             ("Word of Radiance", "are d8s", "are d10s", {}),
-            ("Heartfire", "1d6! for each", "1d8! for each", {}),
+            ("Heartfire", "1d6! Fi for each", "1d8! Fi for each", {}),
             ("Take the Opening", "has 1 Boon", "has 2 Boons", {}),
             ("Rebuke", "Ho, and the target", "Ho to everyone, and the target", {}),
             ("Mind Needle", "Power vs. Ward Defense", "Power vs. Luck", {}),
+            ("Hoarfrost", "(or [V] 1d10! Co).", "(or [V] 1d10!).", {}),
+            ("Hoarfrost", "(or [V] 1d10! Co).", "(and [V] 1d10! Co).", {}),
+            ("Hoarfrost", "If the target is Prone or", "If the target is Dazed or", {}),
+            ("Shatter Spear", "each other creature", "each creature", {}),
+            ("Crooked Step", "they choose one: they take", "they take", {}),
+            ("Flash Flood", "only for Prone creatures", "for every creature", {}),
+            ("Burning Ground", "it is Difficult Terrain", "it deals 2 more", {"version": 1}),
+            ("Mirror Flicker", "(not Hazardous Terrain", "(even Hazardous Terrain", {}),
+            ("Hollow Siphon", "you gain Guard 3", "they take 3 more", {}),
+            ("Frays of Sleep", "3 less damage", "3 more damage", {}),
+            ("Grave Toll", '"cost": "[R] 1d6! Nonlethal"', '"cost": "[R] 1d6!"', {}),
+            ("Searing-Etch", "10 minutes · 0 Surge", "10 minutes", {}),
             ("Mind Needle", '"label": "Tier 2"', '"label": "Tier 22"', {})):
         check(f"edited {name}: {old!r} -> {new!r}", edited(name, old, new, **more), "error")
 
