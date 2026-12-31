@@ -48,7 +48,7 @@ From Chapter 14 as it stands and from `core-rework.md` section G. Everything her
 - **NPCs play by the PCs' rules; each NPC-only rule is kept or dropped case by case, with a reason** (G4, K7): Minions' and Grunts' 3 AP, no Guard from unspent AP, Minions' no Reactions.
 - **Specials can hit up to two creatures, but not all of them do** (G6).
 - **Every NPC has an answer to the back line** (D8).
-- **NPCs going Down:** they die or fall Unconscious; none is Dying. Bloodied and Strained work as for anyone (Speed and Steadiness; no Reaction Point).
+- **NPCs going Down:** they die or fall Unconscious; none is Dying. Bloodied and Strained work as for anyone (Bloodied: Speed −1; Strained: Surge costs 1 more).
 - **Speed, Size and Steadiness** are free, balanced inside the creature (a fast creature pays with a downside).
 - Riders, Setup and Effect lines, Bloodied: and Strained: lines, Frequencies: the card Structure is the same as a PC card's.
 

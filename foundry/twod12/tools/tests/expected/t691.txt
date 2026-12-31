@@ -39,10 +39,10 @@ ok   +2, −1 and halved: 8 halved is 4, 8 − 1 is 7: 4
      Base 6, Wind 2, Bulk -1, Hindered lab = 4
 ok   −4 and halved: 6 − 4 is 2, 6 halved is 3: 2
      Base 6, Weight -4, Hindered lab = 3
---- 5. Exhausted and Strained stand in the breakdown
-ok   the orc is Strained: true
-ok   Strained: −1: 5
-     Base 6, Strained -1
-ok   Strained, 'at most 1': the minimum of 1: 1
-     Base 6, Net -5, Strained -1, minimum 1 1
+--- 5. Exhausted and Bloodied stand in the breakdown
+ok   the orc is Bloodied: true
+ok   Bloodied: −1: 5
+     Base 6, Bloodied -1
+ok   Bloodied, 'at most 1': the minimum of 1: 1
+     Base 6, Net -5, Bloodied -1, minimum 1 1
 all ok

@@ -92,7 +92,7 @@ Every PC has **Surge**; spells and some Talents spend it.
 
 - **Start:** you start every encounter with Surge equal to your Escalation (see [[Escalation]]). Medium and Heavy armor raise the Surge cost of spells (see [[Armor Categories and Drawbacks]]).
 - **Gaining:** at the start of every round after the first, if you aren't Unconscious, you gain 1 Surge. You also gain 1 whenever a Critical or any other effect raises your Escalation; a raise that does nothing because your Escalation is already 6 gives none.
-- **Spending:** spending Surge doesn't lower your Escalation. An Action that costs Surge writes the cost beside its AP or Reaction cost ("2 AP · 1 Surge", "1R · 1 Surge", "0R · 1 Surge"), and each spell stretch has its own (see [[Overcast]]).
+- **Spending:** spending Surge doesn't lower your Escalation. An Action that costs Surge writes the cost beside its AP or Reaction cost ("2 AP · 1 Surge", "1R · 1 Surge", "0R · 1 Surge"), and each spell stretch has its own (see [[Overcast]]). While you are [[Strained]], each Action you spend Surge on costs 1 more.
 - **The end:** your encounter Surge is gone when the encounter ends (outside an encounter, see [[Magic Outside an Encounter]]).
 
 **Zenith spells.** A spell with the **Encounter Zenith** or **Daily Zenith** Frequency spends one of your [[Zenith]] uses of that kind. A Zenith spell may also print a Surge cost beside its AP, and you still pay Surge to [[Overcast]] it.

@@ -32,7 +32,7 @@ const hasMin = m => m !== "" && m !== undefined && m !== null;
 /**
  * The Speed rules of a creature read once (v0.1.3: the number and its breakdown were two readings that disagreed): { speed, parts: [{ name, delta, set }] };
  * the parts add up to the Speed (a `set` is a halving or a cap: the lower of the two counts). The book, Chapter 3, Changes to your Speed: increases
- * first; then the lower of the Speed with its reductions (Exhausted, Strained: opts.minus) and the Speed halved (overrides): they don't stack
+ * first; then the lower of the Speed with its reductions (Exhausted, Bloodied: opts.minus) and the Speed halved (overrides): they don't stack
  * (v0.0.631); never below 0 (rounded up). opts.strained: 1 of opts.minus is Strained's (the part's name).
  */
 function readSpeed(actor, base, opts = {}) {
@@ -79,9 +79,9 @@ function readSpeed(actor, base, opts = {}) {
     reduced = to;
   };
   for (const d of downs) lower(d.v, hasMin(d.min) ? Math.min(Number(d.min), reduced) : -Infinity, d.min);   // v0.0.957: a minimum never raises a Speed already under it
-  const minus = hasExhSpeedRule ? 0 : Math.max(0, Number(opts.minus) || 0), strained = minus && opts.strained ? 1 : 0;
-  if (minus > strained) parts.push({ name: "Exhausted", delta: strained - minus });
-  if (strained) parts.push({ name: "Strained", delta: -1 });
+  const minus = hasExhSpeedRule ? 0 : Math.max(0, Number(opts.minus) || 0), bloodied = minus && opts.bloodied ? 1 : 0;
+  if (minus > bloodied) parts.push({ name: "Exhausted", delta: bloodied - minus });
+  if (bloodied) parts.push({ name: "Bloodied", delta: -1 });
   if (minus) lower(-minus, Math.min(1, reduced), 1);   // v0.1.5: a Speed set to 0 stays 0
   lower(0, 0, 0);
   let speed = reduced;

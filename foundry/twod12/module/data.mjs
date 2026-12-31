@@ -161,13 +161,13 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
 
 /**
  * The Speed after the creature's effects (v0.1.3: last, since a Speed rule's formula can read the Modifiers), and the reductions it counts.
- * the core rework batch 2 (book, Chapter 4, Bloodied): Speed −2 (minimum 1, with Exhausted's, before halving); Steadiness −1 (it can go below 0: defense.mjs steadinessOf)
- * v0.0.535 (Lucas, 2026-11-27): the Speed −2 moved from Bloodied to Strained (minimum 1); Bloodied keeps its Steadiness −1 and opens its space (roundrules.mjs creatureWay)
+ * the core rework batch 2 (book, Chapter 4, Bloodied): a lower Speed (minimum 1, with Exhausted's, before halving)
+ * v0.1.79 (Lucas, 2026-12-31): Bloodied is Speed −1 (minimum 1); Strained raises what Surge costs (hooks.mjs effectiveSurge)
  * v0.0.886 (Lucas, 2026-12-19: "lets just change the strained to -1"): Speed −1
  * v0.0.881: Exhausted for every creature.
  */
 function deriveSpeed(m) {
-  m.speedMinus = (m.exhaustedNow ?? 0) + (m.strained ? 1 : 0);   // v0.0.772 (P2): kept for the Speed of one use (speedmods.mjs speedFor)
+  m.speedMinus = (m.exhaustedNow ?? 0) + (m.bloodied ? 1 : 0);   // v0.0.772 (P2): kept for the Speed of one use (speedmods.mjs speedFor)
   m.moveSpeed = applySpeedMods(m.parent, m.speed, { minus: m.speedMinus });
 }
 

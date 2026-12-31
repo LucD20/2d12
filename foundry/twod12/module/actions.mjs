@@ -1494,9 +1494,9 @@ export async function useAction(actor, item, opts = {}) {
   const wasOvercast = !!((ovData?.school ?? []).length || (ovData?.path ?? []).length);   // v0.1.42: it was, even once a Reaction cancelled its stretches (their Surge is spent)
   const ovSurge = Math.max(0, Math.trunc(Number(ovData?.extraSurge)) || 0);
   // v0.1.37 (Veiled Cast: "Choose X (at least 1) and spend that much Surge"): X is asked before anything is paid; it is the value of what the Version gives
-  version = await chooseX(actor, item, version, { ask: !disrupted && !opts.byItself, surgeLeft: hasSurge(actor) ? (Number(actor.system?.surge) || 0) - effectiveSurge(actor, item, version, { basicKey: basicKey ?? "" }).cost - ovSurge : null });
+  version = await chooseX(actor, item, version, { ask: !disrupted && !opts.byItself, surgeLeft: hasSurge(actor) ? (Number(actor.system?.surge) || 0) - effectiveSurge(actor, item, version, { basicKey: basicKey ?? "", extra: ovSurge }).cost - ovSurge : null });
   if (!version) return drop();
-  const sc = effectiveSurge(actor, item, version, { basicKey: basicKey ?? "" });
+  const sc = effectiveSurge(actor, item, version, { basicKey: basicKey ?? "", extra: ovSurge });
   let ownCut = stretchCut(item, (ovData?.path ?? []).map(p => p.id));   // v0.1.34 (Stone Aegis: "by 8 instead of 5")
   const surgeCost = sc.cost + ovSurge, surgeWhy = [...sc.changes.map(x => `${x.n < 0 ? "\u2212" : "+"}${Math.abs(x.n)} ${x.name}`), ...(ovSurge > 0 ? [`+${ovSurge} Overcast`] : [])].join(", ");
   const paysSurge = surgeCost > 0 && hasSurge(actor);   // v0.0.937: outside an encounter too (its Surge is the party's Momentum)

@@ -32,7 +32,7 @@
 | [[Barehanded\|**Barehanded**]] | A weapon property: it can't be disarmed and uses no hand, but needs a free hand. |
 | [[An NPC's Basic attacks\|**Basic attack**]] | An NPC's own attack: 1 AP, At-will. Every NPC has two by default (a melee and a ranged one, or one against each Defense), sharing one At-will count; its Tier 1 deals nothing unless its card says so. |
 | [[Blinded\|**Blinded**]] | You can't see: heard creatures are Hidden to you; every square is Difficult Terrain for you; your Rolls are Doomed, except Saves and [Unsighted] Actions; the Saves against your [Save] Actions are Favored. [Visual] Actions can't target or affect you. |
-| [[Bloodied\|**Bloodied, Strained**]] | Your Vigor is at 0 (Bloodied), or your Resolve is at 0 (Strained). Bloodied: Steadiness −1. Strained: Speed −1 (minimum 1). The first time each happens in an encounter, you reach a [[Breaking Point]]. Actions and features use them too. |
+| [[Bloodied\|**Bloodied, Strained**]] | Your Vigor is at 0 (Bloodied), or your Resolve is at 0 (Strained). Bloodied: Speed −1 (minimum 1). Strained: each Action you spend Surge on costs 1 more. The first time each happens in an encounter, you reach a [[Breaking Point]]. Actions and features use them too. |
 | [[Body, Mind, Appeal and Instinct\|**[Body] Action, [Mind] Action**]] | An Action with the Body or the Mind trait, even when it rolls another Attribute Modifier. |
 | [[Breaking Point\|**Breaking Point**]] | The first time in an encounter you become Bloodied, you fall Prone; the first time you become Strained, you are Dazed 1. |
 | [[Buffs\|**Buff**]] | An effect that modifies another Action, such as the 2 Boons that Feint's Tier 3 gives your next [Strike] Action against its target. |

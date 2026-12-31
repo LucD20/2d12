@@ -232,7 +232,7 @@ export async function rollDialogInput(c) {
       ranks: formatSpellRanks(parsed) || String(it.ranks ?? "").trim(),
       parsed, actorRanks,
       surge: Math.max(0, Math.trunc(Number(actor?.system?.surge)) || 0),
-      baseSurge: Math.max(0, Math.trunc(Number(c.surgeCost)) || 0),
+      baseSurge: Math.max(0, Math.trunc(Number(c.surgeCost)) || 0), strained: !!actor?.system?.strained,
       innate,
       elig: spellEligibility(actorRanks, parsed, { innate, pathOnly: !!classMagicPlan(actor?.items?.find?.(i => i.type === "class"))?.pathOnly, stretchRanks: overcastRanks(actor, item, actorRanks) }),
       asked: stretchesAsked(actor, actionSlugOf(item)),   // v0.1.47: the stretches a rule asks about: choosing one reads the Action again (rollwindow.mjs)

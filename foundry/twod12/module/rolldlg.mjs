@@ -87,7 +87,7 @@ export function spellOvercast(inp, st) {
     pickedSchool: st?.overcast?.school ?? [],
     pickedPath: st?.overcast?.path ?? [],
     surgeHave: Math.max(0, Math.trunc(Number(sp.surge)) || 0),
-    baseSurge: Math.max(0, Math.trunc(Number(sp.baseSurge)) || 0)
+    baseSurge: Math.max(0, Math.trunc(Number(sp.baseSurge)) || 0), strained: !!sp.strained
   });
 }
 
@@ -750,7 +750,7 @@ export function ledger(inp0, st) {
     }));
     const picked = ov.rows.filter(r => r.on).map(r => r.name);
     const haveSurge = Math.max(0, Math.trunc(Number(inp.spell?.surge)) || 0);
-    out.push({ id: "overcast", title: "Overcast", openText: `${haveSurge} Surge available`, foldText: picked.length ? `${picked.join(", ")} (+${ov.extraSurge} Surge)` : "", right: ov.extraSurge ? `+${ov.extraSurge} Surge` : `${haveSurge} Surge`, lines: ovLines });
+    out.push({ id: "overcast", title: "Overcast", openText: `${haveSurge} Surge available${inp.spell?.strained ? "; Strained: 1 more an Action" : ""}`, foldText: picked.length ? `${picked.join(", ")} (+${ov.extraSurge} Surge)` : "", right: ov.extraSurge ? `+${ov.extraSurge} Surge` : `${haveSurge} Surge`, lines: ovLines });
   }
   if (v?.noTiers) {
     // the audit, R1-013 (book, Chapter 4): an Action with no roll and no Save switches Lethal and Nonlethal at no cost, when you use it
@@ -845,7 +845,7 @@ export function ledgerHtml(inp, st) {
 export function dialogHtml(inp, st) {
   const v = versionOf(inp, st), dl = diceLine(inp, st), why = blockedReason(inp, st), noRoll = !!v?.noTiers;
   const ov = spellOvercast(inp, st), hasOvercast = !!(ov && ov.rows?.length);
-  const totalSurge = (Math.trunc(Number(inp.spell?.baseSurge)) || 0) + (ov?.extraSurge || 0);
+  const totalSurge = ov ? ov.totalSurge : Math.trunc(Number(inp.spell?.baseSurge)) || 0;
   const vers = (inp.versions ?? []).length > 1 ? `<div class="rd-vers" role="group" aria-label="Version">${inp.versions.map(x => `<button type="button" data-act="ver" data-ap="${x.ap}" aria-pressed="${Number(x.ap) === Number(v?.ap)}"${x.disabled ? ` data-tooltip="${esc(x.why ?? "")}" class="cant"` : ""}>${esc(x.cost)}</button>`).join("")}</div>` : "";
   const live = liveCreatures(inp, st), named = live.filter(c => !["self", "none"].includes(c.uuid));
   const allShared = chipsOf(alikeInp(inp), st, "shared");

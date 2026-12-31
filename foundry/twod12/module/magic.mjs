@@ -159,7 +159,7 @@ export function spellEligibility(actorRanks, spellRanks, { innate = false, pathO
 }
 
 /** Pure: evaluates every Overcast stretch on a spell given chosen stretches, actor ranks and available Surge (v0.1.68: the only limits). */
-export function overcastState(overcast, elig, { pickedSchool = [], pickedPath = [], surgeHave = 0, baseSurge = 0 } = {}) {
+export function overcastState(overcast, elig, { pickedSchool = [], pickedPath = [], surgeHave = 0, baseSurge = 0, strained = false } = {}) {
   const pSet = new Set(pickedPath), base = k => String(k).split(":")[0];
   const schoolList = (overcast?.school ?? []).filter(k => SCHOOL_STRETCHES[k]);
   const pathList = overcast?.path ?? [];
@@ -171,7 +171,8 @@ export function overcastState(overcast, elig, { pickedSchool = [], pickedPath = 
   const raised = of => highs.filter(x => x.of === of).reduce((n, x) => n + x.mine.length, 0);
   const extraSurge = schoolChosen.reduce((n, k) => n + SCHOOL_STRETCHES[k].surge, 0)
     + pathChosen.reduce((n, p) => n + p.surge, 0) + (raised("paths") + raised("schools")) * HEIGHTEN_SURGE;
-  const totalSurge = Math.max(0, Math.trunc(Number(baseSurge) || 0)) + extraSurge;
+  const own = Math.max(0, Math.trunc(Number(baseSurge) || 0)), tax = strained && !own ? 1 : 0;   // Strained: the first stretch of a spell with no Surge cost of its own pays the 1 more
+  const totalSurge = own + extraSurge + (extraSurge ? tax : 0);
   const surgeLeft = (Math.trunc(Number(surgeHave) || 0)) - totalSurge;
 
   const firstSchool = elig.spellRanks?.schools?.[0];
@@ -180,7 +181,7 @@ export function overcastState(overcast, elig, { pickedSchool = [], pickedPath = 
   // a Path-only caster pays every stretch with the same spare Path ranks
   const usedPath = pathChosen.length + raised("paths") + (elig.pathOnly ? schoolChosen.length : 0);
   const schoolBy = elig.pathOnly ? { first: firstPath, used: usedPath, slots: elig.pathSlots, word: "Path" } : { first: firstSchool, used: schoolChosen.length + raised("schools"), slots: elig.schoolSlots, word: "School" };
-  const whyNot = (by, surge) => (by.used >= by.slots ? (by.first ? `Needs ${by.first.label} ${by.first.rank + by.used + 1}` : `Needs a higher ${by.word} Affinity`)
+  const whyNot = (by, cost, surge = cost + (extraSurge ? 0 : tax)) => (by.used >= by.slots ? (by.first ? `Needs ${by.first.label} ${by.first.rank + by.used + 1}` : `Needs a higher ${by.word} Affinity`)
     : surgeLeft < surge ? `Needs ${surge} Surge` : "");
   const schoolRows = schoolList.flatMap(k => {
     const info = SCHOOL_STRETCHES[k], mine = schoolIds.filter(x => base(x) === k), rankLabel = schoolBy.first ? `${schoolBy.first.label} ${schoolBy.first.rank + 1}` : "";

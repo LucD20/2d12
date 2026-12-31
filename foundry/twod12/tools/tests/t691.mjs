@@ -55,9 +55,9 @@ const half = ["Hindered lab", sp("floor(speed/2)", { countsAs: "setTo" })];
 await speed("+2, −1 and halved: 8 halved is 4, 8 − 1 is 7", orc, [["Wind", sp(2)], ["Bulk", sp(-1)], half], 4);
 await speed("−4 and halved: 6 − 4 is 2, 6 halved is 3", orc, [["Weight", sp(-4)], half], 2);
 
-console.log("--- 5. Exhausted and Strained stand in the breakdown");
-await orc.update({ system: { damage: { mindNonlethal: orc.system.mdt } } });
-say("the orc is Strained", !!orc.system.strained, true);
-await speed("Strained: −1", orc, [], 5);
-await speed("Strained, 'at most 1': the minimum of 1", orc, [["Net", sp(-5, { countsAs: "increase" })]], 1);
+console.log("--- 5. Exhausted and Bloodied stand in the breakdown");
+await orc.update({ system: { damage: { bodyNonlethal: orc.system.bdt } } });
+say("the orc is Bloodied", !!orc.system.bloodied, true);
+await speed("Bloodied: −1", orc, [], 5);
+await speed("Bloodied, 'at most 1': the minimum of 1", orc, [["Net", sp(-5, { countsAs: "increase" })]], 1);
 done();

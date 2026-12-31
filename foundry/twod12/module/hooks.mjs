@@ -91,9 +91,9 @@ export function actionChangesFor(actor, item, opts = {}) {
 export const apLessOf = (ap, reaction = false) => { const n = Math.max(0, Number(ap) || 0); return n >= 2 || (reaction && n >= 1) ? n - 1 : n; };
 /** v0.0.772 (P2, X3): the Surge a use of an Action Version costs: its printed cost changed by the `changesAction` surgeCost rules its use answers
  *  (Heavy armor's Draining: the first [Spell] Action on each of the caster's turns, +1), never below 0. A once-a-turn (or -encounter) rule counts only
- *  if not yet used in the turn (or encounter) in progress, and never outside one. opts: basicKey, combat. Returns { cost, base, changes: [{ name, n }],
+ *  if not yet used in the turn (or encounter) in progress, and never outside one. opts: basicKey, combat, extra (what its Overcast stretches cost; not in `cost`). Returns { cost, base, changes: [{ name, n }],
  *  stamps: { [onceKey]: { at } } (actions.mjs writes them, once.mjs, once the cost is paid). */
-export function effectiveSurge(actor, item, version, { basicKey = item?.getFlag?.("twod12", "basic") ?? item?.flags?.twod12?.basic ?? "", combat = globalThis.game?.combat } = {}) {
+export function effectiveSurge(actor, item, version, { basicKey = item?.getFlag?.("twod12", "basic") ?? item?.flags?.twod12?.basic ?? "", combat = globalThis.game?.combat, extra = 0 } = {}) {
   const base = Math.max(0, Math.trunc(Number(version?.surge ?? item?.system?.surgeCost ?? 0)) || 0);
   const out = { cost: base, base, changes: [], stamps: {} };
   const f = useFactsOf(actor, item, { version, basicKey });
@@ -108,6 +108,7 @@ export function effectiveSurge(actor, item, version, { basicKey = item?.getFlag?
     out.cost += n; out.changes.push({ name: shortName(e?.name ?? ""), n });
   }
   out.cost = Math.max(0, out.cost);
+  if (actor?.system?.strained && out.cost + extra > 0) { out.cost++; out.changes.push({ name: "Strained", n: 1 }); }   // book, Chapter 4: 1 more, once an Action, when it spends any
   return out;
 }
 /** v0.0.877 (E11, Battering Charge): the straight line of a use of this Action (the Charge) as its `changesAction` chargeLine rules change it:

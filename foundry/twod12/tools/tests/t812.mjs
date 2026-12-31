@@ -29,7 +29,22 @@ say("the first, then a second time", [one.kinds, two.kinds], [["bloodied"], ["bl
 say("the second undone: the first stays; both undone: none", [B.breakingUndone(two, "c", ["bloodied"]).kinds, B.breakingUndone(one, "c", ["bloodied"]).kinds], [["bloodied"], []]);
 const own = B.breakingWrote(null, "c", ["Bloodied"], []);
 say("a time that didn't count isn't the first", [own.kinds, B.breakingKinds(["Bloodied"], { cid: "c", flag: own })], [["-bloodied"], ["bloodied"]]);
-say("another encounter starts anew", B.breakingWrote(two, "d", ["Strained"], ["strained"]), { combat: "d", kinds: ["strained"] });
+say("another encounter starts anew", B.breakingWrote(two, "d", ["Strained"], ["strained"]), { combat: "d", kinds: ["strained"], at: [] });
+
+console.log("--- its own damage only puts it off (Lucas: \"so you cant cheese it by damaging yourself\")");
+const put = B.breakingWrote(null, "c", ["Strained"], [], { own: true }), late = o => B.breakingLate({ now: { strained: true }, hit: { r: 3 }, flag: put, cid: "c", ...o });
+say("Strained by its own damage, then 3 Resolve damage", [put.kinds, late({})], [["?strained"], ["strained"]]);
+say("not: Vigor damage; its own again; the hit takes it Down; healed first; another encounter", [{ hit: { v: 3 } }, { own: true }, { down: true }, { now: {} }, { cid: "d" }].map(o => late(o).length), [0, 0, 0, 0, 0]);
+const set = B.breakingWrote(put, "c", [], [], { late: ["strained"], before: 20 });
+say("then not again", [set.kinds, late({ flag: set }).length, B.breakingKinds(["Strained"], { cid: "c", flag: set }).length], [["?strained", "strained"], 0, 0]);
+say("that hit undone: put off again; a smaller undo: no", [B.breakingUndone(set, "c", [], 20).kinds, B.breakingUndone(set, "c", [], 22).kinds], [["?strained"], ["?strained", "strained"]]);
+say("the line", B.breakingText("Lana", [], ["strained"]).replace(/<[^>]+>/g, ""), "Lana became Strained by their own damage, and is hurt again, a Breaking Point. Once the whole Action is resolved:");
+
+console.log("--- Strained: an Action you spend Surge on costs 1 more, once");
+const M = await import(ROOTURL + "module/magic.mjs"), elig = { spellRanks: { paths: [{ key: "fire", label: "Fire", rank: 1 }], schools: [{ key: "evocation", label: "Evocation", rank: 1 }] }, actorRanks: { paths: { fire: 3 }, schools: { evocation: 3 } }, pathSlots: 2, schoolSlots: 2 };
+const ov = (o, picks = {}) => { const r = M.overcastState({ school: ["carry", "echo"], path: [] }, elig, { surgeHave: 2, ...picks, ...o }); return [r.totalSurge, r.rows.find(x => x.id === "echo")?.why ?? ""]; };
+say("a spell with no cost: 0; with Carry 1, Strained 2; its own cost 2 (Strained's in it) and Carry: 3", [ov({}), ov({}, { pickedSchool: ["carry"] }), ov({ strained: true }), ov({ strained: true }, { pickedSchool: ["carry"] }), ov({ strained: true, baseSurge: 2, surgeHave: 9 }, { pickedSchool: ["carry"] })], [[0, ""], [1, ""], [0, ""], [2, "Needs 1 Surge"], [3, ""]]);
+say("with 1 Surge, a stretch needs 2 while Strained", ov({ strained: true, surgeHave: 1 }), [0, "Needs 2 Surge"]);
 
 console.log("--- the symbols");
 const halves = (h, z = "sheet") => ["v", "r"].map(k => new RegExp(`id="hs\\d+b${k}a"`).test(S.shapeSvg(z, 239, { v: 22, vm: 22, g: 16, gm: 16, r: 12, rm: 12, ...h }, { art: S.HEALTH_ART.modern }).inner));

@@ -12,5 +12,5 @@ ok   '+1 Steadiness against its origin': moved by the origin, by another creatur
 ok   Pushed 3 by its origin, and by another (Steadiness counted): [2,3]
 ok   a Forced Movement passes the mover: true
 ok   a penalty of the value (2) still takes it below 0: -2
-ok   Bloodied: −1: [-1,["Bloodied"]]
+ok   Bloodied: no change (v0.1.79): [0,[]]
 all ok

@@ -6,7 +6,7 @@ import { momentRules, giveOwn, gainLine, valueFromRule, messageOf, postMessages 
 import { onceKey, onceOk, stampOnce, writeOnce, damagedLately } from "./once.mjs";
 import { MOMENT_PAIRS } from "./fxrules.mjs";
 import { esc } from "./util.mjs";
-import { boxesOf, statesOf, firstOut } from "./healthboxes.mjs";   // the three boxes (the trial of 2026-12-31)
+import { boxesOf, statesOf, firstOut, changeOf } from "./healthboxes.mjs";   // the three boxes (the trial of 2026-12-31)
 import { conditionsAuto, statesAuto, handStates } from "./autolevel.mjs";   // v0.1.52
 import { giveFx, holdRule } from "./byhand.mjs";
 import { raiseEscalation, escalationOf, elitePhases } from "./escalation.mjs";
@@ -102,7 +102,7 @@ export async function onStateChange(actor, words, hits = stateHits(actor, words)
         title: w,
         compactTitle: false,
         kicker: `${actor.name} · State`,
-        sub: w === "Bloodied" ? "Vigor at 0 — Steadiness −1" : (w === "Strained" ? "Resolve at 0 — Speed −1" : "Dropped to 0 Health"),
+        sub: w === "Bloodied" ? "Vigor at 0 — Speed −1" : (w === "Strained" ? "Resolve at 0 — Surge costs 1 more" : "Dropped to 0 Health"),
         kind: "bane",
         img: actor.img || "",
         icon: "fa-solid fa-heart-crack",
@@ -153,7 +153,7 @@ export function registerStateHooks() {
     const s = actor.system ?? {}, box = boxesOf(s), d0 = s.damage ?? {}, d1 = { ...d0, ...changes.system.damage }, tot = d => [["bodyLethal", "bodyNonlethal"], ["mindLethal", "mindNonlethal"]].map(ks => ks.reduce((n, k) => n + (Number(d[k]) || 0), 0));
     const [v0, r0] = tot(d0), [v1, r1] = tot(d1);
     if (!s.isMinion) foundry.utils.setProperty(changes, "system.firstOut", firstOut(s.firstOut ?? "", statesOf(box, v0, r0), statesOf(box, v1, r1), { v: v1 - v0, r: r1 - r0 }));
-    options.twod12States = { bloodied: !!actor.system?.bloodied, strained: !!actor.system?.strained, down: !!actor.system?.atZero };
+    options.twod12States = { bloodied: !!actor.system?.bloodied, strained: !!actor.system?.strained, down: !!actor.system?.atZero, damage: v0 + r0, hit: changeOf(d0, d1) };
   });
   Hooks.on("updateActor", async (actor, changes, options) => {
     if (!game.user.isActiveGM || !options.twod12States) return;
@@ -162,6 +162,7 @@ export function registerStateHooks() {
     if (options.twod12Reset) { if (!options.twod12ResetTurn) try { await (await import("./breaking.mjs")).undoBreaking(actor, was, now); } catch (e) { console.warn("twod12 | Breaking Point", e); } return; }
     const words = stateChanges(was, now);
     try { await onStateChange(actor, words); } catch (e) { console.warn("twod12 | health states", e); }
-    if (words.length && statesAuto()) try { await (await import("./breaking.mjs")).breakingPoint(actor, words, { own: !!options.twod12OwnDmg }); } catch (e) { console.warn("twod12 | Breaking Point", e); }
+    const hit = { v: (was.hit?.bodyLethal ?? 0) + (was.hit?.bodyNonlethal ?? 0), r: (was.hit?.mindLethal ?? 0) + (was.hit?.mindNonlethal ?? 0) };
+    if ((words.length || hit.v > 0 || hit.r > 0) && statesAuto()) try { await (await import("./breaking.mjs")).breakingPoint(actor, words, { own: !!options.twod12OwnDmg, hit, before: was.damage ?? 0 }); } catch (e) { console.warn("twod12 | Breaking Point", e); }
   });
 }

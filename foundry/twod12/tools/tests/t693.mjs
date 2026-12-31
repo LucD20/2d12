@@ -51,5 +51,5 @@ const w = await put(orc, item("Grit", { rules: [def("steadiness", -1, { timesVal
 say("a penalty of the value (2) still takes it below 0", steady()[0], -2);
 await w.delete();
 await orc.update({ system: { damage: { bodyLethal: orc.system.bdt } } });
-say("Bloodied: −1", steady(), [-1, ["Bloodied"]]);
+say("Bloodied: no change (v0.1.79)", steady(), [0, []]);
 done();

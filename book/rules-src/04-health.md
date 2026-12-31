@@ -192,13 +192,13 @@ Far from anywhere safe, the party can take a **rough Rest** instead: a day (24 h
 
 ### Bloodied
 
-You are Bloodied while your Vigor is at 0. While you are Bloodied, your body falters: your **[[Steadiness]]** is lowered by 1 (it can go below 0: a Forced Movement then moves you farther).
+You are Bloodied while your Vigor is at 0. While you are Bloodied, your body falters: your **Speed** is lowered by 1 (to a minimum of 1).
 
 ### Strained
 
-You are Strained while your Resolve is at 0. While you are Strained, your mind frays: your **Speed** is lowered by 1 (to a minimum of 1).
+You are Strained while your Resolve is at 0. While you are Strained, your mind frays: each Action you spend [[Surge]] on costs **1 more Surge**. It is 1 more for the whole Action, however many [[Overcast]] stretches you buy, and an Action you spend no Surge on stays free of it.
 
-Bloodied and Strained end as soon as healing brings that number above 0: your Speed and your Steadiness come back at once. Actions and features use them too: a card's **Bloodied** and **Strained** lines (see [[Effect Timing]]), or "when an ally becomes Bloodied".
+Bloodied and Strained end as soon as healing brings that number above 0: your Speed and your Surge costs go back at once. Actions and features use them too: a card's **Bloodied** and **Strained** lines (see [[Effect Timing]]), or "when an ally becomes Bloodied".
 
 Every creature knows whether a creature they perceive is Bloodied or Strained: the GM says so when an NPC becomes either.
 
@@ -208,6 +208,10 @@ The first time in an encounter that you become Bloodied, your body gives way: yo
 
 - It happens once the whole Action that dealt the damage is resolved.
 - It doesn't happen if that damage took you Down, if you dealt it to yourself, or if you are a [[Minions|Minion]]. That time doesn't count as your first.
+- **Hurting yourself only delays it.** If your own damage made you Bloodied, it happens the next time you take Vigor damage from anything else while you are still Bloodied. If your own damage made you Strained, the next Resolve damage does the same.
+
+> [!example]
+> Lana's own spell takes her Resolve to 0. She is Strained, but not Dazed. A goblin then deals 3 Resolve damage to her, which lowers her Grit: now she is Dazed 1.
 - If one Action makes you both, both happen.
 
 ### Desperate

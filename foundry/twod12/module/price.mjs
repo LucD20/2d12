@@ -53,7 +53,7 @@ export function spendCant(actor, v) {
 }
 /** The Surge a use of this Version needs when its user doesn't have it, as useAction counts it (an X at its least; extra: the Overcast's); 0 when it can be paid. */
 export function surgeShort(actor, item, v, { extra = 0, basicKey } = {}) {
-  const cost = effectiveSurge(actor, item, v, { basicKey }).cost + extra;
+  const cost = effectiveSurge(actor, item, v, { basicKey, extra }).cost + extra;
   return cost > 0 && hasSurge(actor) && surgeSpend(actor.system?.surge, cost) === null ? cost : 0;
 }
 /** Does what is spent give something by itself (a rule of its own)? Then the roll window says it is paid before the roll. */

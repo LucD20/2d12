@@ -10,7 +10,8 @@ The book is built from `rules-src/` with `build_rules.py` (assets in `rules-asse
 - [x] **Exhausted** (Chapter 8, the glossary) lowers your full Grit and the Grit you have left by 3 times its value; Resolve stays. If that would leave no full Grit you fall Unconscious until you have some again. The Mind Save is gone. Lucas gave "-2/3 Grit"; 3 is Claude's pick, and he saw it.
 - [x] **Completing a Sleep** lowers the value by 2, and then you heal (Chapters 4 and 8). The line that let Rally Points ignore Exhausted is out: awake, a Rally Point heals a third of your lowered Health Pool.
 - [x] **The Breaking Point stays once an encounter each** (Lucas: "once per combat as it is today"). A time that is stopped (Down, your own damage) doesn't count as your first.
-- [ ] **OPEN: Strained is stronger than Bloodied** (Lucas). Steadiness doesn't fit a mind; what Strained does while it lasts is being discussed.
+- [x] **Bloodied: Speed −1. Strained: each Action you spend Surge on costs 1 more** (Lucas: "Remove steadiness from it", "all surge actions cost 1 more surge?"; Chapters 3, 4 and 10, the glossary; Foundry v0.1.79). Once an Action, however many stretches; a spell cast for no Surge stays at 0.
+- [x] **Your own damage only delays the Breaking Point** (Lucas: "so you cant cheese it by damaging yourself"; Chapter 4; Foundry v0.1.79): the next damage of that type from anything else sets it off, while you are still Bloodied or Strained.
 
 ## ESCALATION ON THE CARDS (Lucas, 2026-12-31: "I like both of those. Apply it"; "Do all three")
 

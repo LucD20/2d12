@@ -417,8 +417,8 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // Conditions: from damage first, then the effects with their duration.
     const conditions = [];
     // v0.0.253 (Lucas): the chips' tooltip is a hover card (the name and duration, a short description, the controls in small)
-    if (s.bloodied && !s.handStates) conditions.push({ name: "Bloodied", img: "icons/svg/blood.svg", dur: "from damage", tip: fxTipHtml({ name: "Bloodied", dur: "from damage", text: "Your Vigor is at 0. Your Steadiness is lowered by 1.", controls: "It ends when the damage drops below the threshold." }) });
-    if (s.strained && !s.handStates) conditions.push({ name: "Strained", img: "icons/svg/daze.svg", dur: "from damage", tip: fxTipHtml({ name: "Strained", dur: "from damage", text: "Your Resolve is at 0. Your Speed is lowered by 1 (to a minimum of 1).", controls: "It ends when the damage drops below the threshold." }) });
+    if (s.bloodied && !s.handStates) conditions.push({ name: "Bloodied", img: "icons/svg/blood.svg", dur: "from damage", tip: fxTipHtml({ name: "Bloodied", dur: "from damage", text: "Your Vigor is at 0. Your Speed is lowered by 1 (to a minimum of 1).", controls: "It ends when the damage drops below the threshold." }) });
+    if (s.strained && !s.handStates) conditions.push({ name: "Strained", img: "icons/svg/daze.svg", dur: "from damage", tip: fxTipHtml({ name: "Strained", dur: "from damage", text: "Your Resolve is at 0. Each Action you spend Surge on costs 1 more.", controls: "It ends when the damage drops below the threshold." }) });
     // The Effects tab (v0.0.134): a status (a condition) is a chip; any other applied effect is a row with what it does and where it came from.
     // Pack 4 (v0.0.608): sort after populating conditions so linkedTo children actually sit right after their parent, and expose valued for -/+ controls.
     const fxEffects = [];

@@ -38,7 +38,7 @@ export function statBreakdowns(actor) {
   const spNow = Number(s.moveSpeed ?? s.speed ?? 0) || 0;
   const spRef = applySpeedMods(actor, spBase, { baseOnly: true });   // v0.0.948: with its items and always-on Features (Bulky), as the Defenses' reference
   const spRows = [{ label: "Base", val: spBase, kind: "base" }];
-  for (const p of speedModParts(actor, spBase, { minus: (Number(s.exhaustedNow ?? s.exhausted) || 0) + (s.strained ? 1 : 0), strained: !!s.strained })) {
+  for (const p of speedModParts(actor, spBase, { minus: (Number(s.exhaustedNow ?? s.exhausted) || 0) + (s.bloodied ? 1 : 0), bloodied: !!s.bloodied })) {
     if (p.set !== undefined) spRows.push({ label: p.name, val: p.set, set: p.set, kind: p.set >= spBase ? "up" : "dn" });
     else spRows.push({ label: p.name, val: p.delta, kind: p.delta >= 0 ? "up" : "dn" });
   }

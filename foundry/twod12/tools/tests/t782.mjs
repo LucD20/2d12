@@ -25,7 +25,7 @@ const cast = async ({ crit, bloodied, x3 = "" }) => {
   return { pushes: (msg.getFlag("twod12", "follow") ?? []).map(l => K.text(l.html)).filter(t => /was Pushed/.test(t)), x: orc.token.x / 100 };
 };
 for (const [label, o, n] of [["Tier 3 on a Bloodied orc: its line", { bloodied: true }, 1], ["a Critical", { crit: true }, 2], ["a Critical on a Bloodied orc: the highest alone", { crit: true, bloodied: true }, 2], ["a Tier that Pushes 3, the Critical and the line", { crit: true, bloodied: true, x3: "@Move[pushed|distance:3]" }, 3]]) {
-  const r = await cast(o), far = n + (o.bloodied ? 1 : 0);   // a Bloodied creature is moved 1 more (Steadiness, "Below 0")
+  const r = await cast(o), far = n;
   check(`${label}: one Push, ${far}`, r.pushes.length === 1 && r.x === 3 + far, r);
 }
 done();

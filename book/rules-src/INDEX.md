@@ -7,13 +7,13 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | 01-roll.md | Chapter 1: The Roll | core | Part I: Core Rules | 31.1 | 337 |
 | 02-turns.md | Chapter 2: Turns and Actions | core | Part I: Core Rules | 52.0 | 492 |
 | 03-movement.md | Chapter 3: Movement and the Environment | core | Part I: Core Rules | 75.2 | 716 |
-| 04-health.md | Chapter 4: Health | core | Part I: Core Rules | 19.2 | 285 |
+| 04-health.md | Chapter 4: Health | core | Part I: Core Rules | 19.7 | 289 |
 | 05-characters.md | Chapter 5: Characters | core | Part II: Characters | 9.7 | 125 |
 | 06-basic-actions.md | Chapter 6: Basic Actions | core | Part III: Reference | 0.9 | 74 |
 | 07-traits.md | Chapter 7: Traits | core | Part III: Reference | 10.9 | 159 |
 | 08-conditions.md | Chapter 8: Conditions | core | Part III: Reference | 15.7 | 162 |
 | 09-glossary.md | Chapter 9: Glossary | core | Part III: Reference | 54.2 | 317 |
-| 10-magic.md | Chapter 10: Magic | core | Part IV: Magic | 16.4 | 292 |
+| 10-magic.md | Chapter 10: Magic | core | Part IV: Magic | 16.5 | 292 |
 | 11-folk.md | Folk | folk |  | 4.1 | 100 |
 | 12-paladin.md | Paladin | paladin |  | 2.0 | 77 |
 | 13-archer.md | Archer | archer |  | 2.6 | 83 |
@@ -201,10 +201,10 @@ Open (to be decided) boxes: 102: "Swimming, currents and holding your breath are
 - 193:   ### Bloodied
 - 197:   ### Strained
 - 205:   ### Breaking Point
-- 213:   ### Desperate
-- 234:   ### Dying
-- 268:   ### Shattered
-- 272:   ### Unconscious
+- 217:   ### Desperate
+- 238:   ### Dying
+- 272:   ### Shattered
+- 276:   ### Unconscious
 
 Open (to be decided) boxes: 8: "Grit and the Breaking Point are on trial."; 110: "The entries of the Dying and Shattered Tables are placeholders."
 

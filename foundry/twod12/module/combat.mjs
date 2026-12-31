@@ -70,7 +70,7 @@ export const rapMaxOf = c => rapMaxBase(c);
 export const getRAP = c => Math.max(0, Math.min(rapMaxOf(c), Math.trunc(Number(c?.getFlag(F, "rap"))) || 0));
 /** The core rework batch 2 (book, Chapter 4, Strained): the Reaction Point a creature has after regaining AP: its maximum, or, while Strained, only
  *  the one it still has (it doesn't regain it). */
-// v0.0.535 (the action economy): Strained no longer touches it (it is Speed -2); the Reaction Point is gone, and what is left of the mechanism is the
+// v0.0.535 (the action economy): Strained no longer touches it (v0.1.79: it raises what Surge costs); the Reaction Point is gone, and what is left of the mechanism is the
 // AP only for [Divine] Reactions that Tireless Vigil gives when the AP are regained (TWOD12.reactionAp is 0), lost when the next turn starts.
 export const rapAtRegain = c => rapMaxOf(c);
 /** Pure: how a Reaction's cost is paid: the Reaction Point first, then AP (kept from the turn, or the turn's own). { fromRap, fromAp } */

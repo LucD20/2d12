@@ -2,7 +2,7 @@
 
 Not found here? The finished sections (no open item, before 2026-12-06) were moved word for word to `archive/backlogs/foundry-backlog-to-2026-12-09.md` on 2026-12-09: grep in `archive/backlogs/`.
 
-Current version: **v0.1.77**. Tests: `node tools/tests/run.mjs` (739 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog); to v0.0.999, `archive/backlogs/changelog-to-v0.0.999.md`.
+Current version: **v0.1.79**. Tests: `node tools/tests/run.mjs` (739 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog); to v0.0.999, `archive/backlogs/changelog-to-v0.0.999.md`.
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
@@ -29,6 +29,7 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [x] **(v0.1.73; t807, n1052)** Tempest Strike's Defense and a Power mode's Distance; Reactions without their Surge; a Setup movement that can't be made; an Effect after a movement in a Tier; an Effect's name on a Save; an NPC never breaks (Lucas).
 - [x] **(v0.1.77; t812)** **Undo and the Breaking Point:** Undo, Adjust and Reset Turn give the "first time" back (`breaking.mjs breakingUndone`, `combat.mjs`).
 - [x] **(v0.1.77; t812, t74, breaking-point)** **Lucas, 2026-12-31:** Exhausted lowers the full Grit, and with none left the creature falls Unconscious by itself; the heart and the brain stay broken from the Breaking Point to the end of the encounter.
+- [x] **(v0.1.79; t812, n886)** **Lucas, 2026-12-31:** Bloodied is Speed −1, Strained makes Surge cost 1 more an Action, and own damage only delays the Breaking Point.
 - [ ] **The Health bars (Lucas has them):** `healthbar.mjs setPicture` counts a shared picture down twice when a token's bar changes, so after about 240 pictures one still shown can be destroyed; a dark window on a light interface shows the light theme's symbols (`primitives.css`, `.hs-dk`).
 - [ ] **Watch:** `system.firstOut` on an unlinked NPC (`states.mjs`, written in `preUpdateActor`): only a PC's Dying or Shattered reads it now.
 

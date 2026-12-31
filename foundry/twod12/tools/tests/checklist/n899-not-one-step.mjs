@@ -49,7 +49,8 @@ check('the chat says "Tirza\'s movement is disrupted by Not One Step: it ends he
 check("she has no movement left", three.after.left === 0 && f("freeMove") === 0 && three.after.ap === 3, three);
 for (const st of K.live()) for (const r of st.rows) if (r.state === "wait") await K.rxClick(st, "rxPass", r.i);
 const why = await K.drag(tz, [[5, 5], [6, 5]]); await K.passAll();
-check("moving again buys a new Advance, 1 AP", why === "" && f("ap") === 2 && f("moveLeft") === speed - 1, { why, ap: f("ap"), left: f("moveLeft") });
+check("moving again buys a new Advance, 1 AP", why === "" && f("ap") === 2 && f("moveLeft") === tz.system.moveSpeed - 1,   // the spear left her Bloodied: Speed −1 (v0.1.79)
+  { why, ap: f("ap"), left: f("moveLeft") });
 
 // ---- 3: Pitch Pot
 const pot = async tier => { K.ash.turnOf(pg); await K.fresh(pg); const [m] = await K.act(pg, "Pitch Pot", [th], tier); await K.applyAll(await K.rollDamage(m)); await K.passAll(); };

@@ -196,11 +196,11 @@ export function stageRecipes() {
 
     "n886-strained": {
       mode: "stage",
-      summary: "Stages Thaugrim Strained (half Resolve) in combat and opens his sheet for Speed −1 check",
+      summary: "Stages Thaugrim Bloodied (Vigor at 0) in combat and opens his sheet for Speed −1 check",
       async stage(ctx) {
         const { actor: th } = await ctx.spawn(THAU, { col: 0, row: 0 });
         await ctx.spawn(ORC, { col: 3, row: 0 });
-        await ctx.setHealth(th, { strained: true });
+        await ctx.setHealth(th, { bloodied: true });
         await ctx.startCombat();
         await ctx.select(THAU);
         await ctx.openSheet(th);

@@ -26,7 +26,7 @@ export function circleReach(ranks, have = {}, surge = 0) {
 }
 /** The same for a creature's own spell now: their Affinities as they count for Overcast, the Surge left after its cost. */
 export function counterReach(actor, item) {
-  const v = item?.system?.versions?.[0] ?? null, left = hasSurge(actor) ? (Number(actor.system?.surge) || 0) - effectiveSurge(actor, item, v).cost : 0;
+  const v = item?.system?.versions?.[0] ?? null, left = hasSurge(actor) ? (Number(actor.system?.surge) || 0) - effectiveSurge(actor, item, v, { extra: 1 }).cost : 0;
   return circleReach(item?.printedRanks ?? item?.system?.ranks ?? "", overcastRanks(actor, item, actorMagicRanks(actor)), left);
 }
 /** Pure: can this Reaction reach up (book, Chapter 10)? What it costs is on its roll, so one that makes none can't; a Save is its target's roll. */

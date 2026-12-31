@@ -9,7 +9,16 @@ ok   20,000 made-up cases: Grit falls by as much, never under 0; Vigor and Resol
 ok   the first, then a second time: [["bloodied"],["bloodied","-bloodied"]]
 ok   the second undone: the first stays; both undone: none: [["bloodied"],[]]
 ok   a time that didn't count isn't the first: [["-bloodied"],["bloodied"]]
-ok   another encounter starts anew: {"combat":"d","kinds":["strained"]}
+ok   another encounter starts anew: {"combat":"d","kinds":["strained"],"at":[]}
+--- its own damage only puts it off (Lucas: "so you cant cheese it by damaging yourself")
+ok   Strained by its own damage, then 3 Resolve damage: [["?strained"],["strained"]]
+ok   not: Vigor damage; its own again; the hit takes it Down; healed first; another encounter: [0,0,0,0,0]
+ok   then not again: [["?strained","strained"],0,0]
+ok   that hit undone: put off again; a smaller undo: no: [["?strained"],["?strained","strained"]]
+ok   the line: "Lana became Strained by their own damage, and is hurt again, a Breaking Point. Once the whole Action is resolved:"
+--- Strained: an Action you spend Surge on costs 1 more, once
+ok   a spell with no cost: 0; with Carry 1, Strained 2; its own cost 2 (Strained's in it) and Carry: 3: [[0,""],[1,""],[0,""],[2,"Needs 1 Surge"],[3,""]]
+ok   with 1 Surge, a stretch needs 2 while Strained: [0,"Needs 2 Surge"]
 --- the symbols
 ok   broken: none; Vigor at 0; Vigor healed after its Breaking Point; both had: [[false,false],[true,false],[true,false],[true,true]]
 ok   in that encounter, in another, after it: [[1,0],[0,0],[0,0]]

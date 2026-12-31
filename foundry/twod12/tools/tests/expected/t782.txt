@@ -6,8 +6,8 @@
 @Condition[prone]{Prone} +  ->  = 
 ok   the Bloodied line without the Push the Action already gave
 --- Elemental Blast (Earth)
-ok   Tier 3 on a Bloodied orc: its line: one Push, 2
+ok   Tier 3 on a Bloodied orc: its line: one Push, 1
 ok   a Critical: one Push, 2
-ok   a Critical on a Bloodied orc: the highest alone: one Push, 3
-ok   a Tier that Pushes 3, the Critical and the line: one Push, 4
+ok   a Critical on a Bloodied orc: the highest alone: one Push, 2
+ok   a Tier that Pushes 3, the Critical and the line: one Push, 3
 VERDICT auto-pass (5 ok, 0 failed, 0 for Lucas's eyes)
