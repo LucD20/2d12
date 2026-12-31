@@ -316,8 +316,8 @@ export const PARTY1_CARDS = [
       { label: "Special", text: "Ignores Low Cover." },
       { label: "Attack", text: "Power vs. Ward Defense" },
       { label: "Tier 1", text: "[R] 1d4! Ps." },
-      { label: "Tier 2", text: "[R] 1d6! Ps." },
-      { label: "Tier 3", text: "[R] 2d6! Ps." },
+      { label: "Tier 2", text: "[R] 1 + 1d4! Ps." },
+      { label: "Tier 3", text: "[R] 5 + 1d4! Ps." },
       { label: "Critical", text: "Riled 1 (EoT)." },
       { label: "Strained", text: "On Tier 3, the target's Low, Medium or High Cover against your Actions and your allies' Actions is reduced by 1 level (EoT)." }
     ],
@@ -384,8 +384,8 @@ export const PARTY1_CARDS = [
     target: "One enemy",
     body: [
       { label: "Save", text: "Mind" },
-      { label: "Tier 1", text: "[R] 2d6! Ps; for 2 rounds, the target's [Strike] Actions deal 3 less damage to each target (minimum 0), and the target is Hindered 1 and takes 1 Bane on all Rolls." },
-      { label: "Tier 2", text: "[R] 1d8! Ps; for 1 round, the target's [Strike] Actions deal 3 less damage to each target (minimum 0)." },
+      { label: "Tier 1", text: "[R] 2 + 2d4! Ps; for 2 rounds, the target's [Strike] Actions deal 3 less damage to each target (minimum 0), and the target is Hindered 1 and takes 1 Bane on all Rolls." },
+      { label: "Tier 2", text: "[R] 2 + 1d4! Ps; for 1 round, the target's [Strike] Actions deal 3 less damage to each target (minimum 0)." },
       { label: "Tier 3", text: "[R] 1d4! Ps." }
     ],
     overcast: { school: ["carry", "echo"], stretches: [{ surge: 1, text: "The target can't use Evade while this spell lasts (EoT on Tier 3).", tiers: [1, 2, 3], gives: "@Effect[{{fx:Frays of Sleep (No Evade)}}|who:targets|rounds:2|on:1]{no Evade} @Effect[{{fx:Frays of Sleep (No Evade)}}|who:targets|rounds:1|on:2]{no Evade} @Effect[{{fx:Frays of Sleep (No Evade)}}|who:targets|eot|on:3]{no Evade (EoT)}" }] },
@@ -552,8 +552,8 @@ export const PARTY1_CARDS = [
         heading: "1 AP",
         body: [
           { label: "Save", text: "Instinct" },
-          { label: "Tier 1", text: "[V] 2d8! Fi." },
-          { label: "Tier 2", text: "[V] 2d6! Fi." },
+          { label: "Tier 1", text: "[V] 1d12! + 1d4! Fi." },
+          { label: "Tier 2", text: "[V] 1d8! + 1d4! Fi." },
           { label: "Tier 3", text: "[V] 1d6! Fi." },
           { label: "Effect", text: "The Area becomes [HT: Turn]: [V] 1d4! Fi (1 round)." }
         ],

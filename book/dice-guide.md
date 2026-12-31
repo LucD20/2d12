@@ -1,4 +1,4 @@
-# The damage dice guide (DRAFT for Lucas, 2026-12-31: sections 1 to 4 are the guide, section 5 the pass; nothing in section 5 is applied)
+# The damage dice guide (approved by Lucas, 2026-12-31; the players' cards follow it since v0.1.50)
 
 Lucas: "Dice formulas like this (multiple dice, multiple sizes, flat numbers, explosions...) is for the flavor, while maintaining the average." The average is the balance, set first; the shape is the Flavor. Changing the shape never changes the price.
 
@@ -53,17 +53,17 @@ The dice a card prints on one Tier, in one pool, are what these count. The weapo
 
 Say the Flavor in a few words ("one lance, then shards"). Pick the shape. Take the average from the table. Look for the same ladder on another card. If the Flavor line and the dice still disagree, change whichever is easier, and say which.
 
-## 5. The pass on the players' cards (proposed, after the research)
+## 5. The pass on the players' cards (applied, v0.1.50)
 
 Tiers in the card's own order; on a Save, Tier 1 is the worst for the target. Every average stays exact. "4 or less" leaves [Mod] out.
 
-| Card | Flavor in short | Today | Proposed | What the player notices |
+| Card | Flavor in short | Before | Now | What the player notices |
 |---|---|---|---|---|
-| Mind Needle, Tiers 2 and 3 | one splinter, straight through | 1d6! / 2d6! | 1 + 1d4! / 5 + 1d4! | Tier 3 never deals under 6 (today 2) |
-| Frays of Sleep, Tiers 1 and 2 | a slow drag, no blow | 2d6! / 1d8! | 4 + 1d6! / 1 + 1d6! | at least 5 and 2 (today 2 and 1) |
-| Shatter Spear, Tier 3 | one lance | 2d6! + [Mod] | 1 + 1d12! + [Mod] | one big die; 4 or less 25% of the time (today 17%) |
+| Mind Needle, Tiers 2 and 3 | one splinter, straight through | 1d6! / 2d6! | 1 + 1d4! / 5 + 1d4! | Tier 3 never deals under 6 (before 2) |
+| Frays of Sleep, Tiers 1 and 2 | a slow drag, no blow | 2d6! / 1d8! | 2 + 2d4! / 2 + 1d4! | at least 4 and 3 (before 2 and 1) |
+| Shatter Spear, Tier 3 | one lance | 2d6! + [Mod] | 1 + 1d12! + [Mod] | one big die; 4 or less 25% of the time (before 17%) |
 | Shatter Spear, the +1 Surge's shards | a fan of shards | 1d10! | 2d4! | a handful; steadier |
-| Backdraft, Tier 1 | a clap that throws you clear | 2d4! | 2 + 1d6! | at least 3 (today 2) |
+| Backdraft, Tier 1 | a clap that throws you clear | 2d4! | 2 + 1d6! | at least 3 (before 2) |
 | Heat Haze, Tiers 1 and 2 | smoke, then a detonation | 2d8! / 2d6! | 1d12! + 1d4! / 1d8! + 1d4! | the look: a small die and a big one |
 | Rime Strike (Power), Tier 2 | the cold, then the steel | 2d6! | 1d8! + 1d4! | the look; it now matches its Tier 3 (2d8! + 1d4!) |
 | Tempest Strike (Power), Tier 3 | lightning, then a shockwave | 2d8! | 1d10! + 1d6! | the look only |

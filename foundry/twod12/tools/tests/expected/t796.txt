@@ -11,11 +11,11 @@ ok   a second Action of the same holder: one hold, so letting go frees them
 ok   Prone twice; standing up ends both
 ok   Dazed takes its AP at once: a weaker one from someone else takes nothing more
 --- Feed on Misery on a spell with a Save
-[["2d6!MPs","Feed on Misery1d8!MPs"],["2d6!MPs"]]
+[["2d4!+2MPs","Feed on Misery1d8!MPs"],["2d4!+2MPs"]]
 ok   the hexed one takes 1d8! more, in the spell's pool and subtype; the other doesn't
 ok   both hexed: one of them, not both
 ok   no hex: nobody
-[[["2d6!MPs","Feed on Misery1d8!MPs"],["2d6!MPs"]],[["2d6!MPs"],["2d6!MPs"]]]
+[[["2d4!+2MPs","Feed on Misery1d8!MPs"],["2d4!+2MPs"]],[["2d4!+2MPs"],["2d4!+2MPs"]]]
 ok   a second cast in the round: not again
 ok   a rule that names the Action, with its Modifier
 ok   a Save Action only, and only where it deals damage
