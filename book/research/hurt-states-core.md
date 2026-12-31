@@ -36,6 +36,17 @@
 - Words the draft needs: not when the damage takes you Down; never from your own damage; never Minions or summons; after the whole Action resolves; if one Action causes both, only one happens.
 - Winded 1 while Bloodied and Riled 1 while Strained: symmetric, nothing to mark, but few player Actions use those Attributes, so they would seldom be felt.
 
+## Where the talk went (2026-12-31)
+
+- **The line:** 30 to 40% of a pool left plays about the same; a third is the pick. Under 30% more states come just before Down; over 40% weak pools (12 or 14) reach one on the first hit far more often.
+- **Bigger effects at today's lines** move a fight as much as an earlier start (−4% damage taken), but 6 in 10 land on a creature that never acts again, and a mixed party takes 6% more damage than a one-type one. Both together are too much (hard fights 77% won to 70%).
+- **Health half as big again** makes fights about 40% longer: no.
+- **Counting down (Lucas: players greatly dislike adding damage to a pool):** Health is three boxes, for a Standard Vigor 17, Resolve 17 and a shared Reserve 16 (working name). Damage empties its own box, then the Reserve, then the other box. Vigor 0: Bloodied. Resolve 0: Strained. All 0: Down. It matches the damage-adding rule in 2.6 million random hits (no healing tried).
+- **Lucas said yes to building it as a trial, the look first:** `foundry/mockups/health-shapes/`.
+- **The name (Lucas, 2026-12-31: "let's name it Grit"):** the shared box is **Grit**, not Reserve.
+- **The look, round 1 (Lucas):** no ring around the token (pop-out art) and no candle bar; a sturdier core and wings, or two bars over one emptying from right to left; a symbol beside the bar as in Classic, no circled icons.
+- **Still open:** Dying or Shattered by the box that emptied first; healing undoes the damage of one type, the creature's choice, so the boxes refill in the reverse order (this replaces "the Reserve first", which fails once one type has gone past the Reserve).
+
 ## Rejected before (don't propose again)
 
 Banes from the states; losing the Guard of unspent AP; a lasting halved Speed; Pressed; Minions or Grunts fleeing at Strained; an Elite's extra turn at a state as the rank's rule.

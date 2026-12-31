@@ -147,3 +147,4 @@ Don't move, rename or tidy these: a rule names them, or a test, a tool or the ga
 - `pt24/` (2026-12-02): playtest 24: `breakdown/` (A), `hud/` (B), `situational/` (C and A), `sound/` (set B), `versions/` (C). Built in v0.0.613
 - `pt26/` (2026-12-03): playtest 26: `trigger-stack/` (A, v0.0.638), `action-groups/` (A, v0.0.642), `roll-dialog/` (D, v0.0.645 to v0.0.651), `check-window/` (v0.0.653)
 - `checklist-triage/` (2026-12-14): the test checklist of v0.0.750 to v0.0.759 sorted by what is worth testing; the later one: `archive/foundry-plans/checklist-triage.md`
+- `health-shapes/` (2026-12-31): Health as Vigor, Grit and Resolve that only count down. Round 1 (candle bar, horseshoe) was turned down; round 2: four core-and-wings versions (C1 to C4) and two bars over one (D). Waiting for Lucas's pick. Rebuild: `node foundry/mockups/health-shapes/src/build.mjs`
