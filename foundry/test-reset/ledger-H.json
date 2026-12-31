@@ -54,6 +54,41 @@
       ]
      },
      {
+      "text": "Its colors stand out from the empty track",
+      "by": "code",
+      "check": "Classic, on the token: red, blue and both greens on the empty track, 2 or more, Classic's shine counted; the pale line where a bar ends, 3 or more on the empty track (and Modern)",
+      "mutation": [
+       {
+        "file": "module/healthshape.mjs",
+        "find": "classic: { v: \"#b5302a\", r: \"#2f55c8\"",
+        "replace": "classic: { v: \"#b5302a\", r: \"#24429a\""
+       },
+       {
+        "file": "module/healthshape.mjs",
+        "find": ".hs-edge{fill:#fff8ea}",
+        "replace": ".hs-edge{fill:#4a4038}"
+       }
+      ]
+     },
+     {
+      "text": "The same as the screen shows it, at zoom 0.5 and 1, in both looks",
+      "by": "script",
+      "part": "grit-bars#1.3",
+      "how": "The picture's pixels, averaged to the size of a screen pixel. 3 to 1 for the pale line where a bar ends (WCAG 1.4.11); 2 for the colors, a floor of ours",
+      "mutation": [
+       {
+        "file": "module/healthshape.mjs",
+        "find": "classic: { v: \"#b5302a\", r: \"#2f55c8\"",
+        "replace": "classic: { v: \"#b5302a\", r: \"#24429a\""
+       },
+       {
+        "file": "module/healthshape.mjs",
+        "find": ".hs-edge{fill:#fff8ea}",
+        "replace": ".hs-edge{fill:#4a4038}"
+       }
+      ]
+     },
+     {
       "text": "Easy to read",
       "by": "look",
       "question": "Olhe as barras de vida em três lugares: nos tokens, na HUD embaixo e na ficha do orc aberta. Dá para ler todas sem esforço?",
@@ -162,7 +197,7 @@
       "text": "The trail plays on the token, in the HUD and in the Turn order",
       "by": "script",
       "part": "grit-bars#2",
-      "how": "The pale rectangle's place and width at each frame for 2.2 s",
+      "how": "The pale rectangle's place and width at each frame for 3 s",
       "mutation": [
        {
         "file": "module/healthshape.mjs",
@@ -198,8 +233,13 @@
       "text": "Nothing jumps",
       "by": "script",
       "part": "grit-bars#2",
-      "how": "The boxes of the HUD's bars, of the row and of its bars at each frame",
-      "neverRed": "needs real sizes, which the bench hasn't got"
+      "how": "The boxes of the HUD's bars, of the row, of its bars and of the token's bars at each frame for 3 s; the token's painted part before and after",
+      "mutation": {
+       "file": "module/healthbar.mjs",
+       "find": "bar.position.set(0, number === 0 ? barTop(token.h, at) : 0);",
+       "replace": "bar.position.set(0, (number === 0 ? barTop(token.h, at) : 0) - (h.v === 11 ? 4 : 0));"
+      },
+      "note": "Seen red for the token's bars. The HUD's and the row's boxes never went red: they need real sizes, which the bench hasn't got"
      }
     ]
    },
@@ -366,22 +406,67 @@
       }
      },
      {
-      "text": "Beside the orc, no disc covers the orc's picture (Durgan put on the map first)",
+      "text": "Beside the orc, no disc covers the orc's picture, whichever was put on the map first and whichever is higher up",
+      "by": "code",
+      "check": "grit-disc-order.mjs: Durgan put on the map before the orc, after it, both with the same sort, Durgan 5 squares up, the orc 5 squares up: none covers the orc's picture, and they are still over the map's tiles and drawings",
+      "mutation": [
+       {
+        "file": "module/tokenhalo.mjs",
+        "find": "- UNDER;",
+        "replace": ";"
+       },
+       {
+        "file": "module/tokenhalo.mjs",
+        "find": "haloUnder(x, y, r, elevation, others); if",
+        "replace": "elevation; if"
+       },
+       {
+        "file": "module/tokenhalo.mjs",
+        "find": "- UNDER;",
+        "replace": "- 150;"
+       }
+      ],
+      "found": "bugs-H.md, 1 (fixed)"
+     },
+     {
+      "text": "The same on the real map, both tokens with the same sort, as Foundry makes them",
       "by": "script",
       "part": "grit-bars#5.beside",
-      "how": "The discs' place in canvas.primary against the orc's picture",
+      "how": "The discs' place in canvas.primary against the orc's picture; a hovered Durgan is BROKE",
       "mutation": {
        "file": "module/tokenhalo.mjs",
-       "find": "return inUse || !others",
-       "replace": "return true || !others"
+       "find": "- UNDER;",
+       "replace": ";"
       }
      },
      {
-      "text": "The same with Durgan put on the map after the orc",
+      "text": "The same with Durgan over the orc in Foundry's order",
       "by": "script",
       "part": "grit-bars#5.last",
       "how": "As above",
-      "red": "bugs-h.md, 1; headless: checklist/_grit-disc-order.mjs"
+      "mutation": {
+       "file": "module/tokenhalo.mjs",
+       "find": "- UNDER;",
+       "replace": ";"
+      }
+     },
+     {
+      "text": "The same with Durgan 5 squares up",
+      "by": "script",
+      "part": "grit-bars#5.up",
+      "how": "As above",
+      "mutation": [
+       {
+        "file": "module/tokenhalo.mjs",
+        "find": "- UNDER;",
+        "replace": ";"
+       },
+       {
+        "file": "module/tokenhalo.mjs",
+        "find": "haloUnder(x, y, r, elevation, others); if",
+        "replace": "elevation; if"
+       }
+      ]
      }
     ]
    },
@@ -392,12 +477,19 @@
       "text": "The same bars in the new window",
       "by": "script",
       "part": "grit-bars#6",
-      "how": "ApplicationV2#detachWindow; the drawing's numbers, colors and width in the other document",
-      "mutation": {
-       "file": "module/healthshape.mjs",
-       "find": "${left[k]}/${full[k]}</text>",
-       "replace": "${k === \"v\" ? \"Vigor \" : \"\"}${left[k]}/${full[k]}</text>"
-      }
+      "how": "ApplicationV2#detachWindow; the drawing's numbers, colors and width in the other document; each symbol's picture asked for by that window",
+      "mutation": [
+       {
+        "file": "module/healthshape.mjs",
+        "find": "${left[k]}/${full[k]}</text>",
+        "replace": "${k === \"v\" ? \"Vigor \" : \"\"}${left[k]}/${full[k]}</text>"
+       },
+       {
+        "file": "module/healthshape.mjs",
+        "find": "dark: `${ICONS}health/${n}-dark.svg`",
+        "replace": "dark: `${ICONS}health/${n}-darkk.svg`"
+       }
+      ]
      },
      {
       "text": "A click heals 1, a right-click deals 1",
@@ -423,7 +515,7 @@
       "text": "The clicks in the new window",
       "by": "script",
       "part": "grit-bars#6",
-      "how": "Events on the bars there",
+      "how": "Events on the bars there; the sheet is still in that same window after them",
       "mutation": [
        {
         "file": "module/actor-sheets.mjs",
@@ -434,6 +526,11 @@
         "file": "module/healthboxes.mjs",
         "find": "if (!hurt || pool === \"grit\") return null;",
         "replace": "if (!hurt) return null; if (pool === \"grit\") pool = \"body\";"
+       },
+       {
+        "file": "module/actor-sheets.mjs",
+        "find": "const s = this.actor.system, next = boxTyped(`${sign",
+        "replace": "setTimeout(() => this.attachWindow?.({}), 900); const s = this.actor.system, next = boxTyped(`${sign"
        }
       ]
      }
@@ -576,12 +673,19 @@
       "text": "On the real sheet, left open, once Foundry's own combat is gone",
       "by": "script",
       "part": "breaking-point#3",
-      "how": "The encounter deleted, the symbols read",
-      "mutation": {
-       "file": "module/healthshape.mjs",
-       "find": "globalThis.game?.combat?.id); return { v: nn(s?.vigorLeft)",
-       "replace": "s?.parent?.flags?.twod12?.breakingPoint?.combat); return { v: nn(s?.vigorLeft)"
-      }
+      "how": "Prone, Surge and its log taken off first, so that only the encounter's end can draw the sheet again; the encounter deleted, the symbols read",
+      "mutation": [
+       {
+        "file": "module/healthshape.mjs",
+        "find": "globalThis.game?.combat?.id); return { v: nn(s?.vigorLeft)",
+        "replace": "s?.parent?.flags?.twod12?.breakingPoint?.combat); return { v: nn(s?.vigorLeft)"
+       },
+       {
+        "file": "module/actor-sheets.mjs",
+        "find": "combat => combat.combatants.forEach(redraw));\n}",
+        "replace": "combat => null);\n}"
+       }
+      ]
      }
     ]
    }
@@ -625,8 +729,19 @@
       "text": "The line doesn't break in two",
       "by": "script",
       "part": "grit-heal#1",
-      "how": "The coins' and the number's boxes on one line, none past it",
-      "neverRed": "needs real sizes, which the bench hasn't got"
+      "how": "Each coin and the number whole in the span that cuts what is past it (18 px, overflow hidden); the coins level, the Wounds at their right",
+      "mutation": [
+       {
+        "file": "styles/tokens.css",
+        "find": "--look-rally: 14px",
+        "replace": "--look-rally: 22px"
+       },
+       {
+        "file": "styles/actor-sheets.css",
+        "find": "line-height: 18px; overflow: hidden;",
+        "replace": "line-height: 18px;"
+       }
+      ]
      }
     ]
    },
@@ -690,7 +805,7 @@
       "text": "The same in the real window and chat; readable, no text cut, in both looks",
       "by": "script",
       "part": "grit-heal#2",
-      "how": "The bars' order and color, the coin's picture, the contrast",
+      "how": "Steel Yourself used from the HUD and the Rally button on its card, as he does it; the bars' order and color, the coin's picture, the contrast",
       "mutation": [
        {
         "file": "module/healwin.mjs",

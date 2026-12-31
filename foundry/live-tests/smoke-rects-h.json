@@ -6,5 +6,8 @@
  "#combat .ct-c": {"left": 1190, "top": 280, "width": 300, "height": 60},
  ".twod12-healwin .hw2-bar.g": {"left": 500, "top": 300, "width": 360, "height": 30},
  ".twod12-healwin .hw2-bar.v": {"left": 500, "top": 330, "width": 360, "height": 30},
- ".twod12-healwin .hw2-bar.r": {"left": 500, "top": 360, "width": 360, "height": 30}
+ ".twod12-healwin .hw2-bar.r": {"left": 500, "top": 360, "width": 360, "height": 30},
+ ".ps2-l.rally": {"left": 300, "top": 400, "width": 500, "height": 24},
+ ".ps2-l.rally > span:first-child": {"left": 304, "top": 403, "width": 290, "height": 18},
+ ".ps2-l.rally > span:last-child": {"left": 620, "top": 402, "width": 170, "height": 20}
 }

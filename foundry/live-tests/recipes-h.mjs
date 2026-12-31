@@ -9,8 +9,8 @@ const left = who => { const s = who.actor.system; return `${s.vigorLeft}/${s.gri
 const closeSidebar = async t => { ui.sidebar.toggleExpanded(false); await t.sleep(300); };
 const words = (t, e) => t.text(e).replace(/\s+/g, " ").trim();
 const urlOf = v => /url\("?([^")]+)"?\)/.exec(v ?? "")?.[1] ?? "";
-/** Does a picture's file load? */
-const loads = async src => { const i = new Image(), ok = new Promise(r => { i.onload = () => r(true); i.onerror = () => r(false); }); i.src = src; return (await ok) && i.naturalWidth > 0; };
+/** Does a picture's file load? win: the window that asks for it. */
+const loads = async (src, win = globalThis) => { const i = new (win?.Image ?? Image)(), ok = new Promise(r => { i.onload = () => r(true); i.onerror = () => r(false); }); i.src = src; return (await ok) && i.naturalWidth > 0; };
 const ratioOf = (t, a, b) => { const x = t.luminance(a), y = t.luminance(b); return r1((Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)); };
 const zoom = async (t, who, scale) => { const c = who.center; canvas.pan({ x: c.x, y: c.y, scale }); await t.sleep(450); };
 
@@ -53,6 +53,12 @@ function readBars(t, who) {
 const names = l => l.filter(r => r.is !== "pale").map(r => r.is).filter((x, i, a) => x !== a[i - 1]).join(", ");
 /** The bars once their picture is another one than `was`. */
 async function newBars(t, who, was = null) { await t.until(() => { const d = picOf(t, who); return d && d.obj.texture !== was; }, { what: `a new picture of ${who.name}'s bars`, timeout: 4000 }); await t.frames(3); return readBars(t, who); }
+/** What the screen shows of the picture: a screen pixel is the mean of the picture's pixels under it (3 across at zoom 1, 6 at 0.5). at(fx, fy): the color round a place of it;
+ *  line(fy, from, to): each screen pixel's color between two places of a line. */
+function onScreen(b) {
+  const w = b.box.right - b.box.left, h = b.high, mean = (cx, cy) => { const l = []; for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) l.push(b.rgb(Math.min(1, Math.max(0, (cx + (i + 0.5) / 6) / w)), Math.min(1, Math.max(0, (cy + (j + 0.5) / 6) / h)))); return [0, 1, 2].map(k => l.reduce((a, c) => a + c[k], 0) / l.length); };
+  return { at: (fx, fy) => mean(fx * w - 0.5, fy * h - 0.5), line: (fy, from, to) => Array.from({ length: Math.max(1, Math.ceil((to - from) * w)) }, (_, i) => mean(Math.floor(from * w) + i, fy * h - 0.5)) };
+}
 /** The last hit's pale part on a token's bars: [{ x, w }] (the rectangles of the Graphics that healthbar.mjs keeps for it). */
 function paleOn(who) {
   const g = barsOn(who)?.children?.map(b => b.twod12Ghost).find(o => o && !o.destroyed), data = g?.geometry?.graphicsData;
@@ -77,13 +83,14 @@ const halved = (t, el, k) => { const l = symbols(t, el)[k]; return l.length === 
 const fillOf = (t, el) => t.rgba(t.css(el, "fill"));
 /** All that is measured of one drawing with numbers. want: Vigor's, Resolve's and Grit's. */
 async function measure(t, el, where, want) {
+  for (const [k, l] of Object.entries(symbols(t, el))) for (const i of l) { const src = i.getAttribute("href"); t.check(`${where}: the picture of ${k} loads`, await loads(src), src); }
+  // from here on nothing is awaited: every box is of the same moment, and of the drawing that is there now
   const all = t.box(el), txt = t.$$("text.hs-t", el), tracks = t.$$(".hs-track", el).map(e => t.box(e)), s = symbols(t, el);
   t.equal(`${where}: the three numbers and no names`, words(t, el).replace(/ /g, ""), want.join(""));
   t.need(tracks.length === 3 && txt.length === 3 && ["vigor", "resolve", "grit"].every(k => s[k].length === 1), `${where}: three bars, three numbers, three symbols`);
   const [v, r, g] = tracks, [heart, brain, anvil] = ["vigor", "resolve", "grit"].map(k => t.box(s[k][0])), level = (a, b) => Math.abs(a.y - b.y) < 1.5;
   t.check(`${where}: Vigor left of Resolve, both over Grit`, v.right <= r.left && Math.abs(v.top - r.top) < 1.5 && Math.max(v.bottom, r.bottom) <= g.top && g.left <= v.left + 1.5 && g.right >= r.right - 1.5, [v, r, g].map(rnd));
   t.check(`${where}: the heart and the anvil at the left, the brain at the right, each level with its bar`, heart.right <= v.left + 1 && anvil.right <= g.left + 1 && brain.left >= r.right - 1 && level(heart, v) && level(anvil, g) && level(brain, r), [heart, anvil, brain].map(rnd));
-  for (const k of ["vigor", "resolve", "grit"]) { const src = s[k][0].getAttribute("href"); t.check(`${where}: the picture of ${k} loads`, await loads(src), src); }
   txt.forEach((e, i) => { const b = t.box(e), k = tracks[i]; t.check(`${where}: ${t.text(e)} is whole inside its bar`, b.width > 0 && b.left >= k.left - 0.5 && b.right <= k.right + 0.5 && b.y > k.top && b.y < k.bottom, { number: rnd(b), bar: rnd(k) }); });
   t.check(`${where}: nothing passes its own place`, all.width > 0 && [v, r, g, heart, brain, anvil].every(b => b.left >= all.left - 1 && b.right <= all.right + 1 && b.top >= all.top - 1.5 && b.bottom <= all.bottom + 1.5), rnd(all));
   const ink = fillOf(t, txt[0]), rim = t.rgba(t.css(txt[0], "stroke")), low = Math.min(...[...t.$$(".hs-fill", el), ...t.$$(".hs-track", el)].map(e => ratioOf(t, ink, fillOf(t, e))));
@@ -112,8 +119,13 @@ async function discs(t) {
 const lies = (disc, who) => { const { x, y } = disc.position, r = disc.width / 2, d = who.doc, dx = x - Math.max(d.x, Math.min(x, d.x + 100)), dy = y - Math.max(d.y, Math.min(y, d.y + 100)); return dx * dx + dy * dy < r * r * 0.96; };
 /** Puts a token on a square: no movement of his turn. */
 const put = async (t, who, col, row) => { await who.doc.update({ x: col * 100, y: row * 100 }, { twod12Move: "undo", animate: false }); await t.sleep(300); };
+/** A token under the mouse counts as in use, so its discs go over everything (tokenhalo.mjs `inUse`): the pointer goes to an empty square; a real mouse left on the token is BROKE. */
+async function notHovered(t, who) {
+  if (who.token.hover) await t.mapMove(who.col, 2);
+  await t.until(() => !who.token.hover, { what: `the mouse away from ${who.name} (move the mouse off the map and off the Turn order, then run this part again)`, timeout: 2000 });
+}
 async function besideTheOrc(t, how) {
-  await t.release(); await t.sleep(400);
+  const dur = t.who("Durgan"); await t.release(); await notHovered(t, dur); await t.sleep(400); await notHovered(t, dur);
   const orc = t.who("Orc"), { top, low } = await discs(t), all = canvas.primary.children, at = all.indexOf(orc.token.mesh), mine = low.filter(d => lies(d, orc)), over = top.filter(d => lies(d, orc));
   t.need(at >= 0, "the orc's picture among the map's");
   t.check(`${how}: some of his discs lie on the orc's square`, mine.length + over.length > 0, { over: top.map(d => [d.position.x, d.position.y].map(r1)), among: low.length, orc: [orc.doc.x, orc.doc.y] });
@@ -130,7 +142,7 @@ export default {
     async setup(t) {
       await dress(); await closeSidebar(t);
       const all = [[DUR, "Durgan", 9], ["Goblin Sneak", "Goblin", 12], [ORC, "Orc", 15], ["Ash Priest", "Priest", 18]];
-      for (const [i, [who, name, col]] of all.entries()) await t.spawn(who, { col, row: 9, name, token: { sort: i + 1 } });   // the order he drops them in: each lies over the one before
+      for (const [who, name, col] of all) await t.spawn(who, { col, row: 9, name });
       await t.combat(null, { order: ["Durgan", "Orc", "Goblin", "Priest"] });
     },
     parts: [
@@ -162,6 +174,29 @@ export default {
         }
         ["HUD", "sheet"].forEach((k, i) => { const m = got["modern dark"][i], c = got["classic dark"][i]; t.check(`${k}: the bars change with the look`, m.pic !== c.pic && m.fills !== c.fills && m.skin === 0 && c.skin === 3, [m, c]); });
       } },
+      { claim: "grit-bars#1", text: "on the token, at zoom 0.5 and 1, in both looks: the pale line where a bar ends is 3 to 1 or more on the empty track; each color is lighter than the empty track", kind: "auto", timeout: 60000, async run(t) {
+        const pri = t.who("Priest"), s = pri.actor.system, half = { vigor: Math.ceil(s.bdt / 2), resolve: Math.ceil(s.mdt / 2) }, said = {};
+        await t.release(); t.onCleanup(() => t.health(pri, { vigor: 0, resolve: 0 }));
+        for (const [state, hurt, want] of [["half of each gone", half, ["red", "blue", "green"]], ["Vigor and some Grit gone", { ...half, vigor: s.bdt + Math.ceil(s.grit / 3) }, ["blue", "bright green"]]]) {
+          let was = picOf(t, pri)?.obj.texture; await t.health(pri, hurt);
+          for (const look of LOOKS) {
+            await t.look(look); was = (await newBars(t, pri, was)).tex;
+            for (const z of [0.5, 1]) {
+              await zoom(t, pri, z); const b = readBars(t, pri), seen = onScreen(b), rows = [["top", 0.285], ["low", 0.75]].flatMap(([k, y]) => b[k].map((x, i) => ({ ...x, y, next: b[k][i + 1] }))), empty = rows.filter(x => x.is === "dark"), w = `${state}, ${look}, zoom ${z}`;
+              t.need(empty.length, `${w}: an empty track`); const track = seen.at((empty[0].from + empty[0].to) / 2, empty[0].y), fills = rows.filter(x => want.includes(x.is));
+              t.equal(`${w}: the colors there`, fills.map(x => x.is), want);
+              for (const f of fills) {
+                const own = seen.at((f.from + f.to) / 2, f.y), on = ratioOf(t, own, track); (said[look] ??= {})[f.is] = Math.min(on, said[look]?.[f.is] ?? 99);
+                t.check(`${w}: ${f.is} on the empty track, 2 or more`, on >= 2, { ratio: on, color: own.map(Math.round), track: track.map(Math.round) });
+                if (f.next?.is !== "dark" && f.next?.is !== "pale") continue;   // full: it ends at the bar's own end
+                const px = seen.line(f.y, f.to - 0.01, f.to + 0.03), line = px.reduce((a, c) => (t.luminance(c) > t.luminance(a) ? c : a));
+                t.check(`${w}: the pale line where ${f.is} ends, 3 or more on the empty track`, ratioOf(t, line, track) >= 3, { onTrack: ratioOf(t, line, track), line: line.map(Math.round) });
+              }
+            }
+          }
+        }
+        t.note(`the bars' colors on the empty track: ${LOOKS.map(k => `${k} ${Object.entries(said[k]).map(e => e.join(" ")).join(", ")}`).join("; ")}`);
+      } },
       { claim: "grit-bars#2", text: "-10 in the red box of the Token HUD: the red part shrinks to the left with a pale trail; the Turn order and the HUD follow; nothing jumps", kind: "auto", timeout: 45000, async run(t) {
         const orc = t.who("Orc");
         await t.look("modern"); await t.theme("dark"); ui.sidebar.changeTab("combat", "primary"); ui.sidebar.toggleExpanded(true); await t.sleep(500); await t.select(orc); await zoom(t, orc, 1);
@@ -169,8 +204,8 @@ export default {
         await hudBar(t, orc); await t.until(row, { what: "the orc's bars in the Combat tab" }); t.need(line(), "the orc's row in the Combat tab");
         const red = t.$(".twod12-hpbox.v", await tokenHud(t, orc)), c = t.rgba(t.css(red, "borderTopColor"));
         t.check("the box typed in is the red one, with its Vigor", c[0] > 1.4 * c[1] && c[0] > 1.4 * c[2] && red.value === "21", { color: c, value: red.value });
-        const spot = q => barAt(t, t.$(q), orc), places = () => JSON.stringify([spot("#twod12-hud"), spot("#combat"), spot("#combat")?.closest(".ct-c")].map(e => (e ? rnd(t.box(e)) : null))), pale = el => (el ? t.$$(".hs-ghost", el).map(g => ({ x: Number(g.getAttribute("x")), w: Number(g.getAttribute("width")) })) : []), before = places();
-        const film = t.sample(() => ({ map: paleOn(orc), hud: pale(hud()), row: pale(row()), places: places() }), 2200);
+        const spot = q => barAt(t, t.$(q), orc), places = () => JSON.stringify([...[spot("#twod12-hud"), spot("#combat"), spot("#combat")?.closest(".ct-c")].map(e => (e ? rnd(t.box(e)) : null)), rnd(picOf(t, orc)?.box)]), pale = el => (el ? t.$$(".hs-ghost", el).map(g => ({ x: Number(g.getAttribute("x")), w: Number(g.getAttribute("width")) })) : []), before = places();
+        const film = t.sample(() => ({ map: paleOn(orc), hud: pale(hud()), row: pale(row()), places: places() }), 3000);   // the server's answer to the write comes in it too
         await t.type(red, "-10", { enter: true });
         const frames = (await film).map(f => f.value).filter(Boolean), now = await newBars(t, orc, was.tex), r0 = was.top[0], r2 = now.top[0];
         t.equal("10 Vigor damage, Grit and Resolve whole", left(orc), "11/16/13");
@@ -184,7 +219,8 @@ export default {
         await soon(t, "the HUD says 11 of 21", () => numbers(t, hud())[0] === "11/21", () => numbers(t, hud()));
         await soon(t, "the Turn order says 11 of 21, in its words and in its bars", () => /11\/21/.test(words(t, line())) && row().dataset.h.startsWith("11 21 16 16 13 13"), () => [words(t, line()), row()?.dataset.h]);
         const moved = [...new Set(frames.map(f => f.places))].filter(p => p !== before);
-        t.check("nothing jumps: the HUD's bars, the row and its bars keep their place at each frame", !moved.length, { before, then: moved.slice(0, 2) });
+        t.check("nothing jumps: the HUD's bars, the row, its bars and the token's bars keep their place at each frame", !moved.length, { before, then: moved.slice(0, 2) });
+        t.check("the token's bars, as painted, stand where they stood", ["left", "top", "right", "bottom"].every(k => Math.abs(was.box[k] - now.box[k]) < 1), { before: rnd(was.box), after: rnd(now.box) });
       } },
       { claim: "grit-bars#3", needs: "grit-bars#2", text: "15 more: the red side empty before a bronze line; in the HUD the bar cracks, the heart breaks, Grit turns brighter and goes down; the ribbon says Bloodied", kind: "auto", timeout: 45000, async run(t) {
         const orc = t.who("Orc");
@@ -232,30 +268,37 @@ export default {
         await t.select(dur); await t.until(async () => (await discs(t)).top.length >= 3, { what: "his discs over the map's layers", fail: true });
         const { top, low } = await discs(t), all = canvas.interface.children, border = t.need(dur.token.border, "the selection's frame (Token#border)"), frame = layerOf(border), bars = layerOf(barsOn(dur));
         t.need(frame >= 0 && bars >= 0, "the layer of the frame and of the bars in canvas.interface");
-        t.check("he is selected and his frame shows", dur.token.controlled && border.visible !== false);
+        const f = border.getBounds(), sq = t.tokenBox(dur); t.check("he is selected and his frame is drawn round him", dur.token.controlled && border.visible === true && f.width >= sq.width * 0.9 && f.height >= sq.height * 0.9, { selected: dur.token.controlled, visible: border.visible, frame: [f.width, f.height].map(r1), token: rnd(sq) });
         t.check("each disc is drawn after the frame and the bars", top.every(d => all.indexOf(d) > Math.max(frame, bars)) && !low.length, { discs: top.map(d => all.indexOf(d)), frame, bars, amongThePictures: low.length });
       } },
-      { claim: "grit-bars#5.beside", after: "grit-bars#5", text: "beside the orc, nothing selected: no disc covers the orc's picture (Durgan put on the map first, as the Setup names them)", kind: "auto", async run(t) {
-        const orc = t.who("Orc"); await put(t, t.who("Durgan"), orc.col + 1, orc.row); await besideTheOrc(t, "Durgan put first");
+      { claim: "grit-bars#5.beside", after: "grit-bars#5", text: "beside the orc, nothing selected, both with the same sort, as Foundry makes them: no disc covers the orc's picture", kind: "auto", async run(t) {
+        const orc = t.who("Orc"), dur = t.who("Durgan"); for (const k of [dur, orc]) await k.doc.update({ sort: 0 });
+        await put(t, dur, orc.col + 1, orc.row); t.need(dur.doc.sort === orc.doc.sort, "the two tokens with one sort"); await besideTheOrc(t, "the same sort");
       } },
-      { claim: "grit-bars#5.last", after: "grit-bars#5.beside", text: "the same, with Durgan put on the map after the orc", kind: "auto", async run(t) {
+      { claim: "grit-bars#5.last", after: "grit-bars#5.beside", text: "the same, with Durgan over the orc in Foundry's order, as when he is dropped after it", kind: "auto", async run(t) {
         await t.who("Durgan").doc.update({ sort: 9 }); await t.sleep(300); await besideTheOrc(t, "Durgan put last");
+      } },
+      { claim: "grit-bars#5.up", after: "grit-bars#5.last", text: "the same, with Durgan 5 squares up", kind: "auto", async run(t) {
+        const dur = t.who("Durgan"); await dur.doc.update({ elevation: 5 }, { twod12Move: "undo", animate: false }); await t.until(() => dur.token.mesh?.elevation === 5, { what: "his picture 5 up (Token#mesh.elevation)" }); await besideTheOrc(t, "Durgan 5 up");
       } },
       { claim: "grit-bars#6", fresh: true, text: "Durgan's sheet in a window of its own: the same bars; a click heals 1, a right-click deals 1, a right-click on Grit does nothing", kind: "auto", async run(t) {
         const dur = t.who("Durgan"), app = dur.actor.sheet;
         await t.look("modern"); await dur.actor.update({ "system.damage.bodyLethal": 5 }); await t.sheet(dur); const said = numbers(t, await sheetBar(t, dur));
         t.need(typeof app.detachWindow === "function", "ApplicationV2#detachWindow");
-        t.onCleanup(async () => { try { await app.attachWindow({}); } catch (e) { /* closed already */ } await app.close({ animate: false }); });
+        let win = null;   // the other window: it is closed whatever became of the sheet
+        t.onCleanup(async () => { try { await app.attachWindow({}); } catch (e) { /* closed already */ } try { await app.close({ animate: false }); } finally { if (win && win !== window && !win.closed) win.close?.(); } });
         await app.detachWindow({}); const own = () => app.element?.ownerDocument && app.element.ownerDocument !== document;
-        await t.until(own, { what: "the sheet in a window of its own", timeout: 6000 }); await t.sleep(500);
+        await t.until(own, { what: "the sheet in a window of its own", timeout: 6000 }); const page = app.element.ownerDocument; win = page.defaultView; await t.sleep(500);
         const first = await sheetBar(t, dur), w = t.box(first), s = t.box(t.$("svg", first)), styles = first.ownerDocument.defaultView?.getComputedStyle?.bind(first.ownerDocument.defaultView) ?? getComputedStyle;
         t.equal("the same numbers", numbers(t, first), said);
         t.check("the bars are drawn over their whole width", w.width > 150 && Math.abs(s.width - w.width) < 2 && s.height > 40, { element: rnd(w), drawing: rnd(s) });
+        const pics = Object.entries(symbols(t, first)).flatMap(([k, l]) => l.map(i => [k, i.getAttribute("href")])); t.equal("a symbol beside each bar", pics.map(p => p[0]), ["vigor", "resolve", "grit"]);
+        for (const [k, src] of pics) t.check(`the picture of ${k} loads in that window`, await loads(src, win), src);
         t.equal("in their colors", t.$$(".hs-fill", first).map(e => hue(t.rgba(styles(e).fill).slice(0, 3))), ["red", "blue", "green"]);
         for (const [label, pool, press, want] of [["a click on the red bar heals 1", "body", t.click, "18/16/12"], ["a right-click on it deals 1", "body", t.rightClick, "17/16/12"], ["a right-click on Grit does nothing", "grit", t.rightClick, "17/16/12"]]) {
           const hit = barHit(t, await sheetBar(t, dur), pool); await press(hit, beside(t, hit)); await t.sleep(500); t.equal(label, left(dur), want);
         }
-        await soon(t, "the bars in that window follow", () => numbers(t, barIn(t, app.element, dur))[0] === "17/22"); t.check("it is still in its own window", own());
+        await soon(t, "the bars in that window follow", () => numbers(t, barIn(t, app.element, dur))[0] === "17/22"); t.check("the sheet stayed in that window through the clicks", own() && app.element.ownerDocument === page);
       } },
       { claim: "grit-bars#1", text: "the bars read at a glance", kind: "look", question: "Olhe as barras de vida em três lugares: nos tokens, na HUD embaixo e na ficha do orc aberta. Dá para ler todas sem esforço?", async run(t) {
         const orc = t.who("Orc"), app = orc.actor.sheet;
@@ -278,7 +321,7 @@ export default {
         await t.until(card, { what: "that line in the chat" });
         t.equal("one line", l.length, 1); t.check("it says who, what, and that it is a Breaking Point", /Durgan is Bloodied for the first time: a Breaking Point/.test(words(t, card())), words(t, card()));
         t.equal("it offers Prone alone", chips().map(t.text), ["Prone"]); t.readable("the offer", chips()[0]);
-        let given = 0; for (const h of ["createActiveEffect", "updateActiveEffect", "deleteActiveEffect"]) { const id = Hooks.on(h, e => { if (e.statuses?.has?.("prone")) given++; }); t.onCleanup(() => Hooks.off(h, id)); }
+        let given = 0; { const id = Hooks.on("createActiveEffect", e => { if (e.parent === dur.actor && e.statuses?.has?.("prone")) given++; }); t.onCleanup(() => Hooks.off("createActiveEffect", id)); }   // an update of it isn't a second giving
         const chip = chips()[0], two = [t.click(chip), t.click(chip, { force: true })]; await Promise.all(two);
         await t.until(prone, { what: "Prone", fail: true }); await t.sleep(900); t.equal("clicked twice: Prone, once, given a single time", [prone(), given], [1, 1]);
         await soon(t, "the line shows that it was given", () => !chips().length && t.$(".fa-check", card()), () => words(t, card()));
@@ -292,8 +335,12 @@ export default {
       } },
       { claim: "breaking-point#3", needs: "breaking-point#2", text: "healed to full and the encounter over: the heart on the open sheet is whole again", kind: "auto", async run(t) {
         const dur = t.who("Durgan"), whole = () => { const e = barIn(t, dur.actor.sheet.element, dur); return e && symbols(t, e).vigor.length === 1 && !halved(t, e, "vigor"); };
-        await t.sheet(dur); await t.health(dur, { vigor: 0, resolve: 0 }); await t.sleep(500); t.check("before it ends: still broken", halved(t, await sheetBar(t, dur), "vigor"));
+        // nothing of his is left for the encounter's end to change (Prone, Surge and its log): else that change draws the sheet too, and this would never show that the end itself does
+        for (const e of [...dur.actor.effects].filter(x => x.statuses?.size)) await e.delete(); await t.health(dur, { vigor: 0, resolve: 0, surge: 0 }); await dur.actor.unsetFlag("twod12", "surgeLog");
+        await t.sheet(dur); await t.sleep(500); t.check("before it ends: still broken", halved(t, await sheetBar(t, dur), "vigor"));
+        let wrote = 0; for (const h of ["updateActor", "deleteActiveEffect", "updateActiveEffect"]) { const id = Hooks.on(h, d => { if (d === dur.actor || d.parent === dur.actor) wrote++; }); t.onCleanup(() => Hooks.off(h, id)); }
         await t.fight.delete(); await soon(t, "the heart is whole again, with nobody touching the sheet", whole, () => "still in two halves", 4000);
+        if (wrote) t.note("something of his was written as the encounter ended: that may have drawn the sheet, not the end itself (the headless test asks for that)");
       } }
     ]
   },
@@ -311,15 +358,19 @@ export default {
           const coin = pic(on[0]), seat = pic(pips.at(-1)); seen.add(coin);
           t.check(`${w}: the coin's picture on each one left, the empty place's on a spent one`, on.every(e => /\/coin(-on|-2)?(-light)?\.svg/.test(pic(e))) && pips.slice(-2).every(e => /\/coin-(off|seat)(-light)?\.svg/.test(pic(e))), [coin, seat]);
           for (const src of [coin, seat]) t.check(`${w}: ${src.split("/").pop()} loads`, await loads(src), src);
-          const boxes = pips.map(e => t.box(e)), n = t.box(t.need(t.$(".ps2-rpips", line).nextElementSibling, "the number after the coins")), b = t.box(line);
-          t.check(`${w}: the line doesn't break in two, and no coin is cut`, boxes.every(x => x.width >= 12 && Math.abs(x.top - boxes[0].top) < 1 && x.left >= b.left - 1 && x.right <= b.right + 1) && Math.abs(n.y - boxes[0].y) < 6 && n.right <= b.right + 1 && b.height < 32, { line: rnd(b), first: rnd(boxes[0]), last: rnd(boxes.at(-1)), number: rnd(n) });
+          // the coins and the number stand in a span one line high that cuts what is past it (actor-sheets.css, `.ps2-l.rally > span:first-child`): what broke to a second line is hidden there
+          const clip = t.need(line.firstElementChild, "the coins' part of the line"), other = t.need(clip.nextElementSibling, "the Wounds' part of the line"), cut = t.css(clip, "overflow"), boxes = pips.map(e => t.box(e)), n = t.box(t.need(t.$(".ps2-rpips", line).nextElementSibling, "the number after the coins")), b = t.box(clip), o = t.box(other), whole = x => x.width > 0 && x.top >= b.top - 0.5 && x.bottom <= b.bottom + 0.5 && x.left >= b.left - 0.5 && x.right <= b.right + 0.5;
+          t.check(`${w}: each coin and the number are whole in the part of the line that shows them`, cut === "hidden" && boxes.every(whole) && whole(n), { overflow: cut, part: rnd(b), first: rnd(boxes[0]), last: rnd(boxes.at(-1)), number: rnd(n) });
+          t.check(`${w}: one line: the coins are level, the Wounds stand at their right`, boxes.every(x => Math.abs(x.top - boxes[0].top) < 1) && o.left >= b.right - 1 && o.top < b.bottom && o.bottom > b.top, { part: rnd(b), wounds: rnd(o) });
         }
         t.equal("another picture for each look and theme", seen.size, 4);
       } },
       { claim: "grit-heal#2", text: "a Rally Point with Durgan Bloodied, missing Grit and Resolve: Grit first, then Vigor and Resolve with Change the split; the coin about to be spent; the chat's shares", kind: "auto", timeout: 45000, async run(t) {
         const dur = t.who("Durgan");
         await t.openChat(); await t.look("modern"); await t.theme("dark"); await t.health(dur, { vigor: 26, resolve: 11 }); t.equal("Vigor, Grit, Resolve before", left(dur), "0/12/1");
-        const since = t.now(), use = (await t.system("rally")).useRally(dur.actor, 1); use.catch(() => {});
+        // as he does it: Steel Yourself's 1 AP button in the HUD, Use in its window, then the Rally button on its card (a click on a coin of the sheet only sets how many are left)
+        const since = t.now(), dlg = t.need((await t.use(dur, "Steel Yourself", { ap: 1, wait: 6000 })).window, "Steel Yourself's window"); await t.click(await t.until(() => t.$("button.rd-go[data-act=roll]", dlg.element), { what: "its Use button" }));
+        await t.click(await t.until(() => t.messages(since).map(m => t.$('[data-twod12-inline="Rally"]', t.cardEl(m))).find(Boolean), { what: "the Rally button on Steel Yourself's card", timeout: 6000 }));
         const w = (await t.window("twod12-healwin")).element, say = () => t.$$(".hw2-bar", w).map(e => words(t, e)), up = () => say().map(s => { const m = /(\d+) → (\d+)/.exec(s); return m ? m[2] - m[1] : NaN; }); await t.sleep(300);
         for (const look of LOOKS) {
           await t.look(look); const rows = t.$$(".hw2-bar", w).map(e => t.box(e)), pips = t.$$(".hw2-pips i", w), go = pips.filter(e => e.classList.contains("go")), src = go[0] ? urlOf(t.css(go[0], "backgroundImage")) : "", green = t.css(t.$(".hw2-bar.g .tr .l", w), "backgroundColor");
@@ -333,7 +384,7 @@ export default {
         t.check("Grit is filled whole first, the rest goes to the other two", /12 → 16/.test(say()[0]) && a[0] === 4 && a[1] + a[2] === dur.actor.system.rallyHeal - 4, say());
         const link = t.need(t.$('button[data-hw="split"]', w), "the button of the split"); t.equal("the button under them", t.text(link), "Change the split"); await t.click(link); await t.click(await t.until(() => t.$('button[data-hw="step"][data-k="r"][data-d="-1"]', w), { what: "the split's steps" })); await t.sleep(200);
         const b = up(); t.equal("a step moves 1 from Resolve to Vigor", b, [4, a[1] + 1, a[2] - 1]);
-        await t.click(t.$('button[data-hw="go"]', w)); await use; await t.sleep(500); t.equal("he got what the window said", left(dur), `${b[1]}/16/${1 + b[2]}`);
+        await t.click(t.$('button[data-hw="go"]', w)); await t.until(() => dur.actor.system.gritLeft === 16, { what: "the heal", fail: true }); await t.sleep(500); t.equal("he got what the window said", left(dur), `${b[1]}/16/${1 + b[2]}`);
         const m = t.need(t.messages(since).find(x => /healmsg/.test(x.content)), "the heal's line in the chat"), el = await t.until(() => t.cardEl(m), { what: "that line in the chat" });
         t.check("the chat says how much went to each", words(t, el).includes(`4 Grit, ${b[1]} Vigor, ${b[2]} Resolve`) && t.visible(el), words(t, el));
       } }

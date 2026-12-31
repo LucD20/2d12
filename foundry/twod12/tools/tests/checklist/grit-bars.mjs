@@ -4,7 +4,7 @@
 // Do: Deal it 15 more. Expect: the red side empty, a bronze line before the blue; in the HUD the bar cracks, the heart breaks, Grit turns brighter and goes down; the ribbon says Bloodied.
 // Do: Shift + right-click the red box on the orc's sheet. Expect: violet stripes grow over Grit's line from the right; what is left of Grit still shows.
 // Do: click a bar, right-click it. Expect: heals 1, deals 1; nothing on a right-click on Grit.
-import { check, needsEyes, done } from "./_kit.mjs";
+import { check, note, needsEyes, done } from "./_kit.mjs";
 import { world } from "./_x-b.mjs";
 const B = await world(), { K, $, $$, text } = B;
 const S = await K.mod("healthshape"), H = await K.mod("healthbar"), HB = await K.mod("healthboxes"), AS = await K.mod("actor-sheets");
@@ -28,6 +28,16 @@ for (const classic of [false, true]) {
   check(`${L}, on the token: no symbol and no number`, !/<image|<text/.test(svg));
 }
 check("the token's picture is another one in Classic", map(orc, false).replace(/hs\d+/g, "") !== map(orc, true).replace(/hs\d+/g, ""));
+/* the colors on the empty track. A drawing asks 3 to 1 of what one needs to read it (WCAG 1.4.11): that is where a bar ends, and a pale line marks it. The colors themselves are told apart by
+   their hue too, and no standard asks for more: 2 is a floor of ours, under the lowest of today (Classic's blue in its lower half), so that a darker paint shows. */
+const light = c => { const [r, g, b] = c.map(v => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; }, ratio = (a, b) => (Math.max(light(a), light(b)) + 0.05) / (Math.min(light(a), light(b)) + 0.05);
+for (const classic of [false, true]) {
+  const svg = map(orc, classic), L = classic ? "Classic" : "Modern", track = css(svg, "hs-track"), shine = [...svg.matchAll(/<stop offset="[^"]*" stop-color="(white|black|rgb\(([^)]*)\))" stop-opacity="([^"]*)"/g)].map(m => [m[2] ? m[2].split(",").map(Number) : m[1] === "white" ? [255, 255, 255] : [0, 0, 0], Number(m[3])]);
+  const on = Object.fromEntries(["f-v", "f-r", "f-g", "f-g up"].map(k => [k, Math.min(...[[[0, 0, 0], 0], ...shine].map(([c, o]) => ratio(css(svg, k).map((x, i) => x * (1 - o) + c[i] * o), track)))]));
+  check(`${L}, on the token: red, blue and both greens on the empty track, 2 or more, Classic's shine counted`, Object.values(on).every(v => v >= 2) && (!classic || shine.length >= 4), on);
+  check(`${L}, on the token: the pale line where a bar ends, 3 or more on the empty track`, ratio(css(svg, "hs-edge"), track) >= 3, ratio(css(svg, "hs-edge"), track));
+  note(`${L}: ${Object.entries(on).map(([k, v]) => `${k} ${v.toFixed(2)}`).join(", ")} on the empty track`);
+}
 const at = H.barPlace(100, 1, 100); check("inside the token's lower edge: they end on it (half a pixel of 100) and take under a third of its height", Math.abs(H.barTop(100, at) + at.H * at.scale - 100) <= 1 && at.H * at.scale < 33, [H.barTop(100, at), at]);
 
 /* ---- the HUD and the sheet */
