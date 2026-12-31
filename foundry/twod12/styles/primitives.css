@@ -583,6 +583,15 @@ twod12-health .hs-t.off { fill: var(--hs-off); }
 twod12-health .hs-t.on { fill: var(--hs-on); }
 twod12-health .hs-t.on-g { fill: var(--hs-on-g); }
 twod12-health .hs-loud .hs-t.on-g { fill: var(--hs-on-g-up); }
+/* Nonlethal damage: stripes over Grit's line; the words keep a rim of what is behind them */
+twod12-health .hs-nl { fill: var(--hs-nl); }
+twod12-health .hs-nlg { fill: var(--hs-nl-g); }
+twod12-health .hs-loud .hs-nlg { fill: var(--hs-nl-g-up); }
+twod12-health .hs-nlr { fill: none; stroke: var(--hs-nl-up); }
+twod12-health .hs-t.hl { paint-order: stroke; stroke-width: 3.6px; stroke-linejoin: round; }
+twod12-health .hs-t.off.hl { stroke: var(--hs-track); }
+twod12-health .hs-t.on-g.hl { stroke: var(--hs-g); }
+twod12-health .hs-loud .hs-t.on-g.hl { stroke: var(--hs-g-up); }
 twod12-health .hs-hit { fill: transparent; cursor: pointer; }
 twod12-health .hs-lt, .theme-light twod12-health .hs-dk { display: none; }
 .theme-light twod12-health .hs-lt { display: inline; }

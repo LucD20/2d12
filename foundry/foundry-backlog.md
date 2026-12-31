@@ -16,8 +16,8 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 ## THE GRIT TRIAL (2026-12-31, `pack-level2-review`; the book, Chapter 4; why: `book/research/hurt-states-core.md`)
 
 - [x] **(v0.1.58: `healthboxes.mjs`, `breaking.mjs`, `healthshape.mjs`, `healwin.mjs`; t803)** Vigor, Resolve and Grit; the bars D1 on the map, the HUD, the sheets and the Turn order; the Breaking Point as a chat line; an NPC that breaks.
-- [ ] **Nonlethal at full Grit (book, Chapter 4, Going Down and Desperate):** replace the 50% of the Health Pool in `down.mjs`, `downwin.mjs`, `data.mjs`, `healthbar.mjs` and `sheetmodel.mjs`; at full Grit or higher, choose to fall or to fight on as Desperate; its Check (end of turn, more Nonlethal damage; Tier 1: Unconscious). An NPC keeps its own rule.
-- [ ] **The Nonlethal fill on the bars, and Grit's icon:** mockups round 5 (`mockups/health-shapes/`), waiting for Lucas; the crack that misses the words comes with it.
+- [x] **(v0.1.62: `healthboxes.mjs nonlethalFull`, `down.mjs`, `downwin.mjs`; t803, desperate-check)** **Nonlethal at full Grit (book, Chapter 4, Going Down and Desperate):** the choice, and the Check each turn. An NPC keeps its own rule.
+- [x] **(v0.1.62: `healthshape.mjs`; F1, no word in the bar)** **The Nonlethal fill on the bars; Grit keeps the anvil,** which breaks at 0. The token bars have no symbols (Lucas: "it is already small enough"). The crack misses the words.
 - [ ] If the trial stays: the Breaking Point as a rule option (an Effects extension, asked first), so that Milanese Harness's "Becoming Bloodied doesn't knock you Prone" works by itself.
 - [ ] If the trial stays: remove what does nothing now, the option `spaceBlocksEnemies` (no enemy passes a Bloodied creature's space any more) and the old bars' CSS in `hud.css`; `escalation.mjs elitePhases` still speaks of the old states.
 

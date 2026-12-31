@@ -32,7 +32,7 @@ console.log("to Down (pool 35):", M.toDown(35, 14), M.toDown(35, 35), M.toDown(3
 const D = (s, st = []) => { const r = M.downState({ pool: 35, ...s }, new Set(st)); return r.down ? `${r.state}${r.kind ? ` (${r.kind}, ${r.check} Check)` : ""}` : "not Down"; };
 console.log("34 damage:", D({ totalDamage: 34, bodyDamage: 34 }));
 console.log("Vigor dominant, no Nonlethal:", D({ totalDamage: 37, bodyDamage: 26, mindDamage: 11 }), "| Resolve dominant:", D({ totalDamage: 36, bodyDamage: 10, mindDamage: 26 }), "| a tie:", D({ totalDamage: 36, bodyDamage: 18, mindDamage: 18 }));
-console.log("Nonlethal half or more:", D({ totalDamage: 36, bodyDamage: 18, mindDamage: 18, nonlethal: 18 }), "| some Nonlethal:", D({ totalDamage: 36, bodyDamage: 30, mindDamage: 6, nonlethal: 6 }));
+console.log("Nonlethal at the full Grit or more:", D({ totalDamage: 36, bodyDamage: 18, mindDamage: 18, nonlethal: 18 }), "| some Nonlethal:", D({ totalDamage: 36, bodyDamage: 30, mindDamage: 6, nonlethal: 6 }));
 console.log("the condition decides once taken: Shattered:", D({ totalDamage: 37, bodyDamage: 26, mindDamage: 11 }, ["shattered"]), "| Desperate:", D({ totalDamage: 36, nonlethal: 6, bodyDamage: 30, mindDamage: 6 }, ["desperate"]));
 console.log("collapsed note:", M.downState({ pool: 35, totalDamage: 37, bodyDamage: 26 }, new Set(["dying", "unconscious"])).note);
 console.log("Dominant:", M.dominantPool(26, 11), M.dominantPool(5, 9), M.dominantPool(4, 4));

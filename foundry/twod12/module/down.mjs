@@ -1,9 +1,10 @@
 // Going Down (Chapter 4: Going Down, Desperate, Dying, Shattered). Run on one client: the first active player who owns the character,
 // or the active GM when no player does, so the choices are asked to the person playing it.
-//   Reaching the Health Pool: Nonlethal >= 50% -> Unconscious; some Nonlethal -> choose Unconscious or Desperate;
+//   Reaching the Health Pool: Nonlethal at the full Grit or higher, or some Nonlethal and a Nonlethal blow -> choose Unconscious or Desperate;
 //   no Nonlethal -> Dying (Body dominant) or Shattered (Mind dominant; a tie: choose), roll on the Table the first time in the encounter,
 //   then choose to collapse (Unconscious) or keep fighting.
-//   Desperate and taking Lethal damage -> Dying or Shattered (as above); Nonlethal reaching 50% -> Unconscious.
+//   Desperate and taking Lethal damage -> Dying or Shattered (as above); Nonlethal reaching the full Grit -> choose again; from then on a Check by the
+//   Dominant Damage at the end of each turn and at more Nonlethal damage: Tier 1, Unconscious; else you may fall (v0.1.62).
 //   Dying or Shattered and fighting, taking damage -> a Body Check (Body damage) or Mind Check (Mind damage): Tier 1 or 2, roll on the Table;
 //   then you may collapse.
 //   End of each turn while Dying or Shattered -> a Body (Dying) or Mind (Shattered) Check: Tier 1, roll on the Table; collapsed and Tier 3,
@@ -18,6 +19,7 @@ import { rollCheck, rollTable } from "./roll.mjs";
 import { sysLine } from "./sysmsg.mjs";
 import { esc } from "./util.mjs";
 import { statesAuto, turnsAuto } from "./autolevel.mjs";
+import { nonlethalFull } from "./healthboxes.mjs";
 const F = "twod12";
 
 /** The client that handles a character's going Down: its first active player owner, else the active GM. */
@@ -132,17 +134,34 @@ async function downCheck(actor, attr, title) {
   return r;
 }
 
+/** v0.1.62 (book, Desperate): the choice to keep fighting or fall, asked again. */
+async function staysUp(actor, lead) {
+  const c = await ask(actor, (W, p) => W.nonlethalQuestion(p, lead));
+  if (c === "unconscious" && has(actor, "desperate") && !has(actor, "unconscious")) await fall(actor);   // healed or Dying while the window waited: nothing
+}
+const fall = async actor => { await setStatus(actor, "desperate", false); await setStatus(actor, "unconscious", true); };
+/** v0.1.62: Desperate with Nonlethal damage at the full Grit or higher: a Check by the Dominant Damage; Tier 1, Unconscious; else you may fall. */
+async function desperateCheck(actor, when, why, rolled = () => {}) {
+  const W = await import("./downwin.mjs"), attr = W.desperateAttr(W.downFacts(actor)), name = attr === "body" ? "Body Check" : "Mind Check";
+  const chk = await downCheck(actor, attr, `${name} (Desperate, ${why})`);
+  if (!has(actor, "desperate") || has(actor, "unconscious")) return rolled();
+  if (chk.tier === 1) { await fall(actor); return rolled(); }
+  rolled();
+  await staysUp(actor, checkLead(when, name, chk));
+}
+/** Pure: the Check a creature makes at the end of its turn while Down: "dying", "shattered", "desperate" (Nonlethal at its full Grit or higher), or "". */
+export const endCheckOf = (statuses, s) => (statuses?.has?.("dying") ? "dying" : statuses?.has?.("shattered") ? "shattered" : statuses?.has?.("desperate") && !statuses.has("unconscious") && s?.atZero && nonlethalFull(s) ? "desperate" : "");
+
 /** Called after an update of a character's damage (old values from before the update). */
 export async function afterDamage(actor, before) {
   if (actor.type !== "character" || !mine(actor)) return;
-  const s = actor.system, pool = s.pool || 0;
+  const s = actor.system;
   if (!s.atZero) return;
   const more = (s.totalDamage ?? 0) > (before.total ?? 0);
   if (!before.down) {
     // Going Down now.
-    if (s.nonlethal >= pool / 2) return setStatus(actor, "unconscious", true);
     const lethalHit = (s.lethal ?? 0) > (before.lethal ?? 0);
-    if (s.nonlethal > 0 && !lethalHit) {
+    if (nonlethalFull(s) || (s.nonlethal > 0 && !lethalHit)) {
       const c = await ask(actor, (W, p) => W.nonlethalQuestion(p));
       if (!actor.system.atZero) return;   // healed while the window waited
       return setStatus(actor, c, true);
@@ -151,9 +170,10 @@ export async function afterDamage(actor, before) {
   }
   if (!more) return;
   if (has(actor, "desperate")) {
-    if (s.nonlethal >= pool / 2) { await setStatus(actor, "desperate", false); return setStatus(actor, "unconscious", true); }
     if ((s.lethal ?? 0) > (before.lethal ?? 0)) return becomeDying(actor);
-    return;
+    if (!nonlethalFull(s)) return;
+    if (!nonlethalFull({ grit: s.grit, nonlethal: (before.total ?? 0) - (before.lethal ?? 0) })) return staysUp(actor, `Your Nonlethal damage (${s.nonlethal}) reached your full Grit (${s.grit}).`);
+    return desperateCheck(actor, "New Nonlethal damage", "damage");
   }
   // v0.0.520 (the cleanup audit, B1-091; book, Chapter 4, Unconscious): damage while both Unconscious and Down: a roll on the Dying or Shattered
   // Table, after becoming one by the Dominant Damage if it was neither (an Unconscious creature with Nonlethal damage)
@@ -181,8 +201,9 @@ export async function afterDamage(actor, before) {
 /** At the end of a Dying or Shattered creature's turn. rolled (v0.1.21): called once the Check and the Table are over; the choice to keep fighting holds nothing. */
 export async function endOfTurn(actor, { force = false, rolled = () => {} } = {}) {
   if (!actor || actor.type !== "character" || (!force && !mine(actor))) return;   // v0.0.289: force, the sheet's button
-  const kind = has(actor, "dying") ? "dying" : (has(actor, "shattered") ? "shattered" : "");
+  const kind = endCheckOf(actor.statuses, actor.system);
   if (!kind) return;
+  if (kind === "desperate") return desperateCheck(actor, "End of your turn", "end of turn", rolled);
   const attr = kind === "dying" ? "body" : "mind", collapsed = has(actor, "unconscious");
   const chk = await downCheck(actor, attr, `${attr === "body" ? "Body" : "Mind"} Check (${kind === "dying" ? "Dying" : "Shattered"}, end of turn)`);
   const table = chk.tier === 1 ? tableLead(await shown(rollTable(actor, kind)), kind) : "";
@@ -252,11 +273,12 @@ export function registerDownHooks() {
   });
   Hooks.on("combatTurnChange", (combat, prior) => {
     const c = turnEnder(combat, prior), actor = c?.actor;
-    if (!actor || !(has(actor, "dying") || has(actor, "shattered"))) return;
+    const kind = actor?.type === "character" ? endCheckOf(actor.statuses, actor.system) : "";
+    if (!kind) return;
     // v0.1.21 (the audit, R1-006): the first step of the turn's end (turnend.mjs). A player's client rolls it; the GM's, which does the next steps, is told when it is over
     const key = `${combat.id}:${prior?.round}:${c.id}`, gm = !!game.user.isActiveGM;
     if (!turnsAuto()) {   // v0.1.54: held for the End of Turn card (the GM's client writes it)
-      if (gm && actor.type === "character") atTurnEnd(prior, "check", async () => holdAtEnd(prior, (await import("./byhand.mjs")).turnJob("check", actor, has(actor, "dying") ? "Body Check (Dying)" : "Mind Check (Shattered)")));
+      if (gm && actor.type === "character") atTurnEnd(prior, "check", async () => holdAtEnd(prior, (await import("./byhand.mjs")).turnJob("check", actor, { dying: "Body Check (Dying)", shattered: "Mind Check (Shattered)", desperate: "Check (Desperate)" }[kind])));
       return;
     }
     if (mine(actor)) atTurnEnd(prior, "check", () => new Promise(rolled => { endOfTurn(actor, { rolled }).catch(e => console.warn("twod12 | Dying/Shattered at the end of the turn", e)).finally(rolled); }))

@@ -9,6 +9,17 @@ real Foundry (a size, a drag, a sound, a second screen): `live-tests/` does it t
 
 ## Tested by code
 
+### desperate-check · v0.1.62 · Nonlethal damage at the full Grit
+Setup: **Durgan (level 1)** in a fight, his Health but a little gone to Lethal damage.
+Do: Take him Down with Nonlethal damage under his full Grit, keep fighting, and end his turn.
+Expect: He is Desperate, and there is no Check.
+Do: Bring his Nonlethal damage to his full Grit, and keep fighting.
+Expect: The window asks again. That damage asks for no Check.
+Do: End his turn, then deal him more Nonlethal damage.
+Expect: A Body Check each time. On a Tier 2 he may fall; on a Tier 1 he is Unconscious.
+Do: Deal Lethal damage to a Desperate creature at their full Grit.
+Expect: They are Dying, no longer Desperate.
+
 ### n1056-out-of-combat-spells · v0.1.59 · The Out-of-Combat Spells, cast from the sheet
 Do: Outside an encounter, use Ember Hearth on Kaela's Spells tab as written, then its Forge heat, then another lasting spell.
 Expect: The first costs no Surge, the second 1. The spell is on Kaela, and the other lasting one ends it. Searing-Etch leaves nothing and ends nothing.

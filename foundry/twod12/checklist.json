@@ -104,7 +104,7 @@
      "steps": [
       {
        "do": "Look at the tokens, zoomed in and out, in Modern and then in Classic.",
-       "expect": "Vigor and Resolve on one line, Grit under them, in a brass frame that hangs a little under the token. A heart, a brain and an anvil. The bars change with the look."
+       "expect": "Vigor and Resolve on one line, Grit under them, in a brass frame that hangs a little under the token, with no symbols there. The HUD has a heart, a brain and an anvil. The bars change with the look."
       },
       {
        "do": "Deal the orc 10 Vigor damage from its Token HUD (type -10 in the red box).",
@@ -112,16 +112,20 @@
       },
       {
        "do": "Deal it 15 more Vigor damage.",
-       "expect": "The heart breaks, a crack shows, Grit turns brighter and starts to go down. The ribbon says Bloodied."
+       "expect": "A crack shows, the heart breaks in the HUD, Grit turns brighter and starts to go down. The ribbon says Bloodied."
+      },
+      {
+       "do": "Hold Shift and click the red box on the orc's sheet with the right button, a few times.",
+       "expect": "Violet stripes grow over Grit's line from the right, on the token too. You still see how much Grit is left."
       },
       {
        "do": "Open Durgan's sheet, pop it out, click a bar, then right-click it.",
        "expect": "The same bars in the new window. A click heals 1, a right-click deals 1. Nothing happens on a right-click on Grit."
       }
      ],
-     "do": "Look at the tokens, zoomed in and out, in Modern and then in Classic. Deal the orc 10 Vigor damage from its Token HUD (type -10 in the red box). Deal it 15 more Vigor damage. Open Durgan's sheet, pop it out, click a bar, then right-click it.",
-     "expect": "Vigor and Resolve on one line, Grit under them, in a brass frame that hangs a little under the token. A heart, a brain and an anvil. The bars change with the look. The red part shrinks from right to left with a pale trail. The Turn order and the HUD follow. Nothing jumps. The heart breaks, a crack shows, Grit turns brighter and starts to go down. The ribbon says Bloodied. The same bars in the new window. A click heals 1, a right-click deals 1. Nothing happens on a right-click on Grit.",
-     "rev": 1
+     "do": "Look at the tokens, zoomed in and out, in Modern and then in Classic. Deal the orc 10 Vigor damage from its Token HUD (type -10 in the red box). Deal it 15 more Vigor damage. Hold Shift and click the red box on the orc's sheet with the right button, a few times. Open Durgan's sheet, pop it out, click a bar, then right-click it.",
+     "expect": "Vigor and Resolve on one line, Grit under them, in a brass frame that hangs a little under the token, with no symbols there. The HUD has a heart, a brain and an anvil. The bars change with the look. The red part shrinks from right to left with a pale trail. The Turn order and the HUD follow. Nothing jumps. A crack shows, the heart breaks in the HUD, Grit turns brighter and starts to go down. The ribbon says Bloodied. Violet stripes grow over Grit's line from the right, on the token too. You still see how much Grit is left. The same bars in the new window. A click heals 1, a right-click deals 1. Nothing happens on a right-click on Grit.",
+     "rev": 2
     },
     {
      "id": "breaking-point",

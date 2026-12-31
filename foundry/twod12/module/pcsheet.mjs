@@ -222,7 +222,7 @@ export async function pcModel(sheet, ctx) {
   const boxTip = (name, left, max, l, n, note) => `<b>${name}</b> ${left} / ${max} \u00b7 ${note}${l + n ? `<br>${name} damage taken: ${l + n}${n ? ` (${n} Nonlethal)` : ""}` : ""}`;
   const tips = [
     boxTip("Vigor", vLeft, s.bdt, d.bodyLethal, d.bodyNonlethal, "Bloodied at 0"), boxTip("Resolve", rLeft, s.mdt, d.mindLethal, d.mindNonlethal, `Strained at 0${s.exhausted ? ` (Exhausted ${s.exhausted}: \u2212${EXHAUSTED_RESOLVE * s.exhausted})` : ""}`),
-    `<b>Grit</b> ${s.gritLeft ?? 0} / ${s.grit ?? 0} \u00b7 takes the damage once Vigor or Resolve is at 0`,
+    `<b>Grit</b> ${s.gritLeft ?? 0} / ${s.grit ?? 0} \u00b7 takes the damage once Vigor or Resolve is at 0${s.nonlethal ? `<br>Nonlethal damage: ${s.nonlethal}${s.grit ? ` of ${s.grit} (your full Grit)` : ""}` : ""}`,
     "Click Vigor or Resolve: +1 (heals Grit first); right-click: \u22121<br>With Shift: Nonlethal; with Ctrl: 5; click a number: type the damage"
   ];
   const health = {

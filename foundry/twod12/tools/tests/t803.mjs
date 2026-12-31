@@ -45,5 +45,28 @@ console.log("--- the bars");
 const svg = (size, o) => S.shapeSvg(size, 200, { v: 0, vm: 22, g: 10, gm: 16, r: 12, rm: 12, ...o }, { art: S.HEALTH_ART.modern });
 for (const size of ["t100", "t50", "sheet", "hud", "row"]) { const d = svg(size), i = d.inner; say(`${size}: drawn whole`, [d.W > 0 && d.H > 0, /NaN|undefined/.test(i), (i.match(/<g\b/g) ?? []).length === (i.match(/<\/g>/g) ?? []).length], [true, false, true]); }
 say("no Grit, no Resolve: still whole", /NaN|undefined/.test(svg("hud", { g: 0, gm: 0, r: 0, rm: 0 }).inner), false);
+const nlOf = (nl, o = {}, size = "sheet") => svg(size, { nl, ...o }).inner;
+say("Nonlethal: none, 5 and 15 of 16, 16, 18: striped / the line round it", [0, 5, 15, 16, 18].map(n => [/url\(#hs\d+h[ab]\)/.test(nlOf(n)), /hs-nlr/.test(nlOf(n))]), [[false, false], [true, false], [true, false], [true, true], [true, true]]);
+say("no word for it in the bar", /Nonlethal/.test(nlOf(9)), false);
+say("no full Grit: no stripes", /hs-nl/.test(nlOf(9, { g: 0, gm: 0 })), false);
+say("symbols: on the sheet, the HUD, the Turn order; none over a token", ["sheet", "hud", "row", "t100", "t50"].map(z => /<image/.test(nlOf(0, {}, z))), [true, true, true, false, false]);
+console.log("--- a box at 0 breaks beside its word and its numbers");
+const hits = [];
+for (const size of ["sheet", "hud"]) for (const W of size === "hud" ? [170, 239, 300] : [239, 300, 504]) for (const [vm, rm] of [[17, 11], [10, 18], [22, 12], [30, 30], [12, 40]]) {
+  const i = S.shapeSvg(size, W, { v: 0, vm, g: 5, gm: 13, r: 0, rm }, {}).inner, an = size === "sheet" ? 13 : 10, l = S.shapeSlots(size, W, { vm, rm });
+  const at = [...i.matchAll(/class="hs-shard" d="([^"]+)"/g)].map(m => m[1].match(/-?[\d.]+ -?[\d.]+/g).map(p => +p.split(" ")[0])).map(x => [Math.min(...x), Math.max(...x)]);
+  for (const [k, word, full] of [["v", "Vigor", vm], ["r", "Resolve", rm]]) {
+    const b = l[k], mine = at.find(([a]) => a >= b.x - 1 && a <= b.x + b.w), end = b.x + an * (0.4 + (k === "v" ? 2.32 : 3.46)), num = b.x + b.w - an * (0.35 + 0.339 + 0.528 * (1 + String(full).length));
+    if (!mine || mine[1] > num + 0.5 || (i.includes(`>${word}<`) && mine[0] < end - 0.5)) hits.push([size, W, k, mine, end, num]);
+  }
+}
+say("cracks on a word or a number (30 bars)", hits, []);
+
+console.log("--- Nonlethal damage at the full Grit (book, Going Down and Desperate: Drak, Grit 16)");
+const D = await import(ROOTURL + "module/down.mjs"), W2 = await import(ROOTURL + "module/downwin.mjs");
+say("10, 15, 16, 18 of 16; none, with no Grit", [10, 15, 16, 18].map(n => X.nonlethalFull({ nonlethal: n, grit: 16 })).concat(X.nonlethalFull({ nonlethal: 0, grit: 0 })), [false, false, true, true, false]);
+const st = (...a) => new Set(a), dn = n => ({ atZero: true, nonlethal: n, grit: 16 });
+say("the Check at the end of a turn", [[st("desperate"), dn(10)], [st("desperate"), dn(16)], [st("desperate", "unconscious"), dn(16)], [st("dying"), dn(16)], [st("shattered"), dn(0)], [st(), dn(16)]].map(a => D.endCheckOf(...a)), ["", "desperate", "", "dying", "shattered", ""]);
+say("whose Check: by the Dominant Damage; a tie, the better", [["Body", 2, 4], ["Mind", 2, 1], ["Tie", 2, 4], ["Tie", 2, 2]].map(([dominant, body, mind]) => W2.desperateAttr({ dominant, body, mind })), ["body", "mind", "mind", "body"]);
 say("read aloud", S.healthWords({ v: 0, vm: 22, g: 10, gm: 16, r: 12, rm: 12 }), "Vigor 0 of 22, Grit 10 of 16, Resolve 12 of 12");
 console.log(fails ? `${fails} FAILED` : "all ok"); process.exit(fails ? 1 : 0);

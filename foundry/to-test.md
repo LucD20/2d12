@@ -81,13 +81,16 @@ Setup: **Durgan (level 1)**, a **Goblin Sneak**, an **Orc Warrior** and an **Ash
 
 ### grit-bars · v0.1.58 · The bars on the map, the HUD and the sheet
 Do: Look at the tokens, zoomed in and out, in Modern and then in Classic.
-Expect: Vigor and Resolve on one line, Grit under them, in a brass frame that hangs a little under the token. A heart, a brain and an anvil. The bars change with the look.
+Expect: Vigor and Resolve on one line, Grit under them, in a brass frame that hangs a little under the token, with no symbols there. The HUD has a heart, a brain and an anvil. The bars change with the look.
 Do: Deal the orc 10 Vigor damage from its Token HUD (type -10 in the red box).
 Expect: The red part shrinks from right to left with a pale trail. The Turn order and the HUD follow. Nothing jumps.
 Do: Deal it 15 more Vigor damage.
-Expect: The heart breaks, a crack shows, Grit turns brighter and starts to go down. The ribbon says Bloodied.
+Expect: A crack shows, the heart breaks in the HUD, Grit turns brighter and starts to go down. The ribbon says Bloodied.
+Do: Hold Shift and click the red box on the orc's sheet with the right button, a few times.
+Expect: Violet stripes grow over Grit's line from the right, on the token too. You still see how much Grit is left.
 Do: Open Durgan's sheet, pop it out, click a bar, then right-click it.
 Expect: The same bars in the new window. A click heals 1, a right-click deals 1. Nothing happens on a right-click on Grit.
+Rev: 2
 
 ### breaking-point · v0.1.58 · The first time Bloodied or Strained
 Do: Hit Durgan with an attack that takes his Vigor to 0.

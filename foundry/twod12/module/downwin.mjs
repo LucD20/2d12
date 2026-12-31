@@ -2,6 +2,7 @@
 // against the Health Pool with a mark where it is reached. Then one line for each moment of the fight, the two answers side by side, each button under
 // its own column. down.mjs opens it (pickwindow.mjs, class pw-down); the CSS is items-dialogs.css "The Down window". Rules: the book, Chapter 4.
 import { esc } from "./util.mjs";
+import { nonlethalFull } from "./healthboxes.mjs";
 
 const sg = n => { const v = Math.trunc(Number(n) || 0); return v < 0 ? `\u2212${-v}` : `+${v}`; };
 export const DOWN_KINDS = { dying: { l: "Dying", attr: "body", check: "Body Check", cls: "v", stop: "Collapse" }, shattered: { l: "Shattered", attr: "mind", check: "Mind Check", cls: "r", stop: "Give up" } };
@@ -9,7 +10,7 @@ const T = n => `<b>Tier ${n}</b>`;
 
 /** Pure: what the head and the rows read of a creature. slowed: the value its Down rider gives (down.mjs downSlowed). */
 export const downFacts = (actor, slowed = 1) => { const s = actor?.system ?? {}; return { name: String(actor?.name ?? ""), img: String(actor?.img ?? ""), pool: Number(s.pool) || 0, vig: Number(s.bodyDamage) || 0, res: Number(s.mindDamage) || 0,
-  total: Number(s.totalDamage) || 0, nonlethal: Number(s.nonlethal) || 0, body: Number(s.attributes?.body) || 0, mind: Number(s.attributes?.mind) || 0,
+  total: Number(s.totalDamage) || 0, nonlethal: Number(s.nonlethal) || 0, grit: Number(s.grit) || 0, dominant: String(s.dominant ?? ""), body: Number(s.attributes?.body) || 0, mind: Number(s.attributes?.mind) || 0,
   bodyWounds: Number(s.bodyWounds) || 0, mindWounds: Number(s.mindWounds) || 0, slowed }; };
 
 const acts = n => `You act with ${n} AP less (Slowed ${n})`;
@@ -25,11 +26,15 @@ export function fightQuestion(p, kind, lead = "") {
     FOES,
     ["Later", `You may ${k.stop.toLowerCase()} after a Check`, "You can't wake while Down"]] };
 }
-export function nonlethalQuestion(p) {
-  return { kind: "", q: "A Nonlethal hit took you Down.", cols: ["Desperate", "Unconscious"], btns: [["desperate", "Keep fighting"], ["unconscious", "Fall Unconscious"]], rows: [
+/** The Check of a Desperate creature whose Nonlethal damage is at its full Grit or higher: by its Dominant Damage; a tie, the better of the two. */
+export const desperateAttr = p => (p.dominant === "Body" ? "body" : p.dominant === "Mind" ? "mind" : p.mind > p.body ? "mind" : "body");
+/** lead: what happened (else, that a Nonlethal hit took them Down). At the full Grit or higher, keeping up asks for Checks. */
+export function nonlethalQuestion(p, lead = "") {
+  const full = nonlethalFull(p), at = desperateAttr(p), check = `${at === "body" ? "Body" : "Mind"} Check ${sg(p[at])}<br>${T(1)}: you fall Unconscious`;
+  return { kind: "", q: lead || (full ? `You are Down, and your Nonlethal damage (${p.nonlethal}) is at your full Grit (${p.grit}) or higher.` : "A Nonlethal hit took you Down."), cols: ["Desperate", "Unconscious"], btns: [["desperate", "Keep fighting"], ["unconscious", "Fall Unconscious"]], rows: [
     ["Your turn", acts(p.slowed), OUT],
-    ["End of turn", "No Check"],
-    ["Nonlethal damage", `Unconscious at ${Math.ceil(p.pool / 2)} (now ${p.nonlethal})`, "You become Dying or Shattered and roll on its Table"],
+    full ? ["End of turn", check, "No Check"] : ["End of turn", "No Check"],
+    ["Nonlethal damage", full ? "The same Check" : `At ${p.grit}, your full Grit (now ${p.nonlethal}), you make Checks to stay up`, "You become Dying or Shattered and roll on its Table"],
     ["Lethal damage", "You become Dying or Shattered and roll on its Table"],
     FOES] };
 }

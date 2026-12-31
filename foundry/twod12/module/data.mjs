@@ -292,8 +292,7 @@ function deriveHealth(m) {
   m.dominant = !m.isMinion && m.firstOut ? { B: "Body", M: "Mind" }[m.firstOut] ?? "Tie" : m.bodyDamage > m.mindDamage ? "Body" : (m.mindDamage > m.bodyDamage ? "Mind" : "Tie");
   let st = "";
   if (m.atZero) {
-    if (m.nonlethal >= m.pool / 2) st = "Unconscious (Nonlethal 50%+)";
-    else if (m.nonlethal > 0) st = "Choose: Unconscious or Desperate";
+    if (m.nonlethal > 0) st = "Choose: Unconscious or Desperate";
     else if (m.dominant === "Body") st = "Dying";
     else if (m.dominant === "Mind") st = "Shattered";
     else st = "Tie: the creature going down chooses Dying or Shattered";
