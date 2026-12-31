@@ -35,7 +35,7 @@ export function lookFiles() {
     "ring-hud": K.ring("bronze", 5, { hole: 22.6, lumpy: 0.3, studs: false }),
     "cap-l": K.cap("bronze", 2), "cap-r": K.cap("bronze", 5, true), "cap-hud-l": K.cap("bronze", 3), "cap-hud-r": K.cap("bronze", 7, true),
     socket: K.socket("bronze", null, 2), "gem-ap": K.socket("bronze", GEM.ap, 1), "gem-spent": K.socket("bronze", "rim", 1), "gem-frozen": K.socket("bronze", GEM.frozen, 1), "gem-struck": K.socket("bronze", null, 2, true), "gem-gold": K.socket("bronze", GEM.gold, 6),
-    coin: K.coin("grit", "on", 2), "coin-2": K.coin("grit", "on", 5), "coin-go": K.coin("grit", "go", 2), "coin-seat": K.coin("grit", "off", 3), "coin-seat-light": K.coin("grit", "off", 3, "light")
+    coin: K.coin("grit", "on", 2), "coin-2": K.coin("grit", "on", 5), "coin-go": K.coin("grit", "go", 2), "coin-light": K.coin("gritDeep", "on", 2, "light"), "coin-2-light": K.coin("gritDeep", "on", 5, "light"), "coin-go-light": K.coin("grit", "go", 2, "light"), "coin-seat": K.coin("grit", "off", 3), "coin-seat-light": K.coin("grit", "off", 3, "light")
   };
   for (const [k, s] of Object.entries(part)) out[`icons/classic/part/${k}.svg`] = s;
   return out;
