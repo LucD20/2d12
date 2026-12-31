@@ -86,11 +86,11 @@ const asBool = (fn, v) => (fn === "gateWhyNot" ? v === "" : fn === "insideFor" ?
 
 /* ---------------------------------------------------------------- the named exceptions */
 // The book's cards that the spec takes out of rules (4.7: Armor of Faith and Blade and Bow are by hand now); an empty block (nothing) is no rule.
-const GONE = /^(book:[^:]+:(Armor of Faith|Blade and Bow)#|synth:block-empty#)/;
+const GONE = /^(book:[^:]+:Test Card (03|09)#|synth:block-empty#)/;
 const NAMES_AN_ACTION = /^(npcs:Cornered|npcs-item:Cornered|book:stage0\/bestiary\.json:Cornered|synth:act-basic-shove(-strike)?)#/;
 // v0.0.771 (stage 7b): the old named moments became a moment and terms (Thrill, Kindled Wrath, Mark Quarry: stateChange with whose mark and what it
 // becomes; Swing and a Miss: actionRoll with the enemy's Tier 1 Strike at the bearer): those terms are the moment's, read when it opens, not a roll's
-const MOVED = /:(Thrill( of the Kill)?|Kindled Wrath|Mark Quarry|Swing and a Miss)#/;
+const MOVED = /:(Thrill( of the Kill)?|Kindled Wrath|Test Card 74|Test Card 119|Test Card 65|Swing and a Miss)#/;
 const MEANT = {
   "*": (k, c, old, now) => (k === "effects:Cinder Mantle#1" ? "v0.1.31 (level 2's review): the Guard is an Effect of its own" : now === undefined && GONE.test(k) ? "4.7: Armor of Faith and Blade and Bow are by hand (automationNote); an empty block was nothing, so it is no rule"
     : now === undefined && /^weapons:Gothic Harness#[123]$/.test(k) ? "P2 (v0.0.772, p2-plan C11): Gothic Harness's Speed −1, Stealth Bane and Resistance Slash 1 left the item: its category gives them (Bulky, Noisy, Heavy armor's Slash 2; t529)"

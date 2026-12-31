@@ -62,12 +62,9 @@ export const momentFields = s => Object.fromEntries(Object.entries(s ?? {}).filt
 /** The rules written in book/cards (4.7): [{ key, name, file, rules }]. */
 export function bookRules() {
   const out = [];
-  for (const f of ["archer.json", "paladin.json", "set-aside/talents.json", ...fs.readdirSync(new URL("stage0/", BOOK)).filter(f => f.endsWith(".json")).sort().map(f => `stage0/${f}`)]) {
-    const url = new URL(f, BOOK);
-    if (!fs.existsSync(url)) continue;
-    const d = readJson(url), cards = Array.isArray(d) ? d : d.cards ?? [];
-    for (const c of cards) if (Array.isArray(c?.foundry?.rules) && c.foundry.rules.length) out.push({ key: `book:${f}:${c.name}`, name: c.name, file: f, rules: c.foundry.rules, ends: c.foundry.ends ?? null });
-  }
+  const add = (file, cards) => { for (const c of cards) if (Array.isArray(c?.foundry?.rules) && c.foundry.rules.length) out.push({ key: `book:${file}:${c.name}`, name: c.name, file, rules: c.foundry.rules, ends: c.foundry.ends ?? null }); };
+  for (const [k, cards] of Object.entries(readJson(new URL("./made-up-cards.json", import.meta.url)).cards)) add(`made-up/${k}`, cards);   // shapes no card of the game writes today
+  for (const f of fs.readdirSync(new URL("stage0/", BOOK)).filter(f => f.endsWith(".json")).sort()) { const d = readJson(new URL(`stage0/${f}`, BOOK)); add(`stage0/${f}`, Array.isArray(d) ? d : d.cards ?? []); }
   return out;
 }
 

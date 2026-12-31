@@ -1,0 +1,133 @@
+# The names of the old cards, one a line. The test t802 fails if one of them is the name of a card, an item or a creature again.
+# To use a name for a new card on purpose, delete its line here.
+Aegis
+Aim
+Armor of Faith
+Avenge Kin
+Avenger's Oath
+Bandit Thug
+Battering Charge
+Beacon
+Beacon's Step
+Blade and Bow
+Bloodlust
+Bow Mastery
+Bowl Over
+Brawler
+Brutal Swing
+Call to Arms
+Challenge
+Challenged
+Champion's Challenge
+Chilling Touch
+Class Expertise
+Clear Lines
+Cleaver
+Club
+Covering Shot
+Cudgel
+Cut Through
+Deadeye
+Deathmark
+Dire Boar
+Dirty Trick
+Divine Connection
+Divine Intervention
+Divine Power
+Divine Retribution
+Divine Surge
+Divine Vigil
+Double Shot
+Dread Whisper
+Final Verdict
+Finisher
+Fire Patch
+Fleet
+Font of Mercy
+Goblin Skirmisher
+Ground Slam
+Guarded Cut
+Gut Punch
+Hallowed Dawn
+Hallowed Stance
+Hand of Mercy
+Harried
+Harrying Shots
+Heartseeker
+Heavy Blows
+Hindered (until Move)
+Holy Wrath
+Hooking Chop
+Hunter's Edge
+Hunter's Focus
+Judgment
+Keep Them Off
+Kickboxer
+Killer's Focus
+Lantern of Faith
+Lean and Loose
+Leg Sweep
+Lesser Blessing
+Lock & Loose
+Long Draw
+Lunge
+Mark Quarry
+Marked Quarry
+Marksman's Shot
+Mending Light
+Mercy's Reward
+Miraculous Recovery
+One More Arrow
+Open Season
+Opening Shot
+Overhead Smash
+Overwatch
+Patient Hunter
+Perfect Shot
+Pinning Shot
+Point Blank
+Precise Aim
+Pummel
+Quick Draw
+Radiant Zeal
+Rain of Arrows
+Rally the Tribe
+Reaping Sweep
+Rebuke (old)
+Reckoning
+Rending Chop
+Rimebrand
+Ringing Blow
+Roadside Bandit
+Rolling Shot
+Roving Judgment
+Rusty Knife
+Sacred Weapon
+Sanctified Ground
+Searing Blows
+Sharpshooter
+Skeleton Archer
+Skeleton Captain
+Skeleton Swordsman
+Skirmish Shot
+Staggering Shot
+Steady Aim
+Steady Nerves
+Stick and Slip
+Sting
+Suppressing Fire
+Sure Step
+Thunderclap
+Tireless Vigil
+True Shot
+Twin Shot
+Vanish
+Vow of Enmity
+Weight of Judgment
+Whirlwind
+Wing Clip
+Commandment
+Footwork
+Hold the Line
+Spotter
+Trick Shots

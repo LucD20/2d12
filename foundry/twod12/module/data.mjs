@@ -1,3 +1,4 @@
+import { statesAuto, handStates } from "./autolevel.mjs";   // v0.1.52
 import { areaWords } from "./linearea.mjs";
 import { TWOD12, migrateTags, stageOf, stageMod, rallyPointsOf } from "./config.mjs";
 import { classModifiers, classTrack } from "./modifiers.mjs";
@@ -262,6 +263,11 @@ export function healthLine({ high = 0, low = 0, steps = {}, stage = 0, highSide 
 }
 
 /** Health Pool values derived from the thresholds (bdt, mdt) and the recorded damage. Shared by characters and NPCs. */
+/** v0.1.52: with "Bloodied, Strained and Down" off, the three are what the creature's statuses say; the damage no longer makes them. */
+function byHandStates(m) {
+  const st = handStates(m.parent?.effects, { full: m.pool > 0 && m.totalDamage >= m.pool });
+  m.handStates = true; m.bloodied = st.bloodied; m.strained = st.strained; m.atZero = st.down;
+}
 function deriveHealth(m) {
   const d = m.damage;
   m.pool = m.bdt + m.mdt;
@@ -277,6 +283,7 @@ function deriveHealth(m) {
   m.bloodied = m.bdt > 0 && m.bodyDamage >= m.bdt;   // equal or more than the threshold
   m.strained = m.mdt > 0 && m.mindDamage >= m.mdt;
   m.atZero = m.pool > 0 && m.totalDamage >= m.pool;
+  if (!statesAuto()) byHandStates(m);   // v0.1.52
   m.dominant = m.bodyDamage > m.mindDamage ? "Body" : (m.mindDamage > m.bodyDamage ? "Mind" : "Tie");
   let st = "";
   if (m.atZero) {
@@ -290,7 +297,7 @@ function deriveHealth(m) {
 }
 
 // v0.0.665 (the NPC Builder remade): npcBuild, npcLead, npcModRatings and npcModValue (an NPC's numbers from the old ratings tables) are gone: its
-// numbers are typed (NpcData; npcnumbers.mjs). The SIM keeps its frozen copy (book/ruler/sim/tables.mjs).
+// numbers are typed (NpcData; npcnumbers.mjs). The SIM keeps its frozen copy (archive/ruler-old/sim-2026-12/sim/tables.mjs).
 
 export class NpcData extends CharacterData {
   static defineSchema() {
@@ -344,6 +351,7 @@ export class NpcData extends CharacterData {
       const ms = minionState({ max: this.bdt, lost: this.totalDamage, by: this.tickBy });
       this.ticksMax = ms.max; this.ticksLeft = ms.left; this.bloodied = ms.bloodied; this.strained = ms.strained;
       this.vigorLeft = ms.left; this.resolveLeft = 0;
+      if (!statesAuto()) byHandStates(this);
     }
     this.wounds = 0;
     this.reach = Math.max(1, Number(this.reachBase) || 1);   // the stat block's Reach (edited in the sidebar)

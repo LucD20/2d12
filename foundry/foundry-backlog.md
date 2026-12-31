@@ -2,14 +2,21 @@
 
 Not found here? The finished sections (no open item, before 2026-12-06) were moved word for word to `archive/backlogs/foundry-backlog-to-2026-12-09.md` on 2026-12-09: grep in `archive/backlogs/`.
 
-Current version: **v0.1.30**. Tests: `node tools/tests/run.mjs` (724 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog); to v0.0.999, `archive/backlogs/changelog-to-v0.0.999.md`.
+Current version: **v0.1.53**. Tests: `node tools/tests/run.mjs` (732 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog); to v0.0.999, `archive/backlogs/changelog-to-v0.0.999.md`.
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
+
+## THE OLD CARDS (2026-12-31, `pack-old-cards`; the log: `archive/audits/old-cards-2026-12-31.md`)
+
+- [x] **(v0.1.53: `load.mjs`, `cards.py`, `content.mjs`; t802)** The old cards are text in `archive/old-cards/`; the tests use made-up cards (`tools/tests/_made-up.mjs`); the old SIM is archived.
+- [x] **(v0.1.53: the filter left `content.mjs`)** The 13 Combat Talents of v0.1.31 weren't in the compendium.
+- [ ] **(Lucas decides)** The class window's Talent slot offers only Skill Talents (`config.mjs` `talentsSetAside`, `classwindow.mjs`): the Combat Talents are in the compendium, but level 2 doesn't offer them. They can be dragged onto the sheet.
 
 ## FIRST SIGN IN (2026-12-31, `mockups/first-sign-in/`)
 
 - [x] **(v0.1.50: `firstsignin.mjs`, `autolevel.mjs`)** The window, the three levels, and switches for AP, Movement and Offer Reactions.
-- [ ] **Six switches left:** Boons and Banes, Conditions and Effects, Bloodied / Strained / Down, Turn start and end, Escalation, Auras and Zones. Each needs a setting and one gate in its automation; then the level texts and `ALWAYS_TEXT` change.
+- [x] **(v0.1.52: `byhand.mjs`, `autolevel.mjs handStates`)** Conditions and Effects; Bloodied, Strained and Down.
+- [ ] **Four switches left:** Boons and Banes, Turn start and end, Escalation, Auras and Zones. Each needs a setting and one gate in its automation; then the level texts and `ALWAYS_TEXT` change.
 
 ## PACK-ZENITH PARSER BACKLOG (2026-12-29, holistic audit)
 
@@ -491,7 +498,7 @@ A new one goes in t637's `KNOWN`, red on purpose, until its fix takes its line o
 - [x] **(v0.0.852: `ignoresGuard` a `rolls` key, "all" or N, read for each target by `bonus.mjs guardIgnoredBy`; `guard.mjs absorbGuardIgnoring`; the card's row says "Guard (3 ignored)"; Gap Thrust a rule about itself, its Action field gone)** Ignoring N Guard. `ignoresGuard` is on or off today (`damage.mjs` `applyToActor`, `guard.mjs` `absorbGuard`, the preview in `ccdamage.mjs`). The book: the Guard counts as N lower and loses only what it took (Chapter 4, "Ignoring Guard").
 - [x] **(v0.0.853: `config.mjs weaponPropertyRules`, built in by `passives.mjs propertySources` from each wielded weapon, PCs and NPCs; `weapon.system.puncture`; the Greatpick has both)** `Vicious` (1[D] more on a Critical) and `Puncture 3 (Mail)` on the Greatpick (`tools/content.mjs` has it as melee, two-handed, pierce, with neither). Raven's Beak is a draft in `book/playtests/playtest-drafts/party-1.md`, not built. Until then: by hand at the table.
 - [x] **(v0.0.856: the fact `weapon:is:host`, "with this weapon"; one property source for each weapon; Lucas, 2026-12-18: "Build weapon is host")** Two wielded weapons that both have Puncture with different materials: the roll marked the property, not which weapon, so a Strike with either read both rules.
-- [ ] **(v0.0.855)** The Orc Warrior, Ogre Chieftain, Ash Priest and Pyre Guard carry placeholder weapons (Handaxe, Mace, Spear: the book's Gear table, not the compendium, `foundry/deprecated/`); a GM can't drag them from the compendium until the weapon passes (Lucas: "a warpick pass will bring the correct weapons").
+- [ ] **(v0.0.855)** The Orc Warrior, Ogre Chieftain, Ash Priest and Pyre Guard carry placeholder weapons (Handaxe, Mace, Spear: the book's Gear table, not the compendium); a GM can't drag them from the compendium until the weapon passes (Lucas: "a warpick pass will bring the correct weapons").
 
 ## THE GATES AND THE HEXES (v0.0.883, `pack-gates-hexes`; the book's decisions: `book/rules-backlog.md`, same heading; not tried in Foundry)
 

@@ -47,9 +47,9 @@ console.log("who:pick / area / near skip the card's targets as recipients:", inl
 // 5. Double Shot: an Action that rolls nothing, aimed at two creatures, lists both in its window
 const RD = await import(ROOTURL + "module/rolldlg.mjs");
 const v0 = { ap: 2, cost: "2 AP", traits: [], meta: { targets: "Two creatures" }, tiers: {}, crit: "", noTiers: true };
-const inp2 = { name: "Double Shot", versions: [v0], ap: 2, chips: [], creatures: [{ uuid: "a", name: "Ogre Chieftain", def: "AD", dc: 14, owned: false, plain: true }, { uuid: "b", name: "Bandit Thug", def: "AD", dc: 13, owned: false, plain: true }] };
+const inp2 = { name: "Test Card 39", versions: [v0], ap: 2, chips: [], creatures: [{ uuid: "a", name: "Ogre Chieftain", def: "AD", dc: 14, owned: false, plain: true }, { uuid: "b", name: "Test Grunt", def: "AD", dc: 13, owned: false, plain: true }] };
 const html2 = RD.dialogHtml(inp2, RD.newState(inp2));
-console.log("both creatures in the window:", html2.includes("Ogre Chieftain") && html2.includes("Bandit Thug"), "| the input passes every aimed token:", src("module/rollinput.mjs").includes("else if (c.rollsAtOthers && (c.aimed?.length ?? 0) > 1) creatures = c.aimed"));
+console.log("both creatures in the window:", html2.includes("Ogre Chieftain") && html2.includes("Test Grunt"), "| the input passes every aimed token:", src("module/rollinput.mjs").includes("else if (c.rollsAtOthers && (c.aimed?.length ?? 0) > 1) creatures = c.aimed"));
 
 // 6. Open Season: a rule's Extra damage on Rolls made against them (the allies' [Strike] Actions against the Quarry)
 const R = await import(ROOTURL + "module/fxrules.mjs");
@@ -61,7 +61,8 @@ const RQ = await import(ROOTURL + "module/rulequery.mjs");
 const quarry = { uuid: "Actor.quarry", name: "Quarry", effects: [], system: {} }, os = { id: "os", origin: "Actor.kaela", flags: { twod12: {} }, getFlag: () => undefined };
 const by = (uuid, traits) => RQ.ruleHolds(rule, RQ.againstFacts(quarry, { uuid, name: uuid, effects: [], system: {} }, new Set([...traits, "__action"])), os, ["roll", "target"]);
 console.log("an ally's [Strike]:", by("Actor.durgan", ["strike", "weapon"]), "| Kaela's own:", by("Actor.kaela", ["strike"]), "| not a Strike:", by("Actor.durgan", ["spell"]));
-console.log("the card's chain puts it on the Quarry:", fs.readFileSync(ROOT + "../../book/cards/archer.json", "utf8").includes("@Effect[{{fx:Open Season (the Quarry)}}|who:targets]"), "| the sheet offers Extra damage for both directions:", src("module/fxlines.mjs").includes('L("extraDamage", "adds", "Extra damage"') && src("module/fxsheet.mjs").includes("extraDamage: (r, m) =>"));
+const { MADE_UP_CARDS } = await import("./_made-up-cards.mjs");
+console.log("the card's chain puts it on the Quarry:", JSON.stringify(MADE_UP_CARDS.archer, null, 1).includes("@Effect[{{fx:Test Card 81 (the Quarry)}}|who:targets]"), "| the sheet offers Extra damage for both directions:", src("module/fxlines.mjs").includes('L("extraDamage", "adds", "Extra damage"') && src("module/fxsheet.mjs").includes("extraDamage: (r, m) =>"));
 
 // 7. The chat stays at its bottom when a card grows (only while it was there)
 const CS = await import(ROOTURL + "module/chatscroll.mjs");
@@ -71,7 +72,7 @@ console.log("at the bottom:", CS.atBottom({ scrollHeight: 1000, scrollTop: 560, 
 console.log("its card id kept:", mv.includes('messageId: ctx?.message?.id ?? "", stopRange: stop.normal')   /* v0.0.525: the normal Range it stops at (B2-014) */, "| deleted (through the GM if not yours):", mv.includes('game.socket.emit("system.twod12", { type: "deleteMessage", messageId: m.id })') && src("module/damage.mjs").includes('data?.type === "deleteMessage"'), "| the line:", mv.includes("gives up Charge."), "| Charge! next to Give up:", mv.includes('<button type="button" class="lb-w-go" disabled>Charge</button>')   /* v0.0.529: one slot; v0.0.592: one word, filled only when it is the thing to click */ && mv.includes('bar.querySelector(".lb-w-go").addEventListener'));
 
 // 10. No "X marks Y" line; 11. Covering Fire's text; 12. hidden tokens react and provoke
-const arc = fs.readFileSync(ROOT + "../../book/cards/archer.json", "utf8");
+const arc = JSON.stringify(MADE_UP_CARDS.archer, null, 1);
 console.log("no marks line:", !src("module/mark.mjs").includes("</b> marks <b>"), "| Covering Fire:", arc.includes('"effects": "For 3 rounds, enemies in the area take 1 Bane on [Strike] Actions, and allies in it gain +1 Defense."') && !src("tools/content.mjs").includes("the area doesn't move"));
 const mo = src("module/moment.mjs");
 console.log("hidden tokens react:", !mo.includes("if (!actor || tk.document?.hidden) continue;"), "| and count for 'closer':", !mo.includes("t.actor && !t.document.hidden && Number("));

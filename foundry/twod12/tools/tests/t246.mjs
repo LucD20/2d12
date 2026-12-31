@@ -52,5 +52,5 @@ console.log("flanking.mjs takes the rule from it (batch 4: flankBoon, flankPartn
 console.log("pure (it imports only config, calc and guard):", [...rr.matchAll(/^import .* from "(.+)";/gm)].map(m => m[1]).join(" "), "| no Foundry global:", !/\b(game|canvas|ui|Hooks|foundry)\./.test(rr.replace(/\/\/.*$/gm, "").replace(/\/\*[\s\S]*?\*\//g, "")));
 const SM = await import(ROOTURL + "module/sheetmodel.mjs");
 console.log("the old names still work: sheetmodel.payReaction:", j(SM.payReaction(2, 1, 1)));
-const core = fs.readFileSync(ROOT + "../../book/ruler/sim/core.mjs", "utf8"), eng = fs.readFileSync(ROOT + "../../book/ruler/sim/engine.mjs", "utf8"), map = fs.readFileSync(ROOT + "../../book/ruler/map.mjs", "utf8");
-console.log("the environment imports it: core.mjs", core.includes("module/roundrules.mjs"), "| the engine uses it:", /RR\.(unusedApGuard|reactionAPAt|canPayReaction|escalationRaised)/.test(eng), "| the map uses it:", /RR\.(flankBoons|coverMods|rangeBanes)/.test(map));
+const map = fs.readFileSync(ROOT + "../../book/ruler/map.mjs", "utf8");
+console.log("the Ruler's map model uses it:", /RR\.(flankBoons|coverMods|rangeBanes)/.test(map));

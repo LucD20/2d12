@@ -15,7 +15,9 @@ const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "
 export const SWITCHES = [
   { group: "Attacks", list: [
     { key: "enforceHands", scene: "hands", on: "Reload stops and asks what to release.", off: "Reload goes ahead with a warning." },
-    { key: "autoApplyDamage", scene: "damage", on: "Rolling the damage applies it.", off: "The card waits for Apply." }
+    { key: "autoApplyDamage", scene: "damage", on: "Rolling the damage applies it.", off: "The card waits for Apply." },
+    { key: "autoConditions", scene: "conditions", on: "Pressed 2 lands with the hit.", off: "Pressed 2 waits on the card until you click it." },
+    { key: "autoStates", scene: "states", on: "The hit that empties Vigor also sets Bloodied.", off: "You set Bloodied from the token's palette." }
   ] },
   { group: "Turns", list: [
     { key: "autoAp", scene: "ap", on: "Smite takes its 2 AP.", off: "You take the 2 AP yourself." },

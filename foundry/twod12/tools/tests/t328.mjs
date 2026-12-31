@@ -11,7 +11,7 @@ globalThis.foundry = { abstract: { TypeDataModel: class { static migrateData(s) 
   applications: { api: { DialogV2: {}, ApplicationV2: class {} }, ux: { TextEditor: { implementation: { enrichHTML: async t => t } } } }, utils: { deepClone: o => JSON.parse(JSON.stringify(o)), getRoute: p => "/" + p } };
 
 const mv = await import(ROOTURL + "module/move.mjs"), WR = await import(ROOTURL + "module/weaponrange.mjs"), CR = await import(ROOTURL + "module/condrules.mjs");
-const CDOCS = (await import(ROOTURL + "tools/content.mjs")).allDocs;
+const CDOCS = (await import(ROOTURL + "tools/tests/_made-up.mjs")).allDocs;
 console.log("--- 1. Collision");
 const st = s => ({ has: k => s.includes(k) });
 const C = await (await import("./condfx.mjs")).condKit();   // v0.0.741: the applied Condition carries its rules (read by rule, not by status)

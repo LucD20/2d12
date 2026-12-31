@@ -6,10 +6,9 @@ spendableIds: ["s1"]
 grantsFromRules: [{"spec":"Weapon Attack","count":2,"ap":1,"boons":1,"distinct":true}]
 --- 2. enforceExclusivity (group cap + oldest removal)
 dropped oldest in group: ["a1"]
---- 3. All 20 canonical Conditions + called-out removal + Spotter deprecated
+--- 3. All 20 canonical Conditions + called-out removal
 condition count: 23 | all canonical (rules[], no rulesOn, no settings): true
 called-out gone from twod12.mjs: true | gone from statuspal.mjs: true
-Spotter 3 removed from active & deprecated docs: true
 --- 4. General sense.perceiveShift in senses.mjs
 shiftPerception -1 (Hidden -> Obscured): obscured / Hearing (Called-Out) | +1 (Clear -> Obscured): obscured / Sight (Haze) | +1 (Obscured -> Hidden): hidden / Sight (Haze) | Unsensed stays: unsensed
 --- 5. Strict Condition item enforcement (wrapConditions & applyCondition)

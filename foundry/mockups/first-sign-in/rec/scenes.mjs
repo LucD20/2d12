@@ -1,4 +1,5 @@
 // The scenes: one for each setting, each with its variants (v). A scene lays its pieces, then returns the function that plays it.
+import { followHtml } from "../../../twod12/module/followup.mjs"; import { jobsLine } from "../../../twod12/module/byhand.mjs";
 import * as K from "./kit.mjs";
 const { wait, pointer: P, IMG, A, SETTINGS } = K;
 const C = await import("../../../gallery/looks/rest/cards.mjs");
@@ -51,15 +52,19 @@ const line = (name, freq, stamps, o = {}) => ({ id: name.toLowerCase().replace(/
 const hudBox = (inner, { x, y, w, scale = 1, z = 6 }) => K.box(`<div class="twod12-hud floating is-bar k-hud" style="position:static;transform:none;width:${w}px;max-width:none"><div class="hud-main k-panel" style="position:static;transform:none;width:100%">${inner}</div></div>`, { x, y, w, scale, z });
 
 /* ---------- 2. Conditions and Effects ---------- */
+/** The card with what waits on it (v0.1.52), as the system writes it; done: given. */
+const JOB = { id: "j1", name: "Pressed 2", to: "Orc Warrior" };
+const waiting = (card, given = false) => `${card}${followHtml([{ icon: "fa-hand-pointer", html: given ? jobsLine([JOB]).replace(/<a [^>]*>([\s\S]*?)<\/a>/, '<span>$1 <i class="fa-solid fa-check"></i></span>') : jobsLine([JOB]) }])}`;
+const giveIt = async (li, card, orc) => { const chip = $('[data-twod12="byHand"]'); if (!chip) throw new Error("no chip"); await P.to(chip, 650); await wait(180); await P.click(chip); K.repost(li, waiting(card, true)); await K.give(orc, "Pressed", { value: 2 }); };
 SCENES.conditions = { ms: 5000, async make(v) {
   await K.makeMap({ x: 0, w: 186, cx: 1400, cy: 600, scale: 1.0 }); const orc = await K.token("orc", { ...ORC, x: 1350, y: 550 });
   K.makeChat({ x: 186, w: 294 }); const a = await smite({ name: "Thwart Cut" }), b = await smite({ name: "Thwart Cut", dmg: true, took: TOOK7 });
   const li = K.post(a, { still: true });
   return async () => {
     P.show({ x: 300, y: 40 }); await wait(300); const d = $('[data-twod12="rollDamage"]'); await P.to(d, 600); await P.click(d);
-    K.repost(li, b); await K.hurt(orc, { bodyLethal: 7 });
+    K.repost(li, v === "on" ? b : waiting(b)); await K.hurt(orc, { bodyLethal: 7 });
     if (v === "on") { await wait(120); await K.give(orc, "Pressed", { value: 2 }); await P.to({ x: 330, y: 30 }, 500); }
-    else { await wait(700); const chip = $(".cc-out a.twod12-inline, a.twod12-inline, .twod12-inline"); if (!chip) throw new Error("no chip"); await P.to(chip, 700); await wait(200); await P.click(chip); await K.give(orc, "Pressed", { value: 2 }); await wait(300); await P.to({ x: 330, y: 30 }, 500); }
+    else { await wait(700); await giveIt(li, b, orc); await wait(300); await P.to({ x: 330, y: 30 }, 500); }
     await wait(1100);
   };
 } };
@@ -256,8 +261,8 @@ const level = big => ({ size: big ? [560, 320] : [300, 262], ms: 7600, async mak
     const d = $('[data-twod12="rollDamage"]'); await P.to(d, 650); await wait(120); await P.click(d); K.repost(li, v === "full" ? c : b);
     if (v === "full") { await wait(80); await K.hurt(orc, { bodyLethal: 7 }); await wait(500); await K.give(orc, "Pressed", { value: 2 }); await P.to(rest, 500); }
     else {
-      await wait(350); const ap = $('[data-twod12="ccApply"]'); await P.to(ap, 600); await wait(150); await P.click(ap); K.repost(li, c); await K.hurt(orc, { bodyLethal: 7 });
-      await wait(300); await K.give(orc, "Pressed", { value: 2 });   // no switch for conditions yet: they land with the damage
+      await wait(350); const ap = $('[data-twod12="ccApply"]'); await P.to(ap, 600); await wait(150); await P.click(ap); K.repost(li, waiting(c)); await K.hurt(orc, { bodyLethal: 7 });
+      await wait(250); await giveIt(li, c, orc);
       if (v === "none") { const plate = $(".tp"), r = plate.getBoundingClientRect(), fl = document.createElement("div"); await P.to(plate, 550, .5, .7); fl.id = "twod12-apfloat"; fl.innerHTML = '<button type="button" data-tc="apminus">&minus;</button><span class="af-lbl">AP</span><button type="button" data-tc="applus">+</button>'; fl.style.cssText = `display:flex;position:absolute;z-index:60;left:${r.left + r.width / 2 - 45}px;top:${r.bottom + 3}px`; K.stage.append(fl); const m = fl.querySelector("button"); await P.to(m, 300); for (const n of [3]) { await wait(200); await P.click(m); av.f.ap = n; await strip(cmb, at); } }
       else await P.to(rest, 500);
     }
@@ -305,7 +310,7 @@ SCENES.rollanim = { ms: 5600, async make(v) {
 } };
 SCENES.skip = { ms: 5200, async make(v) {
   await K.makeMap({ x: 0, w: 186, cx: 1400, cy: 500, scale: .9 }); await K.token("orc", { ...ORC, x: 1350, y: 440 }); K.makeChat({ x: 186, w: 294 });
-  hudBox(HV.colsHtml([{ key: "round", label: "Round", fq: FQ.round, lines: [line("Thwart Cut", "round", [{ ap: 1, label: "1 AP" }]), line("Commandment", "round", [{ ap: 1, label: "1 AP" }])] }]), { x: 4, y: 158, w: 178 });
+  hudBox(HV.colsHtml([{ key: "round", label: "Round", fq: FQ.round, lines: [line("Thwart Cut", "round", [{ ap: 1, label: "1 AP" }]), line("Drawing Light", "round", [{ ap: 1, label: "1 AP" }])] }]), { x: 4, y: 158, w: 178 });
   const it = C.item("Thwart Cut"), V = [await C.rollVersion(it, 0)], inp = { name: it.name, flavor: "", freq: "round", freqLabel: "Round", freqColor: FQ.round, versions: V, ap: V[0].ap, roll: { name: "Weapon", mod: 2 }, canForce: false, multi: false, designer: false, showOdds: true, rollModes: [["publicroll", "Public Roll"]], rollMode: "publicroll", chips: [], creatures: [{ uuid: "orc", name: "Orc Warrior", img: IMG.orc, def: "AD", dc: 15, dcParts: ["10"] }] };
   const st = RD.newState(inp); st.fold = {}; const card = await smite({ name: "Thwart Cut" });
   return async () => {

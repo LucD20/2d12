@@ -1,5 +1,5 @@
 {
- "_about": "The Weapon Techniques written in the card Structure (book/cards/card-structure.md): the two Basic bows (book/cards/bows-redesign.md) and the two Basic swords (book/cards/swords-redesign.md), decided with Lucas on 2026-11-16. THE BOOK reads these; Foundry reads these since pack F3 part 2 (v0.0.412) laid over ../gear.json (load.mjs FOUNDRY_OVERLAY: Skirmish Shot, Heartseeker, Guarded Cut and Reaping Sweep leave Foundry); the ruler still reads ../gear.json (its Skirmish Shot, Heartseeker, Guarded Cut and Reaping Sweep are set aside in the book) until the Foundry pass. 'weapon' names the Technique's weapon; 'mastery' the Mastery that unlocks it.",
+ "_about": "The Weapon Techniques written in the card Structure (book/cards/card-structure.md): the two Basic bows (book/cards/bows-redesign.md) and the two Basic swords (book/cards/swords-redesign.md), decided with Lucas on 2026-11-16. The book, Foundry (load.mjs loadFoundryCards) and the Ruler read these. 'weapon' names the Technique's weapon; 'mastery' the Mastery that unlocks it.",
  "structure": 2,
  "cards": [
   {

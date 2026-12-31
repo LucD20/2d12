@@ -17,7 +17,7 @@ for (const c of file.cards) {
   const s = d?.system ?? {};
   console.log(`${c.name} (${c.category}): ${c.frequency ?? "-"} · ${c.cost} | Foundry ${d?.type} ${s.frequency ?? ""}${s.reaction ? ` ${s.reactionKind}` : ""}${d?.type === "action" ? ` ${(s.versions ?? []).map(v => v.ap).join("/")} AP` : ""} | ${s.automation} | rules: ${(s.rules ?? []).length} | in the chapter once: ${chapter.split(`@@CARD:${c.name}@@`).length === 2}`);
 }
-console.log("Foundry reads folk.json:", /"folk\.json": "folk\.json"/.test(load), "| no prose card left in the chapter:", !/^### (Quick Study|Push Through|Stone Blood|Light Step)$/m.test(chapter));
+console.log("Foundry reads folk.json:", /FOUNDRY_FILES = \[.*"folk\.json"/.test(load), "| no prose card left in the chapter:", !/^### (Quick Study|Push Through|Stone Blood|Light Step)$/m.test(chapter));
 
 console.log("--- each folk's three");
 const nameOf = u => M.docs.find(d => ["action", "feature"].includes(d.type) && M.uuidOf(d.pack, d.name) === u)?.name ?? "?";

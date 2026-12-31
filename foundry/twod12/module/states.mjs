@@ -5,6 +5,9 @@ import { rulesOfType, shortName, momentFacts } from "./rulequery.mjs";
 import { momentRules, giveOwn, gainLine, valueFromRule, messageOf, postMessages } from "./automation.mjs";
 import { onceKey, onceOk, stampOnce, writeOnce, damagedLately } from "./once.mjs";
 import { MOMENT_PAIRS } from "./fxrules.mjs";
+import { esc } from "./util.mjs";
+import { conditionsAuto, statesAuto, handStates } from "./autolevel.mjs";   // v0.1.52
+import { giveFx, holdRule } from "./byhand.mjs";
 import { raiseEscalation, escalationOf, elitePhases } from "./escalation.mjs";
 import { tokenDistance } from "./light.mjs";
 import { areEnemies } from "./engaged.mjs";
@@ -72,14 +75,15 @@ export async function runStateHits(actor, words, hits, combat = globalThis.game?
       stampOnce(r, bearer, once, key, { combat });
       await writeOnce(bearer, once);
       if (does !== "givesEffect") { await postMessages(bearer, "state", { list: [messageOf({ rule: r, effect: e }, "state")], said: said(r), mark: actor.name }); continue; }
-      const { applyEffects, originInfo } = await import("./effects.mjs"), fx = await fromUuid(r.effect.uuid);
+      const { originInfo } = await import("./effects.mjs"), fx = await fromUuid(r.effect.uuid);
       if (fx?.type !== "effect") continue;
       if (r.givesTo === "target" && bearer !== actor) {
         const value = valueFromRule(r, fx, actor);
-        await applyEffects([fx.uuid], [actor.uuid], originInfo(bearer.uuid), { toTarget: true, ...(value === undefined ? {} : { value }) });
+        if (!await giveFx([fx.uuid], [actor.uuid], originInfo(bearer.uuid), { toTarget: true, ...(value === undefined ? {} : { value }) }, { lead: `<b>${esc(shortName(e.name))}</b> (${esc(said(r))}):` })) continue;
         await gainLine(bearer, e, fx, value, said(r), actor.name);
         continue;
       }
+      if (!conditionsAuto()) { await holdRule(r, fx, bearer, originInfo(bearer.uuid), { why: said(r), e }); continue; }
       const got = await giveOwn(r, fx, bearer, originInfo(bearer.uuid));
       if (got.changed) await gainLine(bearer, e, fx, got.value, said(r));
     } catch (err) { console.warn("twod12 | a health state's rule", err); }
@@ -125,7 +129,23 @@ async function refreshAreas() {
   try { (await import("./areafx.mjs")).forgetAreas(); (await import("./zone.mjs")).scheduleZoneRefresh(); (await import("./aura.mjs")).scheduleAuraRefresh(); } catch (e) { console.warn("twod12 | Zones and Auras", e); }
 }
 
+/** v0.1.52: a state set by hand (the setting is off): what that status changed, answered as the damage's change is, and written in the Encounter Log. */
+async function setByHand(effect) {
+  const actor = effect.parent;
+  if (statesAuto() || !game.user.isActiveGM || actor?.documentName !== "Actor" || !["character", "npc"].includes(actor.type)) return;
+  const full = actor.system?.pool > 0 && actor.system.totalDamage >= actor.system.pool, was = handStates(actor.effects, { full, skip: effect.id }), now = handStates(actor.effects, { full });
+  if (was.bloodied === now.bloodied && was.strained === now.strained && was.down === now.down) return;
+  if (was.bloodied !== now.bloodied || was.strained !== now.strained) refreshAreas();
+  const words = stateChanges(was, now), hits = stateHits(actor, words);   // read at once: its marks end as it goes Down
+  if (!words.length) return;
+  try { const { logStateChange } = await import("./enclog.mjs"); for (const w of words) logStateChange(actor, w); } catch (e) { /* no log */ }
+  await onStateChange(actor, words, hits);
+  const { landedMoment } = await import("./moment.mjs");
+  landedMoment(actor, 0, null, now.down && !was.down, { before: was, state: now });   // the Triggers of "becomes Bloodied" and "goes Down"
+}
 export function registerStateHooks() {
+  Hooks.on("createActiveEffect", effect => { setByHand(effect).catch(e => console.warn("twod12 | a state set by hand", e)); });
+  Hooks.on("deleteActiveEffect", effect => { if (!statesAuto() && ["bloodied", "strained"].some(k => effect.statuses?.has?.(k))) refreshAreas(); });
   Hooks.on("preUpdateActor", (actor, changes, options) => {
     if (!["character", "npc"].includes(actor.type) || !foundry.utils.hasProperty(changes, "system.damage")) return;
     options.twod12States = { bloodied: !!actor.system?.bloodied, strained: !!actor.system?.strained, down: !!actor.system?.atZero };

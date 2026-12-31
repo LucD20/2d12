@@ -13,6 +13,7 @@ Rule of the order (Lucas, 2026-11-11): decide what changes the numbers before bu
 5. **The cleanup audit** (`book/audit-2026-11-25/`): answered and applied (the book, Foundry v0.0.520 to v0.0.527); 5 questions still held for Lucas (`work-order.json`, `do: "hold"`).
 6. **The repository's restructure** (Lucas, 2026-12-26: "Nothing can break"): done, seven steps: the path alarm (`tools/check-paths.mjs`, t754, `.github/workflows/check.yml`), the old changelog and the ruler README's history, the finished plans, audits and reviews in `archive/`, the playtests in `book/playtests/`; every old and new path: `tools/moves/`. Step 6 is `foundry/module-map.md` (t761 keeps it whole), step 7 `foundry/mockups/README.md`; both are searched, not read. `foundry/twod12/`, the card data, the chapters and the built books stay where they are.
 7. **The rulebook audit** (2026-12-27, `book/audit-2026-12-27/README.md`): Lucas's answers are in the book and on the cards (v0.1.18 to v0.1.20; `book/rules-backlog.md`). **Its Foundry pack is built (v0.1.21 to v0.1.23)** (`foundry/foundry-backlog.md`, THE RULEBOOK AUDIT).
+8. **The old cards** (2026-12-31, `pack-old-cards`): done (v0.1.53). Text in `archive/old-cards/`; t802 is the alarm. Left: whether level 2's Talent slot offers the Combat Talents.
 
 ## 2. The Bestiary (`book/bestiary-design.md`)
 

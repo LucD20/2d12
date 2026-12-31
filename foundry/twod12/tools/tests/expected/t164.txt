@@ -1,12 +1,12 @@
-cards checked: 342 | e.g. true
+cards checked: 315 | e.g. true
 card names in module/ code: none
-the scan itself: a name in code is caught, in a comment or a migration it isn't: Brawler true, Pummel false, Sharpshooter false, Elusive true
+the scan itself: a name in code is caught, in a comment or a migration it isn't: Test Card 13 true, Test Card 91 false, Test Card 108 false, Elusive true
 no name list of cards (an array of card names) left: true
 archer.mjs and paladin.mjs are gone (the mark is module/mark.mjs): true true true
 --- the cards whose rules were hidden carry them on the item
-Marked Quarry  rolls, rolls, offersAction/encounterStart/Mark Quarry, offersAction/stateChange/Mark Quarry
-Sharpshooter   rolls, startingmastery
-Bow Mastery    startingmastery
-Brawler        weaponproperty
-Weapon used: Pummel fists | Leg Sweep kick | no Fists Basic Action true
+Test Card 75   rolls, rolls, offersAction/encounterStart/Test Card 74, offersAction/stateChange/Test Card 74
+Test Card 108  rolls, startingmastery
+Test Card 11   startingmastery
+Test Card 13   weaponproperty
+Weapon used: Test Card 91 fists | Test Card 68 kick | no Fists Basic Action true
 compendium items with hidden flags: none | Basic Actions with only their key: 33

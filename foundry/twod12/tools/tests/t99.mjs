@@ -20,13 +20,12 @@ console.log("reaction kind (data):", has(data, 'reactionKind: choice({ interrupt
 console.log("reaction kind select (item sheet):", fs.readFileSync(ROOT + "module/fxreaction.mjs", "utf8").includes('seg("reactionKind"'), "| no number field for Empowered (v0.1.3):", !has(fxs, 'empowered.amount'), "| no old checkbox:", !has(item, 'type="checkbox" data-sfield="{{i}}" data-field="empowered"'));
 console.log("Tags input (NPC sheet):", has(actor, 'data-action="removeTag"') && has(actor, 'class="tagadd"'));
 console.log("--- the compendium");
-// v0.0.413: the Talents' items are in foundry/deprecated/ now
-const DEP = k => JSON.parse(fs.readFileSync(ROOT + `../deprecated/compendium/${k}.json`, "utf8"));
+const DEP = k => JSON.parse(fs.readFileSync(ROOT + "tools/tests/made-up-cards.json", "utf8")).docs.filter(d => d.pack === k);
 const slug = n => n.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const pack = name => DEP("actions").find(d => slug(d.name) === name).system;
 // v0.0.234: Opportunity Attack is a Basic Action (pack R-core), read from the generated data, not the compendium.
-const oa = (await import("./oa-card.mjs")).OA, cut = pack("cut-through");   // v0.0.407: the set-aside card
+const oa = (await import("./oa-card.mjs")).OA, cut = pack("test-card-29");   // v0.0.407: the set-aside card
 console.log("Opportunity Attack:", oa.reactionKind, "|", oa.triggerText, "| reaction:", oa.reaction);
-console.log("Cut Through's Setup:", cut.setup.slice(0, 48));
-const bl = DEP("effects").find(d => d.name === "Bloodlust").system.rules, fx = { boons: bl.find(r => r.boonsAndBanes?.boons)?.boonsAndBanes.boons, all: bl[0].when.map(t => t.split(":").at(-1)), empowered: bl.find(r => r.empowered)?.empowered.amount };   // v0.1.31: its rules[] (the old settings are gone)   // Empowered is its own setting since v0.0.126
-console.log("Bloodlust (effect): Empowered", fx.empowered, "| Enfeebled", fx.enfeebled ?? "(none)", "| boons", fx.boons, "| for", JSON.stringify(fx.all));
+console.log("Test Card 29's Setup:", cut.setup.slice(0, 48));
+const bl = DEP("effects").find(d => d.name === "Test Card 10").system.rules, fx = { boons: bl.find(r => r.boonsAndBanes?.boons)?.boonsAndBanes.boons, all: bl[0].when.map(t => t.split(":").at(-1)), empowered: bl.find(r => r.empowered)?.empowered.amount };   // v0.1.31: its rules[] (the old settings are gone)   // Empowered is its own setting since v0.0.126
+console.log("Test Card 10 (effect): Empowered", fx.empowered, "| Enfeebled", fx.enfeebled ?? "(none)", "| boons", fx.boons, "| for", JSON.stringify(fx.all));

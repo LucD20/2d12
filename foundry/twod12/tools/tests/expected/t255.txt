@@ -1,7 +1,7 @@
 --- the Structure for Foundry (load.mjs)
 readBody: {"vs":"Appeal Save","tiers":["[R] 1d6 Ho.",null,null],"or":{"tiers":[1,2],"text":"Prone."},"seq":["A.","Special: B."],"rules":["**Judged:** C."]}
-the Structure files: archer.json, bestiary.json, combat-talents.json, fighter.json, folk.json, gear.json, kineticist.json, ooc-spells.json, paladin.json, scoundrel.json, skill-talents.json, sorcerer.json, spells.json, talents-party1.json, talents-pt.json, witch.json | Foundry reads: {"paladin.json":"paladin.json","archer.json":"archer.json","sorcerer.json":"sorcerer.json","spells.json":"spells.json","combat-talents.json":"combat-talents.json","folk.json":"folk.json","skill-talents.json":"skill-talents.json","scoundrel.json":"scoundrel.json"}
-Foundry's cards: no card of the old paladin.json: true | the ruler still reads it: true | every stage0 Paladin card: true
+the Structure files: archer.json, bestiary.json, combat-talents.json, fighter.json, folk.json, gear.json, kineticist.json, ooc-spells.json, paladin.json, scoundrel.json, skill-talents.json, sorcerer.json, spells.json, talents-party1.json, talents-pt.json, witch.json | Foundry reads: ["gear.json","talents-pt.json","bestiary.json","paladin.json","archer.json","sorcerer.json","spells.json","combat-talents.json","folk.json","skill-talents.json","scoundrel.json"]
+Foundry's cards: every stage0 Paladin card: true
 Judge (two blocks, Special first): [[0,"The target is Judged by you (EoE)."],[1,"The target is Judged by you (EoE). If an"]]
 Rebuke (Save, Tier 1 or 2, Effect): {"ap":1,"effects":"[R] 2 + 1d6! Ho, and the target is Pressed 1 (EoT).","foundry":{"after":"@Damage[2+1d6![mind,holy]] @Condition[pressed|value:1|eot]","sub":[["[R] 2 + 1d6! Ho","@Damage[2+1d6![mind,holy]]{[R] 2 + 1d6! Ho}"],["Pressed 1 (EoT)","@Condition[pressed|value:1|eot]{Pressed 1 (EoT)}"]]}} undefined An enemy within 2 squares of you moves.
 Binding Light's Tier 1 is damage (the final period dropped): [R] 3 Ho
@@ -33,7 +33,7 @@ the Guard row: {"row":"gainsGuard","affects":"allies","alsoOrigin":true,"amount"
 an Art asks its Mode in the pick window: true
 Smite's dice at the roll, the chip and its Reaction AP: false
 Judge's mark kind, no reduction (v0.0.527), Profane in the triggers: true
-the canonical rules: Roving Judgment's cost (Hallowed Stance & Tireless Vigil retired in Batch 5; Armor of Faith's Guard hook in the Effects cleanup): true
+the canonical rules: Test Card 103's cost (Test Card 50 & Test Card 121 retired in Batch 5; Test Card 03's Guard hook in the Effects cleanup): true
 Half-Blinded: the status and the Sight: true
 Consecrated Ground's Guard at the start of a turn: true | Shield of Faith's Taunted on the triggering creature: true
 Escalation abilities up to 6: true

@@ -130,7 +130,7 @@ export const nextBanes = uses => { const n = Math.max(0, Math.trunc(Number(uses)
 /** Book, Chapter 4: Bloodied while Vigor damage >= Vigor; Strained while Resolve damage >= Resolve. s: { bodyDamage, mindDamage, bdt, mdt }. */
 export function healthTags(s = {}) {
   const n = v => Math.max(0, Number(v) || 0);
-  if (s.isMinion) return { bloodied: !!s.bloodied, strained: !!s.strained };   // the Bestiary's rebuild: a Minion at 1 tick (roundrules.mjs minionState)
+  if (s.isMinion || s.handStates) return { bloodied: !!s.bloodied, strained: !!s.strained };   // the Bestiary's rebuild: a Minion at 1 tick (roundrules.mjs minionState)
   return { bloodied: n(s.bdt) > 0 && n(s.bodyDamage) >= n(s.bdt), strained: n(s.mdt) > 0 && n(s.mindDamage) >= n(s.mdt) };
 }
 
@@ -144,9 +144,10 @@ export const toDown = (pool, damage) => Math.max(0, (Number(pool) || 0) - (Numbe
  */
 export function downState(s = {}, statuses = new Set()) {
   const pool = Number(s.pool) || 0, dmg = Number(s.totalDamage) || 0;
-  if (!(pool > 0 && dmg >= pool)) return { down: false };
+  if (!(s.handStates ? s.atZero : pool > 0 && dmg >= pool)) return { down: false };   // v0.1.52: handStates, set by hand
   const has = k => !!statuses?.has?.(k);
   const out = (state, kind = "", note = "") => ({ down: true, state, kind, check: kind === "dying" ? "Body" : kind === "shattered" ? "Mind" : "", note });
+  if (s.handStates && has("dead")) return out("Dead");
   const hit = "Damage while fighting: a Body Check (Vigor damage) or a Mind Check (Resolve damage).";
   if (has("dying")) return out("Dying", "dying", has("unconscious") ? "Collapsed (Unconscious). End of turn: a Body Check." : `Keep fighting, or collapse (Unconscious). ${hit}`);
   if (has("shattered")) return out("Shattered", "shattered", has("unconscious") ? "Gave up (Unconscious). End of turn: a Mind Check." : `Keep fighting, or give up (Unconscious). ${hit}`);

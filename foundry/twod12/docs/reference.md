@@ -1,6 +1,6 @@
 # 2d12 System for Foundry VTT: Reference
 
-How the `twod12` system works (the opening sections were last fully checked at v0.0.51; the compendium table, the tabs and the NPC sheet were brought up to date at v0.0.166; the Changelog at the end is current). The rules themselves are in the Core Rules book; this page covers what Foundry does with them. A short changelog is at the end.
+How the `twod12` system works (the opening sections were last fully checked at v0.0.51; the compendium table was brought up to date at v0.1.53, the tabs and the NPC sheet at v0.0.166; the Changelog at the end is current). The rules themselves are in the Core Rules book; this page covers what Foundry does with them. A short changelog is at the end.
 
 ## Getting started
 
@@ -9,13 +9,13 @@ How the `twod12` system works (the opening sections were last fully checked at v
 
 | Pack | Content |
 |---|---|
-| Classes and Species | Human, Dwarf, Elf; Paladin, Archer |
-| Features and Talents | The Paladin's and the Archer's Features (Divine Power, Marked Quarry, Bow Mastery, their Picks and Escalation lists...) and the Talents that aren't Actions (Battering Charge, Brawler, Kickboxer...) |
-| Actions | 48: the Paladin's and the Archer's Actions (Smite, Lay On Hands, Double Shot, Mark Quarry, Hunter's Focus...), Weapon Techniques (Reaping Sweep, Lock & Loose...) and the Actions that are Talents (Aim, Opportunity Attack, Cut Through...) |
-| Weapons | Greatsword, Crossbow; Light, Medium and Heavy Armor |
-| Effects and Conditions | Two packs: the effects the Actions use, and the Conditions (Empowered, Enfeebled, Hindered, Immobilized, Imperiled, Leaning, Prone, Quickened, Slowed, Vulnerable) |
-| NPCs | Bestiary NPCs (a role and ratings, see the Builder tab): Skeleton Archer and Skeleton Swordsman (Minions), Goblin Skirmisher (Grunt), Roadside Bandit and Dire Boar (Standard), Skeleton Captain (Elite) |
-| Player Characters | Human Paladin, Elf Archer |
+| Classes and Species | Human, Dwarf, Elf; Paladin, Archer, Scoundrel, Sorcerer (Fire Bloodline), Weaponmaster, Witch, Kineticist |
+| Features and Talents | What those classes and species give that isn't an Action, and the Talents |
+| Actions | The classes' Actions, the spells, the Weapon Techniques, the Actions that Talents grant |
+| Weapons and Armor | The weapons whose Weapon Group is designed, the shields, every armor |
+| Effects and Conditions | Two packs: the Effects the Actions use, and the Conditions |
+| NPCs | Goblin Sneak, Wolf, Orc Warrior, Grave Wisp, Ogre Chieftain, the Ash Cult (Acolyte, Priest, Pyre Guard, Templar), and two objects (Ice Pillar, Stone Slab) |
+| Player Characters | The pregenerated characters, level 1 |
 
 - **Making a character:** create a character, then drop a Species and a Class on it (one window asks all the Class choices). Every character and NPC gets the Basic Actions automatically.
 - **Editing the compendiums:** unlock a pack (right-click > Toggle Edit Lock). Edits live in the system folder, so a reinstall overwrites them. The source of the starting content is `tools/content.mjs`; `node tools/build-packs.mjs` rebuilds the packs from it.
@@ -185,6 +185,8 @@ Ricochet's Line of Effect and Cover from the surface; Cover for area effects and
 ## Changelog
 
 - **v0.1.55 (2026-12-31; Lucas: "only if the holders are willing, otherwise they must roll to pull"; "build the merges"):** **Pulling, and four merges.** A holder who drags or moves a creature that an enemy also holds is asked for a Body or Appeal roll against the highest DC of the unwilling holders, once a turn; an Action that rolls uses its own. Mirror Flicker's Tier 2 now puts its Bane on the Strike by itself (2 with its stretch). Merged: Feint, Boss Punch, Needling Word and False Omen use the `@Boon` button (`vs:target`, `next:save`), not four Effects; Eclipse and Mirror Flicker share "Thrown Off (Banes)"; a chip's `when:` replaces `down:`; a toll has no AP price. Older worlds: remove and add those cards again.
+- **v0.1.53 (2026-12-31; Lucas: "These old cards keep getting in the way appearing from unknown places", "Good, do as proposed"):** **The old cards are out of every file a program loads.** They are text in `archive/old-cards/`; the build, the book's builder and the tests no longer read them, and a test fails if an old name comes back. **Fixed: 13 Combat Talents were missing from the compendium** (Sundering Blow, Interpose, Pinning Fire, Footwork Lure, Arcane Initiate, Veiled Cast, Storm Domain, Tempest Strike, Goading Mark, Cleave Through, Defy, Hearth Domain, Hearthward): the filter for old Talents hid them. They are in Features and Talents. Every other item, creature and pregenerated character is as before. Old worlds are not affected. Not tried in Foundry.
+- **v0.1.52 (2026-12-31; Lucas: "Build Conditions and Effects with Bloodied / Strained / Down"):** **Two more switches in the first sign in window and 2d12 Settings.** Conditions and Effects, off: what a hit, a Save, a chain or a rule would give waits under its card ("Orc Warrior: Pressed 2"); a click gives it as it would have landed. Bloodied, Strained and Down, off: damage and healing set none of them and open no Down window; set them from the token's palette, and Triggers, sheets and bars follow. Partial and No automation now have both off; a world that already chose a level keeps both on. Auras and Zones still give theirs. Not tried in Foundry.
 - **v0.1.51 (2026-12-31; Lucas: "Apply the 7 cards with that Frays version"):** **Dice that fit the Flavor, on seven cards, every average as before** (`book/dice-guide.md`). Mind Needle's Tiers 2 and 3: 1 + 1d4! / 5 + 1d4!. Frays of Sleep's Tiers 1 and 2: 2 + 2d4! / 2 + 1d4!. Shatter Spear's Tier 3: 1 + 1d12! + [Mod], its Surge's shards 2d4!. Backdraft's Tier 1: 2 + 1d6!. Two die sizes in one damage, new on these: Heat Haze 1d12! + 1d4! / 1d8! + 1d4!, Rime Strike (Power) Tier 2 1d8! + 1d4!, Tempest Strike (Power) Tier 3 1d10! + 1d6! + [Mod]. Not tried in Foundry.
 - **v0.1.50 (2026-12-31; Lucas: "A"; "All look good, as recommended"):** **The first sign in window.** It opens the first time you load a world with this version. The GM gets Table: Full, Partial or No automation, which fills in six switches, each with a loop of it on and off. Everyone gets Me: the look, the sounds, rolling and the map. Three switches are new, also in 2d12 Settings: AP, Movement, Offer Reactions; off, you do that part by hand. It starts from your present settings. Later asks again next time; once a GM finishes Table, other GMs get only Me. Quick setup has the three levels in place of "Full automation". `game.twod12.firstSignIn()` opens it again. Conditions, durations and Escalation have no switch yet. Not tried in Foundry.
 - **v0.1.49 (2026-12-31; Lucas: "Yes"; an audit of v0.1.36 to v0.1.47):** **Four stretches by themselves:** Earth Uppercut's Push, Grave Toll's Winded 2, False Omen's Bane, Frays of Sleep's no Evade. **Fixed:** a placed Area leaves the map, and the earlier Zone returns, whenever its use stops before it is paid; a target removed in the roll window is no longer asked about after Eclipse. **One Effect instead of two:** Borrowed Pace (Bound) and Anointed in Ash (Tier 2) are gone; their Effects read the Tier (put on by hand, they are the Tier 2 one; in an old world, a card that gives a removed one gives nothing). Cards whose Overcast is by hand now say so. Not tried in Foundry.

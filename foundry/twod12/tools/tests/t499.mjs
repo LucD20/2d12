@@ -46,15 +46,15 @@ console.log("  a 0 AP Reaction keeps AP 0; a Tier above 3 caps:", show(FX.causeF
 
 console.log("--- each sender passes its cause (origin.cause)");
 const senders = [
-  ["actions.mjs, a no-roll Version", "module/actions.mjs", /applyEffects\(auto, isSelf[^\n]*cause: \{ actionName: item\.name, ap: version\.ap, traits/],
+  ["actions.mjs, a no-roll Version", "module/actions.mjs", /giveFx\(auto, isSelf[^\n]*cause: \{ actionName: item\.name, ap: version\.ap, traits/],
   ["actions.mjs, a Tier's effects", "module/actions.mjs", /const how = t => \(\{ \.\.\.how0, cause: \{ actionName: item\.name, tier: t, ap: version\.ap/],
   ["actions.mjs, a no-damage Tier's chips name the Tier", "module/actions.mjs", /applyConditionChip\(chip, \{ targets: uuids\.map[^\n]*message: cmsg, tier: t, cause: how\(t\)\.cause \}/],
-  ["actions.mjs, Raise Shield", "module/actions.mjs", /createEffect\(actor, fxItem, \{ \.\.\.originInfo\(actor\.uuid\), srcName: item\.name, cause: \{/],
+  ["actions.mjs, Raise Shield", "module/actions.mjs", /\[actor, fxItem, \{ \.\.\.originInfo\(actor\.uuid\), srcName: item\.name, cause: \{/],
   ["ccdamage.mjs, a row's Tier", "module/ccdamage.mjs", /cause: \{ actionName: s\.name \?\? "", tier: Number\(r\.tier\) \|\| 0, ap: s\.ap/],
   ["damage.mjs, the card's (6 senders, v0.1.3: the damage moment's)", "module/damage.mjs", /cardOrigin\(f, /g],
   ["inline.mjs, an @Effect chip (2 senders)", "module/inline.mjs", /cause: chipCause\(ctx, origin\)/g],
   ["inline.mjs, an @Condition chip", "module/inline.mjs", /cause: chipCause\(ctx, src\)/],
-  ["ccdamage.mjs, a row's Conditions take its cause", "module/ccdamage.mjs", /applyConditionChip\(chip, \{[^\n]*cause: origin\.cause, echo: s\.echo \?\? 0, safe: !!s\.safe \}/],
+  ["ccdamage.mjs, a row's Conditions take its cause", "module/ccdamage.mjs", /applyConditionChip\(chip, \{[^\n]*cause: origin\.cause, echo: s\.echo \?\? 0, safe: !!s\.safe, held: card \}/],
   ["template.mjs, a placed Zone keeps it", "module/template.mjs", /cause: zcause/g],
   ["zone.mjs, a Zone's Effects", "module/zone.mjs", /\.\.\.\(w\.zone\.cause \? \{ cause: w\.zone\.cause \} : \{\}\)/],
   ["areafx.mjs, an [HT]'s Effect", "module/areafx.mjs", /\.\.\.\(area\.zone\?\.cause \? \{ cause: area\.zone\.cause \} : \{\}\)/],

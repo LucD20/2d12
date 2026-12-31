@@ -1,12 +1,12 @@
-thresholds: Killer's Focus 1, Vanish 1, Hallowed Stance 6, Armor of Faith 2, Tireless Vigil 4
-out of combat, Escalation 0 (collapsed): 6: Hallowed Stance[grey] | 3: Deathmark{off } | 1: Killer's Focus[grey], Vanish[grey] | open: false | shown: true
-Escalation 3, its turn, nothing given yet: 6: Hallowed Stance[grey] | 3*: Deathmark{use } | 1*: Killer's Focus[Active], Vanish[Active]
-Killer's Focus given (Ready): 6: Hallowed Stance[grey] | 3*: Deathmark{use } | 1*: Killer's Focus[Ready], Vanish[Active]
-then used, Pinning Shot used this round: 6: Hallowed Stance[grey] | 3*: Deathmark{use } | 1*: Killer's Focus[Used], Vanish[Active]
-Escalation spent to 1: 6: Hallowed Stance[grey] | 3: Deathmark{off } | 1*: Killer's Focus[Used], Vanish[Active]
-Vanish used this round: active | next round after its turn: active
+thresholds: Test Card 64 1, Test Card 124 1, Test Card 50 6, Test Card 03 2, Test Card 121 4
+out of combat, Escalation 0 (collapsed): 6: Test Card 50[grey] | 3: Test Card 31{off } | 1: Test Card 64[grey], Test Card 124[grey] | open: false | shown: true
+Escalation 3, its turn, nothing given yet: 6: Test Card 50[grey] | 3*: Test Card 31{use } | 1*: Test Card 64[Active], Test Card 124[Active]
+Test Card 64 given (Ready): 6: Test Card 50[grey] | 3*: Test Card 31{use } | 1*: Test Card 64[Ready], Test Card 124[Active]
+then used, Test Card 88 used this round: 6: Test Card 50[grey] | 3*: Test Card 31{use } | 1*: Test Card 64[Used], Test Card 124[Active]
+Escalation spent to 1: 6: Test Card 50[grey] | 3: Test Card 31{off } | 1*: Test Card 64[Used], Test Card 124[Active]
+Test Card 124 used this round: active | next round after its turn: active
 --- Granted ticket badges
-Pinning Shot: ["Immobilized T2–3"] | ["Immobilized (EoT) on T2–3"]
-Double Shot (2 Attacks): ["≠ targets"] | ["Each use needs a different target"]
-Twin Shot: ["+1d6 Pi"] | ["+[V] 1d6 Pierce damage"]
+Test Card 88: ["Immobilized T2–3"] | ["Immobilized (EoT) on T2–3"]
+Test Card 39 (2 Attacks): ["≠ targets"] | ["Each use needs a different target"]
+Test Card 123: ["+1d6 Pi"] | ["+[V] 1d6 Pierce damage"]
 on both tabs: 0 | Escalation Actions out of the list and the Favorites: true | collapse remembered per sheet: true | narrow sheet rules: false

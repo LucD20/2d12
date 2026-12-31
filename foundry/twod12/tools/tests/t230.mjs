@@ -10,14 +10,14 @@ for (const n of ["Combat", "Combatant", "Actor", "Item", "ChatMessage", "TokenDo
 globalThis.Hooks = { on() {}, once() {} }; globalThis.CONFIG = { Canvas: {} }; globalThis.game = { settings: { get: () => false }, user: { isGM: true } };
 const FU = await import(ROOTURL + "module/freeuse.mjs");
 const fx = (id, name, grants) => ({ id, name, flags: { twod12: { grants } } });
-const model = FU.grantBarModel([fx("a", "Double Shot (2 Attacks)", [{ spec: "Weapon Attack", left: 2, count: 2 }]), fx("b", "Spent", [{ spec: "Charge", left: 0 }]), fx("c", "Aim", [])]);
+const model = FU.grantBarModel([fx("a", "Test Card 39 (2 Attacks)", [{ spec: "Weapon Attack", left: 2, count: 2 }]), fx("b", "Spent", [{ spec: "Charge", left: 0 }]), fx("c", "Test Card 02", [])]);
 console.log("the bar: a button per use left:", JSON.stringify(model), "| buttons:", model.reduce((n, x) => n + x.left, 0));
 const src = n => fs.readFileSync(ROOT + n, "utf8");
 console.log("it follows the controlled token and its effects:", src("module/freeuse.mjs").includes('["controlToken", "createActiveEffect", "updateActiveEffect", "deleteActiveEffect", "canvasReady"]'), "| the Granted section out of combat:", !src("module/pcsheet.mjs").includes('(inCombat || k !== "granted")'));
-const C = await import(ROOTURL + "tools/content.mjs");
-const ALLDOCS = [...C.allDocs, ...C.OLD_CLASS_DOCS];   // v0.0.411 (pack F3): pack R's class cards (OLD_CLASS_DOCS) after the compendium's
-for (const n of ["Heartseeker", "Marksman's Shot"]) { const v = ALLDOCS.find(d => d.type === "action" && d.name === n).system.versions[0]; console.log(`${n}: Tier 3 "${v.x3}" | after: ${v.after} | Critical: ${v.critical ?? "-"}`); }
-console.log("Brawler:", ALLDOCS.find(d => d.name === "Brawler").system.automation);
+const C = await import(ROOTURL + "tools/tests/_made-up.mjs");
+const ALLDOCS = [...C.allDocs, ...C.MADE_UP_MORE];   // v0.0.411 (pack F3): pack R's class cards (MADE_UP_MORE) after the compendium's
+for (const n of ["Test Card 54", "Test Card 76"]) { const v = ALLDOCS.find(d => d.type === "action" && d.name === n).system.versions[0]; console.log(`${n}: Tier 3 "${v.x3}" | after: ${v.after} | Critical: ${v.critical ?? "-"}`); }
+console.log("Test Card 13:", ALLDOCS.find(d => d.name === "Test Card 13").system.automation);
 // v0.0.337 (Lucas: "the Actions tab completely broke"): a comment had been inserted mid-line in pcsheet.mjs and cut off the sections' .map (they
 // rendered as empty boxes). The sections are objects again, and no module has code left after a // comment on the same line.
 console.log("the Actions tab's sections are built:", /const sections = SECTION_ORDER\.filter\([^\n]*\)\.map\(k => \(\{ key: k, wash: wash\(k\), \.\.\.SEC_META\[k\], rows: grouped\(k\) \}\)\);/.test(src("module/pcsheet.mjs")));

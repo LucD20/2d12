@@ -1,5 +1,5 @@
 {
- "_about": "The Scoundrel's Stage 0 cards in the card Structure (book/cards/card-structure.md), decided with Lucas on 2026-12-04 and 05 (book/cards/scoundrel-redesign.md). THE BOOK reads these (a new file: no old file to replace); Foundry reads them too since v0.0.678 (load.mjs FOUNDRY_STRUCTURE; each card's `foundry` block). Format: see paladin.json.",
+ "_about": "The Scoundrel's Stage 0 cards in the card Structure (book/cards/card-structure.md), decided with Lucas on 2026-12-04 and 05 (book/cards/scoundrel-redesign.md). THE BOOK reads these ; Foundry reads them too since v0.0.678 (load.mjs FOUNDRY_FILES; each card's `foundry` block). Format: see paladin.json.",
  "structure": 2,
  "cards": [
   {

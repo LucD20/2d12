@@ -1752,3 +1752,12 @@ Do: Switch Movement off and drag past an enemy, twice the Speed.
 Expect: The token goes; no AP and no squares are spent. An Evade's squares are still counted.
 Do: Switch Offer Reactions off, then set off Push Through.
 Expect: Nobody is offered a Reaction.
+
+### v152-conditions-states · v0.1.52 · Conditions, Bloodied and Down by hand
+Setup: **Aveline (level 1)** and two **Orc Warriors** in a fight.
+Do: Switch Conditions and Effects off, then hit both orcs with a Pressed 2, roll a Save, run a chain, use an Action with no roll.
+Expect: Nothing lands. Each waits on the card with its creature's name; a click gives it once, as it would have landed. A new target drops the old one's.
+Do: Switch Bloodied, Strained and Down off, then deal damage past Vigor and past the Health Pool.
+Expect: The orc is neither Bloodied nor Down.
+Do: Set Bloodied, then Dead, by hand.
+Expect: The sheet, the bars and the rules follow. Unconscious with health left is asleep, not Down.

@@ -7,13 +7,13 @@ import fs from "node:fs";
 globalThis.foundry = { applications: { api: { DialogV2: {}, ApplicationV2: class {} }, ux: { TextEditor: { implementation: {} } } }, utils: { deepClone: o => JSON.parse(JSON.stringify(o)) } };
 globalThis.Hooks = { on() {}, once() {} }; globalThis.CONFIG = {}; globalThis.Combat = class {};
 const cfg = await import(ROOTURL + "module/config.mjs");
-const C = await import(ROOTURL + "tools/content.mjs");
+const C = await import(ROOTURL + "tools/tests/_made-up.mjs");
 const src = f => fs.readFileSync(ROOT + f, "utf8");
 console.log("--- the automation chip");
 console.log(["gold", "silver", "bronze", "none", ""].map(r => `${r || "(none)"}: ${cfg.autoChip(r).replace(/ data-tooltip="[^"]*"/, "") || "-"}`).join(" | "));
-console.log("on the card head:", cfg.cardHead("Smite", "Divine Power 1", "", "", "gold").includes('autodia auto-gold'), "| the Features tab:", src("templates/actor-sheet-pc.hbs").includes("{{name}}</span>{{{auto}}}"), "| the item sheets' select:", ((src("templates/item-sheet.hbs") + src("module/actionsheet.mjs")).match(/name="system.automation"/g) ?? []).length + (src("module/fxsheet.mjs").includes('"@automation"') ? 1 : 0));   // v0.0.323: the Effect's is in the new tab
+console.log("on the card head:", cfg.cardHead("Smite", "Test Card 35 1", "", "", "gold").includes('autodia auto-gold'), "| the Features tab:", src("templates/actor-sheet-pc.hbs").includes("{{name}}</span>{{{auto}}}"), "| the item sheets' select:", ((src("templates/item-sheet.hbs") + src("module/actionsheet.mjs")).match(/name="system.automation"/g) ?? []).length + (src("module/fxsheet.mjs").includes('"@automation"') ? 1 : 0));   // v0.0.323: the Effect's is in the new tab
 const count = {}; for (const d of C.allDocs) if (d.system.automation) count[d.system.automation] = (count[d.system.automation] ?? 0) + 1;
-console.log("compendium ranks:", JSON.stringify(count), "| old cards have none:", !C.allDocs.some(d => /old cards/.test(d.folder ?? "") && d.system.automation));
+console.log("compendium ranks:", JSON.stringify(count), "| Test Cards have none:", !C.allDocs.some(d => /Test Cards/.test(d.folder ?? "") && d.system.automation));
 console.log("--- bonus damage named by its source");
 const act = src("module/actions.mjs"), dmg = src("module/dmgcard.mjs");
 console.log("the card's bonus row links its source:", act.includes("<b>${srcLink(b.effect, b.srcUuid)}</b>"), "| no None type:", act.includes('${b.sub ? ` ${esc(TWOD12.subtypes[b.sub === "W" ? previewWeapon?.system?.subtype ?? "" : b.sub] ?? "")}` : ""}'), "| the damage card names it (not Untyped):", dmg.includes("const name = c.src ?"), "| passives carry the item's uuid:", src("module/passives.mjs").includes('srcUuid = it.getFlag?.(F, "sourceUuid") || it.uuid'));
@@ -24,5 +24,5 @@ const car = src("module/carousel.mjs");
 console.log("swap shown with no ally left (the click warns):", car.includes('<button type="button" class="tp-swap'), "| a creature added mid-combat is shown:", car.includes("for (const c of combat.combatants) if (!turns.includes(c)) turns.push(c);"), "| Mastery only in combat:", src("module/mastery.mjs").includes("if (!c?.started ||"));
 console.log("--- cards");
 const fx = n => C.allDocs.find(d => d.type === "effect" && d.name === n);
-console.log("Pinning Shot and Twin Shot grant the Weapon Attack:", ["Pinning Shot", "Twin Shot"].map(n => (fx(n).system.rules ?? []).some(r => r.ruleType === "grants" && r.action?.name === "Weapon Attack")).join(" "), "| Vanish for 1 round:", fx("Vanish (+1 Defense)").system.description);
+console.log("Test Card 88 and Test Card 123 grant the Weapon Attack:", ["Test Card 88", "Test Card 123"].map(n => (fx(n).system.rules ?? []).some(r => r.ruleType === "grants" && r.action?.name === "Weapon Attack")).join(" "), "| Test Card 124 for 1 round:", fx("Test Card 124 (+1 Defense)").system.description);
 for (const p of C.pcs) console.log(`${p.name} (level ${p.system.level}):`, p.items.filter(i => i.flags?.twod12?.classLevel && ["feature", "talent", "action"].includes(i.type)).map(i => i.name).join(", "));

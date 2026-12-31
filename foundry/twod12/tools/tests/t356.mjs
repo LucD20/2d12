@@ -92,7 +92,7 @@ console.log("--- 2. enforceExclusivity (group cap + oldest removal)");
   console.log("dropped oldest in group:", JSON.stringify(deleted));
 }
 
-console.log("--- 3. All 20 canonical Conditions + called-out removal + Spotter deprecated");
+console.log("--- 3. All 20 canonical Conditions + called-out removal");
 {
   const conds = CN.docs.filter(d => d.pack === "conditions");
   const allCanonical = conds.every(d => !("rulesOn" in d.system) && Array.isArray(d.system.rules) && d.system.rules.length > 0 && !d.system.settings?.length);
@@ -100,8 +100,6 @@ console.log("--- 3. All 20 canonical Conditions + called-out removal + Spotter d
   const tw = src("module/twod12.mjs");
   const stBlock = tw.slice(tw.indexOf("CONFIG.statusEffects = ["), tw.indexOf("].map(([id, img])"));
   console.log("called-out gone from twod12.mjs:", !stBlock.includes('"called-out"'), "| gone from statuspal.mjs:", !SP.STATUS_GROUPS.some(g => g.ids.includes("called-out")));
-  const spotter = ["Called-Out", "Find the Gap", "Keep Low"];
-  console.log("Spotter 3 removed from active & deprecated docs:", spotter.every(n => !CN.docs.some(d => d.name === n) && !CN.deprecatedDocs.some(d => d.name === n)));
 }
 
 console.log("--- 4. General sense.perceiveShift in senses.mjs");

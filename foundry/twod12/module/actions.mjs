@@ -1,3 +1,5 @@
+import { giveFx, holdCreate, dropHeld } from "./byhand.mjs";   // v0.1.52
+import { conditionsAuto } from "./autolevel.mjs";
 import { tokenPic, picHtml } from "./tokenpic.mjs";   // v0.0.956: a token's picture at its size
 import { triggerNotices } from "./triggers.mjs";
 import { cleanLabel } from "./cardview.mjs";
@@ -35,7 +37,7 @@ import { fxTipHtml, hoverOf, tipAttrs, unset, deleteEffects } from "./util.mjs";
 import { effectWhat, itemEnds } from "./rulequery.mjs";
 import { cardVars, cardHead, flavorHtml, apIcon, traitChevrons, categoryText, highlightText, metaRowHtml, effectiveFrequency, distanceText, distanceNote, areaText, cardColorFor, vsText, targetsRowHtml, targetEntries, requirementProblem, requirementTargetCondition, doomStatus } from "./config.mjs";
 import { collectBonuses, collectLessDamage, useTheirs, extraChoices, lowerDamage, expireOnUse, endArmed, countedBoons, splitOnce, withChosen, chosenTo } from "./bonus.mjs";
-import { notesFor, useOnceModifiers, resolveModifiers, saveUserSide, savesAgainst, applyEffects, originInfo, echoRounds, safeOnly, damageSteps, modifierList } from "./effects.mjs";
+import { notesFor, useOnceModifiers, resolveModifiers, saveUserSide, savesAgainst, originInfo, echoRounds, safeOnly, damageSteps, modifierList } from "./effects.mjs";
 import { spendAP, combatantOf, getAP } from "./combat.mjs";
 import { computeDC } from "./defense.mjs";
 import { markUsed, activeGrants, atWillUses, demoralizedTarget, markDemoralized } from "./usage.mjs";   // (markAtWill: imported where used)
@@ -2190,9 +2192,9 @@ export async function useAction(actor, item, opts = {}) {
     }
     const auto = version.fx.all.filter(x => x.mode === "auto" && !zoneSkip.has(x.uuid)).map(x => x.uuid);
     // onSelf (v0.1.34): a Reaction for "you or an ally", used for yourself
-    if (auto.length) await applyEffects(auto, isSelf || (opts.onSelf && !targets.length) ? [actor.uuid] : targets.map(t => t.uuid), { ...originInfo(actor.uuid), srcName: item.name, escalation: escCost > 0, ...echoRounds(ovData?.echo), ...safeOnly(ovData?.safe), ...(src.kind ? { mod: Number(src.mod) || 0 } : {}), cause: { actionName: item.name, ap: version.ap, traits: keptTraits, ...answers } }, xValue(version));   // v0.0.742: its context (no Tier)
+    const gave = await giveFx(auto, isSelf || (opts.onSelf && !targets.length) ? [actor.uuid] : targets.map(t => t.uuid), { ...originInfo(actor.uuid), srcName: item.name, escalation: escCost > 0, ...echoRounds(ovData?.echo), ...safeOnly(ovData?.safe), ...(src.kind ? { mod: Number(src.mod) || 0 } : {}), cause: { actionName: item.name, ap: version.ap, traits: keptTraits, ...answers } }, xValue(version), { msg: cmsg, grant: true });   // v0.0.742: its context (no Tier)
     // v0.0.260 (Lucas, Double Shot): the granted uses an applied effect brings are buttons on the card, one per use (freeuse.mjs)
-    if (auto.length && cmsg) await attachGrantCard(cmsg, actor, auto);
+    if (auto.length && cmsg && gave) await attachGrantCard(cmsg, actor, auto);
   }
   // v0.0.261 (Lucas, Divine Intervention): a Reaction with a moment runs its chain by itself on the creature it answered for (no Apply button)
   // v0.0.418 (playtest 5, G8: Rebuke's Hindered never landed): a Save Action that deals no damage has no Damage button either, so its chain (its
@@ -2262,14 +2264,14 @@ export async function useAction(actor, item, opts = {}) {
     // v0.0.421 (the audit: Reckoning gave every target Frightened before the Save): a chip that is also written in a Tier is that Tier's (it applies
     // with the Tier, to the creatures that get it), so the chain run on use leaves it out
     const inTier = c => { const key = String(c).replace(/\{[^}]*\}$/, ""); return saveNoDamage && [1, 2, 3].some(n => String(version[`x${n}`] ?? "").includes(key)); };
-    try { await runAfter((/^after the damage/i.test(chainSteps(version.after)[0]?.label ?? "") ? [] : chainSteps(version.after)[0]?.chips ?? []).filter(c => !inTier(c)).join(" "), { actor, targets: targets.map(t => ({ uuid: t.uuid, name: t.name })), attrVal: src.kind ? (Number(src.mod) || 0) : null, message: cmsg, source: item.name, heldTargets: opts.heldTargets ?? [] }); } catch (e) { console.warn("twod12 | moment chain", e); }
+    try { await runAfter((/^after the damage/i.test(chainSteps(version.after)[0]?.label ?? "") ? [] : chainSteps(version.after)[0]?.chips ?? []).filter(c => !inTier(c)).join(" "), { actor, targets: targets.map(t => ({ uuid: t.uuid, name: t.name })), attrVal: src.kind ? (Number(src.mod) || 0) : null, message: cmsg, byItself: true, source: item.name, heldTargets: opts.heldTargets ?? [] }); } catch (e) { console.warn("twod12 | moment chain", e); }
   }
   // v0.0.631 (playtest 25, I2: Lucas, "The Shake Off card should automatically roll the save"): a chip of a no-roll Version written with the option
   // onuse runs by itself once the card is posted (Shake Off's @ShakeOff[save|onuse]: its Save opens at once); the card keeps the chip to click again
   if (version.noTiers) {
     const onUse = (String(version.effects ?? "").match(/@\w+\[(?:[^\[\]]|\[[^\[\]]*\])*\](?:\{[^}]*\})?/g) ?? []).filter(c => /\|\s*onuse\s*(?:\||\])/i.test(c));
     if (onUse.length) {
-      try { const { runAfter } = await import("./inline.mjs"); await runAfter(onUse.join(" "), { actor, targets: targets.map(t => ({ uuid: t.uuid, name: t.name })), message: cmsg, source: item.name }); }
+      try { const { runAfter } = await import("./inline.mjs"); await runAfter(onUse.join(" "), { actor, targets: targets.map(t => ({ uuid: t.uuid, name: t.name })), message: cmsg, byItself: true, source: item.name }); }
       catch (e) { console.warn("twod12 | a chip run on use", e); }
     }
   }
@@ -2343,9 +2345,9 @@ export async function useAction(actor, item, opts = {}) {
     // wait for the dice, as its squares do (v0.0.728)
     try { await (await import("./rollanim.mjs")).whenRevealed(cmsg?.id); } catch (e) { /* no animation */ }
     if (mres) {
-      for (const r of mres) if (r.chk.tier >= 1) for (const [u, x] of [[autoFor(r.chk.tier), xValue(version)], [byBonus(r.bonuses), null]]) if (u.length) await applyEffects(u, [isSelf ? actor.uuid : r.uuid], how(r.chk.tier), x);
+      for (const r of mres) if (r.chk.tier >= 1) for (const [u, x] of [[autoFor(r.chk.tier), xValue(version)], [byBonus(r.bonuses), null]]) await giveFx(u, [isSelf ? actor.uuid : r.uuid], how(r.chk.tier), x, { msg: cmsg });
     } else if (tier >= 1) {
-      for (const [u, x] of [[autoFor(tier), xValue(version)], [byBonus(bonuses), null]]) if (u.length) await applyEffects(u, isSelf ? [actor.uuid] : targets.map(t => t.uuid), how(tier), x);
+      for (const [u, x] of [[autoFor(tier), xValue(version)], [byBonus(bonuses), null]]) await giveFx(u, isSelf ? [actor.uuid] : targets.map(t => t.uuid), how(tier), x, { msg: cmsg });
     }
     // v0.0.421 (the audit: Trip's Prone, Thwart Cut's Tier 1 Pressed, Trick Shots' Pin and Startle never applied): a condition written in a Tier
     // that deals no damage applies now, to each creature that got that Tier (a damaging Tier's conditions wait for its damage to land: ccdamage.mjs)
@@ -2487,7 +2489,8 @@ export async function useAction(actor, item, opts = {}) {
       const fxUuid = version?.fx?.all?.[0]?.uuid ?? "";
       const fxItem = fxUuid ? await fromUuid(fxUuid).catch(() => null) : null;
       if (fxItem) {
-        await createEffect(actor, fxItem, { ...originInfo(actor.uuid), srcName: item.name, cause: { actionName: item.name, ap: version.ap, traits: [...useTraits] } }, { value: sval }, { raisedShield: { weaponId: shieldW.id, value: sval } });
+        const put = [actor, fxItem, { ...originInfo(actor.uuid), srcName: item.name, cause: { actionName: item.name, ap: version.ap, traits: [...useTraits] } }, { value: sval }, { raisedShield: { weaponId: shieldW.id, value: sval } }];
+        if (conditionsAuto()) await createEffect(...put); else await holdCreate(...put, cmsg);
       } else {
         ui.notifications.warn(`Raise Shield's Effect item (${fxUuid || "none"}) was not found. Click Update Basic Actions on the sheet.`);
       }
@@ -2615,7 +2618,7 @@ export function applyAfterHtml(version, targets, selfToken, from = 0) {   // v0.
   }).join("");
 }
 /** The Apply button of a no-damage card: the chain's chips of that side, for that side's creatures among the card's targets. */
-export async function applyAfter(msg, side = "", step = 0, { down = null } = {}) {
+export async function applyAfter(msg, side = "", step = 0, { down = null, byItself = false } = {}) {
   const f = msg.getFlag("twod12", "action");
   if (!f?.after) return;
   const steps = chainSteps(f.after), chips = steps[Number(step) || 0]?.chips.join(" ") ?? "";   // v0.0.254: one step of the chain (@Pause splits them)
@@ -2624,7 +2627,7 @@ export async function applyAfter(msg, side = "", step = 0, { down = null } = {})
   try { actor = f.actorUuid ? await fromUuid(f.actorUuid) : null; } catch (e) { actor = null; }
   if (actor && !actor.isOwner && !game.user.isGM) return ui.notifications.warn(`Only ${actor.name}'s owner can apply it.`);
   const { runAfter, sideTargets } = await import("./inline.mjs");
-  const ctx = { actor, targets: (f.targets ?? []).map(t => ({ uuid: t.uuid, name: t.name, ...(down === null ? {} : { down }) })), attrVal: Number.isFinite(Number(f.attrVal)) && f.attrVal !== undefined ? Number(f.attrVal) : null, areaPoint: f.areaPoint ?? null, message: msg, source: actor?.items?.get(f.itemId)?.name ?? "" };
+  const ctx = { actor, targets: (f.targets ?? []).map(t => ({ uuid: t.uuid, name: t.name, ...(down === null ? {} : { down }) })), attrVal: Number.isFinite(Number(f.attrVal)) && f.attrVal !== undefined ? Number(f.attrVal) : null, areaPoint: f.areaPoint ?? null, message: msg, byItself, source: actor?.items?.get(f.itemId)?.name ?? "" };
   if (side) ctx.targets = sideTargets(ctx, side);
   if (!ctx.targets.length && !/\|(?:near|who):/.test(chips)) return ui.notifications.info(`No ${side || "target"} on the card.`);
   // v0.0.294 (brief section 13): a step not possible yet is refused (the button is disabled too): the one before first, "After the damage" once it landed
@@ -3190,6 +3193,7 @@ async function retargetCc(msg, toks) {
     "flags.twod12.action.results": res.length > 1 ? res.map(r => ({ uuid: r.uuid, name: r.name, tier: r.chk.tier, crit: r.chk.crit, bonuses: f.bonuses ?? [], held: heldFor(r), total: r.chk.total })) : null,
     "flags.twod12.action.held": res.length > 1 ? [] : heldFor(res[0]) };
   try { await msg.update(upd); } catch (e) { return ui.notifications.warn("Only the author of this card or the GM can change its targets."); }
+  await dropHeld(msg, targets.map(t => t.uuid));   // v0.1.52
   // v0.0.597 (playtest 20: the new card listed the old target and the new one, had no target button and a stray name at its bottom): the damage
   // rolled for the new rows replaces the old (fresh), it isn't added to it
   if (hadDmg) { try { await rollDamage(game.messages?.get?.(msg.id) ?? msg, { fresh: true }); } catch (e) { console.warn("twod12 | the damage again after a retarget", e); } }

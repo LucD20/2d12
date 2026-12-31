@@ -8,8 +8,8 @@ globalThis.Hooks = { on() {}, once() {} }; globalThis.ui = { notifications: { in
 globalThis.foundry = { applications: { api: { DialogV2: {}, ApplicationV2: class {} }, ux: { TextEditor: { implementation: { enrichHTML: async t => t } } } }, utils: { deepClone: o => JSON.parse(JSON.stringify(o)), mergeObject: (a, b) => ({ ...a, ...b }) } };
 globalThis.game = { settings: { get: () => false }, time: { worldTime: 0 }, user: { id: "u" }, combat: null, items: [], packs: new Map(), actors: [], socket: { emit() {} } };
 globalThis.fromUuidSync = () => null;
-const C = await import(ROOTURL + "tools/content.mjs");
-const all = [...C.docs, ...C.deprecatedDocs.filter(d => C.REMOVED_B5.includes(d.name)), ...C.actors.flatMap(a => a.items ?? []), ...C.pcs.flatMap(a => a.items ?? [])];
+const C = await import(ROOTURL + "tools/tests/_made-up.mjs");
+const all = [...C.docs, ...C.MADE_UP_PICKS, ...C.actors.flatMap(a => a.items ?? []), ...C.pcs.flatMap(a => a.items ?? [])];
 const card = n => all.find(x => x.name === n && x.type === "action");
 const tiers = (n, k = 0) => { const v = card(n).system.versions[k]; return [1, 2, 3].map(t => (v[`t${t}`] ?? []).map(i => (i.useW ? `${i.wCount}W` : "") + (i.useD ? `${i.dCount}D` : "") + (i.dice || "") + (i.useAt ? "Mod" : "") + (i.subtype ? ` ${i.subtype}` : "")).join(" + ") || "-").join(" / "); };
 
@@ -40,10 +40,10 @@ const A = src("module/actions.mjs"), I = src("module/inline.mjs");
 console.log("Empowered: one die for one creature (attack, Save):", A.includes("if (empOn && (!again || hadEmp) && !empLater && !empUsed)") && A.includes("groups.splice(at, 0, { ...g0, comps: [...g0.comps, ec] })") && I.includes("if (st.tierDmg?.emp && !st.empDone)"));
 
 console.log("--- the Archer");
-console.log("Shifting Aim's Boons are rolled (v0.0.750: its rule's own chip, modifierList; Blade and Bow is by hand):", !src("module/rollinput.mjs").includes("syn:hook:") && A.includes("resolveModifiers(actor, data.fx, extraMods)") && src("module/effects.mjs").includes("export function modifierList("));
+console.log("Shifting Aim's Boons are rolled (v0.0.750: its rule's own chip, modifierList; Test Card 09 is by hand):", !src("module/rollinput.mjs").includes("syn:hook:") && A.includes("resolveModifiers(actor, data.fx, extraMods)") && src("module/effects.mjs").includes("export function modifierList("));
 console.log("a retarget keeps the hands' Banes, the At-will Bane and the hooks:", A.includes('"syn:hand", "syn:atwill", "syn:onehand"].includes(id) || id.startsWith("syn:hook:")'));
 console.log("the weapon settled before the dialog (a Shot from a bow):", A.includes('const fit = it.traits.has("projectile") ? candidates.filter(w => hasProp(w, "projectile"))'));
-console.log("dead One More Arrow hook retired:", !A.includes("takeMoreW("));
+console.log("dead Test Card 80 hook retired:", !A.includes("takeMoreW("));
 console.log("perceiveShift excludes origin when shiftExcludeOrigin is set:", src("module/senses.mjs").includes("if (r.exceptOrigin && by)"));
 console.log("Thrill of the Kill: the author noted before the damage, enemies only:", src("module/damage.mjs").indexOf("noteHurtBy(actor, by)") < src("module/damage.mjs").indexOf("if (Object.keys(upd).length) await writeDamage(actor, upd,") && src("module/states.mjs").includes('"self:damaged:target": () => damagedLately(a, actor, combat)'));
 console.log("Volley's Burst within the weapon's range:", card("Volley").system.areaCfg?.withinRange);
@@ -55,7 +55,7 @@ console.log("Kindled Wrath: Bloodied or Down, the ally's name:", S.includes("wor
 const relocate = JSON.stringify(card("Relocate")?.system?.versions ?? []);
 // v0.0.520 (the cleanup audit, B2-021; book, Chapter 3, Reposition: every Reposition stays within your Reach): move.mjs holds every one (choosePath)
 console.log("every Reposition held within Reach (move.mjs), Relocate's card writes nothing more:", (src("module/move.mjs") + src("module/forcedmove.mjs")).includes("if (repo && globalThis.canvas?.tokens?.get?.(origin?.id)) withinReach = true;") && !relocate.includes("reach:yes"));
-console.log("dead Hallowed Stance Setup hook retired; range waits for Setup movement:", src("module/cardlines.mjs").includes('top.splice(at, 0, { label: "Setup", html: setupHtml })') && A.includes("String(it.setup ?? \"\").includes(\"@Move\")"));
+console.log("dead Test Card 50 Setup hook retired; range waits for Setup movement:", src("module/cardlines.mjs").includes('top.splice(at, 0, { label: "Setup", html: setupHtml })') && A.includes("String(it.setup ?? \"\").includes(\"@Move\")"));
 
 console.log("--- the rest");
 console.log("Mastery's +/- from the shown value:", src("module/actor-sheets.mjs").includes("masteryValue(this.actor, masteryOf(this.actor)[k]?.name || nm || k)"));

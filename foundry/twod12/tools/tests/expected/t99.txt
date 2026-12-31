@@ -12,5 +12,5 @@ reaction kind select (item sheet): true | no number field for Empowered (v0.1.3)
 Tags input (NPC sheet): false
 --- the compendium
 Opportunity Attack: interrupt | An enemy adjacent to you would leave a square during a Move Action or uses the Stand Action. | reaction: true
-Cut Through's Setup: @Move[evade|distance:2|terrain:ignore]. During t
-Bloodlust (effect): Empowered 1 | Enfeebled (none) | boons 2 | for ["melee","weapon"]
+Test Card 29's Setup: @Move[evade|distance:2|terrain:ignore]. During t
+Test Card 10 (effect): Empowered 1 | Enfeebled (none) | boons 2 | for ["melee","weapon"]

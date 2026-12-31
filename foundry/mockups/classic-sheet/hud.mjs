@@ -19,7 +19,7 @@ const ln = (name, freq, stamps, o = {}) => ({ id: name.toLowerCase().replace(/\W
 const act = [
   ln("Judge", "atwill", [st(0), st(1)]),
   ln("Binding Light", "round", [st(2), st(3, { off: true, why: "Not enough AP" })], { dist: "Reach 1", pools: "V/R" }),
-  ln("Commandment", "round", [st(1)], { dist: "5" }),
+  ln("Drawing Light", "round", [st(1)], { dist: "5" }),
   ln("Thwart Cut", "round", [st(1)], { dist: "Reach 1", pools: "V", gw: "Weapon" }),
   ln("Smite", "encounter", [st(2)], { dist: "Reach 1", pools: "V/R", escTag: "" })
 ];
@@ -34,11 +34,11 @@ const defs = [
 ];
 const rx = { name: "Shield of Faith", itemUuid: "x", msg: "m1", row: 0, cost: "1R", lead: "Orc Warrior would damage Durgan with a [Strike] Action", srcName: "Orc Warrior", src: "t-orc" };
 const prone = { lead: "Prone", tag: "Move", text: "", btns: [{ label: "Stand \u00b7 1 AP", hud: "use" }, { label: "Crawl 1 \u00b7 1 AP", hud: "use", ol: true }, { label: "Crawl 3 \u00b7 2 AP", hud: "use", ol: true, off: true, why: "Not enough AP" }] };
-const grants = [{ id: "", name: "Basic Attack \u2192 Orc Warrior", freq: "granted", fqColor: "#d1ad62", sub: "from Commandment", grant: { effect: "e1", index: 0, target: "t-orc" }, stamps: [{ ap: 0, label: "0 AP" }] }];
+const grants = [{ id: "", name: "Basic Attack \u2192 Orc Warrior", freq: "granted", fqColor: "#d1ad62", sub: "from Drawing Light", grant: { effect: "e1", index: 0, target: "t-orc" }, stamps: [{ ap: 0, label: "0 AP" }] }];
 const target = { name: "Orc Warrior", uuid: "t-orc", img: IMG.orc, sub: "Standard \u00b7 Medium", dist: "1 sq", band: { label: "Melee Reach", warn: false }, pills: [{ text: "Judged", cls: "bane" }, { text: "Bloodied", cls: "bane" }, { text: "Pressed 1", cls: "bane" }], cover: "", extra: "+1 more (1/2)" };
 const right = {
   ask: { target, targetCount: 2, view: "sit", extras: [] },
-  entries: { rxs: [rx], grants, cancels: [{ effect: "e1", source: "Commandment" }], prone, target, targetCount: 2, view: "sit" },
+  entries: { rxs: [rx], grants, cancels: [{ effect: "e1", source: "Drawing Light" }], prone, target, targetCount: 2, view: "sit" },
   target: { prone, target, targetCount: 2, view: "tgt" }
 }[S] ?? {};
 const model = {

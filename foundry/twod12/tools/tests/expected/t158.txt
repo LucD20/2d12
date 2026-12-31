@@ -5,8 +5,8 @@ Crawl: "advance|distance:1|dt:ignore|label:move 1 square" | "advance|distance:3|
 Stand: null
 Charge: null
 Relocate: null | null | null
-Rolling Shot: null | null | null
-Double Shot: null | null
+Test Card 102: null | null | null
+Test Card 39: null | null
 wired: no card when the banner takes it true | the movement tag (v0.0.197) true | one Turn Log line when it ends (v0.0.200) true | End, Advance instead (on the strip, v0.0.198) false | closes on a turn change true
 --- the Talent filter bar
 search, Category, Only what I can take, compact list: true | checked by canTake at the level being taken: true | the reasons on the tile: true | filtered in place (no redraw): true | the actor reaches the window: 2 | compact list CSS: true

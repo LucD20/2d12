@@ -137,27 +137,6 @@
   "after": [],
   "passive": true
  },
- "Armor of Faith": {
-  "name": "Armor of Faith",
-  "ranks": null,
-  "escalation": 2,
-  "frequency": null,
-  "flavor": "Each time you answer for an ally, your god's light settles on you like mail.",
-  "distance": null,
-  "area": null,
-  "target": null,
-  "traits": [],
-  "cost": "Passive",
-  "body": [
-   {
-    "label": "Passive",
-    "text": "When you use a [Divine] Reaction (not Judge's 0R), you gain Guard equal to 1 + your Power Modifier."
-   }
-  ],
-  "blocks": [],
-  "after": [],
-  "passive": true
- },
  "Ashfall": {
   "name": "Ashfall",
   "ranks": "Fire 1 • Conjuration 1",
@@ -226,51 +205,6 @@
    {
     "label": "Special",
     "text": "The groups: Hurts (their Resistances, Weaknesses and Immunities), Guard (their Armor Defense and Ward Defense), Weak spot (their lowest Attribute DC, which one and its number), Danger (one Action or Reaction they haven't used yet: their strongest, an Encounter Action first, then the highest AP cost), Last Gasp (their Last Gasp Reaction, or that they have none), Other (you ask the GM one question about them, and the GM answers). A group already known can't be picked again (Danger gives the next card; Other can be picked again, but only once in the same Assess). What you learn holds for every creature of the same name in the encounter, and you tell the whole table."
-   }
-  ],
-  "blocks": [],
-  "after": [],
-  "passive": false
- },
- "Avenge Kin": {
-  "name": "Avenge Kin",
-  "ranks": null,
-  "escalation": null,
-  "frequency": "Round",
-  "flavor": "Touch its kin, and the orc answers.",
-  "distance": "Weapon",
-  "area": null,
-  "target": "The attacker",
-  "traits": [
-   "melee",
-   "strike",
-   "weapon"
-  ],
-  "cost": "1R",
-  "body": [
-   {
-    "label": "Trigger",
-    "text": "An ally within 2 squares takes damage from a [Strike] Action."
-   },
-   {
-    "label": "Attack",
-    "text": "Arms vs. Armor Defense"
-   },
-   {
-    "label": "Tier 1",
-    "text": "0"
-   },
-   {
-    "label": "Tier 2",
-    "text": "[V] 1 + 1d4 Sl"
-   },
-   {
-    "label": "Tier 3",
-    "text": "[V] 3 + 1d6 Sl"
-   },
-   {
-    "label": "Tier 2 or 3",
-    "text": "It attacks the attacker, if it can reach it."
    }
   ],
   "blocks": [],
@@ -453,34 +387,6 @@
   "after": [],
   "passive": true
  },
- "Beacon": {
-  "name": "Beacon",
-  "ranks": null,
-  "escalation": null,
-  "frequency": "Encounter",
-  "flavor": "You plant your feet, and light rims the shoulders of everyone near you.",
-  "distance": null,
-  "area": "Aura 2",
-  "target": "You and allies in the Area",
-  "traits": [
-   "area",
-   "divine"
-  ],
-  "cost": "1 AP",
-  "body": [
-   {
-    "label": "Effect",
-    "text": "For 3 rounds, you and allies in the [[Aura]] gain +1 Defense. While the Beacon is active, you gain the following Action:"
-   },
-   {
-    "label": "Special",
-    "text": "**Beacon's Step** — 0R | Round | Interrupt: An ally in the Aura takes damage. | Effects: You Evade 1 toward the ally."
-   }
-  ],
-  "blocks": [],
-  "after": [],
-  "passive": false
- },
  "Bear the Blow": {
   "name": "Bear the Blow",
   "ranks": null,
@@ -607,27 +513,6 @@
   "blocks": [],
   "after": [],
   "passive": false
- },
- "Blade and Bow": {
-  "name": "Blade and Bow",
-  "ranks": null,
-  "escalation": 2,
-  "frequency": null,
-  "flavor": "Arrow, knife, arrow: each sets up the next.",
-  "distance": null,
-  "area": null,
-  "target": null,
-  "traits": [],
-  "cost": "Passive",
-  "body": [
-   {
-    "label": "Passive",
-    "text": "Once on each of your turns, when you use a [Melee, Strike] Action after a [Ranged, Strike] Action this turn, or a [Ranged, Strike] Action after a [Melee, Strike] Action this turn, it gains 1 Boon."
-   }
-  ],
-  "blocks": [],
-  "after": [],
-  "passive": true
  },
  "Blood Bloom": {
   "name": "Blood Bloom",
@@ -987,43 +872,6 @@
    {
     "label": "Overcast",
     "text": "Carry, Echo. **+1 Surge:** on a Tier 2, apply Tier 1's Weaknesses instead."
-   }
-  ],
-  "blocks": [],
-  "after": [],
-  "passive": false
- },
- "Brutal Swing": {
-  "name": "Brutal Swing",
-  "ranks": null,
-  "escalation": null,
-  "frequency": "Round",
-  "flavor": "The orc puts its whole weight behind one wild arc.",
-  "distance": "Weapon",
-  "area": null,
-  "target": "One creature",
-  "traits": [
-   "melee",
-   "strike",
-   "weapon"
-  ],
-  "cost": "2 AP",
-  "body": [
-   {
-    "label": "Attack",
-    "text": "Arms vs. Armor Defense"
-   },
-   {
-    "label": "Tier 1",
-    "text": "0"
-   },
-   {
-    "label": "Tier 2",
-    "text": "[V] 3 + 1d4 Sl; Prone."
-   },
-   {
-    "label": "Tier 3",
-    "text": "[V] 4 + 1d6 Sl; Prone."
    }
   ],
   "blocks": [],
@@ -1411,44 +1259,6 @@
   "after": [],
   "passive": false
  },
- "Chilling Touch": {
-  "name": "Chilling Touch",
-  "ranks": null,
-  "escalation": null,
-  "frequency": "At-will",
-  "flavor": "Fingers of fog, and the cold goes straight to the heart.",
-  "distance": "Reach",
-  "area": null,
-  "target": "One creature",
-  "traits": [
-   "melee",
-   "power",
-   "strike",
-   "fear"
-  ],
-  "cost": "1 AP",
-  "body": [
-   {
-    "label": "Attack",
-    "text": "Power vs. Ward Defense"
-   },
-   {
-    "label": "Tier 1",
-    "text": "0"
-   },
-   {
-    "label": "Tier 2",
-    "text": "[R] 1 + 1d4! Co; Daunted of the Grave Wisp (EoT)."
-   },
-   {
-    "label": "Tier 3",
-    "text": "[R] 2 + 1d4! Co; Daunted of the Grave Wisp (EoT)."
-   }
-  ],
-  "blocks": [],
-  "after": [],
-  "passive": false
- },
  "Cinder Stride": {
   "name": "Cinder Stride",
   "ranks": "Fire 1 • Alteration 1",
@@ -1521,27 +1331,6 @@
   "after": [],
   "passive": false
  },
- "Clear Lines": {
-  "name": "Clear Lines",
-  "ranks": null,
-  "escalation": 4,
-  "frequency": null,
-  "flavor": "Your friends have learned where not to stand, and you have learned to shoot past their ears.",
-  "distance": null,
-  "area": null,
-  "target": null,
-  "traits": [],
-  "cost": "Passive",
-  "body": [
-   {
-    "label": "Passive",
-    "text": "Your allies give your targets no Cover, and your [Ranged] Actions take no Field Bane for a target Engaged with one of your allies."
-   }
-  ],
-  "blocks": [],
-  "after": [],
-  "passive": true
- },
  "Cleave Through": {
   "name": "Cleave Through",
   "ranks": null,
@@ -1565,43 +1354,6 @@
    {
     "label": "Effect",
     "text": "Make a Basic Attack with a Melee weapon against a different enemy within its Range (counts as a Linked Action)."
-   }
-  ],
-  "blocks": [],
-  "after": [],
-  "passive": false
- },
- "Cleaver": {
-  "name": "Cleaver",
-  "ranks": null,
-  "escalation": null,
-  "frequency": "At-will",
-  "flavor": "A butcher's blade, swung by someone who enjoys it.",
-  "distance": "Weapon",
-  "area": null,
-  "target": "One creature",
-  "traits": [
-   "melee",
-   "strike",
-   "weapon"
-  ],
-  "cost": "1 AP",
-  "body": [
-   {
-    "label": "Attack",
-    "text": "Arms vs. Armor Defense"
-   },
-   {
-    "label": "Tier 1",
-    "text": "0"
-   },
-   {
-    "label": "Tier 2",
-    "text": "[V] 1 + 1d4! Sl; Pushed 1."
-   },
-   {
-    "label": "Tier 3",
-    "text": "[V] 3 + 1d4! Sl; Pushed 1."
    }
   ],
   "blocks": [],
@@ -1682,43 +1434,6 @@
    {
     "label": "Special",
     "text": "For sheer, slick or overhanging surfaces. Ladders, ropes and rough walls need no Check and use [[Advance]] at 2 squares per square (see [[Climbing]]). With the Climb Feature, this Check is Favored."
-   }
-  ],
-  "blocks": [],
-  "after": [],
-  "passive": false
- },
- "Club": {
-  "name": "Club",
-  "ranks": null,
-  "escalation": null,
-  "frequency": "At-will",
-  "flavor": "A tree trunk with a handle.",
-  "distance": "Weapon",
-  "area": null,
-  "target": "One creature",
-  "traits": [
-   "melee",
-   "strike",
-   "weapon"
-  ],
-  "cost": "1 AP",
-  "body": [
-   {
-    "label": "Attack",
-    "text": "Arms vs. Armor Defense"
-   },
-   {
-    "label": "Tier 1",
-    "text": "0"
-   },
-   {
-    "label": "Tier 2",
-    "text": "[V] 1 + 1d4! Bl; Pushed 1."
-   },
-   {
-    "label": "Tier 3",
-    "text": "[V] 3 + 1d6! Bl; Pushed 1."
    }
   ],
   "blocks": [],
@@ -1860,36 +1575,6 @@
    {
     "label": "Effect",
     "text": "For 2 rounds, the Area is Difficult Terrain and [[Hazardous Terrain]] for enemies [HT: Entering, Turn, Movement]: [V] damage equal to 2 + your Arms Modifier, of your weapon's subtype."
-   }
-  ],
-  "blocks": [],
-  "after": [],
-  "passive": false
- },
- "Covering Shot": {
-  "name": "Covering Shot",
-  "ranks": null,
-  "escalation": null,
-  "frequency": "Turn",
-  "flavor": "You see the blow coming before they do, and your bolt gets there first.",
-  "distance": "Weapon",
-  "area": null,
-  "target": "The attacker",
-  "traits": [
-   "ranged",
-   "projectile",
-   "strike",
-   "weapon"
-  ],
-  "cost": "1R",
-  "body": [
-   {
-    "label": "Interrupt",
-    "text": "A [Strike] Action would damage an ally within 10 squares."
-   },
-   {
-    "label": "Effect",
-    "text": "Make a [Ranged, Projectile] Weapon Attack (1A) with 1 Boon against the attacker. On a Tier 3, the ally takes half of the triggering damage."
    }
   ],
   "blocks": [],
@@ -2067,43 +1752,6 @@
   "after": [],
   "passive": false
  },
- "Cudgel": {
-  "name": "Cudgel",
-  "ranks": null,
-  "escalation": null,
-  "frequency": "At-will",
-  "flavor": "A heavy stick and no reason to hold back.",
-  "distance": "Weapon",
-  "area": null,
-  "target": "One creature",
-  "traits": [
-   "melee",
-   "strike",
-   "weapon"
-  ],
-  "cost": "1 AP",
-  "body": [
-   {
-    "label": "Attack",
-    "text": "Arms vs. Armor Defense"
-   },
-   {
-    "label": "Tier 1",
-    "text": "0"
-   },
-   {
-    "label": "Tier 2",
-    "text": "[V] 1 + 1d4 Bl"
-   },
-   {
-    "label": "Tier 3",
-    "text": "[V] 2 + 1d6 Bl"
-   }
-  ],
-  "blocks": [],
-  "after": [],
-  "passive": false
- },
  "Cutting Feint": {
   "name": "Cutting Feint",
   "ranks": null,
@@ -2176,52 +1824,6 @@
   "after": [],
   "passive": false
  },
- "Deadeye": {
-  "name": "Deadeye",
-  "ranks": null,
-  "escalation": null,
-  "frequency": "Daily",
-  "flavor": "You put everything into one shot, and everything into the one after.",
-  "distance": "Weapon",
-  "area": null,
-  "target": "One creature",
-  "traits": [
-   "ranged",
-   "projectile",
-   "strike",
-   "weapon"
-  ],
-  "cost": "1 AP",
-  "body": [
-   {
-    "label": "Special",
-    "text": "This Action is Favored."
-   },
-   {
-    "label": "Attack",
-    "text": "Arms vs. Armor Defense"
-   },
-   {
-    "label": "Tier 1",
-    "text": "[V] 1[W]"
-   },
-   {
-    "label": "Tier 2",
-    "text": "[V] 1[W] + [Mod] + 1d6 Pi"
-   },
-   {
-    "label": "Tier 3",
-    "text": "[V] 1[W] + [Mod] + 2d6 Pi; Prone."
-   },
-   {
-    "label": "Critical",
-    "text": "The target is Blinded for 1 round."
-   }
-  ],
-  "blocks": [],
-  "after": [],
-  "passive": false
- },
  "Death's Reprieve": {
   "name": "Death's Reprieve",
   "ranks": "Death 1 • Abjuration 1",
@@ -2248,48 +1850,6 @@
    {
     "label": "Overcast",
     "text": "Carry. **+1 Surge:** reduce that damage by 12 instead of 8."
-   }
-  ],
-  "blocks": [],
-  "after": [],
-  "passive": false
- },
- "Deathmark": {
-  "name": "Deathmark",
-  "ranks": null,
-  "escalation": 3,
-  "frequency": "Encounter",
-  "flavor": "One arrow, one name, and nothing left to argue.",
-  "distance": "Weapon",
-  "area": null,
-  "target": "One creature",
-  "traits": [
-   "ranged",
-   "projectile",
-   "strike",
-   "weapon"
-  ],
-  "cost": "2 AP",
-  "body": [
-   {
-    "label": "Attack",
-    "text": "Arms vs. Armor Defense"
-   },
-   {
-    "label": "Tier 1",
-    "text": "[V] 1[W] + 1d8 Pi"
-   },
-   {
-    "label": "Tier 2",
-    "text": "[V] 1[W] + [Mod] + 2d8 Pi"
-   },
-   {
-    "label": "Tier 3",
-    "text": "[V] 1[W] + [Mod] + 3d8 Pi"
-   },
-   {
-    "label": "Tier 2 or 3",
-    "text": "Against your [[Marked Quarry]], this Action has 1 Boon. If the target goes Down, you can choose a new Marked Quarry (0R) and make a [Ranged, Projectile] Weapon Attack (1A) against them."
    }
   ],
   "blocks": [],
@@ -2383,43 +1943,6 @@
   "after": [],
   "passive": true
  },
- "Dirty Trick": {
-  "name": "Dirty Trick",
-  "ranks": null,
-  "escalation": null,
-  "frequency": "Round",
-  "flavor": "Sand in the eyes, a heel on the toes, and the goblin is gone.",
-  "distance": "Weapon",
-  "area": null,
-  "target": "One creature",
-  "traits": [
-   "melee",
-   "strike",
-   "weapon"
-  ],
-  "cost": "1 AP",
-  "body": [
-   {
-    "label": "Attack",
-    "text": "Arms vs. Armor Defense"
-   },
-   {
-    "label": "Tier 1",
-    "text": "0"
-   },
-   {
-    "label": "Tier 2",
-    "text": "[V] 1d4 Pi; 1 Bane (Pressure) on its next roll."
-   },
-   {
-    "label": "Tier 3",
-    "text": "[V] 1 + 1d4 Pi; 1 Bane (Pressure) on its next roll."
-   }
-  ],
-  "blocks": [],
-  "after": [],
-  "passive": false
- },
  "Dismiss": {
   "name": "Dismiss",
   "ranks": null,
@@ -2444,113 +1967,6 @@
    }
   ],
   "blocks": [],
-  "after": [],
-  "passive": false
- },
- "Divine Intervention": {
-  "name": "Divine Intervention",
-  "ranks": null,
-  "escalation": null,
-  "frequency": "Daily",
-  "flavor": "You reach out, and your god answers before you finish the prayer.",
-  "distance": null,
-  "area": null,
-  "target": "The triggering creature",
-  "traits": [
-   "divine"
-  ],
-  "cost": "2R",
-  "body": [
-   {
-    "label": "Interrupt",
-    "text": "You or an ally within 5 squares would go Down."
-   },
-   {
-    "label": "Effect",
-    "text": "Instead of going Down, the creature's total damage becomes 1 less than their Health Pool, and they gain [[Guard]] equal to what one of their Rally Points heals."
-   }
-  ],
-  "blocks": [],
-  "after": [],
-  "passive": false
- },
- "Divine Power": {
-  "name": "Divine Power",
-  "ranks": null,
-  "escalation": null,
-  "frequency": null,
-  "flavor": "Your god's strength flows through your weapon and your hands.",
-  "distance": null,
-  "area": null,
-  "target": null,
-  "traits": [],
-  "cost": "Passive",
-  "body": [
-   {
-    "label": "Passive",
-    "text": "When you deal Holy damage to a creature with the Profane [[Tags|Tag]], that creature takes 1 Bane on its [Strike] Actions (EoT)."
-   }
-  ],
-  "blocks": [],
-  "after": [],
-  "passive": true
- },
- "Divine Surge": {
-  "name": "Divine Surge",
-  "ranks": null,
-  "escalation": 1,
-  "frequency": null,
-  "flavor": "You name the foe in your god's sight, and every blade that finds it burns.",
-  "distance": null,
-  "area": null,
-  "target": null,
-  "traits": [],
-  "cost": "Passive",
-  "body": [
-   {
-    "label": "Passive",
-    "text": "While your Escalation is 1 or more, at the start of each of your turns you can name one enemy within 5 squares of you. For 1 round, the first time an ally deals damage to them, they deal an extra [R] 1d8 Ho."
-   }
-  ],
-  "blocks": [],
-  "after": [],
-  "passive": true
- },
- "Double Shot": {
-  "name": "Double Shot",
-  "ranks": null,
-  "escalation": null,
-  "frequency": "Round",
-  "flavor": "Two shots, so close together they sound like one.",
-  "distance": null,
-  "area": null,
-  "target": "Two creatures",
-  "traits": [
-   "projectile",
-   "strike"
-  ],
-  "cost": "2 or 3 AP",
-  "body": [],
-  "blocks": [
-   {
-    "heading": "2 AP",
-    "body": [
-     {
-      "label": "Effect",
-      "text": "You make two [Ranged, Projectile] Weapon Attacks (1A), each against a different creature."
-     }
-    ]
-   },
-   {
-    "heading": "3 AP",
-    "body": [
-     {
-      "label": "Effect",
-      "text": "Evade 1, then as 2 AP."
-     }
-    ]
-   }
-  ],
   "after": [],
   "passive": false
  },
@@ -2600,44 +2016,6 @@
    {
     "label": "Special",
     "text": "This Action isn't Doomed for being Engaged."
-   }
-  ],
-  "blocks": [],
-  "after": [],
-  "passive": false
- },
- "Dread Whisper": {
-  "name": "Dread Whisper",
-  "ranks": null,
-  "escalation": null,
-  "frequency": "Round",
-  "flavor": "It knows your name, and it says what you fear most.",
-  "distance": "Reach",
-  "area": null,
-  "target": "One creature",
-  "traits": [
-   "melee",
-   "power",
-   "strike",
-   "fear"
-  ],
-  "cost": "2 AP",
-  "body": [
-   {
-    "label": "Attack",
-    "text": "Power vs. Ward Defense"
-   },
-   {
-    "label": "Tier 1",
-    "text": "0"
-   },
-   {
-    "label": "Tier 2",
-    "text": "[R] 3 + 1d6 Ps; Dazed 1."
-   },
-   {
-    "label": "Tier 3",
-    "text": "[R] 7 + 1d6 Ps; Dazed 1."
    }
   ],
   "blocks": [],
@@ -3245,71 +2623,6 @@
   "after": [],
   "passive": false
  },
- "Final Verdict": {
-  "name": "Final Verdict",
-  "ranks": null,
-  "escalation": 3,
-  "frequency": "Encounter",
-  "flavor": "You name every sin within reach, and the light answers all at once.",
-  "distance": null,
-  "area": "1 Emanation",
-  "target": "All enemies in the Area",
-  "traits": [
-   "area",
-   "divine",
-   "melee",
-   "signature",
-   "strike",
-   "weapon"
-  ],
-  "cost": "2 AP",
-  "body": [
-   {
-    "label": "Attack",
-    "text": "Signature vs. Armor Defense"
-   },
-   {
-    "label": "Tier 1",
-    "text": "[V] 1[W] + [R] 1d8 Ho"
-   },
-   {
-    "label": "Tier 2",
-    "text": "[V] 1[W] + [Mod] + [R] 2d8 Ho"
-   },
-   {
-    "label": "Tier 3",
-    "text": "[V] 1[W] + [Mod] + [R] 3d8 Ho"
-   },
-   {
-    "label": "Tier 2 or 3",
-    "text": "You roll once and compare the result to each target's AD. Each target you hit is Pushed 1 and sheds Bright light in a 1 Emanation for 1 round. A Bloodied target is Prone instead; a Strained target also gains Bleed [R] 1d6 Ho (Mi/Ap)."
-   }
-  ],
-  "blocks": [],
-  "after": [],
-  "passive": false
- },
- "Finisher": {
-  "name": "Finisher",
-  "ranks": null,
-  "escalation": 3,
-  "frequency": null,
-  "flavor": "A wounded thing runs in a straight line.",
-  "distance": null,
-  "area": null,
-  "target": null,
-  "traits": [],
-  "cost": "Passive",
-  "body": [
-   {
-    "label": "Passive",
-    "text": "While your Escalation is 3 or more, the first [Projectile] Action you make each round that deals damage to a Bloodied or Strained creature deals an extra [V] 1d8 Pi."
-   }
-  ],
-  "blocks": [],
-  "after": [],
-  "passive": true
- },
  "Fire Bolt": {
   "name": "Fire Bolt",
   "ranks": "Fire 1 • Evocation 1",
@@ -3411,27 +2724,6 @@
   "after": [],
   "passive": false
  },
- "Fleet": {
-  "name": "Fleet",
-  "ranks": null,
-  "escalation": 6,
-  "frequency": null,
-  "flavor": "Nothing on this field is as fast as you are now.",
-  "distance": null,
-  "area": null,
-  "target": null,
-  "traits": [],
-  "cost": "Passive",
-  "body": [
-   {
-    "label": "Passive",
-    "text": "Each Evade of yours moves you 1 more square, and your Evades can enter Difficult Terrain."
-   }
-  ],
-  "blocks": [],
-  "after": [],
-  "passive": true
- },
  "Follow-Through": {
   "name": "Follow-Through",
   "ranks": null,
@@ -3447,27 +2739,6 @@
    {
     "label": "Passive",
     "text": "Once per turn, after you get a Tier 2 or 3 on **Feint**, **Grab**, **Shove**, **Trip**, or a **Weapon Technique**, your next [Weapon, Strike] Action this turn against that same target gains **1 Boon** and deals **+3** damage on Tier 2 or 3 (same pool and subtype as the weapon; on a multi-target Action, only to that target). If your next [Weapon, Strike] Action doesn't target that creature, Follow-Through is lost. Basic Attacks that a Weapon Technique gives you don't trigger Follow-Through."
-   }
-  ],
-  "blocks": [],
-  "after": [],
-  "passive": true
- },
- "Font of Mercy": {
-  "name": "Font of Mercy",
-  "ranks": null,
-  "escalation": 1,
-  "frequency": null,
-  "flavor": "Where you kneel, wounds remember how to close.",
-  "distance": null,
-  "area": null,
-  "target": null,
-  "traits": [],
-  "cost": "Passive",
-  "body": [
-   {
-    "label": "Passive",
-    "text": "While your Escalation is 1 or more, when you or an ally within 5 squares of you uses a Rally Point, they heal your Power Modifier + 2 more."
    }
   ],
   "blocks": [],
@@ -3940,43 +3211,6 @@
   "after": [],
   "passive": false
  },
- "Ground Slam": {
-  "name": "Ground Slam",
-  "ranks": null,
-  "escalation": null,
-  "frequency": "Encounter",
-  "flavor": "The ogre brings both fists down, and the ground jumps.",
-  "distance": null,
-  "area": "2 Emanation",
-  "target": "All creatures in the Area",
-  "traits": [
-   "area",
-   "body",
-   "save"
-  ],
-  "cost": "2 AP",
-  "body": [
-   {
-    "label": "Save",
-    "text": "Body"
-   },
-   {
-    "label": "Tier 1",
-    "text": "[V] 10 + 1d8 Bl; Prone."
-   },
-   {
-    "label": "Tier 2",
-    "text": "[V] 6 + 1d6 Bl; Prone."
-   },
-   {
-    "label": "Tier 3",
-    "text": "No effect."
-   }
-  ],
-  "blocks": [],
-  "after": [],
-  "passive": false
- },
  "Guttering Glance": {
   "name": "Guttering Glance",
   "ranks": null,
@@ -4051,51 +3285,6 @@
   "blocks": [],
   "after": [],
   "passive": false
- },
- "Hallowed Dawn": {
-  "name": "Hallowed Dawn",
-  "ranks": null,
-  "escalation": 3,
-  "frequency": "Encounter",
-  "flavor": "Dawn breaks where you stand, and it chooses sides.",
-  "distance": null,
-  "area": "2 Emanation",
-  "target": "All creatures in the Area",
-  "traits": [
-   "area",
-   "divine"
-  ],
-  "cost": "3 AP",
-  "body": [
-   {
-    "label": "Effect",
-    "text": "You and each ally in the Area heal 3d6 + your Power Modifier (4d6 at Stage 2, 6d6 at Stage 3) and end one effect on them that is EoT or has 1 round left. Each enemy in the Area is Pushed 2 away from you, takes 1 Bane on its [Strike] Actions and sheds Bright light in a 1 Emanation for 1 round."
-   }
-  ],
-  "blocks": [],
-  "after": [],
-  "passive": false
- },
- "Hallowed Stance": {
-  "name": "Hallowed Stance",
-  "ranks": null,
-  "escalation": 6,
-  "frequency": null,
-  "flavor": "Your god's light carries you: wherever you are needed, you are already there.",
-  "distance": null,
-  "area": null,
-  "target": null,
-  "traits": [],
-  "cost": "Passive",
-  "body": [
-   {
-    "label": "Passive",
-    "text": "Once on your turn, a [Divine] Action you use gains \"Setup: You Advance 3.\""
-   }
-  ],
-  "blocks": [],
-  "after": [],
-  "passive": true
  },
  "Hammer Then Beak": {
   "name": "Hammer Then Beak",
@@ -4204,27 +3393,6 @@
   "blocks": [],
   "after": [],
   "passive": false
- },
- "Harrying Shots": {
-  "name": "Harrying Shots",
-  "ranks": null,
-  "escalation": 1,
-  "frequency": null,
-  "flavor": "Every arrow says the same thing: not yet.",
-  "distance": null,
-  "area": null,
-  "target": null,
-  "traits": [],
-  "cost": "Passive",
-  "body": [
-   {
-    "label": "Passive",
-    "text": "While your Escalation is 1 or more, the first time each round you deal damage to your Marked Quarry with a [Projectile] Action, they take 1 Bane on [Strike] Actions (EoT)."
-   }
-  ],
-  "blocks": [],
-  "after": [],
-  "passive": true
  },
  "Haul": {
   "name": "Haul",
@@ -4781,66 +3949,6 @@
   "after": [],
   "passive": false
  },
- "Holy Wrath": {
-  "name": "Holy Wrath",
-  "ranks": null,
-  "escalation": null,
-  "frequency": "Encounter",
-  "flavor": "For one blow, your god stops holding back.",
-  "distance": "Weapon",
-  "area": null,
-  "target": "One creature",
-  "traits": [
-   "divine",
-   "strike",
-   "weapon"
-  ],
-  "cost": "2 or 3 AP",
-  "body": [
-   {
-    "label": "Attack",
-    "text": "Arms vs. Armor Defense"
-   }
-  ],
-  "blocks": [
-   {
-    "heading": "2 AP",
-    "body": [
-     {
-      "label": "Tier 1",
-      "text": "[V] 1[W] + [R] 1d8 Ho"
-     },
-     {
-      "label": "Tier 2",
-      "text": "[V] 1[W] + [Mod] + [R] 2d8 Ho"
-     },
-     {
-      "label": "Tier 3",
-      "text": "[V] 1[W] + [Mod] + [R] 3d8 Ho"
-     }
-    ]
-   },
-   {
-    "heading": "3 AP",
-    "body": [
-     {
-      "label": "Tier 1",
-      "text": "[V] 1[W] + [R] 2d8 Ho"
-     },
-     {
-      "label": "Tier 2",
-      "text": "[V] 1[W] + [Mod] + [R] 3d8 Ho"
-     },
-     {
-      "label": "Tier 3",
-      "text": "[V] 1[W] + [Mod] + [R] 4d8 Ho"
-     }
-    ]
-   }
-  ],
-  "after": [],
-  "passive": false
- },
  "Howl": {
   "name": "Howl",
   "ranks": null,
@@ -4874,50 +3982,6 @@
    {
     "label": "Critical",
     "text": "[R] 1d10! Ps."
-   }
-  ],
-  "blocks": [],
-  "after": [],
-  "passive": false
- },
- "Hunter's Edge": {
-  "name": "Hunter's Edge",
-  "ranks": null,
-  "escalation": 2,
-  "frequency": null,
-  "flavor": "You know where it will be before it does.",
-  "distance": null,
-  "area": null,
-  "target": null,
-  "traits": [],
-  "cost": "Passive",
-  "body": [
-   {
-    "label": "Passive",
-    "text": "While your Escalation is 2 or more, your [Projectile] Actions against your Marked Quarry ignore Cover, and the first one each round that deals damage deals an extra [V] 1d4 Pi."
-   }
-  ],
-  "blocks": [],
-  "after": [],
-  "passive": true
- },
- "Hunter's Focus": {
-  "name": "Hunter's Focus",
-  "ranks": null,
-  "escalation": null,
-  "frequency": "Daily",
-  "flavor": "You and the quarry, and nothing else in the world.",
-  "distance": null,
-  "area": null,
-  "target": null,
-  "traits": [
-   "focus"
-  ],
-  "cost": "1 AP",
-  "body": [
-   {
-    "label": "Effect",
-    "text": "For the rest of the encounter, against your Marked Quarry (a new Marked Quarry when you choose one): you gain 1 Boon and are Empowered against them, and you take less damage from each of their Actions, reduced by your **Signature Modifier** (you choose which instance of its damage is reduced)."
    }
   ],
   "blocks": [],
@@ -5125,27 +4189,6 @@
   "after": [],
   "passive": false
  },
- "Killer's Focus": {
-  "name": "Killer's Focus",
-  "ranks": null,
-  "escalation": 1,
-  "frequency": null,
-  "flavor": "First blood is the only blood that matters.",
-  "distance": null,
-  "area": null,
-  "target": null,
-  "traits": [],
-  "cost": "Passive",
-  "body": [
-   {
-    "label": "Passive",
-    "text": "While your Escalation is 1 or more, your first [Projectile, Strike, Weapon] Action each round that deals damage deals an extra [V] 1d6 Pi."
-   }
-  ],
-  "blocks": [],
-  "after": [],
-  "passive": true
- },
  "Kindled Wrath": {
   "name": "Kindled Wrath",
   "ranks": null,
@@ -5329,27 +4372,6 @@
   "blocks": [],
   "after": [],
   "passive": false
- },
- "Lean and Loose": {
-  "name": "Lean and Loose",
-  "ranks": null,
-  "escalation": 2,
-  "frequency": null,
-  "flavor": "A wall is a quiver's best friend: you are out, the arrow is gone, and you are back.",
-  "distance": null,
-  "area": null,
-  "target": null,
-  "traits": [],
-  "cost": "Passive",
-  "body": [
-   {
-    "label": "Passive",
-    "text": "The [[Lean]] Action costs you 0 AP."
-   }
-  ],
-  "blocks": [],
-  "after": [],
-  "passive": true
  },
  "Light Step": {
   "name": "Light Step",
@@ -5559,132 +4581,6 @@
   "after": [],
   "passive": false
  },
- "Mark Quarry": {
-  "name": "Mark Quarry",
-  "ranks": null,
-  "escalation": null,
-  "frequency": "Turn",
-  "flavor": "One name, one face, and the rest of the field goes quiet.",
-  "distance": null,
-  "area": null,
-  "target": "One creature",
-  "traits": [
-   "focus"
-  ],
-  "cost": "0 or 1 AP",
-  "body": [
-   {
-    "label": "Special",
-    "text": "At the start of each encounter, choose one enemy as your Marked Quarry with this Action. You gain 1 Boon on [Projectile, Strike] Actions against them, and those Actions deal [V] [Mod] extra damage (the same subtype as your weapon) on a Tier 1. You can only have one Marked Quarry at a time."
-   }
-  ],
-  "blocks": [
-   {
-    "heading": "0 AP",
-    "body": [
-     {
-      "label": "Effect",
-      "text": "The targeted creature becomes your Marked Quarry: at the start of an encounter, or as a 0R [Focus] when yours died or went Down."
-     }
-    ]
-   },
-   {
-    "heading": "1 AP",
-    "body": [
-     {
-      "label": "Effect",
-      "text": "The targeted creature becomes your Marked Quarry instead of the one you had."
-     }
-    ]
-   }
-  ],
-  "after": [],
-  "passive": false
- },
- "Marked Quarry": {
-  "name": "Marked Quarry",
-  "ranks": null,
-  "escalation": null,
-  "frequency": null,
-  "flavor": "You pick the one, and the world narrows.",
-  "distance": null,
-  "area": null,
-  "target": null,
-  "traits": [],
-  "cost": "Passive",
-  "body": [
-   {
-    "label": "Passive",
-    "text": "At the start of each encounter, choose one enemy as your **Marked Quarry**. You gain 1 Boon on [Projectile, Strike] Actions against them, and those Actions deal [V] [Mod] extra damage (the same subtype as your weapon) on a Tier 1. You can only have one Marked Quarry at a time."
-   }
-  ],
-  "blocks": [],
-  "after": [],
-  "passive": true
- },
- "Marksman's Shot": {
-  "name": "Marksman's Shot",
-  "ranks": null,
-  "escalation": null,
-  "frequency": "Encounter",
-  "flavor": "One shot, carefully placed. Everything after it is easier.",
-  "distance": "Weapon",
-  "area": null,
-  "target": "One creature",
-  "traits": [
-   "ranged",
-   "projectile",
-   "strike",
-   "weapon"
-  ],
-  "cost": "2 AP",
-  "body": [
-   {
-    "label": "Attack",
-    "text": "Arms vs. Armor Defense"
-   },
-   {
-    "label": "Tier 1",
-    "text": "[V] 1[W] + 1d8 Pi"
-   },
-   {
-    "label": "Tier 2",
-    "text": "[V] 1[W] + [Mod] + 2d6 Pi"
-   },
-   {
-    "label": "Tier 3",
-    "text": "[V] 1[W] + [Mod] + 3d6 Pi; Vulnerable 2 (EoT)."
-   },
-   {
-    "label": "Critical",
-    "text": "The target is Blinded (EoT)."
-   }
-  ],
-  "blocks": [],
-  "after": [],
-  "passive": false
- },
- "Mending Light": {
-  "name": "Mending Light",
-  "ranks": null,
-  "escalation": 2,
-  "frequency": null,
-  "flavor": "Light gathers where you stand, and the hurt are drawn to it.",
-  "distance": null,
-  "area": null,
-  "target": null,
-  "traits": [],
-  "cost": "Passive",
-  "body": [
-   {
-    "label": "Passive",
-    "text": "While your Escalation is 2 or more, at the start of each of your turns, you or one ally within 5 squares of you heals twice your Power Modifier + your Stage."
-   }
-  ],
-  "blocks": [],
-  "after": [],
-  "passive": true
- },
  "Mind Needle": {
   "name": "Mind Needle",
   "ranks": "Astral 1 • Evocation 1",
@@ -5772,44 +4668,6 @@
    }
   ],
   "blocks": [],
-  "after": [],
-  "passive": false
- },
- "Miraculous Recovery": {
-  "name": "Miraculous Recovery",
-  "ranks": null,
-  "escalation": null,
-  "frequency": "Daily",
-  "flavor": "You lay both hands on the wound and call in a debt owed to your god.",
-  "distance": "Reach",
-  "area": null,
-  "target": "One [[Willing and Unwilling|willing]] creature",
-  "traits": [
-   "divine",
-   "focus"
-  ],
-  "cost": "2 or 3 AP",
-  "body": [],
-  "blocks": [
-   {
-    "heading": "2 AP",
-    "body": [
-     {
-      "label": "Effect",
-      "text": "The target heals twice what 1 Rally Point would heal, and you end one non-permanent effect of your choice on them."
-     }
-    ]
-   },
-   {
-    "heading": "3 AP",
-    "body": [
-     {
-      "label": "Effect",
-      "text": "As 2 AP, but three times what 1 Rally Point would heal."
-     }
-    ]
-   }
-  ],
   "after": [],
   "passive": false
  },
@@ -6081,75 +4939,6 @@
   "after": [],
   "passive": false
  },
- "One More Arrow": {
-  "name": "One More Arrow",
-  "ranks": null,
-  "escalation": 6,
-  "frequency": null,
-  "flavor": "By now your hands move faster than you can think: there is always one more arrow in the air.",
-  "distance": null,
-  "area": null,
-  "target": null,
-  "traits": [],
-  "cost": "Passive",
-  "body": [
-   {
-    "label": "Passive",
-    "text": "Once on each of your turns, when a [Strike] Action of yours deals [W] on a Tier, it deals 1[W] more to each creature on that Tier."
-   }
-  ],
-  "blocks": [],
-  "after": [],
-  "passive": true
- },
- "Open Season": {
-  "name": "Open Season",
-  "ranks": null,
-  "escalation": 3,
-  "frequency": "Encounter",
-  "flavor": "You call it, and every arrow in the party finds the mark.",
-  "distance": "Weapon",
-  "area": null,
-  "target": "Your Marked Quarry",
-  "traits": [
-   "focus",
-   "ranged",
-   "projectile",
-   "strike",
-   "weapon"
-  ],
-  "cost": "2 AP",
-  "body": [
-   {
-    "label": "Effect",
-    "text": "Make a [Ranged, Projectile] Weapon Attack (1A) against your [[Marked Quarry]]. For 1 round, they are Vulnerable 2, and [Strike] Actions your allies make against them deal an extra [V] 1d6 Pi."
-   }
-  ],
-  "blocks": [],
-  "after": [],
-  "passive": false
- },
- "Opening Shot": {
-  "name": "Opening Shot",
-  "ranks": null,
-  "escalation": 4,
-  "frequency": null,
-  "flavor": "Your arrow staggers the foe, and your ally's blade is already coming.",
-  "distance": null,
-  "area": null,
-  "target": null,
-  "traits": [],
-  "cost": "Passive",
-  "body": [
-   {
-    "label": "Passive",
-    "text": "Once a round, when you get a Tier 3 with a [Ranged, Strike] Action against a creature, one ally who threatens them can spend 1R to make a Basic Attack against them."
-   }
-  ],
-  "blocks": [],
-  "after": [],
-  "passive": true
- },
  "Opportunity Attack": {
   "name": "Opportunity Attack",
   "ranks": null,
@@ -6174,77 +4963,6 @@
    {
     "label": "Effect",
     "text": "Make a [Melee] Basic Attack against the target (without adding [Mod] to its damage)."
-   }
-  ],
-  "blocks": [],
-  "after": [],
-  "passive": false
- },
- "Overhead Smash": {
-  "name": "Overhead Smash",
-  "ranks": null,
-  "escalation": null,
-  "frequency": "Round",
-  "flavor": "Both hands on the club, and the floor cracks under it.",
-  "distance": "Weapon",
-  "area": null,
-  "target": "One creature",
-  "traits": [
-   "melee",
-   "strike",
-   "weapon"
-  ],
-  "cost": "2 AP",
-  "body": [
-   {
-    "label": "Attack",
-    "text": "Arms vs. Armor Defense"
-   },
-   {
-    "label": "Tier 1",
-    "text": "0"
-   },
-   {
-    "label": "Tier 2",
-    "text": "[V] 3 + 1d6 Bl; Pushed 2."
-   },
-   {
-    "label": "Tier 3",
-    "text": "[V] 7 + 1d6 Bl; Pushed 2."
-   },
-   {
-    "label": "Bloodied",
-    "text": "On a Tier 2 or 3, the target is Pushed 1 more."
-   }
-  ],
-  "blocks": [],
-  "after": [],
-  "passive": false
- },
- "Overwatch": {
-  "name": "Overwatch",
-  "ranks": null,
-  "escalation": null,
-  "frequency": "Turn",
-  "flavor": "Nothing moves in your sight without an arrow following it.",
-  "distance": "Weapon",
-  "area": null,
-  "target": "The triggering creature",
-  "traits": [
-   "ranged",
-   "projectile",
-   "strike",
-   "weapon"
-  ],
-  "cost": "1R",
-  "body": [
-   {
-    "label": "Trigger",
-    "text": "An enemy within 10 squares moves closer to you or to an ally."
-   },
-   {
-    "label": "Effect",
-    "text": "Make a [Ranged, Projectile] Weapon Attack (1A) against the triggering creature. On a Tier 2 or 3, it is Hindered (EoT); on a Critical, it is also Pushed 2."
    }
   ],
   "blocks": [],
@@ -6376,32 +5094,6 @@
    {
     "label": "Effect",
     "text": "For 1 round, or until you take this shot or go Down: when an enemy you can target would enter or leave a square of the Area with a [Move] Action or an Evade, or would use a [Ranged] or [Spell] Action in the Area, you can make a Ranged Basic Attack against them first (0 AP, a Linked Action; it isn't a Reaction). On a Tier 2 or 3, a moving target stops in the square they are in; any other Action takes 1 Bane (Pressure)."
-   }
-  ],
-  "blocks": [],
-  "after": [],
-  "passive": false
- },
- "Pinning Shot": {
-  "name": "Pinning Shot",
-  "ranks": null,
-  "escalation": null,
-  "frequency": "Encounter",
-  "flavor": "You pin their foot to the ground with an arrow.",
-  "distance": "Weapon",
-  "area": null,
-  "target": "One creature",
-  "traits": [
-   "ranged",
-   "projectile",
-   "strike",
-   "weapon"
-  ],
-  "cost": "1 AP",
-  "body": [
-   {
-    "label": "Effect",
-    "text": "Make a [Ranged] Weapon Attack (1A). On a Tier 2 or 3, the target is Immobilized (EoT)."
    }
   ],
   "blocks": [],
@@ -6711,66 +5403,6 @@
   "after": [],
   "passive": false
  },
- "Radiant Zeal": {
-  "name": "Radiant Zeal",
-  "ranks": null,
-  "escalation": 1,
-  "frequency": null,
-  "flavor": "The longer the fight, the brighter you burn.",
-  "distance": null,
-  "area": null,
-  "target": null,
-  "traits": [],
-  "cost": "Passive",
-  "body": [
-   {
-    "label": "Passive",
-    "text": "While your Escalation is 1 or more, the first [Strike] Action you make each round that deals damage deals an extra [R] 1d6 Ho."
-   }
-  ],
-  "blocks": [],
-  "after": [],
-  "passive": true
- },
- "Rain of Arrows": {
-  "name": "Rain of Arrows",
-  "ranks": null,
-  "escalation": null,
-  "frequency": "Daily",
-  "flavor": "Arrows fall from nothing, again and again, until the ground is gone.",
-  "distance": "Your weapon's maximum range",
-  "area": "3 Emanation",
-  "target": "All enemies in the Area",
-  "traits": [
-   "area",
-   "ranged",
-   "save",
-   "projectile",
-   "weapon"
-  ],
-  "cost": "2 AP",
-  "body": [
-   {
-    "label": "Save",
-    "text": "Instinct"
-   },
-   {
-    "label": "Tier 1",
-    "text": "[V] 2d8 + [Mod] Pi; Prone."
-   },
-   {
-    "label": "Tier 2",
-    "text": "[V] 2d6 + [Mod] Pi"
-   },
-   {
-    "label": "Tier 3",
-    "text": "[V] 1d6 Pi"
-   }
-  ],
-  "blocks": [],
-  "after": [],
-  "passive": false
- },
  "Raise Shield": {
   "name": "Raise Shield",
   "ranks": null,
@@ -6788,27 +5420,6 @@
    {
     "label": "Effect",
     "text": "You gain a bonus to Armor Defense (Item) equal to your shield's Shield value for 1 round. It ends early if you stop wielding the shield."
-   }
-  ],
-  "blocks": [],
-  "after": [],
-  "passive": false
- },
- "Rally the Tribe": {
-  "name": "Rally the Tribe",
-  "ranks": null,
-  "escalation": 4,
-  "frequency": "Round",
-  "flavor": "One bellow, and the whole tribe fights harder.",
-  "distance": null,
-  "area": "5 Emanation",
-  "target": "Allies within 5 squares",
-  "traits": [],
-  "cost": "1 AP",
-  "body": [
-   {
-    "label": "Effect",
-    "text": "Allies within 5 squares gain 1 Boon (Support) on their next [Weapon] Action."
    }
   ],
   "blocks": [],
@@ -6904,44 +5515,6 @@
    {
     "label": "Effect",
     "text": "[R] 2 + 1d6! Ho, and the target is Pressed 1 (EoT)."
-   }
-  ],
-  "blocks": [],
-  "after": [],
-  "passive": false
- },
- "Reckoning": {
-  "name": "Reckoning",
-  "ranks": null,
-  "escalation": 6,
-  "frequency": "Encounter",
-  "flavor": "You stride among your foes, and your god's light breaks from you and throws them back.",
-  "distance": null,
-  "area": "2 Emanation",
-  "target": "All enemies in the Area",
-  "traits": [
-   "power",
-   "save",
-   "area",
-   "divine"
-  ],
-  "cost": "0 AP",
-  "body": [
-   {
-    "label": "Setup",
-    "text": "You Advance."
-   },
-   {
-    "label": "Effect",
-    "text": "Each target is Pushed 2."
-   },
-   {
-    "label": "Save",
-    "text": "Appeal"
-   },
-   {
-    "label": "Tier 1 or 2",
-    "text": "Daunted of you (1 round)."
    }
   ],
   "blocks": [],
@@ -7340,55 +5913,6 @@
   "after": [],
   "passive": false
  },
- "Rolling Shot": {
-  "name": "Rolling Shot",
-  "ranks": null,
-  "escalation": null,
-  "frequency": "Round",
-  "flavor": "You keep moving, and the shot rides along with the motion.",
-  "distance": "Weapon",
-  "area": null,
-  "target": "One creature",
-  "traits": [
-   "ranged",
-   "projectile",
-   "strike",
-   "weapon"
-  ],
-  "cost": "1, 2 or 3 AP",
-  "body": [],
-  "blocks": [
-   {
-    "heading": "1 AP",
-    "body": [
-     {
-      "label": "Effect",
-      "text": "Evade 1, then make a [Ranged, Projectile] Weapon Attack (1A)."
-     }
-    ]
-   },
-   {
-    "heading": "2 AP",
-    "body": [
-     {
-      "label": "Effect",
-      "text": "Evade 2, then make a [Ranged, Projectile] Weapon Attack (1A) that deals an extra [V] 1d6 Pi."
-     }
-    ]
-   },
-   {
-    "heading": "3 AP",
-    "body": [
-     {
-      "label": "Effect",
-      "text": "Evade 3, then make a [Ranged, Projectile] Weapon Attack (1A) that deals an extra [V] 2d6 Pi."
-     }
-    ]
-   }
-  ],
-  "after": [],
-  "passive": false
- },
  "Root Anchor": {
   "name": "Root Anchor",
   "ranks": "Nature 1 • Abjuration 1",
@@ -7488,85 +6012,6 @@
    }
   ],
   "passive": false
- },
- "Roving Judgment": {
-  "name": "Roving Judgment",
-  "ranks": null,
-  "escalation": 2,
-  "frequency": null,
-  "flavor": "Your eye passes from one guilty foe to the next, and your god's attention follows it.",
-  "distance": null,
-  "area": null,
-  "target": null,
-  "traits": [],
-  "cost": "Passive",
-  "body": [
-   {
-    "label": "Passive",
-    "text": "The 1 AP use of Judge costs you 0 AP."
-   }
-  ],
-  "blocks": [],
-  "after": [],
-  "passive": true
- },
- "Rusty Knife": {
-  "name": "Rusty Knife",
-  "ranks": null,
-  "escalation": null,
-  "frequency": "At-will",
-  "flavor": "A notched blade, quick and dirty.",
-  "distance": "Weapon",
-  "area": null,
-  "target": "One creature",
-  "traits": [
-   "melee",
-   "strike",
-   "weapon"
-  ],
-  "cost": "1 AP",
-  "body": [
-   {
-    "label": "Attack",
-    "text": "Arms vs. Armor Defense"
-   },
-   {
-    "label": "Tier 1",
-    "text": "0"
-   },
-   {
-    "label": "Tier 2",
-    "text": "[V] 1d4 Pi"
-   },
-   {
-    "label": "Tier 3",
-    "text": "[V] 1 + 1d4 Pi"
-   }
-  ],
-  "blocks": [],
-  "after": [],
-  "passive": false
- },
- "Searing Blows": {
-  "name": "Searing Blows",
-  "ranks": null,
-  "escalation": 2,
-  "frequency": null,
-  "flavor": "Every blow you land leaves a little of the light behind.",
-  "distance": null,
-  "area": null,
-  "target": null,
-  "traits": [],
-  "cost": "Passive",
-  "body": [
-   {
-    "label": "Passive",
-    "text": "While your Escalation is 2 or more, your [Strike] Actions that deal damage deal an extra [R] 2 Ho."
-   }
-  ],
-  "blocks": [],
-  "after": [],
-  "passive": true
  },
  "Searing Cut": {
   "name": "Searing Cut",
@@ -7879,27 +6324,6 @@
   "blocks": [],
   "after": [],
   "passive": false
- },
- "Sharpshooter": {
-  "name": "Sharpshooter",
-  "ranks": null,
-  "escalation": null,
-  "frequency": null,
-  "flavor": "You were made for the shot no one else would take.",
-  "distance": null,
-  "area": null,
-  "target": null,
-  "traits": [],
-  "cost": "Passive",
-  "body": [
-   {
-    "label": "Passive",
-    "text": "Choose your Hallmark Action: **Double Shot** or **Rolling Shot**. Choose one [[Projectile]] weapon, such as a bow or a crossbow: you start with **3 Mastery** with it. Your [Projectile] Actions don't take the Bane for targeting a creature Engaged with a creature other than you."
-   }
-  ],
-  "blocks": [],
-  "after": [],
-  "passive": true
  },
  "Shatter Spear": {
   "name": "Shatter Spear",
@@ -8507,27 +6931,6 @@
   "after": [],
   "passive": false
  },
- "Staggering Shot": {
-  "name": "Staggering Shot",
-  "ranks": null,
-  "escalation": 3,
-  "frequency": null,
-  "flavor": "The bolt knocks the wind out of them.",
-  "distance": null,
-  "area": null,
-  "target": null,
-  "traits": [],
-  "cost": "Passive",
-  "body": [
-   {
-    "label": "Passive",
-    "text": "While your Escalation is 3 or more, the first time each round you deal damage to your Marked Quarry with a [Projectile] Action, they are Dazed 1 and Hindered (EoT)."
-   }
-  ],
-  "blocks": [],
-  "after": [],
-  "passive": true
- },
  "Stand": {
   "name": "Stand",
   "ranks": null,
@@ -8902,27 +7305,6 @@
   "blocks": [],
   "after": [],
   "passive": false
- },
- "Sure Step": {
-  "name": "Sure Step",
-  "ranks": null,
-  "escalation": 2,
-  "frequency": null,
-  "flavor": "Loose, step, and let them wonder where the next one comes from.",
-  "distance": null,
-  "area": null,
-  "target": null,
-  "traits": [],
-  "cost": "Passive",
-  "body": [
-   {
-    "label": "Passive",
-    "text": "While your Escalation is 2 or more, once a round, when you deal damage to your Marked Quarry with a [Projectile] Action, you can Evade 1."
-   }
-  ],
-  "blocks": [],
-  "after": [],
-  "passive": true
  },
  "Sweep the Legs": {
   "name": "Sweep the Legs",
@@ -9373,27 +7755,6 @@
   "after": [],
   "passive": false
  },
- "Tireless Vigil": {
-  "name": "Tireless Vigil",
-  "ranks": null,
-  "escalation": 4,
-  "frequency": null,
-  "flavor": "The longer the fight lasts, the less escapes you: your guard is on two allies at once.",
-  "distance": null,
-  "area": null,
-  "target": null,
-  "traits": [],
-  "cost": "Passive",
-  "body": [
-   {
-    "label": "Passive",
-    "text": "When you regain AP, you also gain 1 AP that pays only for [Divine] Reactions. If you haven't spent it when your next turn starts, you lose it."
-   }
-  ],
-  "blocks": [],
-  "after": [],
-  "passive": true
- },
  "Trip": {
   "name": "Trip",
   "ranks": null,
@@ -9515,32 +7876,6 @@
   "after": [],
   "passive": false
  },
- "Twin Shot": {
-  "name": "Twin Shot",
-  "ranks": null,
-  "escalation": null,
-  "frequency": "Encounter",
-  "flavor": "Two arrows, one motion, two answers.",
-  "distance": "Weapon",
-  "area": null,
-  "target": "Two creatures",
-  "traits": [
-   "ranged",
-   "projectile",
-   "strike",
-   "weapon"
-  ],
-  "cost": "1 AP",
-  "body": [
-   {
-    "label": "Effect",
-    "text": "Make one [Ranged, Projectile] Weapon Attack (1A) and compare its result to two different creatures no more than 5 squares apart. It deals an extra [V] 1d6 Pi to each of them."
-   }
-  ],
-  "blocks": [],
-  "after": [],
-  "passive": false
- },
  "Twin Sigils": {
   "name": "Twin Sigils",
   "ranks": "Astral 1 • Conjuration 1",
@@ -9631,27 +7966,6 @@
    {
     "label": "Passive",
     "text": "Once an encounter, after you resolve a spell you Overcast or Overreached, or a [Spell] Action that damaged 2 or more enemies, your Escalation increases by 1."
-   }
-  ],
-  "blocks": [],
-  "after": [],
-  "passive": true
- },
- "Vanish": {
-  "name": "Vanish",
-  "ranks": null,
-  "escalation": 1,
-  "frequency": null,
-  "flavor": "They reach for you, and you are already somewhere else.",
-  "distance": null,
-  "area": null,
-  "target": null,
-  "traits": [],
-  "cost": "Passive",
-  "body": [
-   {
-    "label": "Passive",
-    "text": "While your Escalation is 1 or more, you have the **Vanish** Reaction (0R, Round). **Interrupt:** An enemy would enter a square adjacent to you during a Move Action. You can Evade 1."
    }
   ],
   "blocks": [],
@@ -9874,27 +8188,6 @@
   ],
   "after": [],
   "passive": false
- },
- "Weight of Judgment": {
-  "name": "Weight of Judgment",
-  "ranks": null,
-  "escalation": 4,
-  "frequency": null,
-  "flavor": "Your judgment hangs on your foe like a chain, and its steps drag.",
-  "distance": null,
-  "area": null,
-  "target": null,
-  "traits": [],
-  "cost": "Passive",
-  "body": [
-   {
-    "label": "Passive",
-    "text": "A creature Judged by you has their Speed reduced by 2 (to a minimum of 1)."
-   }
-  ],
-  "blocks": [],
-  "after": [],
-  "passive": true
  },
  "Wind Ward": {
   "name": "Wind Ward",

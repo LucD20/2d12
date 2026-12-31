@@ -25,9 +25,9 @@ console.log("another creature now alone at that initiative does not end it (v0.0
 console.log("--- the rest");
 const T = src("module/twod12.mjs");
 console.log("an NPC Down on more Nonlethal falls Unconscious; equal, the GM picks:", T.includes('else if (s.nonlethal > s.lethal) want = "unconscious";') && T.includes('options: [{ k: "dead", l: "It dies" }, { k: "unconscious", l: "It falls Unconscious" }]'));
-const C = await import(ROOTURL + "tools/content.mjs");
-const avenge = [...C.docs, ...C.actors.flatMap(a => a.items ?? []), ...C.OLD_CLASS_DOCS].find(x => x.name === "Avenge Kin");   // the Bestiary's rebuild (2026-11-25): the old Orc Warrior's cards left the packs; OLD_CLASS_DOCS keeps them for this machinery
-console.log("Avenge Kin offered by itself:", JSON.stringify(avenge?.system?.trigger ?? null), "(an old card: no trigger since v0.0.771)");
+const C = await import(ROOTURL + "tools/tests/_made-up.mjs");
+const avenge = [...C.docs, ...C.actors.flatMap(a => a.items ?? []), ...C.MADE_UP_MORE].find(x => x.name === "Test Card 04");   // the Bestiary's rebuild (2026-11-25): the old Orc Warrior's cards left the packs; MADE_UP_MORE keeps them for this machinery
+console.log("Test Card 04 offered by itself:", JSON.stringify(avenge?.system?.trigger ?? null), "(an old card: no trigger since v0.0.771)");
 // the Bestiary's rebuild (2026-11-25; book: "No NPC has Escalation"): the Elite rank no longer turns Escalation on
 console.log("the Elite rank no longer turns Escalation on (leaving it turns it off):", src("module/actor-sheets.mjs").includes('esc = s.role === "elite" ? { "system.useEscalation": false } : {}'));
 console.log("v0.0.665: the Builder's turn budget and its notes are gone (Chapter 14 prices no Action):", !src("templates/actor-sheet-pc.hbs").includes("nb-rules") && !src("module/pcsheet.mjs").includes("bestTurn("));
@@ -48,7 +48,7 @@ console.log("(19) an Elite's Extreme Modifier counts as High:", NB.cvSteps("elit
 const EX = await import(ROOTURL + "module/explode.mjs");
 console.log("(11) v0.0.523: the Empowered die explodes for every creature (a Minor enemy's too):", !("minorNpc" in EX), src("module/explode.mjs").includes("const formula = EMPOWERED_FORMULA;"), EX.EMPOWERED_FORMULA, "| no rank-based explode left in the system:", !("npcDieExplodes" in (await import(ROOTURL + "module/roundrules.mjs"))), !src("module/actions.mjs").includes("minorNpc"), !src("module/inline.mjs").includes("minorNpc"));
 console.log("(3) no Guard from unspent AP for an NPC (v0.0.535: for no creature):", src("module/combat.mjs").includes("  const guard = 0;"));
-console.log("(8) the Ogre is Large:", C.actors.find(a => a.name === "Ogre Chieftain")?.system?.size, "| (29) Rally the Tribe's traits:", JSON.stringify(C.actors.flatMap(a => a.items ?? []).find(x => x.name === "Rally the Tribe")?.system?.traits ?? []));
+console.log("(8) the Ogre is Large:", C.actors.find(a => a.name === "Ogre Chieftain")?.system?.size, "| (29) Test Card 95's traits:", JSON.stringify(C.actors.flatMap(a => a.items ?? []).find(x => x.name === "Test Card 95")?.system?.traits ?? []));
 
 console.log("--- v0.0.436: half a step or less counts as none (Lucas: \"round within half a step\")");
 console.log("a Standard at -0.5:", NB.cvWithSteps("standard", 100, -0.5), "| +0.5:", NB.cvWithSteps("standard", 100, 0.5), "| -1:", NB.cvWithSteps("standard", 100, -1), "| an Elite at +1.5:", NB.cvWithSteps("elite", 200, 1.5));
