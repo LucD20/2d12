@@ -36,7 +36,7 @@ const rolled = r => r.text.split("Fire Bolt At-will").pop().match(/([−+]\d) Bo
 let r;
 
 console.log("--- 1. A spell with a roll");
-r = await go("Fire Bolt", 1); check("Tier 1: 1 Bane on its roll", r.offered && rolled(r) === "−1" && /Eclipse \(Banes\) \(Pressure\)/.test(r.text) && !r.effs.length, show(r));
+r = await go("Fire Bolt", 1); check("Tier 1: 1 Bane on its roll", r.offered && rolled(r) === "−1" && /Thrown Off \(Banes\) \(Pressure\)/.test(r.text) && !r.effs.length, show(r));
 check("the report doesn't call it a miss", /Fire Bolt goes on/.test(r.text) && !/missed|no hit/.test(r.text), show(r));
 r = await go("Fire Bolt", 2); check("Tier 2, no stretches: 2 Banes, and nothing to cancel", rolled(r) === "−2" && !/stretches cancelled/i.test(r.text) && !r.effs.length, show(r));
 r = await go("Fire Bolt", 2, { over: ["carry"] }); check("Tier 2, Overcast: 1 Bane, its stretches cancelled, their Surge spent, the card says so", rolled(r) === "−1" && r.surge === 1 && /cancelled \(Carry\)/.test(JSON.stringify(r.mine?.overcast ?? "")) && /goes on without its Overcast stretches/.test(r.text) && !stopped(r), show(r));

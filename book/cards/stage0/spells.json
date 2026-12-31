@@ -1247,7 +1247,7 @@
       "surge": 1,
       "text": "on a Tier 1 or 2, each affected creature's next Save before the end of their next turn takes 1 Bane (Pressure).",
       "tiers": [1, 2],
-      "gives": "@Effect[{{fx:False Omen (Bane)}}|who:targets]{1 Bane (Pressure)}"
+      "gives": "@Boon[-1|bb:pressure|next:save]{1 Bane (Pressure)}"
      }
     ]
    },
@@ -1405,8 +1405,8 @@
      "t3": "disrupt"
     },
     "version": {
-     "x1": "The spell still happens, but its roll takes @Effect[{{fx:Eclipse (Banes)}}|who:targets|value:1|when:action:rolls]{1 Bane} (Pressure), or its targets gain 1 Boon on their Saves against it. If the spell has no roll and no Save, the target is @Condition[riled|value:1|rounds:1|when:not action:rolls].",
-     "x2": "Cancel all Overcast stretches on the spell (their Surge is still spent; if cancelling Carry puts a target outside the spell's base Distance, the spell is disrupted). Also, the spell's roll takes @Effect[{{fx:Eclipse (Banes)}}|who:targets|value:1|when:action:rolls,action:overcast]{1 Bane} (Pressure), or its targets gain 1 Boon on their Saves against it (@Effect[{{fx:Eclipse (Banes)}}|who:targets|value:2|when:action:rolls,not action:overcast]{2 instead} if it had no Overcast stretches); if it has no roll and no Save, the target is @Condition[dazed|value:1|when:not action:rolls]."
+     "x1": "The spell still happens, but its roll takes @Effect[{{fx:Thrown Off (Banes)}}|who:targets|value:1|when:action:rolls]{1 Bane} (Pressure), or its targets gain 1 Boon on their Saves against it. If the spell has no roll and no Save, the target is @Condition[riled|value:1|rounds:1|when:not action:rolls].",
+     "x2": "Cancel all Overcast stretches on the spell (their Surge is still spent; if cancelling Carry puts a target outside the spell's base Distance, the spell is disrupted). Also, the spell's roll takes @Effect[{{fx:Thrown Off (Banes)}}|who:targets|value:1|when:action:rolls,action:overcast]{1 Bane} (Pressure), or its targets gain 1 Boon on their Saves against it (@Effect[{{fx:Thrown Off (Banes)}}|who:targets|value:2|when:action:rolls,not action:overcast]{2 instead} if it had no Overcast stretches); if it has no roll and no Save, the target is @Condition[dazed|value:1|when:not action:rolls]."
     },
     "trigger": {
      "moment": "actionUse",
@@ -1476,7 +1476,7 @@
     "reactsTo": "target",
     "heldLess": 8,
     "version": {
-     "after": "@Pause[After the damage] @Condition[winded|value:1|rounds:1|down:no]{Winded 1 (1 round)}"
+     "after": "@Pause[After the damage] @Condition[winded|value:1|rounds:1|when:not target:becomes:down]{Winded 1 (1 round)}"
     }
    }
   },
@@ -1527,7 +1527,9 @@
     "stretches": [
      {
       "surge": 1,
-      "text": "on a Tier 2, the Strike takes 2 Banes (Pressure) instead of 1."
+      "text": "on a Tier 2, the Strike takes 2 Banes (Pressure) instead of 1.",
+      "tiers": [2],
+      "gives": "@Effect[{{fx:Thrown Off (Banes)}}|who:targets|value:2]{2 Banes (Pressure)}"
      }
     ]
    },
@@ -1535,7 +1537,11 @@
     "img": "icons/svg/mystery-man.svg",
     "folder": "Spells",
     "automation": "silver",
-    "automationNote": "offered by itself when an enemy uses a [Strike] Action against you or an ally (held); its 1 Surge and the Mind Save. By hand: each Tier's result on the Strike. Its Overcast (not at Affinity 1); by hand: its own stretch.",
+    "automationNote": "offered by itself when an enemy uses a [Strike] Action against you or an ally (held); its 1 Surge and the Mind Save; on a Tier 2, the Strike's Bane (2 with its Overcast; not at Affinity 1). By hand: the Tier 1's Evade, or its disruption; its button gives the 2 Banes.",
+    "version": {
+     "x1": "The target must @Move[evade|distance:1] into an unoccupied square of your choice that they can enter (not Hazardous Terrain or a Deadly Hazard). If there is none, if they can't Evade, or if no target of the Strike is still within its Distance and Line of Effect, the Strike is disrupted; otherwise the Strike takes @Effect[{{fx:Thrown Off (Banes)}}|who:targets|value:2]{2 Banes (Pressure)}.",
+     "x2": "The Strike takes @Effect[{{fx:Thrown Off (Banes)}}|who:targets|value:1]{1 Bane (Pressure)}."
+    },
     "trigger": {
      "moment": "actionUse",
      "when": [

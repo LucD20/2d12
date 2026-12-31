@@ -165,7 +165,7 @@ cell("changesAction: useOption", change({ what: "useOption", options: ["unfailin
 cell("changesAction: distance", change({ what: "distance", plus: 1 }), W3((s, n) => both(s, n, it => HK.actionChangesFor(s.me, it).distance.length)));
 cell("changesAction: traits", change({ what: "traits", gains: ["fear"] }), W3((s, n) => both(s, n, it => HK.actionChangesFor(s.me, it).traits.length)));
 cell("changesAction: chargeLine", change({ what: "chargeLine", minSquares: 2 }), W3((s, n) => both(s, n, it => HK.chargeLineFor(s.me, it).min)));
-cell("changesAction: toll", change({ what: "toll", ap: 1, orSquares: 1 }), W3((s, n) => Promise.all(["advance", "charge", "safeMovement"].map(k => each(s, n, () => !!HK.tollFor(s.me, { traits: k === "safeMovement" ? [] : ["move"], basicKey: k }))))));
+cell("changesAction: toll", change({ what: "toll", dice: "1d6", orSquares: 1 }), W3((s, n) => Promise.all(["advance", "charge", "safeMovement"].map(k => each(s, n, () => !!HK.tollFor(s.me, { traits: k === "safeMovement" ? [] : ["move"], basicKey: k }))))));
 cell("changesAction: evadeSquares", change({ what: "evadeSquares", squares: 1 }), W3((s, n) => [each(s, n, () => HK.evadeBonus(s.me) > 0)]));
 cell("changesAction: actionText", change({ what: "actionText", effectsText: "x" }), W3((s, n) => { const a = acts(s, n); return [a.via, a.cut, a.step, a.parry].map(it => nums(A.talentModsFor(s.me, it).map(x => x.talent))); }));
 cell("changesAction: actionLine", change({ what: "actionLine", cardLine: "strainedBefore", extraDice: 1, extraDiceTier: 2 }), W3((s, n) => { const a = acts(s, n); return [[a.via, null], [a.cut, a.dirk], [a.step, null], [a.parry, null]].map(([it, w]) => nums(HK.actionLineRules(s.me, it, w).map(x => x.item.name))); }));

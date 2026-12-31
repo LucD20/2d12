@@ -53,9 +53,9 @@ check("its damage cut goes with it", !said({ takesTarget: true, heldLess: 3 }, "
 check("a stretch's cut needs the card's own", said({ overcast: { school: [], stretches: [{ surge: 1, heldLess: 8 }] } }, "heldLess").length === 1);
 
 const AF = await K.mod("aftersteps"), step = o => AF.stepSentence(AF.parseAfter(`@Condition[winded|value:1${o}]`)[0]);
-check("a step's \"only\": Down, not Down, always", /if the target goes Down/.test(step("|down:yes")) && /if the target isn't Down/.test(step("|down:no")) && !/Down/.test(step("")), [step("|down:yes"), step("|down:no"), step("")]);
+check("a step's \"only\": Down, not Down, always", /if the target goes Down/.test(step("|when:target:becomes:down")) && /if the target isn't Down/.test(step("|when:not target:becomes:down")) && !/Down/.test(step("")), [step("|when:target:becomes:down"), step("|when:not target:becomes:down"), step("")]);
 const NR = await K.mod("noroll");
-check("a step runs by itself with nothing to choose", NR.runsItself(["@Condition[winded|down:no]", "@Effect[x|who:targets]"]) && !NR.runsItself(["@Move[slid|distance:1]"]) && !NR.runsItself(["@Guard[rally]"]) && !NR.runsItself(["@Condition[winded|who:pick]"]) && !NR.runsItself([]));
+check("a step runs by itself with nothing to choose", NR.runsItself(["@Condition[winded|when:not target:becomes:down]", "@Effect[x|who:targets]"]) && !NR.runsItself(["@Move[slid|distance:1]"]) && !NR.runsItself(["@Guard[rally]"]) && !NR.runsItself(["@Condition[winded|who:pick]"]) && !NR.runsItself([]));
 const html = RX.reactionHtml({ ...base, takesTarget: true, heldLess: 3 });
 check("the sheet's lines", /the Action targets you instead of them/.test(html) && /its damage to you is 3 less/.test(html), html.replace(/<[^>]+>/g, " ").slice(0, 900));
 check("none when off", !/instead of them/.test(RX.reactionHtml({ ...base, takesTarget: false })));

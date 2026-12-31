@@ -53,15 +53,12 @@ Columns: **today's sentence** (`sentence`, what the editor and the roll dialog's
 | Winded r1 | Body and Instinct are 1 lower (times its value), for everything they set. | Body and Instinct are 1 lower (times its value), for everything they set. Lasts until removed. | none (it works or does nothing, silently) | as today (renames only) | as today |
 | Afterglow r1 | Sheds Bright light in a 2 Emanation and Dim light 2 squares further. | Sheds Bright light in a 2 Emanation and Dim light 2 squares further. Is Vulnerable 1. Lasts 1 round. | none (it works or does nothing, silently) | **proposal:** They shed Bright light in a 2 Emanation and Dim light 2 squares further. | as today |
 | Afterglow r2 | Is Vulnerable 1. | (same card) | none (it works or does nothing, silently) | **proposal:** They are Vulnerable 1. | as today |
-| Boss Punch (Boon) r1 | Their next Roll with [Strike] Actions against the target: 1 Boon (times its value). | Their next Roll with [Strike] Actions against the target: 1 Boon (times its value). Lasts until the end of their turn, or until they use a [Strike] Action. | n/a chip: Strike | **proposal:** Their [Strike] Actions against Goblin A: 1 Boon times its value, on their next roll only. | **proposal:** n/a: "only against Goblin A" (on an item: "against the creature it is aimed at") |
 | Cinder Mantle (Guard) r1 | Grants Guard equal to 2 + the origin's Power Modifier. | Grants Guard equal to 2 + the origin's Power Modifier. Lasts 1 round, or until they gain a higher Guard. | none (it works or does nothing, silently) | **proposal:** They gain Guard equal to 2 + the origin's Power Modifier. | as today (v0.1.31: an Effect of its own) |
 | Cinder Mantle r1 | Has Resist N Fire, N equal to 2 + the origin's Power Modifier. | Has Resist N Fire, N equal to 2 + the origin's Power Modifier. Lasts 1 round. | none (it works or does nothing, silently) | **proposal:** They have Resist N Fire, N equal to 2 + the origin's Power Modifier. | as today |
-| Feint (Boon) r1 | Their Rolls with [Strike] Actions against the target: 1 Boon (times its value). | Their Rolls with [Strike] Actions against the target: 1 Boon (times its value). Lasts until the end of their turn, or until they use a [Strike] Action. | n/a chip: Strike | **proposal:** Their [Strike] Actions against Goblin A: 1 Boon times its value. | **proposal:** n/a on each other target's line: "only against Goblin A" |
 | Feinted (Critical) r1 | Can't use Reactions triggered by Nari. | Can't use Reactions triggered by Nari. Lasts until the end of their turn. | none (it works or does nothing, silently) | **proposal:** They can't use Reactions triggered by Nari. | as today |
 | Heckle (Doomed) r1 | Their Rolls against the target: Doomed. | Their Rolls against the target: Doomed. Lasts until the end of their turn, or until they use an [Any roll] Action. | none (it works or does nothing, silently) | **proposal:** Their Rolls against Goblin A are Doomed. | **proposal:** n/a: "only against Goblin A" |
 | Hide (Tier 3) r1 | Their Rolls with Actions that are [Seek] or [Point out] against Nari: 1 Bane. | Their Rolls with Actions that are [Seek] or [Point out] against Nari: 1 Bane. Lasts 1 round. | n/a chip: it only counts against the creature it came from | **proposal:** Their Seek and Point Out against Nari: 1 Bane (on Nari's line only). | **proposal:** n/a: "only their Seek or Point Out"; on another target's line: "only against Nari" |
 | Light Step r1 | They ignore Difficult Terrain with their Advance, and their Advance doesn't trigger enemies' Reactions. | They ignore Difficult Terrain with their Advance, and their Advance doesn't trigger enemies' Reactions. Lasts until the end of their turn. | none (it works or does nothing, silently) | as today (the audit of 2026-12-27, F2-006: its Advances only) | as today |
-| Needling Word (Boon) r1 | Their Rolls with [Weapon] Actions against the target: 1 Boon (times its value). | Their Rolls with [Weapon] Actions against the target: 1 Boon (times its value). Lasts until the end of their turn, or until they use a [Weapon] Action. | n/a chip: Weapon | **proposal:** Their [Weapon] Actions against Goblin A: 1 Boon times its value. | **proposal:** n/a: "only against Goblin A" |
 | Never the Same Way Twice r1 | Its Actions don't trigger enemies' Reactions. | Its Actions don't trigger enemies' Reactions. Lasts until the end of their turn, or until they have used any Action (it lasts through that Action). | none (it works or does nothing, silently) | **proposal:** Their Actions don't trigger enemies' Reactions. | as today |
 | Quick Study (Lowest Defense) r1 | The Action rolls against Goblin A's lowest Defense instead of its own. | (same card) | none (v0.0.976: added after the freeze, Quick Study) | **proposal:** Their Action rolls against the lowest Defense of Goblin A. | as today |
 | Quick Study r1 | When it rolls a Tier 2 or 3 on Assess: it gains Quick Study (Lowest Defense) against that target. | (same card) | none (v0.0.976: added after the freeze, Quick Study) | **proposal:** When they roll a Tier 2 or 3 on Assess: they gain Quick Study (Lowest Defense) against that target. | as today |
@@ -213,18 +210,17 @@ Columns: **today's sentence** (`sentence`, what the editor and the roll dialog's
 | Veiled Cast r1 | Their [Spell] Actions gain [Subtle], with a spell whose Circle is the value or lower. | Their [Spell] Actions gain [Subtle], with a spell whose Circle is the value or lower. | none (it works or does nothing, silently) | as today (v0.1.31: a new Action's Effect, added after the freeze) | as today |
 | Veiled Cast r2 | Their [Spell] Actions whose Circle is the value or lower, not [Save]: 1 Boon. | Their [Spell] Actions whose Circle is the value or lower, not [Save]: 1 Boon. | none (it works or does nothing, silently) | as today (v0.1.31: a new Action's Effect, added after the freeze) | as today |
 | Veiled Cast r3 | Saves against their [Spell] Actions whose Circle is the value or lower: 1 Bane (Pressure). | Saves against their [Spell] Actions whose Circle is the value or lower: 1 Bane (Pressure). | none (it works or does nothing, silently) | as today (v0.1.31: a new Action's Effect, added after the freeze) | as today |
-| Eclipse (Banes) r1 | Their [Spell] Actions, not [Save]: 1 Bane (Pressure) times its value. | Their [Spell] Actions, not [Save]: 1 Bane (Pressure) times its value. | none (it works or does nothing, silently) | as today (v0.1.31: a new Action's Effect, added after the freeze) | as today |
-| Eclipse (Banes) r2 | Saves against their [Spell] Actions: 1 Boon times its value. | Saves against their [Spell] Actions: 1 Boon times its value. | none (it works or does nothing, silently) | as today (v0.1.31: a new Action's Effect, added after the freeze) | as today |
 | Eclipse r1 | This Action's roll: 1 Boon, with its Overcast stretch 1. | This Action's roll: 1 Boon, with its Overcast stretch 1. | none (it works or does nothing, silently) | as today (v0.1.31: a new Action's Effect, added after the freeze) | as today |
 | Mind Needle r2 | This Action's roll ignores Medium cover, with its Overcast stretch 1. | This Action's roll ignores Medium cover, with its Overcast stretch 1. | none (it works or does nothing, silently) | as today (v0.1.31: a new Action's Effect, added after the freeze) | as today |
 | Veil Wall r1 | Saves against their Actions: 1 Bane (Pressure), with its Overcast stretch 1. | Saves against their Actions: 1 Bane (Pressure), with its Overcast stretch 1. | none (it works or does nothing, silently) | as today (v0.1.31: a new Action's Effect, added after the freeze) | as today |
-| False Omen (Bane) r1 | Their Saves: 1 Bane (Pressure). | Their Saves: 1 Bane (Pressure). | none (it works or does nothing, silently) | as today (v0.1.31: a new Action's Effect, added after the freeze) | as today |
 | Frays of Sleep (No Evade) r1 | They can't use Evade. | They can't use Evade. | none (it works or does nothing, silently) | as today (v0.1.31: a new Action's Effect, added after the freeze) | as today |
 | Anointed in Ash r1 | They have Weak 2 Fire. | They have Weak 2 Fire. | none (it works or does nothing, silently) | as today (v0.1.31: a new Action's Effect, added after the freeze) | as today |
 | Anointed in Ash r2 | They have Weak 3 Fire, given on a Tier 1. | They have Weak 3 Fire, given on a Tier 1. | none (it works or does nothing, silently) | as today (v0.1.31: a new Action's Effect, added after the freeze) | as today |
 | Anointed in Ash r3 | When they take Fire damage, given on a Tier 1: they gain Ash Catches. | When they take Fire damage, given on a Tier 1: they gain Ash Catches. | none (it works or does nothing, silently) | as today (v0.1.31: a new Action's Effect, added after the freeze) | as today |
 | Borrowed Pace r1 | Every Speed can't exceed the origin's Speed. | Every Speed can't exceed the origin's Speed. | none (it works or does nothing, silently) | as today (v0.1.31: a new Action's Effect, added after the freeze) | as today |
 | Borrowed Pace r2 | When the origin gains Prone or Hindered, given on a Tier 1: they gain the same, for as long. | When the origin gains Prone or Hindered, given on a Tier 1: they gain the same, for as long. | none (it works or does nothing, silently) | as today (v0.1.31: a new Action's Effect, added after the freeze) | as today |
+| Thrown Off (Banes) r1 | Their Rolls, except Saves, Checks and [Save] Actions: 1 Bane (Pressure) times its value. | Their Rolls, except Saves, Checks and [Save] Actions: 1 Bane (Pressure) times its value. | none (it works or does nothing, silently) | as today (v0.1.31: a new Action's Effect, added after the freeze) | as today |
+| Thrown Off (Banes) r2 | Saves against their Actions: 1 Boon (times its value). | Saves against their Actions: 1 Boon (times its value). | none (it works or does nothing, silently) | as today (v0.1.31: a new Action's Effect, added after the freeze) | as today |
 
 ## 2. Endings (44 parts on 32 hosts)
 
@@ -239,8 +235,6 @@ Today's sentence is the part alone (`endsSentence`); today's hover is its Ends r
 | Lingering · save | Lasts until a Save with the better of Body / Instinct (DC 13) with Shake Off (1 AP) ends it. | Body / Instinct, DC 13, Shake Off | as today (renames only) |
 | Provoked · down / originState | Lasts until Nari goes Down. | Nari | as today (renames only) |
 | Afterglow · time | Lasts 1 round. | 1 round | as today (renames only) |
-| Boss Punch (Boon) · time | Lasts until the end of their turn. | EoT | as today (renames only) |
-| Boss Punch (Boon) · action | Lasts until they use a [Strike] Action. | a [Strike] Action | **proposal:** until they use a [Strike] Action whose targets include Goblin A |
 | Burning Ground · time | Lasts 2 rounds. | 2 rounds | as today (renames only) |
 | Burning Ground · recast | Lasts until removed. | — | as today (renames only) |
 | Cinder Mantle (Guard) · time | Lasts 1 round. | 1 round | as today (renames only) |
@@ -251,8 +245,6 @@ Today's sentence is the part alone (`endsSentence`); today's hover is its Ends r
 | Consecrated Ground · time | Lasts 3 rounds. | 3 rounds | as today (renames only) |
 | Covering Fire · time | Lasts 2 rounds. | 2 rounds | as today (renames only) |
 | Crack the Ground · time | Lasts until EoE. | EoE | as today (renames only) |
-| Feint (Boon) · time | Lasts until the end of their turn. | EoT | as today (renames only) |
-| Feint (Boon) · action | Lasts until they use a [Strike] Action. | a [Strike] Action | **proposal:** until they use a [Strike] Action whose targets include Goblin A |
 | Feinted (Critical) · time | Lasts until the end of Nari's turn. | Origin's EoT | as today (v0.1.21, the rulebook audit F2-002: was "their turn", the target's) |
 | Fireblood · time | Lasts until EoE. | EoE | as today (renames only) |
 | Fireblood · down / originState | Lasts until Nari goes Down. | Nari | as today (renames only) |
@@ -260,8 +252,6 @@ Today's sentence is the part alone (`endsSentence`); today's hover is its Ends r
 | Heckle (Doomed) · action | Lasts until they use an [Any roll] Action. | an [Any roll] Action | **proposal:** until they roll against Goblin A |
 | Hide (Tier 3) · time | Lasts 1 round. | 1 round | as today (renames only) |
 | Light Step · time | Lasts until the end of their turn. | EoT | as today (renames only) |
-| Needling Word (Boon) · time | Lasts until the end of their turn. | EoT | as today (renames only) |
-| Needling Word (Boon) · action | Lasts until they use a [Weapon] Action. | a [Weapon] Action | **proposal:** until they use a [Weapon] Action whose targets include Goblin A |
 | Never the Same Way Twice · time | Lasts until the end of their turn. | EoT | as today (renames only) |
 | Never the Same Way Twice · action | Lasts until they have used any Action (it lasts through that Action). | after any Action | **proposal:** until they have used an Action (it lasts through that Action) |
 | Quick Study (Lowest Defense) · time | Lasts until the end of their turn. | until the end of their turn | as today (v0.0.976: added after the freeze) |
@@ -340,11 +330,10 @@ Today's sentence is the part alone (`endsSentence`); today's hover is its Ends r
 | Battle Rhythm (Ready) · time | Lasts until the end of their turn. | until the end of their turn | as today (v0.1.31: a new Action's Effect, added after the freeze) |
 | Battle Rhythm (Ready) · action | Lasts until they have used a [Weapon, Strike] Action (it lasts through that Action). | until they have used a [Weapon, Strike] Action (it lasts through that Action) | as today (v0.1.31: a new Action's Effect, added after the freeze) |
 | Crooked Step (Stumble) · action | Lasts until they have used a [Move] Action or Evade (it lasts through that Action). | until they have used a [Move] Action or Evade (it lasts through that Action) | as today (v0.1.31: a new Action's Effect, added after the freeze) |
-| Eclipse (Banes) · time | Lasts until the end of their turn. | until the end of their turn | as today (v0.1.31: a new Action's Effect, added after the freeze) |
-| Eclipse (Banes) · action | Lasts until they use a [Spell] Action. | until they use a [Spell] Action | as today (v0.1.31: a new Action's Effect, added after the freeze) |
-| False Omen (Bane) · time | Lasts until the end of their turn. | until the end of their turn | as today (v0.1.31: a new Action's Effect, added after the freeze) |
-| False Omen (Bane) · action | Lasts until they make a Save. | until they make a Save | as today (v0.1.31: a new Action's Effect, added after the freeze) |
 | Frays of Sleep (No Evade) · time | Lasts 2 rounds. | 2 rounds | as today (v0.1.31: a new Action's Effect, added after the freeze) |
+| Thrown Off (Banes) · answeredActionOver | Lasts until the Action it answered is over. | until the Action it answered is over | as today (v0.1.31: a new Action's Effect, added after the freeze) |
+| Thrown Off (Banes) · time | Lasts until the end of their turn. | until the end of their turn | as today (v0.1.31: a new Action's Effect, added after the freeze) |
+| Thrown Off (Banes) · action | Lasts until they use an Action. | until they use an Action | as today (v0.1.31: a new Action's Effect, added after the freeze) |
 
 ## 3. Zone rows (11 on 8 Zones)
 

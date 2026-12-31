@@ -90,15 +90,6 @@ add("effects", "effect", "Hide (Tier 3)", "icons/svg/mystery-man.svg", fxSys(
   ],
   { negative: true, ends: { duration: { until: "rounds", rounds: 1 } }, hoverText: "1 Bane on your Seek and Point Out against the creature that hid (1 round)." }
 ), "Hiding");
-// v0.0.683 (the Scoundrel's Foundry pass, version 3; Lucas approved): Feint's Tier 2 / 3 Boon as an Effect item, Needling Word's shape (was built in
-// code, effects.mjs applyFeintEffect): self-applied, valued (1 Boon on a Tier 2, value 2 on a Tier 3), "vs. the target" from the Action's target.
-add("effects", "effect", "Feint (Boon)", "icons/svg/daze.svg", fxSys(
-  "<p>Your next [Strike] Action against the creature you feinted this turn has 1 Boon (2 Boons on a Tier 3: the value).</p>",
-  [
-    { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1, timesValue: true }, when: ["action:trait:strike", "target:is:aim"] }
-  ],
-  { ends: { duration: { until: "endOfTurn" }, theyUseAction: { when: ["action:trait:strike", "action:targets:aim"] } }, hoverText: "Boons equal to its value on your next [Strike] Action against the target (EoT).", hasValue: true, appliedToUser: true }
-), "Basic Action Effects");
 // v0.0.686 (the audit, B1): Feint's Critical as an Effect item (was built in code, effects.mjs applyFeintNoReactions): on the target, a `limit` rule
 // "no Reactions against its origin" (the feinter), until the end of the feinter's turn. EFFECTS-PROTOCOL step 1: an existing kind and option.
 add("effects", "effect", "Feinted (Critical)", "icons/svg/daze.svg", fxSys(
@@ -161,7 +152,7 @@ cond("Staggered", CI("staggered"), "<p>Staggered always names what you can't use
 // and duration; data.mjs exhaustedNowOf applies the highest of it and a PC's Sleep counter (sleep.mjs): Speed, Banes on all Rolls, Resolve
 cond("Exhausted", CI("exhausted"), "<p>Exhausted always has a value, such as Exhausted 2. While you are Exhausted, your Speed is reduced by the value (to a minimum of 1), all your Rolls take as many Banes as the value, and your Resolve is reduced by 4 times the value. If your Resolve reaches 0, you make a Mind Save DC 13 (Chapter 8).</p>", [{ ruleType: "coreBehavior", behavior: "exhaustedSleep" }], { hasValue: true, hoverText: "Speed lowered by the value (minimum 1), as many Banes on all your Rolls, and Resolve lowered by 4 times the value." });
 cond("Dazed", CI("dazed"), "<p>Dazed always has a value, such as Dazed 1. When you become Dazed, you lose that many AP right away (on another creature's turn, from the AP you regained for your next turn). If you have fewer AP than the value, you lose the AP you have, and the rest is taken from the AP you regain at the end of your turn; then Dazed ends.</p>", [{ ruleType: "actionPoints", how: "losesNow", amount: 1, timesValue: true, restFromNextRegain: true }], { hasValue: true });
-cond("Grabbed", CI("grabbed"), "<p>A creature holds you, within their Reach (the one that applied it): you are Immobilized and Vulnerable 1 (a higher Vulnerable applies instead). The holder's own Forced Movement or Reposition of you ignores your Immobilized; anyone else's needs a roll that beats the Action DC of the Action that grabbed you. When the holder Advances, they can drag you along: each square costs them 1 extra square of movement, and you move into the square they just left, never into Hazardous Terrain. Grabbed ends when the holder lets go (no Action), when you are no longer within their Reach, when they go Down or are Unconscious, or when you end Immobilized (1 AP [Move]: Break Free, a Body or Instinct Check against the Action DC of the Action that grabbed you). The holder can't use the hand or limb that holds you for anything else. Several creatures can hold you at once: each hold ends on its own, and one Break Free ends them all, against the highest of their Action DCs, with 2 Banes for each holder beyond the first.</p>", [
+cond("Grabbed", CI("grabbed"), "<p>A creature holds you, within their Reach (the one that applied it): you are Immobilized and Vulnerable 1 (a higher Vulnerable applies instead). The holder's own Forced Movement or Reposition of you ignores your Immobilized (if another holder is unwilling, they must first pull you: a Body or Appeal roll against the highest of the unwilling holders' Action DCs, once a turn); anyone else's needs a roll that beats the Action DC of the Action that grabbed you. When the holder Advances, they can drag you along: each square costs them 1 extra square of movement, and you move into the square they just left, never into Hazardous Terrain. Grabbed ends when the holder lets go (no Action), when you are no longer within their Reach, when they go Down or are Unconscious, or when you end Immobilized (1 AP [Move]: Break Free, a Body or Instinct Check against the Action DC of the Action that grabbed you). The holder can't use the hand or limb that holds you for anything else. Several creatures can hold you at once: each hold ends on its own, and one Break Free ends them all, against the highest of their Action DCs, with 2 Banes for each holder beyond the first.</p>", [
   { ruleType: "grants", effect: { uuid: uuidOf("conditions", "Immobilized"), name: "Immobilized" } },
   { ruleType: "grants", action: { uuid: uuidOf("actions", "Break Free"), name: "Break Free" }, actionAs: "offer" },
   { ruleType: "grants", effect: { uuid: uuidOf("conditions", "Vulnerable"), name: "Vulnerable" }, effectValue: { how: "raiseTo", amount: 1 } },
@@ -221,16 +212,6 @@ add("effects", "effect", "Afterglow", "icons/svg/light.svg", fxSys(
   ],
   { negative: true, ends: { duration: { until: "rounds", rounds: 1 } } }
 ), "Paladin");
-// v0.0.678 (the Scoundrel's Foundry pass, version 2; book/cards/stage0/scoundrel.json): Needling Word's Tier 2 / 3 Boon on your next [Weapon] Action
-// against the target this turn. Self-applied, valued (the Strained line's chip gives it value 2; the higher value is kept), "vs. the target" (E10: the
-// Action's target fills it in). EFFECTS-PROTOCOL step 1: an `act` rule with byValue, nothing new.
-add("effects", "effect", "Needling Word (Boon)", "icons/svg/sound.svg", fxSys(
-  "<p>Your next [Weapon] Action against the creature you needled this turn has 1 Boon (2 Boons if they were Strained: the value).</p>",
-  [
-    { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1, timesValue: true }, when: ["action:trait:weapon", "target:is:aim"] }
-  ],
-  { ends: { duration: { until: "endOfTurn" }, theyUseAction: { when: ["action:trait:weapon", "action:targets:aim"] } }, hoverText: "Boons equal to its value on your next [Weapon] Action against the target (EoT).", hasValue: true, appliedToUser: true }
-), "Scoundrel");
 // v0.0.684 (E7, the Scoundrel's Heckle: "That Action is Doomed against one of its targets, your choice"): on the heckled creature, its held Action is
 // Doomed against the target the Heckler picked (the chip's vs:held fills the rule's target); it ends when that Action rolls against it, or at the end of
 // the turn. EFFECTS-PROTOCOL step 1: an `act` rule (doomed, vs. the target), nothing new.
@@ -251,14 +232,6 @@ add("effects", "effect", "Raised Shield", "icons/svg/shield.svg", fxSys(
   "<p>Armor Defense increases by this effect's value (your shield's Shield X) for 1 round. Ends early if you stop wielding the shield.</p>",
   [{ ruleType: "stats", stat: "defense", defense: "armor", amount: 1, countsAs: "bonus", named: "item", timesValue: true }],   // v0.0.938 (book: +1 AD (Item))
   { ends: { duration: { until: "rounds", rounds: 1 } }, hoverText: "Armor Defense +value (Item) for 1 round (ends early if you stop wielding the shield).", hasValue: true, appliedToUser: true }
-), "General");
-// v0.0.724 (Shields pass audit, EFFECTS-PROTOCOL): canonical Effect item for Buckler's Boss Punch (1 Boon on T1, 2 Boons on T2 and T3).
-add("effects", "effect", "Boss Punch (Boon)", "icons/svg/shield.svg", fxSys(
-  "<p>Your next [Strike] Action against the target this turn gains Boons equal to this effect's value (1 on Tier 1, 2 on Tiers 2 and 3).</p>",
-  [
-    { ruleType: "rolls", whoseRolls: "theirs", nextRollOnly: true, boonsAndBanes: { boons: 1, timesValue: true }, when: ["action:trait:strike", "target:is:aim"] }
-  ],
-  { ends: { duration: { until: "endOfTurn" }, theyUseAction: { when: ["action:trait:strike", "action:targets:aim"] } }, hoverText: "Boons equal to its value on your next [Strike] Action against the target (EoT).", hasValue: true, appliedToUser: true }
 ), "General");
 // v0.0.880 (Lucas, 2026-12-19, n857: "it should give them on the situational tab"; "Tab only, any target"): Hammer Then Beak's two Basic Attacks
 add("effects", "effect", "Hammer Then Beak (Attacks)", "icons/svg/sword.svg", fxSys(
@@ -775,14 +748,12 @@ add("effects", "effect", "Cinder Mantle (Guard)", "icons/svg/fire-shield.svg", f
   const zone = (name, img, text, shape, size, inside, ends, color) => add("effects", "effect", name, `icons/svg/${img}.svg`, { description: `<p>${text}</p>`, where: "onMap", zone: { area: "fromAction", shape, size, inside, outlineColor: color, fillColor: color }, ends }, "Spells");
   fx("Brittle Frost (Tier 1)", "frozen", "Weakness Cold 2, and Weakness Blunt 2 while you wear Mail, Scale or Plate or have the Metal Tag (2 rounds, while the caster holds the spell).", [weak("Co", 2), weak("Bl", 2, [METAL])], { negative: true, automation: "silver", automationNote: "the Weaknesses, by the armor the target wears or its Metal Tag.", ends: HELD, ifAppliedAgain: WOVEN });
   fx("Brittle Frost (Tier 2)", "frozen", "Weakness Blunt 2 while you wear Mail, Scale or Plate or have the Metal Tag; otherwise Weakness Cold 1 (2 rounds, while the caster holds the spell).", [weak("Bl", 2, [METAL]), weak("Co", 1, [{ not: METAL }])], { negative: true, automation: "silver", automationNote: "the Weaknesses, by the armor the target wears or its Metal Tag.", ends: HELD, ifAppliedAgain: WOVEN });
-  // v0.1.49 (False Omen's Overcast)
-  fx("False Omen (Bane)", "terror", "Your next Save takes 1 Bane (Pressure) (EoT).", [{ ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { banes: 1, named: "pressure" }, when: ["roll:save"] }], { negative: true, ends: { duration: { until: "endOfTurn" }, theyRoll: { when: ["roll:save"] } } });
   fx("Hollow Siphon", "degen", "Whenever you would gain Guard, heal or use a Rally Point, halve the amount (rounded down). Once a round when you take Vigor damage, the caster gains Guard (3 on a Tier 1, 2 on a Tier 2). 2 rounds, while the caster holds the spell.", [], { negative: true, automation: "bronze", automationNote: "how long it lasts. By hand: the halving and the caster's Guard.", ends: HELD, ifAppliedAgain: WOVEN });
   const NEXT = (when, until = { until: "endOfTurn" }) => ({ ends: { duration: until, theyUseAction: { when } } });
   const UPTO = { atMost: ["action:circle", "@value"] };   // v0.1.37
   add("effects", "effect", "Veiled Cast", "icons/svg/silenced.svg", fxSys("<p>Your next [Spell] Action this turn, if its Circle is this Effect's value (the Surge you spent) or lower, gains [Subtle] and 1 Boon on its roll, or its targets take 1 Bane (Pressure) on the Saves they roll as you cast it.</p>", [{ ruleType: "changesAction", what: "traits", gains: ["subtle"], when: ["action:trait:spell", UPTO] }, { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 }, when: ["action:trait:spell", UPTO, { not: "action:trait:save" }] }, { ruleType: "rolls", whoseRolls: "savesAgainstThem", boonsAndBanes: { banes: 1, named: "pressure" }, when: ["action:trait:spell", UPTO] }], { hasValue: true, ...NEXT(["action:trait:spell"]), appliedToUser: true }), "Talents (playtest)");
-  // v0.1.42 (Eclipse, Tiers 1 and 2): on the caster, before the spell it answers rolls
-  add("effects", "effect", "Eclipse (Banes)", "icons/svg/daze.svg", fxSys("<p>The spell you are casting takes 1 Bane (Pressure) on its roll for each 1 of this Effect's value, or its targets gain that many Boons on their Saves against it.</p>", [{ ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { banes: 1, named: "pressure", timesValue: true }, when: ["action:trait:spell", { not: "action:trait:save" }] }, { ruleType: "rolls", whoseRolls: "savesAgainstThem", boonsAndBanes: { boons: 1, timesValue: true }, when: ["action:trait:spell"] }], { hasValue: true, negative: true, ...NEXT(["action:trait:spell"]) }), "Spells");
+  // v0.1.52 (was "Eclipse (Banes)", v0.1.42): on the creature whose Action a Reaction answers, before that Action rolls: Eclipse, Mirror Flicker
+  add("effects", "effect", "Thrown Off (Banes)", "icons/svg/daze.svg", fxSys("<p>The Action you are using takes 1 Bane (Pressure) on its roll for each 1 of this Effect's value, or its targets gain that many Boons on their Saves against it.</p>", [{ ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { banes: 1, named: "pressure", timesValue: true }, when: [{ not: "action:trait:save" }, { not: "roll:save" }, { not: "roll:check" }] }, { ruleType: "rolls", whoseRolls: "savesAgainstThem", boonsAndBanes: { boons: 1, timesValue: true } }], { hasValue: true, negative: true, ends: { duration: { until: "endOfTurn" }, theyUseAction: { when: [{ not: "action:reaction" }] }, answeredActionOver: true } }), "General");
   add("effects", "effect", "Iron Grit (Boon)", "icons/svg/regen.svg", fxSys("<p>Your next [Strike] Action this turn gains 1 Boon.</p>", [{ ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 }, when: ["action:trait:strike"] }], { ...NEXT(["action:trait:strike"]), appliedToUser: true }), "Weaponmaster (Playtest)");
   add("effects", "effect", "Cutting Feint (Bane)", "icons/svg/daze.svg", fxSys("<p>Your next [Strike] Action against the creature that feinted takes 1 Bane (Pressure) (1 round).</p>", [{ ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { banes: 1, named: "pressure" }, when: ["action:trait:strike", "target:is:origin"] }], { negative: true, ...NEXT(["action:trait:strike", "action:targets:origin"], { until: "rounds", rounds: 1 }) }), "Weaponmaster (Playtest)");
   add("effects", "effect", "Hearthward (Boon)", "icons/svg/fire-shield.svg", fxSys("<p>1 Boon (Support) on Saves while you are in the Hearthward. Once, damage from an enemy or a hazard is 3 less (Hearth's Warmth).</p>", [{ ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1, named: "support" }, when: ["roll:save"] }, { ruleType: "grants", action: { uuid: uuidOf("actions", "Hearth's Warmth"), name: "Hearth's Warmth" }, actionAs: "known" }], {}), "Talents (playtest)");

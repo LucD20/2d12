@@ -1,5 +1,5 @@
 // The compendium content's stable ids (v0.0.683: one place, so tools/gen-basic.mjs can write an Effect's uuid into a Basic Action, as content.mjs does
-// for the other cards: Feint's Tier 2 / 3 Boon, the Effect item "Feint (Boon)").
+// for the other cards: Feint's Critical, the Effect item "Feinted (Critical)").
 import crypto from "node:crypto";
 export const SYSTEM = "twod12";
 const B62 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";

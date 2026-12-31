@@ -8,6 +8,8 @@
 
 import { areaWords } from "./linearea.mjs";
 import { priceTail } from "./price.mjs";
+import { chipWhen } from "./fxrules.mjs";
+import { termWords } from "./facts.mjs";
 
 /** Split at a separator outside brackets, braces and quotes. */
 function splitTop(str, sep) {
@@ -26,12 +28,13 @@ export const STEP_KINDS = {
   Move: { title: "Forced Movement", tile: "M", cls: "rule", group: "Moves", head: "pushed", opts: [["distance", "1"]] },
   Condition: { title: "A condition", tile: "C", cls: "cond", group: "Gives", head: "prone", opts: [] },
   Effect: { title: "An Effect", tile: "E", cls: "cond", group: "Gives", head: "", opts: [] },
+  Boon: { title: "Boons or Banes", tile: "B", cls: "cond", group: "Gives", head: "1", opts: [] },
   Guard: { title: "Guard", tile: "G", cls: "wp", group: "Gives", head: "1d6", opts: [] },
   Heal: { title: "A heal", tile: "H", cls: "au", group: "Gives", head: "1d6", opts: [] },
   EndEffect: { title: "End an Effect", tile: "X", cls: "tk", group: "Other", head: "eot1", opts: [] },
   Pause: { title: "A pause", tile: "P", cls: "rule", group: "Other", head: "After the damage", opts: [] }
 };
-export const STEP_MENU = [["Moves", ["Move"]], ["Gives", ["Condition", "Effect", "Guard", "Heal"]], ["Other", ["EndEffect", "Pause"]]];
+export const STEP_MENU = [["Moves", ["Move"]], ["Gives", ["Condition", "Effect", "Boon", "Guard", "Heal"]], ["Other", ["EndEffect", "Pause"]]];
 
 /** The chain as steps: [{ kind, head, opts: [[key, value | null]], label }]; text between chips is kept as { kind: "text", text }. A bare option ("eot") has a null value. */
 export function parseAfter(str) {
@@ -150,8 +153,8 @@ export function stepLabel(st, isSave = false) {
 export function stepSentence(st, isSave = false) {
   if (st.kind === "text") return st.text;
   const tiers = stepTiers(st, isSave), who = stepWho(st), plural = /^the (others|allies|targets)|every|among/.test(who);
-  const down = optHas(st, "down") ? yes(optGet(st, "down")) : null;   // v0.0.360; v0.1.35: down:no
-  const when = `${tiers.length === 3 ? "After the damage" : `On ${tiers.map(k => (k === "crit" ? "a Critical" : `a Tier ${k[1]}`)).join(" or ")}`}${down === null ? "" : down ? ", if the target goes Down" : ", if the target isn't Down"}`;
+  const only = chipWhen(optGet(st, "when")).map(t => ({ "target:becomes:down": "if the target goes Down", "not target:becomes:down": "if the target isn't Down" }[typeof t === "object" ? `not ${t.not}` : t] ?? termWords(t)));   // v0.1.52
+  const when = `${tiers.length === 3 ? "After the damage" : `On ${tiers.map(k => (k === "crit" ? "a Critical" : `a Tier ${k[1]}`)).join(" or ")}`}${only.map(w => `, ${w}`).join("")}`;
   let what;
   if (st.kind === "Move") {
     const from = { target: "the target", area: "the area's center" }[low(optGet(st, "from"))] ?? "you";

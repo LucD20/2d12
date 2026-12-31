@@ -1,9 +1,9 @@
 // Inline rolls for chat, descriptions and card text:
 import { tokenPic } from "./tokenpic.mjs";   // v0.0.956: a token's picture at its size
 import { expireOnUse, collectBonuses, extraChoices } from "./bonus.mjs";   // v0.0.458
-import { slugOf, actionSlugOf, testTerm } from "./facts.mjs";   // v0.0.771 (P1): a chip's Action
+import { slugOf, toSlug, actionSlugOf, testTerm } from "./facts.mjs";   // v0.0.771 (P1): a chip's Action
 import { BASIC_ACTIONS } from "./basic-data.mjs";
-import { useFactsOf } from "./rulequery.mjs";
+import { useFactsOf, momentFacts, triggerTest } from "./rulequery.mjs";
 import { onceNow } from "./once.mjs";
 import { chipWhen } from "./fxrules.mjs";
 // @Check[body|dc:14|adj:2|boon:1|bane:2|traits:divine]   @Damage[(1d4+1)[body,slash],1d6[mind,holy]]
@@ -130,7 +130,7 @@ export function parseInline(kind, inner) {
       else if (/^label\s*:/i.test(s)) cfg.label = s.replace(/^label\s*:\s*/i, "");
       else if (/^crit\s*:/i.test(s)) cfg.crit = yes(s.replace(/^crit\s*:\s*/i, ""));   // v0.0.249: only the targets that rolled a Critical
       else if (/^tier\s*:/i.test(s)) cfg.tier = Math.max(0, Number(s.replace(/^tier\s*:\s*/i, "")) || 0);   // v0.0.267: only the targets that rolled that Tier or more
-      else if (/^down\s*:/i.test(s)) cfg.down = yes(s.replace(/^down\s*:\s*/i, ""));   // v0.0.360; v0.1.35: down:no is false, no option is undefined
+      else if (/^when\s*:/i.test(s)) cfg.when = chipWhen(s.replace(/^when\s*:\s*/i, ""));   // v0.1.52: was down:
       else if (/^to\s*:/i.test(s)) cfg.to = s.replace(/^to\s*:\s*/i, "").trim().toLowerCase();   // v0.0.409 (Shield of Faith): to:trigger, the Reaction's triggering creature
       else if (/^on\s*:/i.test(s)) cfg.onTiers = s.replace(/^on\s*:\s*/i, "").split(",").map(x => Number(x.trim())).filter(n => [1, 2, 3].includes(n));   // v0.0.358: exactly these Tiers (on:2)
       else if (/^(value|rounds?)\s*:\s*(?!eot$)(?=.*[a-z@(])/i.test(s.trim())) (cfg.exprs ??= {})[/^value/i.test(s.trim()) ? "value" : "rounds"] = s.replace(/^[a-z]+\s*:\s*/i, "").toLowerCase().replace(/\s+/g, "");   // v0.0.358: a formula (value:pow, rounds:stage)
@@ -243,7 +243,6 @@ export function parseInline(kind, inner) {
     // v0.0.358 (Lucas: "most number fields should allow a formula"): area, near, count and min read a formula too (refs.mjs evalExpr: pow, mod, stage, speed/2...),
     // worked out for the creature when the chip is used (handleInline)
     else if (["area", "near", "count", "min"].includes(key) && /[a-z@(]/i.test(val)) (cfg.exprs ??= {})[key] = val.toLowerCase().replace(/\s+/g, "");
-    else if (key === "down") cfg.down = yes(val);   // v0.0.360 (Deathmark): only for the targets the damage put Down (a step's "Only when the target goes Down")
     else if (key === "on") cfg.onTiers = val.split(",").map(x => Number(x.trim())).filter(n => [1, 2, 3].includes(n));   // v0.0.358: exactly these Tiers (on:2, on:1,3)
     else if (key === "area") cfg.area = Math.max(0, Number(val) || 0);
     else if (key === "pick") cfg.pick = yes(val);
@@ -257,7 +256,7 @@ export function parseInline(kind, inner) {
     else if (key === "when") cfg.when = chipWhen(val);   // v0.1.42 (Eclipse): when:action:overcast, when:action:rolls,not action:overcast
     else if (key === "extra") cfg.extra = val.toLowerCase().replace(/\s+/g, "");
     else if (key === "bb") cfg.bb = ({ field: "field", environment: "environment", pressure: "pressure", support: "support", item: "item" })[val.toLowerCase()] ?? "";   // v0.0.301 (PACK BB): @Boon[-1|bb:pressure] = 1 Pressure Bane
-    else if (key === "next") cfg.next = val.toLowerCase();   // v0.0.458: @Boon[-1|bb:pressure|next:roll]: spent by the next roll of any kind
+    else if (key === "next") cfg.next = val.toLowerCase();   // v0.0.458: @Boon[-1|bb:pressure|next:roll]: spent by the next roll of any kind; v0.1.52: next:save, by the next Save
     else if (key === "must") cfg.must = yes(val);   // pack TALENTS-PT (book, Chapter 3: a movement you must make): the Setup warns when squares are left
     else if (key === "still") cfg.still = yes(val);   // pack TALENTS-PT: this movement doesn't count as leaving your square (Ricochet's Setup)
     else if (key === "stow") cfg.stow = val.toLowerCase();   // Darting Blade: prompt to stow the Setup-drawn weapon after Evade
@@ -476,7 +475,7 @@ export function registerInline() {
       if (kind === "Cleave") return inlineEl("Cleave", cfg, cfg.label ?? match[3] ?? `Cleave ${cfg.n}`, "fa-crosshairs");
       if (kind === "Boon") {
         if (match[3]) cfg.name = match[3];
-        const n = Math.abs(cfg.n), what = cfg.traits.length ? cfg.traits.map(t => TWOD12.traits[t] ?? t).join(" ") : "Roll";
+        const n = Math.abs(cfg.n), what = cfg.next === "save" ? "Save" : `${cfg.traits.length ? cfg.traits.map(t => TWOD12.traits[t] ?? t).join(" ") : "Roll"}${cfg.vs === "target" ? " against the target" : ""}`;
         return inlineEl("Boon", cfg, cfg.label ?? match[3] ?? `${bbAmount(n, cfg.bb, cfg.n < 0 ? "Bane" : "Boon")} on the next ${what}`, cfg.n < 0 ? "fa-chevron-down" : "fa-chevron-up");   // v0.0.780: "1 Bane (Pressure)"
       }
       if (kind === "Rally") return inlineEl("Rally", cfg, cfg.label ?? match[3] ?? `${cfg.n} Rally Point${cfg.n === 1 ? "" : "s"}${cfg.extra ? ` (+${healText(cfg.extra)})` : ""}`, "fa-heart-pulse");
@@ -1044,9 +1043,10 @@ export async function runAfter(text, ctx = {}, { side = "" } = {}) {
     // v0.0.267: a chip for a Tier (tier:2) or a Critical (crit:yes) runs for the targets that rolled it; a target without a result (a click by hand) passes
     // v0.0.334: after a Save Action, tier:N means that Tier or worse for the target (tier:1: only those who rolled a Tier 1)
     if (cfg.onTiers?.length) { targets = (targets ?? []).filter(t => t.tier === undefined || cfg.onTiers.includes(Number(t.tier) || 0)); if (!targets.length) continue; }   // v0.0.358
-    // v0.1.35: down:no: only those that aren't (Death's Reprieve: "If this keeps the target from going Down"); a target that says it (t.down) is believed
-    // v0.0.360: down:yes: only the targets that are Down now (the damage is applied before the chain runs); it replaces the Effect mode "when the target is Down"
-    if (cfg.down !== undefined) { const kept = []; for (const t of targets ?? []) { let a = null; try { const d = await fromUuid(t.uuid); a = d?.documentName === "Actor" ? d : (d?.actor ?? null); } catch (e) { a = null; } if (!!(t.down ?? a?.system?.atZero) === cfg.down) kept.push(t); } targets = kept; if (!targets.length) continue; }
+    // v0.1.52 (was down:): a chip's when:, of each target once the damage landed ("target:becomes:down": they are Down now; "not ...": they aren't:
+    // Death's Reprieve, "If this keeps the target from going Down"); a target that says it (t.down) is believed
+    if (cfg.when?.length) { const kept = []; for (const t of targets ?? []) { let a = null; try { const d = await fromUuid(t.uuid); a = d?.documentName === "Actor" ? d : (d?.actor ?? null); } catch (e) { a = null; }
+      if (a && triggerTest(cfg.when, momentFacts("damage", { targets: [{ actor: a, becomes: new Set(t.down ?? a.system?.atZero ? ["down"] : []) }] })).answer === "holds") kept.push(t); } targets = kept; if (!targets.length) continue; }
     if (cfg.tier || cfg.crit) { targets = (targets ?? []).filter(t => t.tier === undefined ? true : (!cfg.tier || (ctx.save ? (Number(t.tier) || 0) <= cfg.tier : (Number(t.tier) || 0) >= cfg.tier)) && (!cfg.crit || t.crit)); if (!targets.length) continue; }
     try { await handleInline(m[1], cfg, { ...ctx, targets, message: ctx.message ?? null }); } catch (e) { console.error("twod12 | after the damage", e); }
   }
@@ -1408,7 +1408,7 @@ export const tierEffectChips = text => { const s = String(text ?? ""), mi = s.se
  */
 export async function giveSaveTier(cfg, tier, actor) {
   // v0.0.950 (Lucas, n883: "It didnt show her picture (to identify the hex) and extend didnt work"): what a Save gives keeps its cause, as an attack's does
-  const cause = { actionName: cfg.source ?? "", tier, ap: cfg.ap ?? null, traits: [...(cfg.actionTraits ?? [])] };
+  const cause = { actionName: cfg.source ?? "", tier, ap: cfg.ap ?? null, traits: [...(cfg.actionTraits ?? [])], ...(cfg.answers ? { answers: cfg.answers } : {}) };   // v0.1.52: answers, whose Action this Reaction answered (answeredActionOver)
   const text = cfg.tiers[`t${tier}`], uuids = [...new Set([...parseParts(text).uuids, ...(cfg.fx?.[`t${tier}`] ?? [])])], effects = [], given = [];
   if (uuids.length) {
     await applyEffects(uuids, [actor.uuid], { ...originInfo(cfg.actorUuid ?? ""), ...echoRounds(cfg.echo), ...safeOnly(cfg.safe), cause });
@@ -1461,7 +1461,7 @@ export async function runTierMove(text, ctx = {}) {
 export async function applyConditionChip(chip, ctx = {}) {
   const b = String(chip).match(/^@Boon\[([^\]]*)\]/);
   if (b) return handleInline("Boon", parseInline("Boon", b[1]), ctx);
-  const ef = String(chip).match(/^@Effect\[([^\]]*)\]/);   // v0.0.683: a no-damage Tier's Effect (Feint's Boon)
+  const ef = String(chip).match(/^@Effect\[([^\]]*)\]/);   // v0.0.683: a no-damage Tier's Effect
   if (ef) return handleInline("Effect", parseInline("Effect", ef[1]), ctx);
   const m = String(chip).match(/^@Condition\[([^\]]*)\]/);
   if (!m) return;
@@ -2127,7 +2127,7 @@ async function saveRollInner(msg, idx) {
   return true;
 }
 
-/** @Boon: put boons or banes on the next matching roll of the card's targets (or of the user, with self:yes). */
+/** @Boon: put boons or banes on the next matching roll of the card's targets (or of the user, with self:yes). v0.1.52: vs:target: on the user's next one against each target. */
 async function boonFlow(cfg, ctx = {}) {
   const f = ctx.message?.getFlag?.("twod12", "action");
   let src = ctx.actor ?? null;
@@ -2140,13 +2140,15 @@ async function boonFlow(cfg, ctx = {}) {
     const fromCard = list.map(t => { try { const d = fromUuidSync(t.uuid); return d?.documentName === "Actor" ? d : d?.actor ?? null; } catch (e) { return null; } }).filter(Boolean);
     actors = fromCard.length ? fromCard : [...game.user.targets].map(t => t.actor).filter(Boolean);
   }
+  const aims = cfg.vs === "target" && !cfg.self ? actors.filter(a => a !== src) : null;
+  if (aims) actors = src && aims.length ? [src] : [];
   wentTo(ctx, actors);
   if (!actors.length) return ui.notifications.warn(cfg.self ? "Select your token first." : "Target a creature first.");
   const origin = { ...originInfo(src?.uuid ?? null), ...echoRounds(chipEcho(ctx)), ...safeOnly(chipSafe(ctx)), cause: chipCause(ctx, src) };
   // v0.0.781 (the new Stacking): the Boon is its card's effect (its Rules name), so two different cards' Boons both count, one card's once
   let card = null;
   try { card = f?.itemId ? (src?.items?.get?.(f.itemId) ?? null) : (ctx.item ?? null); } catch (e) { card = null; }
-  const slug = card ? actionSlugOf(card) : "";
-  for (const a of actors) await applyBoonEffect(a, slug ? { ...cfg, slug } : cfg, origin);
+  const slug = card ? actionSlugOf(card) : toSlug("effect", origin.cause?.actionName ?? "");   // v0.1.52: on a damage or Save card, its Action's name
+  for (const a of actors) for (const aim of aims ?? [null]) await applyBoonEffect(a, { ...cfg, ...(slug ? { slug } : {}), ...(aim ? { aim: aim.uuid } : {}) }, origin);
   ui.notifications.info(`${actors.map(a => a.name).join(", ")}: ${cfg.name || "effect"} applied.`);
 }

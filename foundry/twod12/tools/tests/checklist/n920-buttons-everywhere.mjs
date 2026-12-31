@@ -17,6 +17,7 @@ const at = (label, el, want) => check(label, JSON.stringify(chips(el).map(words)
 const SKIN = ["Provoked 1", "Provoked 2", "Provoked 2", "1 higher"];
 
 console.log("--- 1. every surface");
+await tob.createEmbeddedDocuments("Item", [structuredClone(K.raw.actions.find(a => a.name === "Mirror Flicker"))]);
 const s = await W.open(tob), row = i => s.element.querySelector(`.tab[data-tab="actions"] [data-item-id="${i.id}"]`);
 await press(row(skin).querySelector('[data-action="toggleCard"]')); await settle(60);
 at("the sheet's Actions tab: Get Under Its Skin's four buttons, each an icon cell and a name", row(skin).querySelector(".ar-card"), SKIN);
@@ -46,8 +47,8 @@ check("a Condition's name applies it too", byName === 1, byName);
 const opened = () => [...foundry.applications.instances.values()].map(x => x.document?.name);
 fire(prov(), "contextmenu"); await settle(60);
 check("a right-click opens the Condition it names", opened().includes("Provoked"), opened());
-// an Effect's button: Needling Word's "2 Boons" (Tobin's own card)
-const word = K.own(tob, "Needling Word", "action"); await press(row(word).querySelector('[data-action="toggleCard"]')); await settle(60);
+// an Effect's button: Mirror Flicker's Banes (added to Tobin; Needling Word's until v0.1.52, now a @Boon)
+const word = K.own(tob, "Mirror Flicker", "action"); await press(row(word).querySelector('[data-action="toggleCard"]')); await settle(60);
 const fx = () => chips(row(word)).find(a => a.dataset.twod12Inline === "Effect"), name = K.world.byUuid.get(JSON.parse(fx()?.dataset.cfg ?? "{}").uuid)?.name;
 await clear(); await press(fx()?.querySelector(".ti-name")); await settle(60);
 check("an Effect's name opens the Effect, and gives nothing", !!name && opened().includes(name) && !orc.effects.size, [name, opened()]);

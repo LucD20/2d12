@@ -11,6 +11,6 @@ for (const n of ["Riled", "Winded"]) {
 const gear = JSON.parse(readFileSync(new URL("../../../../book/cards/stage0/gear.json", import.meta.url), "utf8")), find = o => (Array.isArray(o) ? o : Object.values(o ?? {})).flatMap(x => (x?.name === "Boss Punch" && x.body ? [x] : x && typeof x === "object" ? find(x) : []));
 const boons = find(gear)[0].body.filter(b => /^Tier/.test(b.label)).map(b => Number(/gains (\d) Boon/.exec(b.text)[1]));
 say("Boss Punch's card: Boons by Tier", boons, [1, 2, 2]);
-say("and its Effect's text", /1 on Tier 1, 2 on Tiers 2 and 3/.test(K.text(K.item("Boss Punch (Boon)").system.description)), true);
+say("and its buttons", ["x1", "x2", "x3"].map(k => Number(/@Boon\[(\d)\|traits:strike\|vs:target\]/.exec(K.item("Boss Punch", "actions").system.versions[0][k])?.[1])), boons);
 say("Ranged's help", Object.values(K.TWOD12).map(v => v?.ranged).find(v => typeof v === "string" && v.length > 30), "A [Ranged, Weapon] Action needs a Ranged weapon, or a Thrown weapon used thrown. The weapon defines the Distance.");
 done();

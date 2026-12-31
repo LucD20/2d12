@@ -48,7 +48,7 @@ console.log("--- each sender passes its cause (origin.cause)");
 const senders = [
   ["actions.mjs, a no-roll Version", "module/actions.mjs", /applyEffects\(auto, isSelf[^\n]*cause: \{ actionName: item\.name, ap: version\.ap, traits/],
   ["actions.mjs, a Tier's effects", "module/actions.mjs", /const how = t => \(\{ \.\.\.how0, cause: \{ actionName: item\.name, tier: t, ap: version\.ap/],
-  ["actions.mjs, a no-damage Tier's chips name the Tier", "module/actions.mjs", /applyConditionChip\(chip, \{ targets: uuids\.map[^\n]*message: cmsg, tier: t \}/],
+  ["actions.mjs, a no-damage Tier's chips name the Tier", "module/actions.mjs", /applyConditionChip\(chip, \{ targets: uuids\.map[^\n]*message: cmsg, tier: t, cause: how\(t\)\.cause \}/],
   ["actions.mjs, Raise Shield", "module/actions.mjs", /createEffect\(actor, fxItem, \{ \.\.\.originInfo\(actor\.uuid\), srcName: item\.name, cause: \{/],
   ["ccdamage.mjs, a row's Tier", "module/ccdamage.mjs", /cause: \{ actionName: s\.name \?\? "", tier: Number\(r\.tier\) \|\| 0, ap: s\.ap/],
   ["damage.mjs, the card's (6 senders, v0.1.3: the damage moment's)", "module/damage.mjs", /cardOrigin\(f, /g],
@@ -63,7 +63,7 @@ const senders = [
 for (const [what, f, re] of senders) console.log(`  ${what}:`, re.global ? (src(f).match(re) ?? []).length : re.test(src(f)));
 
 console.log("--- stored on the applied Effect (Tobin's Feint, Tier 3, on an Orc Warrior)");
-const feint = item("feint-boon");
+const feint = structuredClone((await import("./_aimed.mjs")).AIMED); feint.uuid ??= `Compendium.twod12.effects.Item.${feint._id}`;
 await FX.createEffect(tob, feint, { actorUuid: tob.uuid, cause: { actionName: "Feint", tier: 3, ap: 1, traits: ["focus", "mind"] } }, { aim: orc.uuid, value: 2 });
 const fe = tob.effects[0];
 console.log("  cause:", show(fe.getFlag("twod12", "cause")), "| value:", fe.getFlag("twod12", "value"), "| aim:", fe.getFlag("twod12", "aimUuid"));

@@ -137,7 +137,7 @@ console.log("--- 7. Dynamic ActiveEffect creators write canonical rules[] & ends
   const created = [];
   const a = { uuid: "Actor.a", name: "Aveline", isOwner: true, effects: [], createEmbeddedDocuments: async (t, docs) => { created.push(...docs); return docs; }, deleteEmbeddedDocuments: async () => {} };
   await FX.applyBoonEffect(a, { n: 2, bb: "support", traits: ["strike"], rounds: 1 }, { actorUuid: "Actor.a" });
-  { const fs = await import("node:fs"); const F0 = JSON.parse(fs.readFileSync(new URL("packs/_source/effects/feint-boon.effect.json", ROOTURL), "utf8"));   // v0.0.683: Feint's Boon an Effect item
+  { const fs = await import("node:fs"); const F0 = structuredClone((await import("./_aimed.mjs")).AIMED);   // v0.1.52: an aimed Effect item (_aimed.mjs)
     a.effects = { filter: () => [] }; await FX.createEffect(a, { ...F0, uuid: `Compendium.twod12.effects.Item.${F0._id}` }, { actorUuid: "Actor.a" }, { aim: "Actor.o", value: 2 }); a.effects = []; }
   { const fs = await import("node:fs"); const N0 = JSON.parse(fs.readFileSync(new URL("packs/_source/effects/feinted-critical.effect.json", ROOTURL), "utf8"));   // v0.0.686: Feint's Critical an Effect item
     a.effects = { filter: () => [] }; await FX.createEffect(a, { ...N0, uuid: `Compendium.twod12.effects.Item.${N0._id}` }, { actorUuid: "Actor.o" }, null); a.effects = []; }

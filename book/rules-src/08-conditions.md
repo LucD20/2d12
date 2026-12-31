@@ -48,9 +48,15 @@ If your Resolve reaches 0, you must make a **Mind Save DC 13**. Resolve cannot g
 
 ### Grabbed
 
-A creature holds you, within their Reach: you are [[Immobilized]] and [[Vulnerable]] 1. The holder's own [[Forced Movement]] or [[Reposition]] of you ignores your Immobilized; any other creature's needs a roll that beats the [[Action DC]] of the Action that grabbed you, as for any Immobilized creature. Grabbed ends when the holder lets go (no Action), when you are no longer within the holder's Reach (an ally's Shove can free you this way), or when you [[Break Free]] (or an ally frees you with it). The Immobilized and the Vulnerable 1 that Grabbed gives end with it; while held, a higher Vulnerable from another effect applies instead (see [[Stacking]]). The holder can't use the hand or limb that holds you for anything else.
+A creature holds you, within their Reach: you are [[Immobilized]] and [[Vulnerable]] 1. The holder's own [[Forced Movement]] or [[Reposition]] of you ignores your Immobilized (with several holders, see Pulling below); any other creature's needs a roll that beats the [[Action DC]] of the Action that grabbed you, as for any Immobilized creature. Grabbed ends when the holder lets go (no Action), when you are no longer within the holder's Reach (an ally's Shove can free you this way), or when you [[Break Free]] (or an ally frees you with it). The Immobilized and the Vulnerable 1 that Grabbed gives end with it; while held, a higher Vulnerable from another effect applies instead (see [[Stacking]]). The holder can't use the hand or limb that holds you for anything else.
 
-**Several holders.** More than one creature can hold you at the same time, and each hold is separate. When one holder lets go, or you leave that holder's Reach, only that hold ends. One Break Free ends every hold. It is rolled against the highest of their Action DCs, with 2 Banes for each holder beyond the first, whoever makes the roll. Only creatures that hold you count: something else that Immobilizes you adds no Banes. Your Vulnerable is still 1. Any of your holders can move or drag you; if that takes you out of another holder's Reach, that hold ends. A creature that grabs you again while holding you renews its hold: it doesn't hold you twice.
+**Several holders.** More than one creature can hold you at the same time, and each hold is separate. When one holder lets go, or you leave that holder's Reach, only that hold ends. One Break Free ends every hold. It is rolled against the highest of their Action DCs, with 2 Banes for each holder beyond the first, whoever makes the roll. Only creatures that hold you count: something else that Immobilizes you adds no Banes. Your Vulnerable is still 1. A creature that grabs you again while holding you renews its hold: it doesn't hold you twice.
+
+**Pulling.** A holder moves or drags you freely only if all your other holders are willing. Otherwise the holder must pull you away from the unwilling ones, against the highest of their [[Action DC|Action DCs]].
+
+- **The roll.** The holder rolls Body or Appeal, as for a [[Grab]]. It costs no AP and is made before you move. On a Tier 2 or 3, the holder can move or drag you until the end of the current turn. On a Tier 1, they can't, and they can't roll again this turn.
+- **An Action that already rolls or asks for a Save.** If the movement comes from such an Action (a [[Shove]], for example), there is no separate pull. The movement works as on any Immobilized creature, against that same DC.
+- **Leaving a Reach.** If you are moved out of another holder's Reach, that hold ends.
 
 **Dragging.** When a creature Advances, they can drag a creature they hold. They say so before they move.
 
@@ -60,7 +66,7 @@ A creature holds you, within their Reach: you are [[Immobilized]] and [[Vulnerab
 - **Larger creatures.** When either of them occupies more than one square, the creature's new space includes a square the holder just left. If several spaces do, the holder chooses.
 - **Several held creatures.** Each time the holder enters a square, the creature closest to the square the holder just left moves into that square; if several are as close, the holder chooses which. Each of the others stays, or moves 1 square into a free square; the holder chooses. That creature must end within the holder's Reach: if they can't, that Grab ends.
 - **Moving without dragging.** The holder can also Advance without dragging: the creature stays where they are, and the Grab ends if the creature is no longer within the holder's Reach.
-- It is a [[Reposition]] without a value: it needs no roll, Steadiness doesn't reduce it, and it triggers no Reactions. The holder's own Advance still does.
+- It is a [[Reposition]] without a value: it needs no roll (unless another holder is unwilling: see Pulling), Steadiness doesn't reduce it, and it triggers no Reactions. The holder's own Advance still does.
 - While dragging, neither of them can enter [[Hazardous Terrain]] or a [[Deadly Hazards|Deadly Hazard]], unless the dragged creature was already inside that same area.
 
 @@DIAGRAM:dragging@@
