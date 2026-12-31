@@ -94,9 +94,12 @@ Rev: 3
 
 ### breaking-point · v0.1.58 · The first time Bloodied or Strained
 Do: Hit Durgan with an attack that takes his Vigor to 0.
-Expect: One line says this is a Breaking Point and offers Prone. Clicked twice, he is Prone, once.
+Expect: One line says this is a Breaking Point and offers Prone. Clicked twice, he is Prone, once. The heart on his sheet breaks.
 Do: Heal him to full and take his Vigor to 0 again.
-Expect: No second line in this fight.
+Expect: No second line in this fight. The heart stayed broken while his Vigor was full.
+Do: Heal him to full and end the encounter.
+Expect: The heart is whole again.
+Rev: 2
 
 ### grit-heal · v0.1.58 · Healing
 Do: With Durgan Bloodied and missing Grit, use a Rally Point.

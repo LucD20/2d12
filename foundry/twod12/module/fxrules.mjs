@@ -51,7 +51,7 @@ export const CORE_BEHAVIORS = {
   forcedMoveLock: { label: "Forced-Move DC Contest (Immobilized)", sentence: "They are hard to move: unrolled Forced Movement fails; rolled or Save Actions must beat this effect's Action DC; Break Free removes it.", help: "Used by Immobilized: stamps the applying Action's DC on creation, contests Forced Movement before Steadiness, and allows Break Free to end it." },
   lowPosture:     { label: "Low Posture (Prone)", sentence: "They give no Cover to other creatures and can be passed through without Collision. It ends when they Stand.", help: "Used by Prone: removes creature Cover, allows pass-through without Collision, and lets Stand end the effect." },
   cornerPeek:     { label: "Corner Peek (Leaning)", sentence: "They measure Cover from a chosen corner, and their own Cover is 1 level lower (Total becomes High).", help: "Used by Leaning: draws corner dots, nudges the token visually, and measures Cover from the chosen corner." },
-  exhaustedSleep: { label: "Resolve Drain & Sleep Loop (Exhausted)", sentence: "Their Resolve is 3 lower (times its value), even below the floor of a third; their Rally Points don't change. At 0 Resolve they make a Mind Save, and again every 12 hours, or fall asleep.", help: "Used by Exhausted: syncs with the character's Exhausted level, drains Resolve, and runs the 0-Resolve Sleep Save loop." }
+  exhaustedSleep: { label: "Less Grit (Exhausted)", sentence: "Their full Grit, and the Grit they have left, are 3 lower (times its value). With no full Grit left they fall Unconscious, and can't wake up until it is above 0.", help: "Used by Exhausted: lowers the full Grit by 3 for each of its value, on any creature, and a creature with none left falls Unconscious until it has some again." }
 };
 /**
  * v0.0.770 (the Effect redesign, stage 7: one list of moments; stage7-proposal.md section 2). Each moment: its reading point (facts.mjs POINTS),
@@ -2162,7 +2162,7 @@ function idleIssues(r, host, rung = false) {
     else fromEffect("Uses of an Action come");
   }
   if (r.ruleType === "stats" && r.stat === "guard" && on) fromEffect("Guard comes");
-  if (r.ruleType === "coreBehavior" && r.behavior === "exhaustedSleep" && on) fromEffect("This behavior comes");   // data.mjs exhaustedNowOf
+  if (r.ruleType === "coreBehavior" && r.behavior === "exhaustedSleep" && on) fromEffect("This behavior comes");   // rulequery.mjs exhaustedNowOf
   if (r.ruleType === "limits" && (r.cantReactToOrigin || !blank(r.movement)) && on) out.push(`a ${on} has no origin: put this rule on an Effect the ${on} gives`);
   if (r.ruleType === "stats" && r.stat === "defense" && r.countsAs === "setTo") out.push("a Defense can't be set to a number, only raised or lowered: use \"bonus\" or \"increase\"");   // v0.1.5: defense.mjs ruleParts
   if (r.ruleType === "stats" && isFormula(r.amount)) {

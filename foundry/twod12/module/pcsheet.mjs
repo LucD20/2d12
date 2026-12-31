@@ -2,7 +2,7 @@
 // pcModel(sheet, ctx) reads the actor and the context the sheet already built (_sheetModel: granted tickets, conditions, effects, gear) and returns
 // the template's `pc` object. The pure rules (sections, Defenses, Save DCs, Down state...) are in sheetmodel.mjs (tests t212).
 import { healthHtml, healthOfSys } from "./healthshape.mjs";
-import { EXHAUSTED_RESOLVE } from "./healthboxes.mjs";
+import { EXHAUSTED_GRIT } from "./healthboxes.mjs";
 import { escUsed } from "./escalation.mjs";
 import { spendCant, spendLine, timeWord } from "./price.mjs";
 import { assessLines } from "./assess.mjs";
@@ -220,9 +220,10 @@ export async function pcModel(sheet, ctx) {
   const dom = dominantPool(s.bodyDamage, s.mindDamage, s.dominant);
   const vLeft = s.vigorLeft ?? 0, rLeft = s.resolveLeft ?? 0;   // what is left, never under 0: past it the damage takes Grit (healthboxes.mjs)
   const boxTip = (name, left, max, l, n, note) => `<b>${name}</b> ${left} / ${max} \u00b7 ${note}${l + n ? `<br>${name} damage taken: ${l + n}${n ? ` (${n} Nonlethal)` : ""}` : ""}`;
+  const had = healthOfSys(s), hadBp = Object.fromEntries(["v", "r"].map(k => [k, had[`b${k}`] ? " \u00b7 Breaking Point already happened this encounter" : ""]));
   const tips = [
-    boxTip("Vigor", vLeft, s.bdt, d.bodyLethal, d.bodyNonlethal, "Bloodied at 0"), boxTip("Resolve", rLeft, s.mdt, d.mindLethal, d.mindNonlethal, `Strained at 0${s.exhausted ? ` (Exhausted ${s.exhausted}: \u2212${EXHAUSTED_RESOLVE * s.exhausted})` : ""}`),
-    `<b>Grit</b> ${s.gritLeft ?? 0} / ${s.grit ?? 0} \u00b7 takes the damage once Vigor or Resolve is at 0${s.nonlethal ? `<br>Nonlethal damage: ${s.nonlethal}${s.grit ? ` of ${s.grit} (your full Grit)` : ""}` : ""}`,
+    boxTip("Vigor", vLeft, s.bdt, d.bodyLethal, d.bodyNonlethal, `Bloodied at 0${hadBp.v}`), boxTip("Resolve", rLeft, s.mdt, d.mindLethal, d.mindNonlethal, `Strained at 0${hadBp.r}`),
+    `<b>Grit</b> ${s.gritLeft ?? 0} / ${s.grit ?? 0} \u00b7 takes the damage once Vigor or Resolve is at 0${s.exhaustedNow ? ` \u00b7 Exhausted ${s.exhaustedNow}: \u2212${EXHAUSTED_GRIT * s.exhaustedNow}` : ""}${s.nonlethal ? `<br>Nonlethal damage: ${s.nonlethal}${s.grit ? ` of ${s.grit} (your full Grit)` : ""}` : ""}`,
     "Click Vigor or Resolve: +1 (heals Grit first); right-click: \u22121<br>With Shift: Nonlethal; with Ctrl: 5; click a number: type the damage"
   ];
   const health = {

@@ -693,7 +693,7 @@ function registerDeadHooks() {
     if (!game.user.isActiveGM || !options.twod12WasDown || !statesAuto()) return;
     // Back above zero: no longer Down, and an Unconscious creature wakes up.
     if (!actor.system?.atZero) {
-      if (actor.statuses?.has("unconscious")) await actor.toggleStatusEffect("unconscious", { active: false });
+      if (actor.statuses?.has("unconscious") && !actor.getFlag("twod12", "exhaustedOut")) await actor.toggleStatusEffect("unconscious", { active: false });   // Exhausted holds it asleep (sleep.mjs)
       for (const s of ["desperate", "dying", "shattered"]) if (actor.statuses?.has(s)) await actor.toggleStatusEffect(s, { active: false });
       return;
     }

@@ -5,6 +5,13 @@ Not found here? The finished sections (no open item, before 2026-12-06) were mov
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
 
+## EXHAUSTED LOWERS GRIT (Lucas, 2026-12-31; Foundry v0.1.75)
+
+- [x] **Exhausted** (Chapter 8, the glossary) lowers your full Grit and the Grit you have left by 3 times its value; Resolve stays. If that would leave no full Grit you fall Unconscious until you have some again. The Mind Save is gone. Lucas gave "-2/3 Grit"; 3 is Claude's pick, and he saw it.
+- [x] **Completing a Sleep** lowers the value by 2, and then you heal (Chapters 4 and 8). The line that let Rally Points ignore Exhausted is out: awake, a Rally Point heals a third of your lowered Health Pool.
+- [x] **The Breaking Point stays once an encounter each** (Lucas: "once per combat as it is today"). A time that is stopped (Down, your own damage) doesn't count as your first.
+- [ ] **OPEN: Strained is stronger than Bloodied** (Lucas). Steadiness doesn't fit a mind; what Strained does while it lasts is being discussed.
+
 ## ESCALATION ON THE CARDS (Lucas, 2026-12-31: "I like both of those. Apply it"; "Do all three")
 
 - [x] **Overcast has no limit of its own** (Chapter 10, the glossary; Foundry v0.1.68): "The most you can spend" (Escalation minus 1; an NPC the round's number) is gone. The Surge you hold and 1 spare Affinity a stretch are the only limits, for PCs and NPCs.

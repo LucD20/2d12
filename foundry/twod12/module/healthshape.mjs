@@ -5,6 +5,7 @@
 // Over a token: no symbols, no numbers. One drawing for every place: the sheet, the HUD, the party strip and the Combat tab (the element <twod12-health>,
 // which draws itself at its own width) and the tokens (healthbar.mjs makes a picture of it). Pure up to "The element". Colors: the --hs-* tokens
 // (tokens.css); on the map, MAP_INK here.
+import { brokeIn } from "./healthboxes.mjs";
 const n2 = n => Math.round(n * 100) / 100, pts = p => p.map(a => `${n2(a[0])} ${n2(a[1])}`).join("L"), clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const nn = v => Math.max(0, Math.trunc(Number(v)) || 0);
 
@@ -81,7 +82,7 @@ export function shapeSvg(size, W, h, o = {}) {
     const zig = d => [[0, up], [0, 0], [j, r.h * 0.34], [-j * 0.8, r.h * 0.62], [j * 0.3, r.h], [j * 0.3, r.h + low]].map(([u, w]) => [x + u + d * g, r.y + w]), A = zig(-1), B = zig(1);
     s = `<mask id="${id}" maskUnits="userSpaceOnUse" x="-50" y="-50" width="4000" height="300"><rect x="-50" y="-50" width="4000" height="300" fill="white"/><path d="M${pts([...A, ...B.slice().reverse()])}Z" fill="black"/></mask><g mask="url(#${id})">${s}</g><path class="hs-shard" d="M${pts(A.slice(1, -1))}M${pts(B.slice(1, -1))}"/>`;
   }
-  // ---- the heart, the brain, the anvil, each on its bar's middle, broken in two at 0
+  // ---- the heart, the brain, the anvil, each on its bar's middle, broken in two at 0, and Vigor's and Resolve's until the encounter ends once their Breaking Point happened
   const sym = (k, x, y, broken) => {
     const sz = broken ? z.ic * 0.88 : z.ic, art = o.art?.[k], at = `x="${n2(x - sz / 2)}" y="${n2(y - sz / 2)}" width="${n2(sz)}" height="${n2(sz)}"`;
     const pic = !art ? "" : typeof art === "string" ? `<image href="${art}" ${at}/>` : `<image class="hs-dk" href="${art.dark}" ${at}/><image class="hs-lt" href="${art.light}" ${at}/>`;
@@ -90,7 +91,7 @@ export function shapeSvg(size, W, h, o = {}) {
     const half = (n, d) => `<clipPath id="${id0}b${k}${n}"><path d="M${pts(Z)}L${n2(x + d * 2 * r)} ${n2(y + 1.6 * r)}L${n2(x + d * 2 * r)} ${n2(y - 1.6 * r)}Z"/></clipPath><g transform="translate(${n2(d * r * 0.13)} 0) rotate(${d * 6} ${n2(x)} ${n2(y + r * 0.7)})"><g clip-path="url(#${id0}b${k}${n})">${pic}</g></g>`;
     return half("a", -1) + half("b", 1);
   };
-  let t = z.ic ? sym("v", z.ic / 2, cy("v"), out.v) + sym("r", W - z.ic / 2, cy("r"), out.r) + sym("g", z.ic / 2, cy("g"), full.g > 0 && !left.g) : "";
+  let t = z.ic ? sym("v", z.ic / 2, cy("v"), out.v || h.bv) + sym("r", W - z.ic / 2, cy("r"), out.r || h.br) + sym("g", z.ic / 2, cy("g"), full.g > 0 && !left.g) : "";
   // ---- the numbers, on their bar's middle, in one ink with a dark rim
   if (z.an) for (const k of KEYS) t += `<text class="hs-t" x="${n2(mid(k))}" y="${n2(cy(k) + z.an * 0.328)}" font-size="${z.an}" text-anchor="middle" stroke-width="${n2(z.an * 0.2)}">${left[k]}/${full[k]}</text>`;
   // ---- what a click falls on (the sheet): each bar with its symbol, and its number (opens the edit)
@@ -100,13 +101,14 @@ export function shapeSvg(size, W, h, o = {}) {
   return { W: n2(W), H, inner: `${defs}<g class="${loud ? "hs-loud" : "hs-quiet"}">${s}${t}</g>` };
 }
 
-/** Pure: a creature's three boxes for the drawing, from its system data. */
-export const healthOfSys = s => ({ v: nn(s?.vigorLeft), vm: nn(s?.bdt), g: nn(s?.gritLeft), gm: nn(s?.grit), r: nn(s?.resolveLeft), rm: nn(s?.mdt), nl: nn(s?.nonlethal) });
+/** A creature's three boxes for the drawing, from its system data. bv, br: its Breaking Point happened in this encounter (Lucas, 2026-12-31: the symbol
+ *  breaks the first time and stays broken until the encounter ends). */
+export const healthOfSys = s => { const b = brokeIn(s?.parent?.flags?.twod12?.breakingPoint, globalThis.game?.combat?.id); return { v: nn(s?.vigorLeft), vm: nn(s?.bdt), g: nn(s?.gritLeft), gm: nn(s?.grit), r: nn(s?.resolveLeft), rm: nn(s?.mdt), nl: nn(s?.nonlethal), bv: +b.v, br: +b.r }; };
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 /** Pure: the words of the three, for a reader and a title. */
 export const healthWords = h => `Vigor ${nn(h.v)} of ${nn(h.vm)}, Grit ${nn(h.g)} of ${nn(h.gm)}, Resolve ${nn(h.r)} of ${nn(h.rm)}${nn(h.nl) ? `, Nonlethal damage ${nn(h.nl)}` : ""}`;
 /** Pure: the element. key: whose Health it is (the last hit's ghost is remembered by it); edit: the sheet's (a click changes it); tip: its tooltip. */
-export const healthHtml = (size, h, { key = "", edit = false, tip = "" } = {}) => `<twod12-health class="hs-box s-${size}" data-size="${size}" data-h="${["v", "vm", "g", "gm", "r", "rm", "nl"].map(k => nn(h[k])).join(" ")}"${key ? ` data-key="${esc(key)}"` : ""}${edit ? ' data-edit="1"' : ""} role="img" aria-label="${esc(healthWords(h))}"${tip ? ` data-tooltip="${esc(tip)}"` : ""}></twod12-health>`;
+export const healthHtml = (size, h, { key = "", edit = false, tip = "" } = {}) => `<twod12-health class="hs-box s-${size}" data-size="${size}" data-h="${["v", "vm", "g", "gm", "r", "rm", "nl", "bv", "br"].map(k => nn(h[k])).join(" ")}"${key ? ` data-key="${esc(key)}"` : ""}${edit ? ' data-edit="1"' : ""} role="img" aria-label="${esc(healthWords(h))}"${tip ? ` data-tooltip="${esc(tip)}"` : ""}></twod12-health>`;
 
 /* ------------------------------------------------------------------ the pictures and the colors on the map */
 const ICONS = new URL("../icons/", import.meta.url).href;   // from this file: right under any route, and in a window of its own
@@ -140,7 +142,7 @@ export function defineHealth(win = globalThis) {
     connectedCallback() { this.hit(); LIVE.add(this); watch.observe(this); this.draw(); }
     disconnectedCallback() { LIVE.delete(this); watch.unobserve(this); cancelAnimationFrame(this.raf); }
     attributeChangedCallback() { if (this.isConnected) { this.hit(); this.draw(); } }
-    get health() { const [v, vm, g, gm, r, rm, nl] = String(this.dataset.h ?? "").split(" ").map(Number); return { v, vm, g, gm, r, rm, nl }; }
+    get health() { const [v, vm, g, gm, r, rm, nl, bv, br] = String(this.dataset.h ?? "").split(" ").map(Number); return { v, vm, g, gm, r, rm, nl, bv, br }; }
     /** Was some of it lost since it was last drawn anywhere? Its ghost starts then (one memory for all of a creature's bars). */
     hit() {
       const key = this.dataset.key; if (!key) return;

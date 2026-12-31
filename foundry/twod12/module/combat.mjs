@@ -529,7 +529,7 @@ export async function takeSnapshot(combat) {
 }
 
 const snapCombatant = x => ({ id: x.id, initiative: x.initiative, flags: clone(x.flags?.[F] ?? {}) });
-const snapActor = a => ({ uuid: a.uuid, damage: clone(a.system?.damage ?? {}), bodyWounds: a.system?.bodyWounds ?? 0, mindWounds: a.system?.mindWounds ?? 0, guard: a.system?.guard ?? 0, escalation: a.system?.escalation ?? 0, effects: [...(a.effects ?? [])].map(e => e.toObject()) });
+const snapActor = a => ({ uuid: a.uuid, broke: clone(a.getFlag?.(F, "breakingPoint") ?? null), damage: clone(a.system?.damage ?? {}), bodyWounds: a.system?.bodyWounds ?? 0, mindWounds: a.system?.mindWounds ?? 0, guard: a.system?.guard ?? 0, escalation: a.system?.escalation ?? 0, effects: [...(a.effects ?? [])].map(e => e.toObject()) });
 /** A turn's end that was over after the next turn began: the state is saved anew, or, when the next creature has acted, for the one whose turn ended (its Check, its AP). */
 function snapshotEnded(combat, c) {
   const snap = turnSnapshot(combat);
@@ -554,7 +554,7 @@ export async function resetTurn(combat, { confirm = null } = {}) {   // confirm 
   for (const a of snap.actors) {
     const actor = await fromUuid(a.uuid);
     if (!actor) continue;
-    await actor.update({ "system.damage": a.damage, "system.bodyWounds": a.bodyWounds ?? 0, "system.mindWounds": a.mindWounds ?? 0, ...(a.guard !== undefined ? { "system.guard": a.guard, "system.escalation": a.escalation ?? 0 } : {}) }, { twod12Reset: true });   // the Encounter Log ignores it
+    await actor.update({ "system.damage": a.damage, "system.bodyWounds": a.bodyWounds ?? 0, "system.mindWounds": a.mindWounds ?? 0, ...(a.guard !== undefined ? { "system.guard": a.guard, "system.escalation": a.escalation ?? 0 } : {}), ...(a.broke ? { [`flags.${F}.breakingPoint`]: a.broke } : actor.getFlag?.(F, "breakingPoint") ? unset(`flags.${F}.breakingPoint`) : {}) }, { twod12Reset: true, twod12ResetTurn: true });   // the Encounter Log ignores it
     const have = [...actor.effects].map(e => e.id);
     if (have.length) await deleteEffects(actor, have);
     if (a.effects.length) await actor.createEmbeddedDocuments("ActiveEffect", a.effects, { keepId: true, twod12Reset: true });

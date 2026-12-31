@@ -403,6 +403,20 @@ export function resistRulesFor(actor, src = null) {
   return rulesOfType(actor, "stats").filter(x => RW[x.rule.stat] && x.rule.subtype && (!hasTerms(x.rule, ["roll", "target"]) || (!!src && ruleHolds(x.rule, f ??= damageFacts(actor, src), x.effect, ["roll", "target"]))) && !again(x));
 }
 
+/** A card's Exhausted (the Condition's rule), not the Sleep counter's. */
+export const isCardExhausted = e => e?.flags?.twod12?.counter !== "exhausted" && effectRules(e).some(r => r.ruleType === "coreBehavior" && r.behavior === "exhaustedSleep");
+/** v0.0.881 (Lucas, 2026-12-19: Exhausted "Condition for everyone"): the Exhausted value that applies: the highest of the Sleep counter
+ *  (system.exhausted, a PC's) and the Exhausted Conditions a card gave (each with its own value and duration; book, Chapter 8: only the highest applies). */
+export function exhaustedNowOf(actor, counter = 0) {
+  let n = Math.max(0, Math.trunc(Number(counter)) || 0);
+  for (const e of actor?.effects ?? []) {
+    // the Condition's rule (coreBehavior exhaustedSleep), not its status (t498); the Sleep counter (sleep.mjs) is system.exhausted
+    if (e.disabled || !isCardExhausted(e)) continue;
+    n = Math.max(n, Math.trunc(Number(e.flags?.twod12?.value)) || 1);
+  }
+  return n;
+}
+
 /** Does `actor` have an active `coreBehavior` (e.g. "heldInReach", "forcedMoveLock", "lowPosture", "cornerPeek", "exhaustedSleep")? */
 export function hasCore(actor, behavior) {
   return rulesOfType(actor, "coreBehavior").some(x => x.rule.behavior === behavior);

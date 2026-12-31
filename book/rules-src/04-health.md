@@ -118,8 +118,6 @@ When a Rally Point is used, normally with Steel Yourself, the target heals **⌈
 
 **Heal.** When a creature **heals** a number, they get back that much Health: first any damage past 0, then **Grit**, up to its full value, then Vigor and Resolve, split as the creature chooses. If some of the Health they had lost was Nonlethal damage, they choose how much of the healing removes it. A heal to several creatures is rolled once: each of them heals that much.
 
-If you are [[Exhausted]], use your Health Pool as if you weren't: Exhausted doesn't lower your Rally Points or the damage each one removes.
-
 While **Down** or **Unconscious**, you can't use Steel Yourself. Other Actions can still let you use Rally Points.
 
 Completing a [[Sleep]] removes all of your Nonlethal damage: heal that much.
@@ -160,7 +158,7 @@ There are three ways to recover: a [[Sleep]], a [[Rest]] in a safe place and, fa
 
 If you go 24 hours without completing a Sleep, you are **[[Exhausted]] 1**. The value increases by 1 for every further 24 hours without one.
 
-Completing a Sleep reduces your Exhausted value by 2.
+Completing a Sleep first reduces your Exhausted value by 2, and then you heal.
 
 ### Rest
 
@@ -209,7 +207,7 @@ Every creature knows whether a creature they perceive is Bloodied or Strained: t
 The first time in an encounter that you become Bloodied, your body gives way: you fall **[[Prone]]**. The first time in an encounter that you become Strained, your mind slips: you are **[[Dazed]] 1**.
 
 - It happens once the whole Action that dealt the damage is resolved.
-- It doesn't happen if that damage took you Down, if you dealt it to yourself, or if you are a [[Minions|Minion]].
+- It doesn't happen if that damage took you Down, if you dealt it to yourself, or if you are a [[Minions|Minion]]. That time doesn't count as your first.
 - If one Action makes you both, both happen.
 
 ### Desperate

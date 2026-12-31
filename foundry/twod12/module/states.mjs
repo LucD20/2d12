@@ -159,7 +159,7 @@ export function registerStateHooks() {
     if (!game.user.isActiveGM || !options.twod12States) return;
     const was = options.twod12States, now = { bloodied: !!actor.system?.bloodied, strained: !!actor.system?.strained, down: !!actor.system?.atZero };
     if (was.bloodied !== now.bloodied || was.strained !== now.strained) refreshAreas();
-    if (options.twod12Reset) return;
+    if (options.twod12Reset) { if (!options.twod12ResetTurn) try { await (await import("./breaking.mjs")).undoBreaking(actor, was, now); } catch (e) { console.warn("twod12 | Breaking Point", e); } return; }
     const words = stateChanges(was, now);
     try { await onStateChange(actor, words); } catch (e) { console.warn("twod12 | health states", e); }
     if (words.length && statesAuto()) try { await (await import("./breaking.mjs")).breakingPoint(actor, words, { own: !!options.twod12OwnDmg }); } catch (e) { console.warn("twod12 | Breaking Point", e); }

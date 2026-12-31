@@ -56,9 +56,9 @@ console.log("--- 5. Exhausted for every creature");
 const exh = J(`conditions/${fs.readdirSync(new URL("packs/_source/conditions/", ROOTURL)).find(f => /^exhausted/.test(f))}`);
 check("a valued Condition with its hover text", exh.system.hasValue && /Speed lowered by the value/.test(exh.system.hoverText ?? "") && exh.system.rules.some(r => r.behavior === "exhaustedSleep"));
 const fx = (value, extra = {}) => ({ disabled: false, statuses: new Set(["exhausted"]), flags: { twod12: { value, rules: [{ ruleType: "coreBehavior", behavior: "exhaustedSleep" }], ...extra } } });
-check("the highest of the counter and the cards", DM.exhaustedNowOf({ effects: [fx(1), fx(2)] }, 0) === 2 && DM.exhaustedNowOf({ effects: [fx(1)] }, 3) === 3 && DM.exhaustedNowOf({ effects: [] }, 0) === 0);
-check("the counter's own effect isn't counted twice", DM.exhaustedNowOf({ effects: [fx(4, { counter: "exhausted" })] }, 1) === 1);
-check("an NPC's Resolve and Speed read it", /this\.mdt = Math\.max\(0, this\.mdt - EXHAUSTED_RESOLVE \* this\.exhaustedNow\)/.test(src("module/data.mjs")) && src("module/data.mjs").split("class NpcData")[1].includes("deriveSpeed(this);") && src("module/data.mjs").includes("m.speedMinus = (m.exhaustedNow ?? 0) + (m.strained ? 1 : 0)"));
+check("the highest of the counter and the cards", RQ.exhaustedNowOf({ effects: [fx(1), fx(2)] }, 0) === 2 && RQ.exhaustedNowOf({ effects: [fx(1)] }, 3) === 3 && RQ.exhaustedNowOf({ effects: [] }, 0) === 0);
+check("the counter's own effect isn't counted twice", RQ.exhaustedNowOf({ effects: [fx(4, { counter: "exhausted" })] }, 1) === 1);
+check("a PC's and an NPC's full Grit and Speed read it", (src("module/data.mjs").match(/this\.grit = gritWith\(this\.gritFull, this\.exhaustedNow\)/g) ?? []).length === 2 && src("module/data.mjs").split("class NpcData")[1].includes("deriveSpeed(this);") && src("module/data.mjs").includes("m.speedMinus = (m.exhaustedNow ?? 0) + (m.strained ? 1 : 0)"));
 check("a card's Exhausted ends with the encounter, the counter doesn't", RQ.endsWithEncounter({ flags: { twod12: { counter: "exhausted" } } }) === false);
 check("an NPC's HUD click applies the Condition", src("module/effects.mjs").includes('(statusId === "exhausted" && this.type === "character")'));
 

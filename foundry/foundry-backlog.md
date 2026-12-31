@@ -26,7 +26,8 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 ## THE AUDIT OF PACK-LEVEL2-REVIEW (2026-12-31, four agents on v0.1.68)
 
 - [x] **(v0.1.73; t807, n1052)** Tempest Strike's Defense and a Power mode's Distance; Reactions without their Surge; a Setup movement that can't be made; an Effect after a movement in a Tier; an Effect's name on a Save; an NPC never breaks (Lucas).
-- [ ] **Undo and the Breaking Point:** undoing the damage leaves the "first time" used up (`breaking.mjs`). Waits for Lucas: without the once-an-encounter limit there is nothing to undo.
+- [x] **(v0.1.75; t808)** **Undo and the Breaking Point:** Undo, Adjust and Reset Turn give the "first time" back (`breaking.mjs breakingUndone`, `combat.mjs`).
+- [x] **(v0.1.75; t808, t74, breaking-point)** **Lucas, 2026-12-31:** Exhausted lowers the full Grit, and with none left the creature falls Unconscious by itself; the heart and the brain stay broken from the Breaking Point to the end of the encounter.
 - [ ] **The Health bars (Lucas has them):** `healthbar.mjs setPicture` counts a shared picture down twice when a token's bar changes, so after about 240 pictures one still shown can be destroyed; a dark window on a light interface shows the light theme's symbols (`primitives.css`, `.hs-dk`).
 - [ ] **Watch:** `system.firstOut` on an unlinked NPC (`states.mjs`, written in `preUpdateActor`): only a PC's Dying or Shattered reads it now.
 
