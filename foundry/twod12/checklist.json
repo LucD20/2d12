@@ -171,7 +171,7 @@
    "items": [
     {
      "id": "core-ui-modern",
-     "v": "v0.1.70",
+     "v": "v0.1.71",
      "title": "Foundry's interface in Modern",
      "setup": "Look on Modern, Foundry's color schemes on Dark.",
      "steps": [

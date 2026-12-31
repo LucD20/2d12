@@ -1,6 +1,6 @@
 # The controls that are on, clearer (2026-12-31)
 
-Lucas: "looks good, just need to make the 'toggled' ones a bit more clear, quick mockups please." He picked B ("solid bronze, build it"), built in v0.1.70. Modern only; the off buttons don't change. `sheet.png` compares the options, `context.png` shows the same rules on the sidebar's tabs, the chat's buttons and the scene tabs (left as today). `node build.mjs` draws both again from the current styles, so "Now" will change if core.css does.
+Lucas: "looks good, just need to make the 'toggled' ones a bit more clear, quick mockups please." He picked B ("solid bronze, build it"), built in v0.1.71. Modern only; the off buttons don't change. `sheet.png` compares the options, `context.png` shows the same rules on the sidebar's tabs, the chat's buttons and the scene tabs (left as today). `node build.mjs` draws both again from the current styles, so "Now" will change if core.css does.
 
 Each block goes in `core.css` section 2. The variables replace the ones of the same name in `.ui-control`.
 

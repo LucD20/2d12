@@ -411,12 +411,12 @@
    "body": [
     {
      "label": "Passive",
-     "text": "Once an encounter, when a creature's [Strike] Action gets a Tier 1 against you, your Escalation increases by 1, and that creature takes [R] 1dE Ps."
+     "text": "Once an encounter, when an enemy's [Strike] Action gets a Tier 1 against you, your Escalation increases by 1, and that enemy takes [R] 1dE Ps. If your Escalation is already 6, it still takes the damage."
     }
    ],
    "foundry": {
     "img": "icons/svg/upgrade.svg",
-    "automation": "silver",
+    "automation": "gold",
     "rules": [
      {
       "ruleType": "atMoment",
@@ -424,9 +424,20 @@
       "when": ["action:trait:strike",{"equals":["action:tier",1]},"user:enemy","target:is:self"],
       "does": "raisesEscalation",
       "oncePer": "encounter"
+     },
+     {
+      "ruleType": "atMoment",
+      "moment": "actionRoll",
+      "when": ["action:trait:strike",{"equals":["action:tier",1]},"user:enemy","target:is:self"],
+      "does": "damage",
+      "dice": "1dE",
+      "pool": "M",
+      "subtype": "Ps",
+      "givesTo": "user",
+      "oncePer": "encounter"
      }
     ],
-    "automationNote": "raises your Escalation by 1, once an encounter, when an enemy's [Strike] gets a Tier 1 against you. By hand: the damage that creature takes, [R] 1dE Ps, rolled with your new Escalation."
+    "automationNote": "once an encounter, when an enemy's [Strike] gets a Tier 1 against you: raises your Escalation by 1, then rolls [R] 1dE Ps with the new one on a damage card against that enemy (at Escalation 6, the damage alone). A new target chosen on the attack's card doesn't take either back."
    }
   }
  ]

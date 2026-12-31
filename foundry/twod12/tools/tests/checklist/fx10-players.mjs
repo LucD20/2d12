@@ -23,7 +23,7 @@ const e0 = await esc(), h2 = await hit([6, 7]), e1 = await esc();
 check("an attack that isn't a Tier 1 raises nothing", h2.tier === 2 && all(e0, e0.gm) && all(e1, e0.gm), { h2, e0, e1 });
 const h1 = await hit([1, 2]), e2 = await esc();
 check("a Tier 1 from the player's screen raises the orc's Escalation by 1, on every client", h1.tier === 1 && all(e2, e0.gm + 1), { h1, e2 });
-const asked = T.wire.filter(w => w.data.data.type === "raiseEscalation").map(w => w.from);
+const asked = T.wire.filter(w => w.data.data.type === "answerRoll").map(w => w.from);
 check("the player's client asked the GM's to do it, and never wrote on the orc itself", asked.join() === "tha" && h1.denied === 0, { asked, h1 });
 const h3 = await hit([2, 1]), e3 = await esc();
 check("a second Tier 1 in the same fight raises nothing more", h3.tier === 1 && all(e3, e0.gm + 1), { h3, e3 });

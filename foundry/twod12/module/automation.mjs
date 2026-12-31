@@ -11,7 +11,7 @@ import { onceKey, onceOf, onceOk, stampOnce, writeOnce } from "./once.mjs";   //
 import { turnAt } from "./places.mjs";   // v0.1.21: the turn, whatever its index in the order now
 export { onceKey, onceBlocked, onceTargets, markOnce, ownIndex } from "./once.mjs";
 import { oneAtATime, deleteEffects } from "./util.mjs";
-import { MOMENT_PAIRS, asksEach, grantedValue, capValue } from "./fxrules.mjs";
+import { MOMENT_PAIRS, asksEach, hitBack, grantedValue, capValue } from "./fxrules.mjs";
 import { resolve, valuesOf } from "./formula.mjs";
 import { effectRules, spendableIds, rulesOfType, shortName, flagOf, rollFacts, forTarget, againstFacts, ruleHolds, sameKey, effectOriginActor, momentFacts, triggerTest, hostFacts, diceOf } from "./rulequery.mjs";
 const F = "twod12";
@@ -443,22 +443,59 @@ export async function applyRollMoments(actor, item, targets, { msg = null, extra
  */
 export async function applyAfterActionDamage(actor, item, ap = 0, { released = false, combat = globalThis.game?.combat, ...use } = {}) {
   if (!actor || !item) return 0;
-  const hits = afterUseRules(actor, item, "damage", { ...use, released, paid: ap }).filter(x => String(x.rule.dice ?? "").trim());
-  if (!hits.length) return 0;
+  return dealHits(actor, afterUseRules(actor, item, "damage", { ...use, released, paid: ap }), () => actor, e => `${shortName(e.name)}: after ${item.name}`, combat);
+}
+/** Rolls the damage of these rules of a creature (momentRules entries; "once" kept), each on onOf(rule), dealt by the rule's origin (none: the bearer). Returns how many. */
+async function dealHits(actor, hits, onOf, titleOf, combat) {
   const once = {};
   let n = 0;
-  for (const x of hits) for (let k = 0; k < timesOf(x); k++) {   // v0.1.8: once for each target that fits
-    const { rule: r, effect: e, index } = x, key = onceKey(e, "d", index);
-    if (once[key] || !onceOk(r, actor, key, { combat })) continue;
+  // the use is written before the damage is rolled (v0.1.70: two misses at the same moment dealt it twice), and taken back when nothing is rolled
+  const take = (r, key) => oneAtATime(`${actor.uuid}~deal`, async () => {
+    if (once[key] || !onceOk(r, actor, key, { combat })) return false;
     stampOnce(r, actor, once, key, { combat });
+    if (once[key] && actor.isOwner) await writeOnce(actor, { [key]: once[key] });
+    return true;
+  });
+  const giveBack = async key => { if (once[key]) { delete once[key]; if (actor.isOwner) await writeOnce(actor, { [key]: null }); } };
+  for (const x of hits.filter(x => String(x.rule.dice ?? "").trim())) for (let k = 0; k < timesOf(x); k++) {   // v0.1.8: once for each target that fits
+    const { rule: r, effect: e, index } = x, key = onceKey(e, "d", index);
+    if (!await take(r, key)) continue;
     try {
       const { postRuleDamage } = await import("./ccdamage.mjs");
-      if (!await postRuleDamage(actor, { dice: diceOf(r.dice, { actor, effect: e }), pool: r.pool, subtype: r.subtype, by: effectOriginActor(e), title: `${shortName(e.name)}: after ${item.name}`, originUuid: e.origin ?? "", traits: flagOf(e, "cause")?.traits ?? [] })) continue;
+      if (!await postRuleDamage(onOf(r), { dice: diceOf(r.dice, { actor, effect: e }), pool: r.pool, subtype: r.subtype, by: effectOriginActor(e) ?? actor, title: titleOf(e), originUuid: e.origin ?? "", traits: flagOf(e, "cause")?.traits ?? [] })) { await giveBack(key); continue; }
       n++;
-    } catch (err) { console.warn("twod12 | damage after an Action", err); }
+    } catch (err) { await giveBack(key); console.warn("twod12 | a rule's damage", err); }
   }
-  if (actor.isOwner) await writeOnce(actor, once);
   return n;
+}
+
+/**
+ * Pure (v0.0.703; v0.1.70: any `does`): the `atMoment` actionRoll rules of a creature that answer an Action's roll against it, not yet used (Swing and a
+ * Miss: an enemy's [Strike] gets a Tier 1 against it). roll: { user (the Action's user), side, distance (the user seen from the target: states.mjs
+ * seenBy), tier, crit, use (the Action: rulequery.mjs useFactsOf's) }.
+ */
+export function rollAgainstRules(bearer, does, { user = null, side = null, distance = null, tier = 0, crit, use = {} } = {}, combat = globalThis.game?.combat) {
+  if (!bearer) return [];
+  const mf = momentFacts("actionRoll", { self: bearer, user: user ? { actor: user, side, distance } : null, targets: [{ actor: bearer, tier: Number(tier) || null, crit }], action: use, weapon: use.weapon });
+  return momentRules(bearer, "actionRoll", does, mf).map(x => ({ ...x, key: onceKey(x.effect, "d", x.index) })).filter(x => onceOk(x.rule, bearer, x.key, { combat }));
+}
+/**
+ * v0.1.70: a creature's own rules answer a roll against it: its Escalation rises first, then its damage is rolled, with the new one (book, Swing and a
+ * Miss). At 6 the raise does nothing and isn't used up; the damage has its own "once". A creature its user doesn't own: the GM does both, in that order.
+ */
+export async function answerRoll(bearer, user, roll, combat = globalThis.game?.combat) {
+  const { escUsed, escalationOf, ESC_MAX } = await import("./escalation.mjs"), now = escalationOf(bearer);
+  const raise = now === null || now >= ESC_MAX || escUsed(bearer, "hook", combat) ? [] : rollAgainstRules(bearer, "raisesEscalation", { ...roll, user }, combat), hits = rollAgainstRules(bearer, "damage", { ...roll, user }, combat);
+  if (!raise.length && !hits.length) return;
+  const label = raise.length ? `${bearer.name}: ${raise[0].effect?.name ?? "a roll against it"}` : "", keys = hits.map(x => x.key);
+  if (bearer.isOwner === false) return void globalThis.game?.socket?.emit("system.twod12", { type: "answerRoll", actorUuid: bearer.uuid, userUuid: user.uuid, label, keys });
+  return answerNow(bearer, user, { label, keys }, combat);
+}
+/** The same on the client that writes it (damage.mjs: the GM, for a player's roll): the rules are read again from the creature, by their keys. */
+export async function answerNow(bearer, user, { label = "", keys = [] } = {}, combat = globalThis.game?.combat) {
+  if (label) await (await import("./escalation.mjs")).raiseEscalation(bearer, "hook", { combat, label });
+  const hits = rulesOfType(bearer, "atMoment").filter(x => hitBack(x.rule) && keys.includes(onceKey(x.effect, "d", x.index))).map(x => ({ ...x, targets: [] }));
+  return dealHits(bearer, hits, r => (r.givesTo === "user" ? user : bearer), e => shortName(e.name), combat);
 }
 
 export { endsWithEncounter } from "./rulequery.mjs";   // v0.1.3: one answer (this file had its own, which never read "stays after the encounter")

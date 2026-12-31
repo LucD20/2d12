@@ -20,6 +20,7 @@ ok   actionUse, damage: nothing
 ok   actionUse, raisesEscalation: nothing
 ok   actionRoll, raisesEscalation: nothing
 ok   actionRoll, givesEffect: nothing
+ok   actionRoll, damage: nothing
 ok   effectGain, copiesApplied: nothing
 --- 2. a grant has no moment (v0.1.8: "atMoment" gives, offers and posts)
 ok   an Effect at a moment
@@ -120,4 +121,4 @@ ok   after an Action: its targets, each by itself (v0.1.8), and its AP
 ok   a Resistance: who acts, not the target (it is the target)
 ok   a toll: no Path, no Reaction; the Action's name
 ok   with this weapon: on a weapon only
-VERDICT auto-pass (84 ok, 0 failed, 0 for Lucas's eyes)
+VERDICT auto-pass (85 ok, 0 failed, 0 for Lucas's eyes)

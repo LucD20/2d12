@@ -23,4 +23,4 @@ variables core.css sets: 100
 the players' box is styled past the scope, for the HUD carries it: true | each rule there waits for the switch: yes
 the writing tools: true | Classic's well is the part written in: true
 Classic's line only beside a list: yes
-a control that is on is solid bronze with a light icon (v0.1.70), a toggle too: true
+a control that is on is solid bronze with a light icon (v0.1.71), a toggle too: true

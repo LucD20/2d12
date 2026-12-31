@@ -108,7 +108,7 @@ Expect: The window shows Grit filling first, then Vigor and Resolve with "Change
 
 Setup: Any world with a scene and a few chat messages, as the GM.
 
-### core-ui-modern · v0.1.70 · Foundry's interface in Modern
+### core-ui-modern · v0.1.71 · Foundry's interface in Modern
 Setup: Look on Modern, Foundry's color schemes on Dark.
 Do: Look at the scene controls, the scenes, the players, the hotbar and the sidebar's tabs.
 Expect: Warm dark panels, thin borders, the ones that are on solid bronze with a light icon, easy to tell even while the bars are faded. Nothing blue-black, orange or out of place.

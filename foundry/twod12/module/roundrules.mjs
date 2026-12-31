@@ -86,6 +86,8 @@ const momentumOf = m => Math.max(0, Math.min(MOMENTUM_MAX, Math.trunc(Number(m))
 export const escalationStartAt = momentum => ESC_MIN + momentumOf(momentum);
 /** v0.0.509 (Lucas, 2026-11-25; book, Chapter 2, The Escalation die): dE, a die with twice your Escalation's sides, at least a d4 (d4 at 1 and 2, d6 at 3 ... d12 at 6); it never explodes. */
 export const escalationDie = esc => Math.max(4, 2 * Math.min(ESC_LADDER_MAX, Math.max(ESC_MIN, Math.trunc(Number(esc)) || ESC_MIN)));
+/** Pure: a creature's Escalation (null: it has none, as NPCs with it switched off). */
+export const escalationOf = actor => (actor?.type === "character" || (actor?.type === "npc" && actor.system?.useEscalation) ? Math.max(0, Math.min(ESC_LADDER_MAX, Number(actor.system?.escalation) || 0)) : null);
 /** Pure: a damage formula's dE ("2dE", "dE") as the creature's die ("2d6" at Escalation 3); everything else untouched. */
 export const withEscalationDie = (formula, esc) => String(formula ?? "").replace(/(\d*)dE\b/g, (m, n) => `${n || 1}d${escalationDie(esc)}`);
 /* ---- Surge (v0.0.604; the book, Chapter 10 Magic, a playtest trial) ---- */

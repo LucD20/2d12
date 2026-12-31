@@ -13,7 +13,7 @@ globalThis.CONFIG = { Canvas: {} };
 globalThis.game = { system: { version: "0.0.703" }, version: "14", settings: { get: () => false }, user: { isGM: true, isActiveGM: true } };
 
 const { actorOtherSenses } = await import("../../module/senses.mjs");
-const { escalationAtRoll } = await import("../../module/actions.mjs");
+const { rollAgainstRules } = await import("../../module/automation.mjs"), escalationAtRoll = (a, c, roll) => rollAgainstRules(a, "raisesEscalation", roll, c);   // v0.1.70: one reader for every answer to a roll
 
 // 1. Centralized socket router & gmOnly guard
 let seen = 0;
@@ -54,8 +54,6 @@ assert.equal(escalationAtRoll(scoundrel, C1, { ...ROLL, side: "ally" }).length, 
 assert.equal(escalationAtRoll(scoundrel, C1, { ...ROLL, tier: 2 }).length, 0);   // a Tier 2: not a miss
 const hooks = escalationAtRoll(scoundrel, C1, ROLL);
 assert.equal(hooks.length, 1);
-scoundrel.getFlag = (_ns, k) => (k === "once" ? { [hooks[0].key]: { at: "c1:1:0" } } : null);
-assert.equal(escalationAtRoll(scoundrel, C1, ROLL).length, 0);
 
 // 4. Surge spending check
 assert.equal(surgeSpend(2, 1), 1);

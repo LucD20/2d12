@@ -15,7 +15,7 @@ has( ): {"ok":true,"value":2,"error":""} | no creature: {"ok":false,"value":0,"e
 aliases: pow=3 power=3 wpn=1 weapon=1 sig=3 signature=3
 rounding: none 3.5/-3.5, ceil 4/-3, trunc 3/-3, round 4/-3 | min 0: 0
 errors: @origin.zzz: unknown name zzz | @foo.pow: unknown @foo | 1d6: dice are only for damage | 2 +: it doesn't read as a formula | floor(1,2): floor( ) takes 1 | a$b: it can't read "$" | 1/0: not a number
-words: the value × 2 + its Power Modifier + the Tier + the origin's Speed
+words: the value × 2 + their Power Modifier + the Tier + the origin's Speed
 --- numberOf (rulequery): the bearer, the origin, the value
 origin from the effect: 7 | given origin: 5 | @value from the effect: 6 | given: 4 | target: 3 | trunc: 3 | fallback: 1 | cause: 3
 --- no Function( left
