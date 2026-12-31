@@ -106,7 +106,7 @@ Expect: The window shows Grit filling first, then Vigor and Resolve with "Change
 
 ## Run 3: Foundry's interface
 
-Setup: Any world with a scene and a few chat messages, as the GM. In the console (F12), type `game.twod12.coreUi()` once and paste what it prints with the report.
+Setup: Any world with a scene and a few chat messages, as the GM.
 
 ### core-ui-modern · v0.1.60 · Foundry's interface in Modern
 Setup: Look on Modern, Foundry's color schemes on Dark.
@@ -119,20 +119,16 @@ Expect: The head has a bronze line. The fields, tick boxes, sliders and tabs are
 Do: Open **Aveline (level 1)** and 2d12 Settings beside them.
 Expect: Both look as they did in v0.1.59.
 
-### core-ui-classic · v0.1.60 · Foundry's interface in Classic
+### core-ui-classic · v0.1.69 · Foundry's interface in Classic
 Setup: Look on Classic, Foundry's color schemes on Dark.
 Do: Look at the same bars, then open Configure Settings and a journal page.
 Expect: Bronze and leather like the sheet's, on Foundry's bars and windows too. The page itself stays easy to read.
 Do: Right-click an actor in the sidebar and hover a few entries.
 Expect: The menu has the same paint, and the entry under the mouse stands out.
-
-### chat-edges · v0.1.61 · The clock and the Turn dock on the chat's edges
-Do: As the GM, open the chat with a few messages in it and look at the clock above them.
-Expect: Its left and right sides are in line with the messages.
-Do: Start a combat with Aveline and one enemy, and look at Aveline's Turn dock.
-Expect: Both its sides are in line with the messages too.
-Do: Change the look to Classic in 2d12 Settings.
-Expect: Both are still in line with the messages.
+Do: Look at the players' box over the HUD, and at the writing tools over the chat's message box ("Format").
+Expect: The box has a bronze edge, the tools a leather strap. Nothing grey or purple. If the box is still grey, paste what `game.twod12.coreUi()` prints.
+Do: Close the sidebar, then open the Actors tab.
+Expect: No bronze line at the screen's edge while it is closed; one beside the list of actors.
 
 ### core-ui-switch · v0.1.60 · Light, and the switch
 Do: Set both of Foundry's color schemes to Light and look at each part in both looks.

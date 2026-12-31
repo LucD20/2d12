@@ -40,7 +40,7 @@ console.log("--- 3. a player who doesn't own the creature");
 {
   const { si, orc } = await fresh(), was = game.settings.get(F, "autoApplyDamage"); await game.settings.set(F, "autoApplyDamage", true);
   await swing(orc, "Basic Attack", 1); await T.pause(60); await game.settings.set(F, "autoApplyDamage", was);
-  const log = (game.combat.getFlag(F, "encLog") ?? []).map(e => e.k), a = log.indexOf("act"), d = log.indexOf("dmg");
+  const log = (await K.mod("enclog")).logOf(game.combat).map(e => e.k), a = log.indexOf("act"), d = log.indexOf("dmg");
   check("applied by itself, the damage is in the Encounter Log after the Attack", a >= 0 && d > a, log);
 }
 console.log("--- 4. Follow-Through: 1 + the Escalation, on the Attack's own damage");
