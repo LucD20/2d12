@@ -560,38 +560,27 @@ img.tkp.over { position: absolute !important; inset: 0; width: 100% !important; 
 /* The Health bars (module/healthshape.mjs draws them; Lucas, 2026-12-31): the same drawing on the sheet, the HUD, the party strip and the Combat tab. Its
    room is kept before it is drawn (the heights are healthshape.mjs SIZES'). */
 twod12-health { display: block; min-width: 0; width: 100%; }
-twod12-health.s-sheet { height: 52px; }
-twod12-health.s-hud { height: 37px; }
+twod12-health.s-sheet { height: 50px; }
+twod12-health.s-hud { height: 35px; }
 twod12-health.s-row { height: 21px; }
 twod12-health svg { display: block; overflow: visible; }
-twod12-health .hs-ink { fill: var(--hs-ink); stroke: var(--hs-ink); stroke-width: 1.4; stroke-linejoin: round; }
-twod12-health .hs-plate { fill: var(--hs-plate); stroke: var(--hs-line); stroke-width: 1; }
+twod12-health .hs-rim { fill: var(--hs-rim); }
+twod12-health .hs-line { fill: var(--hs-line); }
 twod12-health .hs-track { fill: var(--hs-track); }
-twod12-health .hs-track.ln { stroke: var(--hs-line); stroke-width: 1; }
-twod12-health .hs-rv0 { fill: var(--hs-rv0); }
-twod12-health .hs-rv { fill: var(--hs-rv); }
 twod12-health .f-v { fill: var(--hs-v); }
 twod12-health .f-r { fill: var(--hs-r); }
 twod12-health .f-g { fill: var(--hs-g); }
-twod12-health .hs-loud .f-g { fill: var(--hs-g-up); }
-twod12-health .hs-lo { fill: black; opacity: .2; }
-twod12-health .hs-edge { fill: var(--hs-edge); opacity: .85; }
+twod12-health .f-g.up, twod12-health .hs-up { fill: var(--hs-g-up); }
+twod12-health .hs-edge { fill: var(--hs-edge); }
 twod12-health .hs-ghost { fill: var(--hs-ghost); opacity: .6; }
 twod12-health .hs-shard { fill: none; stroke: var(--hs-shard); stroke-width: .9; }
-twod12-health .hs-t { font-family: var(--ui-font-body); font-weight: 700; pointer-events: none; }
-twod12-health .hs-t.off { fill: var(--hs-off); }
-twod12-health .hs-t.on { fill: var(--hs-on); }
-twod12-health .hs-t.on-g { fill: var(--hs-on-g); }
-twod12-health .hs-loud .hs-t.on-g { fill: var(--hs-on-g-up); }
-/* Nonlethal damage: stripes over Grit's line; the words keep a rim of what is behind them */
+twod12-health .hs-t { font-family: var(--ui-font-body); font-weight: 700; font-variant-numeric: tabular-nums; fill: var(--hs-on); stroke: var(--hs-rim); stroke-linejoin: round; paint-order: stroke; pointer-events: none; }
+/* Nonlethal damage: stripes over Grit's bar */
 twod12-health .hs-nl { fill: var(--hs-nl); }
 twod12-health .hs-nlg { fill: var(--hs-nl-g); }
-twod12-health .hs-loud .hs-nlg { fill: var(--hs-nl-g-up); }
+twod12-health .hs-nlu { fill: var(--hs-nl-g-up); }
+twod12-health .hs-nle { fill: var(--hs-nl-up); }
 twod12-health .hs-nlr { fill: none; stroke: var(--hs-nl-up); }
-twod12-health .hs-t.hl { paint-order: stroke; stroke-width: 3.6px; stroke-linejoin: round; }
-twod12-health .hs-t.off.hl { stroke: var(--hs-track); }
-twod12-health .hs-t.on-g.hl { stroke: var(--hs-g); }
-twod12-health .hs-loud .hs-t.on-g.hl { stroke: var(--hs-g-up); }
 twod12-health .hs-hit { fill: transparent; cursor: pointer; }
 twod12-health .hs-lt, .theme-light twod12-health .hs-dk { display: none; }
 .theme-light twod12-health .hs-lt { display: inline; }

@@ -99,12 +99,12 @@
    "items": [
     {
      "id": "grit-bars",
-     "v": "v0.1.58",
+     "v": "v0.1.72",
      "title": "The bars on the map, the HUD and the sheet",
      "steps": [
       {
        "do": "Look at the tokens, zoomed in and out, in Modern and then in Classic.",
-       "expect": "Vigor and Resolve on one line, Grit under them, in a brass frame that hangs a little under the token, with no symbols there. The HUD has a heart, a brain and an anvil. The bars change with the look."
+       "expect": "On the token: thick red and blue bars over a green one, inside its lower edge, easy to read, with no symbols. In the HUD and on the sheet: numbers and no names, the heart and the anvil at the left, the brain at the right. The bars change with the look."
       },
       {
        "do": "Deal the orc 10 Vigor damage from its Token HUD (type -10 in the red box).",
@@ -124,8 +124,8 @@
       }
      ],
      "do": "Look at the tokens, zoomed in and out, in Modern and then in Classic. Deal the orc 10 Vigor damage from its Token HUD (type -10 in the red box). Deal it 15 more Vigor damage. Hold Shift and click the red box on the orc's sheet with the right button, a few times. Open Durgan's sheet, pop it out, click a bar, then right-click it.",
-     "expect": "Vigor and Resolve on one line, Grit under them, in a brass frame that hangs a little under the token, with no symbols there. The HUD has a heart, a brain and an anvil. The bars change with the look. The red part shrinks from right to left with a pale trail. The Turn order and the HUD follow. Nothing jumps. A crack shows, the heart breaks in the HUD, Grit turns brighter and starts to go down. The ribbon says Bloodied. Violet stripes grow over Grit's line from the right, on the token too. You still see how much Grit is left. The same bars in the new window. A click heals 1, a right-click deals 1. Nothing happens on a right-click on Grit.",
-     "rev": 2
+     "expect": "On the token: thick red and blue bars over a green one, inside its lower edge, easy to read, with no symbols. In the HUD and on the sheet: numbers and no names, the heart and the anvil at the left, the brain at the right. The bars change with the look. The red part shrinks from right to left with a pale trail. The Turn order and the HUD follow. Nothing jumps. A crack shows, the heart breaks in the HUD, Grit turns brighter and starts to go down. The ribbon says Bloodied. Violet stripes grow over Grit's line from the right, on the token too. You still see how much Grit is left. The same bars in the new window. A click heals 1, a right-click deals 1. Nothing happens on a right-click on Grit.",
+     "rev": 3
     },
     {
      "id": "breaking-point",
@@ -171,13 +171,13 @@
    "items": [
     {
      "id": "core-ui-modern",
-     "v": "v0.1.60",
+     "v": "v0.1.71",
      "title": "Foundry's interface in Modern",
      "setup": "Look on Modern, Foundry's color schemes on Dark.",
      "steps": [
       {
        "do": "Look at the scene controls, the scenes, the players, the hotbar and the sidebar's tabs.",
-       "expect": "Warm dark panels, thin borders, the chosen one with a bronze edge and a gold icon. Nothing blue-black, orange or out of place."
+       "expect": "Warm dark panels, thin borders, the ones that are on solid bronze with a light icon, easy to tell even while the bars are faded. Nothing blue-black, orange or out of place."
       },
       {
        "do": "Type a line in the chat, whisper one, and roll `/r 2d12`.",
@@ -193,7 +193,7 @@
       }
      ],
      "do": "Look on Modern, Foundry's color schemes on Dark. Look at the scene controls, the scenes, the players, the hotbar and the sidebar's tabs. Type a line in the chat, whisper one, and roll `/r 2d12`. Open Configure Settings, a journal page and Configure Scene. Open **Aveline (level 1)** and 2d12 Settings beside them.",
-     "expect": "Warm dark panels, thin borders, the chosen one with a bronze edge and a gold icon. Nothing blue-black, orange or out of place. Dark cards like the system's own, not parchment. The name, the time and the result are easy to read. The head has a bronze line. The fields, tick boxes, sliders and tabs are easy to read. Only the Save button is filled. Both look as they did in v0.1.59.",
+     "expect": "Warm dark panels, thin borders, the ones that are on solid bronze with a light icon, easy to tell even while the bars are faded. Nothing blue-black, orange or out of place. Dark cards like the system's own, not parchment. The name, the time and the result are easy to read. The head has a bronze line. The fields, tick boxes, sliders and tabs are easy to read. Only the Save button is filled. Both look as they did in v0.1.59.",
      "rev": 1
     },
     {
