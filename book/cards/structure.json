@@ -2780,7 +2780,7 @@
    },
    {
     "label": "Effect",
-    "text": "On a Tier 2 or 3, you can Evade 1; if you do and the target is adjacent to the square you just left, they are Slid 1 into it (for a larger creature, so their space includes that square, if they fit)."
+    "text": "On a Tier 2 or 3, you can Evade 1; if you do and the target is adjacent to the square you started it in, they are Slid 1 into that square (for a larger creature, so their space includes that square, if they fit)."
    }
   ],
   "blocks": [],
@@ -7519,6 +7519,14 @@
    {
     "heading": "Weapon mode",
     "distance": "Weapon",
+    "foundry": {
+     "sub": [
+      [
+       "@Move[pushed|distance:1]",
+       "@Move[pushed|distance:1|area:1|pick:yes|side:enemies|from:start]"
+      ]
+     ]
+    },
     "body": [
      {
       "label": "Attack",
@@ -7541,6 +7549,14 @@
    {
     "heading": "Power mode",
     "distance": "Reach",
+    "foundry": {
+     "sub": [
+      [
+       "@Move[pushed|distance:1]",
+       "@Move[pushed|distance:1|area:1|pick:yes|side:enemies|from:start]"
+      ]
+     ]
+    },
     "body": [
      {
       "label": "Attack",

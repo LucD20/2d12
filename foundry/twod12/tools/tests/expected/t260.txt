@@ -1,20 +1,62 @@
 --- 1. every face that shows the whole card has every line of the model
-Actions: 138 | lines missing from a face: none
+Actions: 152 | lines missing from a face: none
 e.g. Smite: Smite dice | Attack | # 2 AP | Tier 1 | Tier 2 | Tier 3 | # 3 AP | Effect
 e.g. Channel Elements (Modes): # Earth Gate | Effect | # Fire Gate | Effect | Special
 --- 2. the same lines as the book's card (book/cards/structure.json)
-the same lines: 132 of 136 | not in the book: Hearth's Warmth, Test Card 98
+the same lines: 132 of 150 | not in the book: Hearth's Warmth, Test Card 98
+Briar-Weave:
+    Foundry Duration | Effect | Nature 3 | # As written | # Twice the size · 1 Surge | +1 Surge
+    book    Duration | Effect | +1 Surge | Nature 3
+Camp Alarm:
+    Foundry Duration | Effect | Check | Abjuration 3 | # As written | # Allies hear it too · 1 Surge | +1 Surge
+    book    Duration | Effect | Check | +1 Surge | Abjuration 3
 Channel Elements:
     Foundry # Earth Gate | Effect | # Fire Gate | Effect | Special
     book    Effect | Special
+Ember Hearth:
+    Foundry Duration | Effect | Fire 3 | # As written | # Forge heat · 1 Surge | +1 Surge
+    book    Duration | Effect | +1 Surge | Fire 3
 Hoarfrost:
     Foundry Special | Attack | Tier 1 | Tier 2 | Tier 3 | Critical | Effect | Overcast
     book    Special | Attack | Tier 1 | Tier 2 | Tier 3 | Critical | Overcast
+Light-Stone:
+    Foundry Duration | Effect | Enchantment 3 | # As written | # Three objects, or a signal · 1 Surge | +1 Surge
+    book    Duration | Effect | +1 Surge | Enchantment 3
 Living Stone:
     Foundry Interrupt | Effect
     book    Passive | Special
+Lodestone Anchor:
+    Foundry Duration | Effect | Earth 3 | # As written | # Stronger pin · 1 Surge | +1 Surge
+    book    Duration | Effect | +1 Surge | Earth 3
+Makeshift Gear:
+    Foundry Duration | Effect | Conjuration 3 | # As written | # A larger structure · 1 Surge | +1 Surge
+    book    Duration | Effect | +1 Surge | Conjuration 3
+Mind-Slate:
+    Foundry Duration | Effect | Thaumaturgy 3 | # As written | # Share it · 1 Surge | +1 Surge
+    book    Duration | Effect | +1 Surge | Thaumaturgy 3
+Phantom Prop:
+    Foundry Duration | Effect | Veil 3 | # As written | # Bigger, or with sound · 1 Surge | +1 Surge
+    book    Duration | Effect | +1 Surge | Veil 3
+Resin & Slick:
+    Foundry Duration | Effect | Alteration 3 | # As written | # A longer strip · 1 Surge | +1 Surge
+    book    Duration | Effect | +1 Surge | Alteration 3
+Searing-Etch:
+    Foundry Duration | Effect | Evocation 3 | # As written | # Weld · 1 Surge | +1 Surge
+    book    Duration | Effect | +1 Surge | Evocation 3
+Shadow-Curtain:
+    Foundry Duration | Effect | Death 3 | # As written | # Snuff the flames · 1 Surge | +1 Surge
+    book    Duration | Effect | +1 Surge | Death 3
 Tempest Strike:
     Foundry # Weapon mode · 1 Surge | Attack | Tier 1 | Tier 2 | Tier 3 | Effect | # Power mode · 1 Surge | Attack | Tier 1 | Tier 2 | Tier 3 | Effect
     book    Effect | # Weapon mode | Attack | Tier 1 | Tier 2 | Tier 3 | # Power mode | Attack | Tier 1 | Tier 2 | Tier 3
+Thistledown:
+    Foundry Duration | Effect | Air 3 | # As written | # More to carry · 1 Surge | +1 Surge
+    book    Duration | Effect | +1 Surge | Air 3
+Tide's Breath:
+    Foundry Duration | Effect | Water 3 | # As written | # Until a Sleep · 1 Surge | Effect | +1 Surge | # Six creatures · 1 Surge | +1 Surge
+    book    Duration | Effect | +1 Surge | Water 3
+Waymark:
+    Foundry Duration | Effect | Astral 3 | # As written | # More marks · 1 Surge | +1 Surge
+    book    Duration | Effect | +1 Surge | Astral 3
 --- 3. the gallery
 tools: true | the page: true | saved shots: true | the book writes its model and gallery: true

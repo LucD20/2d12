@@ -994,7 +994,7 @@ export async function copyEncounterReport(combatOrArchive, { fmt = "analysis" } 
 export function logCondition(effect) {
   const actor = effect.parent;
   if (!game.combat?.started || actor?.documentName !== "Actor" || effect.getFlag?.(F, "rider")) return;
-  const dt = effect.getFlag?.(F, "duration")?.until, dur = eotWord(dt) ? ` (${eotWord(dt)})` : dt === "fading" ? " (Fading)" : "";   // v0.0.601: Fading
+  const dt = effect.getFlag?.(F, "duration")?.until, dur = eotWord(dt) ? ` (${eotWord(dt)})` : dt === "fading" ? " (Fading)" : dt === "sleep" ? " (until a Sleep)" : "";   // v0.0.601: Fading
   // v0.0.582 (playtest 8's report: "Aveline: Crack the Ground" read as a state of hers): an effect a Zone gives is written as being in that Zone
   logLine("cond", refOf(actor), { name: `${cleanEffectName(effect.name)}${dur}`, ...(effect.getFlag?.(F, "zoneFrom") ? { zone: true } : {}) });
 }

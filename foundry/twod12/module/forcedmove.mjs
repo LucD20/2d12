@@ -26,6 +26,7 @@ import { coverFromPoint } from "./cover.mjs";
 import { dealDamageEx } from "./damage.mjs";
 import { tokenOf, warn, targetTokens, contextActor, wallBetween, forcedWays, post, collisionWay, spaceInWall, moveDistance, heldMoveOutcome, heldDc, actionUuidOf, actionNameOf } from "./move.mjs";
 import { sysLine } from "./sysmsg.mjs";
+import { squaresLeft, shiftsInto, startOrigin, nearStart, onSide } from "./stood.mjs";
 
 const F = "twod12", SOCKET = "system.twod12", num = v => Number(v) || 0;
 function gfxLine(g, pts, color, width, alpha = 1) {
@@ -249,7 +250,7 @@ function loeTo(origin, target, sh) {
  * can't enter Hazardous Terrain, and (Relocate: withinReach) the target must stay within the origin's Reach. Both: if the origin would lose
  * Line of Effect, the movement ends before that square (no damage). Resolves to { path, result } or null.
  */
-function choosePath(origin, target, N, mode = "slid", { withinReach = false, reach: useReach = 0 } = {}) {
+function choosePath(origin, target, N, mode = "slid", { withinReach = false, reach: useReach = 0, into = null } = {}) {
   const repo = mode === "reposition";
   // v0.0.464 (Lucas, 2026-11-20: "it should limit by reach, its like you are moving the person"; book, Chapter 3, Reposition): every Reposition
   // stays within the mover's Reach the whole way (it was Relocate's own rule); an origin that isn't a creature on the map (an area) keeps no limit
@@ -273,9 +274,13 @@ function choosePath(origin, target, N, mode = "slid", { withinReach = false, rea
     const path = [{ di: 0, dj: 0 }];
     let hover = null;
     const analyze = p => analyzePath(p, p.length - 1, { wallBetween: wallsOn, creatureAt, cornerAt, loeAt, damageless: repo, passAt });
+    // v0.1.58 (Footwork Lure; into: the squares its user left): one step onto them, where it fits; with one way to do it, nothing is asked
+    const fits = into ? shiftsInto(cells, into).filter(sh => !analyze([path[0], sh]).block) : null;
+    if (fits && fits.length < 2) return resolve(fits.length ? { path: [path[0], fits[0]], result: analyze([path[0], fits[0]]) } : null);
     const why = sh => {
-      const p = pathStepProblem(path, sh, N);
+      const p = pathStepProblem(path, sh, fits ? 1 : N);
       if (p) return p;
+      if (fits && !fits.some(f => f.di === sh.di && f.dj === sh.dj)) return `their space must include a square ${origin.name} left`;
       if (repo && hazardIn(foot(sh), undefined, foot(path[path.length - 1]))) return "a Reposition can't move a creature into Hazardous Terrain they aren't in";
       if (withinReach && !inReach(sh)) return `the target must remain within ${origin.name}'s Reach (${reach})`;
       return "";
@@ -299,7 +304,7 @@ function choosePath(origin, target, N, mode = "slid", { withinReach = false, rea
       for (let di = -left; di <= left; di++) for (let dj = -left; dj <= left; dj++) {
         const sh = { di: last.di + di, dj: last.dj + dj };
         if ((!di && !dj) || path.some(p => p.di === sh.di && p.dj === sh.dj)) continue;
-        if ((repo && hazardIn(foot(sh), undefined, foot(last))) || (withinReach && !inReach(sh))) continue;
+        if ((repo && hazardIn(foot(sh), undefined, foot(last))) || (withinReach && !inReach(sh)) || (fits && why(sh))) continue;
         out.push(...foot(sh));
       }
       return [...new Map(out.map(c => [`${c.i},${c.j}`, c])).values()];
@@ -574,16 +579,25 @@ export async function pushFlow(cfg, ctx, mode = "push") {
   const N = Math.max(1, moveDistance(cfg, actor0) ?? 0);
   const actor = actor0;
   // v0.0.246: from:target: the card's (first) target is the origin of the movement (a Push away from the creature that was hit)
-  const origin = (cfg.from === "target" ? targetTokens(ctx)[0] : cfg.from === "area" ? areaOrigin(ctx) : null) ?? tokenOf(actor) ?? canvas.tokens.controlled[0];
+  const first = cfg.from === "start" ? targetTokens(ctx)[0] : null;   // v0.1.58 (Tempest Strike): away from where the target stood before this card moved anybody
+  const origin = (cfg.from === "target" ? targetTokens(ctx)[0] : first ? startOrigin(ctx, first) : cfg.from === "area" ? areaOrigin(ctx) : null) ?? tokenOf(actor) ?? canvas.tokens.controlled[0];
   if (!origin) return warn(`Select the token that is the origin of the ${MOVE_LABEL[mode]}.`);
   if (cfg.pick) return pushPicker(cfg, ctx, mode, origin, N);
-  const by = cfg.from === "target" || cfg.from === "area" ? tokenOf(actor) : null;
+  const by = ["target", "area", "start"].includes(cfg.from) ? tokenOf(actor) : null;
   // v0.0.343 (Lucas: "Target the creature to move first" with the creature targeted): a chip clicked by hand took the selected tokens first, and the
   // selected one is usually the pusher (the origin, left out): then the targeted creatures, then the card's
   let targets = targetTokens(ctx).filter(t => t.id !== origin.id);
   if (!targets.length && !ctx?.targets) targets = [...game.user.targets].filter(t => t.id !== origin.id);
   if (!targets.length && !ctx?.targets) targets = targetTokens({ ...ctx, targets: ctx?.message?.getFlag?.(F, "action")?.targets ?? [] }).filter(t => t.id !== origin.id);
   if (!targets.length) { wentTo(ctx, []); return warn("Target the creature to move first."); }
+  // v0.1.58 (Footwork Lure): into:start: only a creature next to a square its user left, and only if it fits there
+  const into = cfg.into === "start" ? squaresLeft(ctx, origin) : null;
+  if (into) {
+    if (!into.length) return warn(`${origin.name} hasn't left their square yet: move them first.`);
+    const near = targets.filter(t => shiftsInto(tokenCells(t), into).length);
+    if (!near.length) return warn(`${targets.map(t => t.name).join(", ")}: not next to a square ${origin.name} left.`);
+    targets = near;
+  }
   // Immobilized (v0.0.174): checked before Steadiness. The card says whether the Action rolled (its result, per target) or is a Save Action
   // (then the origin rolls 2d12 + its Modifier once, for every Immobilized creature it would move).
   const f = ctx?.message?.getFlag?.(F, "action") ?? null, reach = await reachOfAction(origin, f);
@@ -597,7 +611,7 @@ export async function pushFlow(cfg, ctx, mode = "push") {
   for (const t of targets) {
     if (typeof canvas.tokens?.get === "function" && !canvas.tokens.get(t.id)) continue;   // its token was deleted since the order was set
     if (!(await checkImmobilizedPush(origin, t, mode, f, immState))) continue;
-    await pushOne(origin, t, distanceFor(cfg, ctx, t, N), mode, { withinReach: !!cfg.withinReach, reach, by, msg: ctx?.message ?? null, follow });
+    await pushOne(origin, t, distanceFor(cfg, ctx, t, N), mode, { withinReach: !!cfg.withinReach, reach, by, msg: ctx?.message ?? null, follow, into });
     wentTo(ctx, t);
   }
 }
@@ -648,11 +662,12 @@ async function pushPicker(cfg, ctx, mode, origin, N) {
   const label = MOVE_LABEL[mode];
   const cardTargets = targetTokens(ctx);
   const meTok = tokenOf(contextActor(ctx));
-  let list = cfg.area > 0 ? tokensInEmanation(cardTargets, cfg.area) : cfg.near > 0 && meTok ? tokensInEmanation([meTok], cfg.near).filter(t => t.document.disposition === meTok.document.disposition) : cardTargets;   // v0.0.254: near:N: the allies within N of you
+  let list = cfg.from === "start" && cfg.area > 0 && cardTargets[0] ? nearStart(ctx, cardTargets[0], cfg.area) : cfg.area > 0 ? tokensInEmanation(cardTargets, cfg.area) : cfg.near > 0 && meTok ? tokensInEmanation([meTok], cfg.near).filter(t => t.document.disposition === meTok.document.disposition) : cardTargets;   // v0.0.254: near:N: the allies within N of you
   const me = tokenOf(contextActor(ctx));
   list = pushCandidates(list, origin.id, me?.id, !!cfg.self);   // v0.0.248 (Lucas): never yourself, unless self:yes; v0.0.533: a dead or Down one stays
-  if (!list.length) return warn(`${label} ${N}: no creature ${cfg.area > 0 ? `within ${cfg.area} of the target` : "among the targets"} to move.`);
-  const by = cfg.from === "target" || cfg.from === "area" ? tokenOf(contextActor(ctx)) : null;
+  list = onSide(list, me, cfg.side);   // v0.1.58: side:enemies, side:allies
+  if (!list.length) return warn(`${label} ${N}: no ${cfg.side === "enemies" ? "enemy" : cfg.side === "allies" ? "ally" : "creature"} ${cfg.area > 0 ? `within ${cfg.area} of the target` : "among the targets"} to move.`);
+  const by = ["target", "area", "start"].includes(cfg.from) ? tokenOf(contextActor(ctx)) : null;
   const { pickBar } = await import("./pickbar.mjs");   // v0.0.247 (Lucas): the list is a bar at the bottom, in the Line bar's look, not a Foundry window
   // v0.0.402 (Lucas: "Not even after the last push"): the tokens selected when the push started are selected again when it ends
   const heldIds = (canvas.tokens?.controlled ?? []).map(t => t.id);

@@ -537,6 +537,7 @@ export class ActionData extends foundry.abstract.TypeDataModel {
       // a `when` list read after each link over that link's roll (rulequery.mjs chainStopHolds; checked by fxrules.mjs chainIssues); [] never
       chainStops: new ArrayField(new AnyField()),
       reactionUse: bool(),   // v0.0.633 (I4 slice 2, Judge's 0R): not a Reaction, but its cheapest Version is used as one at its trigger
+      castingTime: str(),   // v0.1.58 (book, Chapter 10, Magic Outside an Encounter): "10 minutes": it is used outside an encounter, takes this long and costs no AP; "" an Action of a turn
       engagedOk: bool(),   // v0.0.520 (the cleanup audit, B3-025): its [Ranged] roll isn't Doomed for being Engaged (the card says so: Drawing Light)
       reqFlank: bool(),   // the Bestiary's rebuild: its Requirement "it flanks the target" (actions.mjs; flanking.mjs flankingFor)
       flavor: str(),

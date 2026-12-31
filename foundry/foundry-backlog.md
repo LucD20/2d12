@@ -35,9 +35,13 @@ The book is done (`book/rules-backlog.md`, LEVEL 2). The source list: `book/leve
 - [x] **(v0.1.31)** **The changed level 1 cards:** Borrowed Pace, Frays of Sleep, Cinder Mantle (split), Mind Needle, Fault Line, Stonebind Grit, Dismiss. By hand until an extension: Crooked Step's toll, Opportunity Attack without [Mod], Thrill of the Kill's window, Weapon Infusion's [Ranged], Heat Shimmer on Stand.
 - [x] **(v0.1.31)** **Affinity and Circle** in every magic label, sheet and tooltip.
 - [x] **(v0.1.31)** **The 22 new spells and the 13 combat Talents.**
-- [x] **(v0.1.31)** **Level 2 of each class:** the seven hooks (Unchecked Power, Coven's Due, Gates Thrown Wide and Battle Rhythm by themselves since v0.1.35), Cutting Feint, Iron Grit, the third Fundamental, the 14 Out-of-Combat Spells as Features to read.
+- [x] **(v0.1.31)** **Level 2 of each class:** the seven hooks (Unchecked Power, Coven's Due, Gates Thrown Wide and Battle Rhythm by themselves since v0.1.35), Cutting Feint, Iron Grit, the third Fundamental, the 14 Out-of-Combat Spells as Features to read (cast from the sheet since v0.1.58).
 - [x] **(v0.1.31)** **Kaela:** a second one, "Kaela (level 1, Backdraft)", knows Backdraft in Burning Ground's place.
 - [x] **(v0.1.57: `level2` in `content.mjs pc()`; n1053)** **A pregenerated PC at level 2** for each class: the nine named level 1 PCs, one level up.
+
+- [x] **(v0.1.58; n1054, n1055, n1056; Lucas: "Fix the by hand stuff", then "As proposed")** **What the level 2 PCs' choices left by hand:** Cleave Through on your own Action; Footwork Lure's Slide; Tempest Strike's second Push; the 14 Out-of-Combat Spells' Surge, length and one at a time, with a warning at the wrong time.
+- [ ] **Watch (v0.1.58):** the squares of an Evade or a Push are kept on the card by its owner or the GM; anyone else who presses the button keeps them on their own screen only, so a second button pressed by another player finds no square. Look if it happens at the table.
+- [ ] **Still by hand in the Out-of-Combat Spells:** what each does, the casting time, the light on the map (Ember Hearth, Light-Stone), the Affinity 3 lines, Camp Alarm's Check, Lodestone Anchor's 10-minute midair pin.
 
 ### The extensions to go through with Lucas, one at a time (the Effects gate, step 3)
 

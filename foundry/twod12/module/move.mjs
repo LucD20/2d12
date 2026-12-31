@@ -1034,6 +1034,7 @@ export async function handleMove(cfg, ctx = {}) {
   return handleMoveIn(cfg, ctx);
 }
 async function handleMoveIn(cfg, ctx = {}) {
+  await (await import("./stood.mjs")).noteStood(ctx);   // v0.1.58: where everyone stands before this card moves anybody
   if (cfg.kind === "pushed") return pushFlow(cfg, ctx);
   if (cfg.kind === "pulled") return pushFlow(cfg, ctx, "pull");
   if (cfg.kind === "slid") return pushFlow(cfg, ctx, "slid");

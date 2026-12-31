@@ -655,7 +655,7 @@ actors.push({ name: "Stone Slab", img: "icons/svg/ruins.svg", tokenExtra: { disp
 /* ------------------------------------------------------------------ the cards of book/cards/*.json (pack CS, 2026-11-03): one source for the book, Foundry and the ruler.
    A card with Versions is an Action item, one without is a Feature; {{fx:Name}} and {{action:Name}} in a card are the compendium uuids. The Basic Actions
    come through module/basic-data.mjs (tools/gen-basic.mjs); the Techniques (weapon) and the NPC Actions (npc) follow in CS-3. The format: book/cards/README.md. */
-const { loadCards, cardSystem, featureSystem, talentSystem, isAction, inlineCards } = await import("./cardgen.mjs");
+const { loadCards, cardSystem, featureSystem, talentSystem, isAction, inlineCards, foundryLinks } = await import("./cardgen.mjs");
 // v0.0.246: {{link:Name|label}} (a book link to a card) is Foundry's link to the compendium item, which opens it to read (an Action, else a Feature or Talent).
 export const resolveRefs = s => s.replace(/\{\{npc:([^}]+)\}\}/g, (m, n) => `Compendium.${SYSTEM}.npcs.Actor.${idOf("Actor", n)}`).replace(/\{\{fx:([^}]+)\}\}/g, (m, n) => uuidOf("effects", n)).replace(/\{\{action:([^}]+)\}\}/g, (m, n) => uuidOf("actions", n))
   .replace(/\{\{link:([^}|]+)\|([^}]+)\}\}/g, (m, n, label) => { const c = CARDS.find(x => x.name === n) ?? CARDS.flatMap(x => inlineCards(x)).find(x => x.name === n); return `@UUID[${uuidOf(c && isAction(c) ? "actions" : "features", n)}]{${label}}`; });   // v0.0.254: an inline Action links to its item too
@@ -697,12 +697,28 @@ for (const x of HELD_LESS) {
   const c = fromStructure({ name: x.name, category: x.category, level: 2, structure: 2, flavor: x.flavor, frequency: x.frequency, cost: "0R", traits: x.traits, target: "You", body: [{ label: "Interrupt", text: x.text }, { label: "Effect", text: "Reduce that damage by 3 (minimum 0)." }], foundry: { automation: "gold", automationNote: "offered by itself when the damage would land (it waits); Use takes 3 off.", trigger: { moment: "damage", when: x.when }, reactsTo: "self", heldLess: 3 } });
   add("actions", "action", c.name, `icons/svg/${x.img}.svg`, cardSystem(c, resolveRefs), "Talents (playtest)");
 }
-// v0.1.31 (book, Chapter 10, Magic Outside an Encounter): the Out-of-Combat Spells are Features the caster reads (no roll window: they are cast in play
-// outside a fight); the class picks one at level 2 (OOC, above the classes)
+// v0.1.31 (book, Chapter 10, Magic Outside an Encounter): the Out-of-Combat Spells: the class picks the Feature at level 2 (OOC, above the classes).
+// v0.1.58 (Lucas: "As proposed"): the Feature gives the Action that casts it: a Mode as written, one for each +1 Surge line (the card's foundry.more names
+// them), and, when it lasts, the Effect on its caster: one at a time, over an encounter's end, gone after its hour or when they complete a Sleep.
+const OOC_LASTS = { "Lasting (1 hour).": "hour", "Lasting (until you complete a Sleep).": "sleep", "Instant.": "" };
 for (const c of OOC_CARDS) {
+  const said = l => c.body.find(b => b.label === l)?.text ?? "", lasts = OOC_LASTS[said("Duration")], [time, surge] = c.cost.split(" \u00b7 "), folder = "Out-of-Combat Spells";
+  if (lasts === undefined || !said("+1 Surge")) throw new Error(`${c.name}: its Duration or its +1 Surge line isn't read`);
+  if (lasts) add("effects", "effect", c.name, "icons/svg/book.svg", fxSys(resolveRefs(`<p>${foundryLinks(said("Effect"))}</p>`), [],
+    { ends: { duration: lasts === "sleep" ? { until: "sleep" } : { until: "rounds", rounds: 360 } }, appliedToUser: true, keepsAfterEncounter: true, ifAppliedAgain: { exclusiveGroup: "out-of-combat-spell" } }), folder);
+  // a Mode with a length of its own (Tide's Breath) gives the same Effect by a button that carries it, pressed by the use
+  const mode = (heading, body, own) => ({ heading, body, ...(own ? { foundry: { append: `@Effect[{{fx:${c.name}}}|${own}|onuse]{${c.name}}` } } : lasts ? { foundry: { fx: { all: [`{{fx:${c.name}}}`] } } } : {}) });
+  const act = fromStructure({ ...c, structure: 2, cost: "0 AP", target: "", body: [], foundry: { castingTime: time, automation: "silver",
+    automationNote: `the Surge${lasts ? ", one lasting spell at a time and when it ends" : ""}. By hand: the casting time, what it does${said("Check") ? ", its Check (from the Skills tab)" : ""} and the higher Affinity line${c.foundry.higher ? ` (${c.foundry.higher})` : ""}.` },
+    blocks: [mode("As written", []), ...c.foundry.more.map(m => mode(m.name, [{ label: "+1 Surge", text: m.text ?? said("+1 Surge") }], m.lasts))] });
+  add("actions", "action", c.name, "icons/svg/book.svg", cardSystem(act, resolveRefs), folder);
+  const sys = docs[docs.length - 1].system;
+  sys.lines = c.body.filter(b => b.label !== "+1 Surge").map(b => ({ label: b.label, text: resolveRefs(foundryLinks(b.text)) }));
+  sys.distance = "";   // where it reaches is in its text
+  sys.versions.forEach((v, i) => { v.surge = Number(surge.match(/^(\d+) Surge$/)[1]) + (i ? 1 : 0); });
   const t = [`**Affinity:** ${c.ranks}.`, `**Casting:** ${c.cost}.`, ...c.body.map(b => `**${b.label}:** ${b.text}`)];
-  add("features", "feature", c.name, "icons/svg/book.svg", featureSystem({ name: c.name, category: c.category, level: c.level, flavor: c.flavor, traits: c.traits ?? [], structure: 2, text: t.join("\n\n"), paras: t, foundry: { automation: "bronze", automationNote: "nothing. By hand: the casting time, the Surge, the Check and the effect." } }, resolveRefs), "Out-of-Combat Spells");
-  const sys = docs[docs.length - 1].system; sys.description = sys.description.replaceAll("\n\n", "</p><p>");
+  add("features", "feature", c.name, "icons/svg/book.svg", featureSystem({ name: c.name, category: c.category, level: c.level, flavor: c.flavor, traits: c.traits ?? [], structure: 2, text: t.join("\n\n"), paras: t, foundry: { actions: [c.name], automation: "silver", automationNote: "the Action that casts it, on the Actions tab." } }, resolveRefs), folder);
+  const fs = docs[docs.length - 1].system; fs.description = fs.description.replaceAll("\n\n", "</p><p>");
 }
 registerParty1Effects({ add, fxSys, track: () => PARTY1_DOCS.add(docs[docs.length - 1]) });
 for (const raw of PARTY1_CARDS) {

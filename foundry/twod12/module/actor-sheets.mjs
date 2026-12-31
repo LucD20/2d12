@@ -21,7 +21,7 @@ import { weaponRanges } from "./weaponrange.mjs";
 import { defenseBonus, steadinessOf } from "./defense.mjs";
 import { setWorn } from "./armor.mjs";
 import { bumpExhausted, isExhaustedFx, exhaustedClick } from "./sleep.mjs";
-import { autoChip, costsR, TWOD12, orderTraits, apLabel, traitChevrons, categoryText, unconsciousDoom, doomStatus, cardColorFor, effectiveFrequency, distanceText, areaText, lineColorFor, KIND_LINE, SIZE_NAMES, isTalentAction, tagChoices } from "./config.mjs";
+import { autoChip, costsR, TWOD12, orderTraits, apLabel, costBadge, traitChevrons, categoryText, unconsciousDoom, doomStatus, cardColorFor, effectiveFrequency, distanceText, areaText, lineColorFor, KIND_LINE, SIZE_NAMES, isTalentAction, tagChoices } from "./config.mjs";
 import { rollCheck, rollTable, esc, sgn } from "./roll.mjs";
 import { useAction, askRoll, adjLabelOf } from "./actions.mjs";
 import { handleDrop } from "./grants.mjs";
@@ -327,7 +327,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       const tr = orderTraits(i.system.traits ?? []).map(t => TWOD12.traits[t] ?? t);   // v0.0.179: the book's order (by group)
       const f = isFaded(a, i);
       return {
-        id: i.id, name: i.name, img: i.img, apsHtml: apLabel(aps, i.system.reaction), minAp: aps[0] ?? 0,
+        id: i.id, name: i.name, img: i.img, apsHtml: costBadge(i.system), minAp: aps[0] ?? 0,
         fq: cardColorFor(i.system), freqKey: FREQ_ORDER[effectiveFrequency(i.system)] ?? 3,
         traitShort: tr.slice(0, 3).join(" \u00b7 "), traitMore: Math.max(0, tr.length - 3), traitFull: tr.join(" \u00b7 "),
         faded: f.faded, fadedWhy: f.faded ? f.why : "", fav: favs.includes(i.id), group: this._groupOf(i),
@@ -982,7 +982,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // What a Talent gave by a choice: shown under it, always (even when the Talent is collapsed), each one expandable.
     const kids = t => a.items.filter(i => i.getFlag("twod12", "talentId") === t.id && i.getFlag("twod12", "choice")).map(i => ({
       id: i.id, name: i.name, img: i.img, type: i.type, cat: categoryText(i.system), traits: traitChevrons(i.system.traits ?? []),
-      apsHtml: i.type === "action" ? apLabel(i.system.versions.map(v => v.ap), i.system.reaction) : ""
+      apsHtml: i.type === "action" ? costBadge(i.system) : ""
     })).sort((x, y) => x.name.localeCompare(y.name));
     const row = t => ({ children: kids(t), id: t.id, name: t.name, img: t.img, cat: categoryText(t.system), traits: traitChevrons(t.system.traits), requirements: t.type === "action" ? t.system.prerequisites : prereqLine(t.system), freq: TWOD12.frequencies[t.system.frequency] ?? "" });
     // Talents are Talent items and Actions that are Talents.

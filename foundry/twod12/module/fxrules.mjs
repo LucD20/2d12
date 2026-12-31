@@ -601,12 +601,19 @@ const TYPE_DEFAULTS = {
 
 /** v0.1.21 (the audit, F2-002): the two ends of a turn a duration can name, in short: its bearer's (EoT) and its origin's. "": another duration. */
 export const eotWord = until => ({ endOfTurn: "EoT", endOfOriginTurn: "Origin's EoT" }[until] ?? "");
+/** v0.1.58 (the Out-of-Combat Spells): a day in rounds of 10 seconds, the most a count can be. */
+export const DAY_ROUNDS = 8640;
+/** Pure (v0.1.58): a count of rounds in words: "2 rounds"; from 10 minutes on, the time on the clock ("59 minutes", "1 hour"). */
+export function roundsSaid(n) {
+  const r = Math.max(0, Math.trunc(Number(n)) || 0), min = Math.ceil(r / 6), h = Math.floor(min / 60), say = (x, w) => (x ? `${x} ${w}${x === 1 ? "" : "s"}` : "");
+  return r < 60 ? `${r} round${r === 1 ? "" : "s"}` : [say(h, "hour"), say(min % 60, "minute")].filter(Boolean).join(" ");
+}
 /** Ends as the readers see them: each present key an ending that is on, checked (final-spec 2.2, Ends). */
 export function normEnds(e = {}) {
   const x = isObj(e) ? e : {}, o = {};
   if (isObj(x.duration)) {
-    const until = oneOf(x.duration.until, ["endOfTurn", "endOfOriginTurn", "rounds", "fading", "endOfEncounter"], "rounds");
-    o.duration = until === "rounds" ? { until, rounds: clamp(x.duration.rounds ?? 1, 1, 99) } : { until };
+    const until = oneOf(x.duration.until, ["endOfTurn", "endOfOriginTurn", "rounds", "fading", "endOfEncounter", "sleep"], "rounds");
+    o.duration = until === "rounds" ? { until, rounds: clamp(x.duration.rounds ?? 1, 1, DAY_ROUNDS) } : { until };
     if (x.duration.remaining !== undefined) o.duration.remaining = Number(x.duration.remaining) || 0;
   }
   if (isObj(x.save)) o.save = {
@@ -1255,7 +1262,7 @@ function endsActionSaid(e, ctx = {}) {
 export function endsSummaries(eIn, ctx = {}) {
   const e = normEnds(eIn), d = e.duration, s = e.save, os = e.originBecomes;
   const out = {
-    duration: d ? (eotWord(d.until) ? eotWord(d.until) : d.until === "endOfEncounter" ? "EoE" : d.until === "fading" ? "Fading" : plural(d.rounds, "round")) : "off",
+    duration: d ? (eotWord(d.until) ? eotWord(d.until) : d.until === "endOfEncounter" ? "EoE" : d.until === "sleep" ? "Sleep" : d.until === "fading" ? "Fading" : roundsSaid(d.rounds)) : "off",
     save: s ? `${SAVE_ATTR[s.attribute]}, ${dcW(s.dc)}, ${SAVE_WHEN[s.rolled]}` : "off",
     originBecomes: os ? (os.length === 1 && os[0] === "down" ? ORIGIN(ctx) : `${ORIGIN(ctx)} (${os.map(cap).join(" / ")})`) : "off",
     theyUseAction: e.theyUseAction ? endsActionSaid({ theyUseAction: e.theyUseAction }, ctx).replace(/^until they /, "") : "off",
@@ -1273,7 +1280,7 @@ const sustainSaid = (e, who) => `On each of their turns, ${who} can pay ${e.orig
 /** "Lasts 1 round, or until an Appeal Save (DC 13) at the end of their turn ends it, or until Ogre Chieftain goes Down." Nothing: "Lasts until removed." */
 export function endsSentence(eIn, ctx = {}) {
   const e = normEnds(eIn), x = [], d = e.duration;
-  if (d) x.push(d.until === "endOfTurn" ? "until the end of their turn" : d.until === "endOfOriginTurn" ? `until the end of ${ORIGIN(ctx)}'s turn` : d.until === "endOfEncounter" ? "until EoE" : d.until === "fading" ? "Fading (its value falls by 1 each round, ending at 0)" : plural(d.rounds, "round"));
+  if (d) x.push(d.until === "endOfTurn" ? "until the end of their turn" : d.until === "endOfOriginTurn" ? `until the end of ${ORIGIN(ctx)}'s turn` : d.until === "endOfEncounter" ? "until EoE" : d.until === "sleep" ? `until ${ORIGIN(ctx)} completes a Sleep` : d.until === "fading" ? "Fading (its value falls by 1 each round, ending at 0)" : roundsSaid(d.rounds));
   if (e.save) {
     const a = e.save.attribute, save = a.startsWith("betterOf") ? `a Save with the better of ${SAVE_ATTR[a]}` : `${an(SAVE_ATTR[a])} ${SAVE_ATTR[a]} Save`;
     x.push(`until ${save} (${dcW(e.save.dc)}) ${e.save.rolled === "withShakeOff" ? "with Shake Off (1 AP)" : "at the end of their turn"} ends it`);
@@ -1453,7 +1460,7 @@ export function zoneSentence(zIn, ctx = {}) {
 /** A Zone's Ends: a duration (rounds or the encounter), its origin's state, someone ending it with an Action, its origin placing it again. */
 export function zoneEndsSentence(eIn, ctx = {}) {
   const e = normEnds(eIn), x = [], o = ORIGIN(ctx);
-  if (e.duration) x.push(e.duration.until === "endOfEncounter" ? "until EoE" : plural(e.duration.rounds ?? 1, "round"));
+  if (e.duration) x.push(e.duration.until === "endOfEncounter" ? "until EoE" : roundsSaid(e.duration.rounds ?? 1));
   if (e.originBecomes) x.push(`until ${o} ${orJoin(e.originBecomes.map(s => ORIGIN_STATE_W[s] ?? s))}`);
   if (e.someoneEndsIt) x.push(`until ${o}${e.someoneEndsIt.who === "originOrCreatureInReach" ? " (or a creature within Reach of it)" : ""} ends it with an Action (${e.someoneEndsIt.ap} AP)`);
   if (e.originPlacesAgain) x.push(`until ${o} places it again`);
@@ -1942,7 +1949,9 @@ const ENDING_READS = {
   theyUseAction: { me: "user", no: ["target:*", ...ENEMY_COUNTS], why: { target: 'an Action can have several targets. "action:targets:aim" asks for the one this Effect is aimed at' } },
   theyRoll: { me: "user", no: ["target:*"], why: { target: 'a roll can have several targets. "action:targets:aim" asks for the one this Effect is aimed at' } }
 };
-const NOT_MINE = { "user:is:self": "a Reaction answers what another creature does; a Feature that goes off by itself can answer its own (v0.1.8)" };
+const NOT_MINE = { "user:is:self": "a Reaction answers what another creature does, but for one on what your own Action did to a creature's health; a Feature that goes off by itself can answer its own (v0.1.8)" };
+/** v0.1.58 (Lucas: "As proposed"; Cleave Through): the moments at which a Reaction may answer its own user's Action, when its trigger says "user:is:self". */
+export const OWN_REACTION = ["stateChange"];
 const TRIGGER_READS = { actionUse: { no: ["+user:is:self", "+action:reaction", ...ENEMY_COUNTS], why: { ...NOT_MINE, "action:reaction": "a Reaction isn't held for an Interrupt" } }, actionRoll: { no: ["+user:is:self", ...OWN_ROLL], why: NOT_MINE } };
 const CHAIN_READS = { me: "user", no: ["+source:*", "+roll:skill", "target:distance", "target:ally", "target:enemy"] };
 const ROW_READS = { no: ["cause:valued"] };
@@ -1965,7 +1974,7 @@ export function readersOf(rIn) {
 }
 /** The readers of an ending's, an area's row's or a trigger's own `when` (where: "ends.theyRoll", "inside.2", "trigger"). */
 export const readersAt = (where, moment = "", { auto = false } = {}) => {   // auto (v0.1.8; Lucas, the Effects review, 9): a Feature that goes off by itself, which may answer its own creature
-  const [k, n] = String(where).split("."); const x = k === "ends" ? ENDING_READS[n] : k === "trigger" ? TRIGGER_READS[moment] ?? { no: ["+user:is:self"], why: NOT_MINE } : ROW_READS;
+  const [k, n] = String(where).split("."); const x = k === "ends" ? ENDING_READS[n] : k === "trigger" ? TRIGGER_READS[moment] ?? (OWN_REACTION.includes(moment) ? { no: [] } : { no: ["+user:is:self"], why: NOT_MINE }) : ROW_READS;
   return x ? [k === "trigger" && auto ? { ...x, no: x.no.filter(f => f !== "+user:is:self") } : x] : [];
 };
 /** Can a reader never meet this fact ("+": the fact itself, "-": its `not`)? Its line in the table, or "". */
@@ -2285,6 +2294,7 @@ export function itemIssueList(sys, ctx = {}) {
   }
   if (isObj(sys?.ifAppliedAgain)) add("again", writtenIssues(sys.ifAppliedAgain, normIfAppliedAgain(sys.ifAppliedAgain)));
   if (isObj(sys?.zone)) {
+    if (onMap && en.duration?.until === "sleep") add("ends:duration", ["an Effect on the map can't last until a Sleep: no creature has it"]);
     add("zone", [...writtenIssues(sys.zone, normZone(sys.zone), "", ["inside"]), ...numIssue("size", sys.zone.size)]);
     (Array.isArray(sys.zone.inside) ? sys.zone.inside : []).forEach((_, i, all) => add(`zone:${i}`, rowIssues(all, i, { ...ctx, zone: true }, "")));
   }

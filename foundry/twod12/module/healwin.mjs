@@ -2,7 +2,7 @@
 // (how many Rally Points are left, the heal, the Vigor and Resolve damage, the split) and the Heal window (@Heal: the same without Rally Points).
 // The default split is symmetrical: each damage type's share of its own threshold (Vigor damage ÷ Vigor threshold, Resolve damage ÷ Resolve
 // threshold) is brought down together, the higher share first, lethal before nonlethal within a type; the player changes it as they wish.
-import { eotWord } from "./fxrules.mjs";   // v0.1.21
+import { eotWord, roundsSaid } from "./fxrules.mjs";   // v0.1.21
 import { esc } from "./util.mjs";
 
 export const BUCKETS = [["bodyLethal", "Vigor"], ["mindLethal", "Resolve"], ["bodyNonlethal", "Vigor Nonlethal"], ["mindNonlethal", "Resolve Nonlethal"]];
@@ -195,7 +195,7 @@ export function endableEffects(actor, which = "any") {
     const timed = !!eotWord(d?.until) || d?.until === "rounds" || d?.until === "fading";   // v0.0.601: Fading, its value the rounds left
     if (!timed) continue;
     if (which === "eot1" && !(eotWord(d.until) || (d.until === "rounds" && (Number.isFinite(rem) ? rem : d.rounds) <= 1) || (d.until === "fading" && (Number(e.getFlag?.("twod12", "value")) || 1) <= 1))) continue;
-    out.push({ id: e.id, name: e.name, dur: eotWord(d.until) ? eotWord(d.until) : d.until === "fading" ? "Fading" : `${Number.isFinite(rem) ? rem : d.rounds} round${(Number.isFinite(rem) ? rem : d.rounds) === 1 ? "" : "s"}` });
+    out.push({ id: e.id, name: e.name, dur: eotWord(d.until) ? eotWord(d.until) : d.until === "fading" ? "Fading" : roundsSaid(Number.isFinite(rem) ? rem : d.rounds) });
   }
   return out;
 }

@@ -333,6 +333,19 @@ Today's sentence is the part alone (`endsSentence`); today's hover is its Ends r
 | Frays of Sleep (No Evade) · time | Lasts 2 rounds. | 2 rounds | as today (v0.1.31: a new Action's Effect, added after the freeze) |
 | Thrown Off (Banes) · answeredActionOver | Lasts until the Action it answered is over. | until the Action it answered is over | as today (v0.1.31: a new Action's Effect, added after the freeze) |
 | Thrown Off (Banes) · time | Lasts until the end of their turn. | until the end of their turn | as today (v0.1.31: a new Action's Effect, added after the freeze) |
+| Camp Alarm · time | Lasts until Nari completes a Sleep. | until Nari completes a Sleep | as today (v0.1.58: a new Action's Effect, added after the freeze) |
+| Ember Hearth · time | Lasts until Nari completes a Sleep. | until Nari completes a Sleep | as today (v0.1.58: a new Action's Effect, added after the freeze) |
+| Tide's Breath · time | Lasts 1 hour. | 1 hour | as today (v0.1.58: a new Action's Effect, added after the freeze) |
+| Thistledown · time | Lasts 1 hour. | 1 hour | as today (v0.1.58: a new Action's Effect, added after the freeze) |
+| Lodestone Anchor · time | Lasts 1 hour. | 1 hour | as today (v0.1.58: a new Action's Effect, added after the freeze) |
+| Briar-Weave · time | Lasts until Nari completes a Sleep. | until Nari completes a Sleep | as today (v0.1.58: a new Action's Effect, added after the freeze) |
+| Waymark · time | Lasts until Nari completes a Sleep. | until Nari completes a Sleep | as today (v0.1.58: a new Action's Effect, added after the freeze) |
+| Shadow-Curtain · time | Lasts until Nari completes a Sleep. | until Nari completes a Sleep | as today (v0.1.58: a new Action's Effect, added after the freeze) |
+| Phantom Prop · time | Lasts 1 hour. | 1 hour | as today (v0.1.58: a new Action's Effect, added after the freeze) |
+| Makeshift Gear · time | Lasts 1 hour. | 1 hour | as today (v0.1.58: a new Action's Effect, added after the freeze) |
+| Light-Stone · time | Lasts until Nari completes a Sleep. | until Nari completes a Sleep | as today (v0.1.58: a new Action's Effect, added after the freeze) |
+| Resin & Slick · time | Lasts 1 hour. | 1 hour | as today (v0.1.58: a new Action's Effect, added after the freeze) |
+| Mind-Slate · time | Lasts until Nari completes a Sleep. | until Nari completes a Sleep | as today (v0.1.58: a new Action's Effect, added after the freeze) |
 | Thrown Off (Banes) · action | Lasts until they use an Action. | until they use an Action | as today (v0.1.31: a new Action's Effect, added after the freeze) |
 
 ## 3. Zone rows (11 on 8 Zones)

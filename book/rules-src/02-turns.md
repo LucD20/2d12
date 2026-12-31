@@ -91,7 +91,7 @@ When something gives or takes Action Points, it says whether it happens **now** 
 
 ## Reactions
 
-A **Reaction** is an Action you use in response to something another creature does. Its card has an **Interrupt** or a **Trigger** line that says what it responds to, and which of the two it is decides when it happens. Its cost is written with an R, such as **1R**: it uses that many Action Points, but only as a response. A **0R** Reaction uses no AP; its Frequency still limits it.
+A **Reaction** is an Action you use in response to something another creature does. A few answer what your own Action did to another creature instead, and their Trigger says so ("On your turn, your [Strike] Action puts an enemy Down"). Its card has an **Interrupt** or a **Trigger** line that says what it responds to, and which of the two it is decides when it happens. Its cost is written with an R, such as **1R**: it uses that many Action Points, but only as a response. A **0R** Reaction uses no AP; its Frequency still limits it.
 
 - **Paying:** A Reaction is paid with your **AP**: on your own turn with that turn's AP, on another creature's turn with the AP you regained at the end of your last turn (see [[Action Points]]). No rule limits how many Reactions you use: each card's Frequency and its Interrupt or Trigger limit it.
 - **Only in an encounter:** Reactions are used during an encounter, and only by the creatures taking part in it. Outside an encounter, and for a creature that isn't part of it, no Reaction triggers.

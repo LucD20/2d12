@@ -1,7 +1,7 @@
 // v0.0.350 (Lucas, playtest 4: "hovering over an area should show a small tooltip of what it does, for example Covering Fire: '1 Bane on Strike
 // Actions / Allies +1 Defense'"): over a placed area (a Zone's region), a small card follows the mouse: its name, then one line per thing it does
 // (an Effect it gives to allies / enemies / everyone inside, a heal, a hazard, Difficult Terrain). Nothing is saved; it reads the region's flags.
-import { zoneRows, evalFormula, refValues, otTag, htPatterns } from "./fxrules.mjs";
+import { zoneRows, evalFormula, refValues, otTag, htPatterns, roundsSaid } from "./fxrules.mjs";
 const HT_WORD = { entering: "Entering", turn: "Turn", movement: "Movement" };
 import { highlightText, TWOD12 } from "./config.mjs";
 import { hudTopAt } from "./hudtop.mjs";
@@ -36,7 +36,7 @@ export function zoneTipLines(z, nameOf = () => null, origin = null) {
     else if (row.row === "gainsGuard") lines.push(`${who}: Guard ${origin ? worked(row.amount, origin) : `equal to ${worked(row.amount, null)}`} at the start of their turns`);
   }
   const t = z?.ends?.duration;
-  if (t) { const n = Number(z.remaining ?? t.rounds) || t.rounds || 1; lines.push(t.until === "endOfEncounter" ? "EoE" : `${n} round${n === 1 ? "" : "s"}`); }
+  if (t) { const n = Number(z.remaining ?? t.rounds) || t.rounds || 1; lines.push(t.until === "endOfEncounter" ? "EoE" : roundsSaid(n)); }
   return lines;
 }
 /** Pure (v0.0.467, Lucas: "It should say in sections ... Enemies: Difficult Terrain; Allies/Origin: Guard (origin included)"): the lines grouped by

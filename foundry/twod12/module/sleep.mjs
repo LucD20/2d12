@@ -64,11 +64,24 @@ export async function setExhausted(actor, n) {
   return n;
 }
 
-/** The effects of a completed Sleep (also part of a Rest): Daily Actions renewed, Exhausted - 2, the clock restarts. */
+/** v0.1.58 (the Out-of-Combat Spells): what lasts "until a Sleep" ends when its origin completes one, on whichever creature it is (one with no origin:
+ *  its bearer's). Another player's creature: the GM's client takes it off. */
+async function endAtSleep(sleeper) {
+  const actors = new Map([sleeper, ...(game.actors ?? []), ...[...(game.scenes ?? [])].flatMap(sc => [...(sc.tokens ?? [])].map(t => t.actor))].filter(Boolean).map(a => [a.uuid, a]));
+  for (const a of actors.values()) {
+    const ids = [...(a.effects ?? [])].filter(e => e.getFlag?.(F, "duration")?.until === "sleep" && (e.origin || a.uuid) === sleeper.uuid).map(e => e.id);
+    if (!ids.length) continue;
+    if (a.isOwner !== false) await deleteEffects(a, ids);
+    else for (const effectId of ids) game.socket?.emit("system.twod12", { type: "deleteEffect", actorUuid: a.uuid, effectId });
+  }
+}
+
+/** The effects of a completed Sleep (also part of a Rest): Daily Actions renewed, Exhausted - 2, what lasts until a Sleep ends, the clock restarts. */
 export async function sleepEffects(actor) {
   const before = Number(actor.system.exhausted ?? 0);
   await actor.update({ [`flags.${F}.dailyUsed`]: [], [`flags.${F}.lastSleep`]: now(), [`flags.${F}.awakeDays`]: 0, ...unset(`flags.${F}.exhaustSaveAt`) });
   const after = before ? await setExhausted(actor, before - 2) : 0;
+  await endAtSleep(actor);
   return { before, after };
 }
 

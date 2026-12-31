@@ -262,6 +262,7 @@ A new, renamed or deleted file: `node tools/maps.mjs` adds or drops its line (a 
 - `gridrules.mjs`: the grid's rules as pure functions for the SIM and the ruler; nothing in the system itself imports it
 - `chargepick.mjs`: aiming a Charge or a straight Advance on the map
 - `evadeafter.mjs`: an Action's own Evade, once its damage has landed
+- `stood.mjs`: where each creature stood when a card's first movement button was pressed (`into:start`, `from:start`)
 - `forcedmove.mjs`: Forced Movement: who, the order, the squares, Steadiness
 - `forcedgeo.mjs`: its geometry
 - `rulertrace.mjs`: `game.twod12.rulerTrace()`: what the ruler priced, step by step

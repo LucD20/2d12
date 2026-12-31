@@ -9,7 +9,7 @@
 // v0.0.275 (pack RX-2, Lucas's design): the message is a stack card (faces, "pick one" groups, slabs in their map colors), a map overlay shows
 // it while it is open (rxoverlay.mjs), and once resolved the same message is edited in place into one line that unfolds (a snapshot, the frozen stack).
 import { tokenPic, picHtml } from "./tokenpic.mjs";   // v0.0.956: a token's picture at its size
-import { triggerFor, triggerOptions, HELD_ACTION_AT } from "./fxrules.mjs";   // v0.0.868 (E14): a trigger's option at a moment (its own or one of its `also`)
+import { triggerFor, triggerOptions, HELD_ACTION_AT, OWN_REACTION } from "./fxrules.mjs";   // v0.0.868 (E14): a trigger's option at a moment (its own or one of its `also`)
 import { reactionsOffWhy, reactionsOffVs, useBlockedWhy, quietBy } from "./condrules.mjs";   // v0.0.314 (pack AU): Staggered; v0.0.498: Feint Critical
 import { tokenDistance } from "./light.mjs";
 import { cantMoveWhy } from "./setup.mjs";
@@ -411,6 +411,8 @@ export function distanceReach(item, actor, { threat = threatProfile } = {}) {
 export const sideOf = (myDisp, theirDisp, same = false) => { if (same) return null; const o = Number(myDisp ?? 0), s = Number(theirDisp ?? 0); return o && s ? (o === s ? "ally" : o * s < 0 ? "enemy" : null) : null; };
 const dispOf = p => Number(p?.token?.document?.disposition ?? p?.token?.disposition ?? p?.disposition ?? 0);
 /** Pure (v0.1.8): does a trigger say it is about its own creature: what it does, or what is done to it? */
+/** Pure (v0.1.58): does this trigger name its user as the one who acts (in an `or` too)? */
+const saysOwn = when => (Array.isArray(when) ? when : []).some(t => t === "user:is:self" || saysOwn(t?.or) || saysOwn(t?.and));
 export const ownTrigger = when => (Array.isArray(when) ? when : []).some(t => t === "user:is:self" || t === "target:is:self" || (Array.isArray(t?.or) && ownTrigger(t.or)));
 /** Did one of its Features that go off by themselves bring the event? The card behind it says its Action (a damage card, its name). */
 const byAuto = (e, actor) => {
@@ -458,7 +460,7 @@ export async function collectTriggered(ev) {
         // v0.1.8 (Lucas, the Effects review, 9): one that goes off by itself answers its own creature too, when its trigger says so ("you down an enemy",
         // "you go Down"); never what such a Feature did (two that deal damage when you deal damage would never stop)
         // v0.1.58 (Cleave Through): a Reaction does too, but only when its trigger names its user as the one who acts ("your Action puts an enemy Down")
-        if (own && !((auto ? ownTrigger(tr.when) : (tr.when ?? []).includes("user:is:self")) && !byAuto(e, actor))) continue;
+        if (own && !((auto ? ownTrigger(tr.when) : OWN_REACTION.includes(e.moment) && saysOwn(tr.when)) && !byAuto(e, actor))) continue;
         if (down && !isLastGasp(item)) continue;
         const kind = !auto && item.system.reactionKind === "interrupt" ? "interrupt" : "trigger";
         if (e.point && e.point !== "any" && kind !== e.point) continue;

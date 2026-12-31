@@ -181,14 +181,22 @@
     },
     {
      "label": "Effect",
-     "text": "On a Tier 2 or 3, you can Evade 1; if you do and the target is adjacent to the square you just left, they are Slid 1 into it (for a larger creature, so their space includes that square, if they fit)."
+     "text": "On a Tier 2 or 3, you can Evade 1; if you do and the target is adjacent to the square you started it in, they are Slid 1 into that square (for a larger creature, so their space includes that square, if they fit)."
     }
    ],
    "foundry": {
     "img": "icons/svg/wingfoot.svg",
     "folder": "Talents (playtest)",
-    "automation": "silver",
-    "automationNote": "the Attack, the damage by Tier, and the Evade 1 button. By hand: Sliding the target into the square you left."
+    "automation": "gold",
+    "automationNote": "the Attack, the damage by Tier, the Evade 1 button, then the Slid 1 button: a target next to the square you left goes into it, if they fit.",
+    "version": {
+     "sub": [
+      [
+       "@Move[slid|distance:1]",
+       "@Move[slid|distance:1|into:start]"
+      ]
+     ]
+    }
    }
   },
   {
@@ -305,6 +313,14 @@
     {
      "heading": "Weapon mode",
      "distance": "Weapon",
+     "foundry": {
+      "sub": [
+       [
+        "@Move[pushed|distance:1]",
+        "@Move[pushed|distance:1|area:1|pick:yes|side:enemies|from:start]"
+       ]
+      ]
+     },
      "body": [
       {
        "label": "Attack",
@@ -327,6 +343,14 @@
     {
      "heading": "Power mode",
      "distance": "Reach",
+     "foundry": {
+      "sub": [
+       [
+        "@Move[pushed|distance:1]",
+        "@Move[pushed|distance:1|area:1|pick:yes|side:enemies|from:start]"
+       ]
+      ]
+     },
      "body": [
       {
        "label": "Attack",
@@ -350,8 +374,8 @@
    "foundry": {
     "img": "icons/svg/lightning.svg",
     "folder": "Talents (playtest)",
-    "automation": "silver",
-    "automationNote": "its 1 Surge, the Attack and the damage of its two modes by Tier, and the Push buttons. By hand: which enemies were adjacent to the target."
+    "automation": "gold",
+    "automationNote": "its 1 Surge, the Attack and the damage of its two modes by Tier, and the two Push buttons: the second offers the enemies that were adjacent to the target before the first, each away from where the target stood."
    }
   },
   {
@@ -437,18 +461,18 @@
     "trigger": {
      "moment": "stateChange",
      "when": [
-      "self:own-turn",
-      "user:is:self",
       "source:direct",
       "source:trait:melee",
       "source:trait:strike",
+      "user:is:self",
       "target:enemy",
-      "target:becomes:down"
+      "target:becomes:down",
+      "self:own-turn"
      ]
     },
     "reactsTo": "self",
-    "automation": "silver",
-    "automationNote": "the Advance 2 button and the Basic Attack button. By hand: use it when your [Melee, Strike] Action puts an enemy Down on your turn, and the 1 Surge is paid on use.",
+    "automation": "gold",
+    "automationNote": "offered by itself when your [Melee, Strike] Action puts an enemy Down on your turn; its 1 Surge, the Advance 2 and the Basic Attack buttons.",
     "version": {
      "sub": [
       [

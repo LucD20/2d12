@@ -9,6 +9,24 @@ real Foundry (a size, a drag, a sound, a second screen): `live-tests/` does it t
 
 ## Tested by code
 
+### n1056-out-of-combat-spells · v0.1.58 · The Out-of-Combat Spells, cast from the sheet
+Do: Outside an encounter, use Ember Hearth on Kaela's Spells tab as written, then its Forge heat, then another lasting spell.
+Expect: The first costs no Surge, the second 1. The spell is on Kaela, and the other lasting one ends it. Searing-Etch leaves nothing and ends nothing.
+Do: Move the clock 1 hour. Cast one that lasts until a Sleep, move the clock a day, then complete a Sleep.
+Expect: The first ends after its hour. The second stays all day and ends with Kaela's own Sleep, not another creature's.
+Do: Cast Fire Bolt outside an encounter, then Ember Hearth in one.
+Expect: Each warns and is cast.
+
+### n1055-where-they-stood · v0.1.58 · Footwork Lure's Slide, and Tempest Strike's second Push
+Do: Use Footwork Lure, press its Evade and move, then press its Slide.
+Expect: The target ends in the square you left. If they don't fit there, or are no longer next to it, they stay.
+Do: Use Tempest Strike on an orc with a goblin and an ally beside it, Push the orc, then press the second Push.
+Expect: The goblin is offered, not the ally, nor a wolf next to where the orc is now. It is Pushed away from where the orc stood.
+
+### n1054-cleave-through · v0.1.58 · Cleave Through, on your own Action
+Do: On your turn, put an enemy Down with a [Melee, Strike] Action. Do the same with an ally's Action, and off your turn.
+Expect: Cleave Through is offered for the first alone. No other Reaction answers its own user's Action.
+
 ### n1053-level-two · v0.1.57 · Level 2's Talent slots, and the level 2 PCs
 Do: Take each level 1 PC to level 2 in the class window, with the choices of their level 2 copy.
 Expect: The Combat Talent slot lists the Combat Talents, the Skill Talent slot the Skill Talents they don't have. The result is the ready-made level 2 PC, item for item, with every slot filled.

@@ -10,7 +10,7 @@
 // turn's full AP: 4, a Minion 3, one more per Quickened; an AP gone before the turn or spent in it is faded, the one spent on that line ringed),
 // other creatures' Reactions in their place, muted. The End of Turn line folds to "3 of 4 AP spent · 1 lost" and ends "Regained 4 AP for the
 // next turn". Gone: "Turn start +0", the Reaction Point's diamond, the unused AP's Guard rows and the "apMax" flag.
-import { eotWord } from "./fxrules.mjs";   // v0.1.21
+import { eotWord, roundsSaid } from "./fxrules.mjs";   // v0.1.21
 import { esc, perFrame } from "./util.mjs";
 import { ICON } from "./ticker.mjs";
 import { hudTopAt } from "./hudtop.mjs";
@@ -29,7 +29,8 @@ export function roundsLeft(fl) {
   const d = fl?.duration;
   if (eotWord(d?.until)) return eotWord(d.until);
   if (d?.until === "fading") return "Fading";   // v0.0.601
-  if (d?.until === "rounds") { const r = num(fl.remaining ?? d.rounds); return r > 0 ? `${r} rd` : ""; }
+  if (d?.until === "rounds") { const r = num(fl.remaining ?? d.rounds); return r >= 60 ? roundsSaid(r) : r > 0 ? `${r} rd` : ""; }
+  if (d?.until === "sleep") return "Sleep";
   return "";
 }
 

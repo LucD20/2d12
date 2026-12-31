@@ -77,6 +77,7 @@ function cardSec(m) {
     ["Escalation", `${step("system.escalation", s.escalation ?? 0, 0, max)} ${Number(s.escalation) > 0 ? ' <span class="fr-m">an Apex</span>' : ""}`],
     ["Targets", named("system.targets", s.targets, "One creature", "wide")],
     ["Distance", named("system.distance", s.distance, "reach, self, weapon, 5 sq., 10/20/40")],
+    s.castingTime || m.show.castingTime ? ["Casting time", named("system.castingTime", s.castingTime, "10 minutes")] : (more.push(["castingTime", "+ Casting time"]), null),
     ["Vs.", `${sel('name="system.vs"', s.vs ?? "", Object.entries(TWOD12.vsChoices ?? {}), "Vs.")}`],
     s.requirements || m.show.requirements ? ["Requirements", named("system.requirements", s.requirements, "You have at least Speed 3", "wide")] : (more.push(["requirements", "+ Requirements"]), null),
     s.setup || m.show.setup ? ["Setup", named("system.setup", s.setup, "Before the roll", "wide")] : (more.push(["setup", "+ Setup"]), null),
@@ -147,7 +148,9 @@ function stepPane(st, i, m) {
         : `${field(`step.${i}.opt.distance`, o("distance") || "1", "1", "as-n2")} ${tog(`step.${i}.@bytier`, false, "By Tier")}`],
       ["Who", seg(`step.${i}.@movewho`, /^(yes|true|1|y)$/i.test(o("pick")) ? (o("area") ? "area" : "all") : "target", [["target", "The target"], ["area", "The others around it"], ["all", "Each target"]], "w")],
       o("area") ? ["Around it", `${field(`step.${i}.opt.area`, o("area"), "2", "as-n2")} <span class="fr-m">Emanation</span>`] : null,
-      ["Away from", seg(`step.${i}.opt.from`, String(o("from")).toLowerCase(), [["", "You"], ["target", "The target"], ["area", "The area's center"]], "w")]);
+      ["Away from", seg(`step.${i}.opt.from`, String(o("from")).toLowerCase(), [["", "You"], ["target", "The target"], ["area", "The area's center"], ["start", "Where the target stood"]], "w")],
+      ["Ends in", seg(`step.${i}.opt.into`, String(o("into")).toLowerCase(), [["", "Any square"], ["start", "The square you left"]], "w")],
+      o("area") ? ["Which of them", seg(`step.${i}.opt.side`, String(o("side")).toLowerCase(), [["", "Everyone"], ["enemies", "Your enemies"], ["allies", "Your allies"]], "w")] : null);
   } else if (st.kind === "Condition") {
     const r = o("rounds") || o("duration"), bare = st.opts.find(([key, v]) => v == null && /^(eot|\d+)$/i.test(key))?.[0] ?? "";
     const dur = /^eot$/i.test(r) || /^eot$/i.test(bare) ? "eot" : Number(r || bare) ? "rounds" : "";
@@ -171,7 +174,7 @@ function stepPane(st, i, m) {
       ["Which roll", `${seg(`step.${i}.opt.next`, String(o("next")).toLowerCase() === "save" ? "save" : "", [["", "An Action"], ["save", "A Save"]], "w")} ${field(`step.${i}.opt.traits`, o("traits"), "traits: strike, weapon", "")}`]);
   } else if (st.kind === "EndEffect") rows.push(["Ends", seg(`step.${i}.head`, /^any$/i.test(st.head) ? "any" : "eot1", [["eot1", "One EoT / 1 round effect"], ["any", "Any one effect"]], "w")]);
   else if (st.kind === "Pause") rows.push(["Button", field(`step.${i}.head`, st.head, "After the damage", "wide")]);
-  const known = new Set([...(st.kind === "Boon" ? BOON_OPTS : []), "when", "on", "tier", "crit", "distance", "t1", "t2", "t3", "pick", "area", "from", "value", "rounds", "duration", "eot", "side", "who", "near", ...(TWOD12.stages ?? []).map(x => `s${x.n}`)]);
+  const known = new Set([...(st.kind === "Boon" ? BOON_OPTS : []), "when", "on", "tier", "crit", "distance", "t1", "t2", "t3", "pick", "area", "from", "into", "value", "rounds", "duration", "eot", "side", "who", "near", ...(TWOD12.stages ?? []).map(x => `s${x.n}`)]);
   const other = st.opts.filter(([key]) => !known.has(String(key).toLowerCase())).map(([key, v]) => (v == null ? key : `${key}:${v}`)).join("|");
   rows.push(["Other", `${field(`step.${i}.@other`, other, "option:value|option:value", "wide")}`]);
   const ordBtns = `<span class="as-ord"><button type="button" data-as="stepmove" data-i="${i}" data-d="-1">↑ Earlier</button><button type="button" data-as="stepmove" data-i="${i}" data-d="1">↓ Later</button><button type="button" data-as="stepdel" data-i="${i}">× Remove</button></span>`;
@@ -311,7 +314,7 @@ export function wireActionTab(sheet, root) {
         else if (k === "@dur") { const v = fn(""); s.opts = s.opts.filter(([key, val]) => !(val == null && /^(eot|\d+)$/i.test(key))); A.optSet(s, "rounds", ""); A.optSet(s, "duration", ""); if (v === "eot") s.opts.push(["eot", null]); else if (v === "rounds") A.optSet(s, "rounds", 1); }
         else if (k === "@rounds") { s.opts = s.opts.filter(([key, val]) => !(val == null && /^\d+$/.test(key))); A.optSet(s, "rounds", Math.max(1, Number(fn(1)) || 1)); }
         else if (k === "@stages") { if (A.hasStages(s)) { s.opts = s.opts.filter(([key]) => !/^s\d+$/i.test(key)); st.stageOpen = -1; } else st.stageOpen = i; }
-        else if (k === "@other") { const known = new Set([...(s.kind === "Boon" ? BOON_OPTS : []), "when", "on", "tier", "crit", "distance", "t1", "t2", "t3", "pick", "area", "from", "value", "rounds", "duration", "eot", "side", "who", "near", ...(TWOD12.stages ?? []).map(x => `s${x.n}`)]); const keep = s.opts.filter(([key]) => known.has(String(key).toLowerCase())); const add = String(fn("")).split("|").map(x => x.trim()).filter(Boolean).map(x => { const j = x.indexOf(":"); return j < 0 ? [x, null] : [x.slice(0, j).trim(), x.slice(j + 1).trim()]; }).filter(([key]) => !known.has(String(key).toLowerCase())); s.opts = [...keep, ...add]; }
+        else if (k === "@other") { const known = new Set([...(s.kind === "Boon" ? BOON_OPTS : []), "when", "on", "tier", "crit", "distance", "t1", "t2", "t3", "pick", "area", "from", "into", "value", "rounds", "duration", "eot", "side", "who", "near", ...(TWOD12.stages ?? []).map(x => `s${x.n}`)]); const keep = s.opts.filter(([key]) => known.has(String(key).toLowerCase())); const add = String(fn("")).split("|").map(x => x.trim()).filter(Boolean).map(x => { const j = x.indexOf(":"); return j < 0 ? [x, null] : [x.slice(0, j).trim(), x.slice(j + 1).trim()]; }).filter(([key]) => !known.has(String(key).toLowerCase())); s.opts = [...keep, ...add]; }
         else if (k.startsWith("opt.")) A.optSet(s, k.slice(4), String(fn(A.optGet(s, k.slice(4))) ?? "").trim().replace(/[|\[\]]/g, ""));
       });
     }

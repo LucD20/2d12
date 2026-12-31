@@ -187,7 +187,7 @@ export function cardSystem(c, resolve = s => s) {
   if (!isAction(c)) throw new Error(`${c.name}: an Action card needs versions`);
   const area = areaOf(c);
   const aura = /^Aura \d+$/i.test(c.area ?? "");   // v0.0.249 (Lucas): an Aura is the Area line ("Area: Aura 2"), not a Distance
-  const sys = { category: c.category, level: c.level ?? c.foundry?.level ?? 0, traits: traitKeys(c.traits), targets: stripLinks(c.target ?? ""), distance: area ? undefined : distanceKey(c), frequency: c.placeholder && !c.frequency ? "" : !c.frequency && /Feature/.test(String(c.category)) ? "none" : frequencyKey(c.frequency) };   // v0.0.887: a Feature that goes off by itself has no Frequency
+  const sys = { category: c.category, level: c.level ?? c.foundry?.level ?? 0, traits: traitKeys(c.traits), targets: stripLinks(c.target ?? ""), distance: area ? undefined : distanceKey(c), frequency: c.placeholder && !c.frequency ? "" : !c.frequency && (c.foundry?.castingTime || /Feature/.test(String(c.category))) ? "none" : frequencyKey(c.frequency) };   // v0.0.887: a Feature that goes off by itself has no Frequency
   if (sys.distance === undefined) delete sys.distance;   // an Action with an Area places it from its areaCfg (within or the weapon's range)
   if (area) sys.areaCfg = area.cfg;
   if (aura) sys.area = c.area.trim();
@@ -231,7 +231,7 @@ export function cardSystem(c, resolve = s => s) {
   else if (c.category === "Basic Action") { if (c.rules) sys.lines = [{ label: "Special", text: resolve(fxText(c.rules)) }]; if (c.notes) sys.special = resolve(fxText(c.notes)); }
   if (c.foundry?.rules) { sys.rules = JSON.parse(resolve(JSON.stringify(c.foundry.rules))); }
   if (c.overcast) sys.overcast = { school: [...(c.overcast.school ?? [])], stretches: (c.overcast.stretches ?? []).map(x => ({ surge: x.surge, text: resolve(linkGives(fxText(x.text), x.gives)), tiers: [...(x.tiers ?? [])], gives: x.gives ? resolve(fxText(x.gives)) : "", ...(x.heldLess ? { heldLess: x.heldLess } : {}) })) };   // v0.0.952
-  for (const k of ["weaponUse", "weaponNeeds", "noOffhandBane", "automation", "automationNote", "marksTarget", "markKind", "reactionUse", "basicAttack", "basicRating", "modifiers", "reactsTo", "heldDamage", "heldLess", "takesTarget", "heldAction", "heldEffects", "reqFlank", "engagedOk", "bloodRelease", "chainStops"]) if (c.foundry?.[k] !== undefined) sys[k] = c.foundry[k];   // v0.0.783: chainStops, a [Chain] Action's stop (a when list)
+  for (const k of ["weaponUse", "weaponNeeds", "noOffhandBane", "castingTime", "automation", "automationNote", "marksTarget", "markKind", "reactionUse", "basicAttack", "basicRating", "modifiers", "reactsTo", "heldDamage", "heldLess", "takesTarget", "heldAction", "heldEffects", "reqFlank", "engagedOk", "bloodRelease", "chainStops"]) if (c.foundry?.[k] !== undefined) sys[k] = c.foundry[k];   // v0.0.783: chainStops, a [Chain] Action's stop (a when list)
   if (sys.noOffhandBane === undefined && /don't take the off-hand Bane/i.test(String(sys.special ?? ""))) sys.noOffhandBane = true;
   return sys;
 }
