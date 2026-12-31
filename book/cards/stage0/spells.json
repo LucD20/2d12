@@ -632,15 +632,15 @@
     },
     {
      "label": "Tier 1",
-     "text": "[V] 1d4! Bl."
+     "text": "[V] 2 Bl."
     },
     {
      "label": "Tier 2",
-     "text": "[V] 1d8! Bl."
+     "text": "[V] 2 + 1d4! Bl."
     },
     {
      "label": "Tier 3",
-     "text": "[V] 1d12! Bl."
+     "text": "[V] 4 + 1d6! Bl."
     },
     {
      "label": "Critical",
