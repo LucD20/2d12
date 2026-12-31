@@ -1,6 +1,6 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t79.mjs)
 import { fileURLToPath as rootPath } from "node:url"; const ROOTURL = new URL("../../", import.meta.url).href, ROOT = rootPath(ROOTURL);
-// Exhausted: the token icon, Shift/Ctrl clicks (no message per change), and Rally Points that don't shrink with it.
+// Exhausted: the token icon, Shift/Ctrl clicks (no message per change), and what it does to Grit and the Rally Points.
 const notes = [], opened = [];
 globalThis.Combat = class {}; globalThis.CONFIG = { time: {} };
 globalThis.Hooks = { on() {}, once() {} };
@@ -30,6 +30,6 @@ const make = ex => { const c = Object.create(CharacterData.prototype); c.level =
   c.parent = { items: [mk("folk", { attributes: { body: 0, mind: 0, appeal: 0, instinct: 0 }, pickTwo: true, chosen: ["body", "instinct"], walk: 5, speed: 5, vigor: 3, resolve: 4 }, "Human"), mk("class", { chosenA: "body", chosenB: "mind", bodyMult: 4, mindMult: 3, rallyMod: 4, chosenWeapon: "body" }, "Paladin")] };
   c.prepareDerivedData(); return c; };
 const a = make(0), b = make(3);
-console.log("Exhausted 0: Mind Damage Threshold", a.mdt, "| Health Pool", a.pool, "| Rally heal", a.rallyHeal, "| Rally Points", a.rallyMax);
-console.log("Exhausted 3: Mind Damage Threshold", b.mdt, "| Health Pool", b.pool, "| Rally heal", b.rallyHeal, "| Rally Points", b.rallyMax);
-console.log("the pool shrinks, Rally stays:", b.pool < a.pool && b.rallyHeal === a.rallyHeal && b.rallyMax === a.rallyMax);
+console.log("Exhausted 0: Grit", a.grit, "| Health Pool", a.pool, "| Rally heal", a.rallyHeal, "| Rally Points", a.rallyMax);
+console.log("Exhausted 3: Grit", b.grit, "| Health Pool", b.pool, "| Rally heal", b.rallyHeal, "| Rally Points", b.rallyMax);
+console.log("the pool and what a Rally Point heals shrink, Resolve and the Rally Points stay:", b.pool < a.pool && b.rallyHeal < a.rallyHeal && b.mdt === a.mdt && b.rallyMax === a.rallyMax);

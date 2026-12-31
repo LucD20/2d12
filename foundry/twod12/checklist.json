@@ -134,16 +134,20 @@
      "steps": [
       {
        "do": "Hit Durgan with an attack that takes his Vigor to 0.",
-       "expect": "One line says this is a Breaking Point and offers Prone. Clicked twice, he is Prone, once."
+       "expect": "One line says this is a Breaking Point and offers Prone. Clicked twice, he is Prone, once. The heart on his sheet breaks."
       },
       {
        "do": "Heal him to full and take his Vigor to 0 again.",
-       "expect": "No second line in this fight."
+       "expect": "No second line in this fight. The heart stayed broken while his Vigor was full."
+      },
+      {
+       "do": "Heal him to full and end the encounter.",
+       "expect": "The heart is whole again."
       }
      ],
-     "do": "Hit Durgan with an attack that takes his Vigor to 0. Heal him to full and take his Vigor to 0 again.",
-     "expect": "One line says this is a Breaking Point and offers Prone. Clicked twice, he is Prone, once. No second line in this fight.",
-     "rev": 1
+     "do": "Hit Durgan with an attack that takes his Vigor to 0. Heal him to full and take his Vigor to 0 again. Heal him to full and end the encounter.",
+     "expect": "One line says this is a Breaking Point and offers Prone. Clicked twice, he is Prone, once. The heart on his sheet breaks. No second line in this fight. The heart stayed broken while his Vigor was full. The heart is whole again.",
+     "rev": 2
     },
     {
      "id": "grit-heal",
