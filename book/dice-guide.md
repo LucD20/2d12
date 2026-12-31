@@ -72,8 +72,32 @@ Tiers in the card's own order; on a Save, Tier 1 is the worst for the target. Ev
 
 **Fit already:** Arc Lightning, Binding Light, Blood Bloom, Briar Snare, Burning Ground, Drawing Light, Earth Uppercut, both Elemental Blasts, False Omen, Fault Line, Fire Bolt, Get Under Its Skin, Grab, Grave Toll, Harrying Shot, Heartfire, Hoarfrost (already 1d8! + 1d4!), Needling Word, Rebuke, Smite, Stoke, Trip, and every card that only uses the weapon's dice.
 
-## 6. The creatures (a second pass, not started)
+## 6. The pass on the creatures (applied, v0.1.64)
 
-They repeat more than the players do. Four cards share 5 + 1d12 / 11 + 1d12 (Cleaving Arc, Great Sweep, Knife in the Back, Pounce); four share 1 + 1d10! / 7 + 1d12! (Brand of Dread, Crushing Grip, Hamstringing Axe, Searing Cut); four share 1d10! / 4 + 1d12! (Censer Swing, Pitch Pot, Spear Thrust, Word of Ash). Sweep the Legs (one low sweep, 2d6! on Tier 3; 3 + 1d8! has the same average) belongs here too. Lean to a flat number plus dice: GMs report that enemies with big exploding dice hurt the players more than the reverse (`research/dice-shape.md`).
+Tier 2, then Tier 3 (Pyre Burst: Tier 2, then Tier 1). Every average stays exact, so no CV changes.
+
+| Card | Flavor in short | Before | Now |
+|---|---|---|---|
+| Great Sweep | a heavy club, hard to miss | 5 + 1d12 / 11 + 1d12 | 8 + 1d6 / 14 + 1d6 |
+| Knife in the Back | one placed stab | 5 + 1d12 / 11 + 1d12 | 7 + 1d8 / 13 + 1d8 |
+| Pounce | claws and teeth | 5 + 1d12 / 11 + 1d12 | 1 + 3d6 / 7 + 3d6 |
+| Crushing Grip | a hand that closes | 1 + 1d10! / 7 + 1d12! | 2 + 1d8! / 9 + 1d8! |
+| Searing Cut | the blade (d6) and its fire (d4) | 1 + 1d10! / 7 + 1d12! | 1d6! + 1d4! / 7 + 1d6! + 1d4! |
+| Brand of Dread | shallow and controlled | 1 + 1d10! / 7 + 1d12! | 3 + 1d6! / 10 + 1d6! |
+| Word of Ash | one word that lands | 1d10! / 4 + 1d12! | 1 + 1d8! / 6 + 1d8! |
+| Spear Thrust | steady, keeps you away | 1d10! / 4 + 1d12! | 2 + 1d6! / 7 + 1d6! |
+| Pitch Pot | burning splashes | 1d10! / 4 + 1d12! | 2d4! / 3 + 2d6! |
+| Sweep the Legs | one low sweep | 1d6! / 2d6! | 1d6! / 4 + 1d6! |
+| Shiv | small, finds the gap | 1d10 / 1 + 1d12 | 3 + 1d4 / 5 + 1d4 |
+| Sickle Cut | a rough tool | 1d10 / 1 + 1d12 | 1 + 1d8 / 3 + 1d8 |
+| Bite | teeth that hold | 1d10 / 1 + 1d12 | 2 + 1d6 / 4 + 1d6 |
+| Ember Toss | a handful of coals | 1d10 / 1 + 1d12 | 3 + 1d4 / 3d4 |
+| Pass Through | a cold that stays | 1d10 / 3 + 1d12 | 2 + 1d6 / 6 + 1d6 |
+| Barbed Javelin | a small hit, then the wound | 1 + 1d10! on both | 3 + 1d6! on both |
+| Pyre Burst | fire pouring out | 9 + 1d12 / 13 + 2d12 | 5 + 3d6 / 12 + 4d6 |
+
+**Fit already:** Backhand, Call of the Pyre, Censer Swing, Cleaving Arc, Crack the Ground, Dying Flare, Guttering Glance, Hamstringing Axe, Howl, Hurled Goblin, Jeer, Roar, Slipping Touch. Jeer and Guttering Glance share 1d10 / 1d10: their Tier 3 riders differ.
+
+**For a new creature:** lean to a flat number plus dice, because GMs report that big exploding dice hurt the players more than the reverse (`research/dice-shape.md`). But Lucas found the creatures' damage too flat once ("barely any variation", `bestiary-design.md`): a flat number with a d4 is for a Minion's or a Grunt's small attack only. If hits feel alike at the table, Great Sweep and Brand of Dread go back first.
 
 **Two Foundry gaps to know:** a flat number in each of two pools goes to the wrong pool (`tools/cardgen.mjs`), and a Critical row with a flat number or two sizes loses part of it (`module/critical.mjs`). Limits 2 and 11 keep cards clear of both.

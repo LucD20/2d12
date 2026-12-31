@@ -17,7 +17,7 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | 11-folk.md | Folk | folk |  | 4.1 | 100 |
 | 12-paladin.md | Paladin | paladin |  | 2.0 | 77 |
 | 13-archer.md | Archer | archer |  | 2.6 | 83 |
-| 14-bestiary.md | Bestiary: Building NPCs | bestiary |  | 46.4 | 456 |
+| 14-bestiary.md | Bestiary: Building NPCs | bestiary |  | 46.8 | 457 |
 | 15-gear.md | Gear | gear |  | 24.5 | 378 |
 | 16-scoundrel.md | Scoundrel | scoundrel |  | 2.5 | 81 |
 | 17-sorcerer.md | Sorcerer: Fire Bloodline | sorcerer |  | 2.4 | 71 |
@@ -398,24 +398,24 @@ Action cards: Shifting Aim (38, Archer Feature 1); Darting Blade (40, Archer Fea
 - 219: ## An NPC's Actions
 - 227:   ### What an Action attacks, rolls and damages
 - 242:   ### An NPC's Basic attacks
-- 248:   ### Losing their weapon
-- 255:   ### Their other Actions
-- 263:   ### NPC Reactions
-- 267:   ### Pricing what a creature adds
-- 299:   ### Tags in a card
-- 303: ## Building a creature, step by step
-- 351: ## The playtest creatures (Stage 0, level 1)
-- 355:   ### Goblin Sneak
-- 364:   ### Grave Wisp
-- 376:   ### Orc Warrior
-- 386:   ### Ogre Chieftain
-- 398: ## The second playtest set (Stage 0, level 1)
-- 402:   ### Ash Acolyte
-- 416:   ### Ash Priest
-- 432:   ### Pyre Guard
-- 445:   ### Ash Templar
+- 249:   ### Losing their weapon
+- 256:   ### Their other Actions
+- 264:   ### NPC Reactions
+- 268:   ### Pricing what a creature adds
+- 300:   ### Tags in a card
+- 304: ## Building a creature, step by step
+- 352: ## The playtest creatures (Stage 0, level 1)
+- 356:   ### Goblin Sneak
+- 365:   ### Grave Wisp
+- 377:   ### Orc Warrior
+- 387:   ### Ogre Chieftain
+- 399: ## The second playtest set (Stage 0, level 1)
+- 403:   ### Ash Acolyte
+- 417:   ### Ash Priest
+- 433:   ### Pyre Guard
+- 446:   ### Ash Templar
 
-Open (to be decided) boxes: 56: "Not written yet: the caps on an encounter (Minions a PC, a Boss); what"; 59: "How many fights a day between Rests holds is not settled yet. A starti"; 136: "The Boss (a rank for a fight against a single creature, or one with on"; 189: "Not written yet: the numbers of Stages 1, 2 and 3 (their Attributes' r"; 250: "Disarming and breaking weapons are not written yet."
+Open (to be decided) boxes: 56: "Not written yet: the caps on an encounter (Minions a PC, a Boss); what"; 59: "How many fights a day between Rests holds is not settled yet. A starti"; 136: "The Boss (a rank for a fight against a single creature, or one with on"; 189: "Not written yet: the numbers of Stages 1, 2 and 3 (their Attributes' r"; 251: "Disarming and breaking weapons are not written yet."
 
 ## 15-gear.md: Gear
 

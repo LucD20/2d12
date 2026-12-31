@@ -1630,7 +1630,7 @@ Expect: The Reactions message opens with Shield the Faithful.
 Do: Use Shield the Faithful.
 Expect: The Templar takes the rounded-up half and the Acolyte the rest.
 Do: Have the Templar use Pyre Burst with Thaugrim and the Acolyte next to it.
-Expect: Its Tier 1 is [V] 13 + 2d12 Fi. Its 1 Emanation then becomes a fire Zone (2 rounds) that hits nobody on the spot.
+Expect: Its Tier 1 is [V] 12 + 4d6 Fi. Its 1 Emanation then becomes a fire Zone (2 rounds) that hits nobody on the spot.
 Do: End Thaugrim's next turn in the ring, then the Acolyte's.
 Expect: Thaugrim takes [V] 2 Fi, the Ashbound 0 (Resistance Fire 2).
 
