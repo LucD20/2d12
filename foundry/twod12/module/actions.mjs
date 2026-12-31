@@ -1011,6 +1011,7 @@ export async function useAction(actor, item, opts = {}) {
   const rep = atWillRepeat(atWill, it.traits.has("strike"));
   // v0.0.938 (book, Chapter 3, Climbing): while you climb your Actions are Doomed, but the Climb Action; not for a creature native to it (the Climb Feature)
   if (basicKey !== "climb" && climbDoom(actor)) extraMods.push({ id: "syn:climbing", name: "Climbing (Doomed)", boons: 0, banes: 0, doomed: true, match: true, predicate: "Your Actions are Doomed while you climb, except the Climb Action" });
+  if (basicKey === "breakFree") { const n = (await import("./move.mjs")).holderBanes(freed ?? actor); if (n) extraMods.push({ id: "syn:holders", name: `Held by ${n / 2 + 1} creatures`, boons: 0, banes: n, match: true, predicate: "2 Banes for each holder beyond the first" }); }   // v0.1.45
   if (reachUp) extraMods.push({ id: "syn:reachup", name: "A Circle above yours (Doomed)", boons: 0, banes: 0, doomed: true, match: true, predicate: "The spell's Circle is 1 higher than yours: the roll is Doomed, and a Tier 3 counts as a Tier 2" });
   if (rep.doomed) extraMods.push({ id: "syn:atwill", name: `${atWill + 1}x At-will Strike (Doomed)`, boons: 0, banes: 0, doomed: true, match: true, predicate: "An At-will [Strike] Action used again in the same turn is Doomed (At-will [Strike] Actions share one count)" });
   else if (rep.banes > 0) extraMods.push({ id: "syn:atwill", name: `${atWill + 1}x At-will use`, boons: 0, banes: rep.banes, match: true, predicate: "Each use of an At-will Action after the first in a turn adds 1 bane" });
@@ -2406,9 +2407,9 @@ export async function useAction(actor, item, opts = {}) {
   if (basicKey === "breakFree") {
     // the core rework B11: the card rolls its Check (the roll dialog: Doubles, Boons and Banes, Exhausted); a Tier 2 or 3 frees the creature.
     // Without a roll of the card (a shortcut that skipped it), the Check is rolled here as before.
-    const { breakFreeCheck } = await import("./move.mjs"), { rollCheck } = await import("./roll.mjs");
+    const { breakFreeCheck, holderBanes } = await import("./move.mjs"), { rollCheck } = await import("./roll.mjs");
     const bf = breakFreeCheck(actor, freed ?? actor), name = TWOD12.attributes[bf.attr];
-    const r = chk ?? await rollCheck({ actor, label: `Break Free: ${name} roll`, mod: bf.mod, dc: bf.dc, chips: [`${name} ${sgn(bf.mod)}`] });
+    const r = chk ?? await rollCheck({ actor, label: `Break Free: ${name} roll`, mod: bf.mod, dc: bf.dc, banes: holderBanes(freed ?? actor), chips: [`${name} ${sgn(bf.mod)}`] });
     if ((Number(r?.tier) || 0) >= 2) {
       await endCore(freed ?? actor, "forcedMoveLock");
       // v0.0.732 (Lucas: "Keep 'Skips' only"): no narration line

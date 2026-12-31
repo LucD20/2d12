@@ -10,7 +10,8 @@ The book is built from `rules-src/` with `build_rules.py` (assets in `rules-asse
 It replaces the part of the 2026-11-18 rule ("Stack: Good, add that") that named Grabbed beside Daunted and Provoked; those two still come from one source at a time.
 
 - [x] **(Chapter 8, its intro and Grabbed, "Several holders"; the glossary; Foundry v0.1.43)** Each hold is separate: letting go, or leaving that holder's Reach, ends only that one. The same creature grabbing again renews its hold.
-- [x] **Claude's choices, for Lucas to confirm:** one Break Free ends every hold, against the highest Action DC (Chapter 1 already says "with several, the highest"); the Vulnerable stays 1 (the same condition doesn't stack); any holder can move or drag the creature, and taking it out of another holder's Reach ends that other hold, with no contest between holders.
+- [x] **(Chapter 8, Several holders; the glossary; Foundry v0.1.45)** **Break Free against several holders** (Lucas, 2026-12-31: "one break free but takes 2 banes for each extra holder"; "Yes, add it with those three details"): one roll ends every hold, against the highest Action DC. The Banes have no name (a name would stop them at 2; at most 4 count on a roll); an ally who makes the roll takes them too; only holders count. With equal Modifiers: 72%, 58%, 43% for 1, 2, 3 holders.
+- [x] **Claude's choices, for Lucas to confirm:** the Vulnerable stays 1 (the same condition doesn't stack); any holder can move or drag the creature, and taking it out of another holder's Reach ends that other hold, with no contest between holders.
 
 ## DICE THAT FIT THE FLAVOR, ON CLASS CARDS (Lucas, 2026-12-31: "Apply the new dice")
 

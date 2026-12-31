@@ -43,6 +43,7 @@ The book is done (`book/rules-backlog.md`, LEVEL 2). The source list: `book/leve
 - [x] **(v0.1.41: `inline.mjs saveExtras`)** **Feed on Misery on a spell with a Save:** Damage asks which creature takes it.
 - [x] **(v0.1.43: `rolls.oneTarget`)** **A once-a-round extra for one target only** (Feed on Misery; Lucas, 2026-12-31: "Add it yes"): the damage window asks which creature takes it.
 - [x] **(v0.1.43: `effects.mjs createEffect`)** **Several creatures can hold one** (Lucas, 2026-12-31; book, Chapter 8, Several holders).
+- [x] **(v0.1.45: `move.mjs holderBanes`)** **Break Free: 2 Banes for each holder beyond the first** (Lucas, 2026-12-31).
 - [ ] **Extra damage on a Save's Tier that deals none** (found in v0.1.41): the book adds it on every Tier; the Save card has no Damage button there. No card needs it yet. For Lucas: an extra marked "Tiers 2 and 3" on a Save, where a high Tier is the target's success.
 - [x] **(v0.1.41: `effects.mjs sameGiver`)** **The same condition from two creatures:** both are kept, the one that doesn't apply faint, each with its giver and time (Lucas, 2026-12-31: "foundry shouldn't delete old conditions, but keep them in there by faded").
 - [x] **(v0.1.41)** **An Effect with no cause:** a Zone spell after Lay a Hex keeps its [Witch]; a Condition raised by `add:` and an `@Boon` button's Banes keep what gave them.
