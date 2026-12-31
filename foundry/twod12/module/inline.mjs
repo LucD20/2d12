@@ -5,7 +5,7 @@ import { tokenPic } from "./tokenpic.mjs";   // v0.0.956: a token's picture at i
 import { expireOnUse, collectBonuses, extraChoices } from "./bonus.mjs";   // v0.0.458
 import { slugOf, toSlug, actionSlugOf, testTerm } from "./facts.mjs";   // v0.0.771 (P1): a chip's Action
 import { BASIC_ACTIONS } from "./basic-data.mjs";
-import { useFactsOf, momentFacts, triggerTest } from "./rulequery.mjs";
+import { useFactsOf, momentFacts, triggerTest, fxGift } from "./rulequery.mjs";
 import { onceNow } from "./once.mjs";
 import { chipWhen, roundsSaid } from "./fxrules.mjs";
 // @Check[body|dc:14|adj:2|boon:1|bane:2|traits:divine]   @Damage[(1d4+1)[body,slash],1d6[mind,holy]]
@@ -1418,7 +1418,7 @@ export async function giveSaveTier(cfg, tier, actor, msg = null) {
   const cause = { actionName: cfg.source ?? "", tier, ap: cfg.ap ?? null, traits: [...(cfg.actionTraits ?? [])], ...(cfg.answers ? { answers: cfg.answers } : {}) };   // v0.1.55: answers, whose Action this Reaction answered (answeredActionOver)
   const text = cfg.tiers[`t${tier}`], uuids = [...new Set([...parseParts(text).uuids, ...(cfg.fx?.[`t${tier}`] ?? [])])], effects = [], given = [];
   if (uuids.length) {
-    if (await giveFx(uuids, [actor.uuid], { ...originInfo(cfg.actorUuid ?? ""), ...echoRounds(cfg.echo), ...safeOnly(cfg.safe), cause }, null, { msg })) for (const u of uuids) effects.push((await fromUuid(u))?.name ?? "?");
+    if (await giveFx(uuids, [actor.uuid], { ...originInfo(cfg.actorUuid ?? ""), ...echoRounds(cfg.echo), ...safeOnly(cfg.safe), cause }, null, { msg })) for (const u of uuids) effects.push((await fromUuid(u?.uuid ?? u))?.name ?? "?");
   }
   const chips = chipsNow(saveTierChips(text), cfg.answered), user = chips.length && cfg.actorUuid ? await Promise.resolve(fromUuid(cfg.actorUuid)).catch(() => null) : null;
   for (const chip of chips) {
@@ -1605,7 +1605,7 @@ export function saveActionCfg(actor, item, version, src) {
   };
   return { attr: it.vs && it.vs !== "roll" ? it.vs : "body", dc: saveDcOf(src, actor.system?.attributes), adj: 0, boon: 0, bane: 0, traits: [], tiers: { t1: tier(1), t2: tier(2), t3: tier(3) }, saveAction: true, source: item.name, mod, ap: version.ap ?? null, actorUuid: actor.uuid, diceRule: version.diceRule ?? "", actionTraits: [...(it.traits ?? []), ...spellMarks(it.ranks)],   /* v0.0.428: Word of Radiance's d8s (saveDamage) */
     // v0.0.334 (Lucas, Rebuke): the Version's Effects by Tier (applied when the damage is applied and lands) and its "After the damage" chain
-    fx: Object.fromEntries([1, 2, 3].map(n => [`t${n}`, [...(version.fx?.all ?? []), ...(version.fx?.[`t${n}`] ?? [])].filter(x => x?.uuid && (x.mode ?? "auto") === "auto").map(x => x.uuid)])), after: String(version.after ?? "").trim() };
+    fx: Object.fromEntries([1, 2, 3].map(n => [`t${n}`, [...(version.fx?.all ?? []), ...(version.fx?.[`t${n}`] ?? [])].filter(x => x?.uuid && (x.mode ?? "auto") === "auto").map(fxGift)])), after: String(version.after ?? "").trim() };
 }
 
 /** v0.1.44 (Flash Flood, with no [Save] trait): what its user's rules give the Saves a card's text asks for, kept on the card as the Action was used (actions.mjs saveGives); what is for the casting alone (once) only on the turn it was cast. */

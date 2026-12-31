@@ -96,6 +96,13 @@ const chipWhenIssues = sys => (Array.isArray(sys?.versions) ? sys.versions : [])
   : chipWhen(m[1]).flatMap(t => { const f = typeof t === "object" ? t.not : t; return /^action:/.test(f) ? termIssues(t, { point: "U2" }) : [`a chip's when: "${f}" isn't about the Action it answers`]; })))),
   [...String(v?.after ?? "").matchAll(/\|\s*when:([^|\]]*)/gi)].flatMap(m => chipWhen(m[1]).flatMap(t => { const f = typeof t === "object" ? t.not : t;   // v0.1.55: after the damage, of each target
     return !/^target:/.test(f) ? [`a chip's when: "${f}" after the damage isn't about the target`] : /^target:becomes:(?!down$)/.test(f) ? [`a chip's when: "${f}" isn't known after the damage: only target:becomes:down`] : termIssues(t, { point: "D" }); }))].flat().map(text => [i, text]));
+/** Pure (v0.1.61): what is wrong with a `when` or a length written on an Effect a Version gives (its `fx` entries): [version, text]. */
+const fxEntryIssues = sys => (Array.isArray(sys?.versions) ? sys.versions : []).flatMap((v, i) => Object.values(isObj(v?.fx) ? v.fx : {}).flat().flatMap(x => {
+  const d = isObj(x?.duration) && Object.keys(x.duration).length ? x.duration : null;
+  return [...whenProblems(x?.when?.length ? x.when : undefined, ["U1"], { host: "action", where: "an Effect it gives" }), ...(d ? writtenIssues({ duration: d }, normEnds({ duration: d })).map(t => `an Effect it gives: ${t}`) : [])];
+}).map(text => [i, text]));
+/** Pure (v0.1.61): the words of such an entry: "while they have Earth Affinity 3 or more; lasts: Sleep" ("" without). */
+export const fxEntryW = x => [(x?.when ?? []).map(t => factWords(t)).join(", "), x?.duration?.until ? `lasts: ${endsSummaries({ duration: x.duration }).duration ?? ""}` : ""].filter(Boolean).join("; ");
 /** Pure: "On a Tier 2, its Overcast stretches are cancelled; on a Tier 3, it is disrupted" (a movement: "their movement ends"). */
 export const heldActionW = s => [1, 2, 3].map(n => { const v = s?.heldAction?.[`t${n}`]; return v ? `on a Tier ${n}, ${v === "disrupt" && s.trigger?.moment !== "actionUse" ? "their movement ends" : (HELD_ACTION[v] ?? v).replace(/^./, c => c.toLowerCase())}` : ""; }).filter(Boolean).join("; ").replace(/^./, c => c.toUpperCase());
 export const HELD_DAMAGE = { halve: "The creature takes half (rounded up)", halveVigor: "The creature takes half of the Vigor part (rounded up)", shareHalf: "Half to you (rounded up)", shareHalfUnresisted: "Half to you (rounded up), past your Resistance and Immunity" };   // v0.0.775: "lands" (Dying Flare's, v0.0.640) left: its own fall is a Last Gasp Trigger, after the damage
@@ -2262,7 +2269,7 @@ export function itemIssueList(sys, ctx = {}) {
     const more = [...["empowered", "flanksWithAnyAlly", "showsNote"].filter(k => !blank(r[k])), ...Object.keys(isObj(r.ignores) ? r.ignores : {}).filter(k => !blank(r.ignores[k]) && !["lowCover", "mediumCover", "highCover", "oneCoverLevel"].includes(k))];
     if (more.length) add(`rule:${i}`, [`warning: cancelling the stretch doesn't take back ${more.map(k => `"${k}"`).join(" and ")} once the roll window is closed`]);
   });
-  for (const [i, text] of chipWhenIssues(sys)) add(`version:${i}`, [text]);
+  for (const [i, text] of [...chipWhenIssues(sys), ...fxEntryIssues(sys)]) add(`version:${i}`, [text]);
   if (Object.values(isObj(sys?.heldAction) ? sys.heldAction : {}).some(Boolean) && (sys.versions ?? []).length && sys.versions.every(v => v?.noTiers && !(v.fx?.all ?? []).length && !/@(?:Use|Effect)\[/.test(`${v.effects ?? ""} ${v.after ?? ""}`))) add("heldAction", ["the card has no roll and gives no attack, so none of its Tiers comes"]);
   for (const [k, v] of Object.entries(isObj(sys?.heldAction) ? sys.heldAction : {})) {   // v0.1.42 (Eclipse; Not One Step)
     if (!v) continue;

@@ -10,7 +10,7 @@ import { stateLinesFor, moveAltFor, moveAddFor, isMoveAddLine } from "./statelin
 import * as CC from "./chatcards.mjs";
 import { esc } from "./util.mjs";
 import { damageOdds } from "./calc.mjs";
-import { resistRulesFor, numberOf } from "./rulequery.mjs";
+import { resistRulesFor, numberOf, fxGift } from "./rulequery.mjs";
 import { damageLinesFrom, damageLinesMods } from "./sheetmodel.mjs";
 import { TWOD12 } from "./config.mjs";
 import { guardIgnoreN, guardSeen, guardIgnoredLabel } from "./guard.mjs";   // v0.0.852 (M4)
@@ -365,7 +365,7 @@ async function applyRow(s, i, factor = 1, { ask = true, rerun = false, msgId = "
   }
   if (firstTime) {
     const card = game.messages?.get?.(msgId) ?? null;   // v0.1.52: where what isn't given by itself is written
-    const auto = (g.fx ?? []).filter(x => x.mode === "auto" && (!x.rider || landed)).map(x => x.uuid);
+    const auto = (g.fx ?? []).filter(x => x.mode === "auto" && (!x.rider || landed)).map(fxGift);
     await giveFx(auto, [r.uuid], origin, null, { msg: card });
     // v0.0.418 (playtest 5, G1-G3: Brutal Swing's Prone, Dread Whisper's Dazed, Snap Shot's Hindered): the Tier's conditions, when its damage landed
     if (landed && (g.conds ?? []).length) {

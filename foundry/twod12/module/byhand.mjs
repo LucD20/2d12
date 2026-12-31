@@ -45,12 +45,13 @@ async function post(msg, jobs, lead = "", actor = null, { gm = false } = {}) {
 /** The jobs of these Effects on these creatures (an Effect "applied to its user" goes to its origin; one on the map is its Zone's: none). */
 async function fxJobs(uuids, targets, origin, over, grant = false) {
   const { isMapEffect } = await import("./effects.mjs"), out = [];
-  for (const u of uuids) {
+  for (const x of uuids) {   // v0.1.61: or { uuid, duration }
+    const u = x?.uuid ?? x, own1 = x?.duration ? { ...(over ?? {}), duration: x.duration } : over;
     let item = null; try { item = await fromUuid(u); } catch (e) { item = null; }
     if (!item || isMapEffect(item)) continue;
     const own = item.system?.appliedToUser && !over?.toTarget;
     if (own && !origin?.actorUuid) continue;
-    out.push({ id: uid(), k: "fx", u, t: [...(targets ?? [])], origin: plain(origin), over: plain(over), name: `${item.name}${over?.value ? ` ${over.value}` : ""}`, to: (await Promise.all((own ? [origin.actorUuid] : targets ?? []).map(nameAt))).filter(Boolean).join(", "), ...(grant ? { grant: true } : {}) });
+    out.push({ id: uid(), k: "fx", u, t: [...(targets ?? [])], origin: plain(origin), over: plain(own1), name: `${item.name}${over?.value ? ` ${over.value}` : ""}`, to: (await Promise.all((own ? [origin.actorUuid] : targets ?? []).map(nameAt))).filter(Boolean).join(", "), ...(grant ? { grant: true } : {}) });
   }
   return out;
 }

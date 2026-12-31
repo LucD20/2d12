@@ -8,7 +8,7 @@
 
 import { areaWords } from "./linearea.mjs";
 import { priceTail } from "./price.mjs";
-import { chipWhen } from "./fxrules.mjs";
+import { chipWhen, fxEntryW } from "./fxrules.mjs";
 import { termWords } from "./facts.mjs";
 
 /** Split at a separator outside brackets, braces and quotes. */
@@ -230,7 +230,7 @@ export function versionEvents(sys, v, { names = {}, moments = {}, frequencies = 
   if (hasArea) add("A", "au", "Place the area", `${areaWords(a.shape, v.areaSize || a.size)}${a.shape === "line" || a.shape === "cone" ? "" : a.withinRange ? `, the weapon's ${a.withinRange} range` : Number(a.within) > 0 ? `, within ${a.within} sq.` : ", around you"}`, "when");
   else add("◎", "rule", sys.targets || "A target", sys.marksTarget ? "it becomes your mark" : sys.distance ? `Distance: ${sys.distance}` : "", "card");
   if (!v.noTiers) add("2d", "bb", isSave ? "The target's Save" : "Your roll", isSave ? "a Tier for each target" : "Tier 1, 2 or 3", "tiers");
-  for (const x of v.fx?.all ?? []) add("E", "cond", names[x.uuid] || "An Effect", v.noTiers ? "on use" : "on a Tier 2 or 3", "use");
+  for (const x of v.fx?.all ?? []) add("E", "cond", names[x.uuid] || "An Effect", [v.noTiers ? "on use" : "on a Tier 2 or 3", fxEntryW(x)].filter(Boolean).join(", "), "use");
   if (!v.noTiers) add("D", "tk", "The damage", ["t1", "t2", "t3"].map(k => dmgText(v[k]) || "none").join(" / "), "tiers", { mono: true });
   parseAfter(v.after).forEach((st, i) => { if (st.kind === "text") return; const k = STEP_KINDS[st.kind] ?? { tile: "?", cls: "rule" }; add(k.tile, k.cls, st.kind === "Effect" ? (names[st.head] || stepLabel(st)) : stepLabel(st, isSave), `${tiersShort(stepTiers(st, isSave))} · ${stepWho(st)}`, "after", { after: true, step: i }); });
   return ev;

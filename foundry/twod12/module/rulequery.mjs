@@ -8,6 +8,7 @@ import { deleteEffects } from "./util.mjs";
 import { resolve, diceText, valuesOf } from "./formula.mjs";
 import { hasNamed } from "./refs.mjs";   // v0.0.614: only the effects still there
 import { askedStretches, FactSet, slugOf, toSlug, toKey, testWhen, causeOf, givenBy, termClass, termSubjects, parseFact, actionSlugOf } from "./facts.mjs";   // v0.0.746 (the Effect redesign, stage 2): the fact builders below
+import { actorMagicRanks } from "./magic.mjs";   // v0.1.61
 import { TWOD12, parseSpellRanks, effectiveActionTraits, effectiveFrequency } from "./config.mjs";
 import { BASIC_ACTIONS } from "./basic-data.mjs";
 import { circleOf } from "./magic.mjs";   // v0.1.37: action:circle
@@ -584,7 +585,7 @@ function turnOf(actor, opts = {}) {
  */
 export function creatureView(actor, { bearer = null, turn = null, giver = bearer?.uuid ?? "" } = {}) {
   if (!actor) return null;
-  let conds = null, fx = null, tr = turn;
+  let conds = null, fx = null, ranks = null, tr = turn;
   const condMap = () => {
     if (conds) return conds;
     conds = new Map();
@@ -620,6 +621,7 @@ export function creatureView(actor, { bearer = null, turn = null, giver = bearer
     // v0.0.939: X:negative-effect: "any", or (v0.1.40) a trait: one that an Action of the giver with it gave; nobody to ask about: unknown
     negativeEffect: slug => (slug !== "any" && !giver ? null : [...(actor.effects ?? [])].some(e => !e?.disabled && isNegative(e) && (slug === "any" || givenBy(causeFlagOf(e), giver, slug)))),
     get guard() { return Math.max(0, Number(actor.system?.guard) || 0); },   // v0.0.863 (E1): X:guard
+    affinity: slug => { ranks ??= actorMagicRanks(actor); const p = toKey("path", slug); return Number(p ? ranks.paths[p] : ranks.schools[toKey("school", slug)]) || 0; },   // v0.1.61
     effect: slug => fxSet().has(slug),
     get escalation() { return escalationOf(actor); },
     get movedSinceStrike() { return turnNow().moved; },
@@ -804,6 +806,18 @@ export function useFactsOf(actor, item, o = {}) {
   const unsaid = o.weapon === undefined && !w?.id && (traits === null || a.traits.has("weapon"));
   return facts.with({ action, ...(unsaid ? { weapon: { properties: new Set(), id: "", ...w, unsaid: true } } : {}) });
 }
+/**
+ * v0.1.61 (Lucas: "As proposed"; the Out-of-Combat Spells' "Earth 3" lines): a Version with only the Effects it gives now: an `fx` entry with a `when`
+ * (terms on the user and the Action, point U1) stays while it holds. Read once, as the Action is used: everything after it gets this Version.
+ */
+export function fxNow(actor, item, version, o = {}) {
+  const lists = Object.entries(version?.fx ?? {}).filter(([, l]) => Array.isArray(l));
+  if (!lists.some(([, l]) => l.some(x => x?.when?.length))) return version;
+  const facts = useFactsOf(actor, item, { version, ...o });
+  return { ...version, fx: Object.fromEntries(lists.map(([k, l]) => [k, l.filter(x => !x?.when?.length || testWhen(x.when, facts).answer === "holds")])) };
+}
+/** Pure (v0.1.61): an `fx` entry as applyEffects and giveFx take it: its uuid, or { uuid, duration } when it carries a length of its own. */
+export const fxGift = x => (x?.duration?.until ? { uuid: x.uuid, duration: { until: x.duration.until, rounds: Number(x.duration.rounds) || 1 } } : x.uuid);
 /** v0.1.3: a Basic Action by its key: the creature's own item, else the book's (basic-data.mjs), for the facts of a use that has no item at hand. */
 export const basicActionOf = (actor, key) => listOf(actor?.items).find(i => i.type === "action" && (i.getFlag?.(F, "basic") ?? i.flags?.[F]?.basic) === key)
   ?? (BASIC_ACTIONS[key] ? { name: BASIC_ACTIONS[key].name, type: "action", system: BASIC_ACTIONS[key], flags: { [F]: { basic: key } } } : null);

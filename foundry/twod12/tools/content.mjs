@@ -706,16 +706,25 @@ for (const c of OOC_CARDS) {
   if (lasts === undefined || !said("+1 Surge")) throw new Error(`${c.name}: its Duration or its +1 Surge line isn't read`);
   if (lasts) add("effects", "effect", c.name, "icons/svg/book.svg", fxSys(resolveRefs(`<p>${foundryLinks(said("Effect"))}</p>`), [],
     { ends: { duration: lasts === "sleep" ? { until: "sleep" } : { until: "rounds", rounds: 360 } }, appliedToUser: true, keepsAfterEncounter: true, ifAppliedAgain: { exclusiveGroup: "out-of-combat-spell" } }), folder);
-  // a Mode with a length of its own (Tide's Breath) gives the same Effect by a button that carries it, pressed by the use
-  const mode = (heading, body, own) => ({ heading, body, ...(own ? { foundry: { append: `@Effect[{{fx:${c.name}}}|${own}|onuse]{${c.name}}` } } : lasts ? { foundry: { fx: { all: [`{{fx:${c.name}}}`] } } } : {}) });
+  // v0.1.61 (Lucas: "As proposed"): the card's foundry.affinity: { at: 3, lasts: "sleep" } its length from that Affinity on; { at: 3, lasts: "kept" } what
+  // is cast is permanent and no lasting spell (Briar-Weave: no Effect); on a Mode, `keep` gives the kept Effect instead (Mind-Slate)
+  const kept = `${c.name} (kept)`, aff = c.foundry.affinity, has = aff && { atLeast: [`self:affinity:${c.ranks.replace(/ \d+$/, "").toLowerCase()}`, aff.at] };
+  if (c.foundry.more.some(m => m.keep)) add("effects", "effect", kept, "icons/svg/book.svg", fxSys(resolveRefs(`<p>${foundryLinks(c.foundry.keptText)}</p>`), [], { appliedToUser: true, keepsAfterEncounter: true }), folder);
+  const SAID = { sleep: { until: "sleep" }, hour: { until: "rounds", rounds: 360 }, "10 minutes": { until: "rounds", rounds: 60 } };
+  const gives = m => { if (!lasts) return [];
+    const uuid = `{{fx:${c.name}}}`, own = m.lasts ? { duration: SAID[m.lasts] } : {};
+    if (m.keep) return [{ uuid, when: [{ not: has }] }, { uuid: `{{fx:${kept}}}`, when: [has] }];
+    if (!aff || m.lasts || aff.choose) return [{ uuid, ...own }];
+    return [{ uuid, when: [{ not: has }] }, ...(aff.lasts === "kept" ? [] : [{ uuid, when: [has], duration: SAID[aff.lasts] }])]; };
+  const mode = (heading, body, m = {}) => ({ heading, body: m.needs ? [{ label: "Requirement", text: m.needs }, ...body] : body, ...(lasts ? { foundry: { fx: { all: gives(m) } } } : {}) });
   const act = fromStructure({ ...c, structure: 2, cost: "0 AP", target: "", body: [], foundry: { castingTime: time, automation: "silver",
-    automationNote: `the Surge${lasts ? ", one lasting spell at a time and when it ends" : ""}. By hand: the casting time, what it does${said("Check") ? ", its Check (from the Skills tab)" : ""} and the higher Affinity line${c.foundry.higher ? ` (${c.foundry.higher})` : ""}.` },
-    blocks: [mode("As written", []), ...c.foundry.more.map(m => mode(m.name, [{ label: "+1 Surge", text: m.text ?? said("+1 Surge") }], m.lasts))] });
+    automationNote: `the Surge${lasts ? ", one lasting spell at a time and when it ends" : ""}. By hand: the casting time, what it does${said("Check") ? ", its Check (from the Skills tab)" : ""}${c.foundry.byHand ? ` and ${c.foundry.byHand}` : aff ? "" : " and the higher Affinity line"}.` },
+    blocks: [mode("As written", []), ...c.foundry.more.map(m => mode(m.name, m.free ? [{ label: "Effect", text: m.text }] : [{ label: "+1 Surge", text: m.text ?? said("+1 Surge") }], m))] });
   add("actions", "action", c.name, "icons/svg/book.svg", cardSystem(act, resolveRefs), folder);
   const sys = docs[docs.length - 1].system;
   sys.lines = c.body.filter(b => b.label !== "+1 Surge").map(b => ({ label: b.label, text: resolveRefs(foundryLinks(b.text)) }));
   sys.distance = "";   // where it reaches is in its text
-  sys.versions.forEach((v, i) => { v.surge = Number(surge.match(/^(\d+) Surge$/)[1]) + (i ? 1 : 0); });
+  sys.versions.forEach((v, i) => { v.surge = Number(surge.match(/^(\d+) Surge$/)[1]) + (i && !c.foundry.more[i - 1].free ? 1 : 0); });
   const t = [`**Affinity:** ${c.ranks}.`, `**Casting:** ${c.cost}.`, ...c.body.map(b => `**${b.label}:** ${b.text}`)];
   add("features", "feature", c.name, "icons/svg/book.svg", featureSystem({ name: c.name, category: c.category, level: c.level, flavor: c.flavor, traits: c.traits ?? [], structure: 2, text: t.join("\n\n"), paras: t, foundry: { actions: [c.name], automation: "silver", automationNote: "the Action that casts it, on the Actions tab." } }, resolveRefs), folder);
   const fs = docs[docs.length - 1].system; fs.description = fs.description.replaceAll("\n\n", "</p><p>");

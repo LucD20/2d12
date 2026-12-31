@@ -18,6 +18,7 @@ const FAMILY_SOURCES = {
   trait: () => TWOD12.actionTraits ?? {},
   path: () => TWOD12.paths ?? {},
   school: () => TWOD12.schools ?? {},
+  affinity: () => ({ ...(TWOD12.paths ?? {}), ...(TWOD12.schools ?? {}) }),   // v0.1.61: a Path or a School (no slug is both)
   property: () => TWOD12.weaponTraits ?? {},
   name: () => Object.fromEntries(Object.entries(BASIC_ACTIONS).map(([k, v]) => [k, v.name])),
   frequency: () => Object.fromEntries(Object.entries(TWOD12.frequencies ?? {}).filter(([k]) => k && k !== "none")),
@@ -163,6 +164,8 @@ for (const X of ["self", "target", "user", "origin"]) {
   fam(X, "resists", { values: "subtype", marks: "S", words: W(v => (X === "target" ? `that has ${slugLabel("subtype", v)} Resistance or Immunity` : `while ${who(X)} ${X === "self" ? "have" : "has"} ${slugLabel("subtype", v)} Resistance or Immunity`), v => (X === "target" ? `that has no ${slugLabel("subtype", v)} Resistance or Immunity` : `while ${who(X)} ${X === "self" ? "have" : "has"} no ${slugLabel("subtype", v)} Resistance or Immunity`)) });
   fam(X, "effect", { values: "open", marks: "E", words: W(v => `while ${who(X)} ${X === "self" ? "have" : "has"} ${slugLabel("", v)}`, v => `while ${who(X)} ${X === "self" ? "don't" : "doesn't"} have ${slugLabel("", v)}`) });
 }
+// v0.1.61 (Lucas: "As proposed"; the Out-of-Combat Spells' "Earth 3" lines): the creature's own Affinity in a Path or a School (magic.mjs actorMagicRanks)
+fam("self", "affinity", { values: "affinity", numeric: true, marks: "S", words: W(v => `while they have ${slugLabel("affinity", v)} Affinity`, v => `while they don't have ${slugLabel("affinity", v)} Affinity`) });
 fam("self", "escalation", { type: "number", marks: "E W", words: W((op, n) => `while their Escalation is ${n}${op === "atLeast" ? " or more" : op === "atMost" ? " or less" : ""}`, (op, n) => `unless their Escalation is ${n}${op === "atLeast" ? " or more" : op === "atMost" ? " or less" : ""}`) });
 fam("self", "sees", { type: "relation", values: "roles", only: ["origin"], marks: "S", words: W((v, nm) => `while they see ${roleW(v, nm)}`, (v, nm) => `while they don't see ${roleW(v, nm)}`) });
 fam("self", "moved-since-strike", { marks: "S", words: W(() => "after moving since their last Strike this turn", () => "while they haven't moved since their last Strike this turn") });
@@ -273,7 +276,7 @@ export const SLOTS = [
 ];
 const SLOT_OF = { action: "action", source: "roll", roll: "roll", weapon: "weapon", target: "against", user: "against", damage: "damage", self: "self", origin: "origin", cause: "cause", applied: "cause" };
 const MENU = {
-  "self:bloodied": "are Bloodied", "self:strained": "are Strained", "self:condition": "have a Condition…", "self:effect": "have an Effect…", "self:negative-effect": "have a negative effect…", "self:escalation": "their Escalation is…", "self:guard": "have Guard…",
+  "self:bloodied": "are Bloodied", "self:strained": "are Strained", "self:condition": "have a Condition…", "self:effect": "have an Effect…", "self:negative-effect": "have a negative effect…", "self:escalation": "their Escalation is…", "self:affinity": "have an Affinity…", "self:guard": "have Guard…",
   "self:sees": "see its origin", "self:outpaced": "are slower than the creature it is aimed at", "self:moved-since-strike": "have moved since their last Strike this turn", "self:left-square": "have left their square this turn", "self:own-turn": "it is their own turn", "self:armor": "wear armor of a category…", "self:material": "wear a material…", "self:solid-ground": "are on solid ground", "self:engaged": "are Engaged", "self:threatens": "threaten the target",
   "target:bloodied": "a Bloodied target", "target:strained": "a Strained target", "target:condition": "a target with a Condition…", "target:effect": "a target with an Effect…", "target:negative-effect": "a target with a negative effect…", "target:is": "the target is…", "target:material": "a target in a material…",
   "target:mark": "a target they marked…", "target:tag": "a target with a Tag…", "target:distance": "a target within N squares", "target:guard": "a target with Guard…", "target:engaged": "an Engaged target", "target:solid-ground": "a target on solid ground", "target:ally": "an ally", "target:enemy": "an enemy", "target:becomes": "the damage makes it…",
@@ -499,6 +502,7 @@ export function numberOf(s, facts) {
   if (CREATURES.has(f.subject) && f.subject !== "self" && facts.get("self")?.uuid && v.uuid === facts.get("self").uuid) return null;
   switch (f.family.key) {
     case "self:escalation": return v.escalation ?? null;
+    case "self:affinity": return v.affinity ? v.affinity(f.value) : null;   // v0.1.61
     case "self:guard": case "target:guard": case "user:guard": case "origin:guard": return v.guard ?? null;   // v0.0.863 (E1)
     case "self:condition": case "target:condition": case "user:condition": case "origin:condition": { const c = v.condition?.(f.value); return c === true ? 1 : Number(c) || 0; }
     case "target:distance": case "user:distance": return v.distance ?? null;
@@ -539,6 +543,7 @@ function testFact(s, facts) {
     case "X:bloodied": return yes(v.bloodied);
     case "X:strained": return yes(v.strained);
     case "X:condition": return yes(!!v.condition?.(val));
+    case "X:affinity": return yes(v.affinity ? v.affinity(val) > 0 : null);   // v0.1.61
     case "X:effect": return yes(!!v.effect?.(val));
     case "X:negative-effect": return yes(v.negativeEffect ? v.negativeEffect(val) : null);   // v0.0.939; v0.1.40: whose
     case "X:moved-since-strike": return yes(v.movedSinceStrike);

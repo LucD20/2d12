@@ -6,7 +6,7 @@ const mine = a => T.names(a), cast = async (a, name, mode, extra = {}) => { cons
 
 console.log("--- 1. The cards");
 check("fourteen, each a [Spell] with a casting time, two Modes or more and a Feature that gives it", spells.length === 14 && spells.every(s => s.system.traits.includes("spell") && s.system.versions.length >= 2 && K.raw.features.some(f => f.name === s.name && f.system.actions?.length === 1)), spells.map(s => s.name));
-check("the first Mode costs no Surge, the others 1", spells.every(s => s.system.versions.every((v, i) => v.surge === (i ? 1 : 0))));
+check("the first Mode costs no Surge, the others 1 (Mind-Slate's Keep it: none)", spells.every(s => s.system.versions.every((v, i) => v.surge === (i && v.mode !== "Keep it" ? 1 : 0))));
 const inst = spells.filter(s => !s.system.versions[0].fx.all.length).map(s => s.name); check("only Searing-Etch leaves nothing", inst.join() === "Searing-Etch", inst);
 check("their cost reads as their casting time", AR.costText(K.item("Camp Alarm")) === "1 h" && AR.costText(K.item("Ember Hearth")) === "10 min" && AR.costGroup(K.item("Ember Hearth")) === "Outside an encounter", AR.costText(K.item("Camp Alarm")));
 check("lengths in words", [1, 2, 59, 60, 354, 360, 366, 8640].map(FR.roundsSaid).join() === "1 round,2 rounds,59 rounds,10 minutes,59 minutes,1 hour,1 hour 1 minute,24 hours", [1, 2, 59, 60, 354, 360, 366, 8640].map(FR.roundsSaid));

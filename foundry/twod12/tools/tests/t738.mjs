@@ -10,7 +10,7 @@ import { aim } from "./checklist/_kit-chain.mjs";
 import { fight, pause } from "./checklist/_b-table.mjs";
 import { check, done } from "./checklist/_kit.mjs";
 
-const VALUES = { trait: ["spell"], path: ["fire"], school: ["evocation"], mark: ["marked"], frequency: ["round"], property: ["light"], pool: ["vitality"], subtype: ["fire"], attribute: ["body"], skill: ["stealth"], armor: ["heavy"], material: ["mail"], condition: ["prone", "any"] };
+const VALUES = { trait: ["spell"], path: ["fire"], school: ["evocation"], affinity: ["fire"], mark: ["marked"], frequency: ["round"], property: ["light"], pool: ["vitality"], subtype: ["fire"], attribute: ["body"], skill: ["stealth"], armor: ["heavy"], material: ["mail"], condition: ["prone", "any"] };
 const OPEN = { "action:name": "hb-act", "action:via": "hb-card", "action:stretch": "1", "self:tag": "undead", "target:tag": "undead", "user:tag": "undead" };
 function terms(X) {
   const out = [];
@@ -20,7 +20,7 @@ function terms(X) {
     const vals = f.values === "roles" ? f.only ?? X.ROLES : f.values === "closed" ? f.closed : f.values === "open" ? [OPEN[f.key] ?? "hb-flow"] : [...VALUES[f.values] ?? [], ...(f.any && f.values !== "condition" ? ["any"] : [])];
     if (!vals.length) throw new Error(`the sweep has no value for ${f.key} (${f.values})`);
     for (const v of vals) out.push(`${f.key}:${v}`);
-    if (f.numeric) for (const op of ["atLeast", "atMost", "equals"]) out.push({ [op]: [`${f.key}:dazed`, 2] });
+    if (f.numeric) for (const op of ["atLeast", "atMost", "equals"]) out.push({ [op]: [`${f.key}:${f.values === "affinity" ? "fire" : "dazed"}`, 2] });
   }
   return out.flatMap(t => [t, { not: t }]);
 }
@@ -38,7 +38,7 @@ async function sweeper() {
   /** Everything a fact asks of a creature: n of it, or none of it. */
   const state = async (a, n) => {
     const t = `${game.combat.id}:${game.combat.round}:${game.combat.turn}`;
-    await a.update({ "system.useEscalation": true, "system.escalation": n, "system.surge": 9, "system.tags": n ? ["undead"] : [], "system.senses.hearing": n ? 10 : 0 });
+    await a.update({ "system.useEscalation": true, "system.escalation": n, "system.magic.paths.fire": n, "system.surge": 9, "system.tags": n ? ["undead"] : [], "system.senses.hearing": n ? 10 : 0 });
     for (const i of a.itemTypes.armor ?? []) i.system.worn = false;
     H.own(a, "armor", "HB Mail", { ...structuredClone(mail.system), category: n ? "heavy" : "light", material: n ? "mail" : "cloth", worn: true });
     const fx = n ? [ae("HB Flow"), ae("Prone", { source: { isCondition: true } }, { statuses: ["prone"] }), ae(`Dazed ${n}`, { value: n, source: { isCondition: true } }, { statuses: ["dazed"] }), ae("HB Fireproof", { rules: [{ id: "r", ruleType: "stats", stat: "resistance", subtype: "Fi", amount: 1 }] })] : [];

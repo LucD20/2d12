@@ -1,3 +1,4 @@
+import { fxGift } from "./rulequery.mjs";   // v0.1.61
 import { giveFx } from "./byhand.mjs";   // v0.1.52
 import { statesAuto } from "./autolevel.mjs";
 import { runDamageTriggers } from "./triggers.mjs";
@@ -362,7 +363,7 @@ async function apply(msg, button, factor) {
   }
   else ui.notifications.info("This card deals 0 damage.");
   try { await msg.setFlag("twod12", "collapsed", true); } catch (e) { /* not the author */ }
-  const auto = (f.fx ?? []).filter(x => x.mode === "auto").map(x => x.uuid);
+  const auto = (f.fx ?? []).filter(x => x.mode === "auto").map(fxGift);
   await giveFx(auto, targets.map(t => t.uuid), cardOrigin(f, oneTier(targets)), null, { msg });
   // v0.0.246 (cards 1): the Version's "After the damage" chips, one after the other (Smite 3 AP: who gains the Guard, then the Pushes)
   if (f.after) await runAfterDamage(f, targets, msg);
@@ -386,14 +387,14 @@ const tierOf = (f, uuid) => Number((f?.rows ?? []).find(r => r.uuid === uuid)?.t
 const dealtBy = (f, tier) => ({ from: { strike: !!f.strike, tier: Number(tier) || 0, traits: f.traits ?? [] }, cause: cardOrigin(f, tier).cause });
 /** v0.0.266 (Lucas, Deathmark): a Version's effects with the mode "when the target is Down" come by themselves once the damage put it at its Pool (the Effects button stays, for a miss-click). */
 export async function applyDownEffects(f, actor, targetUuid, msg = null) {
-  const uuids = (f?.fx ?? []).filter(x => x.mode === "down").map(x => x.uuid);
+  const uuids = (f?.fx ?? []).filter(x => x.mode === "down").map(fxGift);
   if (!uuids.length || !actor?.system?.atZero) return;
   await giveFx(uuids, [targetUuid], cardOrigin(f, tierOf(f, targetUuid)), null, { msg });
 }
 const isConditional = x => x.mode === "conditional" || x.mode === "down";   // v0.0.266: a "when Down" effect is on the Effects button too
 async function applyConditional(msg) {
   const f = msg.getFlag("twod12", "dmgCard");
-  const uuids = (f?.fx ?? []).filter(isConditional).map(x => x.uuid);
+  const uuids = (f?.fx ?? []).filter(isConditional).map(fxGift);
   if (uuids.length) await applyEffects(uuids, (f.targets ?? []).map(t => t.uuid), cardOrigin(f, oneTier(f.targets)));
 }
 
@@ -428,7 +429,7 @@ async function applyRow(f, row, factor, selNl, msgId = "") {
     await applyDownEffects({ ...f, fx: row.fx }, actor, row.uuid, game.messages?.get?.(msgId) ?? null);   // v0.0.266 (Deathmark)
     await runDamageTriggers(src, actor, row.uuid, row.comps ?? [], dealtBy(f, row.tier));   // "When you deal Holy damage to a Profane creature..." (triggers.mjs)
   }
-  const auto = (row.fx ?? []).filter(x => x.mode === "auto").map(x => x.uuid);
+  const auto = (row.fx ?? []).filter(x => x.mode === "auto").map(fxGift);
   await giveFx(auto, [row.uuid], cardOrigin(f, row.tier), null, { msg: game.messages?.get?.(msgId) ?? null });
   const parts = [[a.B.l, "Vigor"], [a.B.n, "Vigor Nonlethal"], [a.M.l, "Resolve"], [a.M.n, "Resolve Nonlethal"]].filter(([n]) => n).map(([n, l]) => `${n} ${l}`).join(", ");
   const mult = factor === 0.5 ? " (half)" : factor === 2 ? " (double)" : "";
@@ -470,7 +471,7 @@ async function multiBlock(msg, button) {
 
 async function multiFx(msg, button) {
   const f = msg.getFlag("twod12", "dmgMulti"), r = f?.rows?.[Number(button.dataset.row)];
-  const uuids = (r?.fx ?? []).filter(isConditional).map(x => x.uuid);
+  const uuids = (r?.fx ?? []).filter(isConditional).map(fxGift);
   if (uuids.length) await applyEffects(uuids, [r.uuid], cardOrigin(f, r.tier));
 }
 

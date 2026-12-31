@@ -35,6 +35,7 @@ import { performCheck, capTier, performMultiCheck, multiCheckHtml, collapseNames
 import { buildRollAnim, buildSharedRollAnim } from "./rollanim.mjs";
 import { fxTipHtml, hoverOf, tipAttrs, unset, deleteEffects } from "./util.mjs";   // v0.0.253: the effects' hover cards
 import { effectWhat, itemEnds } from "./rulequery.mjs";
+import { durationText } from "./effects.mjs";
 import { cardVars, cardHead, flavorHtml, apIcon, costBadge, traitChevrons, categoryText, highlightText, metaRowHtml, effectiveFrequency, distanceText, distanceNote, areaText, cardColorFor, vsText, targetsRowHtml, targetEntries, requirementProblem, requirementTargetCondition, doomStatus } from "./config.mjs";
 import { collectBonuses, collectLessDamage, useTheirs, extraChoices, lowerDamage, expireOnUse, endArmed, countedBoons, splitOnce, withChosen, chosenTo } from "./bonus.mjs";
 import { notesFor, useOnceModifiers, resolveModifiers, saveUserSide, savesAgainst, originInfo, echoRounds, safeOnly, damageSteps, modifierList } from "./effects.mjs";
@@ -63,7 +64,7 @@ import { coverBetween, coverWhy } from "./cover.mjs";
 import { whoKnows } from "./spellknow.mjs";   // v0.0.979: who knows the spell (the GM's fold on its card)
 import { reactionsOffWhy, useBlockedWhy } from "./condrules.mjs";   // v0.0.314 (pack AU): Staggered
 import { seenBy } from "./states.mjs";
-import { hasCore, overcastRanks, rulesOfType, shortName, useFactsOf, ruleHolds, momentFacts, itemIdMarks, weaponMarks, asksSave } from "./rulequery.mjs";
+import { hasCore, overcastRanks, rulesOfType, shortName, useFactsOf, ruleHolds, momentFacts, itemIdMarks, weaponMarks, asksSave, fxNow, fxGift } from "./rulequery.mjs";
 import { consumeGrant, attachGrantCard, withGrantLine } from "./freeuse.mjs";
 import { zoneOf, withOvercast } from "./zone.mjs";   // v0.0.261 (Consecrated Ground): the zone a Version's effects describe goes on the placed area
 import { updateOdds, applyTalentMods, tierLines, liveAvg } from "./preview.mjs";
@@ -680,7 +681,7 @@ export async function useAction(actor, item, opts = {}) {
   }
   // v0.0.520 (the cleanup audit, B2-020; book, Gear, Fists): the Basic Attack is never made with the Fists: no weapon in hand, the Fists Basic Action
   if (item.getFlag?.("twod12", "basic") === "basicWeaponAttack" && !item.getFlag("twod12", "weaponId") && !weaponsFor(actor, item).length) return ui.notifications.warn(`${actor.name} holds no weapon: the Basic Attack isn't made with the Fists (use the Fists Basic Action).`);
-  let versions = [...it.versions].sort((a, b) => a.ap - b.ap);
+  let versions = [...it.versions].sort((a, b) => a.ap - b.ap).map(v => fxNow(actor, item, v));   // v0.1.61: the Effects it gives now
   if (!versions.length) return ui.notifications.warn(`${item.name} has no versions yet.`);
   // v0.0.871 (the book, Chapter 2, Toggle): one Version whose Toggle its user has on: it is switched off, at no cost and at any time (no AP, no question)
   if (versions.length === 1 && !opts.free) { try { if (await (await import("./effects.mjs")).toggleOff(actor, versions[0])) return; } catch (e) { console.warn("twod12 | Toggle", e); } }
@@ -1827,7 +1828,7 @@ export async function useAction(actor, item, opts = {}) {
   const dbl = !!chk?.doubles && !chk?.crit;
   const rolledTier = chk ? (chk.forced ? tier : chk.base) : 0;
   // v0.0.253 (Lucas): each effect's name on the card carries its hover card (the description, the duration, how it is applied)
-  const fxName = async k => Promise.all((version.fx?.[k] ?? []).map(async x => { const it = await fromUuid(x.uuid); const d = itemEnds(it?.system).duration; return { name: it?.name ?? "?", what: it ? effectWhat(it) : "", tip: it ? fxTipHtml({ name: it.name, dur: eotWord(d?.until) ? eotWord(d.until) : d?.until === "rounds" ? `${d.rounds} round${d.rounds === 1 ? "" : "s"}` : "until removed", text: hoverOf(it.system?.hoverText, it.system?.description), what: effectWhat(it), controls: x.mode === "auto" ? "Applied with the damage." : "Applied with the Effects button." }) : "" }; }));
+  const fxName = async k => Promise.all((version.fx?.[k] ?? []).map(async x => { const it = await fromUuid(x.uuid); const d = x.duration?.until ? x.duration : itemEnds(it?.system).duration; return { name: it?.name ?? "?", what: it ? effectWhat(it) : "", tip: it ? fxTipHtml({ name: it.name, dur: eotWord(d?.until) ? eotWord(d.until) : d?.until ? durationText(d) : "until removed", text: hoverOf(it.system?.hoverText, it.system?.description), what: effectWhat(it), controls: x.mode === "auto" ? "Applied with the damage." : "Applied with the Effects button." }) : "" }; }));
   const fxn = { all: await fxName("all"), t1: await fxName("t1"), t2: await fxName("t2"), t3: await fxName("t3") };
   // v0.0.769 (Lucas on v0.0.767: "the chat just says 'afterglow' after the dice number, I dont know what is supposed to say"): the Effect's name, then
   // what it does (its rules in words, as its hover card writes them): "Afterglow: Sheds Bright light … Is Vulnerable 1. Lasts 1 round."
@@ -2196,11 +2197,11 @@ export async function useAction(actor, item, opts = {}) {
         }
       }
     }
-    const auto = version.fx.all.filter(x => x.mode === "auto" && !zoneSkip.has(x.uuid)).map(x => x.uuid);
+    const auto = version.fx.all.filter(x => x.mode === "auto" && !zoneSkip.has(x.uuid)).map(fxGift);
     // onSelf (v0.1.34): a Reaction for "you or an ally", used for yourself
     const gave = await giveFx(auto, isSelf || (opts.onSelf && !targets.length) ? [actor.uuid] : targets.map(t => t.uuid), { ...originInfo(actor.uuid), srcName: item.name, escalation: escCost > 0, ...echoRounds(ovData?.echo), ...safeOnly(ovData?.safe), ...(src.kind ? { mod: Number(src.mod) || 0 } : {}), cause: { actionName: item.name, ap: version.ap, traits: keptTraits, ...answers } }, xValue(version), { msg: cmsg, grant: true });   // v0.0.742: its context (no Tier)
     // v0.0.260 (Lucas, Double Shot): the granted uses an applied effect brings are buttons on the card, one per use (freeuse.mjs)
-    if (auto.length && cmsg && gave) await attachGrantCard(cmsg, actor, auto);
+    if (auto.length && cmsg && gave) await attachGrantCard(cmsg, actor, auto.map(x => x?.uuid ?? x));
   }
   // v0.0.261 (Lucas, Divine Intervention): a Reaction with a moment runs its chain by itself on the creature it answered for (no Apply button)
   // v0.0.418 (playtest 5, G8: Rebuke's Hindered never landed): a Save Action that deals no damage has no Damage button either, so its chain (its
@@ -2343,7 +2344,7 @@ export async function useAction(actor, item, opts = {}) {
     // v0.0.283 (Ch. 1 Riders): a Tier's own effects ride on its damage: on a Tier that deals damage they wait for the damage message (applied if it lands)
     const ridesOn = t => (version[`t${t}`] ?? []).some(i => i.useW || i.useD || i.dice || i.useAt);
     const autoFor = t => [...(t >= 2 ? (version.fx?.all ?? []) : []), ...(ridesOn(t) ? [] : (version.fx?.[`t${t}`] ?? []))]
-      .filter(x => x.mode === "auto").map(x => x.uuid);
+      .filter(x => x.mode === "auto").map(fxGift);
     const byBonus = bon => (bon ?? []).map(b => b.fxUuid).filter(Boolean);   // v0.1.37: another rule's Effect: it doesn't take this Version's X
     const how0 = { ...originInfo(actor.uuid), ...echoRounds(ovData?.echo), ...safeOnly(ovData?.safe), srcName: item.name, escalation: escCost > 0, ...(src.kind ? { mod: Number(src.mod) || 0 } : {}) };   // mod: the Action DC (11 + mod) of what it applies
     const how = t => ({ ...how0, cause: { actionName: item.name, tier: t, ap: version.ap, traits: keptTraits, ...answers } });   // v0.0.742: its context, the Tier each creature got
@@ -2750,7 +2751,7 @@ export async function rollDamage(message, { again = false, fresh = false, extras
   }
   const to = f.results?.length ? chosenTo(f.results, chosen, reuse ? f.chosenTo : win?.to) : {};   // v0.1.43: an extra for one target, and which
   const oneR = { bonuses: f.bonuses ?? [], held: f.held ?? [] };
-  const printed = item?.system.versions.find(v => v.ap === f.ap && (!f.mode || v.mode === f.mode)), version = withStretches(f.noMod && printed ? noModVersion(printed) : printed, f.stretches);   // v0.0.945
+  const printed = item && fxNow(actor, item, item.system.versions.find(v => v.ap === f.ap && (!f.mode || v.mode === f.mode))), version = withStretches(f.noMod && printed ? noModVersion(printed) : printed, f.stretches);   // v0.0.945
   if (!version) return ui.notifications.warn("The action or version no longer exists.");
   const weapon = f.weaponId ? actor.items.get(f.weaponId) : null;
   // v0.0.428 (the audit: the GM's "Roll the damage again" dropped the Empowered die): a re-roll keeps it when the first roll had it (not spent again)

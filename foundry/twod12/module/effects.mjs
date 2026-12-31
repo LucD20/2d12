@@ -544,7 +544,7 @@ async function askGain(actor, list, origin) {
  * before anything is paid or asked.
  */
 export async function toggleOff(actor, version) {
-  const uuids = (version?.fx?.all ?? []).map(u => u?.uuid).filter(Boolean);
+  const uuids = [...new Set((version?.fx?.all ?? []).map(u => u?.uuid).filter(Boolean))];
   if (!actor || !uuids.length) return false;
   const off = [];
   for (const u of uuids) {
@@ -870,13 +870,13 @@ export async function applyEffects(effectUuids, targetUuids, origin, over = null
   const toActor = async uuid => { const d = await fromUuid(uuid); return d?.documentName === "Actor" ? d : d?.actor; };
   // v0.0.772 (stage 7c): grouped by target, so the Effects one Action gives a creature are held together at effectGain (Push Through: one of them)
   const byTarget = new Map();
-  for (const eu of effectUuids) {
-    const item = await fromUuid(eu);
+  for (const eu of effectUuids) {   // v0.1.61: a uuid, or { uuid, duration } (rulequery.mjs fxGift)
+    const item = await fromUuid(eu?.uuid ?? eu);
     if (!item) continue;
     // v0.0.613 (playtest 24, B12: Crack the Ground's floor landed on Durgan): an Effect placed on the map is the area's (its Zone), never a creature's
     if (isMapEffect(item)) continue;
     const targets = item.system.appliedToUser && !over?.toTarget ? (origin?.actorUuid ? [origin.actorUuid] : []) : targetUuids;
-    let o = over;
+    let o = eu?.duration ? { ...(over ?? {}), duration: eu.duration } : over;
     // v0.0.678 (E10; v0.0.750: its aim): an Effect applied to its user is aimed at the Action's (first) target
     if (item.system.appliedToUser && !o?.toTarget && targetUuids?.length && !o?.aim) { const t0 = await toActor(targetUuids[0]).catch(() => null); if (t0?.uuid && t0.uuid !== origin?.actorUuid) o = { ...(o ?? {}), aim: t0.uuid }; }
     for (const tu of targets) { if (!byTarget.has(tu)) byTarget.set(tu, []); byTarget.get(tu).push({ eu, item, over: o }); }

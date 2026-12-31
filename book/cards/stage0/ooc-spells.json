@@ -187,10 +187,19 @@
    "foundry": {
     "more": [
      {
-      "name": "Stronger pin"
+      "name": "Stronger pin",
+      "text": "Raise the Athletics DC to 19, or pin 2 such objects you touch."
+     },
+     {
+      "name": "Pin in midair",
+      "text": "Pin the object in midair for 10 minutes.",
+      "lasts": "10 minutes"
      }
     ],
-    "higher": "with Earth 3 it still ends after 1 hour here: put it on again"
+    "affinity": {
+     "at": 3,
+     "lasts": "sleep"
+    }
    }
   },
   {
@@ -227,7 +236,10 @@
       "name": "Twice the size"
      }
     ],
-    "higher": "what Nature 3 keeps for good still ends here with your next lasting spell"
+    "affinity": {
+     "at": 3,
+     "lasts": "kept"
+    }
    }
   },
   {
@@ -373,7 +385,10 @@
       "name": "A larger structure"
      }
     ],
-    "higher": "with Conjuration 3 it still ends after 1 hour here: put it on again"
+    "affinity": {
+     "at": 3,
+     "lasts": "sleep"
+    }
    }
   },
   {
@@ -482,7 +497,11 @@
       "name": "A longer strip"
      }
     ],
-    "higher": "with Alteration 3 it still ends after 1 hour here: put it on again"
+    "affinity": {
+     "at": 3,
+     "lasts": "sleep"
+    },
+    "byHand": "what a tacky hold bears with Alteration 3"
    }
   },
   {
@@ -510,16 +529,34 @@
     },
     {
      "label": "Thaumaturgy 3",
-     "text": "Keep up to 3 snapshots active at once (counting together as your one lasting spell), and keep 1 snapshot permanently (it no longer counts as your lasting spell; keeping another replaces it)."
+     "text": "Keep up to 3 snapshots active at once (counting together as your one lasting spell), and choose to keep 1 snapshot permanently as you cast it (it no longer counts as your lasting spell; keeping another replaces it)."
     }
    ],
    "foundry": {
     "more": [
      {
       "name": "Share it"
+     },
+     {
+      "name": "Keep it",
+      "free": true,
+      "keep": true,
+      "needs": "Thaumaturgy 3",
+      "text": "Keep this snapshot permanently. It no longer counts as your lasting spell; keeping another replaces it."
+     },
+     {
+      "name": "Share and keep it",
+      "keep": true,
+      "needs": "Thaumaturgy 3",
+      "text": "Silently share that snapshot with up to 5 willing allies within 2 squares as you finish casting, and keep it permanently (keeping another replaces it)."
      }
     ],
-    "higher": "the snapshot Thaumaturgy 3 keeps for good still ends here with your next lasting spell"
+    "affinity": {
+     "at": 3,
+     "choose": true
+    },
+    "byHand": "counting the 3 snapshots",
+    "keptText": "You keep 1 sensory snapshot permanently, in crisp recall. It isn't your lasting spell. Keeping another replaces it."
    }
   }
  ]
