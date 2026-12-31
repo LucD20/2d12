@@ -1,5 +1,6 @@
 // Writes the looks' pictures (v0.0.926: Modern / Classic):   node tools/gen-look-icons.mjs
-//   icons/modern/dark|light/<key>.svg   the Solid damage symbols (tools/look/modern-symbols.mjs), one color a type, a set for each ground
+//   icons/modern/dark|light/<key>.svg   the Solid damage symbols (tools/look/modern-symbols.mjs), one color a type, a set for each ground;
+//   coin-on|go|off.svg there: the Rally Points
 //   icons/classic/stat|attr|tab|hand/<key>.svg   the painted icons (tools/look/classic-icons.mjs)
 //   icons/classic/part/<name>.svg   the frame, the leather, the rings, the pips, the caps (tools/look/kit.mjs)
 // The painted damage icons are icons/damage/ (gen-damage-icons.mjs): Classic's, and the book's.
@@ -18,6 +19,7 @@ const GEM = { frozen: ["#a9d4e6", "#eefaff", "#6a9fb8", "#1c3c4c"], ap: ["#3f6fd
 export function lookFiles() {
   const out = {};
   for (const g of ["dark", "light"]) for (const c of CODES) out[`icons/modern/${g}/${c}.svg`] = solid(c, "S", g, 96);
+  for (const g of ["dark", "light"]) for (const s of ["on", "go", "off"]) out[`icons/modern/${g}/coin-${s}.svg`] = K.flatCoin(s, g);
   for (const k of Object.keys(STATS)) out[`icons/classic/stat/${k}.svg`] = size(svgOf(k, STATS), 96);
   for (const k of ATTR_ART) out[`icons/classic/attr/${k}.svg`] = size(svgOf(k, ICONS), 96);
   out["icons/classic/attr/fist.svg"] = size(svgOf("a", BODY), 96);
@@ -33,7 +35,7 @@ export function lookFiles() {
     "ring-hud": K.ring("bronze", 5, { hole: 22.6, lumpy: 0.3, studs: false }),
     "cap-l": K.cap("bronze", 2), "cap-r": K.cap("bronze", 5, true), "cap-hud-l": K.cap("bronze", 3), "cap-hud-r": K.cap("bronze", 7, true),
     socket: K.socket("bronze", null, 2), "gem-ap": K.socket("bronze", GEM.ap, 1), "gem-spent": K.socket("bronze", "rim", 1), "gem-frozen": K.socket("bronze", GEM.frozen, 1), "gem-struck": K.socket("bronze", null, 2, true), "gem-gold": K.socket("bronze", GEM.gold, 6),
-    coin: K.coin("bronze", true, 2), "coin-2": K.coin("bronze", true, 5), "coin-seat": K.coin("bronze", false, 3)
+    coin: K.coin("grit", "on", 2), "coin-2": K.coin("grit", "on", 5), "coin-go": K.coin("grit", "go", 2), "coin-seat": K.coin("grit", "off", 3), "coin-seat-light": K.coin("grit", "off", 3, "light")
   };
   for (const [k, s] of Object.entries(part)) out[`icons/classic/part/${k}.svg`] = s;
   return out;

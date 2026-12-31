@@ -68,7 +68,7 @@
     {{/with}}
     <div class="ps2-l grid">{{#each pc.defs.main}}<span class="ps2-sb{{#if cls}} is-{{cls}}{{/if}}" data-action="statPop" data-stat="{{statKey}}" role="button" tabindex="0"><span class="k">{{{sym}}}{{label}}</span> <b class="big {{cls}}">{{value}}</b></span>{{/each}}{{#each pc.move}}{{#if statKey}}<span class="ps2-sb{{#if cls}} is-{{cls}}{{/if}}" data-action="statPop" data-stat="{{statKey}}" role="button" tabindex="0"><span class="k">{{{sym}}}{{label}}</span> <b class="big {{cls}}">{{value}}</b></span>{{else}}<span><span class="k">{{{sym}}}{{label}}</span> <b class="big {{cls}}">{{value}}</b></span>{{/if}}{{/each}}</div>
     {{{pc.dmgHtml}}}
-    {{#unless pc.npc}}<div class="ps2-l split"><span><span class="k">Rally</span> <span class="ps2-rpips">{{#each pc.rally.pips}}<i class="{{#if this}}on{{/if}}" data-action="setRally" data-n="{{@index}}" role="button" aria-label="Rally Point {{@index}}"></i>{{/each}}</span> <b>{{pc.rally.left}}</b> / {{pc.rally.max}} <span class="ps2-q">&middot; each heals {{pc.rally.heal}}</span></span>
+    {{#unless pc.npc}}<div class="ps2-l split rally"><span data-tooltip="Each Rally Point heals {{pc.rally.heal}}"><span class="k">Rally</span> <span class="ps2-rpips">{{#each pc.rally.pips}}<i class="{{#if this}}on{{/if}}" data-action="setRally" data-n="{{@index}}" role="button" aria-label="Rally Point {{@index}}"></i>{{/each}}</span> <b>{{pc.rally.left}}</b> / {{pc.rally.max}} <span class="ps2-q">&middot; each heals {{pc.rally.heal}}</span></span>
       <span><span class="k">Wounds</span>{{#each pc.wounds}} {{check}} <input class="ps2-in" type="number" min="0" name="system.{{key}}Wounds" value="{{count}}" aria-label="{{label}}">{{/each}}</span></div>{{/unless}}
   </div>
 

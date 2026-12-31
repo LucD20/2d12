@@ -1281,6 +1281,11 @@
    Every state here, tokens only: at rest the ink on nothing, hovered or pressed a faint wash, keyboard focus a gold ring (system.css's
    "all: unset" took Foundry's away), the chosen count and Use the filled bronze button with its light ink (STYLE-3), disabled faint. */
 .twod12-type .twod12-healwin .hw2-bar.g .tr .l { background: var(--hs-g); }
+/* the Rally Points: the sheet's coins (left, about to be spent, spent) */
+.twod12-type .twod12-healwin .hw2-pips { gap: var(--look-rally-gap); flex-wrap: wrap; justify-content: flex-end; }
+.twod12-type .twod12-healwin .hw2-pips i { width: var(--look-rally); height: var(--look-rally); border: 0; border-radius: 0; background: var(--art-coin-seat) 50% 50% / 100% 100% no-repeat; }
+.twod12-type .twod12-healwin .hw2-pips i.on { background-image: var(--art-coin); }
+.twod12-type .twod12-healwin .hw2-pips i.go { background-image: var(--art-coin-go); }
 .twod12-type .twod12-healwin .hw2-row .of { white-space: nowrap; }
 .twod12-type .twod12-healwin :is(.hw2-seg button, .hw2-b) { background: transparent; color: var(--ui-ink); border-color: var(--ui-btn-secondary-border); }
 .twod12-type .twod12-healwin :is(.hw2-seg button, .hw2-b):is(:hover, :active) { background: var(--ui-hover); color: var(--ui-ink); }

@@ -1,4 +1,4 @@
-hover texts left: 33
+hover texts left: 34
   module/actioncard.mjs: data-tooltip="${esc(b.why)}"` : ""}><button type="button" class="ap-vb
   module/actioncard.mjs: data-tooltip="${esc(circleTip(it.ranks))}">${esc(formatSpellRanks(it.r
   module/actions.mjs: data-tooltip="${esc(m.why ?? "")}"><i class="fa-solid ${esc(m.icon ?? 
@@ -28,6 +28,7 @@ hover texts left: 33
   templates/actor-sheet-pc.hbs: data-tooltip="{{#if ../off}}{{../offWhy}}{{else}}{{why}}{{/if}}{{#unle
   templates/actor-sheet-pc.hbs: data-tooltip="{{circleTip}}">{{spellRanks}}</span>{{/if}}{{#if fav}}<i
   templates/actor-sheet-pc.hbs: data-tooltip="{{tip}}">{{#if ticks}}{{#each cells}}<i class="tc{{#if o
+  templates/actor-sheet-pc.hbs: data-tooltip="Each Rally Point heals {{pc.rally.heal}}"><span class="k
   templates/actor-sheet-pc.hbs: data-tooltip="{{keepOff}}"{{/if}}>Keep fighting</button>
   templates/actor-sheet-pc.hbs: data-tooltip="{{collapseOff}}"{{/if}}>{{collapseWord}}</button>
   templates/actor-sheet-pc.hbs: data-tooltip="{{offWhy}} (click to use it anyway)"{{else}}{{#if weapon
