@@ -17,6 +17,7 @@ import { registerSocketHandler, emitSocket } from "./socket.mjs";
 import { rollCheck, rollTable } from "./roll.mjs";
 import { sysLine } from "./sysmsg.mjs";
 import { esc } from "./util.mjs";
+import { statesAuto } from "./autolevel.mjs";
 const F = "twod12";
 
 /** The client that handles a character's going Down: its first active player owner, else the active GM. */
@@ -246,6 +247,7 @@ export function registerDownHooks() {
     if (!options.twod12Down) return;
     if (game.user.isActiveGM && actor.system?.atZero && !options.twod12Down.down && has(actor, "unconscious")) await hourBegins(actor);   // it was asleep
     if (!actor.system?.atZero && options.twod12Down.down && mine(actor)) { if (actor.getFlag(F, "downChoice")) await actor.unsetFlag(F, "downChoice"); return; }
+    if (!statesAuto()) return;   // v0.1.52: set by hand
     try { await afterDamage(actor, options.twod12Down); } catch (e) { console.warn("twod12 | going Down", e); }
   });
   Hooks.on("combatTurnChange", (combat, prior) => {

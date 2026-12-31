@@ -55,7 +55,7 @@ export function becameSet(before, after, down = false) {
 /* ------------------------------------------------------------------ pure pieces (tests) */
 /** Pure: would this damage (after the Guard) take the creature to its Health Pool? */
 export function wouldGoDown(actor, a) {
-  const s = actor?.system ?? {}, pool = Number(s.pool) || 0, now = Number(s.totalDamage) || 0;
+  const s = actor?.system ?? {}, pool = s.handStates ? 0 : Number(s.pool) || 0, now = Number(s.totalDamage) || 0;
   const incoming = (a?.B?.l ?? 0) + (a?.B?.n ?? 0) + (a?.M?.l ?? 0) + (a?.M?.n ?? 0);
   return pool > 0 && incoming > 0 && now < pool && now + incoming >= pool;
 }
@@ -683,7 +683,7 @@ const cloneHeld = a => ({ B: { ...a.B }, M: { ...a.M }, ...(a.subs ? { subs: str
 /** v0.0.995: what this damage would make of a PC, its Guard counted ("Bloodied", "Strained", "Down"); an NPC's state is not told. */
 export function stateWord(actor, a, ig = 0) {
   const s = actor?.system ?? {}, d = s.damage ?? {}, n = k => Number(d[k]) || 0;
-  if (!actor || actor.type === "npc") return "";
+  if (!actor || actor.type === "npc" || s.handStates) return "";
   const left = absorbGuardIgnoring(s.guard, cloneHeld(a), ig).a;
   const now = [n("bodyLethal") + n("bodyNonlethal"), n("mindLethal") + n("mindNonlethal")], add = [left.B.l + left.B.n, left.M.l + left.M.n];
   const at = (k, line) => line > 0 && now[k] < line && now[k] + add[k] >= line;
@@ -1615,7 +1615,7 @@ export function landedMoments(all) {
       return [...(x.dealt > 0 ? [{ ...e, moment: "damage" }] : []), ...(x.becomes.size ? [{ ...e, moment: "stateChange" }] : [])];
     });
     const several = hit.length > 1, downs = hit.filter(h => h.down), all1 = downs.length === hit.length;
-    const plain = landedWords(hit.map(h => ({ name: `<b>${nameOf(h.subject)}</b>`, dealt: h.dealt, down: h.down }))) + (user && !all1 ? ` from <b>${nameOf(user)}</b>` : "");
+    const plain = hit.every(h => !h.dealt && !h.down) ? hit.map(h => `<b>${nameOf(h.subject)}</b> is ${[...h.became].map(b => b[0].toUpperCase() + b.slice(1)).join(" and ")}`).join(", ") : landedWords(hit.map(h => ({ name: `<b>${nameOf(h.subject)}</b>`, dealt: h.dealt, down: h.down }))) + (user && !all1 ? ` from <b>${nameOf(user)}</b>` : "");
     const base = { kind: "landed", label: all1 ? "Down" : from?.strike ? "Strike" : "Damage", face: faceOf(user ?? subject), ...cardOf(from), msgId: dmgMsgId, ...(downs.length && !user ? { keepDown: true } : {}),
       ...(several ? { target: { name: `${hit.length} creatures` }, targets: hit.map(h => ({ ...faceOf(h.subject), dealt: h.dealt, down: h.down })) } : { target: faceOf(subject), dealt: hit[0].dealt }) };
     // v0.0.638 (Lucas, 2026-12-03, idea A: "one stack per event"): a Down's stack has its key (Judge's 0R on a fallen mark joins it: markedDownMoment)

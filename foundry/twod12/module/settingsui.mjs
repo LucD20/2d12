@@ -22,6 +22,8 @@ export const SETTINGS_GROUPS = [
     defaultOpen: true,
     keys: [
       "autoApplyDamage",
+      "autoConditions",
+      "autoStates",
       "enforceHands",
       "autoAp",
       "autoMovement"

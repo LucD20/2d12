@@ -1,6 +1,73 @@
 {
  "groups": [
   {
+   "name": "Run 1: First sign in",
+   "items": [
+    {
+     "id": "first-sign-in",
+     "v": "v0.1.52",
+     "title": "The first sign in window",
+     "steps": [
+      {
+       "do": "Load the world.",
+       "expect": "The window opens by itself about 2 seconds after the world is ready, after any question about updating the sheets. The three loops play. The level picked fits your present settings."
+      },
+      {
+       "do": "Switch AP off, then Movement off.",
+       "expect": "The example at the right changes to that switch, on its Off side. \"2 changed\" shows above the list."
+      },
+      {
+       "do": "Press Next, pick Classic, then play each sound.",
+       "expect": "The whole interface turns Classic at once, and each Play button is heard."
+      },
+      {
+       "do": "Press Finish and load the world again.",
+       "expect": "It doesn't open. 2d12 Settings shows what you picked."
+      },
+      {
+       "do": "In a fight, use an Action, then drag a token through an enemy's space.",
+       "expect": "The Action takes no AP. The drag goes through and spends nothing."
+      }
+     ],
+     "do": "Load the world. Switch AP off, then Movement off. Press Next, pick Classic, then play each sound. Press Finish and load the world again. In a fight, use an Action, then drag a token through an enemy's space.",
+     "expect": "The window opens by itself about 2 seconds after the world is ready, after any question about updating the sheets. The three loops play. The level picked fits your present settings. The example at the right changes to that switch, on its Off side. \"2 changed\" shows above the list. The whole interface turns Classic at once, and each Play button is heard. It doesn't open. 2d12 Settings shows what you picked. The Action takes no AP. The drag goes through and spends nothing.",
+     "rev": 1
+    },
+    {
+     "id": "conditions-by-hand",
+     "v": "v0.1.52",
+     "title": "Conditions, Bloodied and Down by hand",
+     "setup": "**Aveline (level 1)** and an **Orc Warrior** in a fight. In 2d12 Settings, switch off \"Conditions and Effects\" and \"Bloodied, Strained and Down\".",
+     "steps": [
+      {
+       "do": "Hit the Orc Warrior with Thwart Cut and apply the damage.",
+       "expect": "The orc has no Pressed. Under the card: \"Orc Warrior: Pressed 2\"."
+      },
+      {
+       "do": "Click that \"Pressed 2\" twice.",
+       "expect": "The orc is Pressed 2, once. The line shows a check."
+      },
+      {
+       "do": "Deal the orc damage past its Vigor, then past its whole Health Pool.",
+       "expect": "No Bloodied, no skull, no Down window."
+      },
+      {
+       "do": "Set Bloodied from the token's palette.",
+       "expect": "The token, the sheet and the HUD say Bloodied."
+      },
+      {
+       "do": "Switch \"Bloodied, Strained and Down\" on again.",
+       "expect": "The orc's sheet and HUD say Down, from the damage it has."
+      }
+     ],
+     "do": "**Aveline (level 1)** and an **Orc Warrior** in a fight. In 2d12 Settings, switch off \"Conditions and Effects\" and \"Bloodied, Strained and Down\". Hit the Orc Warrior with Thwart Cut and apply the damage. Click that \"Pressed 2\" twice. Deal the orc damage past its Vigor, then past its whole Health Pool. Set Bloodied from the token's palette. Switch \"Bloodied, Strained and Down\" on again.",
+     "expect": "The orc has no Pressed. Under the card: \"Orc Warrior: Pressed 2\". The orc is Pressed 2, once. The line shows a check. No Bloodied, no skull, no Down window. The token, the sheet and the HUD say Bloodied. The orc's sheet and HUD say Down, from the damage it has.",
+     "rev": 1
+    }
+   ],
+   "setup": "Any world, loaded with this version as the GM."
+  },
+  {
    "name": "With players",
    "items": [
     {

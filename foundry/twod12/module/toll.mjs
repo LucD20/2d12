@@ -1,5 +1,6 @@
 // A toll (a `changesAction` rule, what "toll"; Crooked Step): the price the first movement with an Action owes: damage or AP, or it is cut short and its user
 // gains an Effect. hooks.mjs tollFor says when one is owed; move.mjs asks it as a movement starts and pays it out piece by piece. (v0.1.36: out of move.mjs)
+import { giveFx } from "./byhand.mjs";   // v0.1.52
 import { tollFor } from "./hooks.mjs";
 import { getAP, setAP } from "./combat.mjs";
 import { endMoveState } from "./movestate.mjs";
@@ -42,7 +43,7 @@ export async function tollFall(c) {
   const tf = c?.getFlag?.(F, "tollFall");
   if (!tf) return;
   await endMoveState(c, "ended", unset(`flags.${F}.thenMove`));   // "and the Action ends": a second movement it had, too
-  if (tf.effect?.uuid && c.actor) { try { const { applyEffects } = await import("./effects.mjs"); await applyEffects([tf.effect.uuid], [c.actor.uuid], null); } catch (e) { console.warn("twod12 | toll", e); } }
+  if (tf.effect?.uuid && c.actor) { try { await giveFx([tf.effect.uuid], [c.actor.uuid], null, null, { lead: `<b>${esc(tf.name ?? "")}</b>:` }); } catch (e) { console.warn("twod12 | toll", e); } }
 }
 /** v0.0.876 (E9): a drag the toll refuses (pure): one that starts a Move Action (it spends AP) while a toll is due (asked through Advance, not a drag),
  *  or one that goes beyond the squares of a refused toll. */

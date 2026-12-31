@@ -1,3 +1,5 @@
+import { giveFx } from "./byhand.mjs";   // v0.1.52
+import { statesAuto } from "./autolevel.mjs";
 import { runDamageTriggers } from "./triggers.mjs";
 import { logDamage } from "./damagelog.mjs";
 import { targetLine } from "./actions.mjs";
@@ -113,7 +115,9 @@ export async function applyToActor(actor, a, opts = {}) {
   // the Bestiary's rebuild: a Minion's ticks are counted before its "would go Down" moment (its Pool is its ticks)
   let tickUpd = actor.system?.isMinion ? await minionTicksOf(actor, a, { ...opts, tickCuts }).catch(e => { console.warn("twod12 | a Minion's ticks", e); return {}; }) : {};
   // the audit, F1-003: a Minion's state from its ticks, before and after this damage (roundrules.mjs minionState, as its sheet reads it)
-  let tickState = actor.system?.isMinion ? await minionStates(actor.system, a, tickUpd) : null;
+  // v0.1.52: with the states set by hand, damage changes none of them
+  const byHand = () => { const x = { bloodied: !!actor.system?.bloodied, strained: !!actor.system?.strained }; return { before: x, after: x }; };
+  let tickState = !statesAuto() ? byHand() : actor.system?.isMinion ? await minionStates(actor.system, a, tickUpd) : null;
   try {
     downing = !!M?.wouldGoDown(actor, a);
     const s0 = actor.system ?? {}, dd = actor.system.damage ?? {}, sum = (x, y) => (Number(dd[x]) || 0) + (Number(dd[y]) || 0);
@@ -128,7 +132,7 @@ export async function applyToActor(actor, a, opts = {}) {
       const was = cuts.length; lowered(M.lowerHeld(full, dm.less, first)); cuts2.push(...cuts.splice(was));
       g = absorbGuardIgnoring(actor.system.guard, { B: { ...full.B }, M: { ...full.M } }, opts.ignoresGuard ?? 0, first);
       a.B = { ...g.a.B }; a.M = { ...g.a.M };
-      if (actor.system?.isMinion) { delete a.ticks; delete a.ticksFrom; tickUpd = await minionTicksOf(actor, a, { ...opts, tickCuts }); tickState = await minionStates(actor.system, a, tickUpd); }
+      if (actor.system?.isMinion) { delete a.ticks; delete a.ticksFrom; tickUpd = await minionTicksOf(actor, a, { ...opts, tickCuts }); if (statesAuto()) tickState = await minionStates(actor.system, a, tickUpd); }
       downing = !!M?.wouldGoDown(actor, a);
     }
   } catch (e) { console.warn("twod12 | moment", e); }
@@ -219,6 +223,7 @@ export function registerSocket() {
     if (!game.user.isActiveGM) return;
     if (data?.type === "placeObject" || data?.type === "breakObject") return (await import("./objects.mjs")).onObjectSocket(data);   // pack TALENTS-PT: the Ice Pillar
     if (data?.type === "typedUse") return (await import("./typedmsg.mjs")).onTypedUse(data);   // v0.0.916: a chip of another user's typed message was used
+    if (data?.type === "jobDone") { if (game.user.isActiveGM) await (await import("./byhand.mjs")).markJob(game.messages?.get(data.msgId), data.id); return; }   // v0.1.52
     if (data?.type === "followUp") return (await import("./followup.mjs")).onFollowSocket(data);   // v0.0.347: a line into another user's card
     if (data?.type === "shakeOff") { const e = await fromUuid(data.effectUuid); if (e) await (data.what === "ends" ? e.delete() : e.setFlag("twod12", "shakeHalf", true)); return; }   // v0.0.426: Shake Off on a creature its user doesn't own
     if (data?.type === "deleteMessage") { const m = game.messages?.get(data.messageId); if (m) await m.delete(); return; }   // v0.0.343: a given-up Charge's card
@@ -335,7 +340,7 @@ async function apply(msg, button, factor) {
           if (taken) redParts.push(`Guard −${taken}`);
           logDamageCard({ origin: src, target: actor, v: mine.B.l + mine.B.n, r: mine.M.l + mine.M.n, raw: before, reducedBy: Math.max(0, before - dealt), reducedNote: redParts.join(", "), collision: /collision/i.test(String(f.name ?? "")) });
         } catch (e) { /* no log */ }
-        await applyDownEffects(f, actor, t.uuid);   // v0.0.266 (Deathmark): the effects that come when the target goes Down
+        await applyDownEffects(f, actor, t.uuid, msg);   // v0.0.266 (Deathmark): the effects that come when the target goes Down
         if (dealt > 0) await runDamageTriggers(src, actor, t.uuid, f.comps ?? [], dealtBy(f, tierOf(f, t.uuid)));   // "When you deal Holy damage to a Profane creature..." (triggers.mjs)
       }
       // v0.0.183: the result goes on the damage card itself, under its target line (a new message only when this user can't change the card).
@@ -352,17 +357,17 @@ async function apply(msg, button, factor) {
   else ui.notifications.info("This card deals 0 damage.");
   try { await msg.setFlag("twod12", "collapsed", true); } catch (e) { /* not the author */ }
   const auto = (f.fx ?? []).filter(x => x.mode === "auto").map(x => x.uuid);
-  if (auto.length) await applyEffects(auto, targets.map(t => t.uuid), cardOrigin(f, oneTier(targets)));
+  await giveFx(auto, targets.map(t => t.uuid), cardOrigin(f, oneTier(targets)), null, { msg });
   // v0.0.246 (cards 1): the Version's "After the damage" chips, one after the other (Smite 3 AP: who gains the Guard, then the Pushes)
-  if (f.after) await runAfterDamage(f, targets);
+  if (f.after) await runAfterDamage(f, targets, msg);
 }
 
 /** The after-damage chain of a damage card: the chips run for the card's creature, with its targets and its Modifier. */
-async function runAfterDamage(f, targets) {
+async function runAfterDamage(f, targets, msg = null) {
   let actor = null;
   try { actor = f.originUuid ? await fromUuid(f.originUuid) : null; } catch (e) { /* not loaded */ }
   const { runAfter } = await import("./inline.mjs");
-  await runAfter(f.after, { actor: actor?.documentName === "Actor" ? actor : (actor?.actor ?? null), targets: (targets ?? []).map(t => ({ uuid: t.uuid, name: t.name, tier: t.tier, crit: !!t.crit })), attrVal: Number.isFinite(f.originMod) ? f.originMod : null, areaPoint: f.areaPoint ?? null });
+  await runAfter(f.after, { actor: actor?.documentName === "Actor" ? actor : (actor?.actor ?? null), targets: (targets ?? []).map(t => ({ uuid: t.uuid, name: t.name, tier: t.tier, crit: !!t.crit })), attrVal: Number.isFinite(f.originMod) ? f.originMod : null, areaPoint: f.areaPoint ?? null, byItself: true, held: msg });
 }
 
 /** v0.0.742 (the Effects engine, Stage 6): the origin a damage card's effects are applied with, and their context (the card's Action, the Tier, its
@@ -374,10 +379,10 @@ const tierOf = (f, uuid) => Number((f?.rows ?? []).find(r => r.uuid === uuid)?.t
 /** v0.1.3: what a damage card says of the damage, for the rules it sets off (triggers.mjs runDamageTriggers). */
 const dealtBy = (f, tier) => ({ from: { strike: !!f.strike, tier: Number(tier) || 0, traits: f.traits ?? [] }, cause: cardOrigin(f, tier).cause });
 /** v0.0.266 (Lucas, Deathmark): a Version's effects with the mode "when the target is Down" come by themselves once the damage put it at its Pool (the Effects button stays, for a miss-click). */
-export async function applyDownEffects(f, actor, targetUuid) {
+export async function applyDownEffects(f, actor, targetUuid, msg = null) {
   const uuids = (f?.fx ?? []).filter(x => x.mode === "down").map(x => x.uuid);
   if (!uuids.length || !actor?.system?.atZero) return;
-  await applyEffects(uuids, [targetUuid], cardOrigin(f, tierOf(f, targetUuid)));
+  await giveFx(uuids, [targetUuid], cardOrigin(f, tierOf(f, targetUuid)), null, { msg });
 }
 const isConditional = x => x.mode === "conditional" || x.mode === "down";   // v0.0.266: a "when Down" effect is on the Effects button too
 async function applyConditional(msg) {
@@ -414,11 +419,11 @@ async function applyRow(f, row, factor, selNl, msgId = "") {
       if (taken) redParts.push(`Guard −${taken}`);
       logDamageCard({ origin: src, target: actor, v: a.B.l + a.B.n, r: a.M.l + a.M.n, raw: before, reducedBy: Math.max(0, before - dealt), reducedNote: redParts.join(", "), collision: /collision/i.test(String(f.name ?? "")) });
     } catch (e) { /* no log */ }
-    await applyDownEffects({ ...f, fx: row.fx }, actor, row.uuid);   // v0.0.266 (Deathmark)
+    await applyDownEffects({ ...f, fx: row.fx }, actor, row.uuid, game.messages?.get?.(msgId) ?? null);   // v0.0.266 (Deathmark)
     await runDamageTriggers(src, actor, row.uuid, row.comps ?? [], dealtBy(f, row.tier));   // "When you deal Holy damage to a Profane creature..." (triggers.mjs)
   }
   const auto = (row.fx ?? []).filter(x => x.mode === "auto").map(x => x.uuid);
-  if (auto.length) await applyEffects(auto, [row.uuid], cardOrigin(f, row.tier));
+  await giveFx(auto, [row.uuid], cardOrigin(f, row.tier), null, { msg: game.messages?.get?.(msgId) ?? null });
   const parts = [[a.B.l, "Vigor"], [a.B.n, "Vigor Nonlethal"], [a.M.l, "Resolve"], [a.M.n, "Resolve Nonlethal"]].filter(([n]) => n).map(([n, l]) => `${n} ${l}`).join(", ");
   const mult = factor === 0.5 ? " (half)" : factor === 2 ? " (double)" : "";
   if (taken) return { dealt, text: `${guardBefore(before, taken)}<b>${esc(parts) || "no damage"}</b>${mult}${guardAfter(taken, a.guardLeft)}` };   // v0.0.182; v0.0.255: the reduction too
@@ -447,7 +452,7 @@ async function multiApply(msg, button, factor, only = null) {
     if (res) { r.applied = res.text; done.push(r); }   // every landed Tier (Chapter 2: an Effect line happens whatever the roll; a chip names its Tiers)
   }
   await updateMulti(msg, f, rows, kind);
-  if (f.after && done.length) await runAfterDamage(f, done);   // v0.0.246: once, for the creatures just damaged (any Tier since the Scoundrel's Foundry pass)
+  if (f.after && done.length) await runAfterDamage(f, done, msg);   // v0.0.246: once, for the creatures just damaged (any Tier since the Scoundrel's Foundry pass)
 }
 
 async function multiBlock(msg, button) {
