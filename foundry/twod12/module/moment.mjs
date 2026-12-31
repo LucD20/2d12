@@ -38,6 +38,7 @@ import { reportHtml, reportRows, putReport, reportState, hostedOf, backButton } 
 import { moveKind, isChargeMove, revertRecorded } from "./moveops.mjs";   // v0.0.834: the kind of a move; a recorded movement taken back
 import { moveBefore, moveState, isAdvance, terrainFree, terrainMode } from "./movestate.mjs";
 import { chosenPoints } from "./movepay.mjs";   // v0.0.989: a movement's own points, without those Foundry adds at a region's edge
+import { boxesOf, statesOf } from "./healthboxes.mjs";   // the three boxes (the trial of 2026-12-31)
 import { hideStateOf } from "./hide.mjs";   // v0.0.848: the hide map with its "*"
 import { turnAt } from "./places.mjs";   // v0.1.21: the turn, whatever its index in the order now
 const F = "twod12", SOCKET = "system.twod12";
@@ -411,7 +412,7 @@ export function distanceReach(item, actor, { threat = threatProfile } = {}) {
 export const sideOf = (myDisp, theirDisp, same = false) => { if (same) return null; const o = Number(myDisp ?? 0), s = Number(theirDisp ?? 0); return o && s ? (o === s ? "ally" : o * s < 0 ? "enemy" : null) : null; };
 const dispOf = p => Number(p?.token?.document?.disposition ?? p?.token?.disposition ?? p?.disposition ?? 0);
 /** Pure (v0.1.8): does a trigger say it is about its own creature: what it does, or what is done to it? */
-/** Pure (v0.1.58): does this trigger name its user as the one who acts (in an `or` too)? */
+/** Pure (v0.1.59): does this trigger name its user as the one who acts (in an `or` too)? */
 const saysOwn = when => (Array.isArray(when) ? when : []).some(t => t === "user:is:self" || saysOwn(t?.or) || saysOwn(t?.and));
 export const ownTrigger = when => (Array.isArray(when) ? when : []).some(t => t === "user:is:self" || t === "target:is:self" || (Array.isArray(t?.or) && ownTrigger(t.or)));
 /** Did one of its Features that go off by themselves bring the event? The card behind it says its Action (a damage card, its name). */
@@ -459,7 +460,7 @@ export async function collectTriggered(ev) {
         if (!auto && !offers) continue;   // v0.1.50: the table offers no Reactions
         // v0.1.8 (Lucas, the Effects review, 9): one that goes off by itself answers its own creature too, when its trigger says so ("you down an enemy",
         // "you go Down"); never what such a Feature did (two that deal damage when you deal damage would never stop)
-        // v0.1.58 (Cleave Through): a Reaction does too, but only when its trigger names its user as the one who acts ("your Action puts an enemy Down")
+        // v0.1.59 (Cleave Through): a Reaction does too, but only when its trigger names its user as the one who acts ("your Action puts an enemy Down")
         if (own && !((auto ? ownTrigger(tr.when) : OWN_REACTION.includes(e.moment) && saysOwn(tr.when)) && !byAuto(e, actor))) continue;
         if (down && !isLastGasp(item)) continue;
         const kind = !auto && item.system.reactionKind === "interrupt" ? "interrupt" : "trigger";
@@ -689,9 +690,9 @@ export function stateWord(actor, a, ig = 0) {
   if (!actor || actor.type === "npc" || s.handStates) return "";
   const left = absorbGuardIgnoring(s.guard, cloneHeld(a), ig).a;
   const now = [n("bodyLethal") + n("bodyNonlethal"), n("mindLethal") + n("mindNonlethal")], add = [left.B.l + left.B.n, left.M.l + left.M.n];
-  const at = (k, line) => line > 0 && now[k] < line && now[k] + add[k] >= line;
+  const box = boxesOf(s), was = statesOf(box, now[0], now[1]), will = statesOf(box, now[0] + add[0], now[1] + add[1]);
   if (wouldGoDown(actor, left)) return "Down";
-  return [at(0, s.bdt) ? "Bloodied" : "", at(1, s.mdt) ? "Strained" : ""].filter(Boolean).join(" and ");
+  return [!was.bloodied && will.bloodied ? "Bloodied" : "", !was.strained && will.strained ? "Strained" : ""].filter(Boolean).join(" and ");
 }
 /** One creature a Reaction can be used for: its target, what waits on it, and what would be left of it (cut: the pools this Reaction halves). */
 function optState(x, cut, less = 0) {

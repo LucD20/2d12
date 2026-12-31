@@ -9,11 +9,11 @@ globalThis.foundry ??= {}; globalThis.foundry.applications ??= { api: { Applicat
 await import(ROOTURL + "tools/content.mjs");   // first: it sets up what the modules need outside Foundry
 const H = await import(ROOTURL + "module/hudhp.mjs"), S = await import(ROOTURL + "module/statuspal.mjs"), CW = await import(ROOTURL + "module/checkwindow.mjs");
 
-console.log("--- the HUD's Health boxes (left 12: 8 Lethal, 2 Nonlethal)");
-const now = { left: 12, lethal: 8, nonlethal: 2 };
-for (const t of ["-5", "+5", "+12", "10", "=15", "12", "abc", ""]) console.log(JSON.stringify(t), "->", JSON.stringify(H.hudHpChange(t, now)));
-const html = H.hudHpHtml({ vigorLeft: 9, bdt: 14, resolveLeft: 4, mdt: 10 });
-console.log("two boxes, Vigor then Resolve:", (html.match(/data-twod12-pool="(\w+)"/g) ?? []).join(" "), "| values:", (html.match(/value="(-?\d+)"/g) ?? []).join(" "), "| no hover text:", !/data-tooltip|title=/.test(html));
+console.log("--- the HUD's Health boxes (Vigor 14, Grit 11, Resolve 10; 8 Vigor and 2 Resolve damage taken)");
+const HX = await import(ROOTURL + "module/healthboxes.mjs"), hb = { v: 14, r: 10, g: 11 }, hd = { bodyLethal: 8, bodyNonlethal: 0, mindLethal: 2, mindNonlethal: 0 };
+for (const [pool, t] of [["body", "-5"], ["body", "+5"], ["body", "-9"], ["body", "10"], ["mind", "=3"], ["grit", "5"], ["body", "abc"], ["body", ""]]) console.log(pool, JSON.stringify(t), "->", JSON.stringify(HX.boxTyped(t, hb, hd, pool)));
+const html = H.hudHpHtml({ vigorLeft: 9, bdt: 14, gritLeft: 11, grit: 11, resolveLeft: 4, mdt: 10 });
+console.log("three boxes:", (html.match(/data-twod12-pool="(\w+)"/g) ?? []).join(" "), "| values:", (html.match(/value="(-?\d+)"/g) ?? []).join(" "), "| no hover text:", !/data-tooltip|title=/.test(html));
 
 console.log("--- the status palette's groups");
 const ids = ["bloodied", "prone", "vulnerable", "empowered", "blinded", "dead", "mystery"];

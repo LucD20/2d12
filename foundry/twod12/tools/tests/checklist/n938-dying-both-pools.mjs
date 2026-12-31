@@ -20,7 +20,7 @@ const hit = async (vigor, resolve) => {
   return { checks: said.map(t => /^(Body|Mind) Check/.exec(t)?.[1]).filter(Boolean), ties: asked.filter(a => a.opts.includes("mind")), said };
 };
 // Dying: his Vigor damage dominant; 15 Resolve damage on him already, far more than any hit below
-await hit(th.system.bdt + 1, th.system.mdt - 1);
+await hit(th.system.bdt + th.system.grit + 1, th.system.mdt - 1);
 check("Thaugrim is Dying and keeps fighting, with Resolve damage taken before", th.statuses.has("dying") && !th.statuses.has("unconscious") && th.getFlag("twod12", "downChoice") === "fighting" && th.system.mindDamage > 4, { st: [...th.statuses], mind: th.system.mindDamage });
 let r = await hit(4, 2);
 check("4 Vigor and 2 Resolve: one Check only, Body, nothing asked", r.checks.join() === "Body" && !r.ties.length, r);

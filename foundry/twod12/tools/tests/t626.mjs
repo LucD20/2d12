@@ -40,8 +40,8 @@ const ragde = on => ({ id: "R", name: "Ragde", uuid: "Actor.R", type: "character
 const why = (on, spell) => { const s = doc("action", spell).system; return CR.useBlockedWhy(ragde(on), { traits: new Set(s.traits), name: spell.toLowerCase().replace(/ /g, "-"), freq: s.frequency, ranks: s.ranks }); };
 const EARTH = "Living Stone (Earth Gate)", FIRE = "Fire Gate";
 console.log(`  "${why("", "Fault Line")}"`);
-check("no Gate active: every Gate's spell is refused", ["Fault Line", "Stonebind Grit", "Heat Shimmer"].every(n => why("", n)));
-check("the Earth Gate: its spells, not Fire's", !why(EARTH, "Fault Line") && !why(EARTH, "Stonebind Grit") && !!why(EARTH, "Heat Shimmer"));
+check("no Gate active: every Gate's spell is refused", ["Fault Line", "Stonebind", "Heat Shimmer"].every(n => why("", n)));
+check("the Earth Gate: its spells, not Fire's", !why(EARTH, "Fault Line") && !why(EARTH, "Stonebind") && !!why(EARTH, "Heat Shimmer"));
 check("the Fire Gate: its spells, not Earth's", !why(FIRE, "Heat Shimmer") && !!why(FIRE, "Fault Line"));
 check("an Action that is no spell isn't touched", !why("", "Channel Elements") && !why("", "Living Stone"));
 const byItem = (on, n) => { const s = doc("action", n).system; return CR.useBlockedWhy(ragde(on), { item: { name: n, type: "action", system: { ...s, traits: new Set(s.traits) }, flags: {}, getFlag } }); };

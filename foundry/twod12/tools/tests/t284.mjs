@@ -12,12 +12,12 @@ const HW = await import(ROOTURL + "module/healwin.mjs"), CC = await import(ROOTU
 const AR = await import(ROOTURL + "module/artcard.mjs"), PB = await import(ROOTURL + "module/pickbar.mjs");
 const strip = h => h.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 console.log("--- D1");
-const dmg = { bodyLethal: 9, bodyNonlethal: 2, mindLethal: 6, mindNonlethal: 0 }, thr = { vigor: 23, resolve: 12 };
-const o = { name: "Durgan", damage: dmg, thresholds: thr, partsFor: n => [[9 * n, ""], [3, "Font of Mercy"]], rally: { max: 7, left: 6, top: 3 } };
-const w = HW.healWinHtml(o, { n: 2, values: HW.symmetricHealing(dmg, thr, 21), split: false });
+const dmg = { bodyLethal: 9, bodyNonlethal: 2, mindLethal: 6, mindNonlethal: 0 }, box = { v: 16, r: 8, g: 11 };
+const o = { name: "Durgan", damage: dmg, box, partsFor: n => [[9 * n, ""], [3, "Font of Mercy"]], rally: { max: 7, left: 6, top: 3 } };
+const w = HW.healWinHtml(o, { n: 2, toVigor: null, nonlethal: null, split: false });
 console.log(strip(w));
-console.log("the count's buttons:", (w.match(/data-hw="n"/g) ?? []).length, "| two bars:", (w.match(/class="hw2-bar /g) ?? []).length, "| the link to the split:", w.includes('data-hw="split"'));
-console.log("the line:", strip(HW.healLinesHtml("Durgan", { bodyLethal: 9, mindLethal: 5, bodyNonlethal: 1 }, [[9, ""], [3, "Font of Mercy"], [4, "Lay On Hands"]], { rally: { n: 1, left: 5 } })));
+console.log("the count's buttons:", (w.match(/data-hw="n"/g) ?? []).length, "| the bars:", (w.match(/class="hw2-bar /g) ?? []).length, "| the link to the split:", w.includes('data-hw="split"'));
+console.log("the line:", strip(HW.healLinesHtml("Durgan", { healed: 15, past: 0, grit: 6, vigor: 6, resolve: 3, nonlethal: 1 }, [[9, ""], [3, "Font of Mercy"], [4, "Lay On Hands"]], { rally: { n: 1, left: 5 } })));
 console.log("nothing posted before Use:", !src("module/rally.mjs").includes("Choosing the damage to remove") && src("module/rally.mjs").includes('sysLine("fa-heart-pulse", healLinesHtml('));
 console.log("--- D2");
 const led = CC.ledgerModel([{ pool: "B", sub: "Pi", total: 2, formula: "1d4", dice: [{ faces: 4, results: [2] }] }], [{ v: -3, label: "Shield of Faith", kind: "reduce" }]);

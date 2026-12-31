@@ -65,7 +65,7 @@ A **Move** is an Action with the Move trait.
 
 To use an Action with the Move trait, you must have a Speed of at least 1.
 
-You can't end your movement in another creature's space, and you can't enter an unwilling creature's space, unless they are [[Bloodied]] or a rule says otherwise; a willing creature's space is Difficult Terrain (see [[Movement]]).
+You can't end your movement in another creature's space, and you can't enter an unwilling creature's space, unless a rule says otherwise; a willing creature's space is Difficult Terrain (see [[Movement]]).
 
 ### Nonlethal
 

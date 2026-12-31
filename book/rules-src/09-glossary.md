@@ -32,8 +32,9 @@
 | [[Barehanded\|**Barehanded**]] | A weapon property: it can't be disarmed and uses no hand, but needs a free hand. |
 | [[An NPC's Basic attacks\|**Basic attack**]] | An NPC's own attack: 1 AP, At-will. Every NPC has two by default (a melee and a ranged one, or one against each Defense), sharing one At-will count; its Tier 1 deals nothing unless its card says so. |
 | [[Blinded\|**Blinded**]] | You can't see: heard creatures are Hidden to you; every square is Difficult Terrain for you; your Rolls are Doomed, except Saves and [Unsighted] Actions; the Saves against your [Save] Actions are Favored. [Visual] Actions can't target or affect you. |
-| [[Bloodied\|**Bloodied, Strained**]] | You have Vigor damage at least equal to your Vigor (Bloodied), or Resolve damage at least equal to your Resolve (Strained). Bloodied: Steadiness −1, and any creature can pass through your space (Difficult Terrain for them; they can't end there). Strained: Speed −1 (minimum 1). Actions and features use them too. |
+| [[Bloodied\|**Bloodied, Strained**]] | Your Vigor is at 0 (Bloodied), or your Resolve is at 0 (Strained). Bloodied: Steadiness −1. Strained: Speed −1 (minimum 1). The first time each happens in an encounter, you reach a [[Breaking Point]]. Actions and features use them too. |
 | [[Body, Mind, Appeal and Instinct\|**[Body] Action, [Mind] Action**]] | An Action with the Body or the Mind trait, even when it rolls another Attribute Modifier. |
+| [[Breaking Point\|**Breaking Point**]] | The first time in an encounter you become Bloodied, you fall Prone; the first time you become Strained, you are Dazed 1. |
 | [[Buffs\|**Buff**]] | An effect that modifies another Action, such as the 2 Boons that Feint's Tier 3 gives your next [Strike] Action against its target. |
 | [[Armor Categories and Drawbacks\|**Bulky**]] | A Heavy armor drawback: your Speed is reduced by 1. |
 | [[Areas\|**Burst**]] | An area centered on a corner, where four squares meet: a 2 Burst affects every square whose center is within 2 squares of that corner. |
@@ -71,10 +72,10 @@
 | [[Disrupting Actions\|**Disrupted**]] | What is left of a disrupted Action doesn't happen, and its AP, its other costs and its use are wasted. |
 | [[Distinct Choices\|**Distinct Choices**]] | A class's Attribute increases go to different Attributes. |
 | [[Divine, Fear, Focus and Magical\|**Divine**]] | A trait with no rules of its own: other rules and features refer to it. |
-| [[Dominant Damage\|**Dominant Damage**]] | Whether you have more Vigor or Resolve damage. |
+| [[Dominant Damage\|**Dominant Damage**]] | Whether your Vigor or your Resolve ran out first when you went Down. |
 | [[Favored and Doomed Rolls\|**Doomed**]] | A roll of 3d12, keeping the two lowest, with no Doubles; Boons and Banes still add to it. Only an effect makes a roll Doomed. |
 | [[Doubles\|**Doubles**]] | Both d12s match: the tier goes up. |
-| [[Going Down\|**Down**]] | Your total damage equals or goes above your Health Pool. |
+| [[Going Down\|**Down**]] | Your Vigor, your Resolve and your Grit are all at 0. |
 | [[Armor Categories and Drawbacks\|**Draining**]] | A Medium and Heavy armor drawback: the first time you spend Surge on a spell in an encounter costs 1 more Surge; in Heavy armor, your first spell on each of your turns costs 1 more Surge as well. |
 | [[Dying\|**Dying**]] | Down with Vigor as your Dominant Damage: Slowed 1, or your Slowed value + 1 (at most 3); the first time in an encounter, roll on the Dying Table, then collapse or keep fighting. |
 | [[Overcast\|**Echo**]] | An Overcast stretch (1 Surge): +1 round to every duration a spell writes in rounds. |
@@ -111,6 +112,7 @@
 | [[Forced Movement\|**Forced Movement**]] | Movement you impose on another creature (Pushed, Pulled or Slid): no Reactions from movement, ignores Difficult Terrain, each square counts 1, along what the creature stands on (never up or down unless Vertical); the same one twice from one Action: only the highest value. |
 | [[Frequency\|**Frequency**]] | How often an Action can be used. |
 | [[Grabbed\|**Grabbed**]] | Held by a creature within their Reach: Immobilized and Vulnerable 1. Several creatures can hold you at once, each with a hold of its own; one Break Free ends them all, with 2 Banes for each holder beyond the first. The holder moves you as if you weren't Immobilized (if another holder is unwilling, only after a pull: a Body or Appeal roll against the highest Action DC of the unwilling holders), and can drag you along when they Advance (1 extra square of movement for each square; you move into the square they just left); it ends when the holder lets go, when you are no longer within their Reach, or when you Break Free, or an ally that has you within their Reach does it for you (a Body or Instinct roll against the Action DC of the Action that grabbed you). |
+| [[Health Pool\|**Grit**]] | The shared part of your Health Pool: a third of your Vigor and a third of your Resolve. It takes the damage once either of them is at 0, and it is healed first. |
 | [[Grunts\|**Grunt**]] | An NPC rank with CV 50: half a Standard (Health 24), 3 AP a turn. |
 | [[Guard\|**Guard**]] | A buffer written Guard N: it takes damage before your Health, doesn't stack (keep the higher) and ends with the encounter. Damage it takes isn't damage you take. |
 | [[Half-Blinded\|**Half-Blinded**]] | Your Sight perceives no creature better than Obscured. |
@@ -119,11 +121,11 @@
 | [[Handle\|**Handle**]] | A trait: the Action needs a free hand. Stowing an object you hold, or swapping it with Interact, needs none. |
 | [[Hands\|**Hands**]] | Your main hand and your off hand, chosen when you make your character, and how many of them hold a weapon. |
 | [[Hazardous Terrain\|**Hazardous Terrain [HT]**]] | Terrain that harms the creatures in it. Written [HT: Entering, Turn] in the text of the effect that creates it (notation, not a trait). It affects a creature at most once per turn-cycle, counted from the moment it last affected them (until the same turn of the next round). |
-| [[Rally Points\|**Heal**]] | To remove damage. The creature chooses which damage. |
-| [[Health Pool\|**Health Pool**]] | The sum of your two thresholds, Vigor and Resolve: all damage reduces it, and you are Down when your total damage equals or goes above it. |
+| [[Rally Points\|**Heal**]] | To get Health back: damage past 0 first, then Grit, then Vigor and Resolve, split as the creature chooses. |
+| [[Health Pool\|**Health Pool**]] | Vigor, Resolve and Grit added together. Damage lowers its own one first, then Grit, then the other; you are Down when all three are at 0. |
 | [[Senses\|**Hearing**]] | A sense every creature has: you perceive creatures that make noise within 10 squares as Hidden, around corners and through walls, unless a thick wall is between you. |
 | [[Overcast\|**Heighten**]] | An Overcast stretch (1 Surge): this casting's number in its Path or School counts as up to 2 higher (never above your Affinity), which can raise its Circle. Any spell can use it. |
-| [[Held Magic\|**Held magic**]] | The [Woven] and [Sustained] spells you keep going. They end when you become Bloodied or Strained, when you go Down and when the encounter ends, or on your turn for 0 AP. |
+| [[Held Magic\|**Held magic**]] | The [Woven] and [Sustained] spells you keep going. They end when you become Strained, when you go Down and when the encounter ends, or on your turn for 0 AP. |
 | [[Senses\|**Hidden**]] | Your Actions against the creature are Doomed; their Actions against you are Favored when they perceive you better than you perceive them (two creatures Hidden to each other are both Doomed). |
 | [[Hide\|**Hide**]] | A Basic Action (Turn, 1 AP, [Subtle]): Instinct against each creature that can't see you (you become Unsensed to them) or against which you have High Cover (Hidden), from Hide. |
 | [[Hiding\|**Hidden or Unsensed from Hide**]] | What Hide gives against one creature; it ends when that creature gains Sight of you without High Cover, finds you (Seek, Point Out), or after you use an Action that isn't [Subtle]. |
@@ -195,7 +197,7 @@
 | [[Pushed\|**Pushed**]] | Forced Movement away from the origin, up to its value, inside a 45° cone. |
 | [[Quickened\|**Quickened**]] | A condition with a value: you gain that many AP when your turn starts, and can hold that many more; a card that gives it always says how long it lasts. |
 | [[Raise Shield\|**Raise Shield**]] | A Basic Action (Turn, 1 AP, [Weapon]): while wielding a Shield weapon, gain its Shield value as a bonus to Armor Defense (Item) for 1 round (ends early if you stop wielding it). |
-| [[Rally Points\|**Rally Point**]] | Removes damage equal to a third of your Health Pool (rounded up). Steel Yourself can't be used while Down or Unconscious. |
+| [[Rally Points\|**Rally Point**]] | Heals a third of your Health Pool (rounded up). Steel Yourself can't be used while Down or Unconscious. |
 | [[Weapon Range\|**Range**]] | How far a weapon reaches, melee weapons included: normal / far (1 Bane) / maximum (2 Banes). |
 | [[Ranged Combat While Engaged\|**Ranged Combat While Engaged**]] | Using a [Ranged] Action while Engaged: the roll is Doomed. Against a creature Engaged with someone else: 1 Bane (Field) (not with an Area). |
 | [[The ranks\|**Rank**]] | How much an NPC counts for in a fight: Minion, Grunt, Standard or Elite. It sets the NPC's CV, AP and default numbers; it never moves their Defenses or Modifiers. |
@@ -211,7 +213,7 @@
 | [[Reposition\|**Reposition**]] | Moving a creature along a path you choose, up to its value, within your Reach the whole way. Not Forced Movement: it never passes through creatures, never enters a hazard the creature isn't already in, and needs Line of Effect. |
 | [[Requirements\|**Requirements**]] | What you need to use an Action. |
 | [[Resistance, Weakness and Immunity\|**Resistance**]] | Resistance (subtype) N: each Action's damage of that subtype, both pools together, is reduced by N once (minimum 0). |
-| [[Health Pool\|**Resolve, Vigor**]] | The two thresholds of your Health Pool: your class's high and low Health values (you choose which is which), your folk's bonuses, the Stage steps, and the Defense points you put in them. |
+| [[Health Pool\|**Resolve, Vigor**]] | Two of the three parts of your Health Pool (the third is Grit): your class's high and low Health values (you choose which is which), your folk's bonuses, the Stage steps, and the Defense points you put in them, less the third of each that goes into Grit. |
 | [[Rest\|**Rest**]] | A day in a safe place. It includes a Sleep. |
 | [[Riders\|**Rider**]] | What follows the damage on a Tier line ("; Prone"): it happens on that Tier whatever damage is dealt (a Resistance, an Immunity, a reduction or Guard don't stop it). |
 | [[Riled\|**Riled**]] | A condition with a value: your Mind and Appeal are that much lower, for everything they set. |

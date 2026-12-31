@@ -60,7 +60,7 @@ const right = {
 }[S] ?? {};
 const model = {
   h3: true, basicGroups, npc: false, name: "Aveline", img: IMG.aveline, sub: "Human Paladin 1", guard: S === "entries" ? 0 : 4,
-  bars: [{ name: "Vigor", cls: "v", left: 17, max: 26, nl: 0 }, { name: "Resolve", cls: "r", left: 12, max: 18, nl: 0 }],
+  bars: [{ shape: { v: 0, vm: 17, g: 11, gm: 15, r: 9, rm: 12 } }],
   surge: { value: 2, log: [] }, meta: { speed: 5, reach: 1, sizeNum: 3, sizeShort: "M", sizeName: "Medium", steadiness: 2 },
   conds: S === "entries" ? [{ id: "c1", name: "Prone", pol: "debuff" }] : [{ id: "c2", name: "Shield of Faith", pol: "buff" }],
   defs, tabs: HV.HUD_TABS_PC.filter(([k]) => k !== "spell" || q.get("tab") === "spell").map(([k, label]) => ({ k, label })), tab: q.get("tab") ?? "act", cols,
@@ -76,12 +76,12 @@ const main = root.querySelector(".hud-main");
 const marks = (ap, rap, strikes) => HV.marksHtml({ ap, max: 4, slowed: 0, rap, rapMax: rap ? 1 : 0, strikes, showStrikes: false });
 if (S === "strip" || S === "orderparty") {
   root.classList.add("is-strip");
-  const pc = (key, name, sub, ad, wd, v, vm, r, rm, ap, o = {}) => ({ key, name, img: IMG[key], sub, ad, wd, speed: 5, rally: o.rally ?? "2/2", marks: marks(ap, o.rap ?? 0, 0), esc: HV.escHtml(2, 6), guard: o.guard ?? 0, bars: [{ name: "Vigor", cls: "v", left: v, max: vm }, { name: "Resolve", cls: "r", left: r, max: rm }], cond: o.cond ?? "" });
+  const pc = (key, name, sub, ad, wd, v, vm, g, gm, r, rm, ap, o = {}) => ({ key, name, img: IMG[key], sub, ad, wd, speed: 5, rally: o.rally ?? "2/2", marks: marks(ap, o.rap ?? 0, 0), esc: HV.escHtml(2, 6), guard: o.guard ?? 0, bars: [{ shape: { v, vm, g, gm, r, rm } }], cond: o.cond ?? "" });
   main.innerHTML = HV.partyStripHtml({ momentum: "2", cards: [
-    pc("aveline", "Aveline", "Human Paladin 1", 15, 12, 17, 26, 12, 18, 1, { guard: 4, cond: "Shield of Faith" }),
-    pc("durgan", "Durgan", "Dwarf Fighter 1", 16, 10, 9, 30, 14, 14, 3, { rally: "1/2", cond: "Pressed 1 (EoT)" }),
-    pc("kaela", "Kaela", "Elf Rogue 1", 13, 13, 20, 20, 8, 16, 3),
-    pc("sylwen", "Sylwen", "Elf Archer 1", 12, 14, 18, 18, 16, 20, 0)
+    pc("aveline", "Aveline", "Human Paladin 1", 15, 12, 0, 17, 11, 15, 9, 12, 1, { guard: 4, cond: "Shield of Faith" }),
+    pc("durgan", "Durgan", "Dwarf Fighter 1", 16, 10, 9, 20, 14, 14, 10, 10, 3, { rally: "1/2", cond: "Pressed 1 (EoT)" }),
+    pc("kaela", "Kaela", "Elf Rogue 1", 13, 13, 14, 14, 9, 11, 0, 11, 3),
+    pc("sylwen", "Sylwen", "Elf Archer 1", 12, 14, 12, 12, 12, 12, 13, 14, 0)
   ], side: S === "orderparty" ? HV.rightHtml({ order, view: "init", strip: true }) : "" });   // v0.0.941: the Order pane beside the party cards (I8 A)
 } else {
   root.classList.add("is-bar");

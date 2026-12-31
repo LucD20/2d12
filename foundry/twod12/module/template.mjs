@@ -603,7 +603,7 @@ export async function startTemplate(cfg, ctx = {}) {
   if (!canvas.ready || !canvas.grid?.isSquare) return ui.notifications.warn("Templates need a scene with a square grid.");
   const shape = areaShape(cfg.shape);
   // v0.0.864 (Lucas, 2026-12-19, "Build E4 and E6"; E4): distance:0 on a creature (at:self or at:target) is its own squares (Living Stone's "your
-  // square", Stonebind Grit's "the square the target occupies"); with one:yes, one of them, the nearest to the user (Elemental Blast's "one square
+  // square", Stonebind's "the square the target occupies"); with one:yes, one of them, the nearest to the user (Elemental Blast's "one square
   // the target occupies")
   const onCreature = cfg.at === "self" || cfg.at === "target";
   const n = cfg.distance === 0 && !cfg.distanceExpr && onCreature ? 0 : Number(cfg.distance) || 1;

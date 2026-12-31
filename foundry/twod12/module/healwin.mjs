@@ -1,73 +1,40 @@
-// v0.0.250 (cards session 3, Lucas): healing is chosen in a window of the system's style (pickwindow.mjs), never a Foundry dialog: the Rally window
-// (how many Rally Points are left, the heal, the Vigor and Resolve damage, the split) and the Heal window (@Heal: the same without Rally Points).
-// The default split is symmetrical: each damage type's share of its own threshold (Vigor damage ÷ Vigor threshold, Resolve damage ÷ Resolve
-// threshold) is brought down together, the higher share first, lethal before nonlethal within a type; the player changes it as they wish.
+// v0.0.250 (cards session 3, Lucas): healing is chosen in a window of the system's style, never a Foundry dialog: the Rally window (how many Rally Points
+// are left, the heal, the boxes, the split) and the Heal window (@Heal: the same without Rally Points). What a heal does is healboxes.mjs healBoxes: the
+// damage past 0, then Grit, then Vigor and Resolve (evenly, unless the player splits it), Lethal before Nonlethal unless they say so.
 import { eotWord, roundsSaid } from "./fxrules.mjs";   // v0.1.21
+import { boxesOf, leftOf, lostOf, healBoxes, BUCKET_KEYS } from "./healthboxes.mjs";
 import { esc } from "./util.mjs";
 
-export const BUCKETS = [["bodyLethal", "Vigor"], ["mindLethal", "Resolve"], ["bodyNonlethal", "Vigor Nonlethal"], ["mindNonlethal", "Resolve Nonlethal"]];
-
-/** Pure: the symmetrical default. damage: the four buckets; thresholds: { vigor, resolve }; total: the healing. */
-export function symmetricHealing(damage, thresholds, total) {
-  const out = { bodyLethal: 0, mindLethal: 0, bodyNonlethal: 0, mindNonlethal: 0 };
-  const left = { bodyLethal: damage.bodyLethal ?? 0, mindLethal: damage.mindLethal ?? 0, bodyNonlethal: damage.bodyNonlethal ?? 0, mindNonlethal: damage.mindNonlethal ?? 0 };
-  const thr = { body: Math.max(1, Number(thresholds?.vigor) || 1), mind: Math.max(1, Number(thresholds?.resolve) || 1) };
-  const dmg = k => left[`${k}Lethal`] + left[`${k}Nonlethal`];
-  let n = Math.max(0, Math.floor(Number(total) || 0));
-  while (n > 0 && (dmg("body") > 0 || dmg("mind") > 0)) {
-    const sb = dmg("body") / thr.body, sm = dmg("mind") / thr.mind;
-    const k = dmg("mind") <= 0 ? "body" : dmg("body") <= 0 ? "mind" : (sb >= sm ? "body" : "mind");
-    const b = left[`${k}Lethal`] > 0 ? `${k}Lethal` : `${k}Nonlethal`;
-    left[b]--; out[b]++; n--;
-  }
-  return out;
-}
-
-/** Pure: the form's values into a plan: each bucket capped at its damage, the total at the healing. */
-export function planHealing(values, damage, total) {
-  const out = {};
-  let left = Math.max(0, Math.floor(Number(total) || 0));
-  for (const [k] of BUCKETS) {
-    const n = Math.min(Math.max(0, Math.floor(Number(values[k]) || 0)), damage[k] ?? 0, left);
-    if (n) { out[k] = n; left -= n; }
-  }
-  return out;
-}
+const partsTotal = parts => (parts ?? []).reduce((t, p) => t + (Number(p[0]) || 0), 0);
+/** Pure: what a heal does with the window's choices. o: { box, damage, partsFor }; st: { n, toVigor, nonlethal } (null: not chosen). healboxes.mjs healBoxes. */
+export const healResult = (o, st) => healBoxes(o.box, o.damage, partsTotal(o.partsFor(st.n)), { toVigor: st.toVigor, nonlethal: st.nonlethal });
 
 /**
- * v0.0.454 (Lucas, playtest 6, D1: "The rally window could use some reworking: it seems to have too much information. Let's do a complete redesign";
- * the mockup foundry/mockups/pt6, his answer "B for both windows"): the Rally window and the Heal window, 400 px, in the table look. One sentence
- * at the top ("Durgan heals 15", each part and its source under it), the Rally Points as the sheet's marks ("5 of 7 left"), the pools as the HUD's
- * bars (what is left, the part healed lighter), the split behind "Change the split" (its rows, − and + each), Cancel and Use. When an Action lets
- * you use up to N Rally Points, the count is the window's first line (it was a window of its own). Pure.
- * o: { name, damage, thresholds, partsFor(n) → [[amount, source]], rally: { max, left (before), top } | null }; st: { n, values, split }.
+ * v0.0.454 (Lucas, playtest 6, D1: "Let's do a complete redesign"; foundry/mockups/pt6, "B for both windows"): the Rally window and the Heal window. One
+ * sentence at the top, the Rally Points as the sheet's marks, the boxes as bars (what is left, the part healed lighter), Cancel and Use.
+ * The trial of 2026-12-31 (book, Chapter 4, Rally Points): Grit fills first, then Vigor and Resolve, split as chosen ("Change the split"); how much of it
+ * is Nonlethal damage is a choice only when some would stay. Pure. o: { name, damage, box, partsFor(n) → [[amount, source]], rally: { max, left (before),
+ * top } | null }; st: { n, toVigor, nonlethal, split }.
  */
 export function healWinHtml(o, st) {
-  const d = o.damage ?? {}, thr = o.thresholds ?? {}, parts = o.partsFor(st.n), total = parts.reduce((t, p) => t + (Number(p[0]) || 0), 0);
-  const given = BUCKETS.reduce((t, [k]) => t + (Number(st.values[k]) || 0), 0), all = BUCKETS.reduce((t, [k]) => t + (d[k] ?? 0), 0);
-  const keys = HW_ORDER.filter(k => (d[k] ?? 0) > 0), choice = keys.length > 1 && total < all;
+  const parts = o.partsFor(st.n), total = partsTotal(parts), lost = lostOf(o.box, o.damage), now = leftOf(o.box, o.damage), h = healResult(o, st);
+  const sides = h.free > 0 && lost.v > 0 && lost.r > 0 && h.free < lost.v + lost.r, kinds = lost.nl > 0 && lost.nl < lost.all && h.healed < lost.all;
   const r = o.rally, leftAfter = r ? Math.max(0, r.left - st.n) : 0;
   const pips = r ? `<span class="hw2-pips" role="img" aria-label="${leftAfter} of ${r.max} Rally Points left after">${Array.from({ length: r.max }, (_, k) => `<i class="${k < leftAfter ? "on" : k < leftAfter + st.n ? "go" : ""}"></i>`).join("")}</span>` : "";
   const count = r && r.top > 1 ? `<div class="hw2-count"><span class="k">Rally Points to use</span><span class="hw2-seg">${Array.from({ length: r.top }, (_, k) => `<button type="button" data-hw="n" data-v="${k + 1}" class="${k + 1 === st.n ? "on" : ""}" aria-pressed="${k + 1 === st.n}">${k + 1}</button>`).join("")}</span><span class="q">each heals ${o.partsFor(1)[0]?.[0] ?? 0}</span></div>` : "";
   const head = `<div class="hw2-head"><div class="hw2-who"><b>${esc(o.name)}</b> heals <b class="n">${total}</b>${parts.length > 1 ? `<span class="hw2-sum">${parts.map(p => `${p[0]}${p[1] ? ` ${esc(p[1])}` : ""}`).join(" + ")}</span>` : ""}</div>`
     + (r ? `<div class="hw2-rp"><span class="k">Rally Points</span>${pips}<span><b>${leftAfter}</b> of ${r.max} left</span></div>` : "") + "</div>";
-  const bar = (pool, cls, name) => {
-    const max = Math.max(1, pool === "body" ? Number(thr.vigor) || 1 : Number(thr.resolve) || 1), dmg = (d[`${pool}Lethal`] ?? 0) + (d[`${pool}Nonlethal`] ?? 0), h = (Number(st.values[`${pool}Lethal`]) || 0) + (Number(st.values[`${pool}Nonlethal`]) || 0);
-    if (!dmg) return "";
-    const pct = n => `${Math.max(0, Math.min(100, (n / max) * 100))}%`;
-    return `<div class="hw2-bar ${cls}"><span class="nm">${name}</span><span class="tr"><i class="l" style="width:${pct(max - dmg)}"></i><i class="h" style="width:${pct(h)}"></i></span><span class="nn">${max - dmg} &rarr; <b>${max - dmg + h}</b> / ${max}</span></div>`;
-  };
-  const step = (k, n) => `<span class="hw2-st"><button type="button" data-hw="step" data-k="${k}" data-d="-1" aria-label="Less ${HW_NAMES[k][0]}"${n <= 0 ? " disabled" : ""}>&minus;</button><b>${n}</b><button type="button" data-hw="step" data-k="${k}" data-d="1" aria-label="More ${HW_NAMES[k][0]}"${n >= (d[k] ?? 0) || given >= total ? " disabled" : ""}>+</button></span>`;
-  const rows = keys.map(k => { const n = Number(st.values[k]) || 0, of = k === "bodyLethal" ? thr.vigor : k === "mindLethal" ? thr.resolve : 0;
-    return `<div class="hw2-row"><span class="nm ${HW_NAMES[k][1]}">${HW_NAMES[k][0]}</span><span class="was">${d[k]}</span><span class="ar">&rarr;</span><b class="${n ? "chg" : ""}">${d[k] - n}</b><span class="of">${of ? `of ${of}` : ""}</span>${step(k, n)}</div>`; }).join("");
-  const body = all === 0 ? '<div class="hw2-none">No damage to remove.</div>'
-    : `${bar("body", "v", "Vigor")}${bar("mind", "r", "Resolve")}${choice ? (st.split ? `<div class="hw2-split">${rows}</div>` : `<div class="hw2-link"><span>Split evenly between the two.</span><button type="button" class="hw2-lk" data-hw="split">Change the split</button></div>`) : ""}`;
-  const msg = all > 0 && choice && st.split ? (given < total ? `${total - given} left to give` : "Split evenly by default.") : "";
+  const pct = (n, max) => `${Math.max(0, Math.min(100, (n / Math.max(1, max)) * 100))}%`;
+  const bar = (cls, name, max, left, up) => (max > left ? `<div class="hw2-bar ${cls}"><span class="nm">${name}</span><span class="tr"><i class="l" style="width:${pct(left, max)}"></i><i class="h" style="width:${pct(up, max)}"></i></span><span class="nn">${left} &rarr; <b>${left + up}</b> / ${max}</span></div>` : "");
+  const row = (k, name, cls, was, n, min, max) => `<div class="hw2-row"><span class="nm ${cls}">${name}</span><span class="was">${was}</span><span class="ar">&rarr;</span><b class="${n ? "chg" : ""}">${k === "nl" ? was - n : was + n}</b><span class="of">${k === "nl" ? "damage" : `of ${k === "v" ? o.box.v : o.box.r}`}</span><span class="hw2-st"><button type="button" data-hw="step" data-k="${k}" data-d="-1" aria-label="Less ${name}"${n <= min ? " disabled" : ""}>&minus;</button><b>${n}</b><button type="button" data-hw="step" data-k="${k}" data-d="1" aria-label="More ${name}"${n >= max ? " disabled" : ""}>+</button></span></div>`;
+  const nlMin = Math.max(0, h.healed - (lost.all - lost.nl));
+  const rows = `${sides ? row("v", "Vigor", "v", now.v, h.vigor, Math.max(0, h.free - lost.r), Math.min(lost.v, h.free)) + row("r", "Resolve", "r", now.r, h.resolve, Math.max(0, h.free - lost.v), Math.min(lost.r, h.free)) : ""}${kinds ? row("nl", "Nonlethal", "", lost.nl, h.nonlethal, nlMin, Math.min(lost.nl, h.healed)) : ""}`;
+  const say = sides ? "Split evenly between Vigor and Resolve." : "Lethal damage goes first.";
+  const body = !lost.all ? '<div class="hw2-none">No damage to remove.</div>'
+    : `${lost.past ? `<div class="hw2-none">${lost.past} damage past 0${h.past < lost.past ? `: ${h.past} of it goes` : " goes first"}.</div>` : ""}${bar("g", "Grit", o.box.g, now.g, h.grit)}${bar("v", "Vigor", o.box.v, now.v, h.vigor)}${bar("r", "Resolve", o.box.r, now.r, h.resolve)}${sides || kinds ? (st.split ? `<div class="hw2-split">${rows}</div>` : `<div class="hw2-link"><span>${say}</span><button type="button" class="hw2-lk" data-hw="split">Change the split</button></div>`) : ""}`;
   const go = r ? `Use ${st.n} Rally Point${st.n === 1 ? "" : "s"}` : "Heal";
-  return `<div class="hw2">${count}${head}<div class="hw2-rows">${body}</div><div class="hw2-foot"><span class="m">${esc(msg)}</span><button type="button" class="hw2-b" data-hw="cancel">Cancel</button><button type="button" class="hw2-b go" data-hw="go">${go}</button></div></div>`;
+  return `<div class="hw2">${count}${head}<div class="hw2-rows">${body}</div><div class="hw2-foot"><span class="m">${lost.g ? "Grit fills first." : ""}</span><button type="button" class="hw2-b" data-hw="cancel">Cancel</button><button type="button" class="hw2-b go" data-hw="go">${go}</button></div></div>`;
 }
-const HW_ORDER = ["bodyLethal", "bodyNonlethal", "mindLethal", "mindNonlethal"];
-const HW_NAMES = { bodyLethal: ["Vigor", "v"], bodyNonlethal: ["Vigor Nonlethal", "v"], mindLethal: ["Resolve", "r"], mindNonlethal: ["Resolve Nonlethal", "r"] };
 const AppV2 = globalThis.foundry?.applications?.api?.ApplicationV2;
 class HealWin extends (AppV2 ?? class {}) {
   static DEFAULT_OPTIONS = { classes: ["twod12", "twod12-healwin"], window: { resizable: false }, position: { width: 400, height: "auto" } };
@@ -86,10 +53,10 @@ class HealWin extends (AppV2 ?? class {}) {
       if (!b || b.disabled) return;
       const k = b.dataset.hw, st = this.st, o = this.o;
       if (k === "cancel") return this.close();
-      if (k === "go") { this.done = true; o.resolve({ n: st.n, plan: planHealing(st.values, o.damage, o.partsFor(st.n).reduce((t, p) => t + (Number(p[0]) || 0), 0)) }); return this.close(); }
+      if (k === "go") { this.done = true; o.resolve({ n: st.n, plan: planOf(o, st) }); return this.close(); }
       if (k === "split") st.split = true;
-      if (k === "n") { st.n = Math.max(1, Number(b.dataset.v) || 1); st.values = { ...symmetricHealing(o.damage, o.thresholds, o.partsFor(st.n).reduce((t, p) => t + (Number(p[0]) || 0), 0)) }; }
-      if (k === "step") { const key = b.dataset.k; st.values[key] = Math.max(0, Math.min(o.damage[key] ?? 0, (Number(st.values[key]) || 0) + (Number(b.dataset.d) || 0))); }
+      if (k === "n") { st.n = Math.max(1, Number(b.dataset.v) || 1); st.toVigor = st.nonlethal = null; }
+      if (k === "step") { const h = healResult(o, st), d = Number(b.dataset.d) || 0; if (b.dataset.k === "nl") st.nonlethal = Math.max(0, h.nonlethal + d); else st.toVigor = Math.max(0, h.vigor + (b.dataset.k === "v" ? d : -d)); }
       this.render();
     });
     this.element.addEventListener("keydown", ev => {
@@ -102,38 +69,37 @@ class HealWin extends (AppV2 ?? class {}) {
   }
   async close(options) { if (!this.done) { this.done = true; this.o.resolve(null); } return super.close(options); }
 }
+/** Pure: the choice, worked out again on the creature when it is applied (it may have been hit meanwhile). */
+const planOf = (o, st) => ({ total: partsTotal(o.partsFor(st.n)), toVigor: st.toVigor, nonlethal: st.nonlethal });
 /** The window: resolves to { n, plan } or null (cancelled). o as healWinHtml's, with title; n the Rally Points first shown. */
 export function healWindowFull(o) {
-  const n0 = Math.max(1, Number(o.n) || 1), total0 = o.partsFor(n0).reduce((t, p) => t + (Number(p[0]) || 0), 0);
-  const st = { n: n0, values: { ...symmetricHealing(o.damage, o.thresholds, total0) }, split: false };
-  if (!AppV2 || typeof document === "undefined") return Promise.resolve({ n: n0, plan: { ...st.values } });   // no windows (the tests): the default split
-  if (typeof globalThis.__twod12Pick === "function") return Promise.resolve({ n: n0, plan: { ...st.values } });
+  const n0 = Math.max(1, Number(o.n) || 1), st = { n: n0, toVigor: null, nonlethal: null, split: false };
+  if (!AppV2 || typeof document === "undefined") return Promise.resolve({ n: n0, plan: planOf(o, st) });   // no windows (the tests): the default split
+  if (typeof globalThis.__twod12Pick === "function") return Promise.resolve({ n: n0, plan: planOf(o, st) });
   return new Promise(resolve => new HealWin({ ...o, st, resolve }).render({ force: true }));
 }
-/** The Heal window (@Heal) and the old callers: resolves to the plan or null. o: { name, damage, thresholds, total, sub, rally } */
+/** The Heal window (@Heal) and the old callers: resolves to the plan or null. o: { name, damage, box, total, sub, rally } */
 export async function healWindow(o) {
-  const res = await healWindowFull({ title: o.rally ? `Rally: ${o.name}` : `Heal: ${o.name}`, name: o.name, damage: o.damage, thresholds: o.thresholds, partsFor: () => (o.parts ?? [[o.total, o.source ?? ""]]), rally: o.rally ? { max: o.rally.max, left: o.rally.left + (o.rally.n ?? 1), top: 1 } : null, n: o.rally?.n ?? 1 });
+  const res = await healWindowFull({ title: o.rally ? `Rally: ${o.name}` : `Heal: ${o.name}`, name: o.name, damage: o.damage, box: o.box, partsFor: () => (o.parts ?? [[o.total, o.source ?? ""]]), rally: o.rally ? { max: o.rally.max, left: o.rally.left + (o.rally.n ?? 1), top: 1 } : null, n: o.rally?.n ?? 1 });
   return res ? res.plan : null;
 }
 
 /**
  * v0.0.454 (Lucas, playtest 6, D1): the heal message, in the system's short line (sysLine, the heart), one fact a line: "Durgan heals 15", what it
- * removed ("9 Vigor, 5 Resolve, 1 Vigor Nonlethal"), then its parts when it has more than one ("9 + 3 Font of Mercy + 4 Lay On Hands"). Pure.
+ * filled ("6 Grit, 9 Vigor"; h: healBoxes' result), then its parts when it has more than one ("9 + 3 Font of Mercy + 4 Lay On Hands"). Pure.
  * rally: the Rally Points it used and how many are left (a quiet note on the first line), npc: an NPC's heal spends none.
  */
-export function healLinesHtml(name, plan, parts = [], { rally = null, npc = false } = {}) {
-  const healed = Object.values(plan ?? {}).reduce((a, b) => a + (Number(b) || 0), 0);
-  const what = HEAL_ORDER.filter(([k]) => plan?.[k]).map(([k, l]) => `${plan[k]} ${l}`).join(", ");
+export function healLinesHtml(name, h, parts = [], { rally = null, npc = false } = {}) {
+  const healed = Number(h?.healed) || 0, pools = HEAL_ORDER.filter(([k]) => h?.[k]), what = pools.map(([k, l]) => `${h[k]} ${l}`).join(", ") + (h?.nonlethal ? ` (${h.nonlethal} Nonlethal)` : "");
   const note = rally ? ` <small>${npc ? "an NPC: no Rally Point spent" : `${rally.n} Rally Point${rally.n === 1 ? "" : "s"} \u00b7 ${rally.left} left`}</small>` : "";
   const sum = (parts ?? []).filter(p => Number(p[0])).length > 1 ? `<span class="hl-l q">${parts.filter(p => Number(p[0])).map(p => `${p[0]}${p[1] ? ` ${esc(p[1])}` : ""}`).join(" + ")}</span>` : "";
   // v0.0.769 (Lucas on v0.0.767: "repeated parts: 'Aveline heals 17 1 Rally Point · 6 left 17 Vigor'"): one pool healed is named on the first line
   // ("Aveline heals 17 Vigor"); its own line is only for several pools
-  const pools = HEAL_ORDER.filter(([k]) => plan?.[k]);
-  const head = pools.length === 1 ? `<b>${healed}</b> ${pools[0][1]}` : `<b>${healed}</b>`;
+  const head = pools.length === 1 ? `<b>${healed}</b> ${pools[0][1]}${h.nonlethal ? ` (${h.nonlethal} Nonlethal)` : ""}` : `<b>${healed}</b>`;
   const body = !pools.length ? '<span class="hl-l">no damage to remove</span>' : pools.length > 1 ? `<span class="hl-l">${what}</span>` : "";
   return `<b>${esc(name)}</b> heals ${head}${note}${body}${sum}`;
 }
-const HEAL_ORDER = [["bodyLethal", "Vigor"], ["mindLethal", "Resolve"], ["bodyNonlethal", "Vigor Nonlethal"], ["mindNonlethal", "Resolve Nonlethal"]];
+const HEAL_ORDER = [["past", "past 0"], ["grit", "Grit"], ["vigor", "Vigor"], ["resolve", "Resolve"]];
 /**
  * The Bestiary's rebuild (2026-11-25; book, Bestiary, Ticks, rule 6): a heal of any size restores 1 tick to a Minion: the plan that removes one
  * point of its damage record (Lethal first, Vigor first). Pure.
@@ -142,12 +108,12 @@ export function minionHealPlan(damage = {}) {
   for (const k of ["bodyLethal", "mindLethal", "bodyNonlethal", "mindNonlethal"]) if ((Number(damage?.[k]) || 0) > 0) return { [k]: 1 };
   return {};
 }
-/** Apply a plan to a creature (its owner, or the GM through the socket) and say it in the chat. Returns the amount removed. */
+/** Apply a plan ({ total, toVigor, nonlethal }) to a creature (its owner, or the GM through the socket) and say it in the chat. Returns the amount removed. */
 export async function applyHealing(actor, plan, { lead = "", why = "" } = {}) {
   const s = actor.system, upd = {};
-  if (s?.isMinion) plan = minionHealPlan(s.damage);   // the Bestiary's rebuild: a Minion's heal is 1 tick, whatever its size
-  for (const [k, v] of Object.entries(plan)) if (v) upd[`system.damage.${k}`] = Math.max(0, (s.damage[k] ?? 0) - v);
-  const healed = Object.values(plan).reduce((a, b) => a + b, 0);
+  let h = null, healed = 0;
+  if (s?.isMinion) for (const [k, v] of Object.entries(minionHealPlan(s.damage))) { upd[`system.damage.${k}`] = Math.max(0, (s.damage[k] ?? 0) - v); healed += v; }   // the Bestiary's rebuild: a Minion's heal is 1 tick, whatever its size
+  else { h = healBoxes(boxesOf(s), s.damage, plan.total, plan); healed = h.healed; if (healed) for (const k of BUCKET_KEYS) if (h.damage[k] !== s.damage[k]) upd[`system.damage.${k}`] = h.damage[k]; }
   if (Object.keys(upd).length) {
     if (actor.isOwner) await actor.update(upd);
     else game.socket.emit("system.twod12", { type: "applyDamage", actorUuid: actor.uuid, upd });
@@ -156,13 +122,10 @@ export async function applyHealing(actor, plan, { lead = "", why = "" } = {}) {
   // v0.0.454 (D1): the same lines as a Rally's ("Durgan heals 9", what it removed, what gave it); a lead given by the caller keeps its words
   const short = String(actor.name ?? "").replace(/\s*\(.*$/, "").trim() || actor.name;
   const html = s?.isMinion ? `<b>${esc(short)}</b> regains <b>${healed ? "1 tick" : "no tick"}</b> <small>(a Minion: a heal restores 1 tick)</small>${why ? `<span class="hl-l q">${esc(why)}</span>` : ""}`
-    : lead ? `${lead} <b>${healed}</b>${why ? ` <small>${esc(why)}</small>` : ""}` : `${healLinesHtml(short, plan, [])}${why ? `<span class="hl-l q">${esc(why)}</span>` : ""}`;
+    : lead ? `${lead} <b>${healed}</b>${why ? ` <small>${esc(why)}</small>` : ""}` : `${healLinesHtml(short, h, [])}${why ? `<span class="hl-l q">${esc(why)}</span>` : ""}`;
   await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-hand-holding-medical", html, "healmsg") });
   return healed;
 }
-
-/** The thresholds a creature's damage is measured against (the Health line: Vigor and Resolve). */
-export const thresholdsOf = a => ({ vigor: Number(a?.system?.bdt) || 0, resolve: Number(a?.system?.healthLine?.resolve ?? a?.system?.mdt) || 0 });
 
 /** The user who should answer for a creature: an active owner who is a player, else the active GM, else yourself. */
 export function answererFor(actor) {
@@ -178,8 +141,8 @@ export async function promptHeal(actor, amount, { source = "", lead = "" } = {})
   await healHere(actor, amount, { source, lead });
 }
 export async function healHere(actor, amount, { source = "", lead = "" } = {}) {
-  if (actor.system?.isMinion) return applyHealing(actor, minionHealPlan(actor.system.damage), { why: source });   // the Bestiary's rebuild: no split to choose
-  const plan = await healWindow({ name: String(actor.name ?? "").replace(/\s*\(.*$/, "").trim() || actor.name, damage: actor.system.damage, thresholds: thresholdsOf(actor), total: amount, source, rally: null });
+  if (actor.system?.isMinion) return applyHealing(actor, {}, { why: source });   // the Bestiary's rebuild: no split to choose
+  const plan = await healWindow({ name: String(actor.name ?? "").replace(/\s*\(.*$/, "").trim() || actor.name, damage: actor.system.damage, box: boxesOf(actor.system), total: amount, source, rally: null });
   if (!plan) return;
   await applyHealing(actor, plan, { lead, why: source });
 }

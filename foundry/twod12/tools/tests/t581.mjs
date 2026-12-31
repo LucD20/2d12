@@ -2,7 +2,7 @@
 // v0.0.862 (automating Party 1, book/playtests/playtest-drafts/party-1.md): Channel Elements' two Modes give the Gates (one at a time: their exclusiveGroup;
 // its 0 AP use at the start of an encounter: Judge's grant); Elemental Blast's Gates are Modes with their own Distance; a cost that adds Surge is
 // each Version's Surge (Frays of Sleep); an Action's own rule holds on the Cover check (coverIgnored's name: Mind Needle ignores Low Cover);
-// Opportunity Attack and Living Stone are offered (their triggers read); Stonebind Grit's Steadiness penalty is its value.
+// Opportunity Attack and Living Stone are offered (their triggers read); Stonebind's Steadiness penalty is its value.
 import * as K from "./t501-corpus.mjs";
 K.stubs();
 import fs from "node:fs";
@@ -61,12 +61,12 @@ for (const n of ["Opportunity Attack", "Living Stone"]) {
   check(`${n}: an Interrupt whose trigger reads`, a.system.reaction && a.system.reactionKind === "interrupt" && !!a.system.trigger?.moment && !iss.length);
 }
 
-console.log("--- 6. Stonebind Grit's Steadiness");
-const sg = read("effects", "Stonebind Grit", "effect");
+console.log("--- 6. Stonebind's Steadiness");
+const sg = read("effects", "Stonebind", "effect");
 const grit = v => ({ id: `fx${++seq}`, name: sg.name, origin: "Actor.Ragde", disabled: false, statuses: new Set(), flags: { twod12: { rules: RQ.itemRules(sg.system), value: v, slug: FA.slugOf(sg.name) } }, getFlag });
 const orc = fx => ({ id: "Orc", name: "Orc", uuid: "Actor.Orc", type: "npc", effects: fx, items: [], itemTypes: {}, statuses: new Set(), system: { steadiness: 3, escalation: 0 }, flags: { twod12: {} }, getFlag, getActiveTokens: () => [] });
 const s0 = DF.steadinessOf(orc([])).total, s2 = DF.steadinessOf(orc([grit(2)])).total, s1 = DF.steadinessOf(orc([grit(1)])).total;
-console.log(`  Steadiness 3: ${s0} | Stonebind Grit 2: ${s2} | 1: ${s1}`);
+console.log(`  Steadiness 3: ${s0} | Stonebind 2: ${s2} | 1: ${s1}`);
 check("its value lowers Steadiness", s0 === 3 && s2 === 1 && s1 === 2);
 
 if (fails) { console.log(`${fails} FAILED`); process.exit(1); }

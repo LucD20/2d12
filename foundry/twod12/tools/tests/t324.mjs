@@ -14,7 +14,7 @@ const C = await import(ROOTURL + "tools/content.mjs");
 
 console.log("--- 1. PC Health +½ (the class items; the book's stat boxes and Chapter 4)");
 for (const n of ["Paladin", "Archer"]) { const c = C.docs.find(d => d.type === "class" && d.name === n).system; console.log(`${n}: high ${c.healthHigh} / low ${c.healthLow} | Rally ${c.rallyMod}`); }
-console.log("the book:", book("rules-src/12-paladin.md").includes("high 30, low 15"), book("rules-src/13-archer.md").includes("high 24, low 12"), book("rules-src/04-health.md").includes("Vigor 30 + 3 = **33**, Resolve 15 + 2 = **17**, Health Pool **50**"), book("rules-src/04-health.md").includes("A third of 41 is 14"));
+console.log("the book:", book("rules-src/12-paladin.md").includes("high 30, low 15"), book("rules-src/13-archer.md").includes("high 24, low 12"), book("rules-src/04-health.md").includes("Health Pool **50**"), book("rules-src/04-health.md").includes("A third of 41 is 14"));
 
 console.log("--- 2. the creatures (book/cards/stage0/bestiary.json and the sheets)");
 const npc = n => C.actors.find(a => a.name === n);
@@ -26,7 +26,7 @@ for (const n of ["Goblin Sneak", "Grave Wisp", "Orc Warrior", "Ogre Chieftain"])
   for (const x of acts) console.log("  ", x.slice(0, 160));
 }
 const ch14 = book("rules-src/14-bestiary.md");
-console.log("Chapter 14: the fight lasts 3 to 4 rounds:", ch14.includes("- **It lasts 3 to 4 rounds.**"), "| the ranks' Health:", ["Health 24 (12 / 12)", "Health 50 (25 / 25)", "Health 99 (50 / 49)"].every(x => ch14.includes(x)), "| the Basic attacks:", ch14.includes("[V] 1d10 / 1 + 1d12") && ch14.includes("[V] 1 + 1d10! / 7 + 1d12!"), "| the Critical rows kept:", (ch14.match(/Critical: \[[VR]\] 1d10!/g) ?? []).length);
+console.log("Chapter 14: the fight lasts 3 to 4 rounds:", ch14.includes("- **It lasts 3 to 4 rounds.**"), "| the ranks' Health:", ["Health 24 (8 / 8 / 8)", "Health 50 (17 / 17 / 16)", "Health 99 ("].every(x => ch14.includes(x)), "| the Basic attacks:", ch14.includes("[V] 1d10 / 1 + 1d12") && ch14.includes("[V] 1 + 1d10! / 7 + 1d12!"), "| the Critical rows kept:", (ch14.match(/Critical: \[[VR]\] 1d10!/g) ?? []).length);
 
 console.log("--- 3. Judge: no reduction (Lucas: \"I will remove the flat judged reduction\")");
 const pal = JSON.parse(book("cards/stage0/paladin.json")).cards.find(c => c.name === "Judge");

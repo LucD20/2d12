@@ -584,7 +584,7 @@ export async function useAction(actor, item, opts = {}) {
   // warnings (dlgWarns), not a Foundry notification; a use that skips the dialog still gets the notification (below)
   const earlyWarns = opts._earlyWarns ?? [];
   const warnOnly = msg => { earlyWarns.push(`${msg} Used anyway.`); return false; };
-  // v0.1.58 (book, Chapter 10, Magic Outside an Encounter; Lucas: "As proposed"): an Action with a casting time isn't used in an encounter, and a [Spell] with none isn't cast outside one
+  // v0.1.59 (book, Chapter 10, Magic Outside an Encounter; Lucas: "As proposed"): an Action with a casting time isn't used in an encounter, and a [Spell] with none isn't cast outside one
   if (!opts._earlyWarns && !opts.byItself) {
     const fighting = (await import("./escalation.mjs")).inEncounter(actor);
     if (item.system?.castingTime && fighting) warnOnly(`${item.name} takes ${item.system?.castingTime}: it can't be used during an encounter.`);
@@ -1594,7 +1594,7 @@ export async function useAction(actor, item, opts = {}) {
   // Distance, the spell is disrupted)"): from here on it is the spell as its card writes it
   let endWhy = "";
   if (heldEnd === "cancelStretches" && wasOvercast) {
-    // v0.1.44 (Stonebind Grit: "Target a second creature..."): one of the spell's own stretches is cancelled and it is used on more creatures than its Target line names: its user says who is left out
+    // v0.1.44 (Stonebind: "Target a second creature..."): one of the spell's own stretches is cancelled and it is used on more creatures than its Target line names: its user says who is left out
     const most = !isAreaAction && !it.area && rollsAtOthers && (ovData.path ?? []).length ? targetsNamed(it.targets) : 0;
     while (most > 0 && aimed.length > most) {
       const { pickBar } = await import("./pickbar.mjs");

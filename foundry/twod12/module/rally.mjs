@@ -5,11 +5,9 @@ import { wentTo } from "./util.mjs";
 import { cardLink } from "./sitnames.mjs";   // v0.0.592 (R8): the Action's name opens its card
 const warn = m => ui.notifications.warn(m);
 
-import { planHealing, symmetricHealing, healWindowFull, thresholdsOf, healLinesHtml, answererFor } from "./healwin.mjs";
+import { healWindowFull, healLinesHtml, answererFor } from "./healwin.mjs";
+import { boxesOf, healBoxes, BUCKET_KEYS } from "./healthboxes.mjs";
 export { healLinesHtml };
-export { planHealing };
-/** v0.0.250: the default split is the symmetrical one (healwin.mjs); kept under its old name for the callers and the tests. */
-export const defaultHealing = (damage, total, thresholds = null) => symmetricHealing(damage, thresholds ?? { vigor: 1, resolve: 1 }, total);
 
 const shortName = a => String(a?.name ?? "").replace(/\s*\(.*$/, "").trim() || a?.name || "";
 
@@ -35,15 +33,15 @@ export async function useRally(actor, n, why = "", { extra = "", source = null, 
   }
   const partsFor = k => [[s.rallyHeal * k, ""], ...(fm?.bonus ? [[fm.bonus * k, fm.name]] : []), ...(extraRoll ? [[extraRoll.total, extraName]] : [])];
   const leftNow = s.rallyLeft;
-  const res = await healWindowFull({ title: `Rally: ${shortName(actor)}`, name: shortName(actor), damage: s.damage, thresholds: thresholdsOf(actor), partsFor,
+  const res = await healWindowFull({ title: `Rally: ${shortName(actor)}`, name: shortName(actor), damage: s.damage, box: boxesOf(s), partsFor,
     rally: { max: s.rallyMax, left: leftNow, top: Math.min(top || n, leftNow) }, n });
   if (!res) return false;
-  const used = res.n, plan = res.plan;
-  const upd = { "system.rallyUsed": s.rallyUsed + used };
-  for (const [k, v] of Object.entries(plan)) upd[`system.damage.${k}`] = s.damage[k] - v;
+  const used = res.n, now = actor.system, h = healBoxes(boxesOf(now), now.damage, res.plan.total, res.plan);   // on its damage now: the window may have stood open
+  const upd = { "system.rallyUsed": now.rallyUsed + used };
+  if (h.healed) for (const k of BUCKET_KEYS) if (h.damage[k] !== now.damage[k]) upd[`system.damage.${k}`] = h.damage[k];
   await actor.update(upd);
-  const leftN = s.rallyMax - s.rallyUsed - used;
-  await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-heart-pulse", healLinesHtml(shortName(actor), plan, partsFor(used), { rally: { n: used, left: leftN } }), "healmsg rallymsg"), rolls: extraRoll ? [extraRoll] : [] });
+  const leftN = leftNow - used;
+  await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-heart-pulse", healLinesHtml(shortName(actor), h, partsFor(used), { rally: { n: used, left: leftN } }), "healmsg rallymsg"), rolls: extraRoll ? [extraRoll] : [] });
   return true;
 }
 

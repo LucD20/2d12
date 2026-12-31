@@ -1,6 +1,7 @@
 // v0.0.963 (Lucas, 2026-12-23: "make the encounter window look similar to the encounter window mode in the action hud"; design B of
 // foundry/mockups/combat-tab: "Build B"): what the Combat tab draws, docked in the sidebar and popped out. Pure: the HTML from a model; the pieces
 // (seal, badges, marks, Move, Swap, Next turn) are the HUD's Order tab's own (hudview.mjs). tracker.mjs fills the model, mounts it and hears the clicks.
+import { healthHtml } from "./healthshape.mjs";
 import { orderSeal, orderBadges, orderCls, orderMoveHtml, orderBtnsHtml, nextTurnBtn, sideWord } from "./hudview.mjs";
 import { picHtml } from "./tokenpic.mjs";
 import { esc } from "./util.mjs";
@@ -26,7 +27,9 @@ export function fxHtml(fx, max = 3) {
   return `<span class="ct-fx">${shown.map(one).join("")}${more ? `<span class="ct-fxn">+${more}</span>` : ""}</span>`;
 }
 /** Vigor and Resolve left ("V 22/30 R 12/18"; the whole words from 400 px). pools: { v, vm, r, rm } or null when this player doesn't see them. */
-export const poolsHtml = p => (p ? `<span class="ct-res v">V${word("igor")} <b>${n0(p.v)}/${n0(p.vm)}</b></span><span class="ct-res r">R${word("esolve")} <b>${n0(p.r)}/${n0(p.rm)}</b></span>` : "");
+export const poolsHtml = p => (p ? `<span class="ct-res v">V${word("igor")} <b>${n0(p.v)}/${n0(p.vm)}</b></span>${p.gm ? `<span class="ct-res g">G${word("rit")} <b>${n0(p.g)}/${n0(p.gm)}</b></span>` : ""}<span class="ct-res r">R${word("esolve")} <b>${n0(p.r)}/${n0(p.rm)}</b></span>` : "");
+/** The same as bars, on a line of their own (healthshape.mjs); a Minion has its ticks in its numbers alone. */
+const barsOf = p => (p && !p.ticks ? `<span class="ct-hp">${healthHtml("row", p, { key: p.key })}</span>` : "");
 
 const TOOLS = [["hide", "fa-eye-slash", "Hide", r => r.hidden], ["dead", "fa-skull", "Defeated", r => r.defeated], ["ping", "fa-bullseye", "Ping", () => false], ["target", "fa-crosshairs", "Target", r => r.targeted]];
 /** The opened creature's tools, one more line in its row: the GM's Hide and Defeated, everyone's Ping and Target, Fold for a squad's member, the AP
@@ -49,12 +52,12 @@ const frz = r => (r.frozen ? '<span class="ct-frz">Frozen</span>' : "");
 
 function rowHtml(r, o, ui) {
   const sel = ui.sel === r.id, side = r.defeated ? "Defeated" : sideWord(r.side), badges = orderBadges(r) + frz(r);
-  return `<div class="it-row ct-c ${orderCls(r)}${sel ? " sel" : ""}" ${rowAttrs(r)}>${sealHtml(r, ui)}<span class="it-por">${picHtml(r.img)}</span><span class="it-name">${esc(r.name)}</span>${badges ? `<span class="ct-bdg">${badges}</span>` : ""}${marksHtmlOf(r)}<span class="ct-sub"><span class="ct-sidew">${esc(side)}</span>${poolsHtml(r.pools)}</span>${fxHtml(r.fx, r.pools ? 3 : 6)}${sel ? toolsHtml(r, o) : ""}</div>`;
+  return `<div class="it-row ct-c ${orderCls(r)}${sel ? " sel" : ""}" ${rowAttrs(r)}>${sealHtml(r, ui)}<span class="it-por">${picHtml(r.img)}</span><span class="it-name">${esc(r.name)}</span>${badges ? `<span class="ct-bdg">${badges}</span>` : ""}${marksHtmlOf(r)}<span class="ct-sub"><span class="ct-sidew">${esc(side)}</span>${poolsHtml(r.pools)}</span>${fxHtml(r.fx, r.pools ? 3 : 6)}${barsOf(r.pools)}${sel ? toolsHtml(r, o) : ""}</div>`;
 }
 /** The acting creature: the same row, open: its movement, Swap and Next on a third line. */
 function actingHtml(r, o, ui) {
   const sel = ui.sel === r.id;
-  return `<div class="it-big ct-c ${orderCls(r)}${sel ? " sel" : ""}" ${rowAttrs(r)}><div class="it-por tp-por">${picHtml(r.img)}${sealHtml(r, ui)}${orderBadges(r)}</div><div class="it-name tp-name">${esc(r.name)}</div><div class="it-side tp-band">Acting</div><span class="ct-bigx">${poolsHtml(r.pools)}${fxHtml(r.fx, 3)}</span>${marksHtmlOf(r)}${orderMoveHtml(r, o)}${orderBtnsHtml(o)}${sel ? toolsHtml(r, o) : ""}</div>`;
+  return `<div class="it-big ct-c ${orderCls(r)}${sel ? " sel" : ""}" ${rowAttrs(r)}><div class="it-por tp-por">${picHtml(r.img)}${sealHtml(r, ui)}${orderBadges(r)}</div><div class="it-name tp-name">${esc(r.name)}</div><div class="it-side tp-band">Acting</div><span class="ct-bigx">${poolsHtml(r.pools)}${fxHtml(r.fx, 3)}</span>${marksHtmlOf(r)}${barsOf(r.pools)}${orderMoveHtml(r, o)}${orderBtnsHtml(o)}${sel ? toolsHtml(r, o) : ""}</div>`;
 }
 /** A folded squad: one row for its members; a click opens it again. */
 function squadHtml(list, key) {

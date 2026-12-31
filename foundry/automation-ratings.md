@@ -192,7 +192,7 @@ A Skill Talent changes what a Check can do outside a fight; the GM rules the out
 | Living Stone (Kineticist) | Gold | v0.0.864: the Difficult Terrain on your square is a button (E4); standing on a creature by hand |
 | Heat Haze (Kineticist) | Gold | (v0.0.871: the 0 AP Toggle on and off, E15) |
 | Fault Line | Silver | the Stone Slab (E5) |
-| Stonebind Grit | Gold | its Overcast (not usable at rank 1); v0.0.864: the Difficult Terrain square is a button (E4) |
+| Stonebind | Gold | its Overcast (not usable at rank 1); v0.0.864: the Difficult Terrain square is a button (E4) |
 | Heat Shimmer | Gold | its Overcast |
 | Weapon Infusion (Talent) | Bronze | the weapon form (E7) |
 
@@ -272,7 +272,7 @@ for the book).
 | Corslet | Gold | |
 | Field Harness | Gold | |
 | Gothic Harness | Gold | |
-| Milanese Harness | Gold | |
+| Milanese Harness | Bronze | v0.1.58: "Becoming Bloodied doesn't knock you Prone": don't click the Breaking Point's Prone |
 | Foot Combat Harness | Silver | "when you are willing" reads "made by an enemy" until the willing rule is built |
 | Lancer's Harness | Gold | |
 | Maximilian Harness | Silver | the Fists need no free hand and threaten; no hand is freed for [Handle] Actions is not checked |

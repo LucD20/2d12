@@ -200,7 +200,7 @@
    - **2 AP (`Line 4`):** **T1:** `[V] 2 + 1d6! Bl`; **Prone**. · **T2:** `[V] 2 + 1d4! Bl`. · **T3:** `[V] 1d4! Bl`. The Line becomes **Difficult Terrain** `(2 rounds)`.
    - **3 AP (`Line 6`):** As 2 AP in a **Line 6**, plus raise a **Stone Slab** in one empty square of the Line *(it ends with the Line; blocks movement & LoE, gives Cover like a wall; its Defenses are your Power DC; breaks if one Action deals 5+ damage)*.
    - **Overcast:** Echo, Safe. **+1 Surge:** Raise a second Stone Slab in another empty square of the Line.
-2. **Stonebind Grit** *(Earth 1 • Alteration 1 · `Round · 1 AP` · `[Power, Save, Focus, Magical, Spell]`)*
+2. **Stonebind** *(Earth 1 • Alteration 1 · `Round · 1 AP` · `[Power, Save, Focus, Magical, Spell]`)*
    - *Distance:* `4 sq.` · *Target:* One creature · *Save:* Body Save vs. Power DC.
    - **T1:** **Hindered** and **Steadiness −2** `(2 rounds)`.
    - **T2:** **Hindered** and **Steadiness −1** `(1 round)`.

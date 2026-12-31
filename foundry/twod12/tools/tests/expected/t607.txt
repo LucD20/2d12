@@ -28,7 +28,7 @@ Choices, before level 1: Folk,Class,Level 1,Magic | after: Folk,Class,Level 1 | 
 the Witch's ranks: Fire 1 · Alteration 1 · Evocation 1 | spells, applied twice: Firebolt (ws), Fire Gate (ws)
 the Gates' Paths: {"earth":1,"fire":1}
 --- v0.0.908: spells only in the Magic step
-spells to learn: Arc Lightning, Backdraft, Borrowed Pace, Briar Snare, Brittle Frost, Burning Ground, Cinder Stride, Crooked Step, Death's Reprieve, Earth Uppercut, Eclipse, False Omen, Fault Line, Fire Bolt, Flash Flood, Frays of Sleep, Grave Toll, Heat Shimmer, Hoarfrost, Hollow Siphon, Mind Needle, Mirror Flicker, Phantom Double, Rime Barrier, Root Anchor, Shatter Spear, Slipstream, Stone Aegis, Stonebind Grit, Twin Sigils, Veil Wall, Wind Ward
+spells to learn: Arc Lightning, Backdraft, Borrowed Pace, Briar Snare, Brittle Frost, Burning Ground, Cinder Stride, Crooked Step, Death's Reprieve, Earth Uppercut, Eclipse, False Omen, Fault Line, Fire Bolt, Flash Flood, Frays of Sleep, Grave Toll, Heat Shimmer, Hoarfrost, Hollow Siphon, Mind Needle, Mirror Flicker, Phantom Double, Rime Barrier, Root Anchor, Shatter Spear, Slipstream, Stone Aegis, Stonebind, Twin Sigils, Veil Wall, Wind Ward
 Sorcerer: Fire Bloodline: Level 1 asks for Attribute increases, Hallmark Action | knows 2 | Schools 1 | its own Innate: none
   Quick build: Fire 1 · Evocation 1 | 2 / 2 | short: false | done: true | Fire Bolt, Burning Ground
   by hand: Fire 1 · Alteration 1 | 2 / 2 | short: false | done: true | Cinder Stride, Heat Shimmer

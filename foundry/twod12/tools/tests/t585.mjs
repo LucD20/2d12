@@ -53,8 +53,8 @@ check("checked after moves, walls and turns", /Hooks\.on\("moveToken"/.test(ex) 
 check("no card name in the module", !/Hold the Hex/.test(ex.replace(/^\/\/.*$/gm, "")));
 
 const E = (name, actionName) => ({ name, flags: { twod12: { cause: { actionName } } } });
-const g = EX.byAction([E("Hindered", "Stonebind Grit"), E("Riled 1", "Hexing Stare"), E("Steadiness", "Stonebind Grit"), E("X", ""), E("Y", "")]);
-check("v0.0.936: grouped by the Action that gave them; one with no Action alone", JSON.stringify(g.map(x => [x.name, x.list.map(e => e.name)])) === JSON.stringify([["Stonebind Grit", ["Hindered", "Steadiness"]], ["Hexing Stare", ["Riled 1"]], ["X", ["X"]], ["Y", ["Y"]]]), g);
+const g = EX.byAction([E("Hindered", "Stonebind"), E("Riled 1", "Hexing Stare"), E("Steadiness", "Stonebind"), E("X", ""), E("Y", "")]);
+check("v0.0.936: grouped by the Action that gave them; one with no Action alone", JSON.stringify(g.map(x => [x.name, x.list.map(e => e.name)])) === JSON.stringify([["Stonebind", ["Hindered", "Steadiness"]], ["Hexing Stare", ["Riled 1"]], ["X", ["X"]], ["Y", ["Y"]]]), g);
 check("the whole group is extended", /for \(const fx of group\.list\)/.test(ex));
 
 console.log("--- 3. Hold the Hex");

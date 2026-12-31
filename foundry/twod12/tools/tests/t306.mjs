@@ -19,29 +19,29 @@ const HV = await import(ROOTURL + "module/hudview.mjs");
 const MK = await import(ROOTURL + "module/mark.mjs");
 
 console.log("--- Concept A planHealthBar");
-const mkSys = (vl, vn, rl, rn, g = 0) => ({ bdt: 10, mdt: 20, pool: 30, guard: g, apGuard: 0, damage: { bodyLethal: vl, bodyNonlethal: vn, mindLethal: rl, mindNonlethal: rn } });
+const mkSys = (vl, vn, rl, rn, g = 0) => ({ bdt: 7, mdt: 14, grit: 9, pool: 30, guard: g, apGuard: 0, damage: { bodyLethal: vl, bodyNonlethal: vn, mindLethal: rl, mindNonlethal: rn } });
 const r2 = n => Math.round(n * 10) / 10;
 
 const full = HB.planHealthBar(mkSys(0, 0, 0, 0, 6), new Set(), 120);
-console.log("Full+Guard:", full.vCur, full.rCur, full.hpLeft, "vZone:", r2(full.vZone), "vFill:", r2(full.vFillW), "rFill:", r2(full.rFillW), "guardW:", r2(full.guardW), "overlay:", full.overlay);
+console.log("Full+Guard:", "hpLeft:", full.hpLeft, "guardW:", r2(full.guardW), "overlay:", full.overlay);
 
 const mixed = HB.planHealthBar(mkSys(3, 4, 2, 6, 0), new Set(), 120);
-console.log("Mixed NL:", mixed.vCur, mixed.rCur, "vNlW:", r2(mixed.vNlW), "rNlW:", r2(mixed.rNlW), "frame:", mixed.frame);
+console.log("Mixed:", "hpLeft:", mixed.hpLeft, "frame:", mixed.frame);
 
 const bloodied = HB.planHealthBar(mkSys(10, 0, 0, 0, 0), new Set(["bloodied"]), 120);
-console.log("Bloodied (0V):", bloodied.vCur, bloodied.rCur, "frame:", bloodied.frame, "overlay:", bloodied.overlay?.label);
+console.log("Bloodied (0V):", "hpLeft:", bloodied.hpLeft, "frame:", bloodied.frame, "overlay:", bloodied.overlay?.label);
 
 const strained = HB.planHealthBar(mkSys(0, 0, 14, 6, 0), new Set(["strained"]), 120);
-console.log("Strained (0R):", strained.vCur, strained.rCur, "frame:", strained.frame, "overlay:", strained.overlay?.label);
+console.log("Strained (0R):", "hpLeft:", strained.hpLeft, "frame:", strained.frame, "overlay:", strained.overlay?.label);
 
 const over = HB.planHealthBar(mkSys(30, 0, 0, 0, 0), new Set(["dying"]), 120);
-console.log("Overflow (-20V, Dying):", over.vCur, over.rCur, "hpLeft:", over.hpLeft, "vFill:", r2(over.vFillW), "rFill:", r2(over.rFillW), "vSpillW:", r2(over.vSpillW), "overlay:", over.overlay?.label);
+console.log("Down (Dying):", "hpLeft:", over.hpLeft, "overlay:", over.overlay?.label);
 
 const unconc = HB.planHealthBar(mkSys(5, 12, 5, 8, 0), new Set(), 120);
 console.log("Unconscious NL 50%+:", unconc.downState, "overlay:", unconc.overlay?.label);
 
 const dead = HB.planHealthBar(mkSys(30, 0, 0, 0, 0), new Set(["dead"]), 120);
-console.log("Dead:", dead.dead, "frame:", dead.frame, "overlay:", dead.overlay?.label, "fills:", dead.vFillW, dead.rFillW, dead.guardW);
+console.log("Dead:", dead.dead, "frame:", dead.frame, "overlay:", dead.overlay?.label, "guardW:", dead.guardW);
 
 console.log("--- Count-down Sheet & HUD bars");
 console.log("sheet remaining (10 max):",

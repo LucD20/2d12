@@ -1,4 +1,4 @@
-// foundry/tested-by-code.md, n1055-where-they-stood (v0.1.58): Footwork Lure's Slide into the square its user left, and Tempest Strike's second Push.
+// foundry/tested-by-code.md, n1055-where-they-stood (v0.1.59): Footwork Lure's Slide into the square its user left, and Tempest Strike's second Push.
 import { bench, check, done, pause, F } from "./_x-d.mjs";
 const T = await bench(), K = T.K, IN = await K.mod("inline"), ST = await K.mod("stood");
 const tob = K.actor("Tobin (level 2)"), ave = K.actor("Aveline (level 2)"), dur = K.actor("Durgan (level 1)"), orc = K.actor("Orc Warrior"), gob = K.actor("Goblin Sneak"), wolf = K.actor("Wolf"), ogre = K.actor("Ogre Chieftain");

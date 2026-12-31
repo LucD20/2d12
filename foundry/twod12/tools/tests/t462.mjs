@@ -29,7 +29,7 @@ assert.equal(roughRestRallyUsed(6, 1), 1); // 5 left -> stays 5 left (used 1)
 assert.equal(roughRestRallyUsed(5, 5), 3); // 0 left -> 2 left (floor(5/2)=2, used 3)
 
 // 3. Down and Unconscious for 1 hour (v0.1.21: the damage drops to 1 less than the Health Pool, Vigor or Resolve damage; no healing by the hour; t765 plays it)
-const uh = wakeDamage({ pool: 45, damage: { bodyNonlethal: 20, mindNonlethal: 0, bodyLethal: 25, mindLethal: 0 } }, "B");
+const uh = wakeDamage({ bdt: 15, mdt: 15, grit: 15, pool: 45, damage: { bodyNonlethal: 20, mindNonlethal: 0, bodyLethal: 25, mindLethal: 0 } });
 assert.equal(uh.healed, 1);
 assert.equal(uh.damage.bodyNonlethal, 19);
 

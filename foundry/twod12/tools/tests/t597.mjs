@@ -61,8 +61,8 @@ const C = src("module/effectcopy.mjs"), E = src("module/effects.mjs");
 check("a copy keeps the duration and isn't copied again; createEffect calls it", /if \(over\?\.copied/.test(C) && /\{ \.\.\.same, copied: true \}/.test(C) && /afterEffectGained\(actor, item, origin, over, extra\)/.test(E));
 
 console.log("--- 4. The data");
-const WOVEN = { duration: { until: "rounds", rounds: 2 }, originBecomes: ["down", "bloodied", "strained"] };
-check("2 rounds, ending when the caster goes Down or becomes Bloodied or Strained", [PLAIN, PACE].every(s => JSON.stringify(s.ends) === JSON.stringify(WOVEN)) && PACE.appliedToUser === true);
+const WOVEN = { duration: { until: "rounds", rounds: 2 }, originBecomes: ["down", "strained"] };
+check("2 rounds, ending when the caster goes Down or becomes Strained", [PLAIN, PACE].every(s => JSON.stringify(s.ends) === JSON.stringify(WOVEN)) && PACE.appliedToUser === true);
 const bp = JSON.parse(src("packs/_source/actions/borrowed-pace.action.json")).system, ver = bp.versions[0];
 const ids = l => (l ?? []).map(x => x.uuid ?? x).join(" ");
 check("Tiers 1 and 2: Borrowed Pace and Pace; Tier 3: none", /effects\.Item\./.test(ids(ver.fx.t1)) && ver.fx.t1.length === 2 && ver.fx.t2.length === 2 && !(ver.fx.t3 ?? []).length && bp.automation === "silver", ver.fx);

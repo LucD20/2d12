@@ -4,6 +4,7 @@
 //   kind over columns by Frequency, the side panel), or folded to one line. Several tokens: their cards.
 //   The marks (book/research/ui-marks-and-state.md): AP squares, the Reaction Point a diamond, Strikes slashes, a hairline between them, the same shapes
 //   on every turn (the carousel's out-of-turn diamonds of v0.0.201 are gone); a filled mark is one still there. AP above the maximum (an effect that grants AP) and a second Reaction Point add marks of the same kind.
+import { healthHtml } from "./healthshape.mjs";
 import { picHtml } from "./tokenpic.mjs";   // v0.0.956: a token's picture at its size
 import { placedHtml } from "./marks.mjs";   // v0.0.532: the Marks entry (the marks a creature placed; not the AP marks below)
 import { esc, wash, condGlyphHtml } from "./util.mjs";
@@ -41,8 +42,9 @@ export function marksHtml(m = {}) {
 /** Escalation ticks (max from the system's config: 3 today, 6 once Foundry follows the book). */
 export const escHtml = (n, max) => `<span class="hm-esc">${Array.from({ length: n0(max) }, (_, k) => `<i${k < n0(n) ? ' class="on"' : ""}></i>`).join("")}</span>`;
 
-/** One threshold's bar: what is left of it (Vigor 18/23, or -20/10 on overflow), its Nonlethal damage hatched beside the fill. b = { name, cls ("v" | "r"), left, max, nl } */
+/** One threshold's bar: what is left of it (Vigor 18/23, or -20/10 on overflow), its Nonlethal damage hatched beside the fill. b = { name, cls ("v" | "r"), left, max, nl }; or { shape, key }: a creature's whole Health (healthshape.mjs) */
 export function barHtml(b) {
+  if (b.shape) return healthHtml("hud", b.shape, { key: b.key });
   const max = Math.max(1, n0(b.max)), left = Math.trunc(Number(b.left)) || 0;
   const fill = Math.max(0, Math.min(max, left)), nl = Math.min(max - fill, n0(b.nl));
   const pct = x => Math.round((x / max) * 1000) / 10;

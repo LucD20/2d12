@@ -7,7 +7,7 @@ const tir = K.actor("Tirza (level 1)"), orc = K.actor("Kaela (level 1)"), dur = 
 await T.fight([tir, 5, 5], [orc, 8, 5], [dur, 5, 7]); orc.token.disposition = -1; if (orc.token.object) orc.token.object.document.disposition = -1;   // the caster, on the other side
 const mine = async who => { while (game.combat.combatant?.actor !== who) await T.end(); };
 await tir.createEmbeddedDocuments("Item", [structuredClone(K.raw.actions.find(a => a.name === "Eclipse"))]);
-const SP = ["Burning Ground", "Stonebind Grit", "Flash Flood"];
+const SP = ["Burning Ground", "Stonebind", "Flash Flood"];
 for (const n of SP) if (!orc.itemTypes.action.some(a => a.name === n)) await orc.createEmbeddedDocuments("Item", [structuredClone(K.raw.actions.find(a => a.name === n))]);
 const circle0 = Object.fromEntries(SP.map(n => [n, K.own(orc, n, "action").system.ranks]));
 await orc.update({ "system.magic.paths": { fire: 5, earth: 5, water: 5 }, "system.magic.schools": { evocation: 5, abjuration: 5, conjuration: 5, alteration: 5 } });
@@ -44,10 +44,10 @@ r = await go("Burning Ground", 1, { place: [10, 9], keep: true }); check("cast a
 
 console.log("--- 2. A second target from a cancelled stretch");
 const names = m => (m?.getFlag(F, "saveCard")?.rows ?? []).map(x => x.name).join();
-r = await go("Stonebind Grit", 2, { over: ["path:0"], two: true, out: /Durgan/ }); check("Tier 2: its user is asked who is left out, and that creature gets no Save", /Who is no longer a target/.test(r.asked) && /Tirza/.test(names(r.saveMsg)) && !/Durgan/.test(names(r.saveMsg)) && r.surge === 1, [names(r.saveMsg), ...show(r)]);
-r = await go("Stonebind Grit", 2, { over: ["path:0"], two: true, out: /Keep them all/ }); check("or they all stay (something else let it have them)", /Tirza/.test(names(r.saveMsg)) && /Durgan/.test(names(r.saveMsg)), [names(r.saveMsg), ...show(r)]);
-r = await go("Stonebind Grit", 1, { over: ["path:0"], two: true, out: /Durgan/ }); check("Tier 1 cancels nothing: nobody is asked", !r.asked && /Durgan/.test(names(r.saveMsg)), [names(r.saveMsg), ...show(r)]);
-r = await go("Stonebind Grit", 2, { over: ["path:0"] }); check("one target: nobody is asked", !r.asked && /Tirza/.test(names(r.saveMsg)), [names(r.saveMsg), ...show(r)]);
+r = await go("Stonebind", 2, { over: ["path:0"], two: true, out: /Durgan/ }); check("Tier 2: its user is asked who is left out, and that creature gets no Save", /Who is no longer a target/.test(r.asked) && /Tirza/.test(names(r.saveMsg)) && !/Durgan/.test(names(r.saveMsg)) && r.surge === 1, [names(r.saveMsg), ...show(r)]);
+r = await go("Stonebind", 2, { over: ["path:0"], two: true, out: /Keep them all/ }); check("or they all stay (something else let it have them)", /Tirza/.test(names(r.saveMsg)) && /Durgan/.test(names(r.saveMsg)), [names(r.saveMsg), ...show(r)]);
+r = await go("Stonebind", 1, { over: ["path:0"], two: true, out: /Durgan/ }); check("Tier 1 cancels nothing: nobody is asked", !r.asked && /Durgan/.test(names(r.saveMsg)), [names(r.saveMsg), ...show(r)]);
+r = await go("Stonebind", 2, { over: ["path:0"] }); check("one target: nobody is asked", !r.asked && /Tirza/.test(names(r.saveMsg)), [names(r.saveMsg), ...show(r)]);
 const TN = MG.targetsNamed, want = { "One creature": 1, "One creature or object": 1, "You or one ally": 1, "Up to two creatures": 2, "Three creatures": 3, "You": 0, "All creatures in the Area": 0, "You and each ally within your Reach": 0, "The triggering creature": 1, "One or two creatures": 0 };
 check("how many creatures a Target line names", Object.entries(want).every(([k, n]) => TN(k) === n), Object.keys(want).map(k => [k, TN(k)]));
 

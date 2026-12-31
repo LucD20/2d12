@@ -1,6 +1,6 @@
 // foundry/to-test.md, n864-squares (v0.0.864): "Difficult and burning squares under a creature".
-// Setup: Drop Stonebind Grit on Ragde (level 1). In combat with an Orc Warrior, Earth Gate active. No window asks first in any step, and the targets stay.
-// Do: Cast Stonebind Grit on the orc and press its Effect's button.  Expect: The orc's square becomes Difficult Terrain (2 rounds).
+// Setup: Drop Stonebind on Ragde (level 1). In combat with an Orc Warrior, Earth Gate active. No window asks first in any step, and the targets stay.
+// Do: Cast Stonebind on the orc and press its Effect's button.  Expect: The orc's square becomes Difficult Terrain (2 rounds).
 // Do: Use Living Stone when a Strike would hit him and press its button.  Expect: Ragde's own square becomes Difficult Terrain.
 // Do: With the Fire Gate, get a Critical with Elemental Blast and press the button on its Critical row.
 // Expect: One square of the orc (the nearest to Ragde) becomes [HT: Turn] 2 Fi for 1 round.
@@ -11,7 +11,7 @@ import { mapTable, pageOf, check, needsEyes, done, pause, until, aim, endTurn } 
 const K = await mapTable();
 const MO = await K.mod("moment"), A = await K.mod("actions");
 const ragde = K.actor("Ragde (level 1)"), orc = K.actor("Orc Warrior"), ogre = K.actor("Ogre Chieftain");
-const grit = await K.drop(ragde, "Stonebind Grit"), o = (K.place(ragde, 5, 5), K.place(orc, 8, 5)); K.place(ogre, 8, 3);
+const grit = await K.drop(ragde, "Stonebind"), o = (K.place(ragde, 5, 5), K.place(orc, 8, 5)); K.place(ogre, 8, 3);
 await K.startFight([ragde, orc, ogre]); MO.registerMomentHooks();
 const gate = m => K.play(ragde, K.own(ragde, "Channel Elements", "action"), { opts: { mode: m } });
 const cardIn = list => list.find(m => m.getFlag("twod12", "action")), aimed = () => [...game.user.targets].map(t => t.name).join();
@@ -33,10 +33,10 @@ const press = async (msg, words) => {
   return K.scene.regions.filter(g => !had.has(g.id)).map(read);
 };
 
-// ---- Stonebind Grit
+// ---- Stonebind
 await gate("Earth Gate"); aim(ragde, orc);
 const stone = await press(cardIn((await K.play(ragde, grit)).msgs), /Difficult Terrain/);
-check("Stonebind Grit's button: the orc's square is Difficult Terrain, 2 rounds", stone.length === 1 && stone[0].cells === "8,5" && stone[0].difficult && stone[0].rounds === 2, stone);
+check("Stonebind's button: the orc's square is Difficult Terrain, 2 rounds", stone.length === 1 && stone[0].cells === "8,5" && stone[0].difficult && stone[0].rounds === 2, stone);
 
 // ---- Living Stone, when the orc's Strike would damage him
 await K.own(ragde, "Living Stone", "action").unsetFlag("twod12", "offer");

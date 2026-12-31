@@ -24,7 +24,7 @@ Columns: **today's sentence** (`sentence`, what the editor and the roll dialog's
 | Half-Blinded r1 | All creatures are at least Obscured to its sight. | All creatures are at least Obscured to its sight. Lasts until removed. | none (it works or does nothing, silently) | **proposal:** All creatures are at least Obscured to their sight. | as today |
 | Hindered r1 | Every Speed becomes floor(speed÷2), while it has no value. | Every Speed becomes floor(speed÷2), while it has no value. Decrease every Speed by 1 (times its value, minimum 1), while it has a value. Lasts until removed. | none (it works or does nothing, silently) | **proposal:** Every Speed is halved (rounded down), while it has no value. | as today |
 | Hindered r2 | Decrease every Speed by 1 (times its value, minimum 1), while it has a value. | (same card) | none (it works or does nothing, silently) | as today (v0.0.957: Hindered or Hindered X, Lucas 2026-12-23, added after the freeze) | as today |
-| Exhausted r1 | Lowers Resolve by 4 times its value (ignoring the 1/3 floor and Rally baseline); at 0 Resolve, triggers the 12-hour Mind Save and Sleep loop. | Lowers Resolve by 4 times its value (ignoring the 1/3 floor and Rally baseline); at 0 Resolve, triggers the 12-hour Mind Save and Sleep loop. Lasts until removed. | none (it works or does nothing, silently) | **proposal:** Their Resolve is 4 lower (times its value), even below the floor of a third; their Rally Points don't change. At 0 Resolve they make a Mind Save, and again every 12 hours, or fall asleep. | as today |
+| Exhausted r1 | Lowers Resolve by 3 times its value (ignoring the 1/3 floor and Rally baseline); at 0 Resolve, triggers the 12-hour Mind Save and Sleep loop. | Lowers Resolve by 3 times its value (ignoring the 1/3 floor and Rally baseline); at 0 Resolve, triggers the 12-hour Mind Save and Sleep loop. Lasts until removed. | none (it works or does nothing, silently) | **proposal:** Their Resolve is 3 lower (times its value), even below the floor of a third; their Rally Points don't change. At 0 Resolve they make a Mind Save, and again every 12 hours, or fall asleep. | as today |
 | Immobilized r1 | Every Speed becomes 0. | Every Speed becomes 0. Can't use [Move] or Safe Movement Actions (except Break Free); Can't willingly move. Hard to move: unrolled Forced Movement fails; rolled or Save Actions must beat this effect's Action DC; Break Free removes it. Offers Break Free in the Situational tab while this effect lasts (an Action the creature has). Lasts until removed. | none (it works or does nothing, silently) | as today (renames only) | as today |
 | Immobilized r2 | Can't use [Move] or Safe Movement Actions (except Break Free); Can't willingly move. | (same card) | none (it works or does nothing, silently) | **proposal:** Two rules. They can't use [Move] Actions or Evade, except Break Free. · They can't willingly move. | **proposal:** blocked: "Immobilized: they can't use [Move] Actions or Evade" |
 | Immobilized r3 | Hard to move: unrolled Forced Movement fails; rolled or Save Actions must beat this effect's Action DC; Break Free removes it. | (same card) | none (it works or does nothing, silently) | **proposal:** They are hard to move: unrolled Forced Movement fails; rolled or Save Actions must beat this effect's Action DC; Break Free removes it. | as today |
@@ -105,7 +105,6 @@ Columns: **today's sentence** (`sentence`, what the editor and the roll dialog's
 | Born to the Weight r1 | Bulky doesn't apply to them. | Bulky doesn't apply to them. Lasts until removed. | none (it works or does nothing, silently) | as today (v0.0.978: the Dwarf's own rule, Lucas 2026-12-24) |
 | Maximilian Harness r1 | Its Fists gain the property Needs no free hand. | Its Fists gain the property Needs no free hand. Its Fists don't have the property Non-threatening. Lasts until removed. | none (it works or does nothing, silently) | **proposal:** Their Fists gain the property Needs no free hand. | as today |
 | Maximilian Harness r2 | Its Fists don't have the property Non-threatening. | (same card) | none (it works or does nothing, silently) | **proposal:** Their Fists don't have the property Non-threatening. | as today |
-| Milanese Harness r1 | No enemy can move through their space, even while they're Bloodied. | No enemy can move through their space, even while they're Bloodied. Lasts until removed. | none (it works or does nothing, silently) | as today (v0.0.793: the armor pass's 17 armors, Lucas 2026-12-14) | as today |
 | Reiver's Jack r1 | Noisy doesn't apply to them. | Noisy doesn't apply to them. Rolls against them with Seek or Point Out: 1 Bane. Lasts until removed. | none (it works or does nothing, silently) | as today (v0.0.793: the armor pass's 17 armors, Lucas 2026-12-14) | as today |
 | Reiver's Jack r2 | Rolls against them with Seek or Point Out: 1 Bane. | (same card) | n/a chip: when its terms don't hold | as today (v0.0.793: the armor pass's 17 armors, Lucas 2026-12-14) | as today |
 | Drifting r1 | Can move through other creatures' spaces without Collision; Moving through creatures' spaces is not Difficult Terrain. | Can move through other creatures' spaces without Collision; Moving through creatures' spaces is not Difficult Terrain. Lasts until removed. | none (it works or does nothing, silently) | **proposal:** They can move through other creatures' spaces without Collision, and those spaces aren't Difficult Terrain for them. | as today |
@@ -116,7 +115,7 @@ Columns: **today's sentence** (`sentence`, what the editor and the roll dialog's
 | Climb r2 | Their Climb is Favored. | (same card) | n/a chip: only their Climb | as today (v0.0.791: added after the freeze, Lucas 2026-12-16) | as today |
 | Natural Armor (Cloth) r1 | Counts as wearing Cloth. | Counts as wearing Cloth. Lasts until removed. | none (it works or does nothing, silently) | **proposal:** They count as wearing Cloth. | as today |
 | Natural Armor (Leather) r1 | Counts as wearing Leather. | Counts as wearing Leather. Lasts until removed. | none (it works or does nothing, silently) | **proposal:** They count as wearing Leather. | as today |
-| Stonebind Grit r1 | -1 penalty to Steadiness (times its value). | -1 penalty to Steadiness (times its value). Lasts 1 round. | none (it works or does nothing, silently) | as today (v0.1.3: "times its value" is said) | as today |
+| Stonebind r1 | -1 penalty to Steadiness (times its value). | -1 penalty to Steadiness (times its value). Lasts 1 round. | none (it works or does nothing, silently) | as today (v0.1.3: "times its value" is said) | as today |
 | Natural Armor (Mail) r1 | Counts as wearing Mail. | Counts as wearing Mail. Lasts until removed. | none (it works or does nothing, silently) | **proposal:** They count as wearing Mail. | as today |
 | Natural Armor (Scale) r1 | Counts as wearing Scale. | Counts as wearing Scale. Lasts until removed. | none (it works or does nothing, silently) | **proposal:** They count as wearing Scale. | as today |
 | Natural Armor (Plate) r1 | Counts as wearing Plate. | Counts as wearing Plate. Lasts until removed. | none (it works or does nothing, silently) | **proposal:** They count as wearing Plate. | as today |
@@ -162,7 +161,7 @@ Columns: **today's sentence** (`sentence`, what the editor and the roll dialog's
 | Weapon Infusion (Reach) r2 | Their [Power] [Strike] Actions gain [Melee] and lose [Ranged]. | (same card) | none (it works or does nothing, silently) | as today (v0.0.875: added after the freeze, E7) | as today |
 | Weapon Infusion (Reach) r3 | Adds to [Power] [Strike] Actions: Weapon Infusion (Reach): Distance 2 sq., [Melee] instead of [Ranged]. | (same card) | none (it works or does nothing, silently) | as today (v0.0.881: the changed card says so) | as today |
 | Crooked Step (Stumble) r1 | -1 penalty to every Speed for their [Move] Actions. | -1 penalty to every Speed for their [Move] Actions. Lasts until the end of their turn, or until they have used a [Move] Action (it lasts through that Action). | none (it works or does nothing, silently) | as today (v0.0.876: added after the freeze, E9) | as today |
-| Borrowed Pace (Pace) r1 | +1 bonus to every Speed (Support), while Goblin A is faster than them. | +1 bonus to every Speed (Support), while Goblin A is faster than them. Lasts 2 rounds, or until Nari goes Down, becomes Bloodied or becomes Strained. | none (it works or does nothing, silently) | as today (v0.0.879: added after the freeze, E10) | as today |
+| Borrowed Pace (Pace) r1 | +1 bonus to every Speed (Support), while Goblin A is faster than them. | +1 bonus to every Speed (Support), while Goblin A is faster than them. Lasts 2 rounds, or until Nari goes Down or becomes Strained. | none (it works or does nothing, silently) | as today (v0.0.879: added after the freeze, E10) | as today |
 | Hammer Then Beak (Attacks) r1 | Can use Basic Attack once for 0 AP, its damage Blunt, with the weapon of the Action that applied this effect (waits on HUD). | Can use Basic Attack once for 0 AP, its damage Blunt, with the weapon of the Action that applied this effect (waits on HUD). Lasts until the end of their turn. | none (it works or does nothing, silently) | **proposal:** They can use Basic Attack once for 0 AP, its damage Blunt, with the weapon of the Action that applied this effect. | as today |
 | Hammer Then Beak (Attacks) r2 | Can use Basic Attack once for 0 AP, its damage Pierce, with the weapon of the Action that applied this effect (waits on HUD). | Can use Basic Attack once for 0 AP, its damage Pierce, with the weapon of the Action that applied this effect (waits on HUD). Lasts until the end of their turn. | none (it works or does nothing, silently) | **proposal:** They can use Basic Attack once for 0 AP, its damage Pierce, with the weapon of the Action that applied this effect. | as today |
 | Through the Press r1 | Charge needs only 2 squares and can pass through Difficult Terrain (at its usual cost). | Charge needs only 2 squares and can pass through Difficult Terrain (at its usual cost). Adds to Basic Attack, used from their Charge: On Tier 2 or 3, the target is Pushed 1. Their Basic Attack, used from their Charge, on its Bloodied line: On Tier 3, the target is Prone. Lasts until removed. | none (it works or does nothing, silently) | as today (v0.0.877: added after the freeze, E11) | as today |
@@ -180,10 +179,10 @@ Columns: **today's sentence** (`sentence`, what the editor and the roll dialog's
 | Earth Uppercut r1 | This Action's roll ignores Low cover. | This Action's roll ignores Low cover. | none (it works or does nothing, silently) | as today (v0.1.31: a new Action's Effect, added after the freeze) | as today |
 | Hearthward (Boon) r1 | Their Saves: 1 Boon (Support). | Their Saves: 1 Boon (Support). | none (it works or does nothing, silently) | as today (v0.1.31: a new Action's Effect, added after the freeze) | as today |
 | Cutting Feint (Bane) r1 | Their [Strike] Actions against Nari: 1 Bane (Pressure) (on Nari's line only). | Their [Strike] Actions against Nari: 1 Bane (Pressure) (on Nari's line only). | none (it works or does nothing, silently) | as today (v0.1.31: a new Action's Effect, added after the freeze) | as today |
-| Iron Grit (Boon) r1 | Their [Strike] Actions: 1 Boon. | Their [Strike] Actions: 1 Boon. | none (it works or does nothing, silently) | as today (v0.1.31: a new Action's Effect, added after the freeze) | as today |
+| Iron Nerve (Boon) r1 | Their [Strike] Actions: 1 Boon. | Their [Strike] Actions: 1 Boon. | none (it works or does nothing, silently) | as today (v0.1.31: a new Action's Effect, added after the freeze) | as today |
 | Cutting Feint r1 | Feint can roll the Signature Modifier instead, against a Defense the Action lists (the user chooses). | Feint can roll the Signature Modifier instead, against a Defense the Action lists (the user chooses). | none (it works or does nothing, silently) | as today (v0.1.31: a new Action's Effect, added after the freeze) | as today |
 | Cutting Feint r2 | When they roll a Tier 2 or 3 on Feint: that creature gains Cutting Feint (Bane). | When they roll a Tier 2 or 3 on Feint: that creature gains Cutting Feint (Bane). | none (it works or does nothing, silently) | as today (v0.1.31: a new Action's Effect, added after the freeze) | as today |
-| Iron Grit r1 | After they use Shake Off, Break Free or Stand: they gain Iron Grit (Boon). | After they use Shake Off, Break Free or Stand: they gain Iron Grit (Boon). | none (it works or does nothing, silently) | as today (v0.1.31: a new Action's Effect, added after the freeze) | as today |
+| Iron Nerve r1 | After they use Shake Off, Break Free or Stand: they gain Iron Nerve (Boon). | After they use Shake Off, Break Free or Stand: they gain Iron Nerve (Boon). | none (it works or does nothing, silently) | as today (v0.1.31: a new Action's Effect, added after the freeze) | as today |
 | Hearthward (Boon) r2 | They have the Action Hearth's Warmth while this effect lasts. | They have the Action Hearth's Warmth while this effect lasts. | none (it works or does nothing, silently) | as today (v0.1.31: a new Action's Effect, added after the freeze) | as today |
 | Stone Aegis r1 | +2 bonus to Steadiness. | +2 bonus to Steadiness. | none (it works or does nothing, silently) | as today (v0.1.34: a new Action's Effect, added after the freeze) | as today |
 | Frays of Sleep r1 | Their [Strike] Actions deal 3 less damage (not below 0). | Their [Strike] Actions deal 3 less damage (not below 0). | none (it works or does nothing, silently) | as today (v0.1.31: a new Action's Effect, added after the freeze) | as today |
@@ -274,7 +273,7 @@ Today's sentence is the part alone (`endsSentence`); today's hover is its Ends r
 | Heat Shimmer · recast | Lasts until removed. | — | as today (v0.1.31: placed again, the earlier one ends) |
 | Living Stone (Earth Gate) · time | Lasts until EoE. | EoE | as today (v0.0.786: added after the freeze, Lucas 2026-12-15) |
 | Fire Gate · time | Lasts until EoE. | EoE | as today (v0.0.862: added after the freeze, Party 1's automation) |
-| Stonebind Grit · time | Lasts 1 round. | 1 round | as today (v0.0.862: added after the freeze, Party 1's automation) |
+| Stonebind · time | Lasts 1 round. | 1 round | as today (v0.0.862: added after the freeze, Party 1's automation) |
 | Mind Needle (Exposed) · time | Lasts until the end of their turn. | EoT | as today (v0.0.863: added after the freeze, E1 to E3) |
 | Reach Spell · time | Lasts until the end of their turn. | EoT | as today (v0.0.875: added after the freeze, E7) |
 | Weapon Infusion (Reach) · time | Lasts until the end of their turn. | EoT | as today (v0.0.875: added after the freeze, E7) |
@@ -286,9 +285,9 @@ Today's sentence is the part alone (`endsSentence`); today's hover is its Ends r
 | Weapon Infusion (Thrown) · action | Lasts until they have used a [Power, Strike] Action (it lasts through that Action). | a [Power, Strike] Action | as today (v0.0.875: added after the freeze, E7) |
 | Crooked Step (Stumble) · time | Lasts until the end of their turn. | EoT | as today (v0.0.876: added after the freeze, E9) |
 | Borrowed Pace · time | Lasts 2 rounds. | 2 rounds | as today (v0.0.879: added after the freeze, E10) |
-| Borrowed Pace · down / originState | Lasts until Nari goes Down, becomes Bloodied or becomes Strained. | Nari (Down / Bloodied / Strained) | as today (v0.0.879: added after the freeze, E10) |
+| Borrowed Pace · down / originState | Lasts until Nari goes Down or becomes Strained. | Nari (Down / Strained) | as today (v0.0.879: added after the freeze, E10) |
 | Borrowed Pace (Pace) · time | Lasts 2 rounds. | 2 rounds | as today (v0.0.879: added after the freeze, E10) |
-| Borrowed Pace (Pace) · down / originState | Lasts until Nari goes Down, becomes Bloodied or becomes Strained. | Nari (Down / Bloodied / Strained) | as today (v0.0.879: added after the freeze, E10) |
+| Borrowed Pace (Pace) · down / originState | Lasts until Nari goes Down or becomes Strained. | Nari (Down / Strained) | as today (v0.0.879: added after the freeze, E10) |
 | Hammer Then Beak (Attacks) · time | Lasts until the end of their turn. | EoT | as today (v0.0.880: added after the freeze, Hammer Then Beak) |
 | Follow-Through (Boon) · time | Lasts until the end of their turn. | end of their turn | as today (v0.0.936: added after the freeze, the Weaponmaster) |
 | Follow-Through (Boon) · action | Lasts until they have used a [Weapon, Strike] Action (it lasts through that Action). | after a [Weapon, Strike] Action | as today (v0.0.936: added after the freeze, the Weaponmaster) |
@@ -297,32 +296,32 @@ Today's sentence is the part alone (`endsSentence`); today's hover is its Ends r
 | Ash Catches · save | Lasts until a Save with the better of Body / Instinct (DC 13) with Shake Off (1 AP) ends it. | Body / Instinct, DC 13, Shake Off | as today (v0.0.887: the Acolyte's spells, added after the freeze) |
 | Anointed in Ash · time | Lasts until the end of their turn. | EoT | as today (v0.0.887: the Acolyte's spells, added after the freeze) |
 | Briar Snare · time | Lasts 1 round. | 1 round | as today (v0.1.31: a new Action's Effect, added after the freeze) |
-| Briar Snare · down / originState | Lasts until Nari goes Down, becomes Bloodied or becomes Strained. | until Nari goes Down, becomes Bloodied or becomes Strained | as today (v0.1.31: a new Action's Effect, added after the freeze) |
+| Briar Snare · down / originState | Lasts until Nari goes Down or becomes Strained. | until Nari goes Down or becomes Strained | as today (v0.1.31: a new Action's Effect, added after the freeze) |
 | Briar Snare · recast | Lasts until removed. | until removed | as today (v0.1.31: a new Action's Effect, added after the freeze) |
 | Brittle Frost (Tier 1) · time | Lasts 2 rounds. | 2 rounds | as today (v0.1.31: a new Action's Effect, added after the freeze) |
-| Brittle Frost (Tier 1) · down / originState | Lasts until Nari goes Down, becomes Bloodied or becomes Strained. | until Nari goes Down, becomes Bloodied or becomes Strained | as today (v0.1.31: a new Action's Effect, added after the freeze) |
+| Brittle Frost (Tier 1) · down / originState | Lasts until Nari goes Down or becomes Strained. | until Nari goes Down or becomes Strained | as today (v0.1.31: a new Action's Effect, added after the freeze) |
 | Brittle Frost (Tier 2) · time | Lasts 2 rounds. | 2 rounds | as today (v0.1.31: a new Action's Effect, added after the freeze) |
-| Brittle Frost (Tier 2) · down / originState | Lasts until Nari goes Down, becomes Bloodied or becomes Strained. | until Nari goes Down, becomes Bloodied or becomes Strained | as today (v0.1.31: a new Action's Effect, added after the freeze) |
+| Brittle Frost (Tier 2) · down / originState | Lasts until Nari goes Down or becomes Strained. | until Nari goes Down or becomes Strained | as today (v0.1.31: a new Action's Effect, added after the freeze) |
 | Flash Flood · time | Lasts 2 rounds. | 2 rounds | as today (v0.1.31: a new Action's Effect, added after the freeze) |
 | Flash Flood · recast | Lasts until removed. | until removed | as today (v0.1.31: a new Action's Effect, added after the freeze) |
 | Hollow Siphon · time | Lasts 2 rounds. | 2 rounds | as today (v0.1.31: a new Action's Effect, added after the freeze) |
-| Hollow Siphon · down / originState | Lasts until Nari goes Down, becomes Bloodied or becomes Strained. | until Nari goes Down, becomes Bloodied or becomes Strained | as today (v0.1.31: a new Action's Effect, added after the freeze) |
+| Hollow Siphon · down / originState | Lasts until Nari goes Down or becomes Strained. | until Nari goes Down or becomes Strained | as today (v0.1.31: a new Action's Effect, added after the freeze) |
 | Root Anchor (Guard) · time | Lasts 1 round. | 1 round | as today (v0.1.31: a new Action's Effect, added after the freeze) |
 | Root Anchor (Guard) · higherGuard | Lasts until they gain a higher Guard. | until they gain a higher Guard | as today (v0.1.31: a new Action's Effect, added after the freeze) |
 | Root Anchor · time | Lasts 1 round. | 1 round | as today (v0.1.31: a new Action's Effect, added after the freeze) |
-| Root Anchor · down / originState | Lasts until Nari goes Down, becomes Bloodied or becomes Strained. | until Nari goes Down, becomes Bloodied or becomes Strained | as today (v0.1.31: a new Action's Effect, added after the freeze) |
+| Root Anchor · down / originState | Lasts until Nari goes Down or becomes Strained. | until Nari goes Down or becomes Strained | as today (v0.1.31: a new Action's Effect, added after the freeze) |
 | Slipstream · time | Lasts 1 round. | 1 round | as today (v0.1.31: a new Action's Effect, added after the freeze) |
-| Slipstream · down / originState | Lasts until Nari goes Down, becomes Bloodied or becomes Strained. | until Nari goes Down, becomes Bloodied or becomes Strained | as today (v0.1.31: a new Action's Effect, added after the freeze) |
+| Slipstream · down / originState | Lasts until Nari goes Down or becomes Strained. | until Nari goes Down or becomes Strained | as today (v0.1.31: a new Action's Effect, added after the freeze) |
 | Slipstream · recast | Lasts until removed. | until removed | as today (v0.1.31: a new Action's Effect, added after the freeze) |
 | Wind Ward · time | Lasts 1 round. | 1 round | as today (v0.1.31: a new Action's Effect, added after the freeze) |
-| Wind Ward · down / originState | Lasts until Nari goes Down, becomes Bloodied or becomes Strained. | until Nari goes Down, becomes Bloodied or becomes Strained | as today (v0.1.31: a new Action's Effect, added after the freeze) |
+| Wind Ward · down / originState | Lasts until Nari goes Down or becomes Strained. | until Nari goes Down or becomes Strained | as today (v0.1.31: a new Action's Effect, added after the freeze) |
 | Hearthward · time | Lasts 1 round. | 1 round | as today (v0.1.31: a new Action's Effect, added after the freeze) |
 | Hearthward · recast | Lasts until removed. | until removed | as today (v0.1.31: a new Action's Effect, added after the freeze) |
 | Veiled Cast · time | Lasts until the end of their turn. | until the end of their turn | as today (v0.1.31: a new Action's Effect, added after the freeze) |
 | Veiled Cast · action | Lasts until they use a [Spell] Action. | until they use a [Spell] Action | as today (v0.1.31: a new Action's Effect, added after the freeze) |
 | Cutting Feint (Bane) · time | Lasts 1 round. | 1 round | as today (v0.1.31: a new Action's Effect, added after the freeze) |
-| Iron Grit (Boon) · time | Lasts until the end of their turn. | until the end of their turn | as today (v0.1.31: a new Action's Effect, added after the freeze) |
-| Iron Grit (Boon) · action | Lasts until they use a [Strike] Action. | until they use a [Strike] Action | as today (v0.1.31: a new Action's Effect, added after the freeze) |
+| Iron Nerve (Boon) · time | Lasts until the end of their turn. | until the end of their turn | as today (v0.1.31: a new Action's Effect, added after the freeze) |
+| Iron Nerve (Boon) · action | Lasts until they use a [Strike] Action. | until they use a [Strike] Action | as today (v0.1.31: a new Action's Effect, added after the freeze) |
 | Cutting Feint (Bane) · action | Lasts until they use a [Strike] Action whose targets include Nari. | until they use a [Strike] Action whose targets include Nari | as today (v0.1.31: a new Action's Effect, added after the freeze) |
 | Stone Aegis · answeredActionOver | Lasts until the Action it answered is over. | until the Action it answered is over | as today (v0.1.34: a new Action's Effect, added after the freeze) |
 | Crooked Step · time | Lasts 2 rounds. | 2 rounds | as today (v0.1.31: a new Action's Effect, added after the freeze) |
@@ -333,19 +332,19 @@ Today's sentence is the part alone (`endsSentence`); today's hover is its Ends r
 | Frays of Sleep (No Evade) · time | Lasts 2 rounds. | 2 rounds | as today (v0.1.31: a new Action's Effect, added after the freeze) |
 | Thrown Off (Banes) · answeredActionOver | Lasts until the Action it answered is over. | until the Action it answered is over | as today (v0.1.31: a new Action's Effect, added after the freeze) |
 | Thrown Off (Banes) · time | Lasts until the end of their turn. | until the end of their turn | as today (v0.1.31: a new Action's Effect, added after the freeze) |
-| Camp Alarm · time | Lasts until Nari completes a Sleep. | until Nari completes a Sleep | as today (v0.1.58: a new Action's Effect, added after the freeze) |
-| Ember Hearth · time | Lasts until Nari completes a Sleep. | until Nari completes a Sleep | as today (v0.1.58: a new Action's Effect, added after the freeze) |
-| Tide's Breath · time | Lasts 1 hour. | 1 hour | as today (v0.1.58: a new Action's Effect, added after the freeze) |
-| Thistledown · time | Lasts 1 hour. | 1 hour | as today (v0.1.58: a new Action's Effect, added after the freeze) |
-| Lodestone Anchor · time | Lasts 1 hour. | 1 hour | as today (v0.1.58: a new Action's Effect, added after the freeze) |
-| Briar-Weave · time | Lasts until Nari completes a Sleep. | until Nari completes a Sleep | as today (v0.1.58: a new Action's Effect, added after the freeze) |
-| Waymark · time | Lasts until Nari completes a Sleep. | until Nari completes a Sleep | as today (v0.1.58: a new Action's Effect, added after the freeze) |
-| Shadow-Curtain · time | Lasts until Nari completes a Sleep. | until Nari completes a Sleep | as today (v0.1.58: a new Action's Effect, added after the freeze) |
-| Phantom Prop · time | Lasts 1 hour. | 1 hour | as today (v0.1.58: a new Action's Effect, added after the freeze) |
-| Makeshift Gear · time | Lasts 1 hour. | 1 hour | as today (v0.1.58: a new Action's Effect, added after the freeze) |
-| Light-Stone · time | Lasts until Nari completes a Sleep. | until Nari completes a Sleep | as today (v0.1.58: a new Action's Effect, added after the freeze) |
-| Resin & Slick · time | Lasts 1 hour. | 1 hour | as today (v0.1.58: a new Action's Effect, added after the freeze) |
-| Mind-Slate · time | Lasts until Nari completes a Sleep. | until Nari completes a Sleep | as today (v0.1.58: a new Action's Effect, added after the freeze) |
+| Camp Alarm · time | Lasts until Nari completes a Sleep. | until Nari completes a Sleep | as today (v0.1.59: a new Action's Effect, added after the freeze) |
+| Ember Hearth · time | Lasts until Nari completes a Sleep. | until Nari completes a Sleep | as today (v0.1.59: a new Action's Effect, added after the freeze) |
+| Tide's Breath · time | Lasts 1 hour. | 1 hour | as today (v0.1.59: a new Action's Effect, added after the freeze) |
+| Thistledown · time | Lasts 1 hour. | 1 hour | as today (v0.1.59: a new Action's Effect, added after the freeze) |
+| Lodestone Anchor · time | Lasts 1 hour. | 1 hour | as today (v0.1.59: a new Action's Effect, added after the freeze) |
+| Briar-Weave · time | Lasts until Nari completes a Sleep. | until Nari completes a Sleep | as today (v0.1.59: a new Action's Effect, added after the freeze) |
+| Waymark · time | Lasts until Nari completes a Sleep. | until Nari completes a Sleep | as today (v0.1.59: a new Action's Effect, added after the freeze) |
+| Shadow-Curtain · time | Lasts until Nari completes a Sleep. | until Nari completes a Sleep | as today (v0.1.59: a new Action's Effect, added after the freeze) |
+| Phantom Prop · time | Lasts 1 hour. | 1 hour | as today (v0.1.59: a new Action's Effect, added after the freeze) |
+| Makeshift Gear · time | Lasts 1 hour. | 1 hour | as today (v0.1.59: a new Action's Effect, added after the freeze) |
+| Light-Stone · time | Lasts until Nari completes a Sleep. | until Nari completes a Sleep | as today (v0.1.59: a new Action's Effect, added after the freeze) |
+| Resin & Slick · time | Lasts 1 hour. | 1 hour | as today (v0.1.59: a new Action's Effect, added after the freeze) |
+| Mind-Slate · time | Lasts until Nari completes a Sleep. | until Nari completes a Sleep | as today (v0.1.59: a new Action's Effect, added after the freeze) |
 | Thrown Off (Banes) · action | Lasts until they use an Action. | until they use an Action | as today (v0.1.31: a new Action's Effect, added after the freeze) |
 
 ## 3. Zone rows (11 on 8 Zones)

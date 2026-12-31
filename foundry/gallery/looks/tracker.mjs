@@ -18,12 +18,15 @@ globalThis.game = { settings: { get: (n, k) => { if (k.startsWith("group_")) thr
   user: { id: "u", isGM: GM, isActiveGM: GM, targets: new Set([{ id: "tg" }]) }, socket: { on() {}, emit() {} }, i18n: { localize: s => s } };
 globalThis.fromUuidSync = () => null;
 
+const HB = await import("../../twod12/module/healthboxes.mjs");
+// a sample's Health from its Vigor and Resolve [left, whole]: a third of each in Grit, as data.mjs has it
+const sheetHealth = ([v, vm], [r, rm]) => { const b = HB.gritSplit(vm, rm), l = HB.boxesLeft({ v: b.vigor, r: b.resolve, g: b.grit }, vm - v, rm - r); return { bdt: b.vigor, mdt: b.resolve, grit: b.grit, pool: vm + rm, vigorLeft: l.v, resolveLeft: l.r, gritLeft: l.g }; };
 const fx = (...names) => names.map(n => ({ id: n, name: n[0].toUpperCase() + n.slice(1), img: `${IC}${n}.svg`, isTemporary: true, flags: {} }));
 const mk = (id, name, img, init, side, v, r, ap, o = {}) => {
   const flags = { ap, init: o.squad ? { squad: "g1" } : {}, ...(o.frozen ? { frozen: true } : {}) };
   const token = { id: `t${id}`, disposition: side, name, texture: { src: `${A}${img}` }, object: { isOwner: GM || side === 1, isTargeted: false, center: { x: 0, y: 0 }, visible: true, control: () => note("select", id), setTarget: () => note("target", id), _onHoverIn() { this._hover = true; }, _onHoverOut() { this._hover = false; } } };
   const actor = { id: `a${id}`, uuid: `a${id}`, name, type: side === 1 ? "character" : "npc", hasPlayerOwner: side === 1, effects: [], appliedEffects: [], temporaryEffects: fx(...(o.fx ?? [])), statuses: new Set(), items: [], flags: {}, getFlag: () => undefined, sheet: { render: () => note("sheet", id) },
-    system: { role: o.max === 3 ? "minion" : "standard", cv: o.max === 3 ? 30 : 100, apPerTurn: o.max ?? 0, speed: 5, pool: v[1] + r[1], bdt: v[1], mdt: r[1], vigorLeft: v[0], resolveLeft: r[0], damage: {}, atZero: !!o.dead } };
+    system: { role: o.max === 3 ? "minion" : "standard", cv: o.max === 3 ? 30 : 100, apPerTurn: o.max ?? 0, speed: 5, isMinion: o.max === 3, ...(o.max === 3 ? { bdt: v[1], mdt: r[1], pool: v[1] + r[1], vigorLeft: v[0], resolveLeft: r[0], grit: 0, gritLeft: 0 } : sheetHealth(v, r)), damage: {}, atZero: !!o.dead } };
   const c = { id, name, img: `${A}${img}`, initiative: init, tokenId: `t${id}`, actorId: `a${id}`, token, actor, hidden: !!o.hidden, isDefeated: !!o.dead, defeated: !!o.dead, isOwner: GM || o.mine, flags: { twod12: flags },
     getFlag: (n, k) => flags[k], setFlag: async (n, k, x) => { flags[k] = x; note("flag", id, k, x); fire("updateCombatant", c, {}); }, unsetFlag: async (n, k) => { delete flags[k]; }, update: async d => { note("update", id, JSON.stringify(d)); for (const [k, x] of Object.entries(d)) if (k.startsWith("flags.twod12.")) flags[k.slice(13)] = x; else c[k] = x; fire("updateCombatant", c, {}); } };
   token.actor = actor; token.combatant = c; return c;

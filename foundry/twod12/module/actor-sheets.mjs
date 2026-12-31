@@ -1,4 +1,5 @@
 // The character and NPC sheets.
+import { boxesOf, boxTyped, leftOf } from "./healthboxes.mjs";
 import { prereqLine } from "./talents.mjs";
 import { escalationModel, grantBadges } from "./escblock.mjs";
 
@@ -416,8 +417,8 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // Conditions: from damage first, then the effects with their duration.
     const conditions = [];
     // v0.0.253 (Lucas): the chips' tooltip is a hover card (the name and duration, a short description, the controls in small)
-    if (s.bloodied && !s.handStates) conditions.push({ name: "Bloodied", img: "icons/svg/blood.svg", dur: "from damage", tip: fxTipHtml({ name: "Bloodied", dur: "from damage", text: "Your Vigor damage is at or past your Vigor. Your Steadiness is lowered by 1, and any creature can pass through your space (it is Difficult Terrain for them, and they can't end their movement there).", controls: "It ends when the damage drops below the threshold." }) });
-    if (s.strained && !s.handStates) conditions.push({ name: "Strained", img: "icons/svg/daze.svg", dur: "from damage", tip: fxTipHtml({ name: "Strained", dur: "from damage", text: "Your Resolve damage is at or past your Resolve. Your Speed is lowered by 1 (to a minimum of 1).", controls: "It ends when the damage drops below the threshold." }) });
+    if (s.bloodied && !s.handStates) conditions.push({ name: "Bloodied", img: "icons/svg/blood.svg", dur: "from damage", tip: fxTipHtml({ name: "Bloodied", dur: "from damage", text: "Your Vigor is at 0. Your Steadiness is lowered by 1.", controls: "It ends when the damage drops below the threshold." }) });
+    if (s.strained && !s.handStates) conditions.push({ name: "Strained", img: "icons/svg/daze.svg", dur: "from damage", tip: fxTipHtml({ name: "Strained", dur: "from damage", text: "Your Resolve is at 0. Your Speed is lowered by 1 (to a minimum of 1).", controls: "It ends when the damage drops below the threshold." }) });
     // The Effects tab (v0.0.134): a status (a condition) is a chip; any other applied effect is a row with what it does and where it came from.
     // Pack 4 (v0.0.608): sort after populating conditions so linkedTo children actually sit right after their parent, and expose valued for -/+ controls.
     const fxEffects = [];
@@ -781,6 +782,18 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       const cur = this.actor.system.damage[key] ?? 0;
       await this.actor.update({ [`system.damage.${key}`]: Math.max(0, cur + step) });
     };
+    // the trial of 2026-12-31: the three bars in one frame (healthshape.mjs, .hs-hit): a step heals (Grit first) or is damage of that bar's type
+    const step = (ev, sign) => {
+      const hit = ev.target.closest?.("twod12-health .hs-hit");
+      if (!hit || (sign < 0 && hit.dataset.action)) return;
+      ev.preventDefault();
+      if (!this.isEditable) return;
+      const s = this.actor.system, next = boxTyped(`${sign < 0 ? "+" : "-"}${ev.ctrlKey || ev.metaKey ? 5 : 1}`, boxesOf(s), s.damage, hit.dataset.pool, { nonlethal: ev.shiftKey });
+      if (next) this.actor.update({ "system.damage": next });
+    };
+    const hp = this.element.querySelector(".ps2-l.hp");
+    hp?.addEventListener("click", ev => step(ev, -1));
+    hp?.addEventListener("contextmenu", ev => step(ev, 1));
     // v0.0.442 (Lucas on v0.0.441: "the Resolve and Vigor bar need a bigger click area"): the small sheet's whole gauge (its word, its track and the
     // room around it) is the click area; its numbers still open the edit
     this.element.querySelectorAll(".np-track[data-pool], .np-gauge[data-pool]").forEach(t => {
@@ -1204,11 +1217,11 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   static async hpEdit(event, target) {
     const pool = target.dataset.pool, s = this.actor.system, d = s.damage;
     const L = pool === "body" ? "bodyLethal" : "mindLethal", N = pool === "body" ? "bodyNonlethal" : "mindNonlethal";
-    const max = pool === "body" ? (s.bdt ?? 0) : (s.mdt ?? 0);
+    const max = pool === "body" ? (s.bdt ?? 0) : (s.mdt ?? 0), left = () => { const l = leftOf(boxesOf(s), { ...d, [L]: v.l, [N]: v.n }); return pool === "body" ? l.v : l.r; };
     // v0.0.289 (PACK SHEET): the system's window (no DialogV2)
     const { pickWith } = await import("./pickwindow.mjs"), label = pool === "body" ? "Vigor" : "Resolve", v = { l: d[L], n: d[N] };
     const res = await pickWith({ title: `${label}: ${this.actor.name}`, input: (f, val) => { v[f] = Math.max(0, Math.trunc(Number(val)) || 0); }, result: () => v,
-      model: () => ({ name: `${label} (${max - (v.l + v.n)} / ${max})`, sub: `${this.actor.name} · Damage taken`, icon: "fa-heart-crack", confirm: "Save",
+      model: () => ({ name: `${label} damage`, sub: `${this.actor.name} · ${label} ${left()} of ${max} left`, icon: "fa-heart-crack", confirm: "Save",
         sections: [{ title: "", html: `<div class="pw-nums"><label>Lethal <input type="number" min="0" data-field="l" value="${v.l}"></label><label>Nonlethal <input type="number" min="0" data-field="n" value="${v.n}"></label></div>` }] }) });
     if (res) await this.actor.update({ [`system.damage.${L}`]: Math.max(0, res.l), [`system.damage.${N}`]: Math.max(0, res.n) });
   }

@@ -1,4 +1,4 @@
-// foundry/tested-by-code.md, n1056-out-of-combat-spells (v0.1.58): the 14 Out-of-Combat Spells are cast from the sheet outside an encounter.
+// foundry/tested-by-code.md, n1056-out-of-combat-spells (v0.1.59): the 14 Out-of-Combat Spells are cast from the sheet outside an encounter.
 import { bench, check, done, pause, F } from "./_x-d.mjs";
 const T = await bench(), K = T.K, SL = await K.mod("sleep"), FX = await K.mod("effects"), RQ = await K.mod("rulequery"), FR = await K.mod("fxrules"), AR = await K.mod("actionrows"), IN = await K.mod("inline"), CM = await K.mod("cardmodel");
 const spells = K.raw.actions.filter(a => a.system?.castingTime), kae = K.actor("Kaela (level 2)"), tir = K.actor("Tirza (level 2)"), rag = K.actor("Ragde (level 2)"), orc = K.actor("Orc Warrior");

@@ -32,9 +32,9 @@ Exhausted always has a value, such as **Exhausted 2**. While you are Exhausted:
 
 - Your Speed is reduced by the value (to a minimum of 1).
 - All your [[Rolls]] take as many **Banes** as the value.
-- Your Resolve is reduced by 4 times the value.
+- Your Resolve is reduced by 3 times the value.
 
-A lower Resolve lowers your Health Pool, but not your Rally Points: they use your Health Pool as if you weren't Exhausted. The [[Health Pool|floor]] of a third doesn't apply to it.
+A lower Resolve lowers your Health Pool, but not your Rally Points: they use your Health Pool as if you weren't Exhausted. Your Grit doesn't change, and the [[Health Pool|floor]] of a third doesn't apply. A Resolve lowered to 0 this way makes you [[Strained]], with no [[Breaking Point]].
 
 Completing a [[Sleep]] lowers the value by 2.
 

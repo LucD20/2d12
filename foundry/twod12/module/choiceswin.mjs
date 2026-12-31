@@ -7,6 +7,7 @@
 //   After, every choice is text or a see-only row and the footer says so once, with Close. The GM can still correct the folk's choices and its
 //   feature, by the Folk window's own locks (folkwindow.mjs folkLockReason, folkFeatureLock): then the Folk step keeps its buttons and Save folk.
 //   A level above 1 is see-only: level-ups stay in the class window (Lucas: "Leave as is for now"), and a Talent slot is filled on the sheet.
+import { gritSplit } from "./healthboxes.mjs";
 import { esc } from "./util.mjs";
 import { sectionsAt, isGroups, groupsKey, modeKey } from "./classlevels.mjs";
 import { crState, crAct, crHtml, crMissing, crClassResult, gatherSrc, docsOfType } from "./createwin.mjs";
@@ -97,7 +98,7 @@ function numbersOf(actor) {
   const s = actor.system ?? {}, hl = s.healthLine;
   if (!hl || !s.attributesBase) return null;
   const dp = s.defensePts ?? {};
-  return { a: s.attributesBase, vigor: hl.vigor, resolve: hl.resolve, speed: s.speed ?? 0, arms: s.weaponMod ?? 0, power: s.powerMod ?? 0, armor: TWOD12.defenseBase + (dp.ad ?? 0), ward: (TWOD12.wardBase ?? 12) + (dp.wd ?? 0) };
+  return { a: s.attributesBase, ...gritSplit(hl.vigor, hl.resolve), speed: s.speed ?? 0, arms: s.weaponMod ?? 0, power: s.powerMod ?? 0, armor: TWOD12.defenseBase + (dp.ad ?? 0), ward: (TWOD12.wardBase ?? 12) + (dp.wd ?? 0) };
 }
 
 /** What the window needs of a character: its src (createwin.mjs gatherSrc), state and view. cls: a class being dropped (not on the sheet yet). */

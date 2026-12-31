@@ -56,14 +56,14 @@ const DM = await K.mod("damage"), land = (on, from, n = 3) => DM.applyToActor(on
 
 console.log("--- 4. Gates Thrown Wide");
 {
-  const ra = K.actor("Ragde (level 1)"), orc = K.actor("Orc Warrior"), gob = K.actor("Goblin Sneak"); await feature(ra, "Gates Thrown Wide"); const learned = await K.learn(ra, "Stonebind Grit");
+  const ra = K.actor("Ragde (level 1)"), orc = K.actor("Orc Warrior"), gob = K.actor("Goblin Sneak"); await feature(ra, "Gates Thrown Wide"); const learned = await K.learn(ra, "Stonebind");
   await T.fight([ra, 2, 2], [orc, 5, 2], [gob, 6, 2]); const e0 = esc(ra), use = async () => AF.useStarted(ra, learned, { traits: learned.system.traits, paid: 1 });
-  const hinder = (a, name = "Stonebind Grit") => E.createEffect(a, K.item("Hindered", "conditions"), { ...E.originInfo(ra.uuid), cause: { actionName: name, tier: 1, traits: ["spell"] } }, { duration: { until: "rounds", rounds: 1 } });
+  const hinder = (a, name = "Stonebind") => E.createEffect(a, K.item("Hindered", "conditions"), { ...E.originInfo(ra.uuid), cause: { actionName: name, tier: 1, traits: ["spell"] } }, { duration: { until: "rounds", rounds: 1 } });
   await use(); await hinder(orc); await hinder(gob); await T.pause(60); check("an Earth spell with no Gate active: nothing", esc(ra) === e0, esc(ra));
   await E.createEffect(ra, K.item("Living Stone (Earth Gate)", "effects"), E.originInfo(ra.uuid));
   for (const a of [orc, gob]) for (const e of [...a.effects]) await e.delete();
   await use(); await hinder(orc); await T.pause(60); check("the Gate active, a Condition on one enemy: nothing", esc(ra) === e0, esc(ra));
-  await AF.noteAffected({ by: ra.uuid, action: "Stonebind Grit", target: gob, how: "move" }); await T.pause(60); check("and a movement of another: by 1", esc(ra) === e0 + 1, esc(ra));
+  await AF.noteAffected({ by: ra.uuid, action: "Stonebind", target: gob, how: "move" }); await T.pause(60); check("and a movement of another: by 1", esc(ra) === e0 + 1, esc(ra));
 }
 {
   const ra = K.actor("Ragde (level 1)"), orc = K.actor("Orc Warrior"); await feature(ra, "Gates Thrown Wide"); await T.fight([ra, 2, 2], [orc, 5, 2]);

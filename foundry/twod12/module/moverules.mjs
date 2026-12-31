@@ -7,20 +7,19 @@
 //      enemies' spaces), drag (v0.1.1: how many held creatures it drags: 1 more a square each), first / firstFree (Cuir Bouilli's Evade: it enters Difficult Terrain, one square of it free) }
 //   sq, the squares a step enters: { dark (Darkness its Sight can't see in), zone (a Zone's or an Aura's Difficult Terrain that reaches it),
 //      region (a Difficult Terrain region of the map), limit (a "Difficult Terrain" Movement limit and the step breaks it),
-//      creatures: [{ way: "dt" | "block" | "pass" | "none", unwilling, down, bloodied }] (the creatures whose space it enters) }
+//      creatures: [{ way: "dt" | "block" | "pass" | "none", unwilling, down }] (the creatures whose space it enters) }
 import { hardStepCost } from "./movepay.mjs";
-import { evadeCanCross, tumbleNormal } from "./roundrules.mjs";
+import { evadeCanCross } from "./roundrules.mjs";
 
 /**
  * Is the step into these squares Difficult Terrain for this mover? Returns { terrain, creature, hard }.
  * terrain: the ground (Darkness, a Zone, a region, a Movement limit, every square for a clumsy mover); never for a mover that ignores it.
- * creature: an ally's or a Down creature's space, or a Bloodied enemy's (book, Chapter 3, Creatures in your way). An Evade pays nothing for
- * an ally's space (v0.0.589); a Tumble pays nothing for a Bloodied enemy's (v0.0.709).
+ * creature: an ally's or a Down creature's space (book, Chapter 3, Creatures in your way). An Evade pays nothing for
+ * an ally's space (v0.0.589).
  */
 export function squareHard(m = {}, sq = {}) {
   const terrain = !m.ignoreDt && !!(m.allDiff || sq.dark || sq.zone || sq.region || sq.limit);
-  const creature = (sq.creatures ?? []).some(c => c.way === "dt" && !(m.evading && evadeCanCross({ way: "dt", unwilling: !!c.unwilling }))
-    && !tumbleNormal({ tumbling: !!m.tumbling, unwilling: !!c.unwilling, down: !!c.down, bloodied: !!c.bloodied }));
+  const creature = (sq.creatures ?? []).some(c => c.way === "dt" && !(m.evading && evadeCanCross({ way: "dt", unwilling: !!c.unwilling })));
   return { terrain, creature, hard: terrain || creature };
 }
 

@@ -51,7 +51,7 @@ export const CORE_BEHAVIORS = {
   forcedMoveLock: { label: "Forced-Move DC Contest (Immobilized)", sentence: "They are hard to move: unrolled Forced Movement fails; rolled or Save Actions must beat this effect's Action DC; Break Free removes it.", help: "Used by Immobilized: stamps the applying Action's DC on creation, contests Forced Movement before Steadiness, and allows Break Free to end it." },
   lowPosture:     { label: "Low Posture (Prone)", sentence: "They give no Cover to other creatures and can be passed through without Collision. It ends when they Stand.", help: "Used by Prone: removes creature Cover, allows pass-through without Collision, and lets Stand end the effect." },
   cornerPeek:     { label: "Corner Peek (Leaning)", sentence: "They measure Cover from a chosen corner, and their own Cover is 1 level lower (Total becomes High).", help: "Used by Leaning: draws corner dots, nudges the token visually, and measures Cover from the chosen corner." },
-  exhaustedSleep: { label: "Resolve Drain & Sleep Loop (Exhausted)", sentence: "Their Resolve is 4 lower (times its value), even below the floor of a third; their Rally Points don't change. At 0 Resolve they make a Mind Save, and again every 12 hours, or fall asleep.", help: "Used by Exhausted: syncs with the character's Exhausted level, drains Resolve, and runs the 0-Resolve Sleep Save loop." }
+  exhaustedSleep: { label: "Resolve Drain & Sleep Loop (Exhausted)", sentence: "Their Resolve is 3 lower (times its value), even below the floor of a third; their Rally Points don't change. At 0 Resolve they make a Mind Save, and again every 12 hours, or fall asleep.", help: "Used by Exhausted: syncs with the character's Exhausted level, drains Resolve, and runs the 0-Resolve Sleep Save loop." }
 };
 /**
  * v0.0.770 (the Effect redesign, stage 7: one list of moments; stage7-proposal.md section 2). Each moment: its reading point (facts.mjs POINTS),
@@ -601,9 +601,9 @@ const TYPE_DEFAULTS = {
 
 /** v0.1.21 (the audit, F2-002): the two ends of a turn a duration can name, in short: its bearer's (EoT) and its origin's. "": another duration. */
 export const eotWord = until => ({ endOfTurn: "EoT", endOfOriginTurn: "Origin's EoT" }[until] ?? "");
-/** v0.1.58 (the Out-of-Combat Spells): a day in rounds of 10 seconds, the most a count can be. */
+/** v0.1.59 (the Out-of-Combat Spells): a day in rounds of 10 seconds, the most a count can be. */
 export const DAY_ROUNDS = 8640;
-/** Pure (v0.1.58): a count of rounds in words: "2 rounds"; from 10 minutes on, the time on the clock ("59 minutes", "1 hour"). */
+/** Pure (v0.1.59): a count of rounds in words: "2 rounds"; from 10 minutes on, the time on the clock ("59 minutes", "1 hour"). */
 export function roundsSaid(n) {
   const r = Math.max(0, Math.trunc(Number(n)) || 0), min = Math.ceil(r / 6), h = Math.floor(min / 60), say = (x, w) => (x ? `${x} ${w}${x === 1 ? "" : "s"}` : "");
   return r < 60 ? `${r} round${r === 1 ? "" : "s"}` : [say(h, "hour"), say(min % 60, "minute")].filter(Boolean).join(" ");
@@ -1087,7 +1087,7 @@ function limitsSaid(r, ctx, who) {
   if (r.ignoresDifficultTerrain) {   // v0.0.793: an Action's name in its terms says whose movement (Cuir Bouilli: "their Evade")
     parts.push(r.firstSquareOnly ? `They can enter Difficult Terrain${actsOn}, and the first square of it on each movement costs no extra` : `They ignore Difficult Terrain${actsOn}`);
   }
-  if (r.spaceBlocksEnemies) parts.push("No enemy can move through their space, even while they're Bloodied");
+  if (r.spaceBlocksEnemies) parts.push("No enemy can move through their space");
   if (r.movementTriggersNoReactions) parts.push(`Their ${acts.length ? orJoin(acts) : "movement"} doesn't trigger enemies' Reactions`);
   if (r.actionsTriggerNoReactions) parts.push("Their Actions don't trigger enemies' Reactions");
   if (!parts.length) return "";
@@ -1950,7 +1950,7 @@ const ENDING_READS = {
   theyRoll: { me: "user", no: ["target:*"], why: { target: 'a roll can have several targets. "action:targets:aim" asks for the one this Effect is aimed at' } }
 };
 const NOT_MINE = { "user:is:self": "a Reaction answers what another creature does, but for one on what your own Action did to a creature's health; a Feature that goes off by itself can answer its own (v0.1.8)" };
-/** v0.1.58 (Lucas: "As proposed"; Cleave Through): the moments at which a Reaction may answer its own user's Action, when its trigger says "user:is:self". */
+/** v0.1.59 (Lucas: "As proposed"; Cleave Through): the moments at which a Reaction may answer its own user's Action, when its trigger says "user:is:self". */
 export const OWN_REACTION = ["stateChange"];
 const TRIGGER_READS = { actionUse: { no: ["+user:is:self", "+action:reaction", ...ENEMY_COUNTS], why: { ...NOT_MINE, "action:reaction": "a Reaction isn't held for an Interrupt" } }, actionRoll: { no: ["+user:is:self", ...OWN_ROLL], why: NOT_MINE } };
 const CHAIN_READS = { me: "user", no: ["+source:*", "+roll:skill", "target:distance", "target:ally", "target:enemy"] };

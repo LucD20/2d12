@@ -31,6 +31,7 @@ Rule of the order (Lucas, 2026-11-11): decide what changes the numbers before bu
 
 ## 0. Before anything is built (2026-12-02)
 
+0. **The Grit trial** (built 2026-12-31, v0.1.58): play it, then keep it or drop it (`book/rules-backlog.md`, "After playtests of the trial").
 1. **Open from playtest 24:** B2 and turn-tracker if the checklist fails them again; Terrain control (Talents, spells).
 
 ## 4. Then, in this order unless Lucas says otherwise

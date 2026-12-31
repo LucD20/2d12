@@ -3,37 +3,50 @@
 
 ## Health Pool
 
-Your **Health Pool** is the sum of two thresholds, **Vigor** and **Resolve**:
+Your **Health Pool** is three numbers added together: **Vigor** (your body), **Resolve** (your will to fight) and **Grit** (what keeps you standing when one of the other two runs out). Damage only lowers them.
+
+> [!tbd]
+> Grit, the [[Breaking Point]] and [[NPCs Going Down|NPCs that break]] are on trial.
+
+To work them out:
 
 1. **Your class** gives a **high** and a **low** Health value. When you build your character, you assign one to Vigor and the other to Resolve; the choice can't be changed later.
 2. **Your folk** adds its bonus to each (see the [[Folk]] document).
-3. **Your Stage:** at Stages 1, 2 and 3, each threshold grows by your class's step for its value (the high step or the low step; see [[Stages]]).
+3. **Your Stage:** at Stages 1, 2 and 3, each of the two grows by your class's step for its value (the high step or the low step; see [[Stages]]).
 4. **Your Defense points:** each one you put in Health adds 4 to your Vigor or your Resolve, more from Stage 1 (see [[Defense Points]]).
-5. **The floor:** neither threshold can be less than a third of your Health Pool (rounded up). If one is, move points from the other threshold to it until it reaches a third; the Health Pool doesn't change.
+5. **The floor:** neither of the two can be less than a third of their total (rounded up). If one is, move points to it from the other until it reaches a third.
+6. **Grit:** move a third of your Vigor and a third of your Resolve, each rounded down, into Grit. This is the last step: from here on, "your Vigor" and "your Resolve" are what is left of them.
 
 Your Attributes don't change your Health.
 
 > [!example]
-> A Human whose class has a high Health value of 30 and a low one of 15 puts the high value on Vigor: Vigor 30 + 3 = **33**, Resolve 15 + 2 = **17**, Health Pool **50**.
+> A Human whose class has a high Health value of 30 and a low one of 15 puts the high value on Vigor: Vigor 30 + 3 = 33, Resolve 15 + 2 = 17. A third of each, 11 and 5, goes into Grit: Vigor **22**, Resolve **12**, Grit **16**, Health Pool **50**.
 >
-> Steven is an Elf, and his class has a high Health value of 24 and a low one of 12. He puts the high value on Resolve: Vigor 12 + 1 = 13, Resolve 24 + 4 = 28, Health Pool 41. A third of 41 is 14, so 1 point moves: Vigor **14**, Resolve **27**.
+> Steven is an Elf, and his class has a high Health value of 24 and a low one of 12. He puts the high value on Resolve: Vigor 12 + 1 = 13, Resolve 24 + 4 = 28, 41 in all. A third of 41 is 14, so 1 point moves: Vigor 14, Resolve 27. Then 4 and 9 go into Grit: Vigor **10**, Resolve **18**, Grit **13**, Health Pool **41**.
 
-Vigor and Resolve are not separate pools. All damage reduces the same Health Pool. The thresholds only decide which states you reach.
+### Losing Health
+
+1. **Vigor damage lowers your Vigor. Resolve damage lowers your Resolve.**
+2. **When that one is at 0, the rest lowers your Grit.** When your Grit is at 0 too, the rest lowers the other one.
+3. **Vigor at 0:** you are **[[Bloodied]]**. **Resolve at 0:** you are **[[Strained]]**. **All three at 0:** you are **[[Going Down|Down]]**.
+
+None of them goes below 0. Damage you take with all three at 0 still counts: note it apart, as damage past 0.
+
+> [!example]
+> Drak has Vigor 22, Resolve 12 and Grit 16. He takes 26 Vigor damage: his Vigor drops to 0, the other 4 lower his Grit to 12, and he is Bloodied. Then he takes 14 Resolve damage: his Resolve drops to 0, the other 2 lower his Grit to 10, and he is Strained too.
 
 ## Damage
 
-Record every point of damage as:
+Every point of damage is:
 
 - **Vigor** or **Resolve** (see [[Damage Types]])
 - **Lethal**, **Nonlethal** or **Phantom** (tracked per dealer; see [[Phantom]])
 
-Damage is **Lethal** unless an Action or effect says it is Nonlethal. Lethal and Nonlethal damage both count toward the thresholds and toward your total damage. They never cancel or convert each other. Damage keeps accumulating after you are Down.
+Damage is **Lethal** unless an Action or effect says it is Nonlethal. Lethal and Nonlethal damage both lower your Health, and they never cancel or convert each other. Keep a note of how much of the Health you have lost was Nonlethal, and how much was Phantom.
 
 **Damage reduced to 0.** Damage that a Resistance, an Immunity or another reduction takes to 0 is not taken: nothing that happens when you take damage happens. Its riders still happen (see [[Riders]]).
 
 **Dealing and taking damage.** "When you **take** damage" happens with any damage you take: another creature's, your own, or damage with no creature behind it, such as a hazard's. "When you **deal** damage" happens only with damage you deal to another creature.
-
-When you have Vigor damage **equal to or more than** your Vigor, you are **[[Bloodied]]**. When you have Resolve damage **equal to or more than** your Resolve, you are **[[Strained]]**.
 
 ### Instances of Damage
 
@@ -43,11 +56,11 @@ An Action's damage can come in several **instances**: each part with its own poo
 
 A [Nonlethal] Action can deal Lethal damage by taking a Bane, and any other Action can deal Nonlethal damage by taking a Bane as well. A [[Save Actions|Save Action]] doesn't roll, so it switches the other way: every creature that makes their Save gains **1 Boon** on it. An Action with no roll and no Save switches at no cost, when you use it. A [[Lingering]], [[Hazardous Terrain]] and a [[Collision]] can't switch.
 
-**Phantom damage.** **Phantom** damage (from a [[Phantom]] Action or marked **Phantom** on a damage line) is Nonlethal damage that can't be switched to Lethal or ordinary Nonlethal. It counts as Nonlethal damage for [[Going Down]], and an Action's [Phantom] trait never makes its own [[Overreach]] cost Phantom. Phantom damage is removed when the creature that dealt it goes Down, and any left is removed when the encounter ends. Removing it ends Bloodied, Strained and Down (see [[Getting Back Up]]) just like healing, but never revives a dead creature and never undoes Wounds or broken Held Magic. **A creature that is Down when the encounter ends stays Unconscious,** and wakes as any other Down creature does. Against a [[Minions|Minion]], ticks removed by Phantom damage are restored when the creature that dealt it goes Down or when the encounter ends, unless the Minion is dead.
+**Phantom damage.** **Phantom** damage (from a [[Phantom]] Action or marked **Phantom** on a damage line) is Nonlethal damage that can't be switched to Lethal or ordinary Nonlethal. It counts as Nonlethal damage for [[Going Down]], and an Action's [Phantom] trait never makes its own [[Overreach]] cost Phantom. When the creature that dealt it goes Down, you heal as much as the Phantom damage you took from them, and when the encounter ends, any that is left. It fills your Grit first, as any healing does, and can end Bloodied, Strained and Down (see [[Getting Back Up]]), but never revives a dead creature and never undoes Wounds or broken Held Magic. **A creature that is Down when the encounter ends stays Unconscious,** and wakes as any other Down creature does. Against a [[Minions|Minion]], ticks removed by Phantom damage are restored when the creature that dealt it goes Down or when the encounter ends, unless the Minion is dead.
 
 ## Going Down
 
-When your total damage equals or goes above your Health Pool, you are **Down**. Follow these steps in order:
+When your Vigor, your Resolve and your Grit are all at 0, you are **Down**. Follow these steps in order:
 
 1. **Nonlethal damage ≥ 50% of your Health Pool:** you fall **Unconscious**.
 2. **Some Nonlethal damage, but under 50%, and the damage that took you Down was Nonlethal** (no Lethal component in that blow): choose to fall **Unconscious** or keep fighting as **Desperate**.
@@ -55,15 +68,17 @@ When your total damage equals or goes above your Health Pool, you are **Down**. 
 
 ### Getting Back Up
 
-When your damage drops below your Health Pool, you are no longer Down: Desperate, Dying and Shattered end, and if you are Unconscious, you wake up at once.
+When healing brings any of the three above 0, you are no longer Down: Desperate, Dying and Shattered end, and if you are Unconscious, you wake up at once.
 
 ### NPCs Going Down
 
 When an NPC goes Down, they **die** if they have more Lethal damage, or fall **Unconscious** if they have more Nonlethal damage. If they are equal, the GM chooses.
 
+**An NPC that would die breaks instead if Resolve is their [[Dominant Damage]]:** the GM says whether they surrender, flee or collapse. They have gone Down, for every rule that asks, they are out of the encounter, and nothing brings them back into it. A [[Minions|Minion]] never breaks.
+
 ### Dominant Damage
 
-Compare your total Vigor damage to your total Resolve damage. The higher one is your **Dominant Damage**. On a tie, the creature that goes Down chooses.
+When you go Down, your **Dominant Damage** is the one that ran out first: Vigor if your Vigor reached 0 before your Resolve, Resolve if it was the other way round. One that rose above 0 and ran out again counts from the last time. If the same damage took both to 0, the creature that goes Down chooses.
 
 You know which Dominant Damage a creature has if you perceive them (Hidden is enough).
 
@@ -99,15 +114,15 @@ Every result on the Dying or Shattered Table is a **Wound**. A Wound from the Dy
 
 Each character begins with Rally Points equal to **your class's Rally value + 1**, and 1 more at each [[Stages|Stage]] after Stage 0 (Rally + 2 at Stage 1, + 3 at Stage 2, + 4 at Stage 3).
 
-When a Rally Point is used, normally with Steel Yourself, the target removes **⌈their Health Pool ÷ 3⌉** damage. You choose which damage to remove.
+When a Rally Point is used, normally with Steel Yourself, the target heals **⌈their Health Pool ÷ 3⌉**.
 
-**Heal.** When a feature says a creature **heals** a number, they remove that much damage. The creature chooses which damage, as with a Rally Point. A heal to several creatures is rolled once: each of them heals that much.
+**Heal.** When a creature **heals** a number, they get back that much Health: first any damage past 0, then **Grit**, up to its full value, then Vigor and Resolve, split as the creature chooses. If some of the Health they had lost was Nonlethal damage, they choose how much of the healing removes it. A heal to several creatures is rolled once: each of them heals that much.
 
 If you are [[Exhausted]], use your Health Pool as if you weren't: Exhausted doesn't lower your Rally Points or the damage each one removes.
 
 While **Down** or **Unconscious**, you can't use Steel Yourself. Other Actions can still let you use Rally Points.
 
-Nonlethal damage is removed like any other damage, and completing a [[Sleep]] removes all of it.
+Completing a [[Sleep]] removes all of your Nonlethal damage: heal that much.
 
 Only a [[Rest]] or a [[Rough Rest|rough Rest]] restores Rally Points: a Rest all of them, a rough Rest up to half your maximum. A Sleep alone does not, and a new encounter does not.
 
@@ -115,7 +130,7 @@ Only a [[Rest]] or a [[Rough Rest|rough Rest]] restores Rally Points: a Rest all
 
 ## Guard
 
-Some effects give you **Guard**, written with a value: **Guard 6**. When you take damage, your Guard takes it first (Vigor or Resolve damage alike), and only the rest reaches your Health. When a hit deals both, you choose which one your Guard, or a damage reduction, lowers first. Damage your Guard takes isn't damage you take: it doesn't count toward your thresholds or your Health Pool, and it doesn't trigger anything that happens when you take damage. A [[Riders|rider]] on that damage still happens: a rider happens whatever damage is dealt.
+Some effects give you **Guard**, written with a value: **Guard 6**. When you take damage, your Guard takes it first (Vigor or Resolve damage alike), and only the rest reaches your Health. When a hit deals both, you choose which one your Guard, or a damage reduction, lowers first. Damage your Guard takes isn't damage you take: it lowers none of your Health, and it doesn't trigger anything that happens when you take damage. A [[Riders|rider]] on that damage still happens: a rider happens whatever damage is dealt.
 
 - **The order:** [[Resistance, Weakness and Immunity|Resistance and Weakness]] first; then **halving** ("takes half"; the half taken is rounded up, see [[Rounding]]); then damage reductions; Guard takes what is left. Reductions from different effects add up, and each applies once to an Action's damage to that creature, after [[Resistance, Weakness and Immunity|Resistance]]. **Collision damage** from the same Action's Forced Movement is that Action's damage too, but a separate instance: a reduction applies to only one of the two, chosen when the Action's own damage would be dealt: reduce it now, or wait for the Collision, which may not come (the origin may not move the target). A Reaction that triggers when an Action "would damage" a creature can be used on either, the same way.
 - Guard isn't Health: it can't be healed, and Rally Points don't restore it.
@@ -179,18 +194,23 @@ Far from anywhere safe, the party can take a **rough Rest** instead: a day (24 h
 
 ### Bloodied
 
-You are Bloodied while your Vigor damage is equal to or more than your Vigor. While you are Bloodied, your body falters:
-
-- Your **[[Steadiness]]** is lowered by 1 (it can go below 0: a Forced Movement then moves you farther).
-- **Any creature can pass through your space**, an enemy's movement included: your space is [[Difficult Terrain]] for them, and they can't end their movement there.
+You are Bloodied while your Vigor is at 0. While you are Bloodied, your body falters: your **[[Steadiness]]** is lowered by 1 (it can go below 0: a Forced Movement then moves you farther).
 
 ### Strained
 
-You are Strained while your Resolve damage is equal to or more than your Resolve. While you are Strained, your mind frays: your **Speed** is lowered by 1 (to a minimum of 1).
+You are Strained while your Resolve is at 0. While you are Strained, your mind frays: your **Speed** is lowered by 1 (to a minimum of 1).
 
-Bloodied and Strained end as soon as healing brings that damage below the threshold: your Speed, your Steadiness and your space come back at once. Actions and features use them too: a card's **Bloodied** and **Strained** lines (see [[Effect Timing]]), or "when an ally becomes Bloodied".
+Bloodied and Strained end as soon as healing brings that number above 0: your Speed and your Steadiness come back at once. Actions and features use them too: a card's **Bloodied** and **Strained** lines (see [[Effect Timing]]), or "when an ally becomes Bloodied".
 
 Every creature knows whether a creature they perceive is Bloodied or Strained: the GM says so when an NPC becomes either.
+
+### Breaking Point
+
+The first time in an encounter that you become Bloodied, your body gives way: you fall **[[Prone]]**. The first time in an encounter that you become Strained, your mind slips: you are **[[Dazed]] 1**.
+
+- It happens once the whole Action that dealt the damage is resolved.
+- It doesn't happen if that damage took you Down, if you dealt it to yourself, or if you are a [[Minions|Minion]].
+- If one Action makes you both, both happen.
 
 ### Desperate
 
@@ -199,7 +219,7 @@ You are **Down** and still fighting. You are [[Slowed]] 1, or increase your Slow
 - If your Nonlethal damage reaches 50% of your Health Pool, you fall **Unconscious**.
 - If you take any **Lethal** damage, check your Dominant Damage and become **Dying** or **Shattered** instead of Desperate.
 
-*Example:* Health Pool 46, with 28 Lethal and 13 Nonlethal damage (5 damage away from Down). You take 5 Nonlethal damage and go Down with 18 Nonlethal, which is under 23 (50%). You choose to fight on as **Desperate**. You then take 5 more Nonlethal damage, reaching 23, and fall **Unconscious**. Your 28 Lethal damage and all conditions remain.
+*Example:* your Health Pool is 46, and you have 5 left: you have lost 28 to Lethal damage and 13 to Nonlethal damage. You take 5 Nonlethal damage and go Down with 18 Nonlethal, which is under 23 (50%). You choose to fight on as **Desperate**. You then take 5 more Nonlethal damage, reaching 23, and fall **Unconscious**. Your 28 Lethal damage and all conditions remain.
 
 ### Dying
 
@@ -248,7 +268,7 @@ Shattered works as [[Dying]], with three changes: you roll on the Shattered Tabl
 - All your [[Rolls]] are **Doomed**, whatever the Attribute. The only exceptions are the Checks you roll each turn while Dying (Body) or Shattered (Mind); those are not Doomed.
 - Unless you are Down, a creature can wake you with the Interact Action.
 - **A sleeping creature is Unconscious** (keeping a quiet watch isn't sleeping). They also wake when they take damage, or at a noise the GM judges loud enough. A creature that is Down doesn't wake this way.
-- **Down and Unconscious, and neither Dying nor Shattered:** after 1 hour you wake up, and your damage drops to 1 less than your Health Pool. You choose whether you remove Vigor or Resolve damage.
+- **Down and Unconscious, and neither Dying nor Shattered:** after 1 hour you wake up, and you have 1 Health: 1 Grit.
 - If you take damage while you are both Unconscious and Down, you roll once on the Dying or Shattered Table, even if you already rolled in this encounter, and you stay Unconscious. If you aren't Dying or Shattered, check your Dominant Damage first and become one of them. An NPC doesn't roll: [[NPCs Going Down]] decides again.
 
 An Unconscious creature isn't a threat, so creatures normally don't attack them, even mindless ones (some very cruel creatures might). A creature that keeps fighting while Dying or Shattered is still a threat, and is attacked like anyone else.

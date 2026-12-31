@@ -65,6 +65,12 @@ export async function giveFx(uuids, targets, origin, over = null, { msg = null, 
 export async function holdCreate(actor, item, origin, over, extra, msg = null) {
   await post(msg, [{ id: uid(), k: "create", u: item.uuid, t: [actor.uuid], origin: plain(origin), over: plain(over), extra: plain(extra), name: `${item.name}${over?.value ? ` ${over.value}` : ""}`, to: who(actor) }], "", actor);
 }
+/** Offers one creature these Conditions, a chip each, on a line of its own, whatever the settings say (the Breaking Point: breaking.mjs). list: [[name, value]]. */
+export async function offerConditions(actor, list, lead) {
+  const { conditionItem } = await import("./effects.mjs"), jobs = [];
+  for (const [name, value] of list) { const item = await conditionItem(name); if (item) jobs.push({ id: uid(), k: "create", u: item.uuid, t: [actor.uuid], origin: null, over: value ? { value } : null, extra: {}, name: `${item.name}${value ? ` ${value}` : ""}`, to: "" }); }
+  await post(null, jobs, lead, actor);
+}
 /** Holds what a rule gives its creature. why: "after Fire Bolt"; e: the rule's bearer (its Feature, Talent or Effect). */
 export async function holdRule(rule, fx, to, origin, { times = 1, opts = {}, msg = null, why = "", e = null, value } = {}) {
   const src = String(e?.name ?? ""), lead = `${src && src !== fx.name ? `<b>${esc(src)}</b>` : ""}${why ? ` (${esc(why)})` : ""}`.trim();

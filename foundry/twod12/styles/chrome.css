@@ -878,6 +878,7 @@
 }
 #token-hud .twod12-hphud input.twod12-hpbox.v { --c: var(--ui-vig); }
 #token-hud .twod12-hphud input.twod12-hpbox.r { --c: var(--ui-res); }
+#token-hud .twod12-hphud input.twod12-hpbox.g { --c: var(--ui-mute); }
 #token-hud .twod12-hphud input.twod12-hpbox:focus { border-color: var(--ui-rule-gold); }
 
 /* Grouped, alphabetical Status Palette (zoom-invariant scale preserved) */
@@ -1551,7 +1552,7 @@
 
 /* the list: the real order; a row has two lines (portrait with its seal, name, badges, marks; side, Vigor and Resolve, Effects); the acting row a third */
 .twod12-ct .ct-body { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--ui-border) transparent; }
-.twod12-ctw .twod12-ct .it-row { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr) auto auto; grid-template-areas: "por name bdg marks" "por sub sub fx"; gap: 0 7px; min-height: 0; padding: 5px 4px 5px 6px; border-left-width: 3px; }
+.twod12-ctw .twod12-ct .it-row { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr) auto auto; grid-template-areas: "por name bdg marks" "por sub sub fx" "por hp hp hp"; gap: 0 7px; min-height: 0; padding: 5px 4px 5px 6px; border-left-width: 3px; }
 .twod12-ctw .twod12-ct .it-row > .tp-seal { grid-area: por; align-self: end; justify-self: end; z-index: 2; margin: 0 0 -3px; }
 .twod12-ctw .twod12-ct .it-row .it-por { grid-area: por; width: 30px; height: 30px; justify-self: start; }
 .twod12-ctw .twod12-ct .it-row .it-name { grid-area: name; font: 600 12.5px/18px var(--ui-font-body); }
@@ -1569,6 +1570,8 @@
 .twod12-ct .ct-res { font: 400 11.5px/16px var(--ui-font-body); color: var(--ui-mute); white-space: nowrap; }
 .twod12-ct .ct-res b { font-weight: 700; color: var(--ui-vig-ink); }
 .twod12-ct .ct-res.r b { color: var(--ui-res-ink); }
+.twod12-ct .ct-res.g b { color: var(--ui-ink); }
+.twod12-ct .ct-hp { grid-area: hp; min-width: 0; padding: 1px 0 2px; }
 .twod12-ct .ct-up { font-weight: 400; }
 .twod12-ct .ct-fx { grid-area: fx; justify-self: end; display: inline-flex; align-items: center; gap: 2px; color: var(--ui-mute); }
 .twod12-ct .ct-fxi { flex: none; width: 14px; height: 14px; border: 0; }
@@ -1582,7 +1585,7 @@
 .twod12-ct input::-webkit-outer-spin-button, .twod12-ct input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 
 /* the acting creature: the same row, open */
-.twod12-ctw .twod12-ct .it-big { display: grid; grid-template-columns: 40px auto minmax(0, 1fr) auto; grid-template-areas: "por name name marks" "por side bigx bigx" "move move move btns"; gap: 0 7px; align-items: center; width: auto; margin: 0; padding: 6px 4px 7px 6px; border-right: 0; border-left: 3px solid var(--ui-rule-gold); border-bottom: 1px solid var(--ui-hairline); background: color-mix(in srgb, var(--ui-rule-gold) 9%, transparent); text-align: left; }
+.twod12-ctw .twod12-ct .it-big { display: grid; grid-template-columns: 40px auto minmax(0, 1fr) auto; grid-template-areas: "por name name marks" "por side bigx bigx" "por hp hp hp" "move move move btns"; gap: 0 7px; align-items: center; width: auto; margin: 0; padding: 6px 4px 7px 6px; border-right: 0; border-left: 3px solid var(--ui-rule-gold); border-bottom: 1px solid var(--ui-hairline); background: color-mix(in srgb, var(--ui-rule-gold) 9%, transparent); text-align: left; }
 .twod12-ctw .twod12-ct .it-big .tp-por { grid-area: por; width: 30px; height: 30px; }
 .twod12-ctw .twod12-ct .it-big .tp-name { grid-area: name; font: 700 13.5px/18px var(--ui-font-body); }
 .twod12-ctw .twod12-ct .it-big .tp-band { grid-area: side; font: 700 11.5px/16px var(--ui-font-body); }

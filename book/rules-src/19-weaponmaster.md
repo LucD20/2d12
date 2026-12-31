@@ -56,7 +56,7 @@ Your [[Basic Attack]] gains, above its Attack line: **Bloodied:** You may roll a
 
 @@CARD:Cutting Feint@@
 
-@@CARD:Iron Grit@@
+@@CARD:Iron Nerve@@
 
 ### Skill Talent
 

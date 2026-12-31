@@ -105,7 +105,7 @@ console.log("on open ground:", M.chargePath(doc, cell(9), cell(5), "left").bad >
 
 console.log("--- the rule, case by case (moverules.mjs)");
 const sq = (o = {}) => ({ dark: false, zone: false, region: false, limit: false, creatures: [], ...o });
-const allyIn = { way: "dt", unwilling: false }, hurtFoe = { way: "dt", unwilling: true, bloodied: true }, downFoe = { way: "dt", unwilling: true, down: true };
+const allyIn = { way: "dt", unwilling: false }, passedFoe = { way: (await import(ROOTURL + "module/roundrules.mjs")).creatureWay({ unwilling: true, passCreatures: true, noCreatureDt: true }), unwilling: true }, downFoe = { way: "dt", unwilling: true, down: true };
 const row = (label, m, s) => console.log(`${label}: step ${R.stepCostOf(m, s, 1, 1, 1)}, enter ${R.enterCostOf(m, s)}, hard ${R.hardFor(m, s)}`);
 for (const k of ["dark", "zone", "region", "limit"]) row(`an Advance, ${k}`, {}, sq({ [k]: true }));
 row("an Advance, two reasons at once (1 more, once)", {}, sq({ dark: true, zone: true, creatures: [allyIn] }));
@@ -117,11 +117,10 @@ row("a clumsy mover, open ground", { allDiff: true }, sq());
 row("it always ignores Difficult Terrain, a Zone", { ignoreDt: true }, sq({ zone: true }));
 row("it always ignores Difficult Terrain, an ally's space", { ignoreDt: true }, sq({ creatures: [allyIn] }));
 console.log("  and a region Foundry priced 2:", R.stepCostOf({ ignoreDt: true }, sq({ region: true }), 1, 2, 1));
-row("a Crawl or Cut Through, everything at once", { ignoring: true, ignoreDt: true }, sq({ dark: true, creatures: [allyIn, hurtFoe] }));
+row("a Crawl or Cut Through, everything at once", { ignoring: true, ignoreDt: true }, sq({ dark: true, creatures: [allyIn, passedFoe] }));
 row("an Evade, a Zone", { evading: true }, sq({ zone: true }));
 row("an Evade, an ally's space", { evading: true }, sq({ creatures: [allyIn] }));
-row("an Evade, a Bloodied enemy's space", { evading: true }, sq({ creatures: [hurtFoe] }));
-row("a Tumble's Evade, a Bloodied enemy's space", { evading: true, tumbling: true, passing: true }, sq({ creatures: [hurtFoe] }));
+row("a Tumble's Evade, an enemy's space", { evading: true, tumbling: true, passing: true }, sq({ creatures: [passedFoe] }));
 row("a Tumble's Evade, an Unconscious enemy's space", { evading: true, tumbling: true, passing: true }, sq({ creatures: [downFoe] }));
 row("Cuir Bouilli's Evade, its free square unused", { evading: true, first: true, firstFree: true }, sq({ region: true }));
 row("Cuir Bouilli's Evade, after it", { evading: true, first: true, firstFree: false }, sq({ region: true }));

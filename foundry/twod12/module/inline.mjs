@@ -236,7 +236,7 @@ export function parseInline(kind, inner) {
     else if (key === "quick") cfg.quick = yes(val);
     else if (key === "reach") cfg.withinReach = yes(val);   // v0.0.174: a Reposition whose target must remain within your Reach (Relocate)
     // v0.0.246 (cards 1, Smite): who:pick asks "you or one ally" (a picker); area:N looks in an N Emanation around the card's target; pick:yes on a
-    // Pushed / Pulled / Slid lists the creatures to move one by one; from:target makes the card's target the origin of the Forced Movement; from:start (v0.1.58) where that target stood (stood.mjs).
+    // Pushed / Pulled / Slid lists the creatures to move one by one; from:target makes the card's target the origin of the Forced Movement; from:start (v0.1.59) where that target stood (stood.mjs).
     else if (key === "who") cfg.who = val.toLowerCase();
     // v0.0.684: an @Effect chip's value (value:2; Feint's and Needling Word's Tier 3 lost it: only @Condition read it), and vs:held (Heckle: the
     // Effect is about one of the held Action's targets, picked when more than one)
@@ -249,7 +249,7 @@ export function parseInline(kind, inner) {
     else if (key === "area") cfg.area = Math.max(0, Number(val) || 0);
     else if (key === "pick") cfg.pick = yes(val);
     else if (key === "from") cfg.from = val.toLowerCase();
-    else if (key === "into") cfg.into = val.toLowerCase();   // v0.1.58 (Footwork Lure): @Move[slid|distance:1|into:start]: into the squares its user left since this card first moved anybody (stood.mjs)
+    else if (key === "into") cfg.into = val.toLowerCase();   // v0.1.59 (Footwork Lure): @Move[slid|distance:1|into:start]: into the squares its user left since this card first moved anybody (stood.mjs)
     else if (key === "doc") cfg.doc = val;
     else if (key === "crit") cfg.crit = yes(val);   // v0.0.249: @Condition[prone|crit:yes]: only the targets that rolled a Critical
     else if (key === "tier") cfg.tier = Math.max(0, Number(val) || 0);   // v0.0.267: tier:2: only the targets that rolled that Tier or more (a Grant's line on the Tier rows)
@@ -1041,7 +1041,7 @@ export async function runAfter(text, ctx = {}, { side = "" } = {}) {
     if (m[3]) cfg.label = m[3];
     // v0.0.250: a chip for one side (side:allies / side:enemies) runs with that side's creatures among the targets; an Apply button for a side runs only its chips
     if (side && cfg.side && cfg.side !== side) continue;
-    const own = cfg.side && !(m[1] === "Move" && cfg.area > 0);   // v0.1.58: on a Move with an Area, the side is that of the creatures around the target (forcedmove.mjs)
+    const own = cfg.side && !(m[1] === "Move" && cfg.area > 0);   // v0.1.59: on a Move with an Area, the side is that of the creatures around the target (forcedmove.mjs)
     let targets = own ? sideTargets(ctx, cfg.side) : ctx.targets;
     if (own && !targets?.length) continue;
     // v0.0.267: a chip for a Tier (tier:2) or a Critical (crit:yes) runs for the targets that rolled it; a target without a result (a click by hand) passes

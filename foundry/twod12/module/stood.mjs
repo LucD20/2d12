@@ -1,4 +1,4 @@
-// v0.1.58 (Lucas, 2026-12-31: "As proposed"; Footwork Lure, Tempest Strike): where the creatures stood before a card moved anybody. The first movement
+// v0.1.59 (Lucas, 2026-12-31: "As proposed"; Footwork Lure, Tempest Strike): where the creatures stood before a card moved anybody. The first movement
 // button pressed on a card keeps every token's squares on that card (flags.twod12.stood: { tokenId: [i, j, height, width] }); a later one reads them:
 // @Move[slid|into:start] (into the squares its user left) and @Move[pushed|area:N|from:start] (who was near the target, away from where it stood).
 import { tokenCells, emanationCells } from "./template.mjs";

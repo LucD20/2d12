@@ -19,7 +19,7 @@ export function spendOf(v) {
 export const xOf = v => (!v?.chooseX ? "" : whole(v.surge) ? "surge" : spendOf(v) ? "spends" : "");
 /** Pure: "3 Fury", "X Fury" ("" without one). */
 export const spendWords = v => { const s = spendOf(v); return s ? `${xOf(v) === "spends" ? "X" : s.amount} ${s.name}` : ""; };
-/** Pure (v0.1.58): what a Version costs in time: "2 AP", "1R", or its Action's casting time ("10 minutes"; short, where there is little room: "10 min"). */
+/** Pure (v0.1.59): what a Version costs in time: "2 AP", "1R", or its Action's casting time ("10 minutes"; short, where there is little room: "10 min"). */
 export const timeWord = (sys, ap, { short = false } = {}) => { const t = String(sys?.castingTime ?? "").trim(); return t ? (short ? t.replace(/ minutes?$/, " min").replace(/ hours?$/, " h") : t) : `${ap}${costsR(sys) ? "R" : " AP"}`; };
 /** Pure: a Version's whole price after its AP: " · 1 Surge · 3 Fury" ("" without one). */
 export const priceTail = (v, { surge = false } = {}) => [(surge || v?.paidX) && whole(v?.surge) ? `${xOf(v) === "surge" ? "X" : whole(v.surge)} Surge` : "", spendWords(v)].filter(Boolean).map(x => ` \u00b7 ${x}`).join("");

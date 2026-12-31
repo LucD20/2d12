@@ -35,7 +35,7 @@ export function nonlethalQuestion(p) {
 }
 /** Pure: what a Table is rolled with (roll.mjs rollTable): 2d12 less the Attribute, 1d6 more a Wound of its kind. */
 const tableDice = (at, wounds) => `2d12${at ? ` ${at > 0 ? "\u2212" : "+"} ${Math.abs(at)}` : ""}${wounds ? ` + ${wounds}d6` : ""}`;
-export const tieQuestion = p => ({ kind: "", q: `Your Vigor and Resolve damage are tied at ${p.vig}. Which do you become?`, cols: null, btns: [["dying", "Dying"], ["shattered", "Shattered"]], rows: [
+export const tieQuestion = p => ({ kind: "", q: "Your Vigor and your Resolve ran out together. Which do you become?", cols: null, btns: [["dying", "Dying"], ["shattered", "Shattered"]], rows: [
   ["End of turn", `Body Check ${sg(p.body)}`, `Mind Check ${sg(p.mind)}`], ["Table", `Dying Table, ${tableDice(p.body, p.bodyWounds)}`, `Shattered Table, ${tableDice(p.mind, p.mindWounds)}`]] });
 export const checkQuestion = (p, kind, dealt) => ({ kind, q: `The hit dealt ${dealt} Vigor and ${dealt} Resolve damage. Which Check do you make?`, cols: null, btns: [["body", "Body Check"], ["mind", "Mind Check"]], rows: [
   ["Modifier", sg(p.body), sg(p.mind)], ["Result", `${T("1 or 2")}: ${DOWN_KINDS[kind].l} Table. ${T(3)}: no effect.`]] });

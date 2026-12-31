@@ -1,4 +1,4 @@
-// foundry/tested-by-code.md, n1054-cleave-through (v0.1.58): Cleave Through is offered by itself when your own [Melee, Strike] Action puts an enemy Down on your turn.
+// foundry/tested-by-code.md, n1054-cleave-through (v0.1.59): Cleave Through is offered by itself when your own [Melee, Strike] Action puts an enemy Down on your turn.
 import { check, done } from "./_kit.mjs";
 import { table, fight, until, pause } from "./_b-table.mjs";
 const K = await table();

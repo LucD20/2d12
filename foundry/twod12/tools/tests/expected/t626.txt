@@ -10,7 +10,7 @@ ok   Witch, level 2: Coven's Due, Combat Talent, Out-of-Combat Spell
 ok   Kineticist, level 2: Gates Thrown Wide, Combat Talent, Out-of-Combat Spell
 ok   their cards stay in the compendium
 ok   Modifiers: Weaponmaster Arms; Sorcerer and Witch Power; the others choose
-  Attribute increases | Features: Follow-Through, Weaponmaster's Basic Attack | Weapon Training: Master of One, Jack of Trades | Fundamentals: Through the Press, Brutish Grip, Press the Advantage, Second Wind, Cutting Feint, Iron Grit | Skill Talent
+  Attribute increases | Features: Follow-Through, Weaponmaster's Basic Attack | Weapon Training: Master of One, Jack of Trades | Fundamentals: Through the Press, Brutish Grip, Press the Advantage, Second Wind, Cutting Feint, Iron Nerve | Skill Talent
 ok   two of six Fundamentals
 --- 2. The Gate lock
   "Gate Spells: they can't use Earth spells"

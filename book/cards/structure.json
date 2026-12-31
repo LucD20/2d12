@@ -2843,7 +2843,7 @@
   "body": [
    {
     "label": "Passive",
-    "text": "Choose **2** Basic Action upgrades: Through the Press, Brutish Grip, Press the Advantage, Second Wind, Cutting Feint, or Iron Grit."
+    "text": "Choose **2** Basic Action upgrades: Through the Press, Brutish Grip, Press the Advantage, Second Wind, Cutting Feint, or Iron Nerve."
    }
   ],
   "blocks": [],
@@ -4083,8 +4083,8 @@
   "after": [],
   "passive": false
  },
- "Iron Grit": {
-  "name": "Iron Grit",
+ "Iron Nerve": {
+  "name": "Iron Nerve",
   "ranks": null,
   "escalation": null,
   "frequency": null,
@@ -7120,8 +7120,8 @@
   "after": [],
   "passive": true
  },
- "Stonebind Grit": {
-  "name": "Stonebind Grit",
+ "Stonebind": {
+  "name": "Stonebind",
   "ranks": "Earth 1 • Alteration 1",
   "escalation": null,
   "frequency": "Round",

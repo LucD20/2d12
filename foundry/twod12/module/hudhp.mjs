@@ -2,26 +2,11 @@
 // can apply damage to each individually"): the Token HUD's bottom box (Foundry's one Health input) becomes two, Vigor (red) and Resolve (blue);
 // v0.0.504: two plain boxes, the number only, in Foundry's own Health box (the other buttons stay clickable).
 // Each is a correction of that pool, as the sheet's bars are (no Guard, no Reactions): "-5" adds 5 damage, "+5" heals 5, "12" (or "=12") sets
-// what is left to 12. Healing takes the Lethal damage first, then the Nonlethal. Pure helper first (the tests load it).
+// what is left to 12.
 
-/**
- * Pure: the new damage of one pool for what was typed. now = { left, lethal, nonlethal } (left: the pool's threshold minus its damage).
- * Returns { lethal, nonlethal }, or null when the text isn't a number or changes nothing.
- */
+// The trial of 2026-12-31: three boxes, Vigor, Grit and Resolve; what a typed number does is healboxes.mjs boxTyped.
 import { MINION_TICKS } from "./roundrules.mjs";   // v0.0.585: a Minion's default ticks
-export function hudHpChange(text, now = {}) {
-  const t = String(text ?? "").trim().replace(/\s+/g, "");
-  const m = t.match(/^([+\-=]?)(\d+)$/);
-  if (!m) return null;
-  const n = Number(m[2]), left = Number(now.left) || 0;
-  let lethal = Math.max(0, Number(now.lethal) || 0), nonlethal = Math.max(0, Number(now.nonlethal) || 0);
-  const delta = m[1] === "-" ? n : m[1] === "+" ? -n : left - n;   // > 0: more damage, < 0: healing
-  if (!delta) return null;
-  if (delta > 0) lethal += delta;
-  else { let heal = -delta; const a = Math.min(lethal, heal); lethal -= a; heal -= a; nonlethal -= Math.min(nonlethal, heal); }
-  if (lethal === (Number(now.lethal) || 0) && nonlethal === (Number(now.nonlethal) || 0)) return null;
-  return { lethal, nonlethal };
-}
+import { boxesOf, boxTyped } from "./healthboxes.mjs";
 
 /**
  * The Bestiary's rebuild (2026-11-25): a Minion's one box is its ticks. Pure: the damage record for what was typed ("-1" removes a tick, "+1"
@@ -44,13 +29,13 @@ export function hudTickChange(text, damage = {}, max = MINION_TICKS) {
 
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
-/** Pure: the two boxes' HTML for an actor's system (its derived bdt, mdt, vigorLeft, resolveLeft). */
+/** Pure: the boxes' HTML for an actor's system (its derived bdt, grit, mdt and what is left of each). */
 export function hudHpHtml(sys = {}) {
   if (sys.isMinion) return `<div class="twod12-hphud"><input type="text" class="twod12-hpbox v" data-twod12-pool="ticks" value="${esc(sys.ticksLeft ?? 0)}" aria-label="Ticks (${esc(sys.ticksLeft ?? 0)} of ${esc(sys.ticksMax ?? 0)}): type -1 to remove a tick, +1 to restore one, or a number to set what is left"></div>`;   // the Bestiary's rebuild: a Minion's ticks
   // v0.0.504 (Lucas on v0.0.503: "do like foundry, just two plain boxes, with the outline red and blue, with the number"): two plain inputs,
   // side by side inside Foundry's Health box (the token's width), no words; their names for screen readers only
   const box = (pool, word, cls, left, max) => `<input type="text" class="twod12-hpbox ${cls}" data-twod12-pool="${pool}" value="${esc(left)}" aria-label="${word} (${esc(left)} of ${esc(max)}): type -5 to deal 5, +5 to heal 5, or a number to set what is left">`;
-  return `<div class="twod12-hphud">${box("body", "Vigor", "v", sys.vigorLeft ?? 0, sys.bdt ?? 0)}${box("mind", "Resolve", "r", sys.resolveLeft ?? 0, sys.mdt ?? 0)}</div>`;
+  return `<div class="twod12-hphud">${box("body", "Vigor", "v", sys.vigorLeft ?? 0, sys.bdt ?? 0)}${sys.grit > 0 ? `<input type="text" class="twod12-hpbox g" data-twod12-pool="grit" value="${esc(sys.gritLeft ?? 0)}" aria-label="Grit (${esc(sys.gritLeft ?? 0)} of ${esc(sys.grit)}): type +5 to heal 5; damage is typed in Vigor or Resolve">` : ""}${box("mind", "Resolve", "r", sys.resolveLeft ?? 0, sys.mdt ?? 0)}</div>`;
 }
 
 /** v0.0.531: the z-index given to Foundry's #hud: above the system's HUD bar (`.twod12-hud.floating`, z 60), under every window (z 100 up). */
@@ -94,10 +79,9 @@ export function hpHud(app, html) {
         catch (e) { console.warn("twod12 | the HUD's ticks box", e); }
         return;
       }
-      const now = { left: pool === "body" ? actor.system.vigorLeft : actor.system.resolveLeft, lethal: d[`${pool}Lethal`], nonlethal: d[`${pool}Nonlethal`] };
-      const next = hudHpChange(input.value, now);
-      if (!next) { input.value = String(now.left ?? 0); return; }
-      try { (await import("./damage.mjs")).writeDamage(actor, { [`system.damage.${pool}Lethal`]: next.lethal, [`system.damage.${pool}Nonlethal`]: next.nonlethal }, {}); }
+      const s = actor.system, next = boxTyped(input.value, boxesOf(s), d, pool);
+      if (!next) { input.value = String((pool === "body" ? s.vigorLeft : pool === "mind" ? s.resolveLeft : s.gritLeft) ?? 0); return; }
+      try { (await import("./damage.mjs")).writeDamage(actor, Object.fromEntries(Object.entries(next).map(([k, v]) => [`system.damage.${k}`, v])), {}); }
       catch (e) { console.warn("twod12 | the HUD's Health boxes", e); }
     });
   }

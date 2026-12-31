@@ -5,6 +5,7 @@
 //   - Healing: warm #8fd1a8 number + organic breathy air swell / damped harp pluck.
 //   - Effects: "+ Exhausted 2" (floats up) / "− Exhausted" (slides down).
 // Retired in v0.0.604: neon Impact/Lilita One spinning JRPG burst fountain (splitDamage, throwParams, throwFrame, spawnJrpg).
+import { changeOf } from "./healthboxes.mjs";
 import { playHitSlash, playSlashHit, playHealSwell } from "./impactfx.mjs";
 import { motionOn, Z, addOnTop } from "./mapmark.mjs";
 import { playRollCue } from "./rollaudio.mjs";
@@ -26,9 +27,9 @@ const FIELDS = [["bodyLethal", "body", ""], ["bodyNonlethal", "body", " NL"], ["
 
 /** Pure: the numbers to show for a change in damage: [{ text, color, kind, pool }]. */
 export function damageTexts(prev, now) {
-  const out = [];
+  const out = [], ch = changeOf(prev, now);
   for (const [k, pool, tag] of FIELDS) {
-    const d = (Number(now?.[k]) || 0) - (Number(prev?.[k]) || 0);
+    const d = ch[k];
     if (!d) continue;
     out.push(d > 0
       ? { text: `\u2212${d}${tag}`, color: COLORS[pool], kind: "damage", pool }
