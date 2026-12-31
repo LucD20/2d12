@@ -95,7 +95,6 @@ export const TYPE_LINES = {
     L("material", "counts as", "The material", { pre: true, head: true, applies: r => r.stat === "material", words: r => `wearing ${slugLabel("material", r.material)}` }),
     L("coverLevel", "gives", "The cover it gives", { pre: true, head: true, applies: r => r.stat === "coverGiven", words: r => `${(R.COVER_GIVEN[r.coverLevel] ?? r.coverLevel).replace(/^./, c => c.toLowerCase())} to the creatures behind them` }),   // v0.0.869 (E15)
     L("attributes", "which", "Which Attributes", { pre: true, head: true, applies: r => r.stat === "attributes", words: r => (r.attributes ?? []).map(a => slugLabel("attribute", a)).join(" and ") || "choose the Attributes" }),
-    L("fromRank", "limit", "From an Affinity on", { applies: r => r.stat === "overcastRank", seed: () => ({ fromRank: 2 }), words: r => `once it is ${r.fromRank} or higher` }),   // v0.0.939
     L("frequency", "gives", "Which Frequency", { pre: true, head: true, applies: r => r.stat === "frequencyUses", words: r => (r.frequency === "encounter" ? "their Encounter Actions a second time" : "their Round Actions twice a round") }),
     L("amount", "value", "The amount", { head: true, applies: needsAmount, words: r => (r.stat === "rally" ? `each Rally Point heals ${amountW(r.amount)} more` : amountW(r.amount)) }),
     L("countsAs", "counts as", "Counts as", { head: true, applies: r => ["defense", "speed"].includes(r.stat), words: r => COUNT_W[r.countsAs] ?? r.countsAs }),

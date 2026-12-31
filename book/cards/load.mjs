@@ -120,6 +120,7 @@ export function fromStructure(c) {
     if (eff.length) v.effects = eff.join(" ");
     if (sp.length) v.special = sp.join(" ");
     if (b.critical) v.critical = b.critical;
+    if (b.requirements) v.requirements = b.requirements;   // v0.1.63 (Mind-Slate, Keep it): a Version's or Mode's own Requirement
     if (b.or?.tiers?.length === 2 && !(b.foundry?.tiers)) v.orTiers = b.or.tiers.join("");   // v0.0.426: "Tier 2 or 3" as written (the card draws one line)
     // v0.0.429 (CARD-ONE step 6): the Tiers the card writes (Circling Shot has no Tier 1 line); the effect written above the roll
     const written = [1, 2, 3].filter(n => b.tiers?.[n - 1] != null || b.or?.tiers?.includes(n));

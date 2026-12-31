@@ -681,7 +681,7 @@ export async function useAction(actor, item, opts = {}) {
   }
   // v0.0.520 (the cleanup audit, B2-020; book, Gear, Fists): the Basic Attack is never made with the Fists: no weapon in hand, the Fists Basic Action
   if (item.getFlag?.("twod12", "basic") === "basicWeaponAttack" && !item.getFlag("twod12", "weaponId") && !weaponsFor(actor, item).length) return ui.notifications.warn(`${actor.name} holds no weapon: the Basic Attack isn't made with the Fists (use the Fists Basic Action).`);
-  let versions = [...it.versions].sort((a, b) => a.ap - b.ap).map(v => fxNow(actor, item, v));   // v0.1.61: the Effects it gives now
+  let versions = [...it.versions].sort((a, b) => a.ap - b.ap).map(v => fxNow(actor, item, v));   // v0.1.63: the Effects it gives now
   if (!versions.length) return ui.notifications.warn(`${item.name} has no versions yet.`);
   // v0.0.871 (the book, Chapter 2, Toggle): one Version whose Toggle its user has on: it is switched off, at no cost and at any time (no AP, no question)
   if (versions.length === 1 && !opts.free) { try { if (await (await import("./effects.mjs")).toggleOff(actor, versions[0])) return; } catch (e) { console.warn("twod12 | Toggle", e); } }

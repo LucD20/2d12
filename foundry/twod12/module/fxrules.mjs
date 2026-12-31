@@ -96,12 +96,12 @@ const chipWhenIssues = sys => (Array.isArray(sys?.versions) ? sys.versions : [])
   : chipWhen(m[1]).flatMap(t => { const f = typeof t === "object" ? t.not : t; return /^action:/.test(f) ? termIssues(t, { point: "U2" }) : [`a chip's when: "${f}" isn't about the Action it answers`]; })))),
   [...String(v?.after ?? "").matchAll(/\|\s*when:([^|\]]*)/gi)].flatMap(m => chipWhen(m[1]).flatMap(t => { const f = typeof t === "object" ? t.not : t;   // v0.1.55: after the damage, of each target
     return !/^target:/.test(f) ? [`a chip's when: "${f}" after the damage isn't about the target`] : /^target:becomes:(?!down$)/.test(f) ? [`a chip's when: "${f}" isn't known after the damage: only target:becomes:down`] : termIssues(t, { point: "D" }); }))].flat().map(text => [i, text]));
-/** Pure (v0.1.61): what is wrong with a `when` or a length written on an Effect a Version gives (its `fx` entries): [version, text]. */
+/** Pure (v0.1.63): what is wrong with a `when` or a length written on an Effect a Version gives (its `fx` entries): [version, text]. */
 const fxEntryIssues = sys => (Array.isArray(sys?.versions) ? sys.versions : []).flatMap((v, i) => Object.values(isObj(v?.fx) ? v.fx : {}).flat().flatMap(x => {
   const d = isObj(x?.duration) && Object.keys(x.duration).length ? x.duration : null;
-  return [...whenProblems(x?.when?.length ? x.when : undefined, ["U1"], { host: "action", where: "an Effect it gives" }), ...(d ? writtenIssues({ duration: d }, normEnds({ duration: d })).map(t => `an Effect it gives: ${t}`) : [])];
+  return [...whenProblems(x?.when?.length ? x.when : undefined, ["U1"], { host: "action", where: "an Effect it gives" }), ...(JSON.stringify(x?.when ?? []).includes('"weapon:') ? ["an Effect it gives: its when can't ask about the weapon, which isn't chosen yet"] : []), ...(d ? writtenIssues({ duration: d }, normEnds({ duration: d })).map(t => `an Effect it gives: ${t}`) : [])];
 }).map(text => [i, text]));
-/** Pure (v0.1.61): the words of such an entry: "while they have Earth Affinity 3 or more; lasts: Sleep" ("" without). */
+/** Pure (v0.1.63): the words of such an entry: "while they have Earth Affinity 3 or higher; lasts: Sleep" ("" without). */
 export const fxEntryW = x => [(x?.when ?? []).map(t => factWords(t)).join(", "), x?.duration?.until ? `lasts: ${endsSummaries({ duration: x.duration }).duration ?? ""}` : ""].filter(Boolean).join("; ");
 /** Pure: "On a Tier 2, its Overcast stretches are cancelled; on a Tier 3, it is disrupted" (a movement: "their movement ends"). */
 export const heldActionW = s => [1, 2, 3].map(n => { const v = s?.heldAction?.[`t${n}`]; return v ? `on a Tier ${n}, ${v === "disrupt" && s.trigger?.moment !== "actionUse" ? "their movement ends" : (HELD_ACTION[v] ?? v).replace(/^./, c => c.toLowerCase())}` : ""; }).filter(Boolean).join("; ").replace(/^./, c => c.toUpperCase());
@@ -423,8 +423,7 @@ const NORMALIZE = {
     if (x.stat === "material") { x.material = oneOf(x.material, Object.keys(T().armorMaterials ?? {}), "cloth"); delete x.amount; } else delete x.material;
     // v0.0.869 (E15, Heat Haze; book, Chapter 3: a creature in the way gives Low cover): the cover this creature gives when it is in the way, read by rulequery.mjs coverGivenBy
     if (x.stat === "coverGiven") { x.coverLevel = oneOf(x.coverLevel, Object.keys(COVER_GIVEN), "medium"); delete x.amount; } else delete x.coverLevel;
-    // v0.0.939 (book, Chapter 20, Single Gate): overcastRank, the ranks a Path or a School counts higher for Overcast's stretches only, from a rank on (magic.mjs)
-    if (x.stat === "overcastRank" && x.fromRank !== undefined) x.fromRank = clamp(x.fromRank, 1, 10); else delete x.fromRank;
+    // v0.0.939 (book, Chapter 20, Single Gate): overcastRank, the ranks a Path or a School counts higher for Overcast's stretches only (magic.mjs); from an Affinity on: a self:affinity term
     if (x.amount !== undefined) x.amount = numOrFormula(x.amount);
     if (x.stat === "defense") x.defense = x.defense === "every" || (x.defense && x.defense !== "all" && x.defense in (T().defenseKinds ?? {})) ? x.defense : "every";
     if (x.stat === "defense" || x.stat === "speed") x.countsAs = oneOf(x.countsAs, x.stat === "speed" ? ["bonus", "increase", "setTo", "atMost"] : ["bonus", "increase", "setTo"], "bonus");   // v0.0.879 (E10, Borrowed Pace): a Speed's atMost (a cap: "can't exceed")
@@ -1566,7 +1565,7 @@ export const TYPES = {
   stats: {
     heads: ["stat"],
     parts: { amount: p("S", "defense speedmods attrmods automation ccdamage hooks") },
-    keys: { defense: "defense", countsAs: "defense speedmods", named: "defense speedmods", timesValue: "speedmods attrmods", minimum: "speedmods", subtype: "ccdamage rulequery", attributes: "attrmods", frequency: "usage", fromRank: "rulequery", alliesWithin: "automation", material: "passives", coverLevel: "rulequery" },
+    keys: { defense: "defense", countsAs: "defense speedmods", named: "defense speedmods", timesValue: "speedmods attrmods", minimum: "speedmods", subtype: "ccdamage rulequery", attributes: "attrmods", frequency: "usage", alliesWithin: "automation", material: "passives", coverLevel: "rulequery" },
     // v0.0.772 (P2): surgeStart is read at an encounter's start (N); a Speed rule that names an Action (C12, "+2 Speed when action:name:charge") at its use (U1)
     point: r => (["resistance", "weakness", "immunity"].includes(r.stat) ? "D" : r.stat === "surgeStart" ? "N" : r.stat === "overcastRank" || (r.stat === "frequencyUses" && hasEventTerms(r)) ? "U1" : r.stat === "sizeRank" ? "R1" : r.stat === "defense" && hasEventTerms(r) ? "R1" : r.stat === "speed" && hasEventTerms(r) ? "U1" : "S"),
     sentence(r, ctx, { who, esc0, gc, g }) {
@@ -1580,7 +1579,7 @@ export const TYPES = {
       if (r.stat === "coverGiven") return `They give ${COVER_GIVEN[r.coverLevel] ?? r.coverLevel} (instead of Low cover) to the creatures behind them${gc}${esc0}.`;   // v0.0.869 (E15)
       if (r.stat === "guard") return typeof amount === "number" ? `They gain ⟦a:Guard ${amount}⟧${gc}${esc0}.` : `They gain ⟦a:Guard⟧ equal to ${formulaWords(amount)}${gc}${esc0}.`;
       if (r.stat === "frequencyUses" && freqNames(r).length) return `Their ${orJoin(freqNames(r).map(n => `⟦a:${n}⟧`))} can be used ${r.frequency === "encounter" ? "a second time each encounter" : "twice per turn-cycle"}${whenOf(r).length > 1 ? gc : ""}${esc0}.`;   // v0.0.939
-      if (r.stat === "overcastRank") return `Their Affinity counts as ${Math.trunc(Number(amount)) || 0} higher${overW(r)} for ⟦a:Overcast⟧${r.fromRank > 1 ? `, once it is ${r.fromRank} or higher` : ""}${gc}${esc0}.`;   // v0.0.939
+      if (r.stat === "overcastRank") return `Their Affinity counts as ${Math.trunc(Number(amount)) || 0} higher${overW(r)} for ⟦a:Overcast⟧${gc}${esc0}.`;   // v0.0.939
       if (r.stat === "frequencyUses") return `${cap(T().freqMore?.[r.frequency] ?? "")}${gc}${esc0}.`;
       if (r.stat === "surgeStart") { const n = Number(amount); return typeof amount === "number" ? `Starting ⟦a:Surge⟧ in each encounter is ${Math.abs(n)} ${n < 0 ? "lower (minimum 0)" : "higher"}${gc}${esc0}.` : `Starting ⟦a:Surge⟧ in each encounter changes by ${formulaWords(String(amount))}${gc}${esc0}.`; }
       // v0.0.793 (P4; Foot Combat Harness): a Size Rank higher for the Requirements of the Actions made against them (actions.mjs requirementProblem's

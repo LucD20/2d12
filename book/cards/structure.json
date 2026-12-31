@@ -4664,7 +4664,7 @@
    },
    {
     "label": "Thaumaturgy 3",
-    "text": "Keep up to 3 snapshots active at once (counting together as your one lasting spell), and keep 1 snapshot permanently (it no longer counts as your lasting spell; keeping another replaces it)."
+    "text": "Keep up to 3 snapshots active at once (counting together as your one lasting spell), and choose to keep 1 snapshot permanently as you cast it (it no longer counts as your lasting spell; keeping another replaces it)."
    }
   ],
   "blocks": [],

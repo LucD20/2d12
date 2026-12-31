@@ -359,7 +359,6 @@ async function applyRow(s, i, factor = 1, { ask = true, rerun = false, msgId = "
     try { dmgLogId = (await enclog.logDamageCard({ act: s.actLog ?? "", ig: hadGuard ? ig0 : 0, named, origin: src, target: actor, v: took.B, r: took.M, raw: rawLog, reducedBy: redBy, reducedSource: protActor, reducedNote: redParts.join(", "), ally: isAlly, note: g.crit ? "Critical" : "", extras: s.extras ?? [], mods: cuts, ...(minion ? { ticks: took.ticks, ticksFrom: Math.max(rawPre, a.B + a.M) } : {}), ...enclog.explodedOf(g.comps), countDice: s.rows.findIndex(x => x.g === r.g) === i, at: s.logAt ?? null })) || "";   /* v0.0.631: logAt, a Lingering's turn */ } catch (e) { console.warn("twod12 | encounter dmg log", e); }
     if (netTot > 0) {
       try { await (await import("./damagelog.mjs")).logDamage({ originUuid: s.originUuid ?? "", originName: src?.name ?? s.name ?? "", targetName: r.name, targetUuid: r.uuid ?? "", amount: netTot }); } catch (e) { console.warn("twod12 | damage log", e); }
-      try { await D.applyDownEffects({ ...s, fx: g.fx }, actor, r.uuid, game.messages?.get?.(msgId) ?? null); } catch (e) { console.warn("twod12 | Down effects", e); }
       try { await (await import("./triggers.mjs")).runDamageTriggers(src, actor, r.uuid, comps, { from: { strike: !!s.strike, tier: Number(r.tier) || 0, traits: [...(s.traits ?? [])], direct: !s.indirect }, cause: origin.cause }); } catch (e) { console.warn("twod12 | triggers", e); }
     }
   }

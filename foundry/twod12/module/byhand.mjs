@@ -45,7 +45,7 @@ async function post(msg, jobs, lead = "", actor = null, { gm = false } = {}) {
 /** The jobs of these Effects on these creatures (an Effect "applied to its user" goes to its origin; one on the map is its Zone's: none). */
 async function fxJobs(uuids, targets, origin, over, grant = false) {
   const { isMapEffect } = await import("./effects.mjs"), out = [];
-  for (const x of uuids) {   // v0.1.61: or { uuid, duration }
+  for (const x of uuids) {   // v0.1.63: or { uuid, duration }
     const u = x?.uuid ?? x, own1 = x?.duration ? { ...(over ?? {}), duration: x.duration } : over;
     let item = null; try { item = await fromUuid(u); } catch (e) { item = null; }
     if (!item || isMapEffect(item)) continue;

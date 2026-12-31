@@ -102,7 +102,7 @@ console.log("--- 6. Single Gate");
 const rg = K.actor("Ragde (level 1)");
 await feat(rg, "Single Gate (Fire)");
 const spell = { name: "S", system: { traits: new Set(["spell", "fire"]), ranks: "Fire 1" }, getFlag() {} }, R = (f, e) => ({ paths: { fire: f, earth: e }, schools: {} });
-const ov = (f, e) => RQ.overcastRanks(rg, spell, R(f, e)).paths;
+const ov = (f, e) => { rg.system.magic = { ...rg.system.magic, paths: { fire: f, earth: e } }; return RQ.overcastRanks(rg, spell, R(f, e)).paths; };   // v0.1.63: "once it is 2 or higher" is a self:affinity term, read on the creature
 check("rank 1: nothing; rank 2: counts as 3; Earth isn't raised", ov(1, 1).fire === 1 && ov(2, 2).fire === 3 && ov(2, 2).earth === 2, [ov(1, 1), ov(2, 2)]);
 const parsed = MG.parseSpellRanksFull("Fire 1"), el = (f, more) => MG.spellEligibility(R(f, 0), parsed, more ? { stretchRanks: { paths: { ...R(f, 0).paths, fire: f + 1 }, schools: {} } } : {});
 const e2 = el(2), e3 = el(2, true), F3 = MG.parseSpellRanksFull("Fire 3");

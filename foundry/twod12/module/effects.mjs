@@ -870,7 +870,7 @@ export async function applyEffects(effectUuids, targetUuids, origin, over = null
   const toActor = async uuid => { const d = await fromUuid(uuid); return d?.documentName === "Actor" ? d : d?.actor; };
   // v0.0.772 (stage 7c): grouped by target, so the Effects one Action gives a creature are held together at effectGain (Push Through: one of them)
   const byTarget = new Map();
-  for (const eu of effectUuids) {   // v0.1.61: a uuid, or { uuid, duration } (rulequery.mjs fxGift)
+  for (const eu of effectUuids) {   // v0.1.63: a uuid, or { uuid, duration } (rulequery.mjs fxGift)
     const item = await fromUuid(eu?.uuid ?? eu);
     if (!item) continue;
     // v0.0.613 (playtest 24, B12: Crack the Ground's floor landed on Durgan): an Effect placed on the map is the area's (its Zone), never a creature's

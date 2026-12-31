@@ -189,8 +189,8 @@ function afterBlock(v, m) {
   return `<div class="fr-md as-after"><div class="fr-lst">${steps.map(item).join("")}<div class="fr-adds">${ADD_STEP()}</div></div><div class="fr-pane">${stepPane(steps[cur], cur, m)}</div></div>${fill}`;
 }
 function fxBlock(v, m) {
-  const list = (v.fx?.all ?? []).map((x, i) => `<div class="fr-dropped"><span class="fr-dk">Effect</span><b data-as="openfx" data-v="${esc(x.uuid)}" role="button" tabindex="0">${esc(m.names[x.uuid] || "(missing)")}</b>${x.mode && x.mode !== "auto" ? ` <span class="fr-m">· ${x.mode === "down" ? "only when the target goes Down" : "by hand (the Effects button)"}</span>` : ""}${x.when?.length ? ` <span class="fr-m">· ${esc(R.fxEntryW({ when: x.when }))}</span>` : ""}<button type="button" class="fr-x" data-as="fxdel" data-t="all" data-i="${i}" aria-label="Remove">×</button>${m.lines[x.uuid] ? `<div class="fr-m2">${esc(m.lines[x.uuid])}</div>` : ""}<div class="fr-m2">Lasts ${seg(`fx.all.${i}.until`, x.duration?.until ?? "", [["", "As it says"], ["endOfTurn", "EoT"], ["rounds", "Rounds"], ["endOfEncounter", "EoE"], ["sleep", "Sleep"]], "w")}${x.duration?.until === "rounds" ? step(`fx.all.${i}.rounds`, x.duration.rounds ?? 1, 1, R.DAY_ROUNDS) : ""}</div></div>`).join("");
-  const old = ["t1", "t2", "t3"].flatMap(t => (v.fx?.[t] ?? []).map((x, i) => `<div class="fr-dropped"><span class="fr-dk">Tier ${t[1]}</span><b data-as="openfx" data-v="${esc(x.uuid)}" role="button" tabindex="0">${esc(m.names[x.uuid] || "(missing)")}</b><button type="button" class="fr-x" data-as="fxdel" data-t="${t}" data-i="${i}" aria-label="Remove">×</button></div>`)).join("");
+  const list = (v.fx?.all ?? []).map((x, i) => `<div class="fr-dropped"><span class="fr-dk">Effect</span><b data-as="openfx" data-v="${esc(x.uuid)}" role="button" tabindex="0">${esc(m.names[x.uuid] || "(missing)")}</b>${x.mode && x.mode !== "auto" ? ` <span class="fr-m">· by hand (the Effects button)</span>` : ""}${x.when?.length ? ` <span class="fr-m">· ${esc(R.fxEntryW({ when: x.when }))}</span>` : ""}<button type="button" class="fr-x" data-as="fxdel" data-t="all" data-i="${i}" aria-label="Remove">×</button>${m.lines[x.uuid] ? `<div class="fr-m2">${esc(m.lines[x.uuid])}</div>` : ""}<div class="fr-m2">Lasts ${seg(`fx.all.${i}.until`, x.duration?.until ?? "", [["", "As it says"], ["endOfTurn", "EoT"], ["rounds", "Rounds"], ["endOfEncounter", "EoE"], ["sleep", "Sleep"]], "w")}${x.duration?.until === "rounds" ? step(`fx.all.${i}.rounds`, x.duration.rounds ?? 1, 1, R.DAY_ROUNDS) : ""}</div></div>`).join("");
+  const old = ["t1", "t2", "t3"].flatMap(t => (v.fx?.[t] ?? []).map((x, i) => `<div class="fr-dropped"><span class="fr-dk">Tier ${t[1]}</span><b data-as="openfx" data-v="${esc(x.uuid)}" role="button" tabindex="0">${esc(m.names[x.uuid] || "(missing)")}</b>${R.fxEntryW(x) ? ` <span class="fr-m">· ${esc(R.fxEntryW(x))}</span>` : ""}<button type="button" class="fr-x" data-as="fxdel" data-t="${t}" data-i="${i}" aria-label="Remove">×</button></div>`)).join("");
   return `${list}${old}<div class="fr-drop" data-as-drop="fx.all">${list ? "Drop another Effect here" : "Drop an Effect here"}</div>`;
 }
 /** v0.1.15: what a Version costs beside its AP: its Surge, and an Effect dropped here ("3 Fury"; price.mjs). */
@@ -301,7 +301,7 @@ export function wireActionTab(sheet, root) {
         if (k === "ap") v.ap = Math.max(0, Math.min(5, Number(v.ap) || 0));
       });
     }
-    if (f.startsWith("fx.all.")) {   // v0.1.61: the length an Effect has when this Version gives it
+    if (f.startsWith("fx.all.")) {   // v0.1.63: the length an Effect has when this Version gives it
       const [, , n, k] = f.split(".");
       return mutV(v => { const x = v.fx?.all?.[Number(n)]; if (!x) return; if (k === "until") { const u = fn(x.duration?.until ?? ""); x.duration = u ? { until: u, ...(u === "rounds" ? { rounds: 1 } : {}) } : {}; } else x.duration = { until: "rounds", rounds: fn(x.duration?.rounds ?? 1) }; });
     }

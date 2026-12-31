@@ -9,6 +9,12 @@ real Foundry (a size, a drag, a sound, a second screen): `live-tests/` does it t
 
 ## Tested by code
 
+### n1057-affinity-3 · v0.1.63 · The Out-of-Combat Spells at Affinity 3
+Do: Cast Lodestone Anchor, Makeshift Gear and Resin & Slick with Affinity 2, then with 3.
+Expect: They last 1 hour at 2 and until a Sleep at 3. A pin in midair always lasts 10 minutes.
+Do: With another lasting spell on, cast Briar-Weave at Nature 3, then Mind-Slate's Keep it at Thaumaturgy 3.
+Expect: The other lasting spell stays. Briar-Weave puts nothing on its caster. The kept snapshot stays through a Sleep; keeping another replaces it.
+
 ### n1056-out-of-combat-spells · v0.1.59 · The Out-of-Combat Spells, cast from the sheet
 Do: Outside an encounter, use Ember Hearth on Kaela's Spells tab as written, then its Forge heat, then another lasting spell.
 Expect: The first costs no Surge, the second 1. The spell is on Kaela, and the other lasting one ends it. Searing-Etch leaves nothing and ends nothing.

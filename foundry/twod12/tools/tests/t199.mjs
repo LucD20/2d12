@@ -23,7 +23,7 @@ grants[0].left = 0;
 console.log("all spent (v0.0.294: \"✓ Used\", no button):", /class="cc-used gl-used"/.test(fu.grantRowsHtml(actor, updated["flags.twod12.grantCard"])) && !/fa-bolt/.test(fu.grantRowsHtml(actor, updated["flags.twod12.grantCard"])));
 console.log("no grants, nothing:", await fu.attachGrantCard({ content: "<div></div>", update: async () => { throw new Error("should not update"); } }, actor, ["Item.other"]) === undefined);
 const a = src("module/actions.mjs");
-console.log("the retarget takes a row with several targets:", a.includes('/<div class="tline cardtargets(?: many)?">[\\s\\S]*?<\\/div>/') && a.includes("if (auto.length && cmsg && gave) await attachGrantCard(cmsg, actor, auto);"));
+console.log("the retarget takes a row with several targets:", a.includes('/<div class="tline cardtargets(?: many)?">[\\s\\S]*?<\\/div>/') && a.includes("if (auto.length && cmsg && gave) await attachGrantCard(cmsg, actor, auto.map(x => x?.uuid ?? x));"));
 const t = src("module/twod12.mjs");
 console.log("the button and the hooks are wired:", t.includes('b.dataset.twod12 === "useGrant"') && t.includes("registerGrantCardHooks();"));
 const css = src("styles/system.css");

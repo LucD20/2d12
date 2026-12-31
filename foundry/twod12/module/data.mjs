@@ -487,8 +487,8 @@ const instance = () => new SchemaField({
   useAt: bool(), subtype: choice(TWOD12.subtypes)
 });
 const tier = () => new ArrayField(instance());
-const fxList = () => new ArrayField(new SchemaField({ uuid: str(), mode: choice({ auto: "Automatically applied", conditional: "Conditional", down: "After the damage, when the target is Down" }, "auto"),
-  when: new ArrayField(new AnyField()), duration: new ObjectField() }));   // v0.1.61: given while its terms hold, with a length of its own ({ until, rounds })   // v0.0.266: down (Deathmark)
+const fxList = () => new ArrayField(new SchemaField({ uuid: str(), mode: choice({ auto: "Automatically applied", conditional: "Conditional" }, "auto"),
+  when: new ArrayField(new AnyField()), duration: new ObjectField() }));   // v0.1.63: given while its terms hold, with a length of its own ({ until, rounds })   // v0.0.266: down (Deathmark)
 
 export class ActionData extends foundry.abstract.TypeDataModel {
   /** v0.0.186: Mark Quarry marked by its category before; now by its "Marks the target" box. */

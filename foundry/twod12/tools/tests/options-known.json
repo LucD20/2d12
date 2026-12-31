@@ -501,7 +501,6 @@
 "rule stats.coverLevel",
 "rule stats.defense",
 "rule stats.frequency",
-"rule stats.fromRank",
 "rule stats.material",
 "rule stats.minimum",
 "rule stats.named",

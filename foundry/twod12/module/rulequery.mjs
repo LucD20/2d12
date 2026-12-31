@@ -8,10 +8,9 @@ import { deleteEffects } from "./util.mjs";
 import { resolve, diceText, valuesOf } from "./formula.mjs";
 import { hasNamed } from "./refs.mjs";   // v0.0.614: only the effects still there
 import { askedStretches, FactSet, slugOf, toSlug, toKey, testWhen, causeOf, givenBy, termClass, termSubjects, parseFact, actionSlugOf } from "./facts.mjs";   // v0.0.746 (the Effect redesign, stage 2): the fact builders below
-import { actorMagicRanks } from "./magic.mjs";   // v0.1.61
 import { TWOD12, parseSpellRanks, effectiveActionTraits, effectiveFrequency } from "./config.mjs";
 import { BASIC_ACTIONS } from "./basic-data.mjs";
-import { circleOf } from "./magic.mjs";   // v0.1.37: action:circle
+import { circleOf, actorMagicRanks } from "./magic.mjs";   // v0.1.37: action:circle
 import { turnAt } from "./places.mjs";   // v0.1.21: the turn, whatever its index in the order now
 
 const F = "twod12";
@@ -480,19 +479,19 @@ export function isNegative(e) {
   return src ? !!src.negative : effectPolarity(e) === "debuff";
 }
 /** v0.0.939 (book, Chapter 20, Single Gate): a caster's ranks as they count for the stretches of this spell: `ranks` { paths, schools } with the `stats`
- *  overcastRank rules its use answers (a rule that names a Path or a School raises only that one) added from their `fromRank` on; never for the
+ *  overcastRank rules its use answers (a rule that names a Path or a School raises only that one) added (from an Affinity on: a `self:affinity` term, v0.1.63); never for the
  *  spell's own requirements. Returns { paths, schools }. */
 export function overcastRanks(actor, item, ranks) {
   const out = { paths: { ...(ranks?.paths ?? {}) }, schools: { ...(ranks?.schools ?? {}) } };
   const f = useFactsOf(actor, item);
   for (const { rule: r, effect: e } of rulesOfType(actor, "stats", { event: f })) {
     if (r.stat !== "overcastRank" || !ruleHolds(r, f, e, ["roll", "target"])) continue;
-    const n = Math.trunc(Number(r.amount)) || 0, from = Number(r.fromRank) || 1;
+    const n = Math.trunc(Number(r.amount)) || 0;
     const named = fam => (r.when ?? []).flatMap(t => (typeof t === "string" ? [t] : Array.isArray(t?.or) ? t.or.filter(x => typeof x === "string") : [])).map(t => parseFact(t)).filter(t => t?.family?.key === fam).map(t => toKey(fam.slice(7), t.value) || t.value);
     const P = named("action:path"), S = named("action:school");
     for (const [set, only, other] of [[out.paths, P, S], [out.schools, S, P]]) {
       if (!only.length && other.length) continue;
-      for (const k of Object.keys(set)) if ((!only.length || only.includes(k)) && (Number(ranks[set === out.paths ? "paths" : "schools"]?.[k]) || 0) >= from) set[k] = (Number(set[k]) || 0) + n;
+      for (const k of Object.keys(set)) if ((!only.length || only.includes(k)) && (Number(ranks[set === out.paths ? "paths" : "schools"]?.[k]) || 0) >= 1) set[k] = (Number(set[k]) || 0) + n;
     }
   }
   return out;
@@ -621,7 +620,7 @@ export function creatureView(actor, { bearer = null, turn = null, giver = bearer
     // v0.0.939: X:negative-effect: "any", or (v0.1.40) a trait: one that an Action of the giver with it gave; nobody to ask about: unknown
     negativeEffect: slug => (slug !== "any" && !giver ? null : [...(actor.effects ?? [])].some(e => !e?.disabled && isNegative(e) && (slug === "any" || givenBy(causeFlagOf(e), giver, slug)))),
     get guard() { return Math.max(0, Number(actor.system?.guard) || 0); },   // v0.0.863 (E1): X:guard
-    affinity: slug => { ranks ??= actorMagicRanks(actor); const p = toKey("path", slug); return Number(p ? ranks.paths[p] : ranks.schools[toKey("school", slug)]) || 0; },   // v0.1.61
+    affinity: slug => { ranks ??= actorMagicRanks(actor); const p = toKey("path", slug); return Number(p ? ranks.paths[p] : ranks.schools[toKey("school", slug)]) || 0; },   // v0.1.63
     effect: slug => fxSet().has(slug),
     get escalation() { return escalationOf(actor); },
     get movedSinceStrike() { return turnNow().moved; },
@@ -807,8 +806,9 @@ export function useFactsOf(actor, item, o = {}) {
   return facts.with({ action, ...(unsaid ? { weapon: { properties: new Set(), id: "", ...w, unsaid: true } } : {}) });
 }
 /**
- * v0.1.61 (Lucas: "As proposed"; the Out-of-Combat Spells' "Earth 3" lines): a Version with only the Effects it gives now: an `fx` entry with a `when`
- * (terms on the user and the Action, point U1) stays while it holds. Read once, as the Action is used: everything after it gets this Version.
+ * v0.1.63 (Lucas: "As proposed"; the Out-of-Combat Spells' "Earth 3" lines): a Version with only the Effects it gives now: an `fx` entry with a `when`
+ * (terms on the user and the Action, point U1) stays while it holds. Read as the Action is used,
+ * and again at its damage roll for what the damage gives (actions.mjs).
  */
 export function fxNow(actor, item, version, o = {}) {
   const lists = Object.entries(version?.fx ?? {}).filter(([, l]) => Array.isArray(l));
@@ -816,7 +816,7 @@ export function fxNow(actor, item, version, o = {}) {
   const facts = useFactsOf(actor, item, { version, ...o });
   return { ...version, fx: Object.fromEntries(lists.map(([k, l]) => [k, l.filter(x => !x?.when?.length || testWhen(x.when, facts).answer === "holds")])) };
 }
-/** Pure (v0.1.61): an `fx` entry as applyEffects and giveFx take it: its uuid, or { uuid, duration } when it carries a length of its own. */
+/** Pure (v0.1.63): an `fx` entry as applyEffects and giveFx take it: its uuid, or { uuid, duration } when it carries a length of its own. */
 export const fxGift = x => (x?.duration?.until ? { uuid: x.uuid, duration: { until: x.duration.until, rounds: Number(x.duration.rounds) || 1 } } : x.uuid);
 /** v0.1.3: a Basic Action by its key: the creature's own item, else the book's (basic-data.mjs), for the facts of a use that has no item at hand. */
 export const basicActionOf = (actor, key) => listOf(actor?.items).find(i => i.type === "action" && (i.getFlag?.(F, "basic") ?? i.flags?.[F]?.basic) === key)

@@ -92,7 +92,7 @@ export async function zoneOf(versions) {
     let item = null; try { item = await fromUuid(x.uuid); } catch (e) { item = null; }
     if (item?.system?.where !== "onMap") continue;
     uuids.add(x.uuid);
-    zone ??= zoneFromItem(item);
+    if (!zone) { zone = zoneFromItem(item); if (zone && x.duration?.until && x.duration.until !== "sleep") zone = { ...zone, ends: { ...(zone.ends ?? {}), duration: { rounds: 1, ...x.duration } } }; }   // v0.1.63: the length this Version gives it
   }
   return zone ? { zone, uuids } : null;
 }

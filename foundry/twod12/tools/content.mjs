@@ -706,7 +706,7 @@ for (const c of OOC_CARDS) {
   if (lasts === undefined || !said("+1 Surge")) throw new Error(`${c.name}: its Duration or its +1 Surge line isn't read`);
   if (lasts) add("effects", "effect", c.name, "icons/svg/book.svg", fxSys(resolveRefs(`<p>${foundryLinks(said("Effect"))}</p>`), [],
     { ends: { duration: lasts === "sleep" ? { until: "sleep" } : { until: "rounds", rounds: 360 } }, appliedToUser: true, keepsAfterEncounter: true, ifAppliedAgain: { exclusiveGroup: "out-of-combat-spell" } }), folder);
-  // v0.1.61 (Lucas: "As proposed"): the card's foundry.affinity: { at: 3, lasts: "sleep" } its length from that Affinity on; { at: 3, lasts: "kept" } what
+  // v0.1.63 (Lucas: "As proposed"): the card's foundry.affinity: { at: 3, lasts: "sleep" } its length from that Affinity on; { at: 3, lasts: "kept" } what
   // is cast is permanent and no lasting spell (Briar-Weave: no Effect); on a Mode, `keep` gives the kept Effect instead (Mind-Slate)
   const kept = `${c.name} (kept)`, aff = c.foundry.affinity, has = aff && { atLeast: [`self:affinity:${c.ranks.replace(/ \d+$/, "").toLowerCase()}`, aff.at] };
   if (c.foundry.more.some(m => m.keep)) add("effects", "effect", kept, "icons/svg/book.svg", fxSys(resolveRefs(`<p>${foundryLinks(c.foundry.keptText)}</p>`), [], { appliedToUser: true, keepsAfterEncounter: true }), folder);
@@ -718,7 +718,7 @@ for (const c of OOC_CARDS) {
     return [{ uuid, when: [{ not: has }] }, ...(aff.lasts === "kept" ? [] : [{ uuid, when: [has], duration: SAID[aff.lasts] }])]; };
   const mode = (heading, body, m = {}) => ({ heading, body: m.needs ? [{ label: "Requirement", text: m.needs }, ...body] : body, ...(lasts ? { foundry: { fx: { all: gives(m) } } } : {}) });
   const act = fromStructure({ ...c, structure: 2, cost: "0 AP", target: "", body: [], foundry: { castingTime: time, automation: "silver",
-    automationNote: `the Surge${lasts ? ", one lasting spell at a time and when it ends" : ""}. By hand: the casting time, what it does${said("Check") ? ", its Check (from the Skills tab)" : ""}${c.foundry.byHand ? ` and ${c.foundry.byHand}` : aff ? "" : " and the higher Affinity line"}.` },
+    automationNote: `the Surge${lasts ? ", one lasting spell at a time and when it ends" : ""}. By hand: ${["the casting time", "what it does", said("Check") ? "its Check (from the Skills tab)" : "", c.foundry.byHand ?? (aff ? "" : "the higher Affinity line")].filter(Boolean).join(", ").replace(/, ([^,]*)$/, " and $1")}.` },
     blocks: [mode("As written", []), ...c.foundry.more.map(m => mode(m.name, m.free ? [{ label: "Effect", text: m.text }] : [{ label: "+1 Surge", text: m.text ?? said("+1 Surge") }], m))] });
   add("actions", "action", c.name, "icons/svg/book.svg", cardSystem(act, resolveRefs), folder);
   const sys = docs[docs.length - 1].system;

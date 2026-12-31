@@ -31,6 +31,7 @@ let docs = 0;
     const d = JSON.parse(fs.readFileSync(new URL(f.name, u), "utf8")); docs++;
     for (const it of [d, ...(d.items ?? [])]) {
       walk([it.system?.rules, it.system?.ends, it.system?.zone].filter(Boolean), o => { for (const k of CHOICES) if (typeof o[k] === "string") add("value", [`${o.ruleType ? `${o.ruleType}.` : ""}${k}=${o[k]}`]); });
+      for (const v of it.system?.versions ?? []) for (const x of Object.values(v?.fx ?? {}).flat()) add("fx", Object.keys(x ?? {}).filter(k => !["uuid", "mode"].includes(k)));   // v0.1.63: what an Effect a Version gives carries
       for (const s of it.system?.overcast?.stretches ?? []) add("stretch", Object.keys(s));
       walk(it.system ?? {}, o => { for (const v of Object.values(o)) if (typeof v === "string" && v.includes("@")) text(v); });
     }

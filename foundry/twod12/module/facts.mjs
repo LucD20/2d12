@@ -18,7 +18,7 @@ const FAMILY_SOURCES = {
   trait: () => TWOD12.actionTraits ?? {},
   path: () => TWOD12.paths ?? {},
   school: () => TWOD12.schools ?? {},
-  affinity: () => ({ ...(TWOD12.paths ?? {}), ...(TWOD12.schools ?? {}) }),   // v0.1.61: a Path or a School (no slug is both)
+  affinity: () => ({ ...(TWOD12.paths ?? {}), ...(TWOD12.schools ?? {}) }),   // v0.1.63: a Path or a School (no slug is both)
   property: () => TWOD12.weaponTraits ?? {},
   name: () => Object.fromEntries(Object.entries(BASIC_ACTIONS).map(([k, v]) => [k, v.name])),
   frequency: () => Object.fromEntries(Object.entries(TWOD12.frequencies ?? {}).filter(([k]) => k && k !== "none")),
@@ -164,8 +164,8 @@ for (const X of ["self", "target", "user", "origin"]) {
   fam(X, "resists", { values: "subtype", marks: "S", words: W(v => (X === "target" ? `that has ${slugLabel("subtype", v)} Resistance or Immunity` : `while ${who(X)} ${X === "self" ? "have" : "has"} ${slugLabel("subtype", v)} Resistance or Immunity`), v => (X === "target" ? `that has no ${slugLabel("subtype", v)} Resistance or Immunity` : `while ${who(X)} ${X === "self" ? "have" : "has"} no ${slugLabel("subtype", v)} Resistance or Immunity`)) });
   fam(X, "effect", { values: "open", marks: "E", words: W(v => `while ${who(X)} ${X === "self" ? "have" : "has"} ${slugLabel("", v)}`, v => `while ${who(X)} ${X === "self" ? "don't" : "doesn't"} have ${slugLabel("", v)}`) });
 }
-// v0.1.61 (Lucas: "As proposed"; the Out-of-Combat Spells' "Earth 3" lines): the creature's own Affinity in a Path or a School (magic.mjs actorMagicRanks)
-fam("self", "affinity", { values: "affinity", numeric: true, marks: "S", words: W(v => `while they have ${slugLabel("affinity", v)} Affinity`, v => `while they don't have ${slugLabel("affinity", v)} Affinity`) });
+// v0.1.63 (Lucas: "As proposed"; the Out-of-Combat Spells' "Earth 3" lines): the creature's own Affinity in a Path or a School (magic.mjs actorMagicRanks)
+fam("self", "affinity", { values: "affinity", numeric: true, more: "higher", less: "lower", marks: "S", words: W(v => `while they have ${slugLabel("affinity", v)} Affinity`, v => `while they don't have ${slugLabel("affinity", v)} Affinity`) });
 fam("self", "escalation", { type: "number", marks: "E W", words: W((op, n) => `while their Escalation is ${n}${op === "atLeast" ? " or more" : op === "atMost" ? " or less" : ""}`, (op, n) => `unless their Escalation is ${n}${op === "atLeast" ? " or more" : op === "atMost" ? " or less" : ""}`) });
 fam("self", "sees", { type: "relation", values: "roles", only: ["origin"], marks: "S", words: W((v, nm) => `while they see ${roleW(v, nm)}`, (v, nm) => `while they don't see ${roleW(v, nm)}`) });
 fam("self", "moved-since-strike", { marks: "S", words: W(() => "after moving since their last Strike this turn", () => "while they haven't moved since their last Strike this turn") });
@@ -502,7 +502,7 @@ export function numberOf(s, facts) {
   if (CREATURES.has(f.subject) && f.subject !== "self" && facts.get("self")?.uuid && v.uuid === facts.get("self").uuid) return null;
   switch (f.family.key) {
     case "self:escalation": return v.escalation ?? null;
-    case "self:affinity": return v.affinity ? v.affinity(f.value) : null;   // v0.1.61
+    case "self:affinity": return v.affinity ? v.affinity(f.value) : null;   // v0.1.63
     case "self:guard": case "target:guard": case "user:guard": case "origin:guard": return v.guard ?? null;   // v0.0.863 (E1)
     case "self:condition": case "target:condition": case "user:condition": case "origin:condition": { const c = v.condition?.(f.value); return c === true ? 1 : Number(c) || 0; }
     case "target:distance": case "user:distance": return v.distance ?? null;
@@ -543,7 +543,7 @@ function testFact(s, facts) {
     case "X:bloodied": return yes(v.bloodied);
     case "X:strained": return yes(v.strained);
     case "X:condition": return yes(!!v.condition?.(val));
-    case "X:affinity": return yes(v.affinity ? v.affinity(val) > 0 : null);   // v0.1.61
+    case "X:affinity": return yes(v.affinity ? v.affinity(val) > 0 : null);   // v0.1.63
     case "X:effect": return yes(!!v.effect?.(val));
     case "X:negative-effect": return yes(v.negativeEffect ? v.negativeEffect(val) : null);   // v0.0.939; v0.1.40: whose
     case "X:moved-since-strike": return yes(v.movedSinceStrike);
@@ -631,7 +631,7 @@ export function termWords(t, neg = false, names = null, late = null) {
   for (const op of NUM_OPS) if (Array.isArray(t[op])) {
     const f = parseFact(t[op][0]), w = f?.family?.words, n = numberWords(t[op][1]);
     // v0.0.772: a valued Condition compared (Dazed 1): its words and the number ("that would give them Dazed 1")
-    if (w && f.family.numeric && f.family.type !== "number") return `${(neg ? w.not : w.clause)(f.value, names)} ${op === "atLeast" ? `${n} or more` : op === "atMost" ? `${n} or less` : n}`;
+    if (w && f.family.numeric && f.family.type !== "number") return `${(neg ? w.not : w.clause)(f.value, names)} ${op === "atLeast" ? `${n} or ${f.family.more ?? "more"}` : op === "atMost" ? `${n} or ${f.family.less ?? "less"}` : n}`;
     return w ? lateOf(f)?.(!neg, op, n, late) ?? (neg ? w.not : w.clause)(op, n, names) : `${t[op][0]} ${op} ${n}`;
   }
   return "";

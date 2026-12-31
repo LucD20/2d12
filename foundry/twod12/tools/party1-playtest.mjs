@@ -463,7 +463,7 @@ export const PARTY1_CARDS = [
     ],
     foundry: { img: "icons/svg/fire.svg", folder: "Kineticist (Playtest)", bookless: true, rules: [
       { ruleType: "stats", stat: "surgeStart", amount: 1 },
-      { ruleType: "stats", stat: "overcastRank", amount: 1, fromRank: 2, when: [`action:path:${gate.toLowerCase()}`] },
+      { ruleType: "stats", stat: "overcastRank", amount: 1, when: [`action:path:${gate.toLowerCase()}`, { atLeast: [`self:affinity:${gate.toLowerCase()}`, 2] }] },
       { ruleType: "stats", stat: "frequencyUses", frequency: "encounter", when: [`action:name:${act.toLowerCase().replace(/ /g, "-")}`] }
     ], automation: "gold", automationNote: `the starting Surge, 1 Affinity more in the ${gate} Path when an Overcast's stretches are counted (once it is 2 or higher), and ${act}'s second use in an encounter.` }
   })),
