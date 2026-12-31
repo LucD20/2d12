@@ -544,7 +544,7 @@ async function pushOne(origin, target, N0, mode = "push", opts = {}) {
 /** Immobilized (v0.0.174): checked before Steadiness in both pushFlow and pushPicker. Returns true if `t` may be moved. */
 export async function checkImmobilizedPush(origin, t, mode, f, state) {
   if (!hasCore(t?.actor, "forcedMoveLock")) return true;
-  // v0.1.1 (book, Grabbed): the holder's own movement of the creature ignores its Immobilized; v0.1.52 (Pulling): unless another holder isn't willing
+  // v0.1.1 (book, Grabbed): the holder's own movement of the creature ignores its Immobilized; v0.1.55 (Pulling): unless another holder isn't willing
   const others = holds(origin?.actor, t.actor) ? pullAgainst(origin.actor, t.actor) : null;
   if (others && !others.length) return true;
   const dc = others ? pullDc(others) : heldDc(t.actor), save = !!f?.traits?.includes?.("save");

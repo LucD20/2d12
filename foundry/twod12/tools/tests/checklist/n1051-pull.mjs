@@ -1,4 +1,4 @@
-// foundry/tested-by-code.md, n1051-pull (v0.1.52): moving a creature that others hold (book, Chapter 8, Pulling): free while they are willing; else a Body or
+// foundry/tested-by-code.md, n1051-pull (v0.1.55): moving a creature that others hold (book, Chapter 8, Pulling): free while they are willing; else a Body or
 // Appeal roll against the highest of the unwilling holders' Action DCs, once a turn; an Action that rolls uses its own roll against that DC.
 import { bench, check, done, pause, F } from "./_x-d.mjs";
 const T = await bench(), K = T.K, H = await K.mod("held"), FX = await K.mod("effects"), FM = await K.mod("forcedmove");

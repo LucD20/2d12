@@ -52,7 +52,7 @@ check("after a refused toll: a drag past its squares is refused; an Evade never"
 check("the flag tollFall is a movement flag, dropped by every end but the banner's", MS.MOVE_FLAGS.includes("tollFall") && ["ended", "givenUp", "action", "turn"].every(w => `flags.twod12.-=tollFall` in MS.endUpdate(w) || Object.keys(MS.endUpdate(w)).some(k => /tollFall/.test(k))));
 const mv = src("module/move.mjs"), tl = src("module/toll.mjs");
 check("move.mjs: asked when any granted movement starts (an Evade too), capped, stamped", /if \(n > 0\) \{\s*const tl = await tollAsk\(c, actor, kind === "evade" \? \{ traits: \[\], basicKey: "safeMovement" \}/.test(mv) && mv.includes("n = Math.min(n, tl.cap)") && tl.includes("writeOnce(actor, { [t.key]: { at: t.now } })"));
-check("toll.mjs: the bottom bar; no price in AP (v0.1.52)", tl.includes('const { pickBar } = await import("./pickbar.mjs");') && !/setAP|getAP/.test(tl));
+check("toll.mjs: the bottom bar; no price in AP (v0.1.55)", tl.includes('const { pickBar } = await import("./pickbar.mjs");') && !/setAP|getAP/.test(tl));
 check("move.mjs: it falls once its squares are moved; the drag check", mv.includes("if (fallsNow) await tollFall(c);") && mv.includes("if (tollRefusesDrag({ spent: paidNow.spent"));
 
 console.log("--- 4. The card");

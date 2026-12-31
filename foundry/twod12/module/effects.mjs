@@ -135,7 +135,7 @@ export function damageSteps(actor, traits, target = null, { newAction = false, t
 }
 
 /** A one-off effect from a @Boon button: N boons (banes when negative) on the creature's next matching roll, ending at the end of its turn or after some rounds.
- *  v0.1.52: next "save": its next Save; aim: only against that creature (vs:target); the amount is the Effect's value, so of two from one card the higher counts. */
+ *  v0.1.55: next "save": its next Save; aim: only against that creature (vs:target); the amount is the Effect's value, so of two from one card the higher counts. */
 export async function applyBoonEffect(actor, cfg, origin) {
   if (!actor.isOwner) return game.socket.emit(SOCKET, { type: "applyBoon", actorUuid: actor.uuid, cfg, origin });
   const n = Number(cfg.n) || 0;
@@ -143,7 +143,7 @@ export async function applyBoonEffect(actor, cfg, origin) {
   const traits = cfg.traits ?? [];
   const save = cfg.next === "save", what = save ? "Save" : traits.length ? traits.map(t => TWOD12.traits[t] ?? t).join(" ") : "Roll", card = origin?.cause?.actionName ?? "";
   const bb = bbKey(cfg.bb);   // v0.0.301 (PACK BB): a named one; v0.0.780: "1 Bane (Pressure)", the name after the amount
-  const given = cfg.name && !/\d\s+(?:boon|bane)/i.test(cfg.name) ? cfg.name : "";   // v0.1.52: the button's "gains 1 Boon" is no name: its card's ("Feint (Boon)")
+  const given = cfg.name && !/\d\s+(?:boon|bane)/i.test(cfg.name) ? cfg.name : "";   // v0.1.55: the button's "gains 1 Boon" is no name: its card's ("Feint (Boon)")
   const name = given || (card && `${card} (${n < 0 ? "Bane" : "Boon"}) ${Math.abs(n)}`) || cfg.name || `${bbAmount(Math.abs(n), bb, n < 0 ? "Bane" : "Boon")} on the next ${what}`;
   const d = Number(cfg.rounds) > 0 ? { until: "rounds", rounds: Number(cfg.rounds) + (Number(origin?.extraRounds) || 0) } : { until: "endOfTurn", rounds: 1 };
   const own = combatantOf(actor);
@@ -631,7 +631,7 @@ export async function createEffect(actor, item, origin, over = null, extra = {})
     // v0.1.41: a Condition from another giver or Action neither covers nor is covered: both stay. One that takes its AP the moment it is gained (Dazed) is
     // compared with all of them: a weaker one takes nothing more
     const atOnce = rules.some(r => r.ruleType === "actionPoints" && r.how === "losesNow"), me = { origin: origin?.actorUuid, action: causeFrom(origin).actionName };
-    // a second Action of the same holder renews its hold (held.mjs, hands.mjs let go of one). v0.1.52: so does an Effect on the answered Action (rulequery.mjs sameKey)
+    // a second Action of the same holder renews its hold (held.mjs, hands.mjs let go of one). v0.1.55: so does an Effect on the answered Action (rulequery.mjs sameKey)
     const beside = e => (s.isCondition || ends?.answeredActionOver) && !atOnce && !hold && keeps(e) && !sameGiver({ origin: e.origin, action: e.getFlag(F, "cause")?.actionName }, me);
     olds = olds.filter(e => !beside(e));
     // v0.1.49: one of its group at a time (Held Magic's [Woven]): the same source's new one ends the earlier one, so that one covers nothing

@@ -50,7 +50,7 @@ const FX = await import(ROOTURL + "module/effects.mjs");
 const BN = await import(ROOTURL + "module/bonus.mjs");
 const CR = await import(ROOTURL + "module/condrules.mjs");
 const MM = await import(ROOTURL + "module/moment.mjs");
-// v0.1.52: an aimed Effect item of the shape Feint's Boon had (_aimed.mjs)
+// v0.1.55: an aimed Effect item of the shape Feint's Boon had (_aimed.mjs)
 const FEINT_FX = structuredClone((await import("./_aimed.mjs")).AIMED);
 const feintItem = { ...FEINT_FX, uuid: `Compendium.twod12.effects.Item.${FEINT_FX._id}` };
 // v0.0.686 (the audit, B1): Feint's Critical an Effect item too, "Feinted (Critical)" on the target, its origin the feinter

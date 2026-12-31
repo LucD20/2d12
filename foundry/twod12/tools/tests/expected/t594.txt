@@ -18,7 +18,7 @@ ok   a drag that starts a Move Action while owed is refused; within one, not
 ok   after a refused toll: a drag past its squares is refused; an Evade never
 ok   the flag tollFall is a movement flag, dropped by every end but the banner's
 ok   move.mjs: asked when any granted movement starts (an Evade too), capped, stamped
-ok   toll.mjs: the bottom bar; no price in AP (v0.1.52)
+ok   toll.mjs: the bottom bar; no price in AP (v0.1.55)
 ok   move.mjs: it falls once its squares are moved; the drag check
 --- 4. The card
 ok   the curse: the toll, 2 rounds of its own (one Effect since v0.1.35)

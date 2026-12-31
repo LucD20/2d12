@@ -94,7 +94,7 @@ export const chipWhen = val => String(val ?? "").split(",").map(x => x.trim()).f
 /** Pure: what is wrong with the when: of the chips in an Action's Tiers and Effects (the Action answered), and after its damage (each target). */
 const chipWhenIssues = sys => (Array.isArray(sys?.versions) ? sys.versions : []).flatMap((v, i) => [["effects", "x1", "x2", "x3"].flatMap(k => [...String(v?.[k] ?? "").matchAll(/\|\s*when:([^|\]]*)/gi)].flatMap(m => (!(sys.reaction || sys.reactionUse) || !["actionUse", "actionRoll"].includes(sys.trigger?.moment) ? ["a chip's when: asks about the Action a Reaction answers: this one answers none"]
   : chipWhen(m[1]).flatMap(t => { const f = typeof t === "object" ? t.not : t; return /^action:/.test(f) ? termIssues(t, { point: "U2" }) : [`a chip's when: "${f}" isn't about the Action it answers`]; })))),
-  [...String(v?.after ?? "").matchAll(/\|\s*when:([^|\]]*)/gi)].flatMap(m => chipWhen(m[1]).flatMap(t => { const f = typeof t === "object" ? t.not : t;   // v0.1.52: after the damage, of each target
+  [...String(v?.after ?? "").matchAll(/\|\s*when:([^|\]]*)/gi)].flatMap(m => chipWhen(m[1]).flatMap(t => { const f = typeof t === "object" ? t.not : t;   // v0.1.55: after the damage, of each target
     return !/^target:/.test(f) ? [`a chip's when: "${f}" after the damage isn't about the target`] : /^target:becomes:(?!down$)/.test(f) ? [`a chip's when: "${f}" isn't known after the damage: only target:becomes:down`] : termIssues(t, { point: "D" }); }))].flat().map(text => [i, text]));
 /** Pure: "On a Tier 2, its Overcast stretches are cancelled; on a Tier 3, it is disrupted" (a movement: "their movement ends"). */
 export const heldActionW = s => [1, 2, 3].map(n => { const v = s?.heldAction?.[`t${n}`]; return v ? `on a Tier ${n}, ${v === "disrupt" && s.trigger?.moment !== "actionUse" ? "their movement ends" : (HELD_ACTION[v] ?? v).replace(/^./, c => c.toLowerCase())}` : ""; }).filter(Boolean).join("; ").replace(/^./, c => c.toUpperCase());
@@ -497,7 +497,7 @@ const NORMALIZE = {
     // v0.0.876 (E9, Crooked Step; Lucas, 2026-12-19: "The first Move action on their turn, they must use 1 extra AP or they fall prone after the first
     // square and their Action ends"): toll, the Actions in its `when` deal their user damage (`dice`, `pool`, `subtype`, as atMoment's), or (the user's choice, on the bottom bar) their movement is
     // `orSquares` squares and then the user gains `orEffect` and the Action ends (toll.mjs); `oncePer` turn: the first one only
-    // v0.1.52: the price in AP is gone (no card had it): a toll without dice is written 1d6
+    // v0.1.55: the price in AP is gone (no card had it): a toll without dice is written 1d6
     if (x.what === "toll") {
       x.dice = String(x.dice ?? "").trim() || "1d6"; x.pool = x.pool === "M" ? "M" : "B"; x.subtype = subOk(x.subtype); if (!x.subtype) delete x.subtype;
       x.orSquares = clamp(x.orSquares ?? 1, 0, 10);

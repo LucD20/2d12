@@ -131,7 +131,7 @@ export function dmgChips(list) {
 }
 /** v0.0.358: "On" is four switches (the Tiers it runs on, or a Critical alone); none lit can't be: it means every Tier. */
 const onChips = (st, i, isSave) => { const lit = A.stepTiers(st, isSave); return `<span class="as-on">${[["t1", "Tier 1"], ["t2", "Tier 2"], ["t3", "Tier 3"], ...(isSave ? [] : [["crit", "A Critical"]])].map(([k, l]) => `<button type="button" class="as-onb ${k}${lit.includes(k) ? " on" : ""}" data-as="tiertog" data-i="${i}" data-v="${k}" aria-pressed="${lit.includes(k)}">${l}</button>`).join("")}</span>`; };
-const BOON_OPTS = ["bb", "vs", "next", "traits"];   // v0.1.52: a Boon step's own rows
+const BOON_OPTS = ["bb", "vs", "next", "traits"];   // v0.1.55: a Boon step's own rows
 function stepPane(st, i, m) {
   const k = A.STEP_KINDS[st.kind], isSave = m.isSave, o = key => A.optGet(st, key);
   if (st.kind === "text") return `<h4>Plain text<span class="as-ord"><button type="button" data-as="stepmove" data-i="${i}" data-d="-1">↑ Earlier</button><button type="button" data-as="stepmove" data-i="${i}" data-d="1">↓ Later</button><button type="button" data-as="stepdel" data-i="${i}">× Remove</button></span></h4>${grid([["Text", field(`step.${i}.text`, st.text, "", "wide")]])}`;
@@ -139,7 +139,7 @@ function stepPane(st, i, m) {
   const byTier = A.moveByTier(st);
   if (!byTier) rows.push(["On", onChips(st, i, isSave)]);
   const when = o("when").trim(), down = { "": "", "target:becomes:down": "yes", "not target:becomes:down": "no" }[when];
-  rows.push(["Only", seg(`step.${i}.@down`, down ?? "other", [["", "Always"], ["yes", "If they go Down"], ["no", "If they aren't Down"], ...(down === undefined ? [["other", when]] : [])], "w")]);   // v0.0.360 (Deathmark); v0.1.35: no; v0.1.52: the chip's when:
+  rows.push(["Only", seg(`step.${i}.@down`, down ?? "other", [["", "Always"], ["yes", "If they go Down"], ["no", "If they aren't Down"], ...(down === undefined ? [["other", when]] : [])], "w")]);   // v0.0.360 (Deathmark); v0.1.35: no; v0.1.55: the chip's when:
   if (st.kind === "Move") {
     const lit = A.stepTiers(st, isSave);
     rows.push(["Moves", seg(`step.${i}.head`, String(st.head).toLowerCase(), [["pushed", "Pushed"], ["pulled", "Pulled"], ["slid", "Slid"], ["evade", "Evade (you)"]], "w")],

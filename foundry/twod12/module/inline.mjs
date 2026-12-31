@@ -130,7 +130,7 @@ export function parseInline(kind, inner) {
       else if (/^label\s*:/i.test(s)) cfg.label = s.replace(/^label\s*:\s*/i, "");
       else if (/^crit\s*:/i.test(s)) cfg.crit = yes(s.replace(/^crit\s*:\s*/i, ""));   // v0.0.249: only the targets that rolled a Critical
       else if (/^tier\s*:/i.test(s)) cfg.tier = Math.max(0, Number(s.replace(/^tier\s*:\s*/i, "")) || 0);   // v0.0.267: only the targets that rolled that Tier or more
-      else if (/^when\s*:/i.test(s)) cfg.when = chipWhen(s.replace(/^when\s*:\s*/i, ""));   // v0.1.52: was down:
+      else if (/^when\s*:/i.test(s)) cfg.when = chipWhen(s.replace(/^when\s*:\s*/i, ""));   // v0.1.55: was down:
       else if (/^to\s*:/i.test(s)) cfg.to = s.replace(/^to\s*:\s*/i, "").trim().toLowerCase();   // v0.0.409 (Shield of Faith): to:trigger, the Reaction's triggering creature
       else if (/^on\s*:/i.test(s)) cfg.onTiers = s.replace(/^on\s*:\s*/i, "").split(",").map(x => Number(x.trim())).filter(n => [1, 2, 3].includes(n));   // v0.0.358: exactly these Tiers (on:2)
       else if (/^(value|rounds?)\s*:\s*(?!eot$)(?=.*[a-z@(])/i.test(s.trim())) (cfg.exprs ??= {})[/^value/i.test(s.trim()) ? "value" : "rounds"] = s.replace(/^[a-z]+\s*:\s*/i, "").toLowerCase().replace(/\s+/g, "");   // v0.0.358: a formula (value:pow, rounds:stage)
@@ -256,7 +256,7 @@ export function parseInline(kind, inner) {
     else if (key === "when") cfg.when = chipWhen(val);   // v0.1.42 (Eclipse): when:action:overcast, when:action:rolls,not action:overcast
     else if (key === "extra") cfg.extra = val.toLowerCase().replace(/\s+/g, "");
     else if (key === "bb") cfg.bb = ({ field: "field", environment: "environment", pressure: "pressure", support: "support", item: "item" })[val.toLowerCase()] ?? "";   // v0.0.301 (PACK BB): @Boon[-1|bb:pressure] = 1 Pressure Bane
-    else if (key === "next") cfg.next = val.toLowerCase();   // v0.0.458: @Boon[-1|bb:pressure|next:roll]: spent by the next roll of any kind; v0.1.52: next:save, by the next Save
+    else if (key === "next") cfg.next = val.toLowerCase();   // v0.0.458: @Boon[-1|bb:pressure|next:roll]: spent by the next roll of any kind; v0.1.55: next:save, by the next Save
     else if (key === "must") cfg.must = yes(val);   // pack TALENTS-PT (book, Chapter 3: a movement you must make): the Setup warns when squares are left
     else if (key === "still") cfg.still = yes(val);   // pack TALENTS-PT: this movement doesn't count as leaving your square (Ricochet's Setup)
     else if (key === "stow") cfg.stow = val.toLowerCase();   // Darting Blade: prompt to stow the Setup-drawn weapon after Evade
@@ -1043,7 +1043,7 @@ export async function runAfter(text, ctx = {}, { side = "" } = {}) {
     // v0.0.267: a chip for a Tier (tier:2) or a Critical (crit:yes) runs for the targets that rolled it; a target without a result (a click by hand) passes
     // v0.0.334: after a Save Action, tier:N means that Tier or worse for the target (tier:1: only those who rolled a Tier 1)
     if (cfg.onTiers?.length) { targets = (targets ?? []).filter(t => t.tier === undefined || cfg.onTiers.includes(Number(t.tier) || 0)); if (!targets.length) continue; }   // v0.0.358
-    // v0.1.52 (was down:): a chip's when:, of each target once the damage landed ("target:becomes:down": they are Down now; "not ...": they aren't:
+    // v0.1.55 (was down:): a chip's when:, of each target once the damage landed ("target:becomes:down": they are Down now; "not ...": they aren't:
     // Death's Reprieve, "If this keeps the target from going Down"); a target that says it (t.down) is believed
     if (cfg.when?.length) { const kept = []; for (const t of targets ?? []) { let a = null; try { const d = await fromUuid(t.uuid); a = d?.documentName === "Actor" ? d : (d?.actor ?? null); } catch (e) { a = null; }
       if (a && triggerTest(cfg.when, momentFacts("damage", { targets: [{ actor: a, becomes: new Set(t.down ?? a.system?.atZero ? ["down"] : []) }] })).answer === "holds") kept.push(t); } targets = kept; if (!targets.length) continue; }
@@ -1393,7 +1393,7 @@ export async function dropChip(kind, cfg, tokenDoc, message = null) {
   // v0.0.421 (the audit): through handleInline, which works out the formula options (value:pow, rounds:stage...)
   if (kind === "Condition") return handleInline("Condition", { ...cfg, crit: false, to: "" }, { targets, message });
   if (kind === "Effect") return handleInline("Effect", { ...cfg, who: "targets" }, { targets, message });
-  if (kind === "Boon") return handleInline("Boon", { ...cfg, self: false }, { targets, message });   // v0.1.52
+  if (kind === "Boon") return handleInline("Boon", { ...cfg, self: false }, { targets, message });   // v0.1.55
 }
 /** Pure (v0.0.421, the audit): the conditions a Tier's text gives by itself: its @Condition chips, but not one written after a movement ("Slid 1,
  *  then Grabbed": it waits for that movement, a button to click after it, or the movement would meet the condition's Immobilized). */
@@ -1409,7 +1409,7 @@ export const tierEffectChips = text => { const s = String(text ?? ""), mi = s.se
  */
 export async function giveSaveTier(cfg, tier, actor) {
   // v0.0.950 (Lucas, n883: "It didnt show her picture (to identify the hex) and extend didnt work"): what a Save gives keeps its cause, as an attack's does
-  const cause = { actionName: cfg.source ?? "", tier, ap: cfg.ap ?? null, traits: [...(cfg.actionTraits ?? [])], ...(cfg.answers ? { answers: cfg.answers } : {}) };   // v0.1.52: answers, whose Action this Reaction answered (answeredActionOver)
+  const cause = { actionName: cfg.source ?? "", tier, ap: cfg.ap ?? null, traits: [...(cfg.actionTraits ?? [])], ...(cfg.answers ? { answers: cfg.answers } : {}) };   // v0.1.55: answers, whose Action this Reaction answered (answeredActionOver)
   const text = cfg.tiers[`t${tier}`], uuids = [...new Set([...parseParts(text).uuids, ...(cfg.fx?.[`t${tier}`] ?? [])])], effects = [], given = [];
   if (uuids.length) {
     await applyEffects(uuids, [actor.uuid], { ...originInfo(cfg.actorUuid ?? ""), ...echoRounds(cfg.echo), ...safeOnly(cfg.safe), cause });
@@ -2128,7 +2128,7 @@ async function saveRollInner(msg, idx) {
   return true;
 }
 
-/** @Boon: put boons or banes on the next matching roll of the card's targets (or of the user, with self:yes). v0.1.52: vs:target: on the user's next one against each target. */
+/** @Boon: put boons or banes on the next matching roll of the card's targets (or of the user, with self:yes). v0.1.55: vs:target: on the user's next one against each target. */
 async function boonFlow(cfg, ctx = {}) {
   const f = ctx.message?.getFlag?.("twod12", "action");
   let src = ctx.actor ?? null;
@@ -2149,7 +2149,7 @@ async function boonFlow(cfg, ctx = {}) {
   // v0.0.781 (the new Stacking): the Boon is its card's effect (its Rules name), so two different cards' Boons both count, one card's once
   let card = null;
   try { card = f?.itemId ? (src?.items?.get?.(f.itemId) ?? null) : (ctx.item ?? null); } catch (e) { card = null; }
-  const slug = card ? actionSlugOf(card) : toSlug("effect", origin.cause?.actionName ?? "");   // v0.1.52: on a damage or Save card, its Action's name
+  const slug = card ? actionSlugOf(card) : toSlug("effect", origin.cause?.actionName ?? "");   // v0.1.55: on a damage or Save card, its Action's name
   for (const a of actors) for (const aim of aims ?? [null]) await applyBoonEffect(a, { ...cfg, ...(slug ? { slug } : {}), ...(aim ? { aim: aim.uuid } : {}) }, origin);
   ui.notifications.info(`${actors.map(a => a.name).join(", ")}: ${cfg.name || "effect"} applied.`);
 }

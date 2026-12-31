@@ -37,7 +37,7 @@ console.log("--- 4. Feint: 1 Boon on a Tier 2, 2 Boons on a Tier 3");
 const FX = await import(ROOTURL + "module/effects.mjs");
 const made = [];
 const pc = { uuid: "A.d", name: "Durgan", isOwner: true, effects: [], createEmbeddedDocuments: async (t, docs) => { made.push(...docs); return docs; } };
-// v0.1.52: Feint's Boon is a @Boon of its Tiers: 1 or 2, against the target
+// v0.1.55: Feint's Boon is a @Boon of its Tiers: 1 or 2, against the target
 const BD = (await import(ROOTURL + "module/basic-data.mjs")).BASIC_ACTIONS.feint.versions[0];
 console.log("the card:", BD.x2, "|", BD.x3);
 

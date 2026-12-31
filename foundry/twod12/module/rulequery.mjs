@@ -36,7 +36,7 @@ export function sameKey(e) {
   if (!slug) return "";   // nameless (a stand-in): never the same as another
   // v0.0.957: Hindered and Hindered 2 are told apart (one halves, one reduces: neither covers the other)
   const plain = flagOf(e, "source")?.valueOptional && flagOf(e, "value") == null ? "|plain" : "";
-  // v0.1.52: an Effect on the Action a Reaction answers can be shared by cards ("Thrown Off (Banes)": Eclipse, Mirror Flicker): each card's is its own effect
+  // v0.1.55: an Effect on the Action a Reaction answers can be shared by cards ("Thrown Off (Banes)": Eclipse, Mirror Flicker): each card's is its own effect
   const by = effectEnds(e)?.answeredActionOver ? `|by:${slugOf(flagOf(e, "cause")?.actionName ?? "")}` : "";
   return `fx:${slug}${by}|${flagOf(e, "aimUuid") ?? ""}|${flagOf(e, "chosenLabel") ?? ""}|${String(bleed).trim().toLowerCase()}${plain}`;
 }

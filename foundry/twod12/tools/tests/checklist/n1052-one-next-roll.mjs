@@ -1,4 +1,4 @@
-// foundry/tested-by-code.md, n1052-one-next-roll (v0.1.52): the four merges: a @Boon on one next roll against the target (Feint, Boss Punch, Needling Word), the
+// foundry/tested-by-code.md, n1052-one-next-roll (v0.1.55): the four merges: a @Boon on one next roll against the target (Feint, Boss Punch, Needling Word), the
 // held Action's Banes (Mirror Flicker's Tier 2, "Thrown Off (Banes)", shared with Eclipse), and a chip's when: once the damage landed.
 import { bench, check, done, pause, F } from "./_x-d.mjs";
 const T = await bench(), K = T.K, E = await K.mod("effects"), IN = await K.mod("inline"), MO = await K.mod("moment"), RQ = await K.mod("rulequery");

@@ -9,7 +9,7 @@ const F = "twod12";
 /** v0.0.876 (E9, Crooked Step; Lucas, 2026-12-19: "The first Move action on their turn, they must use 1 extra AP or they fall prone after the first
  *  square and their Action ends"): a `changesAction` toll this Move Action's movement owes (hooks.mjs tollFor) is asked on the bottom bar: take its
  *  damage (`dice`, rolled on the creature: ccdamage.mjs postRuleDamage; it ends the movement if they go Down), or move its squares and then gain its Effect
- *  (the combatant's flag tollFall, read by payMovement). Stamped once asked. v0.1.52: the price in AP is gone (Lucas, 2026-12-31: no card had it).
+ *  (the combatant's flag tollFall, read by payMovement). Stamped once asked. v0.1.55: the price in AP is gone (Lucas, 2026-12-31: no card had it).
  *  Returns { cap } (null: paid or no toll; a number: the squares it may move) or null when the bar is cancelled or the price put them Down. */
 export async function tollAsk(c, actor, a) {
   const t = c ? tollFor(actor, a) : null;

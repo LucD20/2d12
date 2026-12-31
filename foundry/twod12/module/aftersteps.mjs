@@ -121,7 +121,7 @@ export const formulaWords = f => String(f ?? "").replace(/\s+/g, "").replace(/\b
 export function stepWho(st) {
   const area = optGet(st, "area"), near = optGet(st, "near"), who = low(optGet(st, "who")), side = low(optGet(st, "side"));
   if (st.kind === "Move") return yes(optGet(st, "pick")) ? `the others in ${area ? `a ${area} Emanation around the target` : "the area"}, one by one` : side ? `the ${side} among the targets` : "the target";
-  if (st.kind === "Boon") return yes(optGet(st, "self")) || low(optGet(st, "vs")) === "target" ? "you" : "the target";   // v0.1.52
+  if (st.kind === "Boon") return yes(optGet(st, "self")) || low(optGet(st, "vs")) === "target" ? "you" : "the target";   // v0.1.55
   if (["Guard", "Heal"].includes(st.kind)) {
     const where = area ? ` in a ${area} Emanation around the target` : near ? ` within ${near} squares` : "";
     if (who === "pick") return `you or one ally${where}`;
@@ -155,7 +155,7 @@ export function stepLabel(st, isSave = false) {
 export function stepSentence(st, isSave = false) {
   if (st.kind === "text") return st.text;
   const tiers = stepTiers(st, isSave), who = stepWho(st), plural = /^the (others|allies|targets)|every|among/.test(who);
-  const only = chipWhen(optGet(st, "when")).map(t => ({ "target:becomes:down": "if the target goes Down", "not target:becomes:down": "if the target isn't Down" }[typeof t === "object" ? `not ${t.not}` : t] ?? termWords(t)));   // v0.1.52
+  const only = chipWhen(optGet(st, "when")).map(t => ({ "target:becomes:down": "if the target goes Down", "not target:becomes:down": "if the target isn't Down" }[typeof t === "object" ? `not ${t.not}` : t] ?? termWords(t)));   // v0.1.55
   const when = `${tiers.length === 3 ? "After the damage" : `On ${tiers.map(k => (k === "crit" ? "a Critical" : `a Tier ${k[1]}`)).join(" or ")}`}${only.map(w => `, ${w}`).join("")}`;
   let what;
   if (st.kind === "Move") {

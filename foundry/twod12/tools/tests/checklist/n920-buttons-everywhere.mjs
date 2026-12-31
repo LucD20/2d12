@@ -47,7 +47,7 @@ check("a Condition's name applies it too", byName === 1, byName);
 const opened = () => [...foundry.applications.instances.values()].map(x => x.document?.name);
 fire(prov(), "contextmenu"); await settle(60);
 check("a right-click opens the Condition it names", opened().includes("Provoked"), opened());
-// an Effect's button: Mirror Flicker's Banes (added to Tobin; Needling Word's until v0.1.52, now a @Boon)
+// an Effect's button: Mirror Flicker's Banes (added to Tobin; Needling Word's until v0.1.55, now a @Boon)
 const word = K.own(tob, "Mirror Flicker", "action"); await press(row(word).querySelector('[data-action="toggleCard"]')); await settle(60);
 const fx = () => chips(row(word)).find(a => a.dataset.twod12Inline === "Effect"), name = K.world.byUuid.get(JSON.parse(fx()?.dataset.cfg ?? "{}").uuid)?.name;
 await clear(); await press(fx()?.querySelector(".ti-name")); await settle(60);

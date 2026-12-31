@@ -23,7 +23,7 @@ const F = "twod12", num = v => Number(v) || 0;
 export const isHeldRule = e => !e.disabled && effectRules(e).some(r => r.ruleType === "coreBehavior" && r.behavior === "heldInReach");
 /** Does `holder` hold `held` (a Grabbed whose origin it is)? */
 export const holds = (holder, held) => !!holder?.uuid && [...(held?.effects ?? [])].some(e => isHeldRule(e) && String(e.origin ?? "") === holder.uuid);
-/* ---- Pulling (v0.1.52; book, Chapter 8, Several holders) ---- */
+/* ---- Pulling (v0.1.55; book, Chapter 8, Several holders) ---- */
 /** The Action DCs `holder` pulls `held` against: one for each other holder that isn't willing (on another side of the fight, or unknown). [{ name, dc }] */
 export function pullAgainst(holder, held) {
   const side = a => a?.getActiveTokens?.()[0]?.document?.disposition, mine = side(holder);
@@ -206,7 +206,7 @@ export async function dragClick(actor, tokenId, { first = false } = {}) {
   if (on && st.moved) { dragStarts(c); try { await endMoveFor(c.id); await endDrag(c); } finally { dragStops(c); } return; }
   const why = on ? "" : dragOff(c);
   if (why) return ui.notifications.warn(`${c.name} can't drag now: ${why}.`);
-  if (!on) {   // v0.1.52: pulled from its other holders first
+  if (!on) {   // v0.1.55: pulled from its other holders first
     if (!(await pullFree(actor, grabbedBy(actor).find(g => g.token.id === tokenId)?.token))) return;
     if (dragOff(c)) return;
     st = c.getFlag(F, "dragging");

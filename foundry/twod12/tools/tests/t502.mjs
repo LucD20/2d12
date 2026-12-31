@@ -29,7 +29,7 @@ const actor = (id, effects, o = {}) => {
 // The roller's 20 rules (its own Rolls, its damage, its ignores) and 5 targets with Conditions on them (rules on rolls against them)
 const MINE = ["Take Aim", "Pressed", "Provoked", "Daunted", "Boss Punch (Boon)", "Feint (Boon)", "Needling Word (Boon)", "Heckle (Doomed)", "Hide (Tier 3)", "Unbound Mind",
   "Dirty Fighting", "Shifting Aim", "Gang Up", "Empowered", "Imperiled"];
-const { AIMED } = await import("./_aimed.mjs"), mine = MINE.map(n => host(n) ?? (/\(Boon\)$/.test(n) ? { ...AIMED, name: n } : null)).filter(Boolean);   // v0.1.52: the three aimed Boons are no Effect items any more; their shape stays in this roll
+const { AIMED } = await import("./_aimed.mjs"), mine = MINE.map(n => host(n) ?? (/\(Boon\)$/.test(n) ? { ...AIMED, name: n } : null)).filter(Boolean);   // v0.1.55: the three aimed Boons are no Effect items any more; their shape stays in this roll
 const nRules = mine.reduce((t, h) => t + h.system.rules.length, 0);
 const roller = actor("kaela", mine.map(h => asEffect(h)));
 const TONS = [["Prone"], ["Vulnerable"], ["Prone", "Vulnerable"], ["Grabbed"], []];

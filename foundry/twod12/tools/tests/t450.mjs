@@ -29,7 +29,7 @@ console.log("  wiring: damage passes the state before", has(dm, "const stateBefo
   "| the source's Tier rides along", has(mo, "export const damageSource", "tier"));
 const to = JSON.parse(src("packs/_source/actions/take-the-opening.action.json")).system;
 console.log("  the card:", JSON.stringify(to.trigger), to.reactsTo, "| its 1 Boon:", JSON.stringify(to.rules[0].when), to.rules[0].boonsAndBanes.boons, "| automation", to.automation);
-console.log("--- Feint's Boon, written in its Tiers (v0.1.52: a @Boon)");
+console.log("--- Feint's Boon, written in its Tiers (v0.1.55: a @Boon)");
 const I = await import(ROOTURL + "module/inline.mjs"), { BASIC_ACTIONS } = await import(ROOTURL + "module/basic-data.mjs");
 const v = BASIC_ACTIONS.feint.versions[0];
 console.log("  its Tiers carry it:", I.tierConditionChips(v.x2).join(), I.tierConditionChips(v.x3).join(), "| none on a Tier 1:", I.tierConditionChips(v.x1).length, "| a chip after a movement waits:", I.tierEffectChips("@Move[pushed|distance:1] then @Effect[X]").length);

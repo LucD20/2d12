@@ -32,7 +32,7 @@ export default async function run() {
   const db = defenseBonus(mockActor, "armor", new Set());
   assert.equal(db.total, 2, "defenseBonus multiplies byValue (Raised Shield 2 => +2 AD)");
 
-  // 3. Gap Thrust Tier 3 rolls extra 1[D], Drop & Absorb has @Condition[prone|self], Slip Aside has @Move[evade|distance:1], Boss Punch gives its @Boon (v0.1.52)
+  // 3. Gap Thrust Tier 3 rolls extra 1[D], Drop & Absorb has @Condition[prone|self], Slip Aside has @Move[evade|distance:1], Boss Punch gives its @Boon (v0.1.55)
   const gt = JSON.parse(fs.readFileSync(path.join(ROOT, "packs/_source/actions/gap-thrust.action.json"), "utf8"));
   assert.ok(gt.system.versions[0].t3.some(i => i.useD && i.dCount === 1), "Gap Thrust Tier 3 has 1[D] damage instance");
   const da = JSON.parse(fs.readFileSync(path.join(ROOT, "packs/_source/actions/drop-absorb.action.json"), "utf8"));
