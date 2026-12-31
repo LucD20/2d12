@@ -28,7 +28,7 @@ check("its 0 AP puts Heat Haze (Smoke) on its user", hh.system.versions[0].fx.al
 console.log("--- 2. Used");
 const act = src("module/actions.mjs");
 check("useAction enters the view once the Version is chosen (the dialog's, the HUD's)", /if \(item\.noAreaAp === undefined && \(opts\.rdState\?\.ap \?\? opts\.quickAp\) != null\) \{ const nv = noAreaView\(item, opts\.rdState\?\.ap \?\? opts\.quickAp\); if \(nv\) return useAction\(actor, nv, opts\); \}/.test(act));
-check("the dialog's choice runs it again as that Version, at once", /if \(areaSet && item\.noAreaAp === undefined && noAreaView\(item, rdData\.ap \?\? rdData\.state\?\.ap\)\) return useAction\([\s\S]{0,300}rollAfterPlace: true/.test(act));
+check("the dialog's choice runs it again as that Version, at once", /if \(areaSet && item\.noAreaAp === undefined && noAreaView\(item, rdData\.ap \?\? rdData\.state\?\.ap\)\) \{ await takeAreaBack\(\); return useAction\([\s\S]{0,300}rollAfterPlace: true/.test(act));
 check("cardgen writes it from a block's foundry", /if \(v\.foundry\?\.noArea\) out\.noArea = true;/.test(src("tools/cardgen.mjs")) && /noArea: bool\(\)/.test(src("module/data.mjs")));
 
 console.log("--- 3. The roll dialog");

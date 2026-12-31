@@ -30,7 +30,7 @@ import { speedFor, basicSpeed } from "./speedmods.mjs";   // v0.0.772 (P2, C5): 
 import { stepCorners, cornerOf, solidCorner, creatureIn, creaturesIn, straightCells } from "./corners.mjs";
 import { lineSteps } from "./linearea.mjs";
 import { newMoveAction } from "./moveseq.mjs";   // v0.0.274
-import { apAuto, moveAuto } from "./autolevel.mjs";   // v0.1.49: AP or movement kept by hand
+import { apAuto, moveAuto } from "./autolevel.mjs";   // v0.1.50: AP or movement kept by hand
 import { unset, wentTo } from "./util.mjs";   // v0.0.277: removing a key without the legacy "-=" syntax
 import { moveLimitBreaks, hasEventTerms } from "./fxrules.mjs";
 import { areaDifficult } from "./areafx.mjs";
@@ -83,7 +83,7 @@ import { spendState, oneSquareApart, wholeCost, clumsyIn, movedLeg, extraCostOf,
 import { moveState, isAdvance, terrainOf, terrainFree, terrainFirst, endUpdate, endMoveState, grantUpdate, setTerrainFlag, currentUndo, undoWith, moveBefore } from "./movestate.mjs";   // v0.0.831: the combatant's movement state
 import { squareHard, stepCostOf, enterCostOf, freeSquare, spaceOf } from "./moverules.mjs";   // v0.0.833: what a square costs a mover, written once
 import { moveKind, moveOpts, repositionOpts, revertRecorded } from "./moveops.mjs";   // v0.0.834: the kind of a move, in one option
-import { draggedBy, dragOfPiece, barredAreas, dragStarts, afterDragPiece, moveHeld } from "./held.mjs";   // v0.1.1: Dragging a held creature
+import { draggedBy, dragOfPiece, barredAreas, dragStarts, afterDragPiece, moveHeld, isHeldRule } from "./held.mjs";   // v0.1.1: Dragging a held creature
 import { planMove } from "./moveplan.mjs";   // v0.0.830: the drag's checks and price
 export { planMove };
 export * from "./movepay.mjs";
@@ -137,7 +137,7 @@ export function heldDc(actor) {
  * break `held` free: 2 for each creature that holds them beyond the first, whoever rolls. Only holders count, not a web. Pure.
  */
 export function holderBanes(held) {
-  const by = new Set([...(held?.effects ?? [])].filter(e => !e.disabled && effectRules(e).some(r => r.ruleType === "coreBehavior" && r.behavior === "heldInReach")).map(e => String(e.origin ?? "")));
+  const by = new Set([...(held?.effects ?? [])].filter(isHeldRule).map(e => String(e.origin ?? "")));
   return 2 * Math.max(0, by.size - 1);
 }
 /**
@@ -197,7 +197,7 @@ async function payMovement(c, cost, dest = null, { par = null, logMode = "", und
   const paid = spendState(moveState(c, PLAN_FLAGS), { cost, ...speeds, oneSquare: stepIsOneSquare(undoCtx?.from, undoCtx?.to), par });
   const { useEvade, useFree, spent, evadeEnded, crawlEnded } = paid, evade = paid.next.evadeMove, free = paid.next.freeMove, left = paid.next.moveLeft;
   let enclogId = "";
-  const apSpent = apAuto() ? spent : 0;   // v0.1.49: AP kept by hand
+  const apSpent = apAuto() ? spent : 0;   // v0.1.50: AP kept by hand
   if (paid.short) warn(`${c.name} has no Speed.`);
   // v0.0.223: the Encounter Log; v0.0.631 (playtest 25, B6: "Advance 10" with Speed 5): with the AP the drag spent
   // v0.0.712: the squares it moved from and to (an undone movement's line is struck, its squares with it)
@@ -1229,7 +1229,7 @@ export function dragRangeSquares(c, combat = globalThis.game?.combat) {
   const walk = num(c.actor ? basicSpeed(c.actor, "advance") : 0);   // v0.0.781: a dragged move is an Advance (its Speed rules count)
   if (fr + ml > 0) return { squares: Math.round((fr + ml) * 100) / 100, par, kind: "walk", fresh: walk >= 1 && fr >= walk };   // v0.0.792: an untouched Advance
   if (combat.combatant?.id !== c.id) return { squares: 0, par: 0, kind: "walk" };
-  if (!moveAuto()) return { squares: 0, par: 0, kind: "walk" };   // v0.1.49: no Advance is bought by a drag
+  if (!moveAuto()) return { squares: 0, par: 0, kind: "walk" };   // v0.1.50: no Advance is bought by a drag
   const next = newAdvanceSpeed(c);   // v0.0.942
   if ((getAP(c) >= 1 || !apAuto()) && next > 0) return { squares: next, par, kind: "walk", fresh: next >= 1 };
   return { squares: 0, par: 0, kind: "walk" };
@@ -1371,7 +1371,7 @@ async function undoNow(c, tokenId, target, { alreadyMoved, backTo }) {
     if (c && globalThis.game?.combat?.combatants?.has?.(c.id)) {
       const f = entry.flags;
       const patch = {
-        ...(apAuto() ? { [`flags.${F}.ap`]: f.ap } : {}),   // v0.1.49: AP kept by hand stay as they are
+        ...(apAuto() ? { [`flags.${F}.ap`]: f.ap } : {}),   // v0.1.50: AP kept by hand stay as they are
         [`flags.${F}.evadeMove`]: f.evadeMove,
         [`flags.${F}.freeMove`]: f.freeMove,
         [`flags.${F}.moveLeft`]: f.moveLeft,
@@ -1521,14 +1521,14 @@ export function registerMovement() {
       // v0.0.793 (Cuir Bouilli): its first square of Difficult Terrain is used ("dt0"); v0.0.832: written in the creature's queue
       const st1 = plan.setTerrain ? { ...st0, ignoreTerrain: plan.setTerrain } : st0;
       if (!plan.ok) {
-        if (!moveAuto()) return;   // v0.1.49: movement kept by hand: no drag is refused
+        if (!moveAuto()) return;   // v0.1.50: movement kept by hand: no drag is refused
         warn(plan.why);   // v0.1.25 (Lucas): a refused drag keeps Cuir Bouilli's free square (plan.setTerrain is a paid piece's alone)
         if (plan.log) { try { logBlocked(doc, plan.log.what, plan.log.mode); } catch (e) { /* no log */ } }
         if (plan.openCharge) { try { if (!chargePickOpen()) openChargePicker(c, doc.object); } catch (e) { /* no canvas */ } }
         return false;
       }
       if (!plan.charge) return;
-      // v0.1.49 (movement kept by hand): a drag buys nothing. The squares an Action gave (an Evade's, an Advance's) are still counted down, so what
+      // v0.1.50 (movement kept by hand): a drag buys nothing. The squares an Action gave (an Evade's, an Advance's) are still counted down, so what
       // ends with them ends, never past what is left
       const given = moveAuto() ? Infinity : Math.floor(num(st1?.evadeMove) || num(st1?.freeMove) + num(st1?.moveLeft));
       if (given < 1) return;

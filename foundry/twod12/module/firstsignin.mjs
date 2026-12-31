@@ -1,4 +1,4 @@
-// v0.1.49 (Lucas, 2026-12-31: a "first sign in" settings window, "A"; the mockup foundry/mockups/first-sign-in/, layout A): opens the first time a world
+// v0.1.50 (Lucas, 2026-12-31: a "first sign in" settings window, "A"; the mockup foundry/mockups/first-sign-in/, layout A): opens the first time a world
 // is loaded. Table (a GM, until one GM has finished it): the three levels of automation and the switches they fill in, each with its loop. Me (everyone,
 // once a browser): the look, the sounds and what the map shows. It writes the same settings as the 2d12 Settings window (settingswin.mjs), whose rows,
 // names and hints it reads; only the examples' words are here. The pictures: media/signin/, filmed by the mockup's rec/ (a scene, its value, the look).

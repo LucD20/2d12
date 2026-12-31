@@ -321,7 +321,7 @@ function loose(known = {}, label = "foundry") {
     return (made[k] ??= loose({}, `${label}.${k}`));
   } });
 }
-const settings = new Map([["twod12.signedInTable", true], ["twod12.signedInMe", true]]);   // v0.1.49: this world's first sign in is done, so its window doesn't open over a test
+const settings = new Map([["twod12.signedInTable", true], ["twod12.signedInMe", true]]);   // v0.1.50: this world's first sign in is done, so its window doesn't open over a test
 function installGlobals() {
   const Hooks = hookBus(); world.hooks = Hooks;
   const enrichHTML = async t => String(t ?? "");

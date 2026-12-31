@@ -74,7 +74,7 @@ function playRiff(side, name, result) {
 }
 
 /** The sounds of one roll: cue(name, opts) as playRollCue; result({ tier, crit }) when the total takes its color, giving how many ms it rings. */
-export function rollVoice(anim, msg = null, { guitar = guitarOn(), side: own = null } = {}) {   // guitar, side (v0.1.49): a sample's own
+export function rollVoice(anim, msg = null, { guitar = guitarOn(), side: own = null } = {}) {   // guitar, side (v0.1.50): a sample's own
   if (!guitar) return { cue: playRollCue, result: r => { if (r?.crit) playRollCue("crit"); return 0; } };
   loadRiffs();
   const side = own ?? sideOfAnim(anim, msg);

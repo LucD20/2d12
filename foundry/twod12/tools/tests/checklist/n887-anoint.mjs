@@ -10,13 +10,13 @@ const aco = K.actor("Ash Acolyte"), tem = K.actor("Ash Templar");
 const anoint = K.own(aco, "Anoint in Ash", "action"), v = anoint.system.versions[0];
 const fxUuid = t => v.fx?.[t]?.[0]?.uuid ?? "";
 const fx1 = K.world.byUuid.get(fxUuid("t1")), fx2 = K.world.byUuid.get(fxUuid("t2"));
-check("Anoint in Ash is a Save spell whose Tier 1 gives Anointed in Ash and Tier 2 Anointed in Ash (Tier 2), Tier 3 nothing", anoint.system.traits.has("save") && fx1?.name === "Anointed in Ash" && fx2?.name === "Anointed in Ash (Tier 2)" && !(v.fx.t3 ?? []).length, { t1: fx1?.name, t2: fx2?.name });
+check("Anoint in Ash is a Save spell whose Tier 1 and Tier 2 give Anointed in Ash, Tier 3 nothing", anoint.system.traits.has("save") && fx1?.name === "Anointed in Ash" && fx2?.name === "Anointed in Ash" && !(v.fx.t3 ?? []).length, { t1: fx1?.name, t2: fx2?.name });
 const cardText = await K.card(aco, "Anoint in Ash");
 check("its card asks an Instinct Save", /Instinct/.test(cardText), cardText.slice(0, 300));
 // Tier 1 on Thaugrim
 const th = K.actor("Thaugrim (level 1)");
 const E = await K.mod("effects");
-await E.createEffect(th, fx1, E.originInfo(aco.uuid));
+await E.createEffect(th, fx1, { ...E.originInfo(aco.uuid), cause: { tier: 1 } });
 const anointed = th.effects.find(e => e.name.startsWith("Anointed in Ash"));
 check("Thaugrim gains Anointed in Ash, ending at the end of the turn (EoT)", !!anointed && anointed.flags?.twod12?.duration?.until === "endOfTurn", anointed?.flags?.twod12?.duration);
 const fire = [{ pool: "B", total: 8, sub: "Fi", subtype: "Fi" }], slash = [{ pool: "B", total: 8, sub: "Sl", subtype: "Sl" }];
@@ -31,7 +31,7 @@ check("Ash Catches: 1d4 Fire at his turn's end, ended by a Save rolled with Shak
 check("a Slash hit gives no Ash Catches, and its damage is unchanged by the Weakness (8, less his Heavy armor's Resistance Slash 2)", hits("Sl").length === 0 && K.after(th, slash).B === 6, { B: K.after(th, slash).B });
 // Tier 2 on a fresh Thaugrim
 const th2 = K.actor("Thaugrim (level 1)");
-await E.createEffect(th2, fx2, E.originInfo(aco.uuid));
+await E.createEffect(th2, fx2, { ...E.originInfo(aco.uuid), cause: { tier: 2 } });
 check("Tier 2: Weakness (Fire) 2 only (8 Fire becomes 10), and a Fire hit gives no Ash Catches", K.after(th2, fire).B === 10 && T.matchingTriggers(tem, th2, [{ sub: "Fi", total: 8, pool: "B" }]).length === 0, K.after(th2, fire));
 needsEyes("The Save's roll and the Effect icons on Thaugrim's token, and that Ash Catches shows as a Lingering with its Shake Off button.");
 done();

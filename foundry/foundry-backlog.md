@@ -8,7 +8,7 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 
 ## FIRST SIGN IN (2026-12-31, `mockups/first-sign-in/`)
 
-- [x] **(v0.1.49: `firstsignin.mjs`, `autolevel.mjs`)** The window, the three levels, and switches for AP, Movement and Offer Reactions.
+- [x] **(v0.1.50: `firstsignin.mjs`, `autolevel.mjs`)** The window, the three levels, and switches for AP, Movement and Offer Reactions.
 - [ ] **Six switches left:** Boons and Banes, Conditions and Effects, Bloodied / Strained / Down, Turn start and end, Escalation, Auras and Zones. Each needs a setting and one gate in its automation; then the level texts and `ALWAYS_TEXT` change.
 
 ## PACK-ZENITH PARSER BACKLOG (2026-12-29, holistic audit)
@@ -56,6 +56,10 @@ The book is done (`book/rules-backlog.md`, LEVEL 2). The source list: `book/leve
 - [x] **(v0.1.42; n1046)** **Reaching up:** a Counter against a spell 1 Circle higher (book, Chapter 10).
 - [ ] **Talents that stretch reaching up** (an idea, not decided): 2 Circles up; not Doomed at 1 up; a Tier 3 kept.
 - [x] **(v0.1.44; n1047)** **A recast that is disrupted** keeps its earlier Zone. In the same version: the caster drops a target that came from a cancelled stretch, and what a user gives the Saves counts for a Save asked for in a card's text.
+- [x] **(v0.1.49) Four stretches that give something on a Tier:** Earth Uppercut (Pushed 1), Grave Toll (Winded 2), False Omen (1 Bane on the next Save), Frays of Sleep (no Evade). In data: the stretch's `tiers` and `gives`; a chip's `on:` gives each Tier its own length. Lucas said yes 2026-12-31.
+- [x] **(v0.1.49) The audit of v0.1.36 to v0.1.47:** `takeAreaBack` and `rangeOn` (`actions.mjs`), one Tier cap, one `isDown` and `isHeldRule`, two Effects merged by `cause:tier`, a check that refuses a chip's `when:` after the damage and its `down:` in a Tier.
+- [ ] **Left by the audit:** `useAction` is about 2,000 lines (its cancel and disrupt block could be its own file); a Save card's damage is marked dealt before its once-a-round question is answered, so a reload during the question loses it; choosing Heighten after Place asks to place again.
+- [ ] **Merges to ask Lucas about:** a fact `target:down`, so a chip's `when:` replaces `down:`; one "the held Action takes N Banes" Effect for Eclipse and Mirror Flicker; `next:save` on `@Boon` for False Omen; `vs:target` on it for Feint, Boss Punch and Needling Word; the toll's AP price (`toll.mjs`), used by no card now.
 - [x] **(v0.1.47) A stretch that changes the casting's own rolls** (Eclipse's 1 Boon, Mind Needle's Medium Cover, Veil Wall's Bane): Lucas said yes 2026-12-31: one new fact, `action:stretch:n` ("stretch n of this casting is chosen and not cancelled"), asked by the card's own `rules[]`. It replaces `rules[]` on a stretch (Step 2, below). A cancel reads Cover again and takes back what the stretch gave. Still by hand: a stretch bought more than once (Veil Wall's), and one that changes the damage. A [Save] Action's Cover isn't read by its name or its stretches (no card needs it; the check says so).
 - [ ] **7. Walls:** placing, breaking, Passable (Rime Barrier, Veil Wall, Sundering Blow).
 - [ ] **8. Smaller ones:** a stretch bought more than once (`each`), a [Chain] of Attacks (Arc Lightning), Hoarfrost's two damages, the Overreach switch, halved Guard and healing (Hollow Siphon). Built in v0.1.42: Eclipse's Tier results (n1046). Built in v0.1.39: Heighten (n1044). Built in v0.1.37: Eclipse's DC and its Counter test. Built in v0.1.36: the Metal Tag, Weapon Infusion's [Ranged], Heat Shimmer on Stand.
@@ -144,7 +148,7 @@ He approved all 19 fixes. How to build each, its files, risks and tests: `book/a
 
 **Left after v0.1.21 (his answers of 2026-12-27 are built; what is open is by hand):**
 
-- [x] **(v0.1.22: `optional` on a distance rule; `split.mjs` distanceChoice; t593, t639)** **C1-011** Weapon Infusion (Thrown) asks which Distance the Action has.
+- [x] **(v0.1.22: `optional` on a distance rule; `split.mjs` changeChoice; t593, t639)** **C1-011** Weapon Infusion (Thrown) asks which Distance the Action has.
 - [x] **(v0.1.22: `shareHalf` counts your own Resistance, `shareHalfUnresisted` is Bear the Blow's; t780)** **X1-004, Shield the Faithful (Ash Templar).**
 - [x] **(v0.1.22: a creature that falls keeps the new place, Lucas: "just keep initiative 'rearranged'"; t763, t768)** **R1-014, when a creature gets up between its two places.**
 - [x] **(v0.1.22: `ignores.flankingBoon`; t787)** **F2-001, Almain Rivet:** no Boon from flanking against them.
@@ -968,8 +972,8 @@ The 62 deterministic rules were run on the modular stylesheets, the templates an
 - [x] **(v0.0.604: `system.surge`, `roundrules.mjs` surgeStart / surgeAfterRound / surgeOnRaise / surgeSpend, `escalation.mjs`, the HUD's Surge cell; nothing spends it yet at rank 1; t364) Surge (the book, Chapter 10, a trial):** every PC's counter: Escalation at the start, +1 at each round after the first (not while Unconscious), +1 on any other Escalation raise that isn't wasted at 6; gone at the end. Nothing spends it at level 1 but printed costs and Overcast (none usable at rank 1).
 - [x] **(v0.0.604: the ranks on the card's bar (`cardmodel.mjs` ranks, `actioncard.mjs`), Overcast after the Tiers (`linesAfter`), the Power help text; [Mod] on a Save Action already used the DC's Modifier (`inline.mjs saveActionCfg`); t365) The magic traits** (keys and help added to `config.mjs` on 2026-12-01, no version: spell, innate, fire, evocation, sorcerer); a card's **ranks on its bar** (`cardmodel.mjs`, the book's `ranks` field); the Power trait's help text no longer says "no Attribute is added" (the Fire Sorcerer's Hallmarks write [Mod]); [Mod] on a Save Action is its DC's Modifier.
 - [x] **(v0.0.604: each damage line notes "(N exploded)", the analysis report counts "Exploding dice: X of Y" by creature, each roll once: `enclog.mjs explodedOf`, `ccdamage.mjs`; t365) Explosions in the Encounter Log (Lucas, 2026-12-01: "lets keep as is and apply explosion tracking to the log"; he asked: "on damage, does the encounter report keep track of explosions?" It doesn't: the damage card marks each exploded die (`dmgcard.mjs`, `d.ex`), but `enclog.mjs` logs only each instance's total).** Each damage line notes its explosions ("Ogre takes 14 Fi (1 exploded)"), and the analysis export counts them (dice rolled, dice that exploded, per creature). For watching the Sorcerer's three exploding dice (Heartfire's Tier 3) against the weapons'.
-- [ ] **Left (updated 2026-12-22):** Mastery for a Path or a School; Stoke's dice on a spell with no Tiers (on a Save spell: built in v0.1.11); Surge outside an encounter. Built since: armor's Surge cost (v0.0.772), ranks and Overcast's stretches (v0.0.905 to v0.0.908).
-- [ ] **Overcast's cap isn't checked (read in the code, 2026-12-22):** `magic.mjs overcastState` looks at the Surge you have and the spare ranks, never at Escalation minus 1 (magic-design 104). No effect until a rank allows a stretch.
+- [ ] **Left (updated 2026-12-31):** Stoke's dice on a spell with no Tiers (on a Save spell: built in v0.1.11). Built since: Mastery for a Path or a School and Surge outside an encounter (v0.0.937), armor's Surge cost (v0.0.772), ranks and Overcast's stretches (v0.0.905 to v0.0.908).
+- [x] **(v0.0.937: `stretchCap`, `magic.mjs`) Overcast's cap isn't checked (read in the code, 2026-12-22):** `magic.mjs overcastState` looks at the Surge you have and the spare ranks, never at Escalation minus 1 (magic-design 104). No effect until a rank allows a stretch.
 - [ ] **The roll window and a Kineticist's spells (read in the code, not seen in Foundry):** `rollinput.mjs` calls `spellEligibility` without `pathOnly`, which `pcsheet.mjs` passes, so the window should warn "Missing rank: Alteration 1" on Ragde's Fault Line. To check with Ragde.
 
 ## THE ENCOUNTER SCORE (the book, 2026-12-01; built in v0.0.600)

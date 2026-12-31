@@ -107,7 +107,7 @@ Hooks.once("init", () => {
   growable(CONFIG.ui?.combat);   // v0.1.26: the popped-out Combat window
   try { registerTheme(); } catch (e) { console.warn("twod12 | theme", e); }
   try { registerSettingsUi(); } catch (e) { console.warn("twod12 | settings UI", e); }
-  try { registerAutomationSettings(); registerFirstSignIn(); } catch (e) { console.warn("twod12 | first sign in", e); }   // v0.1.49: AP, movement and Reactions by hand; the first sign in window
+  try { registerAutomationSettings(); registerFirstSignIn(); } catch (e) { console.warn("twod12 | first sign in", e); }   // v0.1.50: AP, movement and Reactions by hand; the first sign in window
   try { registerSettingsWindow(); } catch (e) { console.warn("twod12 | settings window", e); }   // v0.0.801: the 2d12 Settings window
   try { HUD.registerHudSettings(); HUD.registerHud(); globalThis.__twod12Hud = HUD; } catch (e) { console.warn("twod12 | HUD", e); }   // v0.0.376 (STYLE-2): the HUD   // v0.0.369 (STYLE-1): dark (the default) or light, on <html>
   registerReactionSettings();   // v0.0.272 (pack RX): the Reactions message's auto-skip timer
@@ -208,7 +208,7 @@ Hooks.once("init", () => {
   });
   CONFIG.Combat.documentClass = TwoD12Combat;
   game.twod12 = {
-    firstSignIn: () => openFirstSignIn(),   // v0.1.49: opens it again
+    firstSignIn: () => openFirstSignIn(),   // v0.1.50: opens it again
     settingsWindow: () => openSettingsWindow(),   // v0.0.801: the 2d12 Settings window
     dockInfo: () => import("./turndock.mjs").then(m => m.dockInfo()),   // v0.0.363: where the Turn Breakdown and its button went
     rulerTrace: () => import("./rulertrace.mjs").then(m => m.rulerTrace()),   // v0.1.6: what each square of a drag was priced, and why

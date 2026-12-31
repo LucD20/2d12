@@ -12,7 +12,7 @@
 import { moveRulesFor } from "./move.mjs";
 import { spaceSplit } from "./movearea.mjs";
 import { combatantOf } from "./combat.mjs";
-import { moveAuto } from "./autolevel.mjs";   // v0.1.49: movement kept by hand: Foundry's own route
+import { moveAuto } from "./autolevel.mjs";   // v0.1.50: movement kept by hand: Foundry's own route
 
 const F = "twod12";
 const MAX_NODES = 200000;

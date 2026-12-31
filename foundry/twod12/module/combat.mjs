@@ -16,7 +16,7 @@ import { endUpdate, endMoveState } from "./movestate.mjs";   // v0.0.831: how a 
 import { payReaction } from "./sheetmodel.mjs";
 import { rulesOfType, effectRules, numberOf } from "./rulequery.mjs";
 import { trace } from "./trace.mjs";
-import { apAuto } from "./autolevel.mjs";   // v0.1.49: AP paid by hand
+import { apAuto } from "./autolevel.mjs";   // v0.1.50: AP paid by hand
 import { placeOf, slotOf, turnAt, sideOfPlace, layOut, justBefore, placeByRoll } from "./places.mjs";   // v0.1.21: the places in the turn order
 const F = "twod12";
 const warn = m => ui.notifications.warn(m);
@@ -113,7 +113,7 @@ export function pickAmbiguous(list, currentId, controlledTokenIds = []) {
 
 
 /** Set a combatant's AP and say so in the chat. */
-export async function setAP(c, value, why = "", { quiet = false, reaction = false, kind: as = "", rap = null, patch = null, extra = null, archive = null, pay = false } = {}) {   // pay (v0.1.49): a payment, or one taken back: nothing changes while AP are paid by hand (autolevel.mjs)
+export async function setAP(c, value, why = "", { quiet = false, reaction = false, kind: as = "", rap = null, patch = null, extra = null, archive = null, pay = false } = {}) {   // pay (v0.1.50): a payment, or one taken back: nothing changes while AP are paid by hand (autolevel.mjs)
   if (pay && !apAuto()) return;
   // patch (v0.0.361): more of the combatant's changes, written with the AP in one update
   // extra (v0.0.595): more fields on the Turn Log line (the regain's Slowed and round, the turn start's Quickened); archive: the ended turn's key,
@@ -180,7 +180,7 @@ export async function spendAP(actor, cost, label = "", { quiet = false, reaction
     return true;
   }
   // v0.0.243 (book, Reactions): a Reaction is paid with the Reaction Point first, then with AP (kept from the turn, or the turn's own on its own turn).
-  const have = getAP(c), rap = reaction ? getRAP(c) : 0, byHand = !apAuto(), pay = byHand ? { fromAp: 0, fromRap: 0 } : payReaction(cost, have, rap);   // v0.1.49: paid by hand: no question, nothing taken
+  const have = getAP(c), rap = reaction ? getRAP(c) : 0, byHand = !apAuto(), pay = byHand ? { fromAp: 0, fromRap: 0 } : payReaction(cost, have, rap);   // v0.1.50: paid by hand: no question, nothing taken
   if (c.getFlag(F, "frozen") && pay.fromAp > 0) {
     const ok = await (await import("./pickwindow.mjs")).pickConfirm({ title: `${label}: AP frozen`, tone: "warn", confirm: "Use it anyway", text: `<b>${esc(c.name)}</b> swapped Initiative: their AP are frozen until their turn.` });   // v0.0.415 (pack CL): was a DialogV2
     if (!ok) return false;

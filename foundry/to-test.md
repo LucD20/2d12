@@ -19,7 +19,7 @@ the first of these that fits:
 
 Setup: Any world, loaded with this version as the GM.
 
-### first-sign-in · v0.1.49 · The first sign in window
+### first-sign-in · v0.1.50 · The first sign in window
 Do: Load the world.
 Expect: The window opens by itself about 2 seconds after the world is ready, after any question about updating the sheets. The three loops play. The level picked fits your present settings.
 Do: Switch AP off, then Movement off.

@@ -1,6 +1,6 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t801.mjs)
-// v0.1.49 (Lucas, 2026-12-31: "first sign in"; "A"; "All look good, as recommended"): the first sign in window: its levels, what a changed switch says,
-// who is asked what, and that every setting and every picture it names is there. The switches at work: checklist/v149-by-hand.mjs.
+// v0.1.50 (Lucas, 2026-12-31: "first sign in"; "A"; "All look good, as recommended"): the first sign in window: its levels, what a changed switch says,
+// who is asked what, and that every setting and every picture it names is there. The switches at work: checklist/v150-by-hand.mjs.
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 const ROOTURL = new URL("../../", import.meta.url).href, ROOT = fileURLToPath(ROOTURL);

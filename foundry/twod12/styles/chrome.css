@@ -1411,7 +1411,7 @@
 .t12-setwin .sw-foot { display: flex; align-items: center; gap: 10px; padding: 11px 20px; border-top: 1px solid var(--ui-border); background: var(--ui-panel-2); }
 .t12-setwin .sw-count { margin-right: auto; color: var(--ui-mute); }
 .t12-setwin .sw-count b { color: var(--ui-gold); font-weight: 600; }
-/* v0.1.49: the first sign in window (module/firstsignin.mjs), on the settings window's own rules. .fs-win .sw outweighs the page's label and h3 rules. */
+/* v0.1.50: the first sign in window (module/firstsignin.mjs), on the settings window's own rules. .fs-win .sw outweighs the page's label and h3 rules. */
 .fs-win .window-content { container-type: inline-size; }
 .fs-win .sw :is(button, input):focus-visible { outline: 2px solid var(--ui-gold); outline-offset: 2px; }
 .fs-win .sw .sw-tabs .sw-tab { padding: 10px 0 8px; }

@@ -9,6 +9,14 @@ real Foundry (a size, a drag, a sound, a second screen): `live-tests/` does it t
 
 ## Tested by code
 
+### n1050-area-taken-back · v0.1.49 · A placed Area whose use stops
+Do: Cast Burning Ground. Cast it again elsewhere: Place, choose Heighten, place again, and have Eclipse disrupt it. Then Place and close the window. Then aim at two targets with a stretch, remove one with ×, and have Eclipse cancel the stretch.
+Expect: After the disruption and after closing, only the first Zone stands and closing costs nothing. The removed target isn't asked about.
+
+### n1049-stretches-by-tier · v0.1.49 · What a stretch gives on each Tier
+Do: Cast Earth Uppercut, Grave Toll, False Omen and Frays of Sleep with and without their own stretch, and get each Tier.
+Expect: Earth Uppercut: Pushed 1 on a Tier 2 or 3. Grave Toll: Winded 2 (1 round, or EoT on a Tier 2). False Omen: 1 Bane (Pressure) on the target's next Save. Frays of Sleep: no Evade (2 rounds, 1 round, EoT).
+
 ### n1048-stretch-rules · v0.1.47 · A stretch that changes its own spell's roll
 Do: Use Eclipse with and without its own stretch. Cast Mind Needle with and without its stretch at a creature behind Medium Cover, and cancel the stretch with Eclipse.
 Expect: Eclipse's Boon counts only with the stretch. Medium Cover is ignored only with Mind Needle's stretch, and its 2 Banes return when the stretch is cancelled.
@@ -586,7 +594,7 @@ Rev: 3
 ### n879-borrowed-pace · v0.0.942 · Borrowed Pace: the Speed cap, the copied Prone, the +1 Speed
 Setup: A started combat.
 Do: Have **Tirza (level 1)** cast Borrowed Pace on a **Wolf** (Speed 7) until it rolls Tier 1.
-Expect: The Wolf gains only Borrowed Pace (Bound), no Hindered. Tirza has Borrowed Pace (Pace) and 1 more Speed. The Wolf's Speed equals her new Speed.
+Expect: The Wolf gains only Borrowed Pace, no Hindered. Tirza has Borrowed Pace (Pace) and 1 more Speed. The Wolf's Speed equals her new Speed.
 Do: Make Tirza Prone (Token HUD).
 Expect: The Wolf becomes Prone.
 Do: Give Tirza Hindered for 1 round.
@@ -1724,7 +1732,7 @@ Expect: The orc's Escalation goes up by 1, once in the fight.
 Do: Use Cinder Stride from the other player's screen.
 Expect: The Trail is on the map for everyone.
 
-### v149-by-hand · v0.1.49 · AP, movement and Reactions by hand
+### v150-by-hand · v0.1.50 · AP, movement and Reactions by hand
 Setup: **Aveline (level 1)** and an **Orc Warrior** in a fight, on the Orc's turn.
 Do: Switch AP off, then use an Action and a Reaction.
 Expect: Nothing is taken and nothing is asked. The + and the − still work.

@@ -19,7 +19,7 @@ export const GM_ONLY_KEYS = ["timeBar"];
 export const PRESETS = {
   world: [
     { id: "hide", label: "Hide numbers from players", set: { hideEnemyDefenses: true, hideTargetDetails: true, rollDialogStats: "gm" } },
-    ...LEVELS.map(l => ({ id: l.id, label: l.name, set: l.set })),   // v0.1.49: the first sign in's levels (it was one, "Full automation")
+    ...LEVELS.map(l => ({ id: l.id, label: l.name, set: l.set })),   // v0.1.50: the first sign in's levels (it was one, "Full automation")
     { id: "def", label: "Defaults", defaults: true }
   ],
   client: [

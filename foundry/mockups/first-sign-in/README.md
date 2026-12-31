@@ -36,7 +36,7 @@ The system's own modules and stylesheets draw the chat cards, Combat Strip, HUD 
 
 - **Layout A** (Lucas, 2026-12-31: "A"). The HUD's heart and brain beside the bar: built in the system, v0.1.48.
 
-- **Built in v0.1.49** (Lucas: "All look good, as recommended"): `twod12/module/firstsignin.mjs`; `rec/real.mjs` clicks through the built one. It starts from the world's own values (Full on a new one, Skip off), with six switches: the three that had a setting, and AP, Movement, Offer Reactions. A second GM sees only Me. The levels are in the Quick setup too. The level loops were filmed again: conditions land with the damage at every level, as they do today.
+- **Built in v0.1.50** (Lucas: "All look good, as recommended"): `twod12/module/firstsignin.mjs`; `rec/real.mjs` clicks through the built one. It starts from the world's own values (Full on a new one, Skip off), with six switches: the three that had a setting, and AP, Movement, Offer Reactions. A second GM sees only Me. The levels are in the Quick setup too. The level loops were filmed again: conditions land with the damage at every level, as they do today.
 
 ## Left
 

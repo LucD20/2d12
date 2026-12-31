@@ -1,4 +1,4 @@
-// v0.1.49 (Lucas, 2026-12-31: the first sign in window, layout A): how much of a turn the system does by itself. The three levels (Full, Partial, No
+// v0.1.50 (Lucas, 2026-12-31: the first sign in window, layout A): how much of a turn the system does by itself. The three levels (Full, Partial, No
 // automation), the switches they fill in, and the question each automation asks before it acts. No import: any module may read it.
 //   apAuto()          combat.mjs setAP (a payment, its option pay), spendAP
 //   moveAuto()        move.mjs (a drag's checks, price and payment), pathfind.mjs

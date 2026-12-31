@@ -244,7 +244,7 @@
         "automation": "gold",
         "basicAttack": true,
         "engagedOk": true,
-        "automationNote": "the damage, the Pull, and the Bloodied Pull-or-Slide choice; its Critical row's 1d10!; not Doomed for being Engaged."
+        "automationNote": "the damage, the Pull, and the Bloodied Pull-or-Slide choice; its Critical row's 2d4!; not Doomed for being Engaged."
       }
     },
     {

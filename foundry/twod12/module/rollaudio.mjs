@@ -3,7 +3,7 @@
 
 const F = "twod12";
 let audioCtx = null, sample = false;
-/** v0.1.49: the first sign in window's samples sound even with this player's sounds off. */
+/** v0.1.50: the first sign in window's samples sound even with this player's sounds off. */
 export const sampling = on => { sample = !!on; };
 
 function sfxEnabled() {

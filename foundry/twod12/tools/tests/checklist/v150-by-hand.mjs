@@ -1,4 +1,4 @@
-// foundry/tested-by-code.md, v149-by-hand (v0.1.49): "AP, movement and Reactions by hand" (the first sign in window's new switches).
+// foundry/tested-by-code.md, v150-by-hand (v0.1.50): "AP, movement and Reactions by hand" (the first sign in window's new switches).
 // Setup: Aveline and an Orc Warrior in a fight, on the Orc's turn.
 // Do: Switch AP off and use an Action, then a Reaction.  Expect: Nothing is taken and nothing is asked; the + and the - still work.
 // Do: Switch Movement off and drag past an enemy, twice the Speed.  Expect: The token goes; no AP and no squares are spent. An Evade's squares are still counted.
