@@ -1,0 +1,24 @@
+--- the rule
+ok   kept with a once-a-round extra damage, dropped anywhere else
+ok   a part it doesn't limit gets a warning
+--- the damage window
+ok   ticked: the first it fits, and the line asks which of the two
+ok   the other picked: the damage, its block and the roll follow
+ok   without the setting: each it fits, and nothing to pick
+ok   whom it goes to: the pick; one that is gone, unhexed or missed is the first it fits
+--- a spell against several creatures, live
+ok   held for the two hexed ones
+ok   only the picked one takes the 1d8!
+ok   the use names that creature alone
+ok   rolled again: the same one
+[[2,0],[2,1]]
+ok   a Retarget asks again: the unhexed creature holds none, the hexed one does
+ok   the damage rolled again goes to the one it still fits
+--- a Save: without the setting, each it fits
+ok   both creatures
+ok   with it: one creature
+ok   the same dice for the creature that came later
+ok   its Saves dealt one at a time, both creatures
+ok   the same dice for the creature that came later
+ok   its Saves dealt one at a time, with it: one creature
+VERDICT auto-pass (18 ok, 0 failed, 0 for Lucas's eyes)

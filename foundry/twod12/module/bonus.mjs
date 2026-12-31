@@ -84,7 +84,7 @@ function extraDamageOf(bearer, against, rules, factsOf, opts) {
         ...(r.nextRollOnly && r.id ? { spend: `${e.id}|${r.id}` } : {}), ...(hasBoonsToken(d.dice) ? { perBoon: true, dmgKey: d.dice } : hasDieToken(d.dice) ? { dmgKey: d.dice } : {}),
         effectId: e.id, effect: shortName(e.name), dmg, pool, sub, text: d.text || "", fxUuid: d.effect?.uuid || "",
         hover: hoverOf(flagOf(e, "hover"), flagOf(e, "description")), srcUuid: e.srcUuid || flagOf(e, "effectUuid") || e.uuid || "",
-        ...(against ? { against: true, onActor: bearer.uuid, ...(once ? { onceOn: once } : {}) } : { ...(once ? { once } : {}), ...(used ? { used: true } : {}) })
+        ...(against ? { against: true, onActor: bearer.uuid, ...(once ? { onceOn: once } : {}) } : { ...(once ? { once } : {}), ...(used ? { used: true } : {}), ...(once && r.oneTarget ? { oneTarget: true } : {}) })
       });
     }
   }
@@ -213,8 +213,20 @@ export function extraChoices(rows) {
   }
   return [...out.values()];
 }
-/** Pure: one target's bonuses for a damage roll made with the extras chosen (the once keys picked). */
-export const withChosen = (r, chosen = []) => [...(r?.bonuses ?? []), ...(r?.held ?? []).filter(b => chosen.includes(b.once))];
+/** Pure: one target's bonuses for a damage roll made with the extras chosen (the once keys picked). to: chosenTo's, for the ones of one target. */
+export const withChosen = (r, chosen = [], to = {}) => [...(r?.bonuses ?? []), ...(r?.held ?? []).filter(b => chosen.includes(b.once) && (!to[b.once] || to[b.once] === r.uuid))];
+/**
+ * v0.1.43 (a rule's `oneTarget`; Lucas, 2026-12-31: "Add it yes"): which target takes each chosen extra that goes to one: { [once key]: uuid }. want:
+ * the ones picked; one not picked, or no longer among the creatures it fits (a Retarget), is the first that it fits. Pure. rows: [{ uuid, tier, held }].
+ */
+export function chosenTo(rows, chosen = [], want = {}) {
+  const out = {};
+  for (const k of chosen) {
+    const fit = (rows ?? []).filter(r => r.tier !== 0 && (r.held ?? []).some(b => b.once === k && b.oneTarget)).map(r => r.uuid);
+    if (fit.length) out[k] = fit.includes(want?.[k]) ? want[k] : fit[0];
+  }
+  return out;
+}
 
 /** "(T2/T3)" for a list of tiers; nothing when it is all of them. */
 

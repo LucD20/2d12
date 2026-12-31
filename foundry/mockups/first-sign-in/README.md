@@ -32,9 +32,12 @@ The system's own modules and stylesheets draw the chat cards, Combat Strip, HUD 
 - The Hit and collision sounds hint adds that Off also silences the roll sounds and the chime, as `rollaudio.mjs` does.
 - The loops stay dark on the light theme.
 
+## Decided
+
+- **Layout A** (Lucas, 2026-12-31: "A"). The HUD's heart and brain beside the bar: built in the system, v0.1.48.
+
 ## To decide
 
-- A or B.
 - Three switches have a setting today (`autoApplyDamage`, `reactionTimerOn`, `enforceHands`); the other nine need one, and a way to turn their automation off. Which come first?
 - The level a new world starts on, if the GM presses Later. Today's defaults are Damage on, Free hand on, Skip off: none of the three levels.
 - Does a second GM see the Table step, or only the first one to finish it?

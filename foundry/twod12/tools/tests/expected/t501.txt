@@ -1,6 +1,6 @@
 --- lists
-corpus: 252 hosts and shapes, 331 rules, 82 endings, 17 row sets, 0 Reactions | 26 roll contexts | 49182 answers, 194 distinct
-shipped: 142 hosts with 213 rules; 113 ending parts on 71 hosts; 16 rows on 12 Zones
+corpus: 256 hosts and shapes, 336 rules, 82 endings, 17 row sets, 0 Reactions | 26 roll contexts | 51270 answers, 195 distinct
+shipped: 144 hosts with 216 rules; 113 ending parts on 71 hosts; 16 rows on 12 Zones
 --- parity with v0.0.744's readers (frozen)
 --   gateWhyNot: the old matcher is gone; its frozen answers are asked again in the new shapes (t504)
 --   gateClause: replaced by the words table (t506; 4.6 row 9)
@@ -55,12 +55,14 @@ ok   effectiveAp: 38 keys x 12 contexts answer as frozen
   modifierList: v0.1.31: a new spell's Effect
   modifierList: v0.1.35: one Effect for both lengths
   modifierList: v0.1.4 (the book, Chapter 8): a new Condition
+  modifierList: v0.1.47: a card's own rule that asks for its Overcast stretch (action:stretch)
   modifierList:against: 4.6 row 8 (decision 8b): a rule whose `when` doesn't hold shows an n/a chip with its reason (the old list left out what its origin, its mark or its move state ruled out: Provoked with no target, Mark Quarry, Shifting Aim)
   modifierList:against: 4.6 row 9 (decision 8c, v0.0.749; v0.0.750: the chip's predicate too): the n/a reasons, the predicates and the sentences are the `when`'s words (t506)
   modifierList:against: 4.7: Armor of Faith and Blade and Bow are by hand (automationNote: no rules); an empty block was nothing, so it is no rule
   modifierList:against: v0.1.31: a new spell's Effect
   modifierList:against: v0.1.35: one Effect for both lengths
   modifierList:against: v0.1.4 (the book, Chapter 8): a new Condition
+  modifierList:against: v0.1.47: a card's own rule that asks for its Overcast stretch (action:stretch)
   offersOf: 4.7: Armor of Faith and Blade and Bow are by hand (automationNote: no rules); an empty block was nothing, so it is no rule
   offersOf: v0.0.936 (the book's class pages): the card is Through the Press now
   offersOf: v0.1.31 (level 2's review): the card changed
@@ -68,6 +70,7 @@ ok   effectiveAp: 38 keys x 12 contexts answer as frozen
   offersOf: v0.1.35: it raises the Escalation by itself
   offersOf: v0.1.35: one Effect for both lengths
   offersOf: v0.1.4 (the book, Chapter 8): a new Condition
+  offersOf: v0.1.47: a card's own rule that asks for its Overcast stretch (action:stretch)
   saveRowMods: 4.6 row 7 (decision 5b): the Save's row reads the saver's "rolls against them" rules turned around (Vulnerable from its rule, no longer its status): the same numbers, the entry is the rule's
   saveRowMods: v0.1.4 (the book, Chapter 8): a new Condition
 all ok

@@ -18,10 +18,10 @@ import { spendCant, priceTail } from "./price.mjs";
 import { versionCardLines } from "./cardlines.mjs";   // Pack CARD-ONE step 3
 import { scopeOfId } from "./rolldlg.mjs";   // P1b: the scope of a modifier id
 import { mapGate, inEncounter, escalationOf } from "./escalation.mjs";   // v0.0.854: the target's side, for the willing chip
-import { actorMagicRanks, formatSpellRanks, isSpellAction, overcastOfAction, parseSpellRanksFull, spellEligibility, classMagicPlan } from "./magic.mjs";
+import { actorMagicRanks, formatSpellRanks, isSpellAction, overcastOfAction, parseSpellRanksFull, spellEligibility, stretchMarks, classMagicPlan } from "./magic.mjs";
 import { plainEnrichers } from "./sheetmodel.mjs";
 import { stretchCap } from "./roundrules.mjs";
-import { overcastRanks, itemIdMarks } from "./rulequery.mjs";   // v0.0.939
+import { overcastRanks, itemIdMarks, stretchesAsked } from "./rulequery.mjs";   // v0.0.939
 /** v0.0.945 (Lucas: Blood Bloom's stretch showed "@Condition[bleed"): a spell's Overcast with each text's buttons drawn (html), and what it gives its Tiers drawn (givesHtml). */
 async function drawnOvercast(item) {
   const ov = overcastOfAction(item), TE = foundry.applications?.ux?.TextEditor?.implementation;
@@ -208,7 +208,7 @@ export async function rollDialogInput(c) {
       const I = await import("./inline.mjs"), attr = it.vs && it.vs !== "roll" ? it.vs : "body";
       const toks = c.multi ? (c.perT ?? []).map(p => ({ uuid: p.actorUuid, tk: p.token })) : c.targetToken?.actor ? [{ uuid: c.targetToken.actor.uuid, tk: c.targetToken }] : [];
       const ex = I.saveAreaIds(toks.map(x => ({ uuid: x.tk?.document?.uuid ?? x.tk?.uuid })), actor.uuid), point = c.areaOutcome?.point ?? null;
-      const userGives = savesAgainst(actor, rollTraits([...c.useTraits, ...itemIdMarks(item)], c.src, actionSlugOf(item)), { ap: c.versions?.[0]?.ap ?? null, targets: toks.map(x => x.tk?.actor).filter(Boolean) });   // v0.1.37; the first Version's AP: this list is one for every Version (the Save card reads the AP paid)
+      const userGives = savesAgainst(actor, rollTraits([...c.useTraits, ...itemIdMarks(item), ...stretchMarks(c.opts.rdState?.overcast?.path)], c.src, actionSlugOf(item)), { ap: c.versions?.[0]?.ap ?? null, targets: toks.map(x => x.tk?.actor).filter(Boolean) });   // v0.1.37; the first Version's AP: this list is one for every Version (the Save card reads the AP paid)
       saveTargets = {};
       for (const { uuid, tk } of toks) {
         const doc = tk?.document ?? tk, ta = doc?.actor;
@@ -234,6 +234,7 @@ export async function rollDialogInput(c) {
       innate,
       elig: spellEligibility(actorRanks, parsed, { innate, pathOnly: !!classMagicPlan(actor?.items?.find?.(i => i.type === "class"))?.pathOnly, stretchRanks: overcastRanks(actor, item, actorRanks) }),
       cap: stretchCap({ encounter: inEncounter(actor), npc: actor?.type === "npc", escalation: escalationOf(actor) ?? 0, round: globalThis.game?.combat?.round ?? 0 }),   // v0.0.937
+      asked: stretchesAsked(actor, actionSlugOf(item)),   // v0.1.47: the stretches a rule asks about: choosing one reads the Action again (rollwindow.mjs)
       overcast: await drawnOvercast(item)
     };
   }

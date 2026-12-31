@@ -1,0 +1,10 @@
+ok   two creatures hold the orc
+ok   each holder uses a hand
+ok   each hold brings its Immobilized and Vulnerable; the Vulnerable counts once
+ok   the DC is the highest of the holds (11 + 5)
+ok   a holder that grabs again renews its own hold
+ok   one lets go: the other still holds, with its Immobilized, Vulnerable and DC
+ok   moved out of one holder's Reach: only that hold ends
+ok   Break Free: every hold ends
+ok   a holder Unconscious: its hold ends, the other's stays
+VERDICT auto-pass (9 ok, 0 failed, 0 for Lucas's eyes)

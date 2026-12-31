@@ -5,6 +5,14 @@ Not found here? The finished sections (no open item, before 2026-12-06) were mov
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
 
+## SEVERAL CREATURES CAN HOLD ONE (Lucas, 2026-12-31: "Grabbed replaces? Multiple creatures can hold one creature no?")
+
+It replaces the part of the 2026-11-18 rule ("Stack: Good, add that") that named Grabbed beside Daunted and Provoked; those two still come from one source at a time.
+
+- [x] **(Chapter 8, its intro and Grabbed, "Several holders"; the glossary; Foundry v0.1.43)** Each hold is separate: letting go, or leaving that holder's Reach, ends only that one. The same creature grabbing again renews its hold.
+- [x] **(Chapter 8, Several holders; the glossary; Foundry v0.1.45)** **Break Free against several holders** (Lucas, 2026-12-31: "one break free but takes 2 banes for each extra holder"; "Yes, add it with those three details"): one roll ends every hold, against the highest Action DC. The Banes have no name (a name would stop them at 2; at most 4 count on a roll); an ally who makes the roll takes them too; only holders count. With equal Modifiers: 72%, 58%, 43% for 1, 2, 3 holders.
+- [x] **Claude's choices, for Lucas to confirm:** the Vulnerable stays 1 (the same condition doesn't stack); any holder can move or drag the creature, and taking it out of another holder's Reach ends that other hold, with no contest between holders.
+
 ## DICE THAT FIT THE FLAVOR, ON CLASS CARDS (Lucas, 2026-12-31: "Apply the new dice")
 
 His rule of 2026-12-28 stood only in the magic rules; now in `.claude/rules/cards.md` too. Averages against today's dice, one use at +2 against Defense 13.
@@ -13,7 +21,7 @@ His rule of 2026-12-28 stood only in the magic rules; now in `.claude/rules/card
 - [x] **(book; Foundry v0.1.38)** **The dice beside the weapon hit:** Binding Light 3 / 3 / 2 + 1d4! (3.5, was 3.8); Get Under Its Skin 1d4! / 1d4! / 2d4! (3.8, was 4.0).
 - [x] **(book; Foundry v0.1.38)** **The +1d4! features:** Follow-Through +3; Feed on Misery +1d8!, only against a negative effect from one of your [Witch] Actions; Dirty Fighting stays.
 - [x] **Cheap Distraction stays as it is.** The change was Claude's draft; Lucas, 2026-12-31: "why we changing cheap distraction again?" Dropped.
-- [ ] **Fire Bolt, Earth Uppercut and Elemental Blast (Fire) now share 1d4! / 1d8! / 1d12!.** Claude's proposal: Uppercut flat plus dice, the Blast many small dice.
+- [x] **(book; Foundry v0.1.46)** **Fire Bolt, Earth Uppercut and Elemental Blast (Fire) no longer share 1d4! / 1d8! / 1d12!** (Lucas, 2026-12-31: "Apply"). Fire Bolt keeps it: one dart, one die. Earth Uppercut, one slab: 2 / 2 + 1d4! / 4 + 1d6!, Critical 1d8! as before (5.1, as before). The Blast, several lashes: 1 / 2d4! / 2d6!, Critical 2d4! (5.3, was 5.2); its Flavor line now says lashes.
 - [ ] **Next (Lucas, 2026-12-31): the Bloodied and Strained pass:** "I see no reason to actually use this mechanic, so more cards needs it or classes need to 'abuse' it more. And current strained/bloodied need to be stronger". See the "Not yet" of 2026-12-18 below and `research/hurt-states-worth-chasing.md`.
 
 ## LEVEL 2: THE REVIEW APPLIED (Lucas, 2026-12-30: "Apply and start fixing")

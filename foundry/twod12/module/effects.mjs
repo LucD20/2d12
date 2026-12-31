@@ -587,7 +587,9 @@ export async function createEffect(actor, item, origin, over = null, extra = {})
   if (again.stacking === "stackSeparately") olds = [];
   // v0.1.5 (Lucas, the Effects review, 18): an Effect about its origin is one for each creature that gives it, each with its own time. A Condition with a
   // source comes from one source at a time (Chapter 8: the new one replaces it, `keeps` below)
-  if (!s.isCondition && again.stacking !== "replace" && needsOrigin(s)) olds = olds.filter(e => sameSourceKeeps(s, e, origin?.actorUuid));
+  // v0.1.43 (Lucas, 2026-12-31: "Multiple creatures can hold one creature no?"; Chapter 8, Several holders): a hold is one for each holder too
+  const hold = rules.some(r => r.ruleType === "coreBehavior" && r.behavior === "heldInReach");
+  if ((!s.isCondition || hold) && again.stacking !== "replace" && needsOrigin(s)) olds = olds.filter(e => sameSourceKeeps(s, e, origin?.actorUuid));
   // v0.0.779 (the new Stacking, C11, C12): an instance tied to its source (an Aura's or a Zone's, while inside; a linked one, while its parent lasts)
   // is never covered and covers nothing: each source keeps its own, rulesOfType counts one (two allies' same aura no longer delete each other's,
   // and a second parent's linked condition no longer leaves with the first parent). A new linked one is still covered by an untied one.
@@ -627,8 +629,7 @@ export async function createEffect(actor, item, origin, over = null, extra = {})
     // v0.1.41: a Condition from another giver or Action neither covers nor is covered: both stay. One that takes its AP the moment it is gained (Dazed) is
     // compared with all of them: a weaker one takes nothing more
     const atOnce = rules.some(r => r.ruleType === "actionPoints" && r.how === "losesNow"), me = { origin: origin?.actorUuid, action: causeFrom(origin).actionName };
-    // a hold is one a holder (held.mjs, hands.mjs let go of one): a second Action of theirs renews it
-    const hold = rules.some(r => r.ruleType === "coreBehavior" && r.behavior === "heldInReach");
+    // a second Action of the same holder renews its hold (held.mjs, hands.mjs let go of one)
     const beside = e => s.isCondition && !atOnce && !hold && keeps(e) && !sameGiver({ origin: e.origin, action: e.getFlag(F, "cause")?.actionName }, me);
     olds = olds.filter(e => !beside(e));
     const same = olds.filter(keeps);

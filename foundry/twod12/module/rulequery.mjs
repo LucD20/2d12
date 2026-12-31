@@ -7,7 +7,7 @@ import { effectOff, escalationOf, seesOrigin, isSpent, onSolidGround, mapGate } 
 import { deleteEffects } from "./util.mjs";
 import { resolve, diceText, valuesOf } from "./formula.mjs";
 import { hasNamed } from "./refs.mjs";   // v0.0.614: only the effects still there
-import { FactSet, slugOf, toSlug, toKey, testWhen, causeOf, givenBy, termClass, termSubjects, parseFact, actionSlugOf } from "./facts.mjs";   // v0.0.746 (the Effect redesign, stage 2): the fact builders below
+import { askedStretches, FactSet, slugOf, toSlug, toKey, testWhen, causeOf, givenBy, termClass, termSubjects, parseFact, actionSlugOf } from "./facts.mjs";   // v0.0.746 (the Effect redesign, stage 2): the fact builders below
 import { TWOD12, parseSpellRanks, effectiveActionTraits, effectiveFrequency } from "./config.mjs";
 import { BASIC_ACTIONS } from "./basic-data.mjs";
 import { circleOf } from "./magic.mjs";   // v0.1.37: action:circle
@@ -682,6 +682,7 @@ export function eventOf(traits, { basicKey = "", name = "", from = null, fromRan
   const atr = new Set(), props = new Set(), attributes = new Set();
   let nm = basicKey ? toSlug("name", basicKey) : name ? slugOf(name) : "", skill = "", weaponId = "";
   const ids = new Set();
+  const stretches = new Set();   // v0.1.47: the numbers of its own Overcast stretches that count (magic.mjs stretchMarks)
   let via = "", circle = ranks ? circleOf(ranks) || null : null;   // v0.1.37: from what it writes, or the mark its roll carries (spellMarks); unknown when nobody says it
   for (const k of set) {
     const s = String(k);
@@ -692,6 +693,7 @@ export function eventOf(traits, { basicKey = "", name = "", from = null, fromRan
     if (s.startsWith("__prop:")) { props.add(toSlug("property", s.slice(7))); continue; }   // v0.1.3: weaponMarks
     if (s.startsWith("__weapon:")) { weaponId = s.slice(9); continue; }
     if (s.startsWith("__circle:")) { circle ??= Number(s.slice(9)) || null; continue; }
+    if (s.startsWith("__stretch:")) { stretches.add(s.slice(10)); continue; }
     if (s.startsWith("__via:")) { via = slugOf(s.slice(6)); continue; }   // v0.0.877 (E11): the Action whose card it was used from (action:via)
     if (s.startsWith("__id:")) { ids.add(s.slice(5)); continue; }   // v0.0.874: the item used and the Talent that gives it (action:chosen:host)   // v0.0.856: the weapon the roll is made with (weapon:is:host)
     if (s.startsWith("__")) continue;
@@ -703,7 +705,7 @@ export function eventOf(traits, { basicKey = "", name = "", from = null, fromRan
   addImpliedSpellTraits(atr);
   const am = extractSpellMeta(set, ranks, paths, schools);
   const said = b => (b === null || b === undefined ? null : !!b);   // v0.1.3 (C4): what the reader doesn't say is unknown (null), never "no"
-  const action = isAction ? { traits: atr, paths: am.paths, schools: am.schools, circle, name: nm, ap, paid, frequency: freq === null || freq === undefined ? null : freq ? toSlug("frequency", freq) : "", reaction: said(reaction), withRelease: said(released), targets: targets ? new Set(listOf(targets)) : null, tier, movedUser: said(moved), overcast: said(overcast), rolls: said(rolls), damagedEnemies, affectedEnemies, ids, via: via || (ids.size ? "" : null) } : null;   // v0.0.788: moved (action:moved-user), given at U2
+  const action = isAction ? { traits: atr, paths: am.paths, schools: am.schools, circle, name: nm, ap, paid, frequency: freq === null || freq === undefined ? null : freq ? toSlug("frequency", freq) : "", reaction: said(reaction), withRelease: said(released), targets: targets ? new Set(listOf(targets)) : null, tier, movedUser: said(moved), overcast: said(overcast), stretches: nm ? stretches : null, rolls: said(rolls), damagedEnemies, affectedEnemies, ids, via: via || (ids.size ? "" : null) } : null;   // v0.0.788: moved (action:moved-user), given at U2
   const weapon = isAction && !chip && (set.has("weapon") || props.size || weaponId) ? { properties: props, id: weaponId } : null;
   const roll = use ? null : { save, check, attributes, skill, critical: said(crit) };
   let source = null;
@@ -759,7 +761,11 @@ export function useFacts(actor, traits, opts = {}) {
   return new FactSet(opts.point ?? "U1", { self: me, user: me, action: ev.action, weapon: ev.weapon, ...(u2 ? { target: null } : {}) }, { fills: ["self", "user", "action", "weapon", ...(u2 ? ["target"] : [])], strict: !!opts.strict });
 }
 /** Pure (v0.1.42): does this Version have a roll or a Save: its user's roll, its [Save], or a Save its text asks for (a Check to get free of it is neither)? */
-export const versionRolls = (s, v) => !v?.noTiers || !!(s?.traits?.has?.("save") ?? listOf(s?.traits).includes("save")) || /@(?:Save|SaveCard)\[/.test([v?.effects, v?.after, v?.x1, v?.x2, v?.x3, s?.special, ...listOf(s?.lines).map(l => l?.text)].join(" "));
+export const versionRolls = (s, v) => !v?.noTiers || !!(s?.traits?.has?.("save") ?? listOf(s?.traits).includes("save")) || asksSave(s, v);
+/** v0.1.47: the marks of this Action's stretches that the creature's own rules ask about (action:stretch): ["__stretch:1"]. */
+export const stretchesAsked = (actor, slug) => [...new Set(rulesOfType(actor, "rolls").filter(({ rule }) => JSON.stringify(rule.when ?? []).includes(`"action:name:${slug}"`)).flatMap(({ rule }) => askedStretches(rule.when)).map(n => `__stretch:${n}`))];
+/** Pure (v0.1.44): does its text ask for a Save (a @Save chip)? */
+export const asksSave = (s, v) => /@(?:Save|SaveCard)\[/.test([v?.effects, v?.after, v?.x1, v?.x2, v?.x3, s?.special, ...listOf(s?.lines).map(l => l?.text)].join(" "));
 /**
  * v0.1.3 (the Effects review, C4): the facts of one Action, from the Action itself: of its use (U1, U2), or of its roll with o.roll (R1, R2). Every
  * reader that has the Action (or knows what is used) calls this one, so none forgets a fact. What useFacts / rollFacts answer: ruleHolds, forTarget.

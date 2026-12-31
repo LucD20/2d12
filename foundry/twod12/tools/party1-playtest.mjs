@@ -297,8 +297,8 @@ export const PARTY1_CARDS = [
     body: [
       { label: "Passive", text: "Once a round, when your [Spell] Action deals damage to a creature that already has an ongoing [[Negative Effects|negative effect]] from one of your [Witch] Actions, it deals **1d8!** more damage to one such target of your choice (same pool and subtype as the spell)." }
     ],
-    foundry: { img: "icons/svg/blood.svg", folder: "Witch (Playtest)", automation: "silver", automationNote: "once a round, the damage window offers 1d8! of the spell's pool and subtype against a target with a negative effect that one of your [Witch] Actions gave (Hexing Stare, or a spell that Lay a Hex made [Witch]); a spell with a Save asks which creature takes it when you press Damage. By hand: an attack against several creatures adds it to each one it fits, and the card gives it to one.",
-      rules: [{ ruleType: "rolls", whoseRolls: "theirs", oncePer: "round", when: ["action:trait:spell", "target:negative-effect:witch"], extraDamage: [{ dice: "1d8!", asAction: true }] }] }
+    foundry: { img: "icons/svg/blood.svg", folder: "Witch (Playtest)", automation: "gold", automationNote: "once a round, the damage window offers 1d8! of the spell's pool and subtype against a target with a negative effect that one of your [Witch] Actions gave (Hexing Stare, or a spell that Lay a Hex made [Witch]); with several such targets you pick which one takes it, there or, for a spell with a Save, when you press Damage.",
+      rules: [{ ruleType: "rolls", whoseRolls: "theirs", oncePer: "round", oneTarget: true, when: ["action:trait:spell", "target:negative-effect:witch"], extraDamage: [{ dice: "1d8!", asAction: true }] }] }
   },
   {
     name: "Mind Needle",
@@ -322,7 +322,7 @@ export const PARTY1_CARDS = [
       { label: "Strained", text: "On Tier 3, the target's Low, Medium or High Cover against your Actions and your allies' Actions is reduced by 1 level (EoT)." }
     ],
     overcast: { school: ["carry"], stretches: [{ surge: 1, text: "Also ignores Medium Cover." }] },
-    foundry: { img: "icons/svg/lightning.svg", folder: "Spells", rules: [{ ruleType: "rolls", whoseRolls: "theirs", ignores: { lowCover: true }, when: ["action:name:mind-needle"] }], automation: "gold", automationNote: "the attack (Low Cover ignored), the damage by Tier, its Critical's Riled 1 (EoT); Strained, on Tier 3, Mind Needle (Exposed) on the target: their Cover 1 level lower against you and your allies' Actions (EoT; v0.0.863). Its Overcast (not usable at Affinity 1).",
+    foundry: { img: "icons/svg/lightning.svg", folder: "Spells", rules: [{ ruleType: "rolls", whoseRolls: "theirs", ignores: { lowCover: true }, when: ["action:name:mind-needle"] }, { ruleType: "rolls", whoseRolls: "theirs", ignores: { mediumCover: true }, when: ["action:name:mind-needle", "action:stretch:1"] }], automation: "gold", automationNote: "the attack (Low Cover ignored), the damage by Tier, its Critical's Riled 1 (EoT); Strained, on Tier 3, Mind Needle (Exposed) on the target: their Cover 1 level lower against you and your allies' Actions (EoT; v0.0.863). Its Overcast: with its own stretch, Medium Cover is ignored too.",
       stateLines: { strained: "On Tier 3, the target's Low, Medium or High Cover against your Actions and your allies' Actions is @Effect[{{fx:Mind Needle (Exposed)}}|who:targets|on:3]{reduced by 1 level} (EoT)." } }
 
   },
@@ -496,7 +496,7 @@ export const PARTY1_CARDS = [
     category: "Kineticist Feature",
     level: 1,
     structure: 2,
-    flavor: "You whip a lash of flame from your open hand.",
+    flavor: "You whip lashes of flame from your open hand, one after another.",
     frequency: "At-will",
     cost: "1 AP",
     traits: ["kineticist", "power", "strike", "ranged"],
@@ -505,10 +505,10 @@ export const PARTY1_CARDS = [
     body: [
       { label: "Requirement", text: "Your Fire Gate is active." },
       { label: "Attack", text: "Power vs. Armor Defense" },
-      { label: "Tier 1", text: "[R] 1d4! Fi." },
-      { label: "Tier 2", text: "[R] 1d8! Fi." },
-      { label: "Tier 3", text: "[R] 1d12! Fi." },
-      { label: "Critical", text: "[R] 1d10! Fi; one square the target occupies becomes [HT: Turn]: [V] 2 Fi (1 round)." },
+      { label: "Tier 1", text: "[R] 1 Fi." },
+      { label: "Tier 2", text: "[R] 2d4! Fi." },
+      { label: "Tier 3", text: "[R] 2d6! Fi." },
+      { label: "Critical", text: "[R] 2d4! Fi; one square the target occupies becomes [HT: Turn]: [V] 2 Fi (1 round)." },
       { label: "Bloodied", text: "On Tier 3, one square the target occupies becomes [HT: Turn]: [V] 2 Fi (1 round)." }
     ],
     foundry: { img: "icons/svg/fire.svg", folder: "Kineticist (Playtest)",

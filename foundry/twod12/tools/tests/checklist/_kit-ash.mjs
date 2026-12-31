@@ -16,8 +16,8 @@ export async function ashKit() {
   const ash = K.ash = { face: 1, tier: 0, dialogs: [], warns: [], stage: null };
   // ---- Regions
   let seq = 0;
-  const mkRegion = data => {
-    const r = { id: `reg${++seq}`, _id: `reg${seq}`, documentName: "Region", parent: scene, name: data.name ?? "", color: data.color ?? "", visibility: data.visibility, shapes: data.shapes ?? [], behaviors: data.behaviors ?? [], flags: JSON.parse(JSON.stringify(data.flags ?? {})),
+  const mkRegion = (data, keep = false) => {
+    const own = keep && data._id ? data._id : `reg${++seq}`, r = { id: own, _id: own, toObject() { return JSON.parse(JSON.stringify({ _id: this.id, name: this.name, color: this.color, visibility: this.visibility, shapes: this.shapes, behaviors: this.behaviors, flags: this.flags })); }, documentName: "Region", parent: scene, name: data.name ?? "", color: data.color ?? "", visibility: data.visibility, shapes: data.shapes ?? [], behaviors: data.behaviors ?? [], flags: JSON.parse(JSON.stringify(data.flags ?? {})),
       get uuid() { return `Scene.${scene.id}.Region.${this.id}`; }, get object() { return this; }, isOwner: true, testUserPermission: () => true,
       getFlag(s, k) { return this.flags?.[s]?.[k]; },
       async setFlag(s, k, v) { (this.flags[s] ??= {})[k] = v; Hooks.callAll("updateRegion", this, { flags: { [s]: { [k]: v } } }, {}, "gm"); return this; },
@@ -28,7 +28,7 @@ export async function ashKit() {
   };
   scene.createEmbeddedDocuments = async (kind, list = [], options = {}) => {
     if (kind !== "Region") throw new Error(`the Ash kit's scene makes only Regions (asked: ${kind})`);
-    const out = list.map(mkRegion);
+    const out = list.map(d => mkRegion(d, options.keepId));
     for (const r of out) { scene.regions.set(r.id, r); K.world.byUuid.set(r.uuid, r); }
     for (const r of out) Hooks.callAll("createRegion", r, options, "gm");
     return out;

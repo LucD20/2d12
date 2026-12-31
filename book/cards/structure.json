@@ -2754,15 +2754,15 @@
    },
    {
     "label": "Tier 1",
-    "text": "[V] 1d4! Bl."
+    "text": "[V] 2 Bl."
    },
    {
     "label": "Tier 2",
-    "text": "[V] 1d8! Bl."
+    "text": "[V] 2 + 1d4! Bl."
    },
    {
     "label": "Tier 3",
-    "text": "[V] 1d12! Bl."
+    "text": "[V] 4 + 1d6! Bl."
    },
    {
     "label": "Critical",
@@ -2880,7 +2880,7 @@
   "ranks": null,
   "escalation": null,
   "frequency": "At-will",
-  "flavor": "You whip a lash of flame from your open hand.",
+  "flavor": "You whip lashes of flame from your open hand, one after another.",
   "distance": "4 / 8 / 12 sq.",
   "area": null,
   "target": "One creature",
@@ -2902,19 +2902,19 @@
    },
    {
     "label": "Tier 1",
-    "text": "[R] 1d4! Fi."
+    "text": "[R] 1 Fi."
    },
    {
     "label": "Tier 2",
-    "text": "[R] 1d8! Fi."
+    "text": "[R] 2d4! Fi."
    },
    {
     "label": "Tier 3",
-    "text": "[R] 1d12! Fi."
+    "text": "[R] 2d6! Fi."
    },
    {
     "label": "Critical",
-    "text": "[R] 1d10! Fi; one square the target occupies becomes [HT: Turn]: [V] 2 Fi (1 round)."
+    "text": "[R] 2d4! Fi; one square the target occupies becomes [HT: Turn]: [V] 2 Fi (1 round)."
    },
    {
     "label": "Bloodied",

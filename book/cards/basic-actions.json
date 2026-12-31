@@ -453,7 +453,7 @@
       "versions": [
         { "ap": 1, "tiers": ["No effect: the target stays Immobilized."], "effects": "The target is no longer Immobilized, and no longer Grabbed if they were.", "foundry": { "x1": "No effect: the target stays Immobilized." } }
       ],
-      "foundry": { "basic": "breakFree", "automation": "gold", "automationNote": "the core rework B11: using it rolls Body or Instinct (an Attribute Action roll; you choose: the roll dialog has a Roll button for each, the higher first) against the Action DC of what holds you (the highest on your Immobilized conditions; 13 with no Action behind it); a Tier 2 or 3 (Doubles count) ends Immobilized and Grabbed. An Immobilized ally targeted within Reach is the one freed; with none targeted, the user.", "img": "icons/svg/net.svg" }
+      "foundry": { "basic": "breakFree", "automation": "gold", "automationNote": "the core rework B11: using it rolls Body or Instinct (an Attribute Action roll; you choose: the roll dialog has a Roll button for each, the higher first) against the Action DC of what holds you (the highest on your Immobilized conditions; 13 with no Action behind it), with 2 Banes for each creature that holds you beyond the first; a Tier 2 or 3 (Doubles count) ends Immobilized and Grabbed. An Immobilized ally targeted within Reach is the one freed; with none targeted, the user.", "img": "icons/svg/net.svg" }
     },
     {
       "name": "Rouse",

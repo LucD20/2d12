@@ -10,7 +10,7 @@ import { bbAmount, bbTag, BB_NAMES } from "./calc.mjs";   // v0.0.780: the name 
 import { SUBS as SUB_INK } from "./chatcards.mjs";
 import { SENSE_NEEDS } from "./senseneeds.mjs";
 import { resolve, diceText, valuesOf, formulaWords, numberWords, formulaIssue, diceIssue, cantRead, AREA_NAMES } from "./formula.mjs";
-import { toSlug, slugOf, FactSet, testWhen, causeOf, parseFact, slugTable, slugLabel, termWords as factWords, whyWords, unlessLast, termIssues, whenNames, termSubjects, distanceW, HOST_SUBJECTS } from "./facts.mjs";
+import { askedStretches, toSlug, slugOf, FactSet, testWhen, causeOf, parseFact, slugTable, slugLabel, termWords as factWords, whyWords, unlessLast, termIssues, whenNames, termSubjects, distanceW, HOST_SUBJECTS } from "./facts.mjs";
 
 const T = () => TWOD12;
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, Math.trunc(Number(n)) || 0));
@@ -389,6 +389,8 @@ const NORMALIZE = {
     part(x, "boonsAndBanes", bbOf);
     part(x, "empowered", () => ({ amount: 1 }));   // v0.1.3 (R24; book, Chapter 8, Empowered): a switch, one 1d6! whatever number was written
     if (Array.isArray(x.extraDamage)) x.extraDamage = x.extraDamage.map(dmgOf); else delete x.extraDamage;
+    // v0.1.43 (Lucas, 2026-12-31: "Add it yes"; Feed on Misery): a once-a-round extra damage goes to one of the Action's targets, the user's choice
+    flag(x, "oneTarget"); if (!x.extraDamage || x.oncePer !== "round" || x.whoseRolls !== "theirs") delete x.oneTarget;
     // v0.0.864 (Lucas, 2026-12-19, "Build E4 and E6"; E6, Frays of Sleep: "the target's [Strike] Actions deal 1d6 less damage (min 0)"): the damage of
     // the roll is lower by these dice (rolled once, the whole damage at least 0: actions.mjs rollDamage, bonus.mjs collectLessDamage)
     part(x, "lessDamage", d => ({ dice: String(d.dice ?? "").trim() || "1d6" }));
@@ -1015,7 +1017,7 @@ function rollsSaid(r, ctx, who) {
     c.minAp = c.minAp.filter(t => !ofCircle.includes(t));
   }
   if (r.nextRollOnly && ownRolls(r)) after += ", on their next roll only";
-  if (r.oncePer === "round") after += ", once a round";
+  if (r.oncePer === "round") after += `, once a round${r.oneTarget ? " and for one target only" : ""}`;
   const one = r.whoseRolls === "savesAgainstThem" ? false : r.whoseRolls === "againstThem" ? !!r.nextRollOnly : own || (o.names.length === 1 && head === `Their ⟦a:${nameW(o.names[0])}⟧`);
   const now = nowClauses([...c.gate, ...c.minAp, ...c.release], nmz, r, ctx);
   return `${p.length ? [`${headAndPayload(head, p, one)}${after}${now}`, ...gains].join("; ") : `${head}${after}${now}: ${gains.join("; ")}`}.`;
@@ -1516,13 +1518,13 @@ export const TYPES = {
   rolls: {
     heads: ["whoseRolls"],
     parts: { boonsAndBanes: p("R1", "effects"), empowered: p("R1", "effects"), extraDamage: p("R2", "bonus actionrows"), lessDamage: p("R2", "bonus"), ignores: p("R1", "automation"), raisesOwnCover: p("S", "automation"), flanksWithAnyAlly: p("R1", "flanking"), ignoresGuard: p("R2", "bonus ccdamage"), showsNote: p("R1", "effects") },
-    keys: { oncePer: "effects bonus", nextRollOnly: "rulequery effects" },
+    keys: { oncePer: "effects bonus", oneTarget: "bonus", nextRollOnly: "rulequery effects" },
     sentence(r, ctx, { nm, esc0, gc }) {
       const pl = payload(r);
       const gains = gainsSaid(r, ctx);
       if (!pl.length && !gains.length) return "Does nothing yet: switch on a part below.";
       let sc = actScope(r);
-      if (r.oncePer === "round") sc += ", once a round";
+      if (r.oncePer === "round") sc += `, once a round${r.oneTarget ? " and for one target only" : ""}`;
       if (pl.length === 1 && !gains.length && pl[0].startsWith("flank ")) return `${headAndPayload("Their Rolls", pl)}${sc.replace("Their Rolls", "")}${gc}${esc0}.`;
       return `${sc}${gc}${esc0}: ${[...(pl.length ? [andJoin(pl)] : []), ...gains].join("; ")}.`;
     },
@@ -1908,7 +1910,7 @@ const ONLY_MOVES = { "action:name": ["advance", "charge"], "action:trait": ["mov
  * does) or "-target:mark" (its `not` never holds). only: the values a family can have there; why: the words of one of them.
  * t738 runs every term through every reader: a new reader, or a fact it is given, is a line here.
  */
-const AT_ROLL = { me: "target", no: [...OWN_ROLL, "action:targets"] };
+const AT_ROLL = { me: "target", no: [...OWN_ROLL, "action:targets", "+action:stretch"] };   // v0.1.47: a Defense and a card's line are read before a stretch is chosen
 const ROLL_READS = {
   theirs: { boonsAndBanes: [], empowered: OWN_ROLL, extraDamage: OWN_ROLL, lessDamage: OWN_ROLL, ignoresGuard: OWN_ROLL,
     ignores: [...OWN_ROLL, "action:ap"], ignoresConditions: ["source:*"], flanksWithAnyAlly: [...OWN_ROLL, "action:ap"], raisesOwnCover: [], showsNote: { no: ["target:*", "user:is:origin", "user:is:aim", "source:*", "weapon:*", "-action:trait", "action:*", "roll:save", "roll:check", "roll:skill", "roll:critical", "-roll:attribute"], only: { "action:trait": ["body", "mind", "appeal", "instinct"] }, why: { "": 'a note asks only the Attribute ("roll:attribute:body")' } } },
@@ -1921,7 +1923,7 @@ const STAT_READS = {
   speed: { me: "user", no: ["action:via"] }, resistance: TAKEN, weakness: TAKEN, immunity: TAKEN
 };
 const CHANGE_READS = {
-  actionLine: { me: "user", no: ["target:*", "user:is:origin", "user:is:aim", "action:targets", ...OWN_ROLL, "roll:attribute"], why: { target: 'its "cardLine" says for which target' } },
+  actionLine: { me: "user", no: ["+action:stretch", "target:*", "user:is:origin", "user:is:aim", "action:targets", ...OWN_ROLL, "roll:attribute"], why: { target: 'its "cardLine" says for which target' } },
   toll: { me: "user", no: NO_CARD, only: { ...ONLY_MOVES, "action:name": [...ONLY_MOVES["action:name"], "evade"] }, why: { "": "only the Advance, the Charge and the Evade pay a toll" } },
   evadeSquares: { me: "user", no: [...NO_CARD, "action:ap"], only: { "action:name": ["evade"], "action:trait": [], "action:frequency": ["at-will"] }, why: { "": "it is read for the Evade alone" } }
 };
@@ -1954,7 +1956,7 @@ export function readersOf(rIn) {
     return parts.map(k => ({ at: parts.length > 1 ? k.replace("Conditions", "") : "", me: mine ? "user" : "target", ...(Array.isArray(list[k] ?? []) ? { no: list[k] ?? [] } : list[k]) }));
   }
   if (r.ruleType === "stats") { const x = STAT_READS[r.stat === "defense" && r.defense === "steadiness" ? "steadiness" : r.stat] ?? (["overcastRank", "frequencyUses"].includes(r.stat) ? usesUser : null); return x ? [x] : []; }
-  if (r.ruleType === "changesAction") return [CHANGE_READS[r.what] ?? (r.what === "rollChoice" && r.defense ? { me: "user", no: OWN_ROLL } : usesUser)];
+  if (r.ruleType === "changesAction") return [CHANGE_READS[r.what] ?? (r.what === "rollChoice" && r.defense ? { me: "user", no: [...OWN_ROLL, "+action:stretch"] } : usesUser)];
   if (r.ruleType === "limits") return [usesUser];
   if (r.ruleType === "actionPoints") return [POSTS];
   if (r.ruleType !== "atMoment" || !r.moment) return [];
@@ -2127,6 +2129,7 @@ function rollIssues(r) {
   if (mine && ig.includes("flankingBoon")) out.push('ignores: "flankingBoon" is read only on Rolls against them');
   const loose = l => parts.filter(k => !l.includes(k));
   if (r.oncePer === "round" && loose(ONCE_ROUND).length) out.push(`${loose(ONCE_ROUND).length < parts.length ? "warning: " : ""}"oncePer" isn't read for ${said(loose(ONCE_ROUND))}`);
+  if (r.oneTarget && loose(["extraDamage"]).length) out.push(`warning: "oneTarget" is read for "extraDamage" alone, not ${said(loose(["extraDamage"]))}`);   // v0.1.43
   if (r.nextRollOnly && parts.length && loose(SPENDS).length === parts.length) out.push(`nothing spends "nextRollOnly" with ${said(parts)} alone`);
   if (parts.includes("showsNote") && !namesAttribute(r.when)) out.push('a note is shown on no roll until it names an Attribute: add a term ("roll:attribute:body")');   // effects.mjs notesFor
   return out;
@@ -2239,6 +2242,17 @@ export function itemIssueList(sys, ctx = {}) {
   if (sys?.vs === "action" && sys.trigger?.moment && !["actionUse", "actionRoll"].includes(sys.trigger.moment)) add("vs", ["its trigger answers no Action, so there is no Action DC to roll against: 13"]);   // v0.1.37
   if (sys?.takesTarget && (!(sys.reaction || sys.reactionUse) || sys.reactionKind !== "interrupt" || sys.trigger?.moment !== "actionUse" || sys.reactsTo !== "target")) add("takesTarget", ["only an Interrupt at an Action's use, used on the creature it is done to, takes that creature's place"]);
   if ((sys?.overcast?.stretches ?? []).some(x => x?.heldLess > 0) && !(sys.heldLess > 0)) add("heldLess", ["a stretch has a damage cut and the card has none to change"]);
+  // v0.1.47 (action:stretch): the card has that stretch, the rule says which card it means, and it is something a cancelled stretch takes back (actions.mjs)
+  (Array.isArray(sys?.rules) ? sys.rules : []).forEach((r, i) => {
+    const w = Array.isArray(r?.when) ? r.when : [], asked = askedStretches(w);
+    if (!asked.length) return;
+    if (r.whoseRolls === "againstThem") add(`rule:${i}`, ['"action:stretch" is for the rules of who uses the card: the roll window doesn\'t read a target\'s again when a stretch is chosen']);
+    if (!w.some(t => typeof t === "string" && famOf(t) === "action:name")) add(`rule:${i}`, ['"action:stretch" is a number on one card: its when says which ("action:name:...")']);
+    else if (ctx.host === "action") for (const n of asked) if (!sys.overcast?.stretches?.[Number(n) - 1]) add(`rule:${i}`, [`the card has no Overcast stretch ${n}`]);
+    if (isObj(r.ignores) && [...(sys.traits ?? [])].includes("save")) add(`rule:${i}`, ["a [Save] Action's Cover isn't read with its stretches"]);
+    const more = [...["empowered", "flanksWithAnyAlly", "showsNote"].filter(k => !blank(r[k])), ...Object.keys(isObj(r.ignores) ? r.ignores : {}).filter(k => !blank(r.ignores[k]) && !["lowCover", "mediumCover", "highCover", "oneCoverLevel"].includes(k))];
+    if (more.length) add(`rule:${i}`, [`warning: cancelling the stretch doesn't take back ${more.map(k => `"${k}"`).join(" and ")} once the roll window is closed`]);
+  });
   for (const [i, text] of chipWhenIssues(sys)) add(`version:${i}`, [text]);
   if (Object.values(isObj(sys?.heldAction) ? sys.heldAction : {}).some(Boolean) && (sys.versions ?? []).length && sys.versions.every(v => v?.noTiers && !(v.fx?.all ?? []).length && !/@(?:Use|Effect)\[/.test(`${v.effects ?? ""} ${v.after ?? ""}`))) add("heldAction", ["the card has no roll and gives no attack, so none of its Tiers comes"]);
   for (const [k, v] of Object.entries(isObj(sys?.heldAction) ? sys.heldAction : {})) {   // v0.1.42 (Eclipse; Not One Step)

@@ -166,13 +166,15 @@ export async function postRuleDamage(actor, { dice, pool = "B", subtype = "", by
  * chain work on that message as they did on a damage message. A Save card's later damage (creatures that rolled later) is added to it; replace
  * (the GM's "Roll the damage again") starts over. The dice show with Dice So Nice; the rolls are kept on the message.
  */
+// v0.1.43: a group is joined only when its damage is the same (a creature with its own Empowered die or extra gave it to the next one on its Tier)
+const dealt = g => JSON.stringify((g.comps ?? []).map(c => [c.pool, c.sub ?? "", !!c.nl, c.total, c.formula ?? ""]));
 export function mergeDamage(old, add) {
   if (!old) return add;
   const s = structuredClone(old), base = s.rows.length;
   s.rows.push(...add.rows.map(r => ({ ...r, g: r.g })));
   add.groups.forEach((g, gi) => {
     const idx = add.rows.map((r, k) => (r.g === gi ? base + k : -1)).filter(k => k >= 0);
-    const same = s.groups.findIndex(x => x.tier === g.tier && !!x.crit === !!g.crit && !!x.safe === !!g.safe);
+    const same = s.groups.findIndex(x => x.tier === g.tier && !!x.crit === !!g.crit && !!x.safe === !!g.safe && dealt(x) === dealt(g));
     if (same >= 0) { s.groups[same].rows.push(...idx); idx.forEach(k => { s.rows[k].g = same; }); }
     else { s.groups.push({ ...g, rows: idx }); idx.forEach(k => { s.rows[k].g = s.groups.length - 1; }); }
   });

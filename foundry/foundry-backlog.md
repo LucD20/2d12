@@ -41,14 +41,17 @@ The book is done (`book/rules-backlog.md`, LEVEL 2). The source list: `book/leve
 - [x] **(v0.1.36)** **5. "Damaged since the start of your most recent turn":** Thrill of the Kill.
 - [x] **(v0.1.40: `X:negative-effect:<trait>`)** **A negative effect from one of your own Actions with a trait:** Feed on Misery.
 - [x] **(v0.1.41: `inline.mjs saveExtras`)** **Feed on Misery on a spell with a Save:** Damage asks which creature takes it.
-- [ ] **A once-a-round extra for one target only** (Feed on Misery; found in v0.1.41): an attack against several creatures adds it to each one it fits (`bonus.mjs withChosen`); the card says one of your choice. It needs a word on the rule (one target), so Lucas first.
+- [x] **(v0.1.43: `rolls.oneTarget`)** **A once-a-round extra for one target only** (Feed on Misery; Lucas, 2026-12-31: "Add it yes"): the damage window asks which creature takes it.
+- [x] **(v0.1.43: `effects.mjs createEffect`)** **Several creatures can hold one** (Lucas, 2026-12-31; book, Chapter 8, Several holders).
+- [x] **(v0.1.45: `move.mjs holderBanes`)** **Break Free: 2 Banes for each holder beyond the first** (Lucas, 2026-12-31).
 - [ ] **Extra damage on a Save's Tier that deals none** (found in v0.1.41): the book adds it on every Tier; the Save card has no Damage button there. No card needs it yet. For Lucas: an extra marked "Tiers 2 and 3" on a Save, where a high Tier is the target's success.
 - [x] **(v0.1.41: `effects.mjs sameGiver`)** **The same condition from two creatures:** both are kept, the one that doesn't apply faint, each with its giver and time (Lucas, 2026-12-31: "foundry shouldn't delete old conditions, but keep them in there by faded").
 - [x] **(v0.1.41)** **An Effect with no cause:** a Zone spell after Lay a Hex keeps its [Witch]; a Condition raised by `add:` and an `@Boon` button's Banes keep what gave them.
 - [x] **(v0.1.37: `chooseX`, `action:circle`, `savesAgainstThem`; n1043)** **6. X Surge** chosen on use, with the Circle it covers: Veiled Cast.
 - [x] **(v0.1.42; n1046)** **Reaching up:** a Counter against a spell 1 Circle higher (book, Chapter 10).
 - [ ] **Talents that stretch reaching up** (an idea, not decided): 2 Circles up; not Doomed at 1 up; a Tier 3 kept.
-- [ ] **A recast that is disrupted** (found in v0.1.42): a [Sustained] spell cast again ends its earlier Zone before the Reactions come, so a disrupted one loses both.
+- [x] **(v0.1.44; n1047)** **A recast that is disrupted** keeps its earlier Zone. In the same version: the caster drops a target that came from a cancelled stretch, and what a user gives the Saves counts for a Save asked for in a card's text.
+- [x] **(v0.1.47) A stretch that changes the casting's own rolls** (Eclipse's 1 Boon, Mind Needle's Medium Cover, Veil Wall's Bane): Lucas said yes 2026-12-31: one new fact, `action:stretch:n` ("stretch n of this casting is chosen and not cancelled"), asked by the card's own `rules[]`. It replaces `rules[]` on a stretch (Step 2, below). A cancel reads Cover again and takes back what the stretch gave. Still by hand: a stretch bought more than once (Veil Wall's), and one that changes the damage. A [Save] Action's Cover isn't read by its name or its stretches (no card needs it; the check says so).
 - [ ] **7. Walls:** placing, breaking, Passable (Rime Barrier, Veil Wall, Sundering Blow).
 - [ ] **8. Smaller ones:** a stretch bought more than once (`each`), a [Chain] of Attacks (Arc Lightning), Hoarfrost's two damages, the Overreach switch, halved Guard and healing (Hollow Siphon). Built in v0.1.42: Eclipse's Tier results (n1046). Built in v0.1.39: Heighten (n1044). Built in v0.1.37: Eclipse's DC and its Counter test. Built in v0.1.36: the Metal Tag, Weapon Infusion's [Ranged], Heat Shimmer on Stand.
 - [ ] **Weapon Infusion (Thrown) on an Action whose Distance is Reach:** nothing is asked, so it keeps Reach and [Melee] (by hand). Only a Distance in squares is offered the other one.
@@ -295,7 +298,7 @@ He approved all 19 fixes. How to build each, its files, risks and tests: `book/a
 ### A SPELL'S STRETCHES AS DATA (Lucas, 2026-12-23: "Build step 1 & Echo")
 
 - [x] **(v0.0.952)** **Step 1, the field:** an Action has `overcast: { school: [carry, echo, safe], stretches: [{ surge, text, tiers, gives }] }`. `tiers` are the Tiers it adds to; `gives` is the Effect or button it adds there. Its source is the book's card files; `cards.py` and `magic.mjs overcastRows` write the line from it. The sheet edits it.
-- [ ] **Step 2, rules on a stretch (when the next spells are written; needs Lucas's go):** a stretch may hold `rules[]`, counted for that cast only (the same rule types as an Effect's). That covers "Also ignores Medium Cover" by itself. It needs one extension: the chosen stretches as a source of rules during the use.
+- [x] **Step 2, rules on a stretch (v0.1.47: built as the fact `action:stretch:n` instead: LEVEL 2, above). As first planned:** a stretch may hold `rules[]`, counted for that cast only (the same rule types as an Effect's). That covers "Also ignores Medium Cover" by itself. It needs one extension: the chosen stretches as a source of rules during the use.
 - **Still by hand after both:** a stretch that adds a target (Fire Bolt) or places a second object (the Stone Slab).
 - [x] **(v0.1.23: a stretch with `gives` and no Tier goes on the area, `magic.mjs` areaStretches; t790)** **Burning Ground's stretch:** its Lingering goes to each creature the fire affects.
 

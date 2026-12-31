@@ -26,6 +26,7 @@ const TERMS = {
   "action:trait": ["action:trait:spell", true, false, true], "action:path": ["action:path:fire", true, false, true], "action:school": ["action:school:evocation", true, false, false],
   "action:name": ["action:name:hb-ember", true, false, false], "action:ap": [{ atLeast: ["action:ap", 2] }, true, false, null], "action:circle": [{ atMost: ["action:circle", 1] }, true, null, true],
   "action:frequency": ["action:frequency:round", true, false, false], "action:reaction": ["action:reaction", true, false, false],
+  "action:stretch": ["action:stretch:1", false, false, false],
   "action:via": ["action:via:hb-card", true, false, false], "action:chosen": ["action:chosen:host", true, false, false],
   // the weapon: Ember and Wide use none (a thing that isn't there: no), Plain is a [Weapon] Action read without its weapon
   "weapon:property": ["weapon:property:light", false, null, false], "weapon:is": ["weapon:is:host", false, null, false]

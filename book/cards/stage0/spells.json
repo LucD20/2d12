@@ -632,15 +632,15 @@
     },
     {
      "label": "Tier 1",
-     "text": "[V] 1d4! Bl."
+     "text": "[V] 2 Bl."
     },
     {
      "label": "Tier 2",
-     "text": "[V] 1d8! Bl."
+     "text": "[V] 2 + 1d4! Bl."
     },
     {
      "label": "Tier 3",
-     "text": "[V] 1d12! Bl."
+     "text": "[V] 4 + 1d6! Bl."
     },
     {
      "label": "Critical",
@@ -1049,7 +1049,21 @@
     "img": "icons/svg/invisible.svg",
     "folder": "Spells",
     "automation": "bronze",
-    "automationNote": "its cost and its 1 Surge. By hand: the Wall, what it hides, the Mind Saves and sustaining it. Its Overcast (not at Affinity 1).",
+    "automationNote": "its cost and its 1 Surge; with its own Overcast stretch, bought once, 1 Bane (Pressure) on the Saves of its card's button. By hand: the stretch bought more than once, the Wall, what it hides, when the Mind Saves are made, and sustaining it.",
+    "rules": [
+     {
+      "ruleType": "rolls",
+      "whoseRolls": "savesAgainstThem",
+      "boonsAndBanes": {
+       "banes": 1,
+       "named": "pressure"
+      },
+      "when": [
+       "action:name:veil-wall",
+       "action:stretch:1"
+      ]
+     }
+    ],
     "version": {
      "sub": [
       [
@@ -1366,7 +1380,20 @@
     "img": "icons/svg/daze.svg",
     "folder": "Spells",
     "automation": "silver",
-    "automationNote": "offered by itself when a creature would cast a spell (held), up to 1 Circle above what it can Counter (then the roll is Doomed and a Tier 3 counts as a Tier 2); its Heighten; its 1 Surge; its roll against the Action DC of the held spell; each Tier's result. By hand: its own stretch's Boon; a Boon a cancelled stretch gave the spell's roll; the Boons on a Save the spell asks for in its text with no [Save] trait; and a second target that a cancelled stretch gave (take it off by hand).",
+    "automationNote": "offered by itself when a creature would cast a spell (held), up to 1 Circle above what it can Counter (then the roll is Doomed and a Tier 3 counts as a Tier 2); its Heighten; its 1 Surge; its roll against the Action DC of the held spell; each Tier's result. A Save the spell asks for in its text has the Boons too, and its caster is asked who is no longer a target when a cancelled stretch had given one more. Its own stretch gives its 1 Boon.",
+    "rules": [
+     {
+      "ruleType": "rolls",
+      "whoseRolls": "theirs",
+      "boonsAndBanes": {
+       "boons": 1
+      },
+      "when": [
+       "action:name:eclipse",
+       "action:stretch:1"
+      ]
+     }
+    ],
     "heldAction": {
      "t2": "cancelStretches",
      "t3": "disrupt"

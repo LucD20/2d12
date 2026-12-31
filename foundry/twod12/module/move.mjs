@@ -132,6 +132,14 @@ export function heldDc(actor) {
   return dcs.length ? Math.max(...dcs) : TWOD12.baseDC;
 }
 /**
+ * v0.1.45 (Lucas, 2026-12-31: "one break free but takes 2 banes for each extra holder"; book, Chapter 8, Several holders): the Banes of a roll to
+ * break `held` free: 2 for each creature that holds them beyond the first, whoever rolls. Only holders count, not a web. Pure.
+ */
+export function holderBanes(held) {
+  const by = new Set([...(held?.effects ?? [])].filter(e => !e.disabled && effectRules(e).some(r => r.ruleType === "coreBehavior" && r.behavior === "heldInReach")).map(e => String(e.origin ?? "")));
+  return 2 * Math.max(0, by.size - 1);
+}
+/**
  * Pure (pack TALENTS-PT; book, Break Free): the Check Break Free rolls: Body or Instinct, the higher (Body on a tie), against the Action DC of what
  * holds the creature. v0.0.999 (book, Break Free on an ally): `held` is the creature freed, the user when it isn't given. Returns { attr, mod, dc }.
  */

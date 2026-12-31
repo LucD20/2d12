@@ -9,6 +9,16 @@ real Foundry (a size, a drag, a sound, a second screen): `live-tests/` does it t
 
 ## Tested by code
 
+### n1048-stretch-rules · v0.1.47 · A stretch that changes its own spell's roll
+Do: Use Eclipse with and without its own stretch. Cast Mind Needle with and without its stretch at a creature behind Medium Cover, and cancel the stretch with Eclipse.
+Expect: Eclipse's Boon counts only with the stretch. Medium Cover is ignored only with Mind Needle's stretch, and its 2 Banes return when the stretch is cancelled.
+Do: Use Veil Wall with its stretch and roll a Save.
+Expect: The Save has 1 Bane (Pressure).
+
+### n1047-cancelled-casting · v0.1.44 · A casting disrupted or cut back
+Do: Near a creature with Eclipse, cast Burning Ground twice, Stonebind Grit on two creatures (its stretch) and Flash Flood, and force Eclipse's Tiers.
+Expect: Burning Ground disrupted: its earlier Zone stays. Stretches cancelled on Stonebind Grit: its caster is asked who is no longer a target. Flash Flood's Save has Eclipse's Boon by name.
+
 ### n1046-eclipse-tiers · v0.1.42 · Eclipse's Tiers, and reaching up
 Do: Have an enemy PC cast Fire Bolt, Grave Toll and Root Anchor near a creature with Eclipse, and force each Tier of Eclipse.
 Expect: Tier 1: 1 Bane on the roll, 1 Boon on the Saves, or Riled 1. Tier 2 with no stretches: 2 Banes, 2 Boons, or Dazed 1. Tier 3: the spell is disrupted and what was spent stays spent.
