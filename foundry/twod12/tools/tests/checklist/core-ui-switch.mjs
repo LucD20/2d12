@@ -4,11 +4,12 @@
 // Here: the colors on Light, and the real function that the setting calls (theme.mjs coreUiChanged) on a small page (hand-made data): this page, a window popped out, the
 // messages drawn before. t804 has the setting itself and one message's classes. What V14 draws: live-tests/recipes-i.mjs.
 import { check, needsEyes, done } from "./_kit.mjs";
-import { core, classic, world, pairs, pairsC, low, odd, lum, hex, under } from "./_core-ui.mjs";
+import { core, classic, world, pairs, pairsC, low, odd, lum, hex, under, boxFaults } from "./_core-ui.mjs";
 import * as TH from "../../../module/theme.mjs";
 for (const look of ["modern", "classic"]) {
   const W = world(look, "light"), P = pairs(), notLight = P.filter(p => !["a control's icon, on", "Save"].includes(p[0])).map(p => [p[0], under(W, p[2])[0], W.colors(p[1])[0]]).filter(([, g, i]) => !(g && i && lum(g) >= 0.35 && lum(i) <= 0.2)).map(([n, g, i]) => `${n}: ${i && hex(i)} on ${g && hex(g)}`);
   check(`${look}: every panel is light with dark words`, P.length >= 25 && !notLight.length, notLight); const l = [...low(W, P), ...(look === "classic" ? low(W, pairsC()) : [])]; check(`${look}: every word and icon reads on its ground: 4.5 to 1, an icon 3 to 1`, !l.length, l);
+  if (look === "modern") { const b = boxFaults(W); check("modern: a tick box on a window's panel: an empty one is seen at 3 to 1, a ticked one is bronze, a disabled one fainter", !b.length, b); }
   const o = [...odd(W, core), ...(look === "classic" ? odd(W, classic) : [])]; check(`${look}: no color it gives is blue, purple or orange`, !o.length, o);
 }
 const el = (cls, ours = false) => { const set = new Set(cls.split(" ")); return { set, ours, say: () => [...set].sort().join(" "), classList: { contains: c => set.has(c), add: (...c) => c.forEach(x => set.add(x)), remove: (...c) => c.forEach(x => set.delete(x)), toggle: (c, on) => (on ? set.add(c) : set.delete(c)) }, matches: s => s === ".chat-message" && set.has("chat-message"), closest: () => null }; };

@@ -59,7 +59,7 @@
      {
       "text": "So it is at the fade that his Foundry has",
       "by": "script",
-      "how": "core-ui-modern#1: the distance between the two fills times the opacity (0.5, and --ui-fade-opacity), 25 or more"
+      "how": "core-ui-modern#1: worked out, not seen: the distance between the two fills times the opacity (0.5, and --ui-fade-opacity), 25 or more. The bars themselves are read at full strength"
      },
      {
       "text": "No color given is blue-black or orange",
@@ -77,9 +77,9 @@
       "how": "core-ui-modern#1: each element's fill, gradients, lines, shadows and words, but a player's own color; the limits: recipes-i.mjs kind()"
      },
      {
-      "text": "Nothing is out of place",
+      "text": "Nothing is blue, grey or orange, or hard to read, at a glance",
       "by": "look",
-      "question": "Olhe as barras, o chat e a janela de configurações do Foundry. Está tudo escuro e em tons quentes, sem nada azulado, laranja ou fora do lugar, e fácil de ler (até as caixinhas de marcar vazias)?",
+      "question": "Olhe as barras, o chat e a janela de configurações do Foundry. Está tudo em tons quentes, sem nada azul, cinza ou laranja, e fácil de ler?",
       "why": "one glance at Modern, for steps 1 to 3"
      }
     ]
@@ -155,7 +155,22 @@
      {
       "text": "A tick is seen, a slider too",
       "by": "script",
-      "how": "core-ui-modern#3: the best of the box's marks 3 to 1; the slider's own variables or its accent 3 to 1 and none blue, purple or orange. An empty box: its number is a note, and the look's question names it"
+      "how": "core-ui-modern#3: the best of the box's marks 3 to 1; the slider's own variables, where this Foundry has them, or its accent, 3 to 1 and none blue, purple or orange. A value that is no color is a note"
+     },
+     {
+      "text": "A tick box that isn't ticked is seen too, a disabled one is fainter",
+      "by": "code",
+      "check": "a tick box on a window's panel: an empty one is seen at 3 to 1, a ticked one is bronze, a disabled one fainter than an empty one; Classic keeps its own",
+      "mutation": {
+       "file": "styles/core.css",
+       "find": ":not(:checked, :disabled) { --checkbox-background-color: var(--ui-mute); }",
+       "replace": ":not(:checked, :disabled) { --checkbox-background-color: var(--ui-panel-2); }"
+      }
+     },
+     {
+      "text": "V14 draws an empty box that is seen",
+      "by": "script",
+      "how": "core-ui-modern#3, core-ui-classic#1.2, core-ui-switch#1.2 and #1.4: its letter, its edge or its fill, whichever shows most, 3 to 1 on what lies around it. With no empty box on the tab, a ticked one is turned over for the reading, with no event, and back"
      },
      {
       "text": "In the list at the left only the chosen row is filled",
@@ -196,7 +211,7 @@
      {
       "text": "core.css changes nothing in Aveline's sheet or 2d12 Settings",
       "by": "script",
-      "how": "core-ui-modern#4: 14 computed properties of every element with the class twod12-core on <html> and off, in both looks; a scene control must change meanwhile. A word with no ink or font of its own is counted in a note"
+      "how": "core-ui-modern#4: 12 computed properties of every element with the class twod12-core on <html> and off, in both looks; a scene control must change meanwhile. A word with no ink or font of its own is counted in a note. No size is read"
      },
      {
       "text": "Both look as they did in v0.1.59",
@@ -262,7 +277,7 @@
      {
       "text": "Bronze and leather like the sheet's",
       "by": "look",
-      "question": "Compare as barras do Foundry e a janela do diário com a ficha da Aveline, ao lado. Têm o mesmo bronze e o mesmo couro, e a página do diário está fácil de ler?",
+      "question": "Compare as barras do Foundry e a janela do diário com a ficha da Aveline, ao lado. Têm o mesmo bronze e o mesmo couro?",
       "why": "one glance at Classic, for steps 1 to 3"
      }
     ]
@@ -421,6 +436,16 @@
       "by": "look",
       "question": "Agora no claro. As barras, o chat e a janela de configurações do Foundry estão claros, com letras escuras fáceis de ler? (A faixa do título da janela é de couro escuro mesmo.)",
       "why": "one glance at Light, in Classic, the look with painted pictures; Modern on Light is only measured"
+     },
+     {
+      "text": "A tick box in Modern is seen on a light window, ticked or not",
+      "by": "code",
+      "check": "modern: a tick box on a window's panel: an empty one is seen at 3 to 1, a ticked one is bronze, a disabled one fainter",
+      "mutation": {
+       "file": "styles/core.css",
+       "find": ":not(:checked, :disabled) { --checkbox-background-color: var(--ui-mute); }",
+       "replace": ":not(:checked, :disabled) { --checkbox-background-color: var(--ui-panel-2); }"
+      }
      }
     ]
    },
@@ -440,7 +465,7 @@
      {
       "text": "Foundry's own look is back at once",
       "by": "script",
-      "how": "core-ui-switch#2: twelve parts are painted otherwise within 3 seconds and with no reload; on again, each is as before"
+      "how": "core-ui-switch#2: twelve parts have other colors, corners or shadows (their letters aside) within 3 seconds and with no reload; on again, each is as before"
      },
      {
       "text": "The messages drawn before get Foundry's own scheme back",
@@ -455,12 +480,12 @@
      {
       "text": "The messages are in parchment too",
       "by": "script",
-      "how": "core-ui-switch#2: one drawn before has the scheme and the paint of one drawn with the switch off, and that one is light"
+      "how": "core-ui-switch#2: one drawn before has the scheme and the paint of one drawn with the switch off, and that one has a light ground, or a picture with dark words on it"
      },
      {
       "text": "The 2d12 sheets and cards keep theirs",
       "by": "script",
-      "how": "core-ui-switch#2: 14 computed properties of every element of Aveline's sheet and of a system's line, on and off"
+      "how": "core-ui-switch#2: 12 computed properties of every element of Aveline's sheet and of a system's line, on and off"
      }
     ]
    }
