@@ -22,3 +22,4 @@ each picture's file is there: yes
 --- 4. The setting
 looks: Modern / Classic | Classic's class: look-classic | Modern's: none | loaded last: styles/look-classic-tokens.css, styles/look-classic.css
 each player's own, Modern unless changed, at once: true | in 2d12 Settings: true
+HUD pools, Classic: room left of the bar 13 | symbol from -14 to 2 (the cap is 7 wide) | Modern: 0
