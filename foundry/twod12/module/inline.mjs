@@ -4,6 +4,7 @@ import { expireOnUse, collectBonuses, extraChoices } from "./bonus.mjs";   // v0
 import { slugOf, actionSlugOf, testTerm } from "./facts.mjs";   // v0.0.771 (P1): a chip's Action
 import { BASIC_ACTIONS } from "./basic-data.mjs";
 import { useFactsOf } from "./rulequery.mjs";
+import { onceNow } from "./once.mjs";
 import { chipWhen } from "./fxrules.mjs";
 // @Check[body|dc:14|adj:2|boon:1|bane:2|traits:divine]   @Damage[(1d4+1)[body,slash],1d6[mind,holy]]
 // @Save[appeal|dc:13|t1:1d6[mind,holy]|t2:"text"|t3:0]   @Template[emanation|distance:2|targets:enemies|self:no|places:yes]
@@ -717,7 +718,7 @@ export async function doCheck(kind, cfg, ctx = {}) {
     const vsMod = v => (v?.banes ? [{ id: "syn:vs", name: v.banes === 1 ? "A second creature" : `${v.banes} more creatures`, boons: 0, banes: v.banes, match: true, where: label, text: "" }] : []);
     // the audit, R2-016 (book, Chapter 2, Against a creature): the creatures this roll is against: a dc:targets or vs: Check's, and the one an Action
     // targets though its roll has a set DC (ctx.against: Rouse); their rules on rolls against them count, and how each perceives the other
-    const foesOf = list => (kind !== "Check" ? [] : ctx.against ? [ctx.against] : chipRollTargets(cfg, list)), xMods = (v, list) => [...vsMod(v), ...foesOf(list).flatMap(a => senseModsVs(actor, a))];
+    const foesOf = list => (kind !== "Check" ? [] : ctx.against ? [ctx.against] : chipRollTargets(cfg, list)), xMods = (v, list) => [...(kind === "Save" ? castGives(ctx.message) : []), ...vsMod(v), ...foesOf(list).flatMap(a => senseModsVs(actor, a))];
     const rollTr = chipTraits(kind, cfg, key), fromSet = fromList.length ? new Set(fromList) : null;
     const linkW = ctx.chainLink || ctx.about ? ` (${ctx.chainLink || ctx.about})` : "";   // v0.0.783: "link 2 of 4" in the window and the log
     const data = await askRoll(actor, {
@@ -1597,6 +1598,8 @@ export function saveActionCfg(actor, item, version, src) {
     fx: Object.fromEntries([1, 2, 3].map(n => [`t${n}`, [...(version.fx?.all ?? []), ...(version.fx?.[`t${n}`] ?? [])].filter(x => x?.uuid && (x.mode ?? "auto") === "auto").map(x => x.uuid)])), after: String(version.after ?? "").trim() };
 }
 
+/** v0.1.43 (Flash Flood, with no [Save] trait): what its user's rules give the Saves a card's text asks for, kept on the card as the Action was used (actions.mjs saveGives); what is for the casting alone (once) only on the turn it was cast. */
+export const castGives = msg => { const g = msg?.getFlag?.("twod12", "action")?.saveGives; return (g?.list ?? []).filter(m => !m.once || g.at === onceNow("turn", game.combat)); };
 /** v0.0.747: the Save Action a Save card's row turns the saver's rules around against: its traits and its user. */
 const saveUse = cfg => { let user = null; try { const d = cfg?.actorUuid ? fromUuidSync(cfg.actorUuid) : null; user = d?.documentName === "Actor" ? d : d?.actor ?? null; } catch (e) { /* none */ } return { actionTraits: cfg?.actionTraits ?? [], user, fromYou: !!cfg?.fromYou, userGives: cfg?.userGives ?? [] }; };
 /** v0.0.419: the token ids that give no Cover against the area: its creatures (the targets) and the creature using the Action. */
@@ -1656,6 +1659,7 @@ export async function postSaveCard(cfg, ctx = {}) {
   if (!(cfg.attr in TWOD12.attributes)) return ui.notifications.warn(`Unknown attribute: ${cfg.attr}`);
   wentTo(ctx, targets);
   if (!targets.length) return ui.notifications.warn("Target at least one token first.");
+  { const g = castGives(ctx.message); if (g.length) cfg = { ...cfg, userGives: g }; }   // v0.1.43
   const st = { cfg, color: ctx.message?.getFlag?.("twod12", "action")?.color ?? "", rows: targets.map(t => ({ uuid: t.uuid, name: t.name, result: null })), tierDmg: await prerollTiers(cfg, targets) };
   await ChatMessage.create({ content: await saveCardHtml(st), flags: { twod12: { saveCard: st } } });
 }

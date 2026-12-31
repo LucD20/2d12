@@ -1366,7 +1366,7 @@
     "img": "icons/svg/daze.svg",
     "folder": "Spells",
     "automation": "silver",
-    "automationNote": "offered by itself when a creature would cast a spell (held), up to 1 Circle above what it can Counter (then the roll is Doomed and a Tier 3 counts as a Tier 2); its Heighten; its 1 Surge; its roll against the Action DC of the held spell; each Tier's result. By hand: its own stretch's Boon; a Boon a cancelled stretch gave the spell's roll; the Boons on a Save the spell asks for in its text with no [Save] trait; and a second target that a cancelled stretch gave (take it off by hand).",
+    "automationNote": "offered by itself when a creature would cast a spell (held), up to 1 Circle above what it can Counter (then the roll is Doomed and a Tier 3 counts as a Tier 2); its Heighten; its 1 Surge; its roll against the Action DC of the held spell; each Tier's result. A Save the spell asks for in its text has the Boons too, and its caster is asked who is no longer a target when a cancelled stretch had given one more. By hand: its own stretch's Boon.",
     "heldAction": {
      "t2": "cancelStretches",
      "t3": "disrupt"

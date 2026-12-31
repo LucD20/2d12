@@ -392,6 +392,11 @@ export async function postZoneCard(region) {
   const { sysCard } = await import("./sysmsg.mjs");
   await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: origin ?? undefined }), content: sysCard({ title: `${esc(z.name ?? "Zone")} is placed`, lead: esc(origin?.name ?? ""), text: `${text}${btn}` }) });
 }
+/** v0.1.43 (book, Chapter 2, Disrupting Actions: nothing of the Action happens): the earlier Zones a disrupted casting had ended, on the map again as they were (their time left, their id). */
+export async function putZonesBack(list, scene = canvas?.scene) {
+  const gone = (list ?? []).filter(o => o?._id && !scene?.regions?.get?.(o._id));
+  if (gone.length) await scene.createEmbeddedDocuments("Region", gone, { keepId: true, twod12Area: true });
+}
 /** v0.1.3: deletes a Zone's Region; a player who may not delete one asks the GM's client (damage.mjs, the message deleteRegion). True once it is gone. */
 export async function endZoneRegion(region) {
   if (region.canUserModify?.(game.user, "delete") !== false) try { await region.delete(); return true; } catch (e) { /* refused: the GM does it */ }
@@ -489,7 +494,7 @@ export function registerAreaHooks() {
     const card = z.waitCard && z.originUuid ? waitActionCard(z.originUuid) : null;   // listening before anything is awaited
     forgetAreas();
     try {
-      if (!z.adHoc) await postZoneCard(region);
+      if (!z.adHoc && !options?.keepId) await postZoneCard(region);   // put back (keepId), it isn't placed anew
       const a = areasNow(region.parent, { fresh: true }).find(x => x.key === `z|${region.id}`);
       if (!a?.ht) return;
       const inArea = () => [...(region.parent.tokens ?? [])].filter(td => td.actor && isIn(a, tokenCells(td)));

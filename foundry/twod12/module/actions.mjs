@@ -2,7 +2,7 @@ import { tokenPic, picHtml } from "./tokenpic.mjs";   // v0.0.956: a token's pic
 import { triggerNotices } from "./triggers.mjs";
 import { actionSlugOf } from "./facts.mjs";   // v0.0.771 (P1, C8 + C9): the name rules know an Action by
 import { techniqueLock, TECHNIQUE_AT, masteryAfterRoll, masteryAfterCast, techniqueState } from "./mastery.mjs";
-import { actorMagicRanks, areaStretches, heightenedRanks, heightenLabel, isHeighten, stretchCount, stretchCut, withStretches } from "./magic.mjs";
+import { actorMagicRanks, areaStretches, heightenedRanks, heightenLabel, isHeighten, stretchCount, stretchCut, targetsNamed, withStretches } from "./magic.mjs";
 import { plainEnrichers } from "./sheetmodel.mjs";
 import { climbDoom } from "./move.mjs";
 import { setQuarry, markWords, markedWord, clearMarkNudge } from "./mark.mjs";
@@ -60,7 +60,7 @@ import { coverBetween, coverWhy } from "./cover.mjs";
 import { whoKnows } from "./spellknow.mjs";   // v0.0.979: who knows the spell (the GM's fold on its card)
 import { reactionsOffWhy, useBlockedWhy } from "./condrules.mjs";   // v0.0.314 (pack AU): Staggered
 import { seenBy } from "./states.mjs";
-import { hasCore, overcastRanks, rulesOfType, shortName, useFactsOf, ruleHolds, momentFacts, itemIdMarks, weaponMarks } from "./rulequery.mjs";
+import { hasCore, overcastRanks, rulesOfType, shortName, useFactsOf, ruleHolds, momentFacts, itemIdMarks, weaponMarks, asksSave } from "./rulequery.mjs";
 import { consumeGrant, attachGrantCard, withGrantLine } from "./freeuse.mjs";
 import { zoneOf, withOvercast } from "./zone.mjs";   // v0.0.261 (Consecrated Ground): the zone a Version's effects describe goes on the placed area
 import { updateOdds, applyTalentMods, tierLines, liveAvg } from "./preview.mjs";
@@ -1563,6 +1563,17 @@ export async function useAction(actor, item, opts = {}) {
   // Distance, the spell is disrupted)"): from here on it is the spell as its card writes it
   let endWhy = "";
   if (heldEnd === "cancelStretches" && wasOvercast) {
+    // v0.1.43 (Stonebind Grit: "Target a second creature..."): one of the spell's own stretches is cancelled and it is used on more creatures than its Target line names: its user says who is left out
+    const most = !isAreaAction && !it.area && rollsAtOthers && (ovData.path ?? []).length ? targetsNamed(it.targets) : 0;
+    while (most > 0 && aimed.length > most) {
+      const { pickBar } = await import("./pickbar.mjs");
+      const id = await pickBar({ icon: "fa-crosshairs", text: `<b>${esc(item.name)}</b>: its stretches were cancelled. Who is no longer a target?`, options: [...aimed.map((t, k) => ({ id: String(k), label: t.name, token: t })), { id: "all", label: "Keep them all" }], cancel: false });   // all: something else let it have them
+      const out = aimed[Number(id ?? NaN)]; if (!out) break;
+      try { out.setTarget?.(false, { user: game.user, releaseOthers: false, groupSelection: true }); } catch (e) { /* no map */ }
+      aimed = aimed.filter(t => t !== out);
+      const k = perT.findIndex(p => p.token === out); if (k >= 0) perT.splice(k, 1);
+      if (targetToken === out) targetToken = aimed[0];
+    }
     const carry = stretchCount(ovData.school ?? [], "carry"), at = isAreaAction ? [] : (multi ? perT.map(p => p.token) : rollsAtOthers ? aimed : []).filter(t => t && selfToken && t !== selfToken && !taken.has(t.actor?.uuid));
     if (carry && !wUse) {
       const nums = distanceNums(it.distance), far = nums ? Math.max(...nums) : null;
@@ -1589,6 +1600,7 @@ export async function useAction(actor, item, opts = {}) {
   }
   if (["never", "disrupt"].includes(heldEnd)) {
     try { if (areaOutcome?.region) await (await import("./areafx.mjs")).endZoneRegion(areaOutcome.region); } catch (e) { console.warn("twod12 | the Area of a disrupted Action", e); }
+    try { if (areaOutcome?.earlier?.length) await (await import("./areafx.mjs")).putZonesBack(areaOutcome.earlier); } catch (e) { console.warn("twod12 | the earlier Zone of a disrupted Action", e); }
     // what waited for this use ends with it (Veiled Cast's Effect): it was used
     try { await expireOnUse(actor, rollTraits(rollUse, src, actionSlugOf(item)), new Set(), { rolled: false, targetUuids: (aimed ?? []).map(t => t.actor?.uuid).filter(Boolean), use: true, item, version, paid: apCost, overcast: wasOvercast }); } catch (e) { console.warn("twod12 | what ends with a disrupted Action", e); }
     return heldEnd === "never" ? endDisrupted(`${esc(actor.name)} went Down first.`, `${esc(item.name)} doesn't happen`) : endDisrupted(endWhy || "A Reaction stopped it.");
@@ -1636,7 +1648,7 @@ export async function useAction(actor, item, opts = {}) {
   // v0.0.962 (book, Chapter 1, Save Actions): what your side gives the Saves, without the targets' side (their Cover, the effects on them: each is on
   // its own Save). Read here, before what ends on this use is gone
   const saveSide = saveAct ? saveUserSide(actor, data.fx, extraMods, (multi ? perT.map(p => p.token) : rollsAtOthers ? aimed : []).map(t => ({ uuid: t.document?.uuid ?? t.uuid, actorUuid: t.actor?.uuid })), { boons: manB, banes: manN, favored: data.favored === "on", doomed: data.doomed === "on" }) : null;
-  const userGives = saveAct ? savesAgainst(actor, rollTraits(rollUse, src, actionSlugOf(item)), { ap: version.ap, targets: (aimed ?? []).map(t => t.actor).filter(Boolean) }) : [];   // v0.1.37: read here for the same reason
+  const userGives = saveAct || asksSave(item.system, version) ? savesAgainst(actor, rollTraits(rollUse, src, actionSlugOf(item)), { ap: version.ap, targets: (aimed ?? []).map(t => t.actor).filter(Boolean) }) : [];   // v0.1.37: read here for the same reason
   // v0.0.292 (brief section 7): the Boons and Banes added by hand are named "Situational" on the chat card's breakdown
   const situational = (b, n) => (data.rd && (b || n) ? [{ name: "Situational", boons: b, banes: n }] : []);
   // v0.0.533 (the roll card's written sum, foundry/mockups/roll-breakdown): the sources that made the roll Favored or Doomed, by name, stored with the
@@ -2020,6 +2032,7 @@ export async function useAction(actor, item, opts = {}) {
           mode: opts.splitMode ?? "",
           ...(heldLess.length ? { heldLess } : {}), ...(ownCut ? { cut: ownCut } : {}),   // v0.1.34: a target's place taken; a stretch's own damage cut
           triggerUuid: opts.triggerUuid ?? "",   // v0.0.409: a Reaction's triggering creature (@Condition[...|to:trigger])
+          ...(!saveAct && userGives.length ? { saveGives: { list: userGives, at: onceNow("turn", game.combat) } } : {}),   // v0.1.43: for the Saves its text asks for (inline.mjs castGives)
           ...(opts.held ? { answered: opts.held } : {}),   // v0.1.42: the Action it answered, for a chip's when:
           heldTargets: opts.heldTargets ?? [],   // v0.0.684 (E7): an Interrupt on "would use an Action": that Action's targets (an @Effect chip's vs:held)
           smiteMore,   // v0.0.409 (Smite): the Reaction Point spent for 1 more Smite die
