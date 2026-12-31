@@ -1,6 +1,8 @@
 // v0.0.629 (Lucas, 2026-12-03: "Lets do the discs as an optional setting, on by default"; ported from his lucd20-automations
 // scripts/features/effects-halo.js, which works on V14): the token's condition icons as round discs in a ring just outside its footprint (an
-// ellipse for a token that is not square; a second ring when the first is full), drawn above the tokens at the token's elevation. The icons are the
+// ellipse for a token that is not square; a second ring when the first is full). Each disc is two sprites, one shown at a time (v0.1.75, Lucas: "the
+// effects are still under the selection and stuff"): one over Foundry's frame, bars and target arrows (mapmark.mjs addOnTop), and one among the tokens'
+// pictures, for a disc that lies on another token (haloUp). The icons are the
 // ones Foundry already drew on the token (so only what this user may see), copied, and Foundry's are then hidden; its big "defeated" overlay stays.
 // The system's look: a dark disc with a bronze edge (UI_HEX bg / ruleGold), a condition drawn with its painted picture (icons/conditions/painted, v0.0.948; it was
 // the plain line), a condition's value in a small square on the disc. The setting "conditionDiscs" (client, on by default) switches to the
@@ -8,6 +10,7 @@
 import { UI_HEX } from "./config.mjs";
 import { shownEffects, effectNumber, discsOn } from "./tokenfx.mjs";
 import { condPic } from "./util.mjs";
+import { addOnTop, Z } from "./mapmark.mjs";
 import { shadowed } from "./rulequery.mjs";   // v0.0.781: a faint instance gets no disc
 
 const SIZE = 0.25, DISTANCE = 1;   // a disc a quarter of a square wide, its ring right outside the footprint
@@ -52,6 +55,12 @@ export function haloLayout(count, { grid, width = 1, height = 1, size = SIZE, di
     row++;
   }
   return { r, points };
+}
+
+/** Pure: is a disc (centre x, y, radius r) drawn over Foundry's frame and bars? Always on a token in use (selected, hovered, targeted); else unless it
+ *  lies on another token, whose picture it must not cover (v0.0.885). others: [{ x, y, w, h }], the other tokens' squares. */
+export function haloUp(x, y, r, others = [], inUse = false) {
+  return inUse || !others.some(o => { const dx = x - Math.max(o.x, Math.min(x, o.x + o.w)), dy = y - Math.max(o.y, Math.min(y, o.y + o.h)); return dx * dx + dy * dy < r * r * 0.98; });
 }
 
 /** Where a texture was loaded from (PIXI 7's resource; a few fallbacks). */
@@ -133,9 +142,15 @@ function makeSprite(texture) {
   if (Primary && sprite instanceof Primary) { parent.addChild(sprite); parent.sortDirty = true; } else parent.addChildAt(sprite, 0);
   return sprite;
 }
+/** The same disc over Foundry's own layers. */
+function makeTop(texture) {
+  const s = new PIXI.Sprite(texture);
+  s.anchor?.set(0.5); s.eventMode = "none"; s.visible = false;
+  return addOnTop(s, Z.DISCS);
+}
 function destroySprites(entry) {
-  for (const s of entry.sprites) if (!s.destroyed) { s.parent?.removeChild(s); s.destroy({ texture: false, baseTexture: false }); }
-  entry.sprites = [];
+  for (const s of [...entry.sprites, ...entry.tops]) if (!s.destroyed) { s.parent?.removeChild(s); s.destroy({ texture: false, baseTexture: false }); }
+  entry.sprites = []; entry.tops = [];
 }
 function removeEntry(id) {
   const entry = entries.get(id);
@@ -176,21 +191,21 @@ function sync(token, force = false) {
   if (!icons.length) return removeEntry(id);
   const key = icons.map(i => `${i.texture.baseTexture?.uid ?? ""}:${i.tint}:${i.value}`).join(",");
   let entry = entries.get(id);
-  if (!force && entry && entry.key === key && entry.token === token && entry.sprites.every(s => !s.destroyed)) return;
-  if (!entry) entries.set(id, entry = { token, sprites: [], key: "" });
+  if (!force && entry && entry.key === key && entry.token === token && [...entry.sprites, ...entry.tops].every(s => !s.destroyed)) return;
+  if (!entry) entries.set(id, entry = { token, sprites: [], tops: [], key: "" });
   destroySprites(entry);
   entry.token = token;
   entry.key = key;
   entry.layoutKey = "";
   entry.posKey = "";
   entry.layout = null;
-  try { entry.sprites = icons.map(i => makeSprite(badgeTexture(i.texture, i.tint, i.value))); } catch (err) { console.warn("twod12 | condition discs", err); }
+  try { for (const i of icons) { const tex = badgeTexture(i.texture, i.tint, i.value); entry.sprites.push(makeSprite(tex)); entry.tops.push(makeTop(tex)); } } catch (err) { console.warn("twod12 | condition discs", err); }
   place(entry);
 }
 
 /** Position, size, layer and visibility of one token's discs (dirty-checked each frame so stationary tokens do zero work). */
 function place(entry) {
-  const { token, sprites } = entry;
+  const { token, sprites, tops } = entry;
   if (!token || token.destroyed || !token.document) return removeEntry(entry.token?.id);
   const show = token.visible !== false && token.renderable !== false && token.effects?.visible !== false;
   const doc = token.document;
@@ -201,7 +216,11 @@ function place(entry) {
   const mesh = token.mesh, elevation = mesh?.elevation ?? doc.elevation ?? 0, alpha = doc.hidden ? 0.5 : 1;
   const sortLayer = mesh?.sortLayer ?? "";
   const layoutKey = `${sprites.length}:${grid}:${dw}:${dh}`;
-  const posKey = `${show ? 1 : 0}:${cx}:${cy}:${elevation}:${alpha}:${sortLayer}:${layoutKey}`;
+  // the tokens near enough for a disc to lie on them
+  const w = token.w ?? grid * dw, h = token.h ?? grid * dh, near = grid * 2, others = [];
+  if (show) for (const t of canvas.tokens?.placeables ?? []) if (t !== token && !t.isPreview && t.visible && Math.abs(t.x + t.w / 2 - cx) < (t.w + w) / 2 + near && Math.abs(t.y + t.h / 2 - cy) < (t.h + h) / 2 + near) others.push(t);
+  const inUse = !!(token.controlled || token.hover || token.targeted?.size);
+  const posKey = `${show ? 1 : 0}:${cx}:${cy}:${elevation}:${alpha}:${sortLayer}:${Number(mesh?.sort) || 0}:${layoutKey}:${inUse ? 1 : 0}:${others.map(t => `${t.x},${t.y},${t.w},${t.h}`).join(";")}`;
   if (entry.posKey === posKey) return;
   entry.posKey = posKey;
   if (!entry.layout || entry.layoutKey !== layoutKey) {
@@ -211,11 +230,15 @@ function place(entry) {
   const { r, points } = entry.layout;
   sprites.forEach((s, i) => {
     if (s.destroyed) return;
-    s.visible = show;
+    const x = cx + points[i].x, y = cy + points[i].y, top = tops[i], up = show && !!top && !top.destroyed && haloUp(x, y, r, others, inUse);
+    s.visible = show && !up;
+    if (top && !top.destroyed) top.visible = up;
     if (!show) return;
-    s.position.set(cx + points[i].x, cy + points[i].y);
-    if (s.width !== r * 2) { s.width = r * 2; s.height = r * 2; }
-    s.alpha = alpha;
+    for (const d of [s, top]) if (d && !d.destroyed) {
+      d.position.set(x, y);
+      if (d.width !== r * 2) { d.width = r * 2; d.height = r * 2; }
+      d.alpha = alpha;
+    }
     if ("elevation" in s && s.elevation !== elevation) s.elevation = elevation;
     if ("sortLayer" in s) s.sortLayer = mesh?.sortLayer ?? TOKENS_LAYER();
     if ("sort" in s) { const want = (Number(mesh?.sort) || 0) + HALO_OVER; if (s.sort !== want) s.sort = want; }

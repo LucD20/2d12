@@ -1,0 +1,24 @@
+// The pictures of ../index.html at 2 pixels each (run build.mjs first) and its checks: contrast, grey, middles, the line's height with 12 points, page width.
+//   node foundry/mockups/rally-icons/src/shoot.mjs [folder]
+import fs from "node:fs";
+import path from "node:path";
+import { HERE, PICKS, COLORS, chromium, pictures, gallery, cssOf, setRally, sheetWidth, measure } from "./live.mjs";
+const dir = process.argv[2] ?? path.join(HERE, "../shots"), browser = await chromium.launch(), url = `file://${path.join(HERE, "../index.html")}`;
+const open = async (width, dpr = 2) => { const p = await browser.newPage({ viewport: { width, height: 900 }, deviceScaleFactor: dpr }); await p.goto(url); await p.evaluate(() => document.fonts.ready); await p.evaluate(() => Promise.all([...document.images].map(i => i.decode()))); return p; };
+const lum = h => { const [r, g, b] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; }, ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return +((x + 0.05) / (y + 0.05)).toFixed(1); };
+await Promise.all([
+  ...[[".ov", "0-overview"], ['[data-part="R1"]', "1-r1-banner"], ['[data-part="R2"]', "2-r2-sprout"], ['[data-part="R3"]', "3-r3-horn"], ['[data-part="R4"]', "4-r4-flame"], ['[data-part="today"]', "5-today"], ['[data-part="colors"]', "6-colors-sheet"], ['[data-part="colors-window"]', "6-colors-window"], ['[data-part="states"]', "7-states"], ['[data-part="size"]', "8-twelve"], ['[data-part="card"]', "9-party-card"]].map(async ([s, n]) => { const p = await open(1280); await p.addStyleTag({ content: '.pg>.ov,section{padding:18px 0 20px!important;margin:0!important;border:0!important}.pg{max-width:1240px}' }); const e = p.locator(s), f = path.join(dir, `${n}.png`); const b = await e.boundingBox(); await p.setViewportSize({ width: 1280, height: Math.ceil(b.y + b.height) + 10 }); await p.screenshot({ path: f, clip: { x: b.x - 20, y: b.y, width: b.width + 40, height: b.height } }); console.log(n, Math.round(b.width), "x", Math.round(b.height), Math.round(fs.statSync(f).size / 1024), "KB"); await p.close(); }),
+  ...[1280, 400].map(async w => { const p = await open(w, 1); console.log(`page at ${w} px: overflow`, await p.evaluate(() => document.documentElement.scrollWidth - innerWidth)); }),
+  (async () => { const art = await pictures(browser), G = gallery(browser), GROUND = {};
+    await Promise.all(["classic", "modern"].flatMap(look => ["dark", "light"].map(async theme => { const p = await G.open("sheet.html?who=aveline", { look, theme, dpr: 1 }), res = []; await sheetWidth(p);
+      for (const [o, k] of [["today", ""], ...PICKS]) { const h = await p.addStyleTag({ content: k ? cssOf(art[k][look][theme].K1) : "x{}" });
+        await setRally(p, 1, 2); await p.waitForTimeout(80);
+        // lit and spent at 1 pixel each: the grey (luminance) of what differs from the ground
+        const png = (await p.locator(".ps2-rpips").screenshot()).toString("base64"), g = await p.evaluate(async b64 => { const i = new Image(); i.src = `data:image/png;base64,${b64}`; await i.decode(); const c = document.createElement("canvas"); c.width = i.width; c.height = i.height; const x = c.getContext("2d"); x.drawImage(i, 0, 0); const half = Math.floor(i.width / 2), Y = (a, w) => { const d = x.getImageData(a, 0, w, i.height).data; let s = 0, n = 0; for (let q = 0; q < d.length; q += 4) { s += 0.2126 * d[q] + 0.7152 * d[q + 1] + 0.0722 * d[q + 2]; n++; } return s / n; }, ref = document.querySelector(".ps2-rpips").getBoundingClientRect(); return [Y(0, half), Y(i.width - half, half)].map(v => Math.round(v)); }, png);
+        const lines = []; for (const n of [7, 12]) { await setRally(p, n, n); lines.push(await measure(p)); }
+        res.push(`${o}: grey left ${g[0]} spent ${g[1]}, middle ${lines[0].off} px, line ${lines[0].line} then ${lines[1].line} px with 12, sideways ${lines[1].over}`); await h.evaluate(e => e.remove()); }
+      GROUND[theme] ??= await p.evaluate(() => { let e = document.querySelector(".ps2-rpips"); while (e && getComputedStyle(e).backgroundColor === "rgba(0, 0, 0, 0)") e = e.parentElement; return "#" + getComputedStyle(e).backgroundColor.match(/\d+/g).slice(0, 3).map(v => (+v).toString(16).padStart(2, "0")).join(""); });
+      console.log(`${look} ${theme}\n  ${res.join("\n  ")}`); await p.close(); }))); G.close();
+    console.log("grounds", JSON.stringify(GROUND)); for (const [K, c] of Object.entries(COLORS)) console.log(K, "Modern dark", ratio(c.dark, GROUND.dark), "light", ratio(c.light, GROUND.light), "| Classic base dark", ratio(c.classic[0], GROUND.dark), "light", ratio(c.classic[0], GROUND.light), "its outline on light", ratio("#1a130a", GROUND.light), "| against Grit's bar", ratio(c.dark, "#2b8143"), ratio(c.light, "#2b8143")); })()
+]);
+await browser.close();

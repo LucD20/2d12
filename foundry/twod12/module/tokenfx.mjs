@@ -136,10 +136,10 @@ export async function drawTokenIcons(token) {
   if (!next.parent || !next.children.length) { tell(token, "the layer could not be placed"); return; }
   for (const c of foundrySmall(token)) c.visible = false;
 }
-/** Just above Foundry's icon container (so the health bar's state overlay, under it, stays under the icons too). */
+/** Over everything else the token holds: its frame, its bars, its state (v0.1.75, Lucas: the icons were under the selection). */
 function placeLayer(token, layer) {
-  const at = token.effects ? token.children.indexOf(token.effects) : -1;
-  if (layer.parent !== token) { if (at >= 0) token.addChildAt(layer, at + 1); else token.addChild(layer); }
+  if (layer.parent !== token || token.children.at(-1) !== layer) token.addChild(layer);
+  layer.zIndex = 1 + Math.max(0, ...token.children.filter(c => c !== layer).map(c => Number(c.zIndex) || 0));
   layer.position.set(0, 0);
   layer.visible = true;
 }

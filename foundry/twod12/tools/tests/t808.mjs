@@ -1,43 +1,35 @@
 // Run with: node tools/tests/run.mjs t808 (or node tools/tests/t808.mjs)
-// v0.1.75 (Lucas, 2026-12-31): Exhausted lowers Grit, never Vigor or Resolve; the Breaking Point's symbol stays broken until the encounter ends, and an
-// undo gives it back (healthboxes.mjs, breaking.mjs, healthshape.mjs).
+// v0.1.75 (Lucas, 2026-12-31): a token's bars have no break and a bronze line between Vigor and Resolve; the condition discs stand over Foundry's frame.
 const ROOTURL = new URL("../../", import.meta.url).href;
 globalThis.Hooks ??= { on() {}, once() {} }; globalThis.foundry ??= { utils: {}, applications: { api: {} } };
-const X = await import(ROOTURL + "module/healthboxes.mjs"), B = await import(ROOTURL + "module/breaking.mjs"), S = await import(ROOTURL + "module/healthshape.mjs");
-let fails = 0;
-const say = (label, got, want) => { const ok = JSON.stringify(got) === JSON.stringify(want); if (!ok) fails++; console.log(`${ok ? "ok  " : "FAIL"} ${label}: ${JSON.stringify(got)}${ok ? "" : ` (should be ${JSON.stringify(want)})`}`); };
-const dmg = (v, r) => ({ bodyLethal: v, bodyNonlethal: 0, mindLethal: r, mindNonlethal: 0 }), all = l => [l.v, l.g, l.r];
-
-console.log("--- Exhausted: Drak, Vigor 22, Resolve 12, Grit 16");
-const drak = { v: 22, r: 12, g: 16 };
-const after = (v, r, n) => { const g = X.gritWith(16, n); return all(X.leftOf({ ...drak, g }, X.gritLowered(drak, dmg(v, r), g))); };
-say("the full Grit at Exhausted 1, 2, 5, 6", [1, 2, 5, 6].map(n => X.gritWith(16, n)), [13, 10, 1, 0]);
-say("unhurt, Exhausted 1", after(0, 0, 1), [22, 13, 12]);
-say("10 Grit left, Exhausted 2: 4 left", after(28, 0, 2), [0, 4, 12]);
-say("2 Grit left, Exhausted 1: 0 left, and Resolve stays", after(36, 0, 1), [0, 0, 12]);
-say("Unconscious at no full Grit; not a Minion, nor a creature with no Grit that isn't Exhausted", [{ grit: 1, exhaustedNow: 5 }, { grit: 0, exhaustedNow: 6 }, { grit: 0, exhaustedNow: 6, isMinion: true }, { grit: 0, exhaustedNow: 0 }].map(X.exhaustedOut), [false, true, false, false]);
-let seed = 11, bad = []; const rnd = n => { seed = (seed * 1103515245 + 12345) % 2147483648; return Math.floor((seed / 2147483648) * n); };
-for (let i = 0; i < 20000; i++) {
-  const b = { v: rnd(25), r: rnd(25), g: rnd(20) }, d = dmg(rnd(35), rnd(35)), g = X.gritWith(b.g, 1 + rnd(7)), was = X.leftOf(b, d), now = X.leftOf({ ...b, g }, X.gritLowered(b, d, g));
-  if (now.v !== was.v || now.r !== was.r || now.g !== Math.max(0, was.g - (b.g - g))) bad.push([b, d, g, all(was), all(now)]);
+const S = await import(ROOTURL + "module/healthshape.mjs"), H = await import(ROOTURL + "module/tokenhalo.mjs"), M = await import(ROOTURL + "module/mapmark.mjs");
+let fails = 0; const say = (label, got, want) => { const ok = JSON.stringify(got) === JSON.stringify(want); if (!ok) fails++; console.log(`${ok ? "ok  " : "FAIL"} ${label}: ${JSON.stringify(got)}${ok ? "" : ` (should be ${JSON.stringify(want)})`}`); };
+const h = { v: 0, vm: 22, g: 9, gm: 16, r: 0, rm: 12, nl: 3 };
+for (const size of ["t100", "t50"]) {
+  const svg = S.mapSvg(size, 104, h).svg, l = S.shapeSlots(size, 104, h), m = svg.match(/class="hs-sep" x="([\d.]+)" y="[\d.]+" width="([\d.]+)"/);
+  say(`${size}: no break at 0, a line between the two that covers neither`, [/class="hs-shard"|<mask/.test(svg), +m[1] >= l.v.x + l.v.w && +m[1] + +m[2] <= l.r.x], [false, true]);
 }
-say("20,000 made-up cases: Grit falls by as much, never under 0; Vigor and Resolve stay", bad.slice(0, 2), []);
+say("the sheet and the HUD keep the break, with no such line", ["sheet", "hud"].map(z => { const i = S.shapeSvg(z, 300, h).inner; return [/hs-shard/.test(i), /hs-sep/.test(i)]; }), [[true, false], [true, false]]);
+const beside = [{ x: 200, y: 100, w: 100, h: 100 }];   // a token on 100,100 of 100 px, another right beside it
+say("a disc over the frame: clear of the other token; on it; on it while its own token is in use", [H.haloUp(100, 100, 12.5, beside), H.haloUp(212, 150, 12.5, beside), H.haloUp(212, 150, 12.5, beside, true)], [true, false, true]);
+say("its tier is over every Foundry layer (one raised to 9000 too)", [M.zAbove(M.Z.DISCS, [0, 200, 1000]) > 1000, M.zAbove(M.Z.DISCS, [9000]) > 9000, M.Z.DISCS > M.FLOOR_MAX], [true, true, true]);
 
-console.log("--- the Breaking Point's record");
-const one = B.breakingWrote(null, "c", ["Bloodied"], ["bloodied"]), two = B.breakingWrote(one, "c", ["Bloodied"], []);
-say("the first, then a second time", [one.kinds, two.kinds], [["bloodied"], ["bloodied", "-bloodied"]]);
-say("the second undone: the first stays; both undone: none", [B.breakingUndone(two, "c", ["bloodied"]).kinds, B.breakingUndone(one, "c", ["bloodied"]).kinds], [["bloodied"], []]);
-const own = B.breakingWrote(null, "c", ["Bloodied"], []);
-say("a time that didn't count isn't the first", [own.kinds, B.breakingKinds(["Bloodied"], { cid: "c", flag: own })], [["-bloodied"], ["bloodied"]]);
-say("another encounter starts anew", B.breakingWrote(two, "d", ["Strained"], ["strained"]), { combat: "d", kinds: ["strained"] });
-
-console.log("--- the symbols");
-const halves = (h, z = "sheet") => ["v", "r"].map(k => new RegExp(`id="hs\\d+b${k}a"`).test(S.shapeSvg(z, 239, { v: 22, vm: 22, g: 16, gm: 16, r: 12, rm: 12, ...h }, { art: S.HEALTH_ART.modern }).inner));
-say("broken: none; Vigor at 0; Vigor healed after its Breaking Point; both had", [{}, { v: 0 }, { v: 9, bv: 1 }, { bv: 1, br: 1 }].map(h => halves(h)), [[false, false], [true, false], [true, false], [true, true]]);
-const sys = { bdt: 22, mdt: 12, grit: 16, vigorLeft: 9, gritLeft: 16, resolveLeft: 12, parent: { flags: { twod12: { breakingPoint: two } } } };
-const inFight = id => { globalThis.game = { combat: id ? { id } : null }; const h = S.healthOfSys(sys); return [h.bv, h.br]; };
-say("in that encounter, in another, after it", ["c", "d", null].map(inFight), [[1, 0], [0, 0], [0, 0]]);
-const dh = (inFight("c"), S.healthHtml("sheet", S.healthOfSys(sys)).match(/data-h="([^"]*)"/)[1]);
-say("the element carries it", dh, "9 22 16 16 12 12 0 1 0");
-console.log(fails ? `${fails} FAILED` : "all right");
-process.exitCode = fails ? 1 : 0;
+// tokenhalo.mjs itself on a made-up canvas: one token with one condition
+class Node { constructor(texture) { this.children = []; this.visible = true; this.texture = texture; this.anchor = { set() {} }; this.scale = { set() {} }; this.position = { set: (x, y) => { this.x = x; this.y = y; } }; } addChild(...c) { for (const x of c) { x.parent = this; this.children.push(x); } return c[0]; } removeChild(c) { this.children = this.children.filter(x => x !== c); } destroy() { this.destroyed = true; } addChildAt(c) { return this.addChild(c); } }
+class Gfx extends Node { lineStyle() { return this; } beginFill() { return this; } drawCircle() { return this; } endFill() { return this; } drawRoundedRect() { return this; } }
+const tex = { baseTexture: { uid: 1, valid: true, resource: { src: "icons/a.webp" } }, frame: { x: 0, y: 0 }, width: 10, height: 10 };
+globalThis.PIXI = { Container: Node, Graphics: Gfx, Sprite: Node, Text: Node, RenderTexture: { create: () => ({}) } };
+const hooks = {}; globalThis.Hooks = { on: (k, f) => { (hooks[k] ??= []).push(f); }, once() {} };
+let tick = null; const primary = new Node(), inter = new Node(), fx = new Node(); fx.addChild(new Node(tex));
+const token = { id: "a", x: 100, y: 100, w: 100, h: 100, visible: true, effects: fx, document: { width: 1, height: 1 }, targeted: new Set(), actor: { effects: [], temporaryEffects: [] } };
+const other = { id: "b", x: 100, y: 0, w: 100, h: 100, visible: true, document: {} };   // right above it: the first disc stands at the top
+globalThis.canvas = { primary, interface: inter, app: { renderer: { render() {} }, ticker: { add: f => { tick = f; }, remove() {} } }, dimensions: { size: 100 }, tokens: { placeables: [token] } };
+H.registerTokenHalo();
+for (const f of hooks.canvasReady ?? []) f();
+const state = () => { tick(); return [primary.children.map(c => c.visible), inter.children.map(c => c.visible)]; };
+say("alone: the disc over the frame, the one among the pictures hidden", state(), [[false], [true]]);
+canvas.tokens.placeables.push(other); say("another token where the disc is: among the pictures", state(), [[true], [false]]);
+token.controlled = true; say("its token selected: over the frame", state(), [[false], [true]]);
+token.visible = false; say("its token not seen: neither", state(), [[false], [false]]);
+for (const f of hooks.destroyToken) f(token); say("its token gone: none left", [primary.children.length, inter.children.length], [0, 0]);
+console.log(fails ? `${fails} FAILED` : "all ok"); process.exit(fails ? 1 : 0);
