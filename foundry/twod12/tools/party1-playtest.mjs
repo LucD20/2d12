@@ -496,7 +496,7 @@ export const PARTY1_CARDS = [
     category: "Kineticist Feature",
     level: 1,
     structure: 2,
-    flavor: "You whip a lash of flame from your open hand.",
+    flavor: "You whip lashes of flame from your open hand, one after another.",
     frequency: "At-will",
     cost: "1 AP",
     traits: ["kineticist", "power", "strike", "ranged"],
@@ -505,10 +505,10 @@ export const PARTY1_CARDS = [
     body: [
       { label: "Requirement", text: "Your Fire Gate is active." },
       { label: "Attack", text: "Power vs. Armor Defense" },
-      { label: "Tier 1", text: "[R] 1d4! Fi." },
-      { label: "Tier 2", text: "[R] 1d8! Fi." },
-      { label: "Tier 3", text: "[R] 1d12! Fi." },
-      { label: "Critical", text: "[R] 1d10! Fi; one square the target occupies becomes [HT: Turn]: [V] 2 Fi (1 round)." },
+      { label: "Tier 1", text: "[R] 1 Fi." },
+      { label: "Tier 2", text: "[R] 2d4! Fi." },
+      { label: "Tier 3", text: "[R] 2d6! Fi." },
+      { label: "Critical", text: "[R] 2d4! Fi; one square the target occupies becomes [HT: Turn]: [V] 2 Fi (1 round)." },
       { label: "Bloodied", text: "On Tier 3, one square the target occupies becomes [HT: Turn]: [V] 2 Fi (1 round)." }
     ],
     foundry: { img: "icons/svg/fire.svg", folder: "Kineticist (Playtest)",
