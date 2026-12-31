@@ -854,7 +854,10 @@ export function vsText(d, { src = null, fists = false, rolls = null } = {}) {
   const rolled = rolls ?? (d?.versions ?? []).some(v => !v.noTiers);
   if (!d || !rolled) return "";
   const has = k => d.traits?.has?.(k) ?? false;
-  if (has("split") && !has("weapon") && !has("power")) return "AD (Weapon mode) or WD (Power mode)";
+  if (has("split") && !has("weapon") && !has("power")) {   // each mode's Defense: the one it names (Tempest Strike's Power mode: AD), else its trait's
+    const [w, p] = [["weapon", "AD"], ["power", "WD"]].map(([m, dflt]) => { const k = d.versions.find(v => v.mode === m)?.modeVs; return !k ? dflt : k === "armor" ? "AD" : k === "ward" ? "WD" : TWOD12.attributes[k] ?? dflt; });
+    return w === p ? w : `${w} (Weapon mode) or ${p} (Power mode)`;
+  }
   if (has("handle") && !has("strike")) return "DC 13";   // handling things (Reload, Interact): no Defense to roll against
   if (actsOnUser(d) && !has("area")) return "DC 13";   // an Action on yourself that rolls (Rimebrand): no Defense either (Whirlwind's area rolls against each creature)
   if (has("signature") && has("weapon")) return "AD";   // v0.0.181: a [Signature, Weapon] Action is a Weapon Action (the book's Smite)

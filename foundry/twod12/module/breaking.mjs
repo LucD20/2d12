@@ -1,8 +1,7 @@
 // The Breaking Point (the trial of 2026-12-31; book, Chapter 4): the first time in an encounter a creature becomes Bloodied it falls Prone, the first
-// time it becomes Strained it is Dazed 1. A line in the chat offers it as a chip (applied by hand while the rule is on trial: Lucas, 2026-12-31). And an NPC that would die with
-// Resolve as its Dominant Damage breaks instead (twod12.mjs checkDead). The active GM's client says both.
+// time it becomes Strained it is Dazed 1. A line in the chat offers it as a chip (applied by hand while the rule is on trial: Lucas,
+// 2026-12-31). The active GM's client says it.
 import { firstTimeThisEncounter, tableMark } from "./down.mjs";
-import { sysLine } from "./sysmsg.mjs";
 import { esc, shortNames } from "./util.mjs";
 const F = "twod12", FLAG = "breakingPoint";
 
@@ -22,20 +21,4 @@ export async function breakingPoint(actor, words, { own = false } = {}) {
   let next = flag; for (const k of kinds) next = tableMark(next, combat.id, k);
   await actor.setFlag(F, FLAG, next);
   await (await import("./byhand.mjs")).offerConditions(actor, kinds.map(k => (k === "bloodied" ? ["prone", 0] : ["dazed", 1])), breakingText(shortNames(actor.name, [actor.name]), kinds));
-}
-
-/** Pure: does an NPC that goes Down with more Lethal damage break instead of dying? s: its system data. */
-export const npcBreaks = s => !!s?.atZero && !s.isMinion && s.lethal > s.nonlethal && s.dominant === "Mind";
-/** It broke: said once, and its place in the encounter is marked defeated (the GM says how it ends). */
-export async function npcBroke(actor) {
-  if (actor.getFlag?.(F, "broke")) return;
-  await actor.setFlag(F, "broke", true);
-  for (const c of globalThis.game?.combat?.combatants ?? []) if (c.actor === actor && !c.defeated) await c.update({ defeated: true });
-  await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-flag", `<b>${esc(actor.name)}</b> breaks: the GM says whether they surrender, flee or collapse. They are out of the encounter.`) });
-}
-/** Its Health is back (an undo, a correction): it never broke. */
-export async function npcUnbroke(actor) {
-  if (!actor.getFlag?.(F, "broke")) return;
-  await actor.unsetFlag(F, "broke");
-  for (const c of globalThis.game?.combat?.combatants ?? []) if (c.actor === actor && c.defeated) await c.update({ defeated: false });
 }

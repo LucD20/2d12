@@ -1422,18 +1422,27 @@ export async function giveSaveTier(cfg, tier, actor, msg = null) {
   }
   const chips = chipsNow(saveTierChips(text), cfg.answered), user = chips.length && cfg.actorUuid ? await Promise.resolve(fromUuid(cfg.actorUuid)).catch(() => null) : null;
   for (const chip of chips) {
-    try { await applyConditionChip(chip, { targets: [{ uuid: actor.uuid, name: actor.name }], actor: user, cause, echo: cfg.echo ?? 0, safe: !!cfg.safe, held: msg }); if (conditionsAuto()) given.push(chip.match(/\{([^}]*)\}/)?.[1] || chip.match(/^@\w+\[([^|\]]*)/)[1]); } catch (e) { console.warn("twod12 | a Tier's condition or Effect", e); }
+    try { await applyConditionChip(chip, { targets: [{ uuid: actor.uuid, name: actor.name }], actor: user, cause, echo: cfg.echo ?? 0, safe: !!cfg.safe, held: msg }); if (conditionsAuto()) given.push(await givenName(chip)); } catch (e) { console.warn("twod12 | a Tier's condition or Effect", e); }
   }
   return { effects, chips: given };
 }
-/** Pure (v0.0.900): a Save Tier's chips that apply by themselves: its Conditions and Boons, then its Effects. */
-export const saveTierChips = text => [...tierConditionChips(text), ...tierEffectChips(text)];
+/** Pure (v0.0.900): a Save Tier's chips that apply by themselves: its Conditions and Boons, then its Effects, one written after a movement too (Mirror
+ *  Flicker's Banes): a Save Tier's movement is made by its button, so nothing else would give it. */
+export const saveTierChips = text => [...tierConditionChips(text), ...(String(text ?? "").match(/@Effect\[[^\]]*\]/g) ?? [])];
+/** The name of what a chip gave: its label, else the Condition's word or the Effect item's name with its value (as byhand.mjs holdChip writes it). */
+async function givenName(chip) {
+  const label = chip.match(/\{([^}]*)\}/)?.[1], [, kind, inner] = chip.match(/^@(\w+)\[([^\]]*)/);
+  if (label || kind !== "Effect") return label || inner.split("|")[0];
+  const cfg = parseInline("Effect", inner);
+  let name = ""; try { name = (await fromUuid(cfg.uuid))?.name ?? ""; } catch (e) { /* not loaded */ }
+  return `${name || "an Effect"}${cfg.value ? ` ${cfg.value}` : ""}`;
+}
 /** Pure (v0.0.440, Lucas, checklist: Seizing Cut "didn't slide automatically"): a Tier's movement (Pushed, Pulled, Slid, Repositioned, Evade) and
- *  the conditions/boons written after it ("Slid 1, then Grabbed"), which run by themselves, in that order, when the Tier lands. null: none. */
+ *  the conditions, boons and Effects written after it ("Slid 1, then Grabbed"), which run by themselves, in that order, when the Tier lands. null: none. */
 export const tierMoveThen = text => {
   const s = String(text ?? ""), m = s.match(/@Move\[((?:pushed|pulled|slid|reposition)\b[^\]]*|evade\b[^\]]*\b(?:nofarther|auto):[^\]]*)\]/);
   if (!m) return null;
-  return { move: m[1], conds: s.slice(m.index + m[0].length).match(/@(?:Condition|Boon)\[[^\]]*\]/g) ?? [] };
+  return { move: m[1], conds: s.slice(m.index + m[0].length).match(/@(?:Condition|Boon|Effect)\[[^\]]*\]/g) ?? [] };
 };
 /**
  * Pure (the audit, C1-010; book, Chapter 3, Forced Movement: "only the highest value applies"): the movements one Action gives one creature (texts:

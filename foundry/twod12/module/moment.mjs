@@ -15,7 +15,7 @@ import { tokenDistance } from "./light.mjs";
 import { cantMoveWhy } from "./setup.mjs";
 import { reachWhy } from "./traitreach.mjs";
 import { hasCore } from "./rulequery.mjs";
-import { spendCant } from "./price.mjs";
+import { spendCant, surgeShort } from "./price.mjs";
 import { useFactsOf } from "./rulequery.mjs";
 import { counterTop } from "./counter.mjs";   // v0.1.37: @circle
 import { threatProfile } from "./flanking.mjs";   // v0.0.303: "a creature you threaten" (Opportunity Attack)
@@ -329,8 +329,10 @@ export async function blockedWhy(actor, item, { downOk = false } = {}) {
   { const use = { item, reaction: true }, why = reactionsOffWhy(actor, use) || useBlockedWhy(actor, use); if (why) return why; }
   { const why = cantMoveWhy(item, { prone: hasCore(actor, "lowPosture"), immobilized: hasCore(actor, "forcedMoveLock") }); if (why) return why; }   // v0.1.7 (Slip Away while Prone)
   // v0.1.15: a Version whose price in an Effect can't be paid isn't one it can use
-  const vs = item.system?.versions ?? [], can = vs.filter(v => !spendCant(actor, v));
-  if (vs.length && !can.length) return spendCant(actor, vs[0]).replace(/^N/, "n");
+  const vs = item.system?.versions ?? [], paid = vs.filter(v => !spendCant(actor, v));
+  if (vs.length && !paid.length) return spendCant(actor, vs[0]).replace(/^N/, "n");
+  const can = paid.filter(v => !surgeShort(actor, item, v));   // and one whose Surge can't
+  if (paid.length && !can.length) return `needs ${Math.min(...paid.map(v => surgeShort(actor, item, v)))} Surge`;
   try {
     const C = await import("./combat.mjs"), c = game.combat?.started ? C.combatantOf(actor, game.combat) : null;
     if (c) {

@@ -17,8 +17,9 @@ export function splitView(item, mode) {
   const sys = item.system;
   const traits = new Set([...sys.traits, SPLIT_TRAIT[mode], ...(mode === "weapon" ? ["arms"] : [])]);   // v0.0.541: the Weapon mode rolls Arms and needs a weapon
   const versions = [...(sys.versions ?? [])].filter(v => !v.mode || v.mode === mode);
-  const distance = mode === "power" && /^\s*weapon\s*$/i.test(sys.distance ?? "") ? "reach" : sys.distance;
-  return over(item, { system: over(sys, { traits, versions, distance }), splitMode: mode });
+  const own = versions.find(v => v.mode === mode);   // the mode's own Distance and the Defense or Attribute it names, as a Mode's (modeView)
+  const distance = own?.modeDistance || (mode === "power" && /^\s*weapon\s*$/i.test(sys.distance ?? "") ? "reach" : sys.distance);
+  return over(item, { system: over(sys, { traits, versions, distance, ...(own?.modeVs ? { vs: own.modeVs } : {}) }), splitMode: mode });
 }
 
 /* ---- v0.0.409 (pack F2; book, Reading an Action: Modes): an Art has three Modes, one chosen each time it is used ---- */

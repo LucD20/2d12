@@ -48,6 +48,14 @@ export function vsKey(vs) {
   throw new Error(`unknown Vs "${vs}"`);
 }
 
+/** The Defense a roll line names when its traits wouldn't give it ("armor" / "ward"), else "": a card's (Heartfire: Power vs. Armor Defense) or a Mode's (Tempest Strike's Power mode). */
+export function namedDefense(vs, traits) {
+  const w = String(vs ?? "").trim().toUpperCase(), t = traits ?? [];
+  if (!/^(AD|WD)$/.test(w)) return "";
+  const dflt = t.includes("weapon") ? "AD" : t.includes("power") ? "WD" : t.includes("signature") || t.includes("arms") ? "AD" : "";
+  return dflt && dflt !== w ? (w === "AD" ? "armor" : "ward") : "";
+}
+
 /** The book's damage of one tier ("[B] 1[W] + [Mod] + [M] 1d6 Ho") to Foundry's tier tokens ("1WB,1d6MH").
  *  A [Weapon] Action adds the Weapon Modifier on Tiers 2 and 3 by itself (actions.mjs attrFrom), so its [Mod] is left out there (not for a Save Action). */
 export function tierTokens(dmg, weaponAction, tier) {
@@ -138,7 +146,7 @@ export function versionData(c, v, resolve = s => s) {
   if (v.modeTraits?.length) out.modeTraits = traitKeys(v.modeTraits);
   if (v.modeDistance) out.modeDistance = distanceKey({ distance: v.modeDistance, target: v.modeTargets });
   if (v.modeTargets) out.modeTargets = stripLinks(v.modeTargets);
-  if (v.modeVs) out.modeVs = vsKey(v.modeVs);
+  if (v.modeVs) out.modeVs = vsKey(v.modeVs) || namedDefense(v.modeVs, [...(c.traits ?? []), ...(v.modeTraits ?? []), ...((c.traits ?? []).includes("split") ? [v.mode] : [])]);
   if (v.foundry?.diceRule) out.diceRule = v.foundry.diceRule;
   if (v.special) out.special = resolve(fxText(v.special));   // v0.0.411: a Structure block's Special
   // v0.0.613 (I9): a Version that writes what it adds (load.mjs fromStructure: adds, base, face); its labeled lines (Afterglow)
@@ -194,7 +202,7 @@ export function cardSystem(c, resolve = s => s) {
   const vs = c.foundry?.vs !== undefined ? c.foundry.vs : vsKey(c.vs); if (vs) sys.vs = vs;
   else if ((c.traits ?? []).includes("save") && (c.versions ?? []).some(v => v.tiers && !v.modeVs)) throw new Error(`${c._file ?? ""}: "${c.name}" is a Save Action and writes no Attribute for it: Foundry would ask for a Body Save`);   // v0.0.968
   // v0.0.613 (playtest 24, B15): a card whose Attack line names a Defense its traits wouldn't give (Heartfire, Fire Bolt: Power vs. Armor Defense)
-  else if (/^(AD|WD)$/i.test(String(c.vs ?? "").trim())) { const t = c.traits ?? [], dflt = t.includes("weapon") ? "AD" : t.includes("power") ? "WD" : t.includes("signature") || t.includes("arms") ? "AD" : ""; if (dflt && dflt !== c.vs.toUpperCase()) sys.vs = c.vs.toUpperCase() === "AD" ? "armor" : "ward"; }   // v0.0.520: foundry.vs, when a button reads the book's Vs. (Shake Off: "")
+  else if (namedDefense(c.vs, c.traits)) sys.vs = namedDefense(c.vs, c.traits);   // v0.0.520: foundry.vs, when a button reads the book's Vs. (Shake Off: "")
   if (c.rollLabel) sys.rollLabel = c.rollLabel;   // 2026-12-15: the roll line's label the card writes (Climb: "Athletics Check"), as the book shows it
   // v0.0.792 (book, Chapter 11, in a fight: a skill is added when a card names it, "Athletics Check"): the skill its roll line names
   { const m = String(c.rollLabel ?? "").match(/^(\w+) Check$/), k = m ? Object.keys(TWOD12.skills).find(x => TWOD12.skills[x].label === m[1]) : ""; if (k) sys.skill = k; }

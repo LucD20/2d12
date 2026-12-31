@@ -1535,7 +1535,7 @@
     "img": "icons/svg/mystery-man.svg",
     "folder": "Spells",
     "automation": "silver",
-    "automationNote": "offered by itself when an enemy uses a [Strike] Action against you or an ally (held); its 1 Surge and the Mind Save; on a Tier 2, the Strike's Bane (2 with its Overcast; not at Affinity 1). By hand: the Tier 1's Evade, or its disruption; its button gives the 2 Banes.",
+    "automationNote": "offered by itself when an enemy uses a [Strike] Action against you or an ally (held); its 1 Surge and the Mind Save; on a Tier 2, the Strike's Bane (2 with its Overcast; not at Affinity 1); on a Tier 1, its 2 Banes. By hand: the Tier 1's Evade, or its disruption.",
     "version": {
      "x1": "The target must @Move[evade|distance:1] into an unoccupied square of your choice that they can enter (not Hazardous Terrain or a Deadly Hazard). If there is none, if they can't Evade, or if no target of the Strike is still within its Distance and Line of Effect, the Strike is disrupted; otherwise the Strike takes @Effect[{{fx:Thrown Off (Banes)}}|who:targets|value:2]{2 Banes (Pressure)}.",
      "x2": "The Strike takes @Effect[{{fx:Thrown Off (Banes)}}|who:targets|value:1]{1 Bane (Pressure)}."

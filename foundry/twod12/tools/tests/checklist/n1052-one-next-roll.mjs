@@ -55,8 +55,9 @@ const flicker = async (tier, stretch = false) => {
   return { offered: !!rx && !rx.end, got, win, fx: names(orc), text: since().map(m => K.text(m.content ?? "")).join(" || "), cc: cc.length };
 };
 const bane = r => /[−-](\d) Thrown Off \(Banes\) \(Pressure\)/.exec(r.text)?.[1] ?? "0";
-const m2 = await flicker(2), m3 = await flicker(3), s2 = await flicker(2, true);
+const m1 = await flicker(1), m2 = await flicker(2), m3 = await flicker(3), s2 = await flicker(2, true);
 check("offered on the orc's Strike at an ally, and its Save rolled", [m2, m3, s2].every(x => x.offered) && m2.got === 2 && m3.got === 3 && s2.got === 2, [m2.offered, m2.got, m3.got, s2.got, sName]);
+check("Tier 1: 2 Banes on that Strike by themselves, and none left after it", m1.got === 1 && bane(m1) === "2" && !/Thrown Off/.test(m1.fx), [m1.got, bane(m1), m1.fx, m1.text.slice(0, 500)]);
 check("Tier 2: 1 Bane on that Strike's roll; its stretch: 2; Tier 3: none", bane(m2) === "1" && bane(s2) === "2" && bane(m3) === "0", [m2, m3, s2].map(x => [bane(x), x.win.slice(0, 700), x.text.slice(0, 500)]));
 check("gone once the Strike is over", !/Thrown/.test(m2.fx + s2.fx), [m2.fx, s2.fx]);
 

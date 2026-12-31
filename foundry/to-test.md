@@ -97,8 +97,6 @@ Do: Hit Durgan with an attack that takes his Vigor to 0.
 Expect: One line says this is a Breaking Point and offers Prone. Clicked twice, he is Prone, once.
 Do: Heal him to full and take his Vigor to 0 again.
 Expect: No second line in this fight.
-Do: Take the Ash Priest's Resolve to 0 first, then the rest of its Health.
-Expect: A line says it breaks and that the GM says how. It is crossed out in the Turn order and has no skull.
 
 ### grit-heal · v0.1.58 · Healing
 Do: With Durgan Bloodied and missing Grit, use a Rally Point.

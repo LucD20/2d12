@@ -7,6 +7,9 @@ import { flagOf, effectValue, shortName, effectRules } from "./rulequery.mjs";
 import { slugOf } from "./facts.mjs";
 import { TOP_CIRCLE } from "./magic.mjs";
 import { costsR } from "./config.mjs";
+import { effectiveSurge } from "./hooks.mjs";
+import { hasSurge } from "./escalation.mjs";
+import { surgeSpend } from "./roundrules.mjs";
 
 const whole = n => Math.max(0, Math.trunc(Number(n)) || 0);
 /** Pure: a Version's price in an Effect: { uuid, name, amount }, or null. */
@@ -47,6 +50,11 @@ export function spendCant(actor, v) {
   if (!s) return "";
   const n = heldOf(actor, s);
   return n >= s.amount ? "" : `Not enough ${s.name}: needs ${s.amount}, has ${n}`;
+}
+/** The Surge a use of this Version needs when its user doesn't have it, as useAction counts it (an X at its least; extra: the Overcast's); 0 when it can be paid. */
+export function surgeShort(actor, item, v, { extra = 0, basicKey } = {}) {
+  const cost = effectiveSurge(actor, item, v, { basicKey }).cost + extra;
+  return cost > 0 && hasSurge(actor) && surgeSpend(actor.system?.surge, cost) === null ? cost : 0;
 }
 /** Does what is spent give something by itself (a rule of its own)? Then the roll window says it is paid before the roll. */
 export const spendMatters = (actor, v) => spentFrom(actor, spendOf(v)).some(e => effectRules(e).length > 0);

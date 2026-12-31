@@ -1,4 +1,3 @@
-import { npcBreaks, npcBroke, npcUnbroke } from "./breaking.mjs";
 import { noteNames } from "./facts.mjs";
 import { maskMessage, watchScreen } from "./namemask.mjs";
 import { renderKnows } from "./spellknow.mjs";
@@ -661,20 +660,19 @@ Hooks.on("deleteItem", (item, options, userId) => {
 
 /**
  * An NPC that goes Down (Chapter 4, NPCs Going Down) dies with more Lethal damage (the Dead condition, an overlay on its token) and falls Unconscious
- * with more Nonlethal damage; equal, the GM chooses (a pick window). If it is healed it is back. v0.0.433 (the Bestiary audit): Unconscious and the
+ * with more Nonlethal damage, whichever of Vigor and Resolve ran out first; equal, the GM chooses (a pick window). If it is healed it is back. v0.0.433 (the Bestiary audit): Unconscious and the
  * GM's choice were missing (a Down NPC on more Nonlethal damage stayed up: it threatened, flanked and took its turns).
  */
 const askingDown = new Set();
-async function checkDead(actor) {
+async function checkDead(actor, hurt = false) {
   if (!game.user.isActiveGM || actor?.type !== "npc" || !statesAuto()) return;
   const s = actor.system, down = !!s.atZero;
   let want = null;
   if (down) {
-    if (npcBreaks(s)) want = "broke";   // the trial: Resolve ran out first, so it breaks instead of dying
-    else if (s.lethal > s.nonlethal) want = "dead";
+    if (s.lethal > s.nonlethal) want = "dead";
     else if (s.nonlethal > s.lethal) want = "unconscious";
     else {
-      if (actor.statuses?.has("dead") || actor.statuses?.has("unconscious") || askingDown.has(actor.uuid)) return;
+      if (actor.statuses?.has("dead") || (actor.statuses?.has("unconscious") && !hurt) || askingDown.has(actor.uuid)) return;
       askingDown.add(actor.uuid);
       try {
         const { pickOne } = await import("./pickwindow.mjs");
@@ -686,7 +684,6 @@ async function checkDead(actor) {
   }
   const hasDead = !!actor.statuses?.has("dead");
   if ((want === "dead") !== hasDead) await actor.toggleStatusEffect("dead", { active: want === "dead", overlay: false });
-  if (want === "broke") await npcBroke(actor); else if (actor.getFlag?.("twod12", "broke")) await npcUnbroke(actor);
   if (want === "unconscious" && !actor.statuses?.has("unconscious")) await actor.toggleStatusEffect("unconscious", { active: true });
 }
 function registerDeadHooks() {
@@ -702,7 +699,7 @@ function registerDeadHooks() {
     }
     // Going Down, Desperate, Dying and Shattered (the choices, the Tables and the Checks): down.mjs.
   });
-  Hooks.on("updateActor", actor => checkDead(actor));
+  Hooks.on("updateActor", (actor, changes, options) => checkDead(actor, (actor.system?.totalDamage ?? 0) > (options?.twod12OldDamage ?? Infinity)));   // damage while Unconscious and Down: decided again
   Hooks.on("updateToken", token => { if (token.actor && !token.actorLink) checkDead(token.actor); });
 }
 

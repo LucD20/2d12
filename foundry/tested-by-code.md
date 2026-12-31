@@ -66,7 +66,7 @@ Expect: The new Action is on the sheet. Each use posts its card and costs 1 AP.
 Do: Use Feint, Boss Punch and Needling Word on an orc, then attack another creature, then the orc.
 Expect: 1 or 2 Boons by Tier, on the attack against the orc only, spent by it. Two Feints: the higher counts. Unused, they end with the turn.
 Do: Have an orc Strike an ally near a creature with Mirror Flicker, with and without its stretch.
-Expect: On a Tier 2 the Strike has 1 Bane (Pressure), 2 with the stretch, and nothing is left after it. Eclipse's and Mirror Flicker's on one Action add up.
+Expect: On a Tier 1 the Strike has 2 Banes (Pressure) by themselves; on a Tier 2, 1 Bane (Pressure), 2 with the stretch, and nothing is left after it. Eclipse's and Mirror Flicker's on one Action add up.
 
 ### n1051-pull · v0.1.55 · Moving a creature that others hold
 Do: Have a creature grabbed by two allies and two enemies. Drag them with one ally, and fail the roll; next turn, pass it.

@@ -30,7 +30,7 @@ low = 9;
 const s3 = await run("Ragde (level 1)", "Stonebind", "Ash Templar", 1, "Living Stone (Earth Gate)");
 low = 1;
 check("a Tier 3: nothing", s3.tier === 3 && s3.fx.length === 0, s3);
-check("a Tier's Effects written after a movement wait for it", I.saveTierChips("@Condition[prone]{Prone} and @Effect[X]{Y}. @Move[slid 1] then @Effect[Z]{W}").join() === "@Condition[prone],@Effect[X]");
+check("a Save Tier's Effects are given after a movement too (its button moves only)", I.saveTierChips("@Condition[prone]{Prone} and @Effect[X]{Y}. @Move[slid 1] then @Effect[Z]{W}").join() === "@Condition[prone],@Effect[X],@Effect[Z]");
 const inl = src("module/inline.mjs");
 check("one creature's Save, everyone's and the Resolve button share it", (inl.match(/await giveSaveTier\(/g) ?? []).length === 4 && /conds: saveTierChips\(/.test(inl));
 

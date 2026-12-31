@@ -73,7 +73,7 @@ check("a [Spell] Action answers neither", cs && !cs.distance.length && !cs.trait
 console.log("--- 5. actions.mjs");
 const act = src("module/actions.mjs");
 check("the view after the Mode and the Version without an Area", act.indexOf("modeView(item, mode)") < act.indexOf("actionChangesFor(actor, item, { newAction:") && act.includes("if (!item.changedView)"));
-check("the warning: Power or [Spell], no weapon, never a block", /it\.traits\.has\("power"\) \|\| it\.traits\.has\("spell"\)/.test(act) && act.includes("is out of range: ${sq} squares away, the Distance is"));
+check("the warning: Power or [Spell], no weapon, never a block", /it\.traits\.has\("power"\) \|\| it\.traits\.has\("spell"\)/.test(act) && act.includes("is out of range: ${sq} squares away, ${dn ? `the Distance is "));
 
 console.log("--- 6. The cards");
 const J = f => JSON.parse(src(`packs/_source/${f}`));
