@@ -24,7 +24,7 @@ const creature = (name, { items = [], effects = [], guard = 0, type = "npc" } = 
   return a;
 };
 const applied = (doc, origin = "Actor.Tirza", extra = {}) => ({ id: `fx${++seq}`, name: doc.name, origin, disabled: false, statuses: new Set(extra.statuses ?? []),
-  flags: { twod12: { rules: RQ.itemRules(doc.system), value: extra.value, slug: FA.slugOf(doc.name), source: { isCondition: !!doc.system.isCondition } } }, getFlag });
+  flags: { twod12: { rules: RQ.itemRules(doc.system), value: extra.value, slug: FA.slugOf(doc.name), source: { isCondition: !!doc.system.isCondition }, ...(extra.cause ? { cause: extra.cause } : {}) } }, getFlag });
 
 console.log("--- 1. The facts: X:guard (a number) and X:condition:any");
 for (const t of [{ atLeast: ["target:guard", 1] }, { atLeast: ["self:guard", 3] }, "target:condition:any", { not: "self:condition:any" }]) {
@@ -36,7 +36,8 @@ for (const t of [{ atLeast: ["target:guard", 1] }, { atLeast: ["self:guard", 3] 
 check("a bare target:guard is refused (a number)", FA.termIssues("target:guard").length > 0);
 check("the editor offers Any condition first", FL.valuesFor("target:condition")[0]?.[0] === "any");
 const riled = read("conditions", "Riled", "effect");
-const plain = creature("Orc"), guarded = creature("Orc", { guard: 4 }), conded = creature("Orc", { effects: [applied(riled, "Actor.Tirza", { value: 1, statuses: ["riled"] })] });
+const riledBy = (originUuid, traits) => creature("Orc", { effects: [applied(riled, originUuid, { value: 1, statuses: ["riled"], cause: { originUuid, actionName: "Hexing Stare", traits } })] });
+const plain = creature("Orc"), guarded = creature("Orc", { guard: 4 }), conded = riledBy("Actor.Tirza", ["witch", "spell"]);
 const v = a => RQ.creatureView(a);
 console.log(`  guard: ${v(plain).guard} / ${v(guarded).guard} | any condition: ${v(plain).condition("any")} / ${v(conded).condition("any")}`);
 check("the view reads Guard and any condition", v(plain).guard === 0 && v(guarded).guard === 4 && !v(plain).condition("any") && !!v(conded).condition("any"));
@@ -61,6 +62,7 @@ const a = fomOn(conded, 2), b = fomOn(plain, 2), c = fomOn(conded, 2, mn.system.
 console.log(`  a target with Riled: ${JSON.stringify(a.map(x => [x.dmg, x.pool, x.sub, x.once ? "once" : ""]))} | no condition: ${b.length} | not a [Spell]: ${c.length} | no Version (a preview): ${JSON.stringify(d.map(x => [x.pool, x.sub]))}`);
 check("1d8! of Mind Needle's pool (Resolve) and subtype (Psychic), once a round", a.length === 1 && a[0].dmg === "1d8!" && a[0].pool === "M" && a[0].sub === "Ps" && !!a[0].once);
 check("nothing against a target with no condition, nor on an Action that isn't a [Spell]", !b.length && !c.length);
+check("v0.1.40: nothing against a Riled that another creature's [Witch] Action gave, nor one of their own Actions without [Witch]", !fomOn(riledBy("Actor.Other", ["witch"]), 2).length && !fomOn(riledBy("Actor.Tirza", ["spell"]), 2).length);
 const noDmg = { ...mn.system.versions[0], t2: [] };
 check("nothing on a Tier that deals no damage", !fomOn(conded, 2, noDmg).length);
 console.log(`  its words: ${FR.partSummary(FR.normRule(fom.system.rules[0]), "extraDamage")}`);

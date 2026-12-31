@@ -103,7 +103,7 @@
    "body": [
     {
      "label": "Passive",
-     "text": "Once a round, when your [Spell] Action deals damage to a creature that already has an ongoing [[Negative Effects|negative effect]] from one of your [Witch] Actions, it deals **1d8!** more damage to one such target (same pool and subtype as the spell)."
+     "text": "Once a round, when your [Spell] Action deals damage to a creature that already has an ongoing [[Negative Effects|negative effect]] from one of your [Witch] Actions, it deals **1d8!** more damage to one such target of your choice (same pool and subtype as the spell)."
     }
    ]
   },

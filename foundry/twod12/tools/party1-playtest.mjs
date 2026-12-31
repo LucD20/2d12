@@ -295,10 +295,10 @@ export const PARTY1_CARDS = [
     flavor: "Every bruise and tremor makes the next curse bite deeper.",
     traits: ["witch"],
     body: [
-      { label: "Passive", text: "Once a round, when your [Spell] Action deals damage to a creature that already has an ongoing [[Negative Effects|negative effect]] from one of your [Witch] Actions, it deals **1d8!** more damage to one such target (same pool and subtype as the spell)." }
+      { label: "Passive", text: "Once a round, when your [Spell] Action deals damage to a creature that already has an ongoing [[Negative Effects|negative effect]] from one of your [Witch] Actions, it deals **1d8!** more damage to one such target of your choice (same pool and subtype as the spell)." }
     ],
-    foundry: { img: "icons/svg/blood.svg", folder: "Witch (Playtest)", automation: "silver", automationNote: "once a round, your [Spell] against a target with a negative effect (a condition but Empowered and Quickened, or an Effect marked negative, such as Crooked Step's curse) adds 1d8! of the spell's pool and subtype on a Tier that deals damage. By hand: the damage window offers it, unticked, against any negative effect; tick it only when one of your [Witch] Actions gave that effect.",
-      rules: [{ ruleType: "rolls", whoseRolls: "theirs", oncePer: "round", when: ["action:trait:spell", "target:negative-effect"], extraDamage: [{ dice: "1d8!", asAction: true }] }] }
+    foundry: { img: "icons/svg/blood.svg", folder: "Witch (Playtest)", automation: "silver", automationNote: "once a round, the damage window offers 1d8! of the spell's pool and subtype against a target with a negative effect that one of your [Witch] Actions gave (Hexing Stare, or a spell that Lay a Hex made [Witch]). By hand: a spell with a Save never offers it; the same condition from another creature, as strong and as long or more, replaces yours and counts as theirs.",
+      rules: [{ ruleType: "rolls", whoseRolls: "theirs", oncePer: "round", when: ["action:trait:spell", "target:negative-effect:witch"], extraDamage: [{ dice: "1d8!", asAction: true }] }] }
   },
   {
     name: "Mind Needle",

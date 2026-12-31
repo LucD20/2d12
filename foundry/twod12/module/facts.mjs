@@ -129,7 +129,7 @@ const ROLE_W = { self: "them", origin: "the origin", target: "the target", user:
 const roleW = (v, nm) => nm?.[v] || ROLE_W[v];
 /**
  * The fact registry (section 3 as data). One entry a family `subject:property`; X families are written once for each creature they allow.
- * type: flag | number | relation; values: the slug family of its third part (null: a bare flag; "open": any slug; "roles": a role);
+ * type: flag | number | relation; values: the slug family of its third part (null: a bare flag; "open": any slug; "roles": a role); any: it takes the value "any" too, and its words in the editor;
  * points: where it can be read (null: wherever its subjects exist); class: forced (else by its subjects); marks: S W E R; words: clause and not.
  */
 const R = [];
@@ -142,10 +142,13 @@ for (const X of ["self", "target", "user", "origin"]) {
   // v0.0.863 (Lucas, 2026-12-18, "Build E1 to E3"; Feed on Misery: "a creature that already has a condition"): the value "any" is any of Chapter 8's
   // conditions (an applied Effect whose source is a Condition: rulequery.mjs creatureView)
   const anyC = yes => (X === "target" ? `against a target with ${yes ? "a" : "no"} condition` : `while ${who(X)} ${X === "self" ? "have" : "has"} ${yes ? "a" : "no"} condition`);
-  fam(X, "condition", { values: "condition", numeric: true, marks: "E", words: W(v => (v === "any" ? anyC(true) : `while ${theirs(X)} ${slugLabel("condition", v)}`), v => (v === "any" ? anyC(false) : `while ${isnt(X)} ${slugLabel("condition", v)}`)) });
+  fam(X, "condition", { values: "condition", any: "Any condition", numeric: true, marks: "E", words: W(v => (v === "any" ? anyC(true) : `while ${theirs(X)} ${slugLabel("condition", v)}`), v => (v === "any" ? anyC(false) : `while ${isnt(X)} ${slugLabel("condition", v)}`)) });
   // v0.0.939 (Lucas, 2026-12-23, "Build the extensions"; book, Chapter 2, Negative Effects; Feed on Misery): an ongoing negative effect: a Condition but
   // Empowered and Quickened, or an Effect marked negative (rulequery.mjs isNegative)
-  fam(X, "negative-effect", { marks: "E", words: X === "target" ? W(() => "against a target with a negative effect", () => "against a target with no negative effect") : W(() => `while ${who(X)} ${X === "self" ? "have" : "has"} a negative effect`, () => `while ${who(X)} ${X === "self" ? "have" : "has"} no negative effect`) });
+  // v0.1.40 (Lucas, 2026-12-31; Feed on Misery: "from one of your [Witch] Actions"): "any", or a trait: one that an Action of the rule's own creature with
+  // that trait gave (its cause: givenBy below)
+  const negW = yes => v => `${X === "target" ? "against a target with" : `while ${who(X)} ${X === "self" ? "have" : "has"}`} ${yes ? "a" : "no"} negative effect${v === "any" ? "" : ` from one of their ${X === "self" ? "own " : ""}[${slugLabel("trait", v)}] Actions`}`;
+  fam(X, "negative-effect", { values: "trait", any: "Any negative effect", marks: "E", words: W(negW(true), negW(false)) });
   // v0.0.863 (E1; Vicious Swing: "if the target has Guard"): the Guard the creature has now (book, Chapter 4, Guard)
   fam(X, "guard", { type: "number", marks: "E", words: W((op, n) => guardW(X, op, n, true), (op, n) => guardW(X, op, n, false)) });
   // v0.0.793 (the armor pass, P3; Lucas 2026-12-14, "Yes": new facts, Engaged; book, Chapter 5, Engaged; Buff Coat): adjacent to an enemy, both
@@ -265,13 +268,13 @@ export const SLOTS = [
 ];
 const SLOT_OF = { action: "action", source: "roll", roll: "roll", weapon: "weapon", target: "against", user: "against", damage: "damage", self: "self", origin: "origin", cause: "cause", applied: "cause" };
 const MENU = {
-  "self:bloodied": "are Bloodied", "self:strained": "are Strained", "self:condition": "have a Condition…", "self:effect": "have an Effect…", "self:negative-effect": "have a negative effect", "self:escalation": "their Escalation is…", "self:guard": "have Guard…",
+  "self:bloodied": "are Bloodied", "self:strained": "are Strained", "self:condition": "have a Condition…", "self:effect": "have an Effect…", "self:negative-effect": "have a negative effect…", "self:escalation": "their Escalation is…", "self:guard": "have Guard…",
   "self:sees": "see its origin", "self:outpaced": "are slower than the creature it is aimed at", "self:moved-since-strike": "have moved since their last Strike this turn", "self:left-square": "have left their square this turn", "self:own-turn": "it is their own turn", "self:armor": "wear armor of a category…", "self:material": "wear a material…", "self:solid-ground": "are on solid ground", "self:engaged": "are Engaged", "self:threatens": "threaten the target",
-  "target:bloodied": "a Bloodied target", "target:strained": "a Strained target", "target:condition": "a target with a Condition…", "target:effect": "a target with an Effect…", "target:negative-effect": "a target with a negative effect", "target:is": "the target is…", "target:material": "a target in a material…",
+  "target:bloodied": "a Bloodied target", "target:strained": "a Strained target", "target:condition": "a target with a Condition…", "target:effect": "a target with an Effect…", "target:negative-effect": "a target with a negative effect…", "target:is": "the target is…", "target:material": "a target in a material…",
   "target:mark": "a target they marked…", "target:tag": "a target with a Tag…", "target:distance": "a target within N squares", "target:guard": "a target with Guard…", "target:engaged": "an Engaged target", "target:solid-ground": "a target on solid ground", "target:ally": "an ally", "target:enemy": "an enemy", "target:becomes": "the damage makes it…",
-  "user:bloodied": "made by a Bloodied creature", "user:strained": "made by a Strained creature", "user:condition": "made by a creature with a Condition…", "user:effect": "made by a creature with an Effect…", "user:negative-effect": "made by a creature with a negative effect", "user:is": "made by…", "user:material": "made by a creature in a material…",
+  "user:bloodied": "made by a Bloodied creature", "user:strained": "made by a Strained creature", "user:condition": "made by a creature with a Condition…", "user:effect": "made by a creature with an Effect…", "user:negative-effect": "made by a creature with a negative effect…", "user:is": "made by…", "user:material": "made by a creature in a material…",
   "user:mark": "made by a creature they marked…", "user:tag": "made by a creature with a Tag…", "user:distance": "made by a creature within N squares", "user:guard": "made by a creature with Guard…", "user:ally": "made by an ally", "user:enemy": "made by an enemy", "user:hears": "made by a creature that can hear them", "user:flanks": "made by a creature flanking them", "user:engaged": "made by an Engaged creature",
-  "origin:bloodied": "is Bloodied", "origin:strained": "is Strained", "origin:condition": "has a Condition…", "origin:effect": "has an Effect…", "origin:negative-effect": "has a negative effect", "origin:engaged": "is Engaged", "origin:guard": "has Guard…", "origin:material": "wears a material…",
+  "origin:bloodied": "is Bloodied", "origin:strained": "is Strained", "origin:condition": "has a Condition…", "origin:effect": "has an Effect…", "origin:negative-effect": "has a negative effect…", "origin:engaged": "is Engaged", "origin:guard": "has Guard…", "origin:material": "wears a material…",
   "action:targets": "an Action whose targets include…", "action:trait": "has a trait…", "action:path": "is of a Path…", "action:school": "is of a School…", "action:name": "is a named Action…", "action:ap": "its printed AP is…", "action:circle": "the spell's Circle is…", "action:paid": "the AP it cost is…",
   "action:frequency": "has a Frequency…", "action:reaction": "is a Reaction", "action:with-release": "a release went into it", "action:moved-user": "it moved its user", "action:overcast": "it was Overcast", "action:damaged": "the enemies it damaged are…", "action:affected": "the enemies it damaged, moved or gave a Condition to are…", "action:tier": "the Tier it got is…",
   "source:trait": "against an Action with a trait…", "source:path": "against a spell of a Path…", "source:school": "against a spell of a School…", "source:tier": "from a Tier…", "roll:save": "is a Save", "roll:check": "is a Check", "roll:attribute": "is made with an Attribute…", "roll:skill": "is a Check with a skill…", "roll:critical": "is a Critical",
@@ -315,7 +318,8 @@ const insideW = (s, how) => {
   const w = s.replace(/^against an? (.+) target$/, "that are $1").replace(/^(against a target|while the target) (that )?(is |in )/, (m, x, y, z) => `that are ${z === "in " ? z : ""}`).replace(/^(against a target|while the target) (that )?(isn't|not) /, "that aren't ")
     .replace(/^(against a target with|while the target has|that has) /, "that have ").replace(/^while the target doesn't have /, "that don't have ")
     .replace(/^against an? (.+) creature$/, "that are $1").replace(/^against a creature that isn't /, "that aren't ").replace(/^against the creature they /, "that they ").replace(/^against a creature they didn't /, "that they didn't ")   // v0.1.8
-    .replace(/^an? (ally|enemy)$/, "that are $1").replace(/^not an? (ally|enemy)$/, "that aren't $1").replace(/^against any creature but /, "that aren't ").replace(/^against (?=them$|the )/, "that are ");
+    .replace(/^an? (ally|enemy)$/, "that are $1").replace(/^not an? (ally|enemy)$/, "that aren't $1").replace(/^against any creature but /, "that aren't ").replace(/^against (?=them$|the )/, "that are ")
+    .replace(/ from one of their \[/, " from one of its origin's [");   // v0.1.40: in an area, whose Actions they are is its origin
   const plural = x => x.replace(/^(that aren?'?t?) (ally|enemy)$/, (m, a, n) => (how === "one" ? `${a} an ${n}` : `${a} ${n === "ally" ? "allies" : "enemies"}`));
   return how === "one" ? plural(w).replace(/^that are\b/, "that is").replace(/^that aren't/, "that isn't").replace(/^that have\b/, "that has").replace(/^that don't/, "that doesn't") : plural(w);
 };
@@ -356,7 +360,7 @@ function factIssue(s, { asNumber = false, point = "" } = {}) {
   if (F.values !== null && !f.value) return `"${s}" needs a value`;
   if (F.values === "roles" && !(F.only ?? ROLES).includes(f.value)) return `"${s}": ${f.value} isn't a role it takes`;
   if (F.values === "closed" && !F.closed.includes(f.value)) return `"${s}": ${f.value} isn't one of ${F.closed.join(", ")}`;
-  if (F.values && !["open", "roles", "closed", "condition"].includes(F.values) && !slugTable(F.values)?.toKey.has(f.value)) return `"${s}": ${f.value} isn't a ${F.values}`;
+  if (F.values && !["open", "roles", "closed", "condition"].includes(F.values) && !(F.any && f.value === "any") && !slugTable(F.values)?.toKey.has(f.value)) return `"${s}": ${f.value} isn't a ${F.values}`;
   if (point) {
     const can = POINTS[point] ?? [];
     for (const sub of subjectsOfFact(f)) if (!can.includes(sub === "aim" ? "aim" : sub)) return `"${s}" can't be read here: this part has no ${sub}`;
@@ -531,7 +535,7 @@ function testFact(s, facts) {
     case "X:strained": return yes(v.strained);
     case "X:condition": return yes(!!v.condition?.(val));
     case "X:effect": return yes(!!v.effect?.(val));
-    case "X:negative-effect": return yes(v.negativeEffect);   // v0.0.939
+    case "X:negative-effect": return yes(v.negativeEffect ? v.negativeEffect(val) : null);   // v0.0.939; v0.1.40: whose
     case "X:moved-since-strike": return yes(v.movedSinceStrike);
     case "X:left-square": return yes(v.leftSquare);
     case "X:own-turn": return yes(v.ownTurn);
@@ -668,6 +672,8 @@ export function testWhen(when, facts, { classes = null } = {}) {
 }
 /** Does the whole `when` hold? */
 export const holds = (when, facts, o) => testWhen(when, facts, o).answer === H;
+/** v0.1.40: did an Action of this creature (its uuid), with this trait (none: any of its Actions), give the applied Effect with this cause (flags.twod12.cause)? */
+export const givenBy = (cause, uuid, trait = "") => !!uuid && cause?.originUuid === uuid && (!trait || !!causeOf(cause)?.traits.has(toSlug("trait", trait)));
 /** An applied Effect's context (effects.mjs createEffect) as the `cause` subject; null when nothing gave it (a passive). */
 export function causeOf(context) {
   const c = context && typeof context === "object" ? context : null;

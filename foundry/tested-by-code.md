@@ -587,7 +587,7 @@ Rev: 1
 
 ### n863-feed-on-misery · v0.0.942 · Feed on Misery adds 1d8! once a round
 Setup: Press Stage, or drop **Mind Needle** on **Tirza (level 1)**.
-Do: Hit a Riled **Goblin Sneak** with Mind Needle and press Damage.
+Do: Use Hexing Stare on a **Goblin Sneak**, then hit it with Mind Needle and press Damage.
 Expect: Feed on Misery is a line under Extras, not ticked.
 Do: Tick it.
 Expect: It adds 1d8! [R] Psychic.
@@ -595,9 +595,11 @@ Do: Hit the goblin again the same round and look at Extras.
 Expect: The line warns that it was used this round.
 Do: In a new round, hit a goblin whose only condition is Empowered.
 Expect: The window has no such line.
-Do: Hit one under Crooked Step's curse.
-Expect: The window has the line.
-Rev: 3
+Do: Hit one under Crooked Step's curse, cast without Lay a Hex; then one cast after it.
+Expect: The line shows only for the second: Lay a Hex made that spell [Witch].
+Do: Hit one that another creature made Riled.
+Expect: The window has no such line.
+Rev: 4
 
 ### n864-frays-less-damage · v0.0.982 · Frays of Sleep weakens every Strike, and Exhausted works on an NPC
 Setup: With **Tirza (level 1)**, cast Frays of Sleep on an **Orc Warrior** until it gets Tier 1 on its Mind Save, and give the orc Exhausted 1.

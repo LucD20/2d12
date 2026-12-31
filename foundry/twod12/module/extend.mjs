@@ -7,14 +7,14 @@
 // v0.0.940 (Lucas, 2026-12-23: "once per hex"): once:yes leaves out what was extended before; the flag stays, with 0 rounds, when the extension is
 // lost. The same Effect applied again is a new one, without the flag.
 import { esc } from "./roll.mjs";
+import { givenBy } from "./facts.mjs";
 import { sysLine } from "./sysmsg.mjs";
 import { registerSocketHandler, emitSocket } from "./socket.mjs";
 const F = "twod12";
 
 /** Pure: may `originUuid` extend this applied Effect (its flags.twod12) with an Action of the trait (none: any of its Actions)? */
 export function extendable(flags, originUuid, trait = "") {
-  const c = flags?.cause ?? {};
-  return !!originUuid && c.originUuid === originUuid && (!trait || (c.traits ?? []).map(String).includes(trait)) && flags?.duration?.until === "rounds";
+  return givenBy(flags?.cause, originUuid, trait) && flags?.duration?.until === "rounds";
 }
 /** Pure: was it extended before (an extension since lost counts)? */
 export const wasExtended = flags => !!flags?.extension;

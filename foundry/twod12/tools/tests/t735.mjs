@@ -27,7 +27,7 @@ const BASES = {
   "senses: light": { ruleType: "senses", light: { bright: 5, dim: 10 } }, "senses: sight": { ruleType: "senses", sight: "obscured" }, "aura": { ruleType: "aura", size: 3, inside: [{ row: "givesEffect", affects: "allies", ...fx }] }
 };
 const num = k => [{ atLeast: [k, 2] }, { atMost: [k, 2] }, { equals: [k, 2] }];
-const TERMS = ["self:bloodied", "self:condition:prone", "self:negative-effect", "self:own-turn", "self:effect:flow", "self:armor:heavy", "self:solid-ground", ...num("self:guard"), ...num("self:escalation"),
+const TERMS = ["self:bloodied", "self:condition:prone", "self:negative-effect:any", "self:negative-effect:spell", "self:own-turn", "self:effect:flow", "self:armor:heavy", "self:solid-ground", ...num("self:guard"), ...num("self:escalation"),
   "target:bloodied", "target:condition:prone", "target:is:origin", "target:mark:marked", "target:tag:undead", ...num("target:distance"), ...num("target:guard"), "user:is:origin", "user:mark:marked", "user:tag:undead", ...num("user:distance"),
   "action:trait:spell", "action:path:fire", "action:school:evocation", "action:name:smite", "action:frequency:round", "action:reaction", "action:targets:origin", ...num("action:ap"), ...num("action:tier"),
   "source:trait:spell", "source:path:fire", "source:school:evocation", ...num("source:tier"), "roll:save", "roll:check", "roll:attribute:body", "roll:skill:stealth", "weapon:property:light", "cause:trait:spell", ...num("cause:tier"), ...num("cause:ap")];

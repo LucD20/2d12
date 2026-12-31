@@ -39,7 +39,10 @@ The book is done (`book/rules-backlog.md`, LEVEL 2). The source list: `book/leve
 - [x] **(v0.1.36: `@Use[...|mod:no]`)** **4. A Basic Attack without [Mod]** from a button: Opportunity Attack.
 - [ ] **Opportunity Attack's "[Melee]"** isn't enforced: its button also offers a [Ranged] Basic Attack.
 - [x] **(v0.1.36)** **5. "Damaged since the start of your most recent turn":** Thrill of the Kill.
-- [ ] **A negative effect from one of your own Actions with a trait** (v0.1.38, Feed on Misery): no condition says whose Action gave it. The Effect's cause already keeps it, as Hold the Hex reads it. Waits for Lucas's yes.
+- [x] **(v0.1.40: `X:negative-effect:<trait>`)** **A negative effect from one of your own Actions with a trait:** Feed on Misery.
+- [ ] **Feed on Misery on a spell with a Save** (found in v0.1.40): the Save's damage never offers a bonus from a Feature (`inline.mjs dealSaveDamage`), so Frays of Sleep, Fault Line and the like are by hand.
+- [ ] **The same condition from two creatures:** a new one that is as strong and as long, or more, replaces the old one and its giver; the book gives each its own duration. So an ally's Riled 1 over the Witch's equal Riled 1 stops being hers (Feed on Misery, Hold the Hex).
+- [ ] **An Effect with no cause** (found in v0.1.40): a Zone spell after Lay a Hex loses the [Witch] it gained (`template.mjs`), a Condition raised by `add:` and an `@Boon` button's Banes keep none.
 - [x] **(v0.1.37: `chooseX`, `action:circle`, `savesAgainstThem`; n1043)** **6. X Surge** chosen on use, with the Circle it covers: Veiled Cast.
 - [ ] **7. Walls:** placing, breaking, Passable (Rime Barrier, Veil Wall, Sundering Blow).
 - [ ] **8. Smaller ones:** a stretch bought more than once (`each`), a [Chain] of Attacks (Arc Lightning), Eclipse's disruption and cancelled stretches, Heighten itself (its Surge is by hand), Hoarfrost's two damages, the Overreach switch, halved Guard and healing (Hollow Siphon). Built in v0.1.37: Eclipse's DC and its Counter test. Built in v0.1.36: the Metal Tag, Weapon Infusion's [Ranged], Heat Shimmer on Stand.
@@ -179,7 +182,7 @@ He approved all 19 fixes. How to build each, its files, risks and tests: `book/a
 - [x] **(v0.1.13: `fxrules.mjs`; `effects-words.md`)** **25:** the creature is always "they" in the rule sentences (Lucas: "They yes, the book says so. If we have used It, it needs to change"), and the warning for a rule on an Action that names another.
 - [x] **(v0.1.14)** **The book, the cards and every message call a creature "they"** (`book/rules-backlog.md`, A CREATURE IS ALWAYS "THEY").
 - **No Gates editor on the class sheet** (Lucas, 2026-12-26): "Paths only" in the Magic part is enough. Groups that also give cards are edited in `{ }`; an editor only when a second class needs it.
-- [ ] 26 when Feed on Misery is next touched.
+- [x] **(v0.1.40)** 26: Feed on Misery says "of your choice".
 - [x] **(v0.1.35: chips in the Tiers' text)** **One Effect each, with a length on the Tier's chip:** Crooked Step and Frays of Sleep.
 - [x] **(v0.1.15: `price.mjs`; t755)** **27, an Effect as a cost** ("2 AP · 3 Fury"): one Effect and a fixed amount for each Version. "Spend any number" isn't built. The other proposals of `effects-review.md` need his yes.
 - **5: not built until a card needs it** (Lucas: yes).

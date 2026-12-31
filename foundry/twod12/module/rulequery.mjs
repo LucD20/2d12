@@ -7,7 +7,7 @@ import { effectOff, escalationOf, seesOrigin, isSpent, onSolidGround, mapGate } 
 import { deleteEffects } from "./util.mjs";
 import { resolve, diceText, valuesOf } from "./formula.mjs";
 import { hasNamed } from "./refs.mjs";   // v0.0.614: only the effects still there
-import { FactSet, slugOf, toSlug, toKey, testWhen, causeOf, termClass, termSubjects, parseFact, actionSlugOf } from "./facts.mjs";   // v0.0.746 (the Effect redesign, stage 2): the fact builders below
+import { FactSet, slugOf, toSlug, toKey, testWhen, causeOf, givenBy, termClass, termSubjects, parseFact, actionSlugOf } from "./facts.mjs";   // v0.0.746 (the Effect redesign, stage 2): the fact builders below
 import { TWOD12, parseSpellRanks, effectiveActionTraits, effectiveFrequency } from "./config.mjs";
 import { BASIC_ACTIONS } from "./basic-data.mjs";
 import { circleOf } from "./magic.mjs";   // v0.1.37: action:circle
@@ -577,9 +577,10 @@ function turnOf(actor, opts = {}) {
 /**
  * A creature as the facts see it (facts.mjs FactSet): its Health State, its Conditions (a valued one answers its value), its applied Effects that
  * aren't Conditions (by the slug of their name and of their base name: "Rimebrand (2)" is rimebrand-2 and rimebrand), its Escalation (null: none),
- * its turn, and, seen from `bearer`, the bearer's marks on it. Every part is read when first asked.
+ * its turn, and, seen from `bearer`, the bearer's marks on it. giver: whose Actions "their [Witch] Actions" are, a uuid (the bearer's; in an area,
+ * its origin's). Every part is read when first asked.
  */
-export function creatureView(actor, { bearer = null, turn = null } = {}) {
+export function creatureView(actor, { bearer = null, turn = null, giver = bearer?.uuid ?? "" } = {}) {
   if (!actor) return null;
   let conds = null, fx = null, tr = turn;
   const condMap = () => {
@@ -614,7 +615,8 @@ export function creatureView(actor, { bearer = null, turn = null } = {}) {
     get strained() { return !!actor.system?.strained; },
     // v0.0.863 (E2): "any" is any applied Effect whose source is a Condition (Chapter 8), not Bloodied or Strained
     condition: slug => { if (slug === "any") return (actor.effects ?? []).some(e => !e?.disabled && !!flagOf(e, "source")?.isCondition); const m = condMap(); return m.get(toKey("condition", slug) || slug) ?? m.get(slug) ?? 0; },
-    get negativeEffect() { return [...(actor.effects ?? [])].some(e => !e?.disabled && isNegative(e)); },   // v0.0.939: X:negative-effect
+    // v0.0.939: X:negative-effect: "any", or (v0.1.40) a trait: one that an Action of the giver with it gave; nobody to ask about: unknown
+    negativeEffect: slug => (slug !== "any" && !giver ? null : [...(actor.effects ?? [])].some(e => !e?.disabled && isNegative(e) && (slug === "any" || givenBy(causeFlagOf(e), giver, slug)))),
     get guard() { return Math.max(0, Number(actor.system?.guard) || 0); },   // v0.0.863 (E1): X:guard
     effect: slug => fxSet().has(slug),
     get escalation() { return escalationOf(actor); },
@@ -892,10 +894,10 @@ export const standingFacts = (actor, point = "S", opts = {}) => { const me = cre
 export { causeOf };   // v0.0.747: moved to facts.mjs (insideFor, pure, reads it)
 /** v0.1.3: a creature by its uuid as the facts see it (only its uuid when it is gone): a row's origin, who deals damage. */
 const viewByUuid = (uuid, opts = {}) => creatureView(effectOriginActor({ origin: uuid }), opts) ?? { uuid };
-setOriginView(viewByUuid);
+setOriginView(uuid => viewByUuid(uuid, { giver: uuid }));   // v0.1.40: in an area, "their Actions" are its origin's
 /** Z: a Zone's or an Aura's row: the creature it would affect (target), what placed it (cause: zone.ctx or the Effect's context) and its origin
  *  (opts.origin, a uuid: who placed the Zone, the creature the Aura belongs to). */
-export const rowFacts = (cause, target = null, opts = {}) => new FactSet("Z", { target: target ? creatureView(target) : null, cause: causeOf(cause), origin: opts.origin ? () => viewByUuid(opts.origin) : null, aim: null }, { fills: ["target", "cause", "origin", "aim"], strict: !!opts.strict });
+export const rowFacts = (cause, target = null, opts = {}) => new FactSet("Z", { target: target ? creatureView(target, { giver: opts.origin ?? "" }) : null, cause: causeOf(cause), origin: opts.origin ? () => viewByUuid(opts.origin, { giver: opts.origin }) : null, aim: null }, { fills: ["target", "cause", "origin", "aim"], strict: !!opts.strict });
 /** v0.0.891 (Censer Smoke): does an Area's `when` (areaCfg.when, terms about the creature) let this creature in? Empty: yes; a term it can't read: no. */
 export function areaTargetFits(when, actor, cause = null, origin = "") {
   const list = Array.isArray(when) ? when : [];
@@ -926,7 +928,7 @@ export function hostFacts(facts, e, rule = null) {
   const out = facts.with({
     ...(w && e.hostWeaponId ? { weapon: { ...w, hostId: e.hostWeaponId } } : {}),   // v0.0.856: weapon:is:host
     ...(act ? { action: { ...act, chosenId: e.hostChosenId } } : {}),   // v0.0.874: action:chosen:host
-    origin: e.passive ? null : () => (originUuid ? (originUuid === self?.uuid ? self : (() => { const a = effectOriginActor({ origin: originUuid }); return a ? Object.defineProperty(Object.create(creatureView(a)), "uuid", { value: originUuid, enumerable: true }) : { uuid: originUuid }; })()) : null),   // v0.1.3: its view as it is (a spread read all of it each time, the material too)
+    origin: e.passive ? null : () => (originUuid ? (originUuid === self?.uuid ? self : (() => { const a = effectOriginActor({ origin: originUuid }); return a ? Object.defineProperty(Object.create(creatureView(a, { giver: self?.uuid ?? "" })), "uuid", { value: originUuid, enumerable: true }) : { uuid: originUuid }; })()) : null),   // v0.1.3: its view as it is (a spread read all of it each time, the material too)
     cause: e.passive ? null : () => ({ ...(causeOf(causeFlagOf(e)) ?? {}), valued: flagOf(e, "value") != null }),   // v0.0.957: cause:valued
     aim: aimUuid ? { uuid: aimUuid } : null
   }, { rel: { "self:sees:origin": () => (self?.actor ? seesOrigin(self.actor, e) : null),

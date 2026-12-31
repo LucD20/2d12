@@ -17,8 +17,8 @@ function terms(X) {
   for (const f of X.REGISTRY.values()) {
     if (f.type === "number") { for (const op of ["atLeast", "atMost", "equals"]) out.push({ [op]: [f.key, 2] }); continue; }
     if (f.values === null) { out.push(f.key); continue; }
-    const vals = f.values === "roles" ? f.only ?? X.ROLES : f.values === "closed" ? f.closed : f.values === "open" ? [OPEN[f.key] ?? "hb-flow"] : VALUES[f.values];
-    if (!vals) throw new Error(`the sweep has no value for ${f.key} (${f.values})`);
+    const vals = f.values === "roles" ? f.only ?? X.ROLES : f.values === "closed" ? f.closed : f.values === "open" ? [OPEN[f.key] ?? "hb-flow"] : [...VALUES[f.values] ?? [], ...(f.any && f.values !== "condition" ? ["any"] : [])];
+    if (!vals.length) throw new Error(`the sweep has no value for ${f.key} (${f.values})`);
     for (const v of vals) out.push(`${f.key}:${v}`);
     if (f.numeric) for (const op of ["atLeast", "atMost", "equals"]) out.push({ [op]: [`${f.key}:dazed`, 2] });
   }
@@ -61,6 +61,7 @@ async function sweeper() {
     for (const a of [me, foe]) await state(a, w.n);
     await state(third, all ? w.n : 0);
     if (w.n) for (const [a, b] of [[me, foe], [foe, me]]) (a.flags[F] ??= {}).quarry = { uuid: b.token.uuid, name: b.name, kind: "" };   // as written: no ring drawn
+    if (w.n) for (const a of [me, foe]) await a.createEmbeddedDocuments("ActiveEffect", [me, foe].map(g => ae("HB Hex", { source: { negative: true }, cause: { originUuid: g.uuid, actionName: "HB Act", tier: 2, ap: 2, traits: ["spell"] } }, { origin: g.uuid })));   // v0.1.40: X:negative-effect:spell, from each of them
     if (w.n) for (const a of [me, foe, third]) (a.flags[F] ??= {}).hurtBy = { by: [me, foe, third].map(x => ({ uuid: x.uuid, at: `${s.c.id}:${s.c.round}:${s.c.turn}` })) };
     for (const x of s.c.combatants) await x.setFlag(F, "ap", 9);
     s.from = !w.n ? third : w.n === 3 && !w.far ? s.bearer : s.other;
@@ -176,7 +177,7 @@ const row = x => rule("aura", x), standIn = s => [s.me, s.foe, s.third].map(a =>
 const Cause = (s, n) => ({ actionName: "HB Act", tier: n || 1, ap: n || 1, traits: n ? ["spell", "__path:fire", "__school:evocation"] : ["strike"], ...(n ? { value: n } : {}) });
 const placed = (name, mk) => cells.push({ name, base0: [], host: "zone", issues: when => R.itemIssues({ zone: { size: 3, inside: [{ row: "difficultTerrain", ...(when.length ? { when } : {}) }] } }, { host: "effect" }), rows: true, worlds: W3((s, n) => mk(s, n)) });
 placed("a row of a Zone or an Aura", (s, n) => [s.foe, s.me].map(a => new Set(s.terms.flatMap((t, i) => (Q.areaTargetFits([t], a, Cause(s, n), s.from.uuid) ? [i] : [])))));
-cells.push({ name: "an Action's Area", base0: [], issues: when => R.itemIssues({ area: "x", areaCfg: { ...(when.length ? { when } : {}) } }, { host: "action" }), rows: true, worlds: W3(s => [s.foe, s.me].map(a => new Set(s.terms.flatMap((t, i) => (Q.areaTargetFits([t], a) ? [i] : []))))) });
+cells.push({ name: "an Action's Area", base0: [], issues: when => R.itemIssues({ area: "x", areaCfg: { ...(when.length ? { when } : {}) } }, { host: "action" }), rows: true, worlds: W3(s => [s.foe, s.me].map(a => new Set(s.terms.flatMap((t, i) => (Q.areaTargetFits([t], a, null, s.me.uuid) ? [i] : []))))) });
 /* ---- moments */
 const mom = x => rule("atMoment", x), GOT = { uuid: "HB.fx", name: "HB Got" };
 const FX = new Map(), old = globalThis.fromUuid, oldS = globalThis.fromUuidSync, fxItem = i => FX.get(i) ?? FX.set(i, H.effect(`HB#${i}#`, [])).get(i);

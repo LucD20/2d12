@@ -350,7 +350,7 @@ export function valuesFor(famKey, { roles = null } = {}) {
   if (F.values === "closed") return F.closed.map(v => [v, cap(v)]);
   const t = slugTable(F.values);
   const list = t ? [...t.label.entries()].map(([s, l]) => [s, String(l).replace(/\s*\[[^\]]*\]\s*/g, " ").trim()]) : [];
-  return F.values === "condition" ? [["any", "Any condition"], ...list] : list;   // v0.0.863 (E2): X:condition:any
+  return F.any ? [["any", F.any], ...list] : list;   // v0.0.863 (E2): X:condition:any; v0.1.40: the family says so
 }
 const ROLE_WORDS = { origin: "its origin", aim: "the creature it is aimed at", self: "them", target: "the target", user: "the creature" };
 /** The words "+ Add" says before a value is picked ("has a trait…"), and the number words of a comparison. */

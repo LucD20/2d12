@@ -32,6 +32,9 @@ check("after Lay a Hex: a hex, and Hold the Hex can extend it", hexed.fx.length 
 check("Frays of Sleep after it deals damage first: its damage row carries [Witch], its AP and its user", frays.dmg?.name === "Frays of Sleep" && frays.dmg.traits.includes("witch") && frays.dmg.ap === 2 && frays.dmg.originUuid === frays.w.uuid, { n: frays.dmg?.name, t: frays.dmg?.traits, ap: frays.dmg?.ap });
 check("Hexing Stare, a [Witch] spell of its own: Riled is a hex", stare.fx.length === 1 && stare.fx[0].hex && stare.fx[0].ext, stare.fx);
 
+const BO = await K.mod("bonus"), mn = K.item("Mind Needle", "actions"), feeds = (w, t) => BO.collectBonuses(w, [...mn.system.traits], 2, { target: t, version: mn.system.versions[0] }).some(b => b.effect === "Feed on Misery");
+check("v0.1.40: Feed on Misery reads that cause: a hex, or a spell after Lay a Hex; not Crooked Step alone, nor another Witch's hex", feeds(stare.w, stare.t) && feeds(hexed.w, hexed.t) && !feeds(plain.w, plain.t) && !feeds(plain.w, stare.t), [feeds(stare.w, stare.t), feeds(hexed.w, hexed.t), feeds(plain.w, plain.t), feeds(plain.w, stare.t)]);
+
 console.log("--- Your roll, every character's cards");
 for (const n of ["Aveline", "Durgan", "Kaela", "Ragde", "Sylwen", "Thaugrim", "Tirza", "Tobin"]) {
   const a = K.actor(`${n} (level 1)`), struck = [];

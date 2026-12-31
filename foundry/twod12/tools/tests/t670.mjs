@@ -40,15 +40,15 @@ check("the origin is Bloodied: -1", ward(a) === -1 && ward(b) === 0, [ward(a), w
 b.system.bloodied = false; clear(a); clear(b);
 
 console.log("--- every rule and now term the check accepts, read by every reader of it");
-const TERMS = ["self:material:none", "self:resists:fire", "self:armor:none", "self:solid-ground", "self:engaged", "self:negative-effect", "self:effect:hb-x", "self:condition:prone", { atLeast: ["self:guard", 1] }, { atLeast: ["self:escalation", 1] },
-  "self:own-turn", "self:bloodied", "origin:material:none", "origin:resists:fire", "origin:engaged", "origin:bloodied", "origin:negative-effect", "self:sees:origin"];
+const TERMS = ["self:material:none", "self:resists:fire", "self:armor:none", "self:solid-ground", "self:engaged", "self:negative-effect:any", "self:effect:hb-x", "self:condition:prone", { atLeast: ["self:guard", 1] }, { atLeast: ["self:escalation", 1] },
+  "self:own-turn", "self:bloodied", "origin:material:none", "origin:resists:fire", "origin:engaged", "origin:bloodied", "origin:negative-effect:any", "self:sees:origin"];
 const RULES = [{ ruleType: "stats", stat: "speed", amount: 1, countsAs: "bonus" }, { ruleType: "stats", stat: "defense", defense: "ward", amount: 1, countsAs: "bonus" }, { ruleType: "stats", stat: "resistance", subtype: "Fi", amount: 2 },
   { ruleType: "stats", stat: "material", material: "plate" }, { ruleType: "stats", stat: "coverGiven", coverLevel: "high" }, { ruleType: "limits", allTerrainDifficult: true }, { ruleType: "senses", sight: "cantSee" },
   { ruleType: "changesAction", what: "weaponProperty", weapons: "all", gainsOrLoses: "gains", property: "long" }, { ruleType: "aura", size: "2", inside: [{ row: "difficultTerrain", affects: "everyone" }] },
   { ruleType: "coreBehavior", behavior: "lowPosture" }, { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 } }];
 const read = c => {
   S.applySpeedMods(c, 6); D.defenseBonus(c, "ward", new Set()); RQ.materialOf(c); RQ.resistsOf(c, "fire");
-  const v = RQ.creatureView(c, { bearer: c }); for (const k of ["bloodied", "negativeEffect", "guard", "escalation", "armor", "material", "solidGround", "engaged", "ownTurn"]) void v[k];
+  const v = RQ.creatureView(c, { bearer: c }); for (const k of ["bloodied", "guard", "escalation", "armor", "material", "solidGround", "engaged", "ownTurn"]) void v[k]; v.negativeEffect("any");
   for (const t of Object.keys(R.TYPES)) RQ.rulesOfType(c, t);
 };
 const on = (id, origin, r) => ({ id, name: "HB Loop", origin: origin.uuid, disabled: false, statuses: new Set(), flags: { twod12: { rules: [R.normRule(r)], ends: {}, slug: "hb-loop", effectUuid: "Item.hbloop" } }, getFlag(s, k) { return this.flags[s]?.[k]; } });

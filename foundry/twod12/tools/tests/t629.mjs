@@ -45,12 +45,16 @@ aveline.flags.twod12.startMastery = { [jt.id]: ["Dirk", "Buckler"] };
 check("both: said", sm(jt.id).chosen === "Dirk and Buckler");
 
 console.log("--- 3. negative-effect");
-const neg = a => RQ.creatureView(a).negativeEffect, put = (a, name, pack, over = {}) => FX.createEffect(a, K.item(name, pack), O(th), over);
+const neg = a => RQ.creatureView(a).negativeEffect("any"), put = (a, name, pack, over = {}) => FX.createEffect(a, K.item(name, pack), O(th), over);
 check("nothing on it: no", !neg(gob));
 await put(gob, "Empowered", "conditions"); await put(gob, "Quickened", "conditions", { value: 1 });
 check("Empowered and Quickened: no", !neg(gob), [...gob.effects].map(e => e.name));
 await put(gob, "Crooked Step", "effects");
 check("Crooked Step's curse (marked): yes", neg(gob), [...gob.effects].map(e => [e.name, e.flags.twod12.source?.negative]));
+// v0.1.40: whose it is, in an area's row about its origin: the row is on through the same reader the Zones and Auras use (insideFor)
+{ const own = K.actor("Tirza (level 1)"), row = w => [{ row: "difficultTerrain", when: [`origin:negative-effect:${w}`] }], on = w => FR.insideFor(row(w), null, own.uuid).length;
+  await FX.createEffect(own, K.item("Crooked Step", "effects"), { ...FX.originInfo(own.uuid), cause: { actionName: "Crooked Step", tier: 1, ap: 2, traits: ["spell", "witch"] } }, {});
+  check("an area's row about its origin: any and [Witch] hold, [Paladin] doesn't", on("any") === 1 && on("witch") === 1 && on("paladin") === 0, [on("any"), on("witch"), on("paladin")]); }
 const kc = K.actor("Kaela (level 1)"); K.place(kc, 6, 0);
 await put(kc, "Vulnerable", "conditions", { value: 2 });
 check("Vulnerable 2: yes", neg(kc));
