@@ -38,7 +38,7 @@ const L = (key, kw, title, o = {}) => ({ key, kw, title, paths: o.paths ?? [key]
 /** The default each part, ending and optional key gets when it is added (the editor's "+ Add"). */
 export const PART_NEW = {
   boonsAndBanes: () => ({ boons: 1 }), empowered: () => ({ amount: 1 }), extraDamage: () => [{ dice: "1d4", pool: "B", tiers: [1, 2, 3] }], lessDamage: () => ({ dice: "1d6" }), ignores: () => ({ lowCover: true }),
-  raisesOwnCover: () => true, flanksWithAnyAlly: () => true, ignoresGuard: () => "all", showsNote: () => ({ title: "", text: "" }),
+  raisesOwnCover: () => true, flanksWithAnyAlly: () => true, ignoresGuard: () => "all",
   blocksActions: () => true, cantReactToOrigin: () => true, cantWillinglyMove: () => true, movement: () => ({ direction: "closerToOrigin", is: "difficultTerrain" }), movementMode: () => ({ mode: "climb", is: "native" }),
   allTerrainDifficult: () => true, ignoresDifficultTerrain: () => true, passesThroughCreatures: () => true, creaturesNotDifficultTerrain: () => true,
   movementTriggersNoReactions: () => true, actionsTriggerNoReactions: () => true, cantUseConsumables: () => true, chosenWhenApplied: () => true, firstSquareOnly: () => true, spaceBlocksEnemies: () => true,
@@ -51,7 +51,6 @@ export const PART_NEW = {
   // the endings (final-spec 2.2, Ends)
   duration: () => ({ until: "rounds", rounds: 1 }), save: () => ({ attribute: "betterOfBodyInstinct", dc: 13, rolled: "endOfTurn", onTier2: "ends" }), originBecomes: () => ["down"],
   theyUseAction: () => true, theyRoll: () => true, theyLeaveSquare: () => true, originStopsThreatening: () => true, theyGainHigherGuard: () => true, answeredActionOver: () => true,
-  originSustains: () => ({ ap: 1 }),
   someoneEndsIt: () => ({ who: "origin", ap: 1 }), originPlacesAgain: () => true
 };
 const theirs = r => (r.whoseRolls ?? "theirs") === "theirs", notSaves = r => r.whoseRolls !== "savesAgainstThem";
@@ -83,7 +82,6 @@ export const TYPE_LINES = {
     L("flanksWithAnyAlly", "does", "Flanks with any ally", { applies: theirs, words: () => "flanks with any ally who threatens the target" }),
     L("extraDamage", "adds", "Extra damage", { applies: r => notSaves(r) || r.extraDamage, words: r => R.partSummary(r, "extraDamage") }),
     L("lessDamage", "does", "Less damage", { applies: theirs, words: r => R.partSummary(r, "lessDamage") }),   // v0.0.864 (E6)
-    L("showsNote", "shows", "Shows a note", { applies: r => notSaves(r) || r.showsNote, words: r => `the note “${r.showsNote?.title || "…"}”` }),
     L("oncePer", "limit", "Once a round", { applies: r => (notSaves(r) && !r.nextRollOnly) || r.oncePer, words: () => "once a round" }),
     L("oneTarget", "to", "Only one target takes it", { applies: r => !!r.extraDamage && r.oncePer === "round" && r.whoseRolls === "theirs", seed: () => ({ oneTarget: true }), words: () => "one of the Action's targets takes the extra damage: its user picks which" }),   // v0.1.43
     L("nextRollOnly", "limit", "On the next roll only", { applies: r => (notSaves(r) && !r.oncePer) || r.nextRollOnly, words: () => "on the next roll only, then it is spent" })

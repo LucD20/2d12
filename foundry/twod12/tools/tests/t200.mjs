@@ -25,7 +25,7 @@ const { MADE_UP_CARDS } = await import("./_made-up-cards.mjs");
 const cards = f => MADE_UP_CARDS[f] ?? JSON.parse(fs.readFileSync(ROOT + "../../book/cards/" + f, "utf8")).cards;
 const di = CG.cardSystem(cards("paladin").find(c => c.name === "Test Card 34"), x => x), cg = CG.cardSystem(cards("paladin").find(c => c.name === "Test Card 25"), x => x);
 console.log("Test Card 34 (an old card: no trigger since v0.0.771):", JSON.stringify(di.trigger ?? null), "| distance:", JSON.stringify(di.distance ?? ""), "| targets:", di.targets, "| after:", di.versions[0].after, "| no button in the text:", !di.versions[0].effects.includes("@Guard"));
-console.log("Consecrated Ground: rounds", cg.areaCfg.rounds, "/", cg.versions[1].areaRounds, "| the zone effect on both:", cg.versions.every(v => v.fx.all[0]?.uuid === "{{fx:Consecrated Ground}}"));
+console.log("Consecrated Ground: rounds", cg.areaCfg.rounds, "/", cg.versions[1].fx.all[0]?.duration?.rounds, "| the zone effect on both:", cg.versions.every(v => v.fx.all[0]?.uuid === "{{fx:Consecrated Ground}}"));
 const rs = CG.cardSystem(cards("archer").find(c => c.name === "Test Card 102"), x => x), cs = CG.cardSystem(cards("archer").find(c => c.name === "Test Card 27"), x => x);
 console.log("Test Card 102: no Use button, an effect per version:", rs.versions.every(v => !v.effects.includes("@Use") && v.fx.all.length === 1), "| Test Card 27:", !cs.versions[0].effects.includes("@Use"), cs.versions[0].fx.all[0]?.uuid);
 const act = src("module/actions.mjs"), dmg = src("module/damage.mjs"), cf = src("module/config.mjs");

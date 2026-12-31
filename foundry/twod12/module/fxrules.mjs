@@ -415,7 +415,6 @@ const NORMALIZE = {
     if (x.ignoresGuard === undefined || x.ignoresGuard === null || x.ignoresGuard === false || x.ignoresGuard === "") delete x.ignoresGuard;
     else if (x.ignoresGuard === true || String(x.ignoresGuard).trim().toLowerCase() === "all") x.ignoresGuard = "all";
     else { const n = clamp(x.ignoresGuard, 0, 99); if (n) x.ignoresGuard = n; else delete x.ignoresGuard; }
-    part(x, "showsNote", n => ({ title: String(n.title ?? ""), text: String(n.text ?? "") }));
   },
   stats(x) {
     x.stat = oneOf(x.stat, ["defense", "speed", "guard", "rally", "attributes", "frequencyUses", "resistance", "weakness", "immunity", "surgeStart", "overcastRank", "sizeRank", "material", "coverGiven"], "defense");   // v0.0.772 (P2, X2): surgeStart, the Surge an encounter starts with
@@ -635,8 +634,6 @@ export function normEnds(e = {}) {
   if (x.theyRoll === true) o.theyRoll = true;
   else if (isObj(x.theyRoll)) { o.theyRoll = filt(x.theyRoll); if (!Object.keys(o.theyRoll).length) o.theyRoll = true; }
   for (const k of ["theyLeaveSquare", "originStopsThreatening", "theyGainHigherGuard", "originPlacesAgain", "answeredActionOver"]) if (x[k]) o[k] = true;
-  // v0.0.939 (book, Chapter 10, Held Magic: [Sustained]): on each of its origin's turns after the one it began in, once, that many AP make it last 1 more round (sustain.mjs)
-  if (isObj(x.originSustains) || x.originSustains === true) o.originSustains = { ap: clamp(x.originSustains.ap ?? 1, 1, 4) };
   if (isObj(x.someoneEndsIt)) o.someoneEndsIt = { who: x.someoneEndsIt.who === "originOrCreatureInReach" ? "originOrCreatureInReach" : "origin", ap: clamp(x.someoneEndsIt.ap ?? 1, 0, 3) };
   return o;
 }
@@ -750,7 +747,6 @@ function payload(r, withDmg = true) {
   if (theirs && r.lessDamage) p.push(`deal ${formulaWords(r.lessDamage.dice)} less damage (not below 0)`);   // v0.0.864 (E6)
   if (!theirs && r.ignores?.oneCoverLevel) p.push("ignore one level of their Cover");
   if (!theirs && r.ignores?.flankingBoon) p.push("gain no Boon from flanking");   // v0.0.863 (E3): read on the bearer (automation.mjs coverLoweredOn)
-  if (r.showsNote?.title) p.push(`show the note ⟦a:${r.showsNote.title}⟧`);
   if (withDmg && (r.extraDamage ?? []).some(d => String(d.dice).trim())) p.push(`an extra ${andJoin(r.extraDamage.map(dmgPhrase).filter(Boolean))}`);
   return p.filter(x => !/^\(/.test(x)).length ? p.reduce((a, x) => (/^\(/.test(x) && a.length ? [...a.slice(0, -1), `${a.at(-1)} ${x}`] : [...a, x]), []) : [];
 }
@@ -1239,7 +1235,6 @@ export function partSummary(rIn, key) {
   if (r[key] === undefined) return "off";
   if (key === "lessDamage") return `${formulaWords(r.lessDamage.dice)} less damage`;   // v0.0.864 (E6)
   if (key === "extraDamage") return r.extraDamage.map(d => `+${formulaWords(d.dice).replace(/the origin's /g, "")}${d.asAction ? " (the Action's)" : d.subtype ? ` ${SUB(d.subtype)}` : ""}`).join(", ");
-  if (key === "showsNote") return r.showsNote.title || "(no title)";
   const only = { ruleType: "rolls", whoseRolls: "theirs", [key]: r[key] };
   const t = andJoin(payload(only, false).map(plainText));
   return (key === "ignores" ? t.replace(/^ignore /, "") : t) || "(nothing yet)";
@@ -1278,11 +1273,8 @@ export function endsSummaries(eIn, ctx = {}) {
   if (e.originStopsThreatening) out.originStopsThreatening = `not threatened by ${ORIGIN(ctx)}`;
   if (e.theyGainHigherGuard) out.theyGainHigherGuard = "higher Guard";
   if (e.answeredActionOver) out.answeredActionOver = "that Action is over";
-  if (e.originSustains) out.originSustains = `${e.originSustains.ap} AP a round`;
   return out;
 }
-/** v0.0.939: "On each of their turns, Nari can pay 1 AP to make it last 1 more round." */
-const sustainSaid = (e, who) => `On each of their turns, ${who} can pay ${e.originSustains.ap} AP to make it last 1 more round.`;
 /** "Lasts 1 round, or until an Appeal Save (DC 13) at the end of their turn ends it, or until Ogre Chieftain goes Down." Nothing: "Lasts until removed." */
 export function endsSentence(eIn, ctx = {}) {
   const e = normEnds(eIn), x = [], d = e.duration;
@@ -1298,9 +1290,8 @@ export function endsSentence(eIn, ctx = {}) {
   if (e.originStopsThreatening) x.push(`until ${ORIGIN(ctx)} no longer threatens them`);
   if (e.theyGainHigherGuard) x.push("until they gain a higher Guard");
   if (e.answeredActionOver) x.push("until the Action it answered is over");   // v0.1.34
-  const held = e.originSustains ? ` ${sustainSaid(e, ORIGIN(ctx))}` : "";
-  if (!x.length) return `Lasts until removed.${held}`;
-  return `Lasts ${x.join(", or ")}.${held}`;
+  if (!x.length) return "Lasts until removed.";
+  return `Lasts ${x.join(", or ")}.`;
 }
 
 /* ------------------------------------------------------------------ a Zone's and an Aura's rows (final-spec 2.2, a row) */
@@ -1470,7 +1461,7 @@ export function zoneEndsSentence(eIn, ctx = {}) {
   if (e.originBecomes) x.push(`until ${o} ${orJoin(e.originBecomes.map(s => ORIGIN_STATE_W[s] ?? s))}`);
   if (e.someoneEndsIt) x.push(`until ${o}${e.someoneEndsIt.who === "originOrCreatureInReach" ? " (or a creature within Reach of it)" : ""} ends it with an Action (${e.someoneEndsIt.ap} AP)`);
   if (e.originPlacesAgain) x.push(`until ${o} places it again`);
-  return `${x.length ? `Lasts ${x.join(", or ")}.` : "Lasts until removed."}${e.originSustains ? ` ${sustainSaid(e, o)}` : ""}`;
+  return x.length ? `Lasts ${x.join(", or ")}.` : "Lasts until removed.";
 }
 /** The squares of the preview (Set here): a (2·k+1)² grid around the center. Returns { n, cells: Set("x,y"), N }. */
 export function previewCells(shape, size, k = 5) {
@@ -1530,7 +1521,7 @@ export function masteryPick(r, mark = true) {
 export const TYPES = {
   rolls: {
     heads: ["whoseRolls"],
-    parts: { boonsAndBanes: p("R1", "effects"), empowered: p("R1", "effects"), extraDamage: p("R2", "bonus actionrows"), lessDamage: p("R2", "bonus"), ignores: p("R1", "automation"), raisesOwnCover: p("S", "automation"), flanksWithAnyAlly: p("R1", "flanking"), ignoresGuard: p("R2", "bonus ccdamage"), showsNote: p("R1", "effects") },
+    parts: { boonsAndBanes: p("R1", "effects"), empowered: p("R1", "effects"), extraDamage: p("R2", "bonus actionrows"), lessDamage: p("R2", "bonus"), ignores: p("R1", "automation"), raisesOwnCover: p("S", "automation"), flanksWithAnyAlly: p("R1", "flanking"), ignoresGuard: p("R2", "bonus ccdamage") },
     keys: { oncePer: "effects bonus", oneTarget: "bonus", nextRollOnly: "rulequery effects" },
     sentence(r, ctx, { nm, esc0, gc }) {
       const pl = payload(r);
@@ -1909,8 +1900,8 @@ export function rulePoints(rIn) {
 
 /** The endings, in the order they are listed and offered: [key, "+ Add" words]. A Zone has its own four (no bearer: no Save, no Action of its own). */
 export const ENDS_LIST = [["duration", "After a time"], ["save", "A Save / Shake Off"], ["originBecomes", "Its origin goes Down (or another state)"], ["theyUseAction", "They use an Action"],
-  ["theyRoll", "They roll"], ["theyLeaveSquare", "They leave their square"], ["originStopsThreatening", "Its origin stops threatening them"], ["theyGainHigherGuard", "They gain a higher Guard"], ["answeredActionOver", "The Action it answered is over (a Reaction's Effect)"], ["originSustains", "Its origin can pay AP to hold it (Sustained)"]];
-export const ZONE_ENDS_LIST = [["duration", "After a time"], ["originBecomes", "Its origin goes Down (or another state)"], ["someoneEndsIt", "Someone ends it with an Action"], ["originPlacesAgain", "Its origin places it again"], ["originSustains", "Its origin can pay AP to hold it (Sustained)"]];
+  ["theyRoll", "They roll"], ["theyLeaveSquare", "They leave their square"], ["originStopsThreatening", "Its origin stops threatening them"], ["theyGainHigherGuard", "They gain a higher Guard"], ["answeredActionOver", "The Action it answered is over (a Reaction's Effect)"]];
+export const ZONE_ENDS_LIST = [["duration", "After a time"], ["originBecomes", "Its origin goes Down (or another state)"], ["someoneEndsIt", "Someone ends it with an Action"], ["originPlacesAgain", "Its origin places it again"]];
 /** The endings that have a `when` of their own, and the point it is read at (fxrules itemIssues). */
 export const ENDS_WHEN = { theyUseAction: "U2", theyRoll: "R2" };
 
@@ -1926,7 +1917,7 @@ const ONLY_MOVES = { "action:name": ["advance", "charge"], "action:trait": ["mov
 const AT_ROLL = { me: "target", no: [...OWN_ROLL, "action:targets", "+action:stretch"] };   // v0.1.47: a Defense and a card's line are read before a stretch is chosen
 const ROLL_READS = {
   theirs: { boonsAndBanes: [], empowered: OWN_ROLL, extraDamage: OWN_ROLL, lessDamage: OWN_ROLL, ignoresGuard: OWN_ROLL,
-    ignores: [...OWN_ROLL, "action:ap"], ignoresConditions: ["source:*"], flanksWithAnyAlly: [...OWN_ROLL, "action:ap"], raisesOwnCover: [], showsNote: { no: ["target:*", "user:is:origin", "user:is:aim", "source:*", "weapon:*", "-action:trait", "action:*", "roll:save", "roll:check", "roll:skill", "roll:critical", "-roll:attribute"], only: { "action:trait": ["body", "mind", "appeal", "instinct"] }, why: { "": 'a note asks only the Attribute ("roll:attribute:body")' } } },
+    ignores: [...OWN_ROLL, "action:ap"], ignoresConditions: ["source:*"], flanksWithAnyAlly: [...OWN_ROLL, "action:ap"], raisesOwnCover: [] },
   againstThem: { boonsAndBanes: ["+source:*", "+roll:save"], extraDamage: [...OWN_ROLL, "user:hears"], ignores: [...OWN_ROLL, "action:ap", "action:targets"] },
   savesAgainstThem: { boonsAndBanes: ["target:*", "+source:*", "+roll:save", "+roll:check", "+roll:skill"] }   // v0.1.37: read once, as the Action is used (effects.mjs savesAgainst)
 };
@@ -2146,11 +2137,8 @@ function rollIssues(r) {
   if (r.oncePer === "round" && loose(ONCE_ROUND).length) out.push(`${loose(ONCE_ROUND).length < parts.length ? "warning: " : ""}"oncePer" isn't read for ${said(loose(ONCE_ROUND))}`);
   if (r.oneTarget && loose(["extraDamage"]).length) out.push(`warning: "oneTarget" is read for "extraDamage" alone, not ${said(loose(["extraDamage"]))}`);   // v0.1.43
   if (r.nextRollOnly && parts.length && loose(SPENDS).length === parts.length) out.push(`nothing spends "nextRollOnly" with ${said(parts)} alone`);
-  if (parts.includes("showsNote") && !namesAttribute(r.when)) out.push('a note is shown on no roll until it names an Attribute: add a term ("roll:attribute:body")');   // effects.mjs notesFor
   return out;
 }
-/** effects.mjs notesFor (namedSlugs): the Attributes a note is shown on are the ones its `when` names: a term, or one inside an or / and. */
-const namesAttribute = when => (Array.isArray(when) ? when : []).some(t => (typeof t === "string" ? /^(?:action:trait|roll:attribute):./.test(t) : isObj(t) && (namesAttribute(t.or) || namesAttribute(t.and))));
 const DOES_ALL = new Set(Object.values(MOMENT_PAIRS).flat());
 /** v0.1.3 (M7, R15, C19): a moment that never does what its rule says (MOMENT_PAIRS). */
 function momentIssues(r) {
@@ -2265,7 +2253,7 @@ export function itemIssueList(sys, ctx = {}) {
     if (!w.some(t => typeof t === "string" && famOf(t) === "action:name")) add(`rule:${i}`, ['"action:stretch" is a number on one card: its when says which ("action:name:...")']);
     else if (ctx.host === "action") for (const n of asked) if (!sys.overcast?.stretches?.[Number(n) - 1]) add(`rule:${i}`, [`the card has no Overcast stretch ${n}`]);
     if (isObj(r.ignores) && [...(sys.traits ?? [])].includes("save")) add(`rule:${i}`, ["a [Save] Action's Cover isn't read with its stretches"]);
-    const more = [...["empowered", "flanksWithAnyAlly", "showsNote"].filter(k => !blank(r[k])), ...Object.keys(isObj(r.ignores) ? r.ignores : {}).filter(k => !blank(r.ignores[k]) && !["lowCover", "mediumCover", "highCover", "oneCoverLevel"].includes(k))];
+    const more = [...["empowered", "flanksWithAnyAlly"].filter(k => !blank(r[k])), ...Object.keys(isObj(r.ignores) ? r.ignores : {}).filter(k => !blank(r.ignores[k]) && !["lowCover", "mediumCover", "highCover", "oneCoverLevel"].includes(k))];
     if (more.length) add(`rule:${i}`, [`warning: cancelling the stretch doesn't take back ${more.map(k => `"${k}"`).join(" and ")} once the roll window is closed`]);
   });
   for (const [i, text] of [...chipWhenIssues(sys), ...fxEntryIssues(sys)]) add(`version:${i}`, [text]);

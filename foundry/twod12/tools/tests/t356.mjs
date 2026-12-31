@@ -78,7 +78,7 @@ console.log("--- 1. rulequery.mjs across all 8 hosts & host gating");
   console.log("effectPolarity buff/debuff/neutral:",
     RQ.effectPolarity(mkAE("p1", "Buff", [{ ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 } }])),
     RQ.effectPolarity(mkAE("p2", "Debuff", [{ ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { banes: 1 } }])),
-    RQ.effectPolarity(mkAE("p3", "Note", [{ ruleType: "rolls", whoseRolls: "theirs", showsNote: { title: "Info", text: "x" } }])));
+    RQ.effectPolarity(mkAE("p3", "Neither", [{ ruleType: "rolls", whoseRolls: "theirs" }])));
   console.log("spendableIds:", JSON.stringify(RQ.spendableIds([FR.normRule({ id: "s1", ruleType: "rolls", whoseRolls: "theirs", nextRollOnly: true, boonsAndBanes: { boons: 1 } }), FR.normRule({ id: "s2", ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 } })])));
   console.log("grantsFromRules:", JSON.stringify(RQ.grantsFromRules([FR.normRule({ ruleType: "grants", action: { name: "Weapon Attack" }, actionAs: "uses", useCount: 2, apCost: 1, boonsAndBanes: { boons: 1 }, distinctTargets: true })]).map(g => ({ spec: g.spec, count: g.count, ap: g.ap, boons: g.boons, distinct: g.distinct }))));
 }

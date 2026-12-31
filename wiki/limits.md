@@ -9,7 +9,7 @@ These need the GM's hand, or a new option in the system:
 - changing the damage type of an Action;
 - a new trait, damage type or weapon property.
 
-Write what is left under **Done by hand**. An Effect with **Shows a note** can remind the player at the right roll.
+Write what is left under **Done by hand**. The card shows it.
 
 ---
 

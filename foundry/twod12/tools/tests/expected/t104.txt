@@ -18,7 +18,7 @@ the form's own fields go to the temporary item: true | Exhausted opens it: true 
 Exhausted keeps its name and picture: true | gets the bane: 1
 Lasts changed from 2 rounds to EoT: {"until":"endOfTurn","rounds":1}
 --- v0.0.115: an applied effect rebuilds its source from its flags
-rolls 1/0 E1 when=["action:trait:melee",{"not":"action:trait:ranged"}] | rolls 1d6 M Ho 3 | rolls Careful ["roll:attribute:body"] | stats setTo floor(speed/2)
+rolls 1/0 E1 when=["action:trait:melee",{"not":"action:trait:ranged"}] | rolls 1d6 M Ho 3 | stats setTo floor(speed/2)
 ends: {"until":"rounds","rounds":3} {"when":["action:trait:power"]}
 round trip: rules ["action:trait:melee",{"not":"action:trait:ranged"}] | duration unchanged: true
 Exhausted with nothing stored: {"rules":[],"hasValue":false}

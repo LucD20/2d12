@@ -42,6 +42,9 @@ globalThis.fromUuidSync = () => null;
 const { zoneOf } = await import(ROOTURL + "module/zone.mjs");
 const zn = await zoneOf([{ fx: { all: [{ uuid: "B" }, { uuid: "Z" }] } }]);
 console.log("a Zone among a Version's Effects:", zn?.zone?.name, [...(zn?.uuids ?? [])].join(","));
+// v0.1.67: a Version's own rounds for the area are the duration it gives its Zone (areaRounds is gone); an Effect on creatures says nothing about the area
+const len = async all => { const z = await zoneOf([{ fx: { all } }]); return `${z?.rounds}/${z?.zone?.ends?.duration?.rounds ?? "none"}`; };
+console.log("the area's rounds, given by the Version / in its Ends:", await len([{ uuid: "Z", duration: { until: "rounds", rounds: 5 } }]), "|", await len([{ uuid: "Z" }]), "|", await len([{ uuid: "B", duration: { until: "rounds", rounds: 4 } }, { uuid: "Z" }]), "|", await len([{ uuid: "Z", duration: { until: "endOfEncounter" } }]));
 // v0.0.330 (Lucas: double-click a Zone to edit its Effect; a test Action whose area deals damage): an edit reaches a placed Zone (its rows, Ends,
 // colors; its squares, origin, Action's Area and given rounds stay); the test Action places the test Zone.
 const { zoneEdited } = await import(ROOTURL + "module/areafx.mjs");

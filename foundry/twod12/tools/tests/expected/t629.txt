@@ -24,8 +24,7 @@ ok   every shipped Effect whose rules hurt its bearer is marked
 --- 4. a card line and the weapon
 ok   Steady Draw: a bow yes, a Dirk (thrown) no, no weapon no, the card with no weapon known yes
 --- 5. [Sustained]
-ok   the end keeps 1 AP, and its words
-ok   held: by the Action's [Sustained] trait or by the Effect's Ends; another spell's isn't
+ok   held: by the Action's [Sustained] trait; another spell's isn't
 ok   another caster's isn't
 ok   the turn it was cast in: not yet; the next: yes; once paid: not twice
 ok   at the end of the caster's next turn it is asked, and its count waits
@@ -38,4 +37,4 @@ ok   its caster becomes Bloodied: it ends
 ok   rank 1: nothing; rank 2: counts as 3; Earth isn't raised
 ok   one stretch more, and never a spell above the rank
 ok   Heat Haze twice an encounter, no other Encounter Action
-VERDICT auto-pass (34 ok, 0 failed, 0 for Lucas's eyes)
+VERDICT auto-pass (33 ok, 0 failed, 0 for Lucas's eyes)

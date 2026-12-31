@@ -151,7 +151,6 @@ export function versionData(c, v, resolve = s => s) {
   for (const [a, b] of v.foundry?.sub ?? []) { if (out.critical) out.critical = out.critical.split(a).join(resolve(b)); for (const k of Object.keys(out.stateLines ?? {})) out.stateLines[k] = out.stateLines[k].split(a).join(resolve(b)); }
   if (v.extraLines?.length) out.extraLines = v.extraLines.map(l => ({ label: l.label, text: faceText(l.text) }));
   if (v.foundry?.areaSize) out.areaSize = v.foundry.areaSize;
-  if (v.foundry?.areaRounds) out.areaRounds = v.foundry.areaRounds;
   if (v.foundry?.noArea) out.noArea = true;
   if (v.foundry?.noFrequency) out.noFrequency = true;   // v0.0.872: a Version that doesn't count toward the Action's Frequency (Heat Haze's 0 AP toggle)   // v0.0.870 (Lucas, 2026-12-19: "Add it"): a Version that places no Area and acts on its user (Heat Haze's 0 AP)   // v0.0.261 (Consecrated Ground): this version's rounds for the kept area
   // v0.0.426 (the audit: Rescue's Reposition 2 was held within the Paladin's Reach; book, Chapter 3: "Your Reach and the creature's Size don't limit

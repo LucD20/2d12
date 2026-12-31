@@ -139,15 +139,13 @@ export function checkRollHtml(st, rst = checkState(st)) {
   const vs = st.vs?.names ? `<div class="rdc-l"><b>Against</b><span>${esc(st.vs.names)}: ${st.vs.count > 1 ? (st.vs.each ? `each one's ${esc(vsA)} DC` : `the highest ${esc(vsA)} DC`) : `${esc(vsA)} DC`}${st.vs.banes ? `, 1 Bane per creature past the first` : ""}</span></div>` : "";
   const tiers = st.tiers && [1, 2, 3].some(n => String(st.tiers[`t${n}`] ?? "").trim()) ? `<div class="rdc-tiers">${[1, 2, 3].map(n => `<div class="rdc-l rdc-tier t${n}"><b>Tier ${n}</b><span>${highlightText(esc(saveTierWords(st.tiers[`t${n}`])))}</span></div>`).join("")}</div>` : "";
   const card = `<div class="rd-card${vs || tiers ? "" : " bare"}"><div class="rdc-head${wash(st.attrKey)}"><h1 class="rd-name">${esc(st.heading || st.title || "")}</h1>${who}</div>${vs}${tiers}</div>`;
-  // "The roll": the fixed row, a line a source (Effects, what the roll was asked with), the notices, the notes
+  // "The roll": the fixed row, a line a source (Effects, what the roll was asked with), the notices
   const all = RD.chipsOf(inp, rst, "shared"), less = RD.lessOf(all, rst), k = RD.creatureCalc(inp, rst, "none");
-  const notes = (st.notes ?? []).map((n, i) => ({ id: `cknote:${i}`, state: "note", amount: "Note", cls: "", name: n.title, where: n.title !== n.name && n.name ? n.name : "", lasts: "", text: n.text ?? "" }));
   const notices = (st.notices ?? []).map((n, i) => ({ id: `ckinfo:${i}`, state: "fixed", amount: "", cls: "", name: n.text, where: "", lasts: "", text: n.why ?? "" }));
-  const lines = [...all.filter(c => !c.manual).map(c => ({ ...RD.lineOf(c, rst, less), more: !!rst.more?.[c.id] })), ...notices, ...notes.map(l => ({ ...l, more: !!rst.more?.[l.id] }))];
+  const lines = [...all.filter(c => !c.manual).map(c => ({ ...RD.lineOf(c, rst, less), more: !!rst.more?.[c.id] })), ...notices];
   const open = !rst.fold?.["ck:roll"];
   const dice = k.cancel || !k.state ? "2d12" : "3d12";
-  const fold = `${RD.bbShort(k)}${notes.length ? `, ${notes.length === 1 ? "note" : "notes"}: ${notes.map(n => n.name).join(", ")}` : ""}`;
-  const head = `<button type="button" class="rd-gh" data-act="grp" data-key="ck:roll" aria-expanded="${open}">${RD.rdChevSvg}<b>The roll</b><span class="rd-gd">${esc(open ? `${dice} ${sgnSp(Number(st.baseMod) || 0)} ${attr}` : `· ${fold}`)}</span></button>`;
+  const head = `<button type="button" class="rd-gh" data-act="grp" data-key="ck:roll" aria-expanded="${open}">${RD.rdChevSvg}<b>The roll</b><span class="rd-gd">${esc(open ? `${dice} ${sgnSp(Number(st.baseMod) || 0)} ${attr}` : `· ${RD.bbShort(k)}`)}</span></button>`;
   const body = open ? `${RD.addRowHtml(RD.addRow(rst, "shared", ["boon", "bane", "fav", "doom", "plus", "minus"]))}${lines.map(RD.lineHtml).join("")}` : "";
   const ledger = `<section class="rd-roll rd-ledger"><div class="rd-grp${open ? " open" : ""}">${head}${body}</div></section>`;
   // the result box: the sum row (the DC a field in its last term) and the Tier bar; the bar: the roll mode, Target, what is rolled, Roll
@@ -167,9 +165,8 @@ function splitRollHtml(st, rst, inp, attr) {
   const vsA = TWOD12.attributes?.[st.vs?.attr] ?? attr, live = RD.liveCreatures(inp, rst);
   const card = `<div class="rd-card"><div class="rdc-head${wash(st.attrKey)}"><h1 class="rd-name">${esc(st.heading || st.title || "")}</h1>${who}</div><div class="rdc-l"><b>Against</b><span>${esc(live.map(c => c.name).join(", "))}: each one's ${esc(vsA)} DC</span></div></div>`;
   const all = RD.chipsOf(inp, rst, "shared"), less = RD.lessOf(all, rst), t = RD.tally(all, rst), k = { ...t, ...RD.bbState(t), bbAdd: RD.bbState(t).add };
-  const notes = (st.notes ?? []).map((n, i) => ({ id: `cknote:${i}`, state: "note", amount: "Note", cls: "", name: n.title, where: n.title !== n.name && n.name ? n.name : "", lasts: "", text: n.text ?? "" }));
   const notices = (st.notices ?? []).map((n, i) => ({ id: `ckinfo:${i}`, state: "fixed", amount: "", cls: "", name: n.text, where: "", lasts: "", text: n.why ?? "" }));
-  const lines = [...all.filter(c => !c.manual).map(c => ({ ...RD.lineOf(c, rst, less), more: !!rst.more?.[c.id] })), ...notices, ...notes.map(l => ({ ...l, more: !!rst.more?.[l.id] }))];
+  const lines = [...all.filter(c => !c.manual).map(c => ({ ...RD.lineOf(c, rst, less), more: !!rst.more?.[c.id] })), ...notices];
   const open = !rst.fold?.["ck:roll"], dice = RD.anyThree(inp, rst) ? "3d12" : "2d12";
   const head = `<button type="button" class="rd-gh" data-act="grp" data-key="ck:roll" aria-expanded="${open}">${RD.rdChevSvg}<b>The roll</b><span class="rd-gd">${esc(open ? `${dice} ${sgnSp(Number(st.baseMod) || 0)} ${attr}, on every creature` : `· on every creature: ${RD.bbShort(k)}`)}</span></button>`;
   // mockup B (as the roll dialog's several targets): Favored and Doomed by hand are each creature's, in its own row; "The roll" adds Boons, Banes, +1, −1

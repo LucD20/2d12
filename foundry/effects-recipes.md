@@ -498,12 +498,13 @@ On an Effect.
 ```json
 {
   "where": "onMap",
-  "ends": {"duration":{"until":"rounds","rounds":1},"originSustains":{"ap":1}},
+  "ends": {"duration":{"until":"rounds","rounds":1}},
   "zone": {"area":"setHere","shape":"burst","size":2,"inside":[{"row":"heals","affects":"allies","alsoOrigin":true,"amount":"1d4 + @origin.pow"},{"row":"obscuringTerrain","affects":"enemies","level":"obscured","directions":["in"]}]}
 }
 ```
 
-- Reads: 2 Burst. Allies inside, and the origin, heal 1d4 + the origin's Power Modifier at the start of each of their turns. [OT: Obscured, In] Sight is Obscured for enemies. / Lasts 1 round. On each of their turns, the origin can pay 1 AP to make it last 1 more round.
+- Reads: 2 Burst. Allies inside, and the origin, heal 1d4 + the origin's Power Modifier at the start of each of their turns. [OT: Obscured, In] Sight is Obscured for enemies. / Lasts 1 round.
+- Note: give its Action the [Sustained] trait: its caster can then pay 1 AP on each of their turns to make it last 1 more round.
 
 ## Weapon
 

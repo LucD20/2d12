@@ -99,7 +99,6 @@ export const FIELDS = {
       ["Damage", dmgRow(`extraDamage.${i}`, d, "w")], ["", tog(`extraDamage.${i}.asAction`, d.asAction, "The Action's pool and subtype")], ["On", tiersRow(`extraDamage.${i}.tiers`, d.tiers)],
       ["Then", `${dropped(m, `extraDamage.${i}.effect`, d.effect, "Drop an Effect the target gains (optional)")}${d.text ? `<span class="fr-m">The card adds: ${esc(d.text)}</span>` : ""}${xd.length > 1 ? `<button type="button" class="fr-rm" data-fr="splice" data-f="extraDamage" data-i="${i}">Remove this damage</button>` : ""}`]])}</div>`).join("")
       + `<button type="button" class="fr-addd" data-fr="push" data-f="extraDamage">+ Another damage</button>` + help("Formulas: <code>@origin.pow</code>, <code>[Mod]</code>"); },
-    showsNote: r => grid([["Title", text("showsNote.title", r.showsNote.title ?? "", "Title", "wide")], ["Text", ta("showsNote.text", r.showsNote.text, "Text")]])
   },
   stats: {
     stat: r => seg("stat", r.stat, STATS, "g"),
@@ -259,7 +258,6 @@ const END_FIELDS = {
   originBecomes: e => grid([["Ends when", originStates(e)]]),
   theyUseAction: e => `${has("ends.theyUseAction.lastsThroughIt", !!e.theyUseAction?.lastsThroughIt, "It lasts through that Action (ends when they start another, or their turn ends)")} ${btn("addmenu", "+ Only when…", ' data-ws="ends.theyUseAction"')}`,
   theyRoll: () => btn("addmenu", "+ Only when…", ' data-ws="ends.theyRoll"'),
-  originSustains: e => grid([["Cost", `${step("ends.originSustains.ap", e.originSustains.ap, 1, 4)} <span class="fr-m">AP on its origin's turn, for 1 more round</span>`]]),   // v0.0.939
   someoneEndsIt: e => { const so = e.someoneEndsIt; return grid([["Who", seg("ends.someoneEndsIt.who", so.who, [["origin", "The origin"], ["originOrCreatureInReach", "Anyone within Reach of it"]], "w")], ["Cost", `${step("ends.someoneEndsIt.ap", so.ap, 0, 3)} <span class="fr-m">AP, an Interact</span>`]]); }
 };
 /** The issues (R.itemIssueList) of one part of the item: [{ key, text }], the key after its ":" (an ending's name, a row's place), "" the part itself. */
