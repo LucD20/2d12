@@ -1,0 +1,42 @@
+/* Round 4's page, and the new parts of the drawing. New tokens (they would go to styles/tokens.css and healthshape.mjs MAP_INK): the pale metal of a tally
+   that has reached Grit's full value and the ink on it, the colors of the token's own Unconscious ribbon (healthbar.mjs RIBBON_STYLE). */
+:root, .theme-dark, .theme-light { --hs-nl: #e6e9f0; --hs-nl-on: #1a1c20; }
+twod12-health .hs-nlp { fill: var(--hs-nl); stroke: var(--hs-nl-on); stroke-width: 1; }
+twod12-health .hs-nlo { fill: var(--hs-nl-on); }
+twod12-health .hs-nlb { fill: var(--hs-nl-on); stroke: var(--hs-ink); stroke-width: .8; }
+twod12-health .hs-nll { fill: var(--hs-nl); }
+twod12-health .hs-pt { fill: var(--hs-on); }
+twod12-health text.hs-pt { paint-order: stroke; stroke: var(--hs-ink); stroke-width: 2px; stroke-linejoin: round; }
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; }
+:where(button) { font: inherit; }
+body { background: var(--ui-bg); color: var(--ui-ink); font: 400 15px/1.4 var(--ui-font-body); }
+.pg { width: 1400px; margin: 0 auto; padding: 0 20px 40px; }
+.bar { position: sticky; top: 0; z-index: 90; display: flex; align-items: center; gap: 12px; margin: 0 -20px; padding: 10px 20px; background: var(--ui-bg); border-bottom: 1px solid var(--ui-rule-gold); }
+.pg h1 { margin: 0 auto 0 0; font: 700 23px/1.2 var(--ui-font-display); color: var(--ui-gold); }
+.pg h2 { margin: 26px 0 8px; font: 700 19px/1.25 var(--ui-font-display); color: var(--ui-gold); }
+.pb { height: 32px; margin-left: -1px; padding: 0 12px; border: 1px solid var(--ui-btn-secondary-border); background: var(--ui-btn-secondary-bg); color: var(--ui-ink); font: 600 14px/1 var(--ui-font-body); cursor: pointer; }
+.pb[aria-pressed="true"] { background: var(--ui-btn-primary-bg); border-color: var(--ui-rule-gold); color: var(--ui-btn-primary-ink); }
+.pb:focus-visible { outline: 2px solid var(--ui-gold); outline-offset: 2px; }
+.intro { margin: 12px 0 0; max-width: 980px; }
+.g3 { display: grid; grid-template-columns: 172px repeat(3, minmax(0, 1fr)); gap: 9px 22px; align-items: center; }
+.g3 .hd { align-self: end; font: 700 17px/1.25 var(--ui-font-display); color: var(--ui-gold); }
+.g3 .hd small { display: block; font: 400 14px/1.35 var(--ui-font-body); color: var(--ui-ink); }
+.st { font-weight: 600; line-height: 1.25; } .st small { display: block; font-size: 13.5px; font-weight: 400; color: var(--ui-mute); }
+.tks { display: grid; grid-template-columns: 172px repeat(6, minmax(0, 1fr)); gap: 0; align-items: stretch; }
+.tks > .st { align-self: center; padding-right: 10px; } .tks > .cap { padding: 0 0 4px 8px; font-size: 14px; }
+.map { position: relative; display: flex; align-items: flex-start; justify-content: center; gap: 22px; padding: 12px 6px 32px; background: #7b7a6c; background-image: linear-gradient(#0002 1px, transparent 1px), linear-gradient(90deg, #0002 1px, transparent 1px); background-size: 50px 50px; border-right: 1px solid #0004; border-bottom: 1px solid #0004; }
+.tk { position: relative; flex: none; width: var(--s); height: var(--s); } .tk + .tk { margin-top: 50px; }
+.tk > .art { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 1px solid #1a1510; }
+.tk > .hb { position: absolute; left: -2%; top: 86%; max-width: none; }
+.tk > .rib { position: absolute; left: 50%; top: 70%; transform: translate(-50%, -50%) scale(var(--k)); padding: 0 5px; border: 1.2px solid var(--b); border-radius: 2.5px; background: var(--g); color: var(--c); font: 800 8.8px/13px var(--ui-font-body); letter-spacing: .5px; white-space: nowrap; }
+.big .map { padding-bottom: 60px; }
+.pl > div { display: grid; grid-template-columns: 556px 261px 300px; gap: 0 60px; align-items: start; margin-bottom: 22px; }
+.pl > div > h3 { grid-column: 1 / -1; margin: 0; font: 700 17px/1.25 var(--ui-font-display); color: var(--ui-gold); }
+.cap { margin: 4px 0 8px; font-size: 14px; color: var(--ui-mute); }
+/* the game's pieces out of their windows */
+.pg .blk .twod12.sheet.pcs.ps2 { height: auto; min-height: 0; display: block; overflow: visible; padding: 0; } .pg .blk .twod12-actor.themed { width: auto; min-width: 0; padding: 0; overflow: visible; }
+.pg .hudw.twod12-hud { position: static; display: block; width: 261px; height: auto; min-height: 0; padding: 0; margin: 0; border: 0; background: none; box-shadow: none; transform: none; } .hudw .h3-id { width: 261px; border: 1px solid var(--ui-rule-gold); }
+.trk { width: 300px; } .trk .twod12-ctw { background: var(--ui-bg); }
+.fix { display: grid; grid-template-columns: 172px 300px 239px; gap: 10px 34px; align-items: center; } .fix .cap { margin: 0; }
