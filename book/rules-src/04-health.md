@@ -6,7 +6,7 @@
 Your **Health Pool** is three numbers added together: **Vigor** (your body), **Resolve** (your will to fight) and **Grit** (what keeps you standing when one of the other two runs out). Damage only lowers them.
 
 > [!tbd]
-> Grit, the [[Breaking Point]] and [[NPCs Going Down|NPCs that break]] are on trial.
+> Grit and the [[Breaking Point]] are on trial.
 
 To work them out:
 
@@ -74,7 +74,7 @@ When healing brings any of the three above 0, you are no longer Down: Desperate,
 
 When an NPC goes Down, they **die** if they have more Lethal damage, or fall **Unconscious** if they have more Nonlethal damage. If they are equal, the GM chooses.
 
-**An NPC that would die breaks instead if Resolve is their [[Dominant Damage]]:** the GM says whether they surrender, flee or collapse. They have gone Down, for every rule that asks, they are out of the encounter, and nothing brings them back into it. A [[Minions|Minion]] never breaks.
+Whether their Vigor or their Resolve ran out first changes nothing. An NPC who surrenders or flees does so because the GM decides it, never because a number reached 0.
 
 ### Dominant Damage
 
