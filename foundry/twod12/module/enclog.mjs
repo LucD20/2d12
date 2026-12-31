@@ -3,6 +3,7 @@
 // movement, forced movement (including Pushed 0), raw vs reduced damage (with Guard/Reaction/Resist sources and protector credit),
 // healing & Rally Points, Bloodied/Strained/Down thresholds, Reactions offered vs used/passed (including on Collision), and turn AP kept.
 // Survives End Combat via automatic GM archiving (last 5 encounters) and a one-click Copy button on "The encounter ends".
+import { changeOf } from "./healthboxes.mjs";
 import { eotWord } from "./fxrules.mjs";   // v0.1.21
 import { unset } from "./util.mjs";
 import { scoreBand } from "./roundrules.mjs";   // v0.0.600: the bands' edges, one copy (Ch. 14, the Encounter Score)
@@ -1013,7 +1014,7 @@ export function registerEncLogHooks() {
       if (userId !== game.user.id || !game.combat?.started || !options?.twod12LogDmg || options.twod12Reset || !["character", "npc"].includes(actor.type)) return;
       const old = options.twod12LogDmg, now = actor.system?.damage ?? {};
       const KEYS = [["bodyLethal", "Vigor"], ["bodyNonlethal", "Vigor Nonlethal"], ["mindLethal", "Resolve"], ["mindNonlethal", "Resolve Nonlethal"]];
-      const up = KEYS.map(([k, l]) => [(Number(now[k]) || 0) - (Number(old[k]) || 0), l]);
+      const ch = changeOf(old, now), up = KEYS.map(([k, l]) => [ch[k], l]);
       const vUp = Math.max(0, up[0][0]) + Math.max(0, up[1][0]);
       const rUp = Math.max(0, up[2][0]) + Math.max(0, up[3][0]);
       const dealt = up.filter(([n]) => n > 0), healed = -up.filter(([n]) => n < 0).reduce((s, [n]) => s + n, 0);

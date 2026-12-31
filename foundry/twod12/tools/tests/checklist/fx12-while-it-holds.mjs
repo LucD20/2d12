@@ -28,7 +28,7 @@ await dropOn(sheet.element.querySelector('.tab[data-tab="actions"]'), rage);
 check("Tobin has Home Rage and not the Action", !!K.own(tob, "Home Rage", "feature") && !tob.system.bloodied && !has(), [tob.items.map(i => i.name).filter(n => /Rage|Cinder/.test(n)), tob.system.bloodied]);
 
 console.log("--- 2. Bloodied");
-const bar = () => sheet.element.querySelector('.np-gauge[data-pool="body"], .np-track[data-pool="body"]');
+const bar = () => { const b = sheet.element.querySelector("twod12-health"); if (!b.querySelector(".hs-hit")) b.innerHTML = '<i class="hs-hit" data-pool="body"></i>'; return b.querySelector(".hs-hit"); };   // drawn only in a browser
 for (let i = 0; i < 12 && !tob.system.bloodied; i++) { fire(bar(), "contextmenu", { ctrlKey: true }); await settle(60); }
 await settle(150);
 const granted = () => sheet.element.querySelectorAll('.tab[data-tab="actions"] .ar').filter(r => /from Home Rage/.test(words(r))), head = r => { let x = r; while (x && !/^Granted/.test(words(x.parentElement))) x = x.parentElement; return !!x; };

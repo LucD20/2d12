@@ -1,7 +1,6 @@
 --- the diagonal between two enemies
 ok   both hold their space: blocked, on a drag, a Charge and the area
-ok   one is Bloodied: open on all three
-ok   one is Bloodied but no enemy passes its space: blocked
+ok   one is Bloodied: still blocked (v0.1.58)
 --- stopped in another creature's square
 ok   stopped in a free square: it ends there
 ok   stopped in an ally's square: the square before
@@ -18,4 +17,4 @@ ok   a Setup it can skip, and it can't move: the rest happens
 ok   must, disrupted: no roll, a card that says so; its AP and its use are spent
 ok   must, made: the roll; its AP and its use are spent
 ok   not a must, disrupted: the roll; its AP and its use are spent
-VERDICT auto-pass (16 ok, 0 failed, 0 for Lucas's eyes)
+VERDICT auto-pass (15 ok, 0 failed, 0 for Lucas's eyes)

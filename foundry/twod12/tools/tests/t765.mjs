@@ -42,8 +42,8 @@ console.log("--- a hit on a fallen creature");
 console.log("--- an hour");
 {
   const dmg = (o = {}) => ({ bodyNonlethal: 0, mindNonlethal: 0, bodyLethal: 0, mindLethal: 0, ...o });
-  say("40 of 30, Vigor", SL.wakeDamage({ pool: 30, damage: dmg({ bodyNonlethal: 20, bodyLethal: 5, mindLethal: 15 }) }, "B"), { damage: { bodyNonlethal: 9, bodyLethal: 5, mindNonlethal: 0, mindLethal: 15 }, healed: 11 });
-  say("Resolve, not enough of it: the rest from Vigor", SL.wakeDamage({ pool: 30, damage: dmg({ bodyLethal: 36, mindNonlethal: 4 }) }, "M"), { damage: { mindNonlethal: 0, mindLethal: 0, bodyNonlethal: 0, bodyLethal: 29 }, healed: 11 });
+  say("40 of 30: 1 Grit left, Nonlethal damage first", SL.wakeDamage({ bdt: 14, mdt: 7, grit: 9, pool: 30, damage: dmg({ bodyNonlethal: 20, bodyLethal: 5, mindLethal: 15 }) }), { damage: { bodyLethal: 13, bodyNonlethal: 9, mindLethal: 7, mindNonlethal: 0 }, healed: 11 });
+  say("4 Nonlethal, the rest Lethal", SL.wakeDamage({ bdt: 14, mdt: 7, grit: 9, pool: 30, damage: dmg({ bodyLethal: 36, mindNonlethal: 4 }) }), { damage: { bodyLethal: 22, bodyNonlethal: 0, mindLethal: 7, mindNonlethal: 0 }, healed: 11 });
 }
 const clock = async t => { game.time.worldTime = t; await SL.clockTick(t); await pause(60); };
 {
@@ -51,8 +51,8 @@ const clock = async t => { game.time.worldTime = t; await SL.clockTick(t); await
   await a.update({ "system.damage.bodyNonlethal": pool, "system.damage.mindNonlethal": 3 }); await pause(120);
   say("Down and Unconscious", SL.outCold(a), true);
   await clock(1000 + HOUR - 10); say("59 minutes: nothing healed", [a.system.totalDamage, a.statuses.has("unconscious")], [pool + 3, true]);
-  const doc = globalThis.document; delete globalThis.document;   // no page: the question takes its first answer, Vigor damage
-  await clock(1000 + HOUR); globalThis.document = doc; say("1 hour: awake with 1 Health left", [a.system.hpLeft, a.statuses.has("unconscious"), a.system.damage.mindNonlethal], [1, false, 3]);
+  const doc = globalThis.document; delete globalThis.document;
+  await clock(1000 + HOUR); globalThis.document = doc; say("1 hour: awake with 1 Health left", [a.system.hpLeft, a.statuses.has("unconscious"), a.system.gritLeft], [1, false, 1]);
   await clock(1000 + 5 * HOUR); say("and no more", a.system.hpLeft, 1);
 }
 {

@@ -24,11 +24,11 @@ elite     its Stage 200 | one Stage below 160 | two below 130 | above the party 
 tooltip: Combat Value: what it counts for in an encounter's Encounter Score (Chapter 14; the combat tracker shows it): a Standard 100, an Elite 200, a Grunt 50, a Minion 30. Three Standards against four PCs are the normal fight (38; Easy up to 25, Normal up to 45, Hard up to 55, Deadly above, about 75 at most). Against a party of its Stage: 100; one Stage above it: 80; two Stages above it: 65
 sheet: CV tooltips from the role: 0 | the Stage under the Level: false
 --- PCs (pack R): the Health line by Stage (the book: a Human Paladin, high on Vigor: 23 / 12 = 35; Stage 2: 35 / 18 = 53); the Modifiers +1 at Stage 3 only
-level  1: BDT 23 MDT 12 Pool 35 | Weapon 2 Power 2 Signature 2 (weapon) | Stage 0
-level  3: BDT 23 MDT 12 Pool 35 | Weapon 2 Power 2 Signature 2 (weapon) | Stage 0
-level  4: BDT 23 MDT 12 Pool 35 | Weapon 2 Power 2 Signature 2 (weapon) | Stage 1
-level  8: BDT 35 MDT 18 Pool 53 | Weapon 2 Power 2 Signature 2 (weapon) | Stage 2
-level 12: BDT 49 MDT 25 Pool 74 | Weapon 3 Power 3 Signature 3 (weapon) | Stage 3
+level  1: BDT 16 MDT 8 Pool 35 | Weapon 2 Power 2 Signature 2 (weapon) | Stage 0
+level  3: BDT 16 MDT 8 Pool 35 | Weapon 2 Power 2 Signature 2 (weapon) | Stage 0
+level  4: BDT 16 MDT 8 Pool 35 | Weapon 2 Power 2 Signature 2 (weapon) | Stage 1
+level  8: BDT 24 MDT 12 Pool 53 | Weapon 2 Power 2 Signature 2 (weapon) | Stage 2
+level 12: BDT 33 MDT 17 Pool 74 | Weapon 3 Power 3 Signature 3 (weapon) | Stage 3
 never above +4: 3 at 1 -> 3, 3 at 5 -> 3, 3 at 8 -> 3, 4 at 8 -> 4, 5 at 8 -> 5, 1 at 8 -> 1
 NPCs: no step (v0.0.665: the Modifiers are typed): true
 --- Guard (Chapter 4: Zack has Guard 6 and takes 8 Body damage: 6 to the Guard, 2 Body)

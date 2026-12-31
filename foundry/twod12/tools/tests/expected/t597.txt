@@ -21,6 +21,6 @@ ok   Hindered too; Dazed not
 ok   another creature gaining Prone: no copy; the holder itself: none
 ok   a copy keeps the duration and isn't copied again; createEffect calls it
 --- 4. The data
-ok   2 rounds, ending when the caster goes Down or becomes Bloodied or Strained
+ok   2 rounds, ending when the caster goes Down or becomes Strained
 ok   Tiers 1 and 2: Borrowed Pace and Pace; Tier 3: none
 all ok

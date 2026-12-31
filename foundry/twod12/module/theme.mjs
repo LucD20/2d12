@@ -5,6 +5,7 @@
 // settled type and shapes, both themes).
 // Phase 2.5 De-Rigging Pass: universal renderApplicationV2 theme propagation + body-mounted portal theme sync.
 
+import { defineHealth, redrawHealth } from "./healthshape.mjs";
 const PORTAL_SEL = "#twod12-stack, .twod12-hud, #twod12-carousel, .twod12-dock, .twod12-toolbox, .twod12-pickbar, .twod12-timebar, #twod12-effects, .twod12-fxtip, .twod12-zonetip, #twod12-lightlevel, #twod12-lightpop, #twod12-apfloat, #twod12-movetag, .twod12-linebar, .twod12-areaside, #twod12-targeting, #twod12-movebar, .twod12-rollanim-layer, .twod12-trig-feed, .twod12-unconscious-veil, .twod12-tests, .twod12-hudcard";
 const WIN_SEL = ".twod12, .twod12-actor, .twod12-styled, .classwin, .pickwin, .ckwin, .enclog-app, .dmgreport-win, .clockwin, .twod12-height, .twod12-areaheight";
 
@@ -23,6 +24,7 @@ export function lookChanged(look) {
     const doc = a?.element?.ownerDocument;
     if (doc && doc !== globalThis.document) applyLook(look, doc.documentElement);
   }
+  redrawHealth(); Hooks.callAll("twod12LookChanged");
 }
 
 /** Put the class on <html> and take off the old theme classes (a world that ran an earlier version). */
@@ -43,6 +45,7 @@ export function registerTheme() {
         if (el?.ownerDocument && el.ownerDocument !== globalThis.document) {
           applyTheme(null, el.ownerDocument.documentElement);
           applyLook(lookNow(), el.ownerDocument.documentElement);
+          defineHealth(el.ownerDocument.defaultView);
         }
         if (el?.matches?.(WIN_SEL)) {
           followScheme(el, app);

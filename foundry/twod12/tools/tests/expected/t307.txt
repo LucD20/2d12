@@ -1,13 +1,13 @@
---- the HUD's Health boxes (left 12: 8 Lethal, 2 Nonlethal)
-"-5" -> {"lethal":13,"nonlethal":2}
-"+5" -> {"lethal":3,"nonlethal":2}
-"+12" -> {"lethal":0,"nonlethal":0}
-"10" -> {"lethal":10,"nonlethal":2}
-"=15" -> {"lethal":5,"nonlethal":2}
-"12" -> null
-"abc" -> null
-"" -> null
-two boxes, Vigor then Resolve: data-twod12-pool="body" data-twod12-pool="mind" | values: value="9" value="4" | no hover text: true
+--- the HUD's Health boxes (Vigor 14, Grit 11, Resolve 10; 8 Vigor and 2 Resolve damage taken)
+body "-5" -> {"bodyLethal":13,"bodyNonlethal":0,"mindLethal":2,"mindNonlethal":0}
+body "+5" -> {"bodyLethal":3,"bodyNonlethal":0,"mindLethal":2,"mindNonlethal":0}
+body "-9" -> {"bodyLethal":17,"bodyNonlethal":0,"mindLethal":2,"mindNonlethal":0}
+body "10" -> {"bodyLethal":4,"bodyNonlethal":0,"mindLethal":2,"mindNonlethal":0}
+mind "=3" -> {"bodyLethal":8,"bodyNonlethal":0,"mindLethal":7,"mindNonlethal":0}
+grit "5" -> null
+body "abc" -> null
+body "" -> null
+three boxes: data-twod12-pool="body" data-twod12-pool="grit" data-twod12-pool="mind" | values: value="9" value="11" value="4" | no hover text: true
 --- the status palette's groups
 [{"key":"health","label":"Health","ids":["bloodied","dead"]},{"key":"movement","label":"Movement","ids":["prone"]},{"key":"senses","label":"Senses","ids":["blinded"]},{"key":"harmful","label":"Harmful","ids":["vulnerable"]},{"key":"helpful","label":"Helpful","ids":["empowered"]},{"key":"other","label":"Other","ids":["mystery"]}]
 every status in one group: 33 statuses, true | no group names a status that isn't one: true

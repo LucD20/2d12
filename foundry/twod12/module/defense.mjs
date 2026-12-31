@@ -57,7 +57,7 @@ function sumParts(found) {
 
 /**
  * A creature's Steadiness (v0.0.174): its own (folk, NPC) plus `stats` rules (defense steadiness), summed as a Defense (v0.0.778).
- * Bloodied lowers it by 1. v0.0.885 (Lucas, Ash Cult playtest: Stonebind Grit's −2 did nothing on a Steadiness 1 creature; book, Chapter 3, Below 0):
+ * Bloodied lowers it by 1. v0.0.885 (Lucas, Ash Cult playtest: Stonebind's −2 did nothing on a Steadiness 1 creature; book, Chapter 3, Below 0):
  * any penalty can take it below 0, not only Bloodied's. opts.user (v0.1.3): who moves it, when known. Returns { base, total, parts }.
  */
 export function steadinessOf(actor, opts = {}) {

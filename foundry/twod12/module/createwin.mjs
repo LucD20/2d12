@@ -6,6 +6,7 @@
 // Create: then the actor is made, the folk (its two Attributes, its Health side, its feature) and the class (applyLevel: the Attribute choices,
 // the Modifiers' order, the Health side, the Features, the Hallmarks, the Skill Talent) are given as the Folk and class windows give them.
 // The model and the HTML are pure (the tests load them); the window (CreateWindow) gathers the compendium's folks, classes and Skill Talents.
+import { gritSplit } from "./healthboxes.mjs";
 import { TWOD12, SIZE_NAMES, effectiveFrequency, costsR } from "./config.mjs";
 import { esc } from "./util.mjs";
 import { healthLine, defensePointsOf } from "./data.mjs";
@@ -60,7 +61,7 @@ export function crNumbers(src, st) {
   const hl = healthLine({ high: c?.sys.healthHigh ?? 0, low: c?.sys.healthLow ?? 0, stage: 0, highSide: st.healthHigh || "vigor", bonus: { v: f?.sys.vigor ?? 0, r: f?.sys.resolve ?? 0, pick: !!f?.sys.pickHealth, side: st.hSide }, extra: { v: dp.vigor * per, r: dp.resolve * per } });
   const t = classTrack({ high: c?.sys.modHigh ?? 2, low: c?.sys.modLow ?? 1, order: c?.sys.modOrder ?? "either", lead: st.lead || "weapon", stage: 0 });
   const speed = (Number(f?.sys.speed) || 0) + (Number(c?.sys.speedMod) || 0);
-  return { a, dc: Object.fromEntries(AK.map(k => [k, 11 + a[k]])), vigor: c ? hl.vigor : f?.sys.vigor ?? 0, resolve: c ? hl.resolve : f?.sys.resolve ?? 0, pool: hl.pool, speed,
+  return { a, dc: Object.fromEntries(AK.map(k => [k, 11 + a[k]])), ...(c ? gritSplit(hl.vigor, hl.resolve) : { vigor: f?.sys.vigor ?? 0, resolve: f?.sys.resolve ?? 0, grit: 0 }), pool: hl.pool, speed,
     reach: Number(f?.sys.reach) || 1, steadiness: Number(f?.sys.steadiness) || 0, size: `${SIZE_NAMES[3]} (3)`, arms: t.weapon, power: t.power, signature: t.signature,
     rally: c ? (Number(c.sys.rallyMod) || 0) + (TWOD12.rallyByStage?.[0] ?? 1) : 0, ward: (TWOD12.wardBase ?? 12) + dp.wd, armor: TWOD12.defenseBase + dp.ad, dp, hasClass: !!c, hasFolk: !!f };
 }
@@ -188,7 +189,7 @@ const btn = (act, v, on, inner, extra = "") => `<button type="button" data-cr="$
 const seg = opts => `<span class="seg">${opts.map(o => btn(o.act, o.v, o.on, o.html ?? esc(o.l), o.extra ?? "")).join("")}</span>`;
 const rl = (rows, cls = "") => `<dl class="rl${cls ? ` ${cls}` : ""}">${rows.filter(Boolean).map(([k, v, wide]) => `<div${wide ? ' class="wide"' : ""}><dt>${esc(k)}</dt><dd>${v}</dd></div>`).join("")}</dl>`;
 const mark = '<i class="mark" aria-hidden="true"></i>';
-const vr = (v, r) => `<span><span class="vig">Vigor ${v}</span>, <span class="res">Resolve ${r}</span></span>`;
+const vr = (v, r, g = 0) => `<span><span class="vig">Vigor ${v}</span>, <span class="res">Resolve ${r}</span>${g ? `, Grit ${g}` : ""}</span>`;
 const cr = (act, v = "", w = "") => `data-cr="${act}" data-v="${esc(v)}"${w !== "" ? ` data-w="${esc(w)}"` : ""}`;
 // a list's rows (outline.mjs): one that only opens its card; one of a choose-one list (the row chooses and opens; its diamond before the picture);
 // one of a choose-several list (the mark chooses or drops; the row opens and chooses while there is room)
@@ -210,7 +211,7 @@ function stepsHtml(src, st, miss, v) {
 
 function tallyHtml(n) {
   const at = AK.map(k => `<span>${esc(AN[k])} <b>${sg(n.a[k])}</b></span>`).join("");
-  return `<div class="tally">${at}<i></i><span class="vig">Vigor <b>${n.vigor}</b></span><span class="res">Resolve <b>${n.resolve}</b></span><i></i><span>Speed <b>${n.speed}</b></span><i></i><span>Arms <b>${sg(n.arms)}</b></span><span>Power <b>${sg(n.power)}</b></span></div>`;
+  return `<div class="tally">${at}<i></i><span class="vig">Vigor <b>${n.vigor}</b></span><span class="res">Resolve <b>${n.resolve}</b></span>${n.grit ? `<span>Grit <b>${n.grit}</b></span>` : ""}<i></i><span>Speed <b>${n.speed}</b></span><i></i><span>Arms <b>${sg(n.arms)}</b></span><span>Power <b>${sg(n.power)}</b></span></div>`;
 }
 
 function folkPane(src, st, n, v) {
@@ -247,7 +248,7 @@ function classPane(src, st, n, v) {
   }
   const attrs = secs.flatMap(x => (x.pairs ?? []).map((p, i) => `${seg(pairOpts(p).map((k, _j, o) => ({ act: o.length === 1 ? "" : "attr", v: x.id, on: o.length === 1 || st.attrs[x.id]?.[i] === k, l: AN[k] ?? k, extra: o.length === 1 ? " disabled" : ` data-w="${i}" data-x="${esc(k)}"` })))}<span class="mu">+1</span><span class="gap"></span>`)).join("");
   const f = folkOf(src, st), hv = side => healthLine({ high: s.healthHigh, low: s.healthLow, stage: 0, highSide: side, bonus: { v: f?.sys.vigor ?? 0, r: f?.sys.resolve ?? 0, pick: !!f?.sys.pickHealth, side: st.hSide } });
-  const health = `<span class="mu">high ${esc(s.healthHigh)}, low ${esc(s.healthLow)}</span>${seg(["vigor", "resolve"].map(k => { const h = hv(k); return { act: "hh", v: k, on: st.healthHigh === k, html: vr(h.vigor, h.resolve) }; }))}`;
+  const health = `<span class="mu">high ${esc(s.healthHigh)}, low ${esc(s.healthLow)}</span>${seg(["vigor", "resolve"].map(k => { const l = hv(k), h = gritSplit(l.vigor, l.resolve); return { act: "hh", v: k, on: st.healthHigh === k, html: vr(h.vigor, h.resolve, h.grit) }; }))}`;
   // v0.0.800 (book, Chapter 5, Defense Points): one choice a point
   const dpHtml = dps.map((cur, i) => `${seg(Object.entries(DP).map(([k, l]) => ({ act: "dp", v: String(i), on: cur === k, l, extra: ` data-w="${k}"` })))}<span class="gap"></span>`).join("")
     + `<span class="mu">AD ${n.armor}, WD ${n.ward}</span>`;
@@ -320,7 +321,7 @@ function summaryPane(src, st, n) {
   const f = folkOf(src, st), c = clsOf(src, st), nm = u => src.rows[u]?.name ?? "", plan = planOf(c);
   const m = c ? lvModel(src, st, c) : { sections: [] };
   const left = rl([["Attributes", AK.map(k => pr(AN[k], sg(n.a[k]))).join("")], ["Attribute DCs", AK.map(k => pr(AN[k], n.dc[k])).join("")],
-    ["Health", `<span class="pr"><b>${n.vigor + n.resolve}</b></span><span class="pr vig">Vigor ${n.vigor}</span><span class="pr res">Resolve ${n.resolve}</span>`], ["Rally Points", `<b>${n.rally}</b>`],
+    ["Health", `<span class="pr"><b>${n.vigor + n.resolve + (n.grit || 0)}</b></span><span class="pr vig">Vigor ${n.vigor}</span><span class="pr res">Resolve ${n.resolve}</span>${n.grit ? `<span class="pr">Grit ${n.grit}</span>` : ""}`], ["Rally Points", `<b>${n.rally}</b>`],
     ["Speed", `<b>${n.speed}</b><span class="gap"></span>${pr("Reach", n.reach)}${pr("Steadiness", n.steadiness)}${pr("Size", n.size)}`], ["Modifiers", `${pr("Arms", sg(n.arms))}${pr("Power", sg(n.power))}${pr("Signature", sg(n.signature))}`],
     ["Defenses", `${pr("Armor", n.armor)}${pr("Ward", n.ward)}<span class="mu">no armor: Armor −2</span>`], ["Main hand", st.hand === "left" ? "Left" : "Right"]]);
   const feat = f?.feats.find(r => r.uuid === st.feat);

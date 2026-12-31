@@ -93,6 +93,74 @@
     }
    ],
    "setup": "Any world, loaded with this version as the GM."
+  },
+  {
+   "name": "Run 2: Vigor, Resolve and Grit",
+   "items": [
+    {
+     "id": "grit-bars",
+     "v": "v0.1.58",
+     "title": "The bars on the map, the HUD and the sheet",
+     "steps": [
+      {
+       "do": "Look at the tokens, zoomed in and out, in Modern and then in Classic.",
+       "expect": "Vigor and Resolve on one line, Grit under them, in a brass frame that hangs a little under the token. A heart, a brain and an anvil. The bars change with the look."
+      },
+      {
+       "do": "Deal the orc 10 Vigor damage from its Token HUD (type -10 in the red box).",
+       "expect": "The red part shrinks from right to left with a pale trail. The Turn order and the HUD follow. Nothing jumps."
+      },
+      {
+       "do": "Deal it 15 more Vigor damage.",
+       "expect": "The heart breaks, a crack shows, Grit turns brighter and starts to go down. The ribbon says Bloodied."
+      },
+      {
+       "do": "Open Durgan's sheet, pop it out, click a bar, then right-click it.",
+       "expect": "The same bars in the new window. A click heals 1, a right-click deals 1. Nothing happens on a right-click on Grit."
+      }
+     ],
+     "do": "Look at the tokens, zoomed in and out, in Modern and then in Classic. Deal the orc 10 Vigor damage from its Token HUD (type -10 in the red box). Deal it 15 more Vigor damage. Open Durgan's sheet, pop it out, click a bar, then right-click it.",
+     "expect": "Vigor and Resolve on one line, Grit under them, in a brass frame that hangs a little under the token. A heart, a brain and an anvil. The bars change with the look. The red part shrinks from right to left with a pale trail. The Turn order and the HUD follow. Nothing jumps. The heart breaks, a crack shows, Grit turns brighter and starts to go down. The ribbon says Bloodied. The same bars in the new window. A click heals 1, a right-click deals 1. Nothing happens on a right-click on Grit.",
+     "rev": 1
+    },
+    {
+     "id": "breaking-point",
+     "v": "v0.1.58",
+     "title": "The first time Bloodied or Strained",
+     "steps": [
+      {
+       "do": "Hit Durgan with an attack that takes his Vigor to 0.",
+       "expect": "One line says this is a Breaking Point and offers Prone. Clicked twice, he is Prone, once."
+      },
+      {
+       "do": "Heal him to full and take his Vigor to 0 again.",
+       "expect": "No second line in this fight."
+      },
+      {
+       "do": "Take the Ash Priest's Resolve to 0 first, then the rest of its Health.",
+       "expect": "A line says it breaks and that the GM says how. It is crossed out in the Turn order and has no skull."
+      }
+     ],
+     "do": "Hit Durgan with an attack that takes his Vigor to 0. Heal him to full and take his Vigor to 0 again. Take the Ash Priest's Resolve to 0 first, then the rest of its Health.",
+     "expect": "One line says this is a Breaking Point and offers Prone. Clicked twice, he is Prone, once. No second line in this fight. A line says it breaks and that the GM says how. It is crossed out in the Turn order and has no skull.",
+     "rev": 1
+    },
+    {
+     "id": "grit-heal",
+     "v": "v0.1.58",
+     "title": "Healing",
+     "steps": [
+      {
+       "do": "With Durgan Bloodied and missing Grit, use a Rally Point.",
+       "expect": "The window shows Grit filling first, then Vigor and Resolve with \"Change the split\". The chat says how much went to each."
+      }
+     ],
+     "do": "With Durgan Bloodied and missing Grit, use a Rally Point.",
+     "expect": "The window shows Grit filling first, then Vigor and Resolve with \"Change the split\". The chat says how much went to each.",
+     "rev": 1
+    }
+   ],
+   "setup": "**Durgan (level 1)**, a **Goblin Sneak**, an **Orc Warrior** and an **Ash Priest** on a map, in a fight."
   }
  ]
 }

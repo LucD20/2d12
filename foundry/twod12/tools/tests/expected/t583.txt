@@ -8,8 +8,8 @@ ok   the chip's keys are read
 ok   a quick area keeps its Difficult Terrain; an area on a creature keeps the targets
 ok   expire:eoe and timed areas end with the encounter
 --- 2. E4 on the cards
-  Stonebind Grit: emanation|distance:0|at:target|one:yes|difficult:yes|rounds:2|quick:yes | Living Stone: emanation|distance:0|at:self|one:yes|difficult:yes|expire:eoe|quick:yes
-ok   Stonebind Grit: the target's square, Difficult Terrain, 2 rounds
+  Stonebind: emanation|distance:0|at:target|one:yes|difficult:yes|rounds:2|quick:yes | Living Stone: emanation|distance:0|at:self|one:yes|difficult:yes|expire:eoe|quick:yes
+ok   Stonebind: the target's square, Difficult Terrain, 2 rounds
 ok   Living Stone: your square, Difficult Terrain, to the end of the encounter
   Fire Gate's Critical: emanation|distance:0|at:target|one:yes|ht:turn|htdamage:[V] 2 Fi|rounds:1|quick:yes | its Bloodied line: emanation|distance:0|at:target|one:yes|ht:turn|htdamage:[V] 2 Fi|rounds:1|quick:yes | Earth Gate's Bloodied: On Tier 3, @Move[pushed|distance:1].
 ok   the Fire Gate's burning square on its Critical and Bloodied line

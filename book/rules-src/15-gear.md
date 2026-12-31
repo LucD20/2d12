@@ -308,7 +308,7 @@ You **wear** a material while you wear an armor of it. With no armor, you wear n
 | **Corslet** | Medium | Plate | A Shove or a Trip against you takes 1 Bane |
 | **Field Harness** | Heavy | Plate | Steadiness +1 |
 | **Gothic Harness** | Heavy | Plate | Melee Strikes are Doomed while you're Prone |
-| **Milanese Harness** | Heavy | Plate | Being Bloodied doesn't let enemies pass through you |
+| **Milanese Harness** | Heavy | Plate | Becoming Bloodied doesn't knock you Prone |
 | **Foot Combat Harness** | Heavy | Plate | Larger and steadier against holds and moves |
 | **Lancer's Harness** | Heavy | Plate | No Bulky when you Charge |
 | **Maximilian Harness** | Heavy | Plate | Fists in gauntlets |
@@ -359,7 +359,7 @@ You **wear** a material while you wear an armor of it. With no armor, you wear n
 - **Passive:** while you're [[Prone]], [Melee, Strike] Actions against you are Doomed, and so are your own [Melee, Strike] Actions.
 
 **Milanese Harness.** *Smooth, rounded Italian plate: a wall of polished steel at the front of the line.*
-- **Passive:** being [[Bloodied]] doesn't let enemies move through your space.
+- **Passive:** you don't fall Prone when you become [[Bloodied]] (see [[Breaking Point]]).
 
 **Foot Combat Harness.** *Tournament plate for the pollaxe at the barrier, closed and braced against being thrown down.*
 - **Passive:** a [[Grab]], a [[Trip]], a [[Shove]], a [[Haul]] or a [[Relocate]] against you takes 1 Bane, and for its Requirements you count as 1 Size Rank higher. When you are willing, you can choose not to count either.

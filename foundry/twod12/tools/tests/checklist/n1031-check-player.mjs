@@ -3,7 +3,7 @@
 // Do: End Aveline's turn, and the player rolls the Check.
 // Expect: The orc's turn begins at once. When the Check is over, Aveline's EoT effects end and her AP come back, once.
 // Do: Aveline is Down and Unconscious, not Dying. Let 1 hour pass.
-// Expect: The player is asked which damage goes, Vigor or Resolve, and Aveline gets up with 1 Health left.
+// Expect: Nobody is asked anything. Aveline gets up with 1 Health left, in her Grit.
 // Two clients (_x-f.mjs), each running the whole system. The dice of a stand-in Dice So Nice take 400 ms to land, so what waits for them shows.
 import { check, needsEyes, done } from "./_kit.mjs";
 import { seats } from "./_x-f.mjs";
@@ -59,12 +59,11 @@ check("she is Down and Unconscious, not Dying (the test's setup)", cold.st.inclu
 await T.gm(async (K, X) => { await game.time.advance(3000); await X.pause(150); });
 const early = await T.all((K, X) => X.actor("Aveline").statuses.has("unconscious") && !document.body.querySelectorAll("button").some(b => !b.closest("#chat-log") && /^Vigor damage$/.test(X.words(b))));
 await T.gm(async () => { await game.time.advance(600); });
-const ask = await T.ave(async (K, X) => { const b = await X.until(() => { const l = document.body.querySelectorAll("button").filter(b => !b.closest("#chat-log") && /^(Vigor|Resolve) damage$/.test(X.words(b))); return l.length === 2 ? l : null; }, 2500); return b ? { labels: b.map(x => X.words(x)), text: X.words(b[0].parentNode.parentNode) } : { page: X.words(document.body).slice(0, 400), warn: X.warnings.slice(-3) }; });
 check("nothing happens before the hour is over: she lies there and nobody is asked", early.gm && early.ave, early);
-check("after 1 hour the player is asked which damage goes: Vigor or Resolve", ask.labels?.join() === "Vigor damage,Resolve damage", ask);
-check("the GM is not asked", !(await T.gm((K, X) => document.body.querySelectorAll("button").some(b => !b.closest("#chat-log") && /^Vigor damage$/.test(X.words(b))))));
-await T.ave(async (K, X) => { document.body.querySelectorAll("button").find(b => !b.closest("#chat-log") && /^Resolve damage$/.test(X.words(b))).click(); await X.until(() => !X.actor("Aveline").statuses.has("unconscious")); await X.pause(100); });
-const up = await T.all((K, X) => { const a = X.actor("Aveline"), s = a.system; return { out: a.statuses.has("unconscious"), left: s.pool - s.totalDamage, mind: s.damage.mindLethal, body: s.pool - s.damage.bodyLethal }; });
-check("Aveline gets up with 1 Health left, the damage taken off the Resolve the player chose, on both clients", ["gm", "ave"].every(k => !up[k].out && up[k].left === 1 && up[k].mind === 7 && up[k].body === 8), up);
-needsEyes("The dice on the table, and the question's place on the player's screen.");
+await T.ave(async (K, X) => { await X.until(() => !X.actor("Aveline").statuses.has("unconscious")); await X.pause(100); });
+const asked = await T.all((K, X) => document.body.querySelectorAll("button").some(b => !b.closest("#chat-log") && /^(Vigor|Resolve) damage$/.test(X.words(b))));
+check("after 1 hour nobody is asked anything (v0.1.58: healing fills Grit first)", !asked.gm && !asked.ave, asked);
+const up = await T.all((K, X) => { const a = X.actor("Aveline"), s = a.system; return { out: a.statuses.has("unconscious"), left: s.pool - s.totalDamage, grit: s.gritLeft, v: s.vigorLeft, r: s.resolveLeft }; });
+check("Aveline gets up with 1 Health left, in her Grit, on both clients", ["gm", "ave"].every(k => !up[k].out && up[k].left === 1 && up[k].grit === 1 && !up[k].v && !up[k].r), up);
+needsEyes("The dice on the table.");
 await T.stop(); done();

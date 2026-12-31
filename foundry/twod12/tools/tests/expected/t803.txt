@@ -1,0 +1,23 @@
+--- the boxes (the book's example: Drak, Vigor 22, Resolve 12, Grit 16)
+ok   26 Vigor damage: [0,12,12,"bloodied"]
+ok   then 14 Resolve damage: [0,10,0,"bloodied+strained"]
+ok   Vigor and Grit gone: the rest lowers Resolve: [0,0,10,"bloodied"]
+ok   all three at 0: Down: [0,0,0,"bloodied+strained+down"]
+--- healing: Grit first, then Vigor and Resolve
+ok   13 healed, 5 of it chosen for Vigor: [5,16,2]
+ok   damage past 0 goes first: [10,0,1,0]
+--- every number adds up (20,000 made-up cases)
+ok   cases that don't: []
+--- the Breaking Point
+ok   Bloodied, then Bloodied again in the same encounter, then Strained: [["bloodied"],[],["strained"]]
+ok   Down, their own damage, a Minion: none: [0,0,0]
+ok   an NPC breaks: Resolve dominant; Vigor dominant, Nonlethal, a Minion, not Down don't: [true,false,false,false,false]
+--- the bars
+ok   t100: drawn whole: [true,false,true]
+ok   t50: drawn whole: [true,false,true]
+ok   sheet: drawn whole: [true,false,true]
+ok   hud: drawn whole: [true,false,true]
+ok   row: drawn whole: [true,false,true]
+ok   no Grit, no Resolve: still whole: false
+ok   read aloud: "Vigor 0 of 22, Grit 10 of 16, Resolve 12 of 12"
+all ok

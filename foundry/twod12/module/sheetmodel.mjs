@@ -127,11 +127,11 @@ export function basicUnavailable(key, c = {}) {
 // v0.0.535 (the action economy): the Basic attacks are At-will [Strike] Actions, so a repeat is Doomed (roundrules.mjs atWillRepeat)
 export const nextBanes = uses => { const n = Math.max(0, Math.trunc(Number(uses)) || 0); return n ? "next: Doomed" : ""; };
 
-/** Book, Chapter 4: Bloodied while Vigor damage >= Vigor; Strained while Resolve damage >= Resolve. s: { bodyDamage, mindDamage, bdt, mdt }. */
+/** Book, Chapter 4: Bloodied while Vigor is at 0, Strained while Resolve is. s: { bodyDamage, mindDamage, bdt, mdt, grit }. */
 export function healthTags(s = {}) {
-  const n = v => Math.max(0, Number(v) || 0);
   if (s.isMinion || s.handStates) return { bloodied: !!s.bloodied, strained: !!s.strained };   // the Bestiary's rebuild: a Minion at 1 tick (roundrules.mjs minionState)
-  return { bloodied: n(s.bdt) > 0 && n(s.bodyDamage) >= n(s.bdt), strained: n(s.mdt) > 0 && n(s.mindDamage) >= n(s.mdt) };
+  const st = statesOf(boxesOf(s), s.bodyDamage, s.mindDamage);
+  return { bloodied: st.bloodied, strained: st.strained };
 }
 
 /** The "to Down" number: the damage left before the Health Pool is reached (0 once Down). */
@@ -156,13 +156,14 @@ export function downState(s = {}, statuses = new Set()) {
   const nl = Number(s.nonlethal) || 0, body = Number(s.bodyDamage) || 0, mind = Number(s.mindDamage) || 0;
   if (nl >= pool / 2) return out("Unconscious", "", "Nonlethal damage at half your Health Pool or more.");
   if (nl > 0) return out("Desperate or Unconscious", "", "Some Nonlethal damage: fall Unconscious, or keep fighting as Desperate.");
-  if (body > mind) return out("Dying", "dying", `Keep fighting, or collapse (Unconscious). ${hit}`);
-  if (mind > body) return out("Shattered", "shattered", `Keep fighting, or give up (Unconscious). ${hit}`);
-  return out("Dying or Shattered", "", "Vigor and Resolve damage are tied: you choose.");
+  const dom = s.dominant ? { Body: 1, Mind: -1 }[s.dominant] ?? 0 : body - mind;   // which ran out first (data.mjs dominant)
+  if (dom > 0) return out("Dying", "dying", `Keep fighting, or collapse (Unconscious). ${hit}`);
+  if (dom < 0) return out("Shattered", "shattered", `Keep fighting, or give up (Unconscious). ${hit}`);
+  return out("Dying or Shattered", "", "The same damage took your Vigor and your Resolve to 0: you choose.");
 }
 
 /** The Dominant Damage's pool name: "Vigor", "Resolve" or "Tie". */
-export const dominantPool = (body, mind) => ((Number(body) || 0) > (Number(mind) || 0) ? "Vigor" : (Number(mind) || 0) > (Number(body) || 0) ? "Resolve" : "Tie");
+export const dominantPool = (body, mind, dominant = "") => (dominant ? { Body: "Vigor", Mind: "Resolve" }[dominant] ?? "Tie" : (Number(body) || 0) > (Number(mind) || 0) ? "Vigor" : (Number(mind) || 0) > (Number(body) || 0) ? "Resolve" : "Tie");
 
 /** A health bar: lethal (solid) and nonlethal (striped) as widths in % of the threshold, stacked, never past 100. */
 export function barSegments(lethal, nonlethal, max) {
@@ -195,6 +196,7 @@ export function apPips(ap, regained, slowed = 0) {
 }
 
 /** How a Reaction's cost is paid: the Reaction Point first, the rest from the AP (moved here from combat.mjs in v0.0.297; combat.mjs re-exports it). */
+import { boxesOf, statesOf } from "./healthboxes.mjs";   // the three boxes (the trial of 2026-12-31)
 import { payReaction } from "./roundrules.mjs";   // v0.0.365 (SIM-1): the rule itself is in roundrules.mjs (pure, shared with the automated playtest environment)
 export { payReaction };
 /**

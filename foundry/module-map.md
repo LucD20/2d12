@@ -100,6 +100,8 @@ A new, renamed or deleted file: `node tools/maps.mjs` adds or drops its line (a 
 - `states.mjs`: becoming Bloodied, Strained or Down, and the rules that answer it
 - `down.mjs`: going Down: Desperate, Dying, Shattered, and their tables
 - `downwin.mjs`: the Down window's inside
+- `breaking.mjs`: the Breaking Point (first time Bloodied or Strained) and an NPC that breaks
+- `healthboxes.mjs`: the numbers of Vigor, Resolve and Grit: what damage leaves, the states, a heal, a typed number
 - `healwin.mjs`: the Rally and Heal windows, and applying healing
 - `rally.mjs`: Rally Points and @Rally
 - `rest.mjs`: Rest and Rough Rest: what each renews, and the window that chooses Sleep or Rest
@@ -305,8 +307,9 @@ A new, renamed or deleted file: `node tools/maps.mjs` adds or drops its line (a 
 - `hidemark.mjs`: showing on the map to whom it is hidden
 
 ## Tokens
-- `healthbar.mjs`: the token's Health bar
-- `hudhp.mjs`: the Token HUD's Vigor and Resolve boxes
+- `healthbar.mjs`: the token's Health bars (Vigor and Resolve over Grit), its state's crown and ribbon
+- `healthshape.mjs`: the one drawing of the three Health bars, for the map, the HUD, the sheets and the Turn order (`<twod12-health>`)
+- `hudhp.mjs`: the Token HUD's Vigor, Grit and Resolve boxes
 - `statuspal.mjs`: the Token HUD's condition list, grouped
 - `condstrip.mjs`: the strip that corrects a condition just put on
 - `condline.mjs`: "Show conditions": the line under each token

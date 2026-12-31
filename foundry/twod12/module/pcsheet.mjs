@@ -1,6 +1,8 @@
 // PACK SHEET (v0.0.289, Lucas's approved design: archive/mockups/sheet-prototype.html): the data of the character sheet's new layout.
 // pcModel(sheet, ctx) reads the actor and the context the sheet already built (_sheetModel: granted tickets, conditions, effects, gear) and returns
 // the template's `pc` object. The pure rules (sections, Defenses, Save DCs, Down state...) are in sheetmodel.mjs (tests t212).
+import { healthHtml, healthOfSys } from "./healthshape.mjs";
+import { EXHAUSTED_RESOLVE } from "./healthboxes.mjs";
 import { escUsed } from "./escalation.mjs";
 import { spendCant, spendLine } from "./price.mjs";
 import { assessLines } from "./assess.mjs";
@@ -215,17 +217,21 @@ export async function pcModel(sheet, ctx) {
     down.keepOff = unconscious ? `Unconscious: you can't wake up while ${down.state}` : (choice === "fighting" ? "You are already fighting on" : "");
     down.collapseOff = unconscious ? "Already Unconscious" : "";
   }
-  const dom = dominantPool(s.bodyDamage, s.mindDamage);
-  // Count-down health model: starts at max Vigor/Resolve, drops to 0 (Bloodied/Strained) and negative on overflow.
-  const vLeft = (s.bdt ?? 0) - (s.bodyDamage ?? 0), rLeft = (s.mdt ?? 0) - (s.mindDamage ?? 0);
-  const barTip = (name, l, n, max, note) => `<b>${name}</b> ${max - (l + n)} / ${max} · ${note}<br>Damage taken: ${l + n} (Lethal ${l}, Nonlethal ${n})<br>Left click: −1 (take damage); Ctrl + click: −5<br>Shift + click: nonlethal<br>Right click: +1 (heal)`;
+  const dom = dominantPool(s.bodyDamage, s.mindDamage, s.dominant);
+  const vLeft = s.vigorLeft ?? 0, rLeft = s.resolveLeft ?? 0;   // what is left, never under 0: past it the damage takes Grit (healthboxes.mjs)
+  const boxTip = (name, left, max, l, n, note) => `<b>${name}</b> ${left} / ${max} \u00b7 ${note}${l + n ? `<br>${name} damage taken: ${l + n}${n ? ` (${n} Nonlethal)` : ""}` : ""}`;
+  const tips = [
+    boxTip("Vigor", vLeft, s.bdt, d.bodyLethal, d.bodyNonlethal, "Bloodied at 0"), boxTip("Resolve", rLeft, s.mdt, d.mindLethal, d.mindNonlethal, `Strained at 0${s.exhausted ? ` (Exhausted ${s.exhausted}: \u2212${EXHAUSTED_RESOLVE * s.exhausted})` : ""}`),
+    `<b>Grit</b> ${s.gritLeft ?? 0} / ${s.grit ?? 0} \u00b7 takes the damage once Vigor or Resolve is at 0`,
+    "Click Vigor or Resolve: +1 (heals Grit first); right-click: \u22121<br>With Shift: Nonlethal; with Ctrl: 5; click a number: type the damage"
+  ];
   const health = {
-    pool: s.pool, toDown: toDown(s.pool, s.totalDamage), damage: s.totalDamage, down, dominant: dom, poolLabel: s.isMinion ? "Ticks" : "Health",   // v0.0.588 (checklist bp-log: a Minion's header read "Health 3 / 3")
+    pool: s.pool, toDown: toDown(s.pool, s.totalDamage), damage: s.totalDamage, down, dominant: dom, shape: s.isMinion ? "" : healthHtml("sheet", healthOfSys(s), { key: a.uuid, edit: true, tip: tips.join("<br>") }), poolLabel: s.isMinion ? "Ticks" : "Health",   // v0.0.588 (checklist bp-log: a Minion's header read "Health 3 / 3")
     bars: [
       { name: "Vigor", pool: "body", value: vLeft, max: s.bdt, neg: vLeft < 0, tag: tags.bloodied ? "Bloodied" : "",
-        seg: barRemainingSegments(d.bodyLethal, d.bodyNonlethal, s.bdt), tip: barTip("Vigor", d.bodyLethal, d.bodyNonlethal, s.bdt, "Bloodied at 0") },
+        seg: barRemainingSegments(d.bodyLethal, d.bodyNonlethal, s.bdt) },
       { name: "Resolve", pool: "mind", value: rLeft, max: s.mdt, neg: rLeft < 0, tag: tags.strained ? "Strained" : "",
-        seg: barRemainingSegments(d.mindLethal, d.mindNonlethal, s.mdt), tip: barTip("Resolve", d.mindLethal, d.mindNonlethal, s.mdt, `Strained at 0${s.exhausted ? ` (Exhausted ${s.exhausted}: −${4 * s.exhausted})` : ""}`) }
+        seg: barRemainingSegments(d.mindLethal, d.mindNonlethal, s.mdt) }
     ]
   };
   // the Bestiary's rebuild (2026-11-25; book, Bestiary, Ticks): a Minion's one bar is its ticks (a click removes one, a right-click restores one)
@@ -704,7 +710,7 @@ export function statBlockHtml(a, sysCard) {
     return `<b>${esc(i.name)}</b> (${esc(cost)}${f ? `, ${esc(TWOD12.frequencies[f])}` : ""})${line ? `: ${esc(line)}` : ""}`;
   });
   return sysCard({ title: a.name, lead: `${esc(s.roleLabel ?? "")} \u00b7 CV ${esc(s.cv ?? "")} \u00b7 Stage ${esc(s.stage ?? 0)}`,
-    text: [`${s.isMinion ? `${s.ticksMax} ticks` : `Health ${s.pool} (Vigor ${s.bdt}, Resolve ${s.mdt})`} \u00b7 AD ${s.armorDC} \u00b7 WD ${s.wardDC} \u00b7 Speed ${s.moveSpeed ?? s.speed}`, ...(dl.length ? [esc(dl.map(damageLineName).join(" \u00b7 "))] : []), `Senses: ${esc(chips)}`, ...assessLines(s), ...acts].join("<br>") });
+    text: [`${s.isMinion ? `${s.ticksMax} ticks` : `Health ${s.pool} (Vigor ${s.bdt}, Resolve ${s.mdt}, Grit ${s.grit})`} \u00b7 AD ${s.armorDC} \u00b7 WD ${s.wardDC} \u00b7 Speed ${s.moveSpeed ?? s.speed}`, ...(dl.length ? [esc(dl.map(damageLineName).join(" \u00b7 "))] : []), `Senses: ${esc(chips)}`, ...assessLines(s), ...acts].join("<br>") });
 }
 
 /** Pure (v0.0.455, group 3): the Build tab's Stage band: the Stage, its levels, when the next one comes, the ladder of the 15 levels in their four

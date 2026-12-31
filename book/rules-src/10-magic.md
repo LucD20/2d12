@@ -140,7 +140,7 @@ You pay after the casting and every Reaction to it are resolved, even if the spe
 - **Woven.** You can hold one [Woven] spell at a time: casting another ends the first. It lasts as long as its card says, or until the encounter ends if it doesn't say.
 - **Sustained.** A [Sustained] spell lasts 1 round. On each of your turns after the one you cast it in, you can pay **1 AP**, once, to make it last 1 more round. You can pay at any point of the turn, or with the AP you regain at its end (see [[Action Points]]): if you still haven't paid then, the spell ends, whatever rounds it has left. Paying is not an Action. You can hold as many [Sustained] spells as you can pay for.
 
-**Every spell you hold ends** when you become Bloodied or Strained, when you go Down, and when the encounter ends. You can also end one on your turn, for 0 AP.
+**Every spell you hold ends** when you become Strained, when you go Down, and when the encounter ends. You can also end one on your turn, for 0 AP.
 
 > [!example]
 > Victor casts a [Sustained] spell on his turn. On his next turn he spends his 4 AP on other Actions. At its end he regains 4 AP and pays 1 for the spell, so it holds for another round and he has 3 AP left for his Reactions and his next turn.
@@ -175,7 +175,7 @@ An Out-of-Combat Spell prints its Surge cost (0 to 3); armor drawbacks don't app
 
 ### One Lasting Spell
 
-You can maintain at most **one lasting Out-of-Combat Spell** at a time: casting a second lasting one ends the first, unless a spell says its effect stays permanently. A lasting Out-of-Combat Spell is not Held Magic (it doesn't end when an encounter starts or ends, when you cast a [Woven] spell, or when you become Bloodied, Strained, or Down).
+You can maintain at most **one lasting Out-of-Combat Spell** at a time: casting a second lasting one ends the first, unless a spell says its effect stays permanently. A lasting Out-of-Combat Spell is not Held Magic (it doesn't end when an encounter starts or ends, when you cast a [Woven] spell, or when you become Strained or go Down).
 
 When an encounter starts, a lasting Out-of-Combat Spell keeps its light, the breathing it gives and the objects it made or moved. It gives no Boon, Bane, Guard, Cover, Wall or terrain, and it stops no creature's movement. No Out-of-Combat Spell makes a [[Rest]] safe by itself.
 
@@ -238,7 +238,7 @@ Any caster who meets their Affinities can choose these. A class's own spells are
 
 @@CARD:Fault Line@@
 
-@@CARD:Stonebind Grit@@
+@@CARD:Stonebind@@
 
 @@CARD:Heat Shimmer@@
 

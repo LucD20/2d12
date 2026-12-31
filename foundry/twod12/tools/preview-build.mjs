@@ -140,7 +140,7 @@ const pages = {
   "6-class-sheet-kineticist": await classSheet("Kineticist", 1, "Fault Line"),
   "6-class-sheet-kineticist-edit": await classSheet("Kineticist", 1, "", true),
   "4-creation-kineticist-empty": await creation("Human", "Kineticist"),
-  "4-creation-kineticist-single-earth": await creation("Human", "Kineticist", [["gmode", "kin1gates", "single"], ["ggroup", "kin1gates", "earth"], ["pick", "kin1gates", u("Fault Line")], ["pick", "kin1gates", u("Stonebind Grit")]]),
+  "4-creation-kineticist-single-earth": await creation("Human", "Kineticist", [["gmode", "kin1gates", "single"], ["ggroup", "kin1gates", "earth"], ["pick", "kin1gates", u("Fault Line")], ["pick", "kin1gates", u("Stonebind")]]),
   "4-creation-kineticist-quick": await creation("Human", "Kineticist", [["quick"], ["step", "2"]]),
   "7-magic-creation-sorcerer": await creation("Human", "Sorcerer: Fire Bloodline", [["quick"], ["step", "3"]]),
   "7-magic-creation-witch-quick": await creation("Human", "Witch", [["quick"], ["step", "3"]]),

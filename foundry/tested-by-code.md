@@ -42,8 +42,8 @@ Do: Use Veil Wall with its stretch and roll a Save.
 Expect: The Save has 1 Bane (Pressure).
 
 ### n1047-cancelled-casting · v0.1.44 · A casting disrupted or cut back
-Do: Near a creature with Eclipse, cast Burning Ground twice, Stonebind Grit on two creatures (its stretch) and Flash Flood, and force Eclipse's Tiers.
-Expect: Burning Ground disrupted: its earlier Zone stays. Stretches cancelled on Stonebind Grit: its caster is asked who is no longer a target. Flash Flood's Save has Eclipse's Boon by name.
+Do: Near a creature with Eclipse, cast Burning Ground twice, Stonebind on two creatures (its stretch) and Flash Flood, and force Eclipse's Tiers.
+Expect: Burning Ground disrupted: its earlier Zone stays. Stretches cancelled on Stonebind: its caster is asked who is no longer a target. Flash Flood's Save has Eclipse's Boon by name.
 
 ### n1046-eclipse-tiers · v0.1.42 · Eclipse's Tiers, and reaching up
 Do: Have an enemy PC cast Fire Bolt, Grave Toll and Root Anchor near a creature with Eclipse, and force each Tier of Eclipse.
@@ -1504,8 +1504,8 @@ Do: When the Strained line of Mind Needle (added to her) lowered a creature's Co
 Expect: His window shows the Cover one level lower.
 
 ### n864-squares · v0.0.864 · Difficult and burning squares under a creature
-Setup: Drop **Stonebind Grit** on **Ragde (level 1)**. In combat with an **Orc Warrior**, Earth Gate active. No window asks first in any step, and the targets stay.
-Do: Cast Stonebind Grit on the orc and press its Effect's button.
+Setup: Drop **Stonebind** on **Ragde (level 1)**. In combat with an **Orc Warrior**, Earth Gate active. No window asks first in any step, and the targets stay.
+Do: Cast Stonebind on the orc and press its Effect's button.
 Expect: The orc's square becomes Difficult Terrain (2 rounds).
 Do: Use Living Stone when a Strike would hit him and press its button.
 Expect: Ragde's own square becomes Difficult Terrain.
@@ -1673,7 +1673,7 @@ Setup: A player connected with **Aveline (level 1)**, Dying, in a fight with an 
 Do: End Aveline's turn, and the player rolls the Check.
 Expect: The orc's turn begins at once. When the Check is over, Aveline's EoT effects end and her AP come back, once.
 Do: Aveline is Down and Unconscious, not Dying. Let 1 hour pass.
-Expect: The player is asked which damage goes, Vigor or Resolve, and Aveline gets up with 1 Health left.
+Expect: Nobody is asked anything. Aveline gets up with 1 Health left, in her Grit.
 
 ### n1030-init-player · v0.1.12 · The players' Initiative window
 Setup: A player connected with **Aveline (level 1)**, and an encounter with her and two **Goblin Sneak**, one hidden.

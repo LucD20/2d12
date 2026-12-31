@@ -39,7 +39,7 @@
    "body": [
     {
      "label": "Passive",
-     "text": "Choose **2** Basic Action upgrades: Through the Press, Brutish Grip, Press the Advantage, Second Wind, Cutting Feint, or Iron Grit."
+     "text": "Choose **2** Basic Action upgrades: Through the Press, Brutish Grip, Press the Advantage, Second Wind, Cutting Feint, or Iron Nerve."
     }
    ]
   },
@@ -109,7 +109,7 @@
    ]
   },
   {
-   "name": "Iron Grit",
+   "name": "Iron Nerve",
    "category": "Weaponmaster Feature",
    "level": 1,
    "flavor": "You grit your teeth, shrug off the burn, and keep your guard up.",

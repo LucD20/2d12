@@ -45,8 +45,8 @@
 - **Lucas said yes to building it as a trial, the look first:** `foundry/mockups/health-shapes/`.
 - **The name (Lucas, 2026-12-31: "let's name it Grit"):** the shared box is **Grit**, not Reserve.
 - **The look, round 1 (Lucas):** no ring around the token (pop-out art) and no candle bar; a sturdier core and wings, or two bars over one emptying from right to left; a symbol beside the bar as in Classic, no circled icons.
-- **The look, round 2 (Lucas): "old D is better, others have style but would be hard to read, a new line is just better":** two lines, Vigor and Resolve over Grit; only the style is open.
-- **Still open:** Dying or Shattered by the box that emptied first; healing undoes the damage of one type, the creature's choice, so the boxes refill in the reverse order (this replaces "the Reserve first", which fails once one type has gone past the Reserve).
+- **The look, round 2 (Lucas): "old D is better, others have style but would be hard to read, a new line is just better":** two lines, Vigor and Resolve over Grit. **Round 3:** D1, the brass frame, with an anvil for Grit.
+- **Settled in the trial (book, Chapter 4; v0.1.58):** Dying or Shattered by the box that emptied first. Healing fills Grit first, then Vigor and Resolve, split as the creature likes. Its effect: a creature healed from Down stays Bloodied and Strained until its Grit is full.
 
 ## Rejected before (don't propose again)
 

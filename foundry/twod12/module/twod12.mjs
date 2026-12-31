@@ -1,3 +1,4 @@
+import { npcBreaks, npcBroke, npcUnbroke } from "./breaking.mjs";
 import { noteNames } from "./facts.mjs";
 import { maskMessage, watchScreen } from "./namemask.mjs";
 import { renderKnows } from "./spellknow.mjs";
@@ -666,7 +667,8 @@ async function checkDead(actor) {
   const s = actor.system, down = !!s.atZero;
   let want = null;
   if (down) {
-    if (s.lethal > s.nonlethal) want = "dead";
+    if (npcBreaks(s)) want = "broke";   // the trial: Resolve ran out first, so it breaks instead of dying
+    else if (s.lethal > s.nonlethal) want = "dead";
     else if (s.nonlethal > s.lethal) want = "unconscious";
     else {
       if (actor.statuses?.has("dead") || actor.statuses?.has("unconscious") || askingDown.has(actor.uuid)) return;
@@ -681,6 +683,7 @@ async function checkDead(actor) {
   }
   const hasDead = !!actor.statuses?.has("dead");
   if ((want === "dead") !== hasDead) await actor.toggleStatusEffect("dead", { active: want === "dead", overlay: false });
+  if (want === "broke") await npcBroke(actor); else if (actor.getFlag?.("twod12", "broke")) await npcUnbroke(actor);
   if (want === "unconscious" && !actor.statuses?.has("unconscious")) await actor.toggleStatusEffect("unconscious", { active: true });
 }
 function registerDeadHooks() {

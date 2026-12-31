@@ -31,8 +31,7 @@ it always ignores Difficult Terrain, an ally's space: step 2, enter 1, hard true
 a Crawl or Cut Through, everything at once: step 1, enter 0, hard false
 an Evade, a Zone: step 2, enter Infinity, hard true
 an Evade, an ally's space: step 1, enter 0, hard false
-an Evade, a Bloodied enemy's space: step 2, enter Infinity, hard true
-a Tumble's Evade, a Bloodied enemy's space: step 1, enter 0, hard false
+a Tumble's Evade, an enemy's space: step 1, enter 0, hard false
 a Tumble's Evade, an Unconscious enemy's space: step 2, enter 1, hard true
 Cuir Bouilli's Evade, its free square unused: step 2, enter 0, hard true
 Cuir Bouilli's Evade, after it: step 2, enter 1, hard true

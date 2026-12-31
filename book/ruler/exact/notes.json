@@ -132,7 +132,7 @@
   "Living Stone": {"blow":{"guard":4,"only":"the one that sets it off"},"print":"855fd3fdfd","needs":["blow","map"],"why":"4 Guard, and Difficult Terrain in your square.","damage":true},
   "Heat Haze": {"print":"6f8326a736","needs":["map"],"why":"Priced: the Save's damage and the ground each time. Not priced: the Cover of the 0 AP toggle."},
   "Fault Line": {"print":"06572d008f","needs":["condition","map"],"why":"Not priced: Prone, Difficult Terrain and the Stone Slab.","damage":true},
-  "Stonebind Grit": {"print":"5f2cf7f3e2","needs":["condition","map"],"why":"Hindered, less Steadiness, Difficult Terrain."},
+  "Stonebind": {"print":"5f2cf7f3e2","needs":["condition","map"],"why":"Hindered, less Steadiness, Difficult Terrain."},
   "Heat Shimmer": {"print":"0e5a5e10e1","needs":["map"],"why":"Priced: the damage each time. Not priced: how often a creature acts without moving, and Obscured.","damage":true,"each":[{"text":"they take [V] 2 Fi after the Action resolves","dice":"[V] 2 Fi","when":"after an Action that doesn't move the creature inside it"}]},
   "Weapon Infusion": {"print":"ddf16777ca","needs":["map"],"why":"Reach or thrown Distance for a [Power, Strike]; Pushed 1."},
   "Goblin Sneak: Jeer": {"print":"2e692620a0","needs":["condition"],"why":"Not priced: Provoked 1."},

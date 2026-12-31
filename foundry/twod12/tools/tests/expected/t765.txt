@@ -8,11 +8,11 @@ ok   Unconscious from Nonlethal damage: [true,false]
 ok   hit: Dying, one roll, still Unconscious: [1,true,true]
 ok   hit again in the same encounter: one roll more: [1,true]
 --- an hour
-ok   40 of 30, Vigor: {"damage":{"bodyNonlethal":9,"bodyLethal":5,"mindNonlethal":0,"mindLethal":15},"healed":11}
-ok   Resolve, not enough of it: the rest from Vigor: {"damage":{"mindNonlethal":0,"mindLethal":0,"bodyNonlethal":0,"bodyLethal":29},"healed":11}
+ok   40 of 30: 1 Grit left, Nonlethal damage first: {"damage":{"bodyLethal":13,"bodyNonlethal":9,"mindLethal":7,"mindNonlethal":0},"healed":11}
+ok   4 Nonlethal, the rest Lethal: {"damage":{"bodyLethal":22,"bodyNonlethal":0,"mindLethal":7,"mindNonlethal":0},"healed":11}
 ok   Down and Unconscious: true
 ok   59 minutes: nothing healed: [53,true]
-ok   1 hour: awake with 1 Health left: [1,false,3]
+ok   1 hour: awake with 1 Health left: [1,false,1]
 ok   and no more: 1
 ok   asleep, not Down: nothing heals by the hour, and it sleeps on: [5,true]
 ok   brought Down asleep: its hour begins then: true

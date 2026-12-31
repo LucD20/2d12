@@ -23,7 +23,7 @@ p = say("Dual Gate", CL.groupPick(p, sec, "mode", "dual"));
 p = say("Earth", CL.groupPick(p, sec, "group", "earth"));
 p = say("Fire", CL.groupPick(p, sec, "group", "fire"));
 p = say("Fault Line", CL.groupPick(p, sec, "item", id("Fault Line")));
-p = say("Stonebind Grit, Heat Shimmer", CL.groupPick(CL.groupPick(p, sec, "item", id("Stonebind Grit")), sec, "item", id("Heat Shimmer")));
+p = say("Stonebind, Heat Shimmer", CL.groupPick(CL.groupPick(p, sec, "item", id("Stonebind")), sec, "item", id("Heat Shimmer")));
 const dual = p;
 p = say("Fault Line dropped (its mark)", CL.groupPick(p, sec, "item", id("Fault Line")));
 p = say("its row clicked twice (only: never drops)", CL.groupPick(CL.groupPick(p, sec, "item", id("Fault Line"), { only: true }), sec, "item", id("Fault Line"), { only: true }));
@@ -56,7 +56,7 @@ const pane = s => strip(CW.crHtml(src, s).split('<div class="stage')[1].split("<
 console.log(pane(st));
 st = CW.crAct(src, st, "gmode", sec.id, "single"); st = CW.crAct(src, st, "ggroup", sec.id, "earth");
 console.log("Single Gate, Earth | missing:", lv(st)); console.log(pane(st));
-st = CW.crAct(src, st, "rowpick", sec.id, id("Fault Line")); st = CW.crAct(src, st, "rowpick", sec.id, id("Fault Line")); st = CW.crAct(src, st, "pick", sec.id, id("Stonebind Grit"));
+st = CW.crAct(src, st, "rowpick", sec.id, id("Fault Line")); st = CW.crAct(src, st, "rowpick", sec.id, id("Fault Line")); st = CW.crAct(src, st, "pick", sec.id, id("Stonebind"));
 console.log("a row clicked twice, a mark once | missing:", lv(st), "| the step line:", strip(CW.crHtml(src, st).split("</nav>")[0]).match(/3 Level 1 [^4]*/)[0].trim());
 const q = CW.crQuick(src, CW.crState(src)); const kq = CW.crQuick(src, CW.crAct(src, CW.crAct(src, CW.crState(src), "folk", src.folks.find(f => f.name === "Human").uuid), "cls", src.classes.find(c => c.name === "Kineticist").uuid));
 console.log("Quick build on the Kineticist:", JSON.stringify(Object.fromEntries(Object.entries(kq.picks).map(([k, v]) => [k, v.map(nm)]))), "| missing at Level 1:", lv(kq), "| the first class's Quick build still completes:", !CW.crMissing(src, { ...q, name: "x" }).some(m => m[0] === 2));

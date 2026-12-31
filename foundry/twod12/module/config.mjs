@@ -180,8 +180,8 @@ export const TWOD12 = {
     sorcerer: "A class trait: a Sorcerer Action, one the Sorcerer class gives. No rules of its own: other rules, Features and Talents refer to it.",   // the book, 2026-12-01 (a playtest trial)
     witch: "A class trait: a Witch Action, one the Witch class gives, or a spell Lay a Hex gave it to. No rules of its own: other rules, Features and Talents refer to it.",
     kineticist: "A class trait: a Kineticist Action, one the Kineticist class gives. No rules of its own: other rules, Features and Talents refer to it.",
-    woven: "Held magic: you hold one [Woven] spell at a time (casting another ends the first). It ends when you become Bloodied or Strained, go Down, or the encounter ends; you can end it on your turn for 0 AP.",
-    sustained: "Held magic: it lasts 1 round. Once on each of your later turns, 1 AP makes it last 1 more round. It ends when you become Bloodied or Strained, go Down, or the encounter ends.",
+    woven: "Held magic: you hold one [Woven] spell at a time (casting another ends the first). It ends when you become Strained, go Down, or the encounter ends; you can end it on your turn for 0 AP.",
+    sustained: "Held magic: it lasts 1 round. Once on each of your later turns, 1 AP makes it last 1 more round. It ends when you become Strained, go Down, or the encounter ends.",
     spell: "A spell (Chapter 10): a Power Action with a Path and a School on its bar. Has Magical, and Handle and Incanted unless Subtle removes them.",
     spellweave: "Modifies the next [Spell] Action you cast this turn. A casting can only benefit from one [Spellweave] Action: using another before casting replaces the first.",
     illusion: "Tricks your senses directly: knowing an Action is an Illusion doesn't stop your eyes or mind from reacting to it. If you noticed the casting and know the spell (your Path and School Affinities meet the casting's), you gain 1 Boon on Saves against it and its rolls against you take 1 Bane; being told doesn't grant this.",

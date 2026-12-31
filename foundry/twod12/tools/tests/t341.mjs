@@ -19,8 +19,8 @@ console.log("dropped after a thrown use, with a line:", /if \(wUse\?\.thrown\) \
 
 console.log("--- (3) Sleep and the Breather");
 const sl = src("module/sleep.mjs");
-console.log("a Sleep removes Nonlethal:", sl.includes('if (nlGone) await actor.update({ "system.damage.bodyNonlethal": 0, "system.damage.mindNonlethal": 0 });'), "| no Breather left:", ["module/rest.mjs", "module/hud.mjs", "module/actor-sheets.mjs", "module/pcsheet.mjs"].map(f => `${f.split("/")[1]} ${!/takeBreather|k: "breather"/.test(src(f))}`).join(", "),
-  "| the book:", !src("../../book/rules-src/04-health.md").includes("### Take a Breather") && src("../../book/rules-src/04-health.md").includes("Completing a Sleep **removes all of your Nonlethal damage**"));
+console.log("a Sleep removes Nonlethal:", sl.includes('healBoxes(boxesOf(actor.system), dmg, nlGone, { nonlethal: nlGone })'), "| no Breather left:", ["module/rest.mjs", "module/hud.mjs", "module/actor-sheets.mjs", "module/pcsheet.mjs"].map(f => `${f.split("/")[1]} ${!/takeBreather|k: "breather"/.test(src(f))}`).join(", "),
+  "| the book:", !src("../../book/rules-src/04-health.md").includes("### Take a Breather") && src("../../book/rules-src/04-health.md").includes("Completing a [[Sleep]] removes all of your Nonlethal damage"));
 
 console.log("--- (4) Wounding Shot");
 const C = await import(ROOTURL + "tools/content.mjs");

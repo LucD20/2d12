@@ -74,9 +74,9 @@ An NPC has one of four ranks. Each has a **default**: the numbers to build the N
 | Rank | CV | Staying power | AP | Basic attack (Tier 2 / Tier 3) | Their damage to Health a turn, at the table |
 |---|---|---|---|---|---|
 | **Minion** | 30 | 3 ticks | 3 | [V] 1d10 / 1 + 1d12 | about 7 |
-| **Grunt** | 50 | Health 24 (12 / 12) | 3 | [V] 1d10 / 1 + 1d12 | about 8½ |
-| **Standard** | 100 | Health 50 (25 / 25) | 4 | [V] 1 + 1d10! / 7 + 1d12! | about 17 |
-| **Elite** | 200 | Health 99 (50 / 49) | 4 | [V] 1 + 1d10! / 7 + 1d12! | about 17, and their Encounter Action |
+| **Grunt** | 50 | Health 24 (8 / 8 / 8) | 3 | [V] 1d10 / 1 + 1d12 | about 8½ |
+| **Standard** | 100 | Health 50 (17 / 17 / 16) | 4 | [V] 1 + 1d10! / 7 + 1d12! | about 17 |
+| **Elite** | 200 | Health 99 (34 / 33 / 32) | 4 | [V] 1 + 1d10! / 7 + 1d12! | about 17, and their Encounter Action |
 
 - **Every rank:** Armor Defense 13, Ward Defense 13, Arms Modifier +2, Power Modifier +2. **A rank never moves its Defenses or its Modifiers.**
 - **The damage a turn at the table is a playtest value:** an estimate for the table to check, after the PCs' Guard, Cover and movement.
@@ -127,7 +127,7 @@ Grunts are for mixing in with other enemies: a fight of Grunts alone runs longer
 
 ### Elites
 
-**An Elite is two units: CV 200, the place of two Standards in a normal fight.** Their default is a Standard with **Health 99** (Vigor 50, Resolve 49) and **an Encounter Action of their own**: the same Defenses, Modifiers, AP and attacks.
+**An Elite is two units: CV 200, the place of two Standards in a normal fight.** Their default is a Standard with **Health 99** (Vigor 34, Resolve 33, Grit 32) and **an Encounter Action of their own**: the same Defenses, Modifiers, AP and attacks.
 
 **An Elite's Encounter Action is worth about a turn:** about one extra Standard's turn in a fight (about 17 more damage to Health at the table, or the like in effect). The size is the rank's; the form is the creature's, written on their card. For reference, one that hits several creatures deals about twice a Standard's 2 AP Round Action.
 
@@ -140,7 +140,7 @@ Grunts are for mixing in with other enemies: a fight of Grunts alone runs longer
 
 **A creature changes their rank's default inside the totals.** They can move Health between their Vigor and their Resolve, the total held (any split: a PC's floor of a third doesn't apply), and a point between their Armor Defense and their Ward Defense, the total held. Their Attributes are chosen for the creature. Beyond that, their [[Ratings|ratings]] move the creature off the default, and the creature's CV with them.
 
-- **Their Health Pool** is their Vigor and Resolve added together.
+- **Their Health Pool** is split between Vigor and Resolve; then a third of each, rounded down, moves into **Grit**, as a PC's does (see [[Health Pool]]). A stat block shows the three after that step. A creature whose Vigor is 0 in its stat block can't become Bloodied, and one whose Resolve is 0 can't become Strained: that damage lowers its Grit. A Minion has ticks instead, and no Grit.
 - **Their Attributes** (Body, Mind, Appeal, Instinct) are for their Checks, their Saves and their Attribute DCs (11 + the Attribute); they don't change the creature's Health, their Defenses or their Modifiers. They are chosen freely, each from −1 to +3, and don't change the creature's CV. **As a guide, a level 1 creature's four Attributes add up to +3 or +4**, like a PC's: higher everywhere, the creature shrugs off every Shove and Save for free; lower, they have no weak spot worth finding.
 - **Their Modifiers** are for their rolls and their DCs only: their damage is written whole on their cards, with nothing added.
 - **Their level says which PCs the creature is built for.** A higher level gives a creature options (more Actions, riders, Features), never a number on a roll, a Defense or a DC. The creatures in this chapter are level 1 ([[Stages|Stage]] 0).
@@ -322,7 +322,7 @@ The steps below take a creature from an idea to their stat block. Each step is f
 **4. Make the free moves.** Split their Health between Vigor and Resolve, move a point between their Defenses if it fits, and choose their Attributes (each −1 to +3, usually +3 or +4 in all), Size, Reach and Steadiness. None of these changes their CV.
 
 > [!example]
-> A wolf is all body and little will: **Vigor 12, Resolve 7**. Their Defenses stay 14 and 14. Instinct +2, Body +1, Appeal 0, Mind −1 (+2 in all, a little under the guide); Medium, Reach 1, Steadiness 0.
+> A wolf is all body and little will: **Vigor 8, Resolve 5, Grit 6** (12 and 7 before Grit). Their Defenses stay 14 and 14. Instinct +2, Body +1, Appeal 0, Mind −1 (+2 in all, a little under the guide); Medium, Reach 1, Steadiness 0.
 
 **5. Write their Actions.** Two Basic attacks at their rank's numbers, with their damage rating applied (see [[An NPC's Basic attacks|Basic attacks]]); a 2 AP Round Action at their rank's reference; and, if you want them, **one Reaction and one Feature, which are free**. Write their role's job into them, and give the creature an answer to the back line. Then write their [[Assess and Common knowledge]] lines.
 
@@ -341,7 +341,7 @@ The steps below take a creature from an idea to their stat block. Each step is f
 
 **The wolf:**
 
-**Wolf** (Grunt, Skirmisher, CV 50, level 1). Health 19 (Vigor 12, Resolve 7). Armor Defense 14, Ward Defense 14. Arms Modifier +2, Power Modifier +2. Instinct +2, Body +1, Appeal 0, Mind −1. Speed 7, Reach 1, Medium, Steadiness 0. 3 AP. Tag: Beast. Assess: Survival DC 13. Common knowledge: wolves hunt in packs and go for the legs.
+**Wolf** (Grunt, Skirmisher, CV 50, level 1). Health 19 (Vigor 8, Resolve 5, Grit 6). Armor Defense 14, Ward Defense 14. Arms Modifier +2, Power Modifier +2. Instinct +2, Body +1, Appeal 0, Mind −1. Speed 7, Reach 1, Medium, Steadiness 0. 3 AP. Tag: Beast. Assess: Survival DC 13. Common knowledge: wolves hunt in packs and go for the legs.
 
 - **Hit and Run** (Feature). *It is never quite where you swung.* After the wolf uses Bite, they can Evade 1.
 - **Bite** (Basic attack; At-will, 1 AP; [Arms, Melee, Strike]; Reach (1); one creature; Arms vs. Armor Defense). *It goes for the leg, and the leg goes out from under you.* Tier 2: [V] 1d10 Pi. Tier 3: [V] 1 + 1d12 Pi; Prone. Critical: [V] 1d10! Pi.
@@ -363,7 +363,7 @@ Four creatures, one for each rank. **Their numbers are playtest values.** The Fl
 
 ### Grave Wisp
 
-**Grave Wisp** (Grunt, CV 55, level 1). Health 24 (Vigor 9, Resolve 15). Armor Defense 12, Ward Defense 14. Arms Modifier +2, Power Modifier +2. Mind +2, Instinct +1, Appeal 0, Body −1. Speed 6, Reach 1, Medium. 3 AP. Assess: Religion DC 13. Common knowledge: holy things burn the restless dead.
+**Grave Wisp** (Grunt, CV 55, level 1). Health 24 (Vigor 6, Resolve 10, Grit 8). Armor Defense 12, Ward Defense 14. Arms Modifier +2, Power Modifier +2. Mind +2, Instinct +1, Appeal 0, Body −1. Speed 6, Reach 1, Medium. 3 AP. Assess: Religion DC 13. Common knowledge: holy things burn the restless dead.
 
 **Resistance** Psychic 3 · **Weakness** Holy 3 · **Immunity** Cold
 
@@ -375,7 +375,7 @@ Four creatures, one for each rank. **Their numbers are playtest values.** The Fl
 
 ### Orc Warrior
 
-**Orc Warrior** (Standard, CV 100, level 1). Health 50 (Vigor 31, Resolve 19). Armor Defense 13, Ward Defense 13. Arms Modifier +2, Power Modifier +2. Body +2, Instinct +1, Appeal +1, Mind −1. Speed 5, Reach 1, Medium, Steadiness 0. 4 AP. A war axe in one hand (a Handaxe), the other free, javelins on their back (Spears; the orc doesn't run out in a fight). They wear a Hauberk. Assess: Survival DC 13. Common knowledge: orcs fight harder once they bleed.
+**Orc Warrior** (Standard, CV 100, level 1). Health 50 (Vigor 21, Resolve 13, Grit 16). Armor Defense 13, Ward Defense 13. Arms Modifier +2, Power Modifier +2. Body +2, Instinct +1, Appeal +1, Mind −1. Speed 5, Reach 1, Medium, Steadiness 0. 4 AP. A war axe in one hand (a Handaxe), the other free, javelins on their back (Spears; the orc doesn't run out in a fight). They wear a Hauberk. Assess: Survival DC 13. Common knowledge: orcs fight harder once they bleed.
 
 - **Hamstringing Axe** (Basic attack; At-will, 1 AP; [Arms, Weapon, Melee, Strike]; Reach (1); one creature; Arms vs. Armor Defense). *The orc cuts low, at the leg that would carry you away.* Tier 2: [V] 1 + 1d10! Sl. Tier 3: [V] 7 + 1d12! Sl; Hindered (EoT). Critical: [V] 1d10! Sl.
 - **Barbed Javelin** (Basic attack; At-will, 1 AP; [Arms, Weapon, Ranged, Strike]; 6 sq.; one creature; Arms vs. Armor Defense). *The orc throws a short spear that stays in the wound.* Setup: the orc draws a javelin. Tier 2: [V] 1 + 1d10! Pi. Tier 3: [V] 1 + 1d10! Pi; Lingering 1d10 Pi (Bo/In). Critical: [V] 1d10! Pi.
@@ -385,7 +385,7 @@ Four creatures, one for each rank. **Their numbers are playtest values.** The Fl
 
 ### Ogre Chieftain
 
-**Ogre Chieftain** (Elite, CV 200, level 1). Health 99 (Vigor 61, Resolve 38). Armor Defense 14, Ward Defense 12. Arms Modifier +2, Power Modifier +2. Body +3, Instinct +1, Appeal +1, Mind −1. Speed 5, Reach 2, Large (4), Steadiness 1. 4 AP. A club in one hand (a Mace), the other free. Tag: Ogre. Assess: Survival DC 13. Common knowledge: an ogre throws anything they can lift, their own goblins included.
+**Ogre Chieftain** (Elite, CV 200, level 1). Health 99 (Vigor 41, Resolve 26, Grit 32). Armor Defense 14, Ward Defense 12. Arms Modifier +2, Power Modifier +2. Body +3, Instinct +1, Appeal +1, Mind −1. Speed 5, Reach 2, Large (4), Steadiness 1. 4 AP. A club in one hand (a Mace), the other free. Tag: Ogre. Assess: Survival DC 13. Common knowledge: an ogre throws anything they can lift, their own goblins included.
 
 - **Crushing Grip** (Basic attack; At-will, 1 AP; [Arms, Melee, Strike]; Reach (2); one creature; Arms vs. Armor Defense). *A hand closes round you like a door shutting.* Tier 2: [V] 1 + 1d10! Bl. Tier 3: [V] 7 + 1d12! Bl; Grabbed. Critical: [V] 1d10! Bl. The ogre can use this with the hand that holds a creature: if the new target is Grabbed, the first is let go.
 - **Roar** (Basic attack; At-will, 1 AP; [Power, Ranged, Strike, Auditory, Fear]; 6 sq.; one creature; Power vs. Ward Defense). *It turns its whole face toward you and bellows.* Tier 2: [R] 1 + 1d10! Ps. Tier 3: [R] 1 + 1d10! Ps; Staggered (Reactions) (EoT). Critical: [R] 1d10! Ps.
@@ -415,7 +415,7 @@ The acolyte's spells need Affinity 1 in each Path and School they name, and the 
 
 ### Ash Priest
 
-**Ash Priest** (Standard, Controller, CV 90, level 1). Health 50 (Vigor 20, Resolve 30). Armor Defense 12, Ward Defense 14. Arms Modifier +2, Power Modifier +3. Mind +2, Appeal +1, Instinct +1, Body −1. Speed 5, Reach 1, Medium, Steadiness 0. 4 AP. Tags: Ashbound, Humanoid. A censer on a chain in one hand (a Mace). Assess: Religion DC 13. Common knowledge: the priests speak for the pyre, and their faithful stand firmer near them.
+**Ash Priest** (Standard, Controller, CV 90, level 1). Health 50 (Vigor 14, Resolve 20, Grit 16). Armor Defense 12, Ward Defense 14. Arms Modifier +2, Power Modifier +3. Mind +2, Appeal +1, Instinct +1, Body −1. Speed 5, Reach 1, Medium, Steadiness 0. 4 AP. Tags: Ashbound, Humanoid. A censer on a chain in one hand (a Mace). Assess: Religion DC 13. Common knowledge: the priests speak for the pyre, and their faithful stand firmer near them.
 
 **Resistance** Fire 2
 
@@ -431,7 +431,7 @@ The priest's spell needs Affinity 1 in its Path and School, and the priest has n
 
 ### Pyre Guard
 
-**Pyre Guard** (Standard, Soldier, CV 100, level 1). Health 63 (Vigor 41, Resolve 22). Armor Defense 14, Ward Defense 13. Arms Modifier +2, Power Modifier +2. Body +2, Instinct +1, Mind 0, Appeal 0. Speed 5, Reach 2, Medium, Steadiness 1. 4 AP. Tags: Ashbound, Humanoid. A long spear in one hand (a Spear), pots of pitch at their belt. They wear a Brigandine. Assess: Survival DC 13. Common knowledge: a pyre guard doesn't chase you; they wait for you to walk past.
+**Pyre Guard** (Standard, Soldier, CV 100, level 1). Health 63 (Vigor 28, Resolve 15, Grit 20). Armor Defense 14, Ward Defense 13. Arms Modifier +2, Power Modifier +2. Body +2, Instinct +1, Mind 0, Appeal 0. Speed 5, Reach 2, Medium, Steadiness 1. 4 AP. Tags: Ashbound, Humanoid. A long spear in one hand (a Spear), pots of pitch at their belt. They wear a Brigandine. Assess: Survival DC 13. Common knowledge: a pyre guard doesn't chase you; they wait for you to walk past.
 
 **Resistance** Fire 2
 
@@ -444,7 +444,7 @@ The priest's spell needs Affinity 1 in its Path and School, and the priest has n
 
 ### Ash Templar
 
-**Ash Templar** (Elite, CV 200, level 1). Health 99 (Vigor 55, Resolve 44). Armor Defense 14, Ward Defense 12. Arms Modifier +2, Power Modifier +2. Body +2, Appeal +2, Mind 0, Instinct 0. Speed 5, Reach 1, Medium, Steadiness 1. 4 AP. Tags: Ashbound, Humanoid. A burning longsword in one hand (an Arming Sword), the other free. They wear a Field Harness. Assess: Religion DC 13. Common knowledge: a templar has walked through the pyre once already.
+**Ash Templar** (Elite, CV 200, level 1). Health 99 (Vigor 37, Resolve 30, Grit 32). Armor Defense 14, Ward Defense 12. Arms Modifier +2, Power Modifier +2. Body +2, Appeal +2, Mind 0, Instinct 0. Speed 5, Reach 1, Medium, Steadiness 1. 4 AP. Tags: Ashbound, Humanoid. A burning longsword in one hand (an Arming Sword), the other free. They wear a Field Harness. Assess: Religion DC 13. Common knowledge: a templar has walked through the pyre once already.
 
 **Resistance** Fire 2
 

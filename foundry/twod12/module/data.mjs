@@ -1,3 +1,4 @@
+import { boxesOf, leftOf, statesOf, gritSplit, EXHAUSTED_RESOLVE } from "./healthboxes.mjs";   // the trial of 2026-12-31: Vigor, Grit, Resolve
 import { statesAuto, handStates } from "./autolevel.mjs";   // v0.1.52
 import { areaWords } from "./linearea.mjs";
 import { TWOD12, migrateTags, stageOf, stageMod, rallyPointsOf } from "./config.mjs";
@@ -39,6 +40,7 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
     return {
       level: int(1, 0),
       damage: new SchemaField({ bodyLethal: int(), bodyNonlethal: int(), mindLethal: int(), mindNonlethal: int() }),
+      firstOut: str(""),   // which of Vigor ("B") and Resolve ("M") ran out first, "T" both at once (healthboxes.mjs firstOut): the Dominant Damage
       bodyWounds: int(), mindWounds: int(), rallyUsed: int(),
       health: new SchemaField({ value: int(), max: int() }),
       notes: new HTMLField(), appearance: new HTMLField(), background: new HTMLField(), gmNotes: new HTMLField(),   // the Notes tab (gmNotes: only the GM sees them)
@@ -122,10 +124,13 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
       this.bdt = thr(a.body, csys.bodyMult ?? 0, ssys?.vigor ?? 0); mdtFull = thr(a.mind, csys.mindMult ?? 0, ssys?.resolve ?? 0);
       this.healthLine = { ...hl, vigor: this.bdt, resolve: mdtFull, pool: this.bdt + mdtFull, old: true };
     }
-    this.mdt = Math.max(0, mdtFull - 4 * (this.exhaustedNow ?? 0));   // Exhausted: - 4 x value
+    // the trial (2026-12-31; book, Chapter 4, Health Pool): a third of each, rounded down, moves into Grit, the last step
+    this.healthFull = { vigor: this.bdt, resolve: mdtFull };
+    { const b = gritSplit(this.bdt, mdtFull); this.bdt = b.vigor; this.grit = b.grit; this.mdtFull = b.resolve; }
+    this.mdt = Math.max(0, this.mdtFull - EXHAUSTED_RESOLVE * (this.exhaustedNow ?? 0));
     deriveHealth(this);
 
-    this.rallyHeal = Math.ceil((this.bdt + mdtFull) / 3);   // Rally Points use the Health Pool before Exhausted lowers Resolve; v0.0.583 (Lucas, 2026-11-30): a third (was a quarter)
+    this.rallyHeal = Math.ceil((this.bdt + this.mdtFull + this.grit) / 3);   // Rally Points use the Health Pool before Exhausted lowers Resolve; v0.0.583 (Lucas, 2026-11-30): a third (was a quarter)
     // v0.0.243 (pack R; book, Rally Points): the class's Rally value + 1 / 2 / 3 / 4 by Stage (v0.0.407: Stages 0 to 3).
     this.rallyMax = rallyPointsOf(csys?.rallyMod ?? 0, lv);
     this.rallyLeft = Math.max(0, this.rallyMax - this.rallyUsed);
@@ -270,21 +275,21 @@ function byHandStates(m) {
 }
 function deriveHealth(m) {
   const d = m.damage;
-  m.pool = m.bdt + m.mdt;
+  m.grit = m.isMinion ? 0 : Math.max(0, Number(m.grit) || 0);
+  m.pool = m.bdt + m.mdt + m.grit;
   m.bodyDamage = d.bodyLethal + d.bodyNonlethal;
   m.mindDamage = d.mindLethal + d.mindNonlethal;
   m.lethal = d.bodyLethal + d.mindLethal;
   m.nonlethal = d.bodyNonlethal + d.mindNonlethal;
   m.totalDamage = m.lethal + m.nonlethal;
-  m.vigorLeft = m.bdt - m.bodyDamage;
-  m.resolveLeft = m.mdt - m.mindDamage;
+  const box = boxesOf(m), left = leftOf(box, d), st0 = statesOf(box, m.bodyDamage, m.mindDamage);
+  m.vigorLeft = left.v; m.resolveLeft = left.r; m.gritLeft = left.g;
   m.hpLeft = m.pool - m.totalDamage;
   m.health = { value: Math.max(0, m.hpLeft), max: m.pool };
-  m.bloodied = m.bdt > 0 && m.bodyDamage >= m.bdt;   // equal or more than the threshold
-  m.strained = m.mdt > 0 && m.mindDamage >= m.mdt;
-  m.atZero = m.pool > 0 && m.totalDamage >= m.pool;
+  m.bloodied = st0.bloodied; m.strained = st0.strained; m.atZero = st0.down;   // Vigor at 0, Resolve at 0, all three at 0
   if (!statesAuto()) byHandStates(m);   // v0.1.52
-  m.dominant = m.bodyDamage > m.mindDamage ? "Body" : (m.mindDamage > m.bodyDamage ? "Mind" : "Tie");
+  // the Dominant Damage: which of the two ran out first (states.mjs keeps it as it happens); without a record (a Minion), the higher damage
+  m.dominant = !m.isMinion && m.firstOut ? { B: "Body", M: "Mind" }[m.firstOut] ?? "Tie" : m.bodyDamage > m.mindDamage ? "Body" : (m.mindDamage > m.bodyDamage ? "Mind" : "Tie");
   let st = "";
   if (m.atZero) {
     if (m.nonlethal >= m.pool / 2) st = "Unconscious (Nonlethal 50%+)";
@@ -342,9 +347,11 @@ export class NpcData extends CharacterData {
     // the Bestiary's rebuild (2026-11-25; book, Bestiary, Ticks): a Minion's ticks are its Health Pool (its damage record counts the ticks it
     // lost); with 1 tick left it counts as Bloodied or Strained by the pools of the damage that left it there (tickBy)
     this.isMinion = rank === "minion" && !(this.parent?.flags?.twod12?.object);   // a placed object (the Ice Pillar) keeps its Health
-    // v0.0.881 (Exhausted for every creature; book, Chapter 8): Resolve lower by 4 times the value (no floor), Speed lower by the value
+    // v0.0.881 (Exhausted for every creature; book, Chapter 8): Resolve lower by 3 times the value (no floor), Speed lower by the value
     this.exhaustedNow = exhaustedNowOf(this.parent, this.exhausted);
-    if (this.exhaustedNow) this.mdt = Math.max(0, this.mdt - 4 * this.exhaustedNow);
+    // the trial (2026-12-31): a third of each goes into Grit, as a PC's; the typed Vigor and Resolve are the numbers before that step
+    if (!this.isMinion) { this.healthFull = { vigor: this.bdt, resolve: this.mdt }; const b = gritSplit(this.bdt, this.mdt); this.bdt = b.vigor; this.mdt = b.resolve; this.grit = b.grit; this.mdtFull = b.resolve; }
+    if (this.exhaustedNow) this.mdt = Math.max(0, this.mdt - EXHAUSTED_RESOLVE * this.exhaustedNow);
     if (this.isMinion) { this.bdt = Math.max(1, Math.trunc(Number(this.ticks)) || MINION_TICKS); this.mdt = 0; }
     deriveHealth(this);
     if (this.isMinion) {

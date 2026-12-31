@@ -10,6 +10,7 @@ registerInline();
 const AC = await import("../../twod12/module/actioncard.mjs");
 const SM = await import("../../twod12/module/sheetmodel.mjs");
 const CFG = await import("../../twod12/module/config.mjs");
+const HS = await import("../../twod12/module/healthshape.mjs"), HB = await import("../../twod12/module/healthboxes.mjs");
 const DL = await import("../../twod12/module/dmglines.mjs"), CD = await import("../../twod12/module/ccdamage.mjs");
 const { wash } = await import("../../twod12/module/util.mjs");
 const { ICONS } = await import("../../mockups/npc-hud-icons.mjs");
@@ -45,6 +46,10 @@ function built(a, pc, st) {
   for (const sec of pc.sections) if (["reaction", "granted", "apex"].includes(sec.key)) sec.rows.forEach(r => { r.showFq = true; });
   pc.head.senseWords = pc.strip.senses.map(x => x.label).join(", ");
   pc.head.round = `Round ${st.round ?? 1}`;
+  { // the trial of 2026-12-31: Health as the live code draws it (the older model has no Grit): a third of each in Grit, hits on both
+    const s = a.system, vr = pc.health.bars.map(b => Number(b.max) || 0), b = HB.gritSplit(vr[0], vr[1]), box = { v: b.vigor, r: b.resolve, g: b.grit }, l = HB.leftOf(box, s.damage);
+    if (vr.length === 2) { pc.health.shape = HS.healthHtml("sheet", { v: l.v, vm: b.vigor, g: l.g, gm: b.grit, r: l.r, rm: b.resolve }, { edit: true }); pc.health.toDown = l.all; }
+  }
   pc.guardSym = sym("guard");
   pc.defs.main.forEach((d, k) => { d.sym = sym(["ad", "wd"][k]); });
   pc.move.forEach((m, k) => { m.sym = sym(["speed", "reach", "size", "steady"][k]); });

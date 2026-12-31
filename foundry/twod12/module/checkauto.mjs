@@ -445,16 +445,16 @@ class StageContext {
     });
   }
 
-  /** Sets Bloodied, Strained, or Surge state on a staged actor. */
+  /** Sets Bloodied (Vigor at 0), Strained (Resolve at 0), or Surge state on a staged actor. */
   async setHealth(actor, { bloodied = false, strained = false, surge = null } = {}) {
     const patch = {};
     if (bloodied) {
       const maxV = Number(actor.system?.bdt ?? actor.system?.vigor) || 20;
-      patch["system.damage.bodyLethal"] = Math.ceil(maxV / 2);
+      patch["system.damage.bodyLethal"] = maxV;
     }
     if (strained) {
       const maxR = Number(actor.system?.mdt ?? actor.system?.resolve) || 20;
-      patch["system.damage.mindLethal"] = Math.ceil(maxR / 2);
+      patch["system.damage.mindLethal"] = maxR;
     }
     if (surge != null) patch["system.surge"] = Math.max(0, Math.trunc(Number(surge)) || 0);
     if (Object.keys(patch).length) await actor.update(patch);

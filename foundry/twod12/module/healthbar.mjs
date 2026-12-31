@@ -1,29 +1,18 @@
-// Flat Matte Concept A token resource bar for the "health" attribute + Token State Overlays:
-//   - Converging split-threshold bar: Vigor (left, crimson) drains toward left; Resolve (right, cobalt) drains toward right.
-//   - Type-colored Nonlethal diagonal hatches beside remaining fill (Vigor warm terracotta, Resolve cool ice-cyan).
-//   - Overflow past a threshold spills across the Forged Brass Pin into the opposite half in directional dark hatch.
-//   - Guard renders as a crisp flat matte crown bar above the main bar.
-//   - Token State Overlays (below token.effects / marks / bars): Rim vignette + micro-ribbon for Bloodied, Strained,
-//     Bloodied·Strained, Down (Dying / Shattered / Unconscious / Desperate), and faded desaturated Dead overlay + DEAD ribbon.
+// The token's Health bar and the marks of its state (below token.effects, the marks and the bars):
+//   - the bar: Vigor and Resolve over Grit in one forged frame, the picture healthshape.mjs draws for the look the player picked (Lucas, 2026-12-31),
+//     turned into a texture once for each set of numbers and shared by every token that shows them; a hit's ghost fades over it.
+//   - Guard: a flat crown bar above it. A Minion: its ticks.
+//   - the state: a rim and a ribbon for Bloodied, Strained, both, Down (Dying / Shattered / Unconscious / Desperate); a faded Dead one.
+import { mapSvg, shapeSlots, shapeHeight, healthOfSys, HEALTH_ART, ghostShare } from "./healthshape.mjs";
+import { boxesOf, statesOf } from "./healthboxes.mjs";
+import { lookNow } from "./theme.mjs";
 
 const COLORS = {
-  // Flat matte Concept A fills
   vigor: 0xc23b32,
-  resolve: 0x3f73c9,
   track: 0x14110e,
-  nbodyBg: 0x6e261d,
-  nbodyStripe: 0xe8965d,
-  nmindBg: 0x203c66,
-  nmindStripe: 0x74dbe2,
-  spillVBg: 0x16110e,
-  spillVStripe: 0xc23b32,
-  spillRBg: 0x121721,
-  spillRStripe: 0x3f73c9,
   guard: 0x74bee8,
   guardTrack: 0x0e151d,
   guardEdge: 0x3d6485,
-  pin: 0xf5d57a,
-  pinEdge: 0x16110c,
   // Bar frame borders by state
   frameNormal: 0x7d6844,
   frameBloodied: 0xdf5b50,
@@ -44,27 +33,15 @@ const RIBBON_STYLE = {
   strained:    { bg: 0x0c162b, border: 0x5d8fe0, text: "#b5d2ff" }
 };
 
-/** Pure layout planner for Concept A token bar & state overlay (unit-tested without PIXI). */
+/** Pure: what a token shows (unit-tested without PIXI): its state, its ribbon, its Guard's length on a bar `w` long. */
 export function planHealthBar(sys = {}, statuses = new Set(), w = 100) {
-  const nn = v => Math.max(0, Number(v) || 0);
-  const bdt = nn(sys?.bdt), mdt = nn(sys?.mdt);
-  const pool = Math.max(1, nn(sys?.pool) || (bdt + mdt) || 1);
-  const d = sys?.damage ?? {};
-  const vL = nn(d.bodyLethal), vN = nn(d.bodyNonlethal);
-  const rL = nn(d.mindLethal), rN = nn(d.mindNonlethal);
-  const vTot = vL + vN, rTot = rL + rN, total = vTot + rTot;
-  const hpLeft = Math.max(0, pool - total);
-  const vCur = bdt - vTot, rCur = mdt - rTot;
-  const guard = nn(sys?.guard);
-
-  const has = k => !!statuses?.has?.(k);
-  const dead = has("dead");
-  const down = !dead && (sys?.handStates ? !!sys.atZero : (bdt + mdt > 0) && total >= pool);   // v0.1.52: set by hand
-  // the Bestiary's rebuild (2026-11-25): a Minion's bar is its ticks (bdt is its ticks, its damage the ticks lost); at 1 tick left it counts as
-  // Bloodied or Strained (data.mjs, roundrules.mjs minionState)
-  const minion = !!sys?.isMinion;
-  const bloodied = !dead && (minion || sys?.handStates ? !!sys.bloodied : bdt > 0 && vTot >= bdt);
-  const strained = !dead && (minion || sys?.handStates ? !!sys.strained : mdt > 0 && rTot >= mdt);
+  const nn = v => Math.max(0, Number(v) || 0), d = sys?.damage ?? {}, box = boxesOf(sys), minion = !!sys?.isMinion;
+  const pool = Math.max(1, nn(sys?.pool) || box.v + box.r + box.g), vTot = nn(d.bodyLethal) + nn(d.bodyNonlethal), rTot = nn(d.mindLethal) + nn(d.mindNonlethal), nl = nn(d.bodyNonlethal) + nn(d.mindNonlethal);
+  const hpLeft = Math.max(0, pool - vTot - rTot), guard = nn(sys?.guard), st = statesOf(box, vTot, rTot);
+  const has = k => !!statuses?.has?.(k), dead = has("dead");
+  const down = !dead && (sys?.handStates ? !!sys.atZero : st.down);   // v0.1.52: set by hand
+  // a Minion at 1 tick left counts as Bloodied or Strained (data.mjs, roundrules.mjs minionState)
+  const bloodied = !dead && (minion || sys?.handStates ? !!sys.bloodied : st.bloodied), strained = !dead && (minion || sys?.handStates ? !!sys.strained : st.strained);
 
   let downState = null;
   if (down) {
@@ -72,60 +49,18 @@ export function planHealthBar(sys = {}, statuses = new Set(), w = 100) {
     else if (has("shattered")) downState = "Shattered";
     else if (has("desperate")) downState = "Desperate";
     else if (has("unconscious")) downState = "Unconscious";
-    else if ((vN + rN) >= pool / 2) downState = "Unconscious";
-    else downState = vTot >= rTot ? "Dying" : "Shattered";
+    else if (nl >= pool / 2) downState = "Unconscious";
+    else downState = sys?.dominant === "Mind" ? "Shattered" : sys?.dominant === "Body" || vTot >= rTot ? "Dying" : "Shattered";
   }
-
-  const px = v => Math.max(0, Math.min(w, (v / pool) * w));
-  const vZone = px(bdt);
-  const vSolid = dead ? 0 : Math.max(0, Math.min(bdt - vTot, hpLeft));
-  const rSolid = dead ? 0 : Math.max(0, Math.min(mdt - rTot, hpLeft));
-  const vFillW = px(vSolid);
-  const rFillW = px(rSolid);
-  const rFillX = w - rFillW;
-
-  // Type-colored Nonlethal hatches sit immediately beside their remaining solid fill
-  const vNlX = vFillW;
-  const vNlW = dead ? 0 : Math.max(0, Math.min(px(vSolid + vN), rFillX) - vNlX);
-  const rNlEnd = rFillX;
-  const rNlStart = dead ? rNlEnd : Math.max(vNlX + vNlW, rNlEnd - px(rN));
-  const rNlW = Math.max(0, rNlEnd - rNlStart);
-
-  // Directional overflow spill hatches past the V/R brass pin
-  const vOver = Math.max(0, vTot - bdt);
-  const vSpillStart = Math.max(vZone, vNlX + vNlW);
-  const vSpillEnd = Math.min(rFillX, vZone + px(vOver));
-  const vSpillW = dead ? 0 : Math.max(0, vSpillEnd - vSpillStart);
-
-  const rOver = Math.max(0, rTot - mdt);
-  const rSpillEnd = Math.min(vZone, rNlStart);
-  const rSpillStart = Math.max(vFillW, vZone - px(rOver));
-  const rSpillW = dead ? 0 : Math.max(0, rSpillEnd - rSpillStart);
-
-  const guardW = !dead && guard > 0 ? Math.max(3, px(guard)) : 0;
-
-  const frame = dead ? "dead"
-    : down ? "down"
-    : (bloodied && strained) ? "both"
-    : bloodied ? "bloodied"
-    : strained ? "strained" : "normal";
-
+  const guardW = !dead && guard > 0 ? Math.max(3, Math.min(w, (guard / pool) * w)) : 0;
+  const frame = dead ? "dead" : down ? "down" : bloodied && strained ? "both" : bloodied ? "bloodied" : strained ? "strained" : "normal";
   let overlay = null;
   if (dead) overlay = { kind: "dead", label: "Dead" };
   else if (down) overlay = { kind: downState.toLowerCase(), label: downState };
-  else if (bloodied && strained) overlay = { kind: "both", label: "Bloodied · Strained" };
+  else if (bloodied && strained) overlay = { kind: "both", label: "Bloodied \u00b7 Strained" };
   else if (bloodied) overlay = { kind: "bloodied", label: "Bloodied" };
   else if (strained) overlay = { kind: "strained", label: "Strained" };
-
-  return {
-    pool, bdt, mdt, vCur, rCur, hpLeft, guard,
-    dead, down, downState, bloodied, strained, frame, overlay,
-    vZone, vFillW, rFillX, rFillW,
-    vNlX, vNlW, rNlStart, rNlW,
-    vSpillStart, vSpillW, rSpillStart, rSpillW,
-    guardW,
-    ticks: minion ? { max: pool, left: hpLeft } : null
-  };
+  return { pool, hpLeft, guard, dead, down, downState, bloodied, strained, frame, overlay, guardW, ticks: minion ? { max: pool, left: hpLeft } : null };
 }
 
 /* ------------------------------------------------------------------ PIXI v7 / v8 drawing helpers */
@@ -159,116 +94,108 @@ function circleStroke(g, cx, cy, r, width, color, alpha = 1) {
   else { g.circle(cx, cy, r); g.stroke({ width, color, alpha }); }
 }
 
-function polyFill(g, pts, color, alpha = 1) {
-  if (pts.length < 6) return;
-  if (typeof g.beginFill === "function") { g.beginFill(color, alpha); g.drawPolygon(pts); g.endFill(); }
-  else { g.poly(pts); g.fill({ color, alpha }); }
+/* ------------------------------------------------------------------ the bar's picture */
+const PICS = new Map(), WAIT = new Map(), KEEP = 240, SHARP = 3;   // SHARP: pixels of the picture for one of the drawing, so it holds when zoomed in
+const DATA_ART = {};
+/** The symbols as data addresses, once a look: a picture can't load files of its own. Over the map they are the dark ones. */
+function artOf(classic) {
+  const k = classic ? "classic" : "modern";
+  return DATA_ART[k] ??= Promise.all(["v", "r", "g"].map(async c => {
+    const src = HEALTH_ART[k][c], url = typeof src === "string" ? src : src.dark, r = await fetch(globalThis.foundry?.utils?.getRoute?.(url) ?? url);
+    if (!r.ok) throw new Error(`${url}: ${r.status}`);
+    return [c, `data:image/svg+xml,${encodeURIComponent(await r.text())}`];
+  })).then(l => Object.fromEntries(l)).catch(e => { delete DATA_ART[k]; throw e; });
 }
-
-/** Clip a 2D polygon against vertical slab [xMin, xMax] so diagonal hatches never need PIXI masks. */
-function clipPolyX(verts, xMin, xMax) {
-  const clip = (poly, keep, xBound) => {
-    const out = [];
-    for (let i = 0; i < poly.length; i++) {
-      const a = poly[i], b = poly[(i + 1) % poly.length];
-      const ka = keep(a[0]), kb = keep(b[0]);
-      if (ka) out.push(a);
-      if (ka !== kb && Math.abs(b[0] - a[0]) > 1e-6) {
-        const t = (xBound - a[0]) / (b[0] - a[0]);
-        out.push([xBound, a[1] + t * (b[1] - a[1])]);
-      }
-    }
-    return out;
-  };
-  let p = clip(verts, x => x >= xMin, xMin);
-  if (p.length < 3) return [];
-  p = clip(p, x => x <= xMax, xMax);
-  return p.length < 3 ? [] : p.flat();
-}
-
-/** Crisp flat matte diagonal hatch inside [x, x+w] x [y, y+h]. dir: -1 = / , +1 = \ . */
-function drawHatch(g, x, y, w, h, bgCol, stripeCol, { step = 6, sw = 2.6, dir = -1, stripeAlpha = 1 } = {}) {
-  if (w <= 0.5 || h <= 0.5) return;
-  rect(g, x, y, w, h, bgCol, 1);
-  const dx = dir * h * 0.85;
-  const start = x - Math.abs(dx) - step;
-  const end = x + w + Math.abs(dx) + step;
-  for (let s = start; s < end; s += step) {
-    const quad = [[s, y], [s + sw, y], [s + sw + dx, y + h], [s + dx, y + h]];
-    const clipped = clipPolyX(quad, x, x + w);
-    if (clipped.length >= 6) polyFill(g, clipped, stripeCol, stripeAlpha);
+/** The texture for these numbers, or null while it is made (then `done` runs). The oldest go when there are too many. */
+function pictureOf(size, W, h, classic, done) {
+  const key = `${classic ? "c" : "m"}|${size}|${W}|${Object.values(h).join(",")}`, had = PICS.get(key);
+  if (had) { PICS.delete(key); PICS.set(key, had); return had; }
+  if (WAIT.has(key)) WAIT.get(key).push(done);   // another token asked for the same one
+  else {
+    WAIT.set(key, [done]);
+    (async () => {
+      const art = await artOf(classic), d = mapSvg(size, W, h, { classic, art, scale: SHARP }), img = new Image();
+      img.src = `data:image/svg+xml,${encodeURIComponent(d.svg)}`;
+      await img.decode();
+      const cv = document.createElement("canvas"); cv.width = Math.ceil(d.w * SHARP); cv.height = Math.ceil(d.h * SHARP);
+      cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+      PICS.set(key, { tex: PIXI.Texture.from(cv), w: d.w, h: d.h, pad: d.pad, used: 0 });
+      for (const [k, p] of PICS) { if (PICS.size <= KEEP) break; if (!p.used) { PICS.delete(k); p.tex.destroy(true); } }
+    })().catch(e => console.warn("twod12 | the token's Health picture", e)).finally(() => { const all = WAIT.get(key) ?? []; WAIT.delete(key); if (PICS.has(key)) for (const f of all) f(); });
   }
+  return null;
+}
+/** Puts a picture on the bar (the one before it is let go), or takes it off (null). */
+function setPicture(bar, p) {
+  let sp = bar.twod12Pic;
+  if (sp?.destroyed) sp = null;
+  if (sp && sp.twod12Of === p) return sp;
+  if (sp) { sp.twod12Of.used--; bar.removeChild(sp); sp.destroy(); bar.twod12Pic = null; }
+  if (!p) return null;
+  sp = new PIXI.Sprite(p.tex); sp.twod12Of = p; p.used++;
+  sp.once?.("destroyed", () => { if (bar.twod12Pic === sp) { p.used--; bar.twod12Pic = null; } });   // the token went with its bar
+  bar.addChildAt(sp, 0); bar.twod12Pic = sp;
+  return sp;
 }
 
-/* ------------------------------------------------------------------ Concept A Flat Bar */
+/* ------------------------------------------------------------------ the bar */
+const SEEN = new WeakMap();   // a token's numbers when its bar was last drawn, and its last hit's ghost
+/** Pure: where a token's bar goes: the drawing 104 wide on a token of 100, its lower part under the token's edge; a small one takes the simpler drawing. */
+export function barPlace(w, tall, grid = 100) {
+  const scale = Math.max(0.35, (grid / 100) * (tall >= 2 ? 1.25 : 1)), size = w < 75 ? "t50" : "t100", W = Math.round((w / scale) * 1.04);
+  return { scale, size, W, H: shapeHeight(size), x: -0.02 * w };
+}
 function draw(token, number, bar) {
-  const s = token.actor.system;
-  const w = token.w;
-  const h = Math.max(canvas.dimensions.size / 11, 9) * (token.document.height >= 2 ? 1.5 : 1);
-  const p = planHealthBar(s, token.actor.statuses, w);
-  const hasGuard = p.guardW > 0;
-  const ext = Math.max(2, Math.min(3, h * 0.24));
-  // v0.0.500 (Lucas on v0.0.499: "Guard bar can be a bit bigger to the bottom, so it is closer to the Health bar"): the crown grows down into
-  // the old gap (the bar keeps its height): 2 px from the Health bar, the brass pin's top may touch it
-  const gap0 = hasGuard ? Math.ceil(ext) + 2 : 0, gap = hasGuard ? 2 : 0;
-  const gh = hasGuard ? Math.max(3.5, Math.round(h * 0.36)) + (gap0 - gap) : 0;
-  const barY = gh + gap;
-  const total = barY + h;
-
-  const frameColor = p.frame === "dead" ? COLORS.frameDead
-    : p.frame === "down" ? COLORS.frameDown
-    : p.frame === "both" ? COLORS.frameBoth
-    : p.frame === "bloodied" ? COLORS.frameBloodied
-    : p.frame === "strained" ? COLORS.frameStrained
-    : COLORS.frameNormal;
-  const barAlpha = p.dead ? 0.6 : 1;
-
+  const s = token.actor.system, w = token.w, grid = canvas.dimensions.size, p = planHealthBar(s, token.actor.statuses, w);
   bar.clear();
-
-  // Optional Guard crown above main bar (flat matte frosted steel-blue)
-  if (hasGuard) {
-    rect(bar, -1, -1, w + 2, gh + 2, COLORS.guardEdge, 0.85);
-    rect(bar, 0, 0, w, gh, COLORS.guardTrack, 0.95);
-    rect(bar, 0, 0, p.guardW, gh, COLORS.guard, 0.95);
-  }
-
-  // Subtle dark shadow + colored state frame around main bar
+  bar.twod12Ghost?.clear?.();
   if (p.ticks) {
-    const segs = planMinionTicks(p.ticks.max, p.ticks.left, w);
-    for (const seg of segs) {
-      rect(bar, seg.x - 1, barY - 1, seg.w + 2, h + 2, 0x000000, 0.55 * barAlpha);
-      rect(bar, seg.x, barY, seg.w, h, seg.filled && !p.dead ? COLORS.vigor : COLORS.track, barAlpha);
-      roundRectStroke(bar, seg.x, barY, seg.w, h, 1, 1.2, frameColor, 0.95 * barAlpha);
+    setPicture(bar, null);
+    const h = Math.max(grid / 11, 9) * (token.document.height >= 2 ? 1.5 : 1), gh = p.guardW > 0 ? Math.max(3.5, Math.round(h * 0.36)) + 2 : 0, barY = gh ? gh + 2 : 0, alpha = p.dead ? 0.6 : 1;
+    const color = { dead: COLORS.frameDead, down: COLORS.frameDown, both: COLORS.frameBoth, bloodied: COLORS.frameBloodied, strained: COLORS.frameStrained }[p.frame] ?? COLORS.frameNormal;
+    if (gh) crown(bar, 0, 0, w, gh, p.guardW);
+    for (const seg of planMinionTicks(p.ticks.max, p.ticks.left, w)) {
+      rect(bar, seg.x - 1, barY - 1, seg.w + 2, h + 2, 0x000000, 0.55 * alpha);
+      rect(bar, seg.x, barY, seg.w, h, seg.filled && !p.dead ? COLORS.vigor : COLORS.track, alpha);
+      roundRectStroke(bar, seg.x, barY, seg.w, h, 1, 1.2, color, 0.95 * alpha);
     }
-  } else {
-    rect(bar, -2, barY - 2, w + 4, h + 4, 0x000000, 0.55 * barAlpha);
-    rect(bar, -1, barY - 1, w + 2, h + 2, frameColor, 0.95 * barAlpha);
-    rect(bar, 0, barY, w, h, COLORS.track, barAlpha);
-
-    if (!p.dead) {
-      // Remaining solid flat Vigor (left) & Resolve (right)
-      if (p.vFillW > 0) rect(bar, 0, barY, p.vFillW, h, COLORS.vigor, 1);
-      if (p.rFillW > 0) rect(bar, p.rFillX, barY, p.rFillW, h, COLORS.resolve, 1);
-
-      // Type-colored Nonlethal diagonal hatches beside remaining fill
-      if (p.vNlW > 0) drawHatch(bar, p.vNlX, barY, p.vNlW, h, COLORS.nbodyBg, COLORS.nbodyStripe, { step: 6, sw: 2.6, dir: -1 });
-      if (p.rNlW > 0) drawHatch(bar, p.rNlStart, barY, p.rNlW, h, COLORS.nmindBg, COLORS.nmindStripe, { step: 6, sw: 2.6, dir: -1 });
-
-      // Directional overflow spill hatches past the V/R brass pin
-      if (p.vSpillW > 0) drawHatch(bar, p.vSpillStart, barY, p.vSpillW, h, COLORS.spillVBg, COLORS.spillVStripe, { step: 6, sw: 2.5, dir: 1, stripeAlpha: 0.68 });
-      if (p.rSpillW > 0) drawHatch(bar, p.rSpillStart, barY, p.rSpillW, h, COLORS.spillRBg, COLORS.spillRStripe, { step: 6, sw: 2.5, dir: -1, stripeAlpha: 0.68 });
-    }
-
-    // Forged Brass Pin V/R threshold divider (extends ±ext above & below main bar, clear of Guard crown)
-    if (p.bdt > 0 && p.mdt > 0) {
-      const pinW = Math.max(3.5, Math.min(5, w * 0.036));
-      const px0 = p.vZone - pinW / 2;
-      roundRectFill(bar, px0 - 1, barY - ext - 1, pinW + 2, h + (ext + 1) * 2, 1.5, COLORS.pinEdge, 0.95 * barAlpha);
-      roundRectFill(bar, px0, barY - ext, pinW, h + ext * 2, 1, COLORS.pin, barAlpha);
-    }
+    bar.position.set(0, number === 0 ? token.h - barY - h : 0);
+    return;
   }
-
-  bar.position.set(0, number === 0 ? token.h - total : 0);
+  const at = barPlace(w, token.document.height, grid), h = healthOfSys(s), classic = lookNow() === "classic", mine = SEEN.get(token) ?? {};
+  if (p.dead) h.v = h.g = h.r = 0;
+  const pic = pictureOf(at.size, at.W, h, classic, () => { if (!token.destroyed) token.renderFlags?.set?.({ refreshBars: true }); });
+  const sp = pic ? setPicture(bar, pic) : bar.twod12Pic;   // while it is made, the one before stays
+  if (sp && !sp.destroyed) { const q = sp.twod12Of; sp.scale.set(at.scale / SHARP); sp.position.set(at.x - q.pad * at.scale, -q.pad * at.scale); sp.alpha = p.dead ? 0.6 : 1; }
+  // Guard: the crown over line 1, where the fills are
+  if (p.guardW > 0) { const l = shapeSlots(at.size, at.W, h), x = at.x + l.v.x * at.scale, len = (l.xe - l.v.x) * at.scale, gh = 3.6 * at.scale; crown(bar, x, -gh - 1.4 * at.scale, len, gh, Math.max(3, Math.min(len, (p.guard / p.pool) * len))); }
+  bar.position.set(0, number === 0 ? token.h * 0.86 : 0);
+  if (pic) {
+    const was = mine.h;
+    if (was && was.vm === h.vm && was.rm === h.rm && ["v", "g", "r"].some(k => h[k] < was[k]) && !["v", "g", "r"].some(k => h[k] > was[k])) { mine.from = was; mine.at = performance.now(); }
+    else if (was && ["v", "g", "r"].some(k => h[k] !== was[k])) mine.from = null;
+    mine.h = h; SEEN.set(token, mine);
+    ghost(token, bar, at, classic);
+  }
+}
+function crown(g, x, y, w, h, fill) {
+  rect(g, x - 1, y - 1, w + 2, h + 2, COLORS.guardEdge, 0.85);
+  rect(g, x, y, w, h, COLORS.guardTrack, 0.95);
+  rect(g, x, y, fill, h, COLORS.guard, 0.95);
+}
+/** The last hit: what it took stays pale for a moment, then shrinks onto the new edge. */
+function ghost(token, bar, at, classic) {
+  const mine = SEEN.get(token), tk = globalThis.canvas?.app?.ticker;
+  if (!mine?.from || mine.run || !tk || globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) return;
+  if (!bar.twod12Ghost || bar.twod12Ghost.destroyed) { bar.twod12Ghost = new PIXI.Graphics(); bar.addChild(bar.twod12Ghost); }
+  const step = () => {
+    const g = bar.twod12Ghost, share = mine.from ? ghostShare(performance.now() - mine.at, classic) : 0;
+    if (!g || g.destroyed || token.destroyed || share <= 0) { tk.remove(step); mine.run = null; mine.from = null; if (g && !g.destroyed) g.clear(); return; }
+    g.clear();
+    const l = shapeSlots(at.size, at.W, mine.h), full = { v: mine.h.vm, g: mine.h.gm, r: mine.h.rm };
+    for (const k of ["v", "g", "r"]) { const lost = (mine.from[k] - mine.h[k]) * share, r = l[k]; if (lost > 0 && full[k]) rect(g, at.x + (r.x + r.w * mine.h[k] / full[k]) * at.scale, r.y * at.scale, r.w * lost / full[k] * at.scale, r.h * at.scale, 0xf6efe2, 0.6); }
+  };
+  mine.run = step; tk.add(step); step();
 }
 
 /** Pure: segmented tick boxes across width `w` for a Minion's canvas HP bar. */
@@ -445,6 +372,7 @@ export function registerHealthBar() {
     }
   });
 
+  Hooks.on("twod12LookChanged", () => { for (const t of canvas?.tokens?.placeables ?? []) t.renderFlags?.set?.({ refreshBars: true }); });
   // Guard, damage, or health-state changes redraw both the token bar and the state overlay.
   Hooks.on("updateActor", (actor, change) => {
     if (change?.system?.guard === undefined && change?.system?.damage === undefined) return;

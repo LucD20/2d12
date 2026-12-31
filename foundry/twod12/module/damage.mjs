@@ -7,6 +7,7 @@ import { esc } from "./roll.mjs";
 import { applyEffects, originInfo, echoRounds, safeOnly, applyCondition, applyBoonEffect } from "./effects.mjs";
 import { absorbGuard, absorbGuardIgnoring, guardBefore, guardAfter, guardIgnoreN, guardIgnoredLabel } from "./guard.mjs";
 import { sysLine } from "./sysmsg.mjs";
+import { boxesOf, statesOf } from "./healthboxes.mjs";   // the three boxes (the trial of 2026-12-31)
 import { onceNow } from "./once.mjs";
 const SOCKET = "system.twod12";
 
@@ -121,8 +122,8 @@ export async function applyToActor(actor, a, opts = {}) {
   try {
     downing = !!M?.wouldGoDown(actor, a);
     const s0 = actor.system ?? {}, dd = actor.system.damage ?? {}, sum = (x, y) => (Number(dd[x]) || 0) + (Number(dd[y]) || 0);
-    const will = tickState ? tickState.after : { bloodied: s0.bdt > 0 && sum("bodyLethal", "bodyNonlethal") + a.B.l + a.B.n >= s0.bdt, strained: s0.mdt > 0 && sum("mindLethal", "mindNonlethal") + a.M.l + a.M.n >= s0.mdt };
-    const now = tickState ? tickState.before : { bloodied: s0.bdt > 0 && sum("bodyLethal", "bodyNonlethal") >= s0.bdt, strained: s0.mdt > 0 && sum("mindLethal", "mindNonlethal") >= s0.mdt };
+    const will = tickState ? tickState.after : statesOf(boxesOf(s0), sum("bodyLethal", "bodyNonlethal") + a.B.l + a.B.n, sum("mindLethal", "mindNonlethal") + a.M.l + a.M.n);
+    const now = tickState ? tickState.before : statesOf(boxesOf(s0), sum("bodyLethal", "bodyNonlethal"), sum("mindLethal", "mindNonlethal"));
     const becomes = M ? M.becameSet(now, will, downing) : new Set();
     const dm = becomes.size ? await M.becomesMoment(actor, a, from, becomes, subtypes) : null;
     if (dm?.id) rxIds[1] = dm.id;
@@ -161,16 +162,16 @@ export async function applyToActor(actor, a, opts = {}) {
   // the Bestiary's rebuild (2026-11-25): the creature's state once this damage is written (a "you take damage" Reaction reads it: Blood for Blood's
   // "while Bloodied", the blow that Bloodies it counting); a Minion's from its ticks
   const nowOf = k => Number(upd[`system.damage.${k}`] ?? d[k]) || 0, sys0 = actor.system ?? {};
-  const stateAfter = tickState ? tickState.after : { bloodied: sys0.bdt > 0 && nowOf("bodyLethal") + nowOf("bodyNonlethal") >= sys0.bdt, strained: sys0.mdt > 0 && nowOf("mindLethal") + nowOf("mindNonlethal") >= sys0.mdt };
+  const stateAfter = tickState ? tickState.after : statesOf(boxesOf(sys0), nowOf("bodyLethal") + nowOf("bodyNonlethal"), nowOf("mindLethal") + nowOf("mindNonlethal"));
   // v0.0.683 (E6, Take the Opening: "An ally's [Strike] Action makes the target Bloodied or Strained"): its state before this damage too (d is read
   // before anything is written), so a Reaction can ask that this blow made it so
-  const stateBefore = tickState ? tickState.before : { bloodied: sys0.bdt > 0 && (Number(d.bodyLethal) || 0) + (Number(d.bodyNonlethal) || 0) >= sys0.bdt, strained: sys0.mdt > 0 && (Number(d.mindLethal) || 0) + (Number(d.mindNonlethal) || 0) >= sys0.mdt };
+  const stateBefore = tickState ? tickState.before : statesOf(boxesOf(sys0), (Number(d.bodyLethal) || 0) + (Number(d.bodyNonlethal) || 0), (Number(d.mindLethal) || 0) + (Number(d.mindNonlethal) || 0));
   const poolsDealt = { B: a.B.l + a.B.n, M: a.M.l + a.M.n };
   if (g.taken && announce) ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-shield-halved", `<b>${esc(actor.name)}</b>'s Guard takes <b>${g.taken}</b> damage${a.guardLeft ? ` (Guard ${a.guardLeft} left)` : " and ends"}.`) });
   // v0.0.411 (pack F3, Thrill of the Kill: "an enemy you have damaged goes Down"): who damaged this creature, and when (once.mjs damagedLately reads it)
   // v0.0.426 (the audit): noted before the damage is written, so a killing blow's "goes Down" (created from the update) already sees its author
   if (Object.keys(upd).length && from?.uuid && game.combat?.started) { try { const s = await fromUuid(from.uuid), by = (s?.documentName === "Actor" ? s : s?.actor)?.uuid; if (by && by !== actor.uuid) await noteHurtBy(actor, by); } catch (e) { /* not kept */ } }
-  if (Object.keys(upd).length) await writeDamage(actor, upd, { twod12CardDmg: true, ...(opts.crit ? { twod12Crit: true } : {}) });   // v0.0.934: a Critical's own hit on the token (floattext.mjs)
+  if (Object.keys(upd).length) await writeDamage(actor, upd, { twod12CardDmg: true, ...(await ownDamage(actor, from) ? { twod12OwnDmg: true } : {}), ...(opts.crit ? { twod12Crit: true } : {}) });   // v0.0.934: a Critical's own hit on the token (floattext.mjs)
   // v0.0.275: the result into the Reactions message(s): the final damage, and what the Reactions' protection took off (a reduction, a Guard)
   if (rxIds.some(Boolean)) { try { const final = a.B.l + a.B.n + a.M.l + a.M.n; await M.noteLanded(rxIds[0], { actorUuid: actor.uuid, final, blocked: Math.min(rxGained, Number(g.taken) || 0), cuts }); if (rxIds[1]) await M.noteLanded(rxIds[1], { final, cuts: cuts2 }); } catch (e) { console.warn("twod12 | moment", e); } }
   // v0.0.272: the damage landed: the Triggers of these moments are offered now (they hold nothing)
@@ -181,6 +182,11 @@ export async function applyToActor(actor, a, opts = {}) {
   // v0.0.294 (brief section 13): a held damage landed: the Reactions' cards on this creature unlock their "After the damage" step (Bulwark of Faith's Slide)
   if (rxIds.some(Boolean)) { try { const { afterLanded } = await import("./noroll.mjs"); await afterLanded(actor, { down: downing || !!actor.system?.atZero }); } catch (e) { console.warn("twod12 | After the damage", e); } }
   return g.taken;
+}
+/** Did the creature deal this damage to itself (Overreach)? The Breaking Point doesn't answer it (book, Chapter 4; breaking.mjs). */
+async function ownDamage(actor, from) {
+  if (!from?.uuid) return false;
+  try { const s = await fromUuid(from.uuid); return ((s?.documentName === "Actor" ? s : s?.actor)?.uuid ?? "") === actor.uuid; } catch (e) { return false; }
 }
 /** The actor's update, through the GM when this user doesn't own it. */
 export async function writeDamage(actor, upd, updateOpts = { twod12CardDmg: true }) {

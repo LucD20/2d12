@@ -3,6 +3,7 @@
 // it). A Version's stamp opens the roll dialog on that Version ("Skip roll dialog", a per-player setting, rolls at once; Shift does the other);
 // right-click opens the Action card (a PC's menu also pins the Version to the Quick row). The hotbar becomes a row inside it (a setting), and the
 // pick bar (pickbar.mjs) asks its question in the HUD's middle while a choice waits. Client settings: Show the HUD, Skip roll dialog, Hotbar in the HUD.
+import { healthOfSys } from "./healthshape.mjs";
 import { glanceRect } from "./hudtop.mjs";
 import { tokenPic } from "./tokenpic.mjs";   // v0.0.956: a token's picture at its size
 import { emptyHudHtml, hudPanelHtml, HUD_SAVES } from "./hudmodel.mjs";
@@ -151,12 +152,11 @@ async function combatOf(actor) {
   } catch (e) { return null; }
 }
 async function healthOf(actor) {
-  const s = actor.system ?? {}, d = s.damage ?? {};
+  const s = actor.system ?? {};
   const { healthTags, downState } = await import("./sheetmodel.mjs");
   // the Bestiary's rebuild (2026-11-25; book, Bestiary, Ticks): a Minion shows its ticks (one bar), to everyone who sees its HUD
   const bars = s.isMinion ? [{ name: "Ticks", cls: "t", max: nn(s.ticksMax), left: nn(s.ticksLeft), nl: 0, ticks: true }] : [
-    { name: "Vigor", cls: "v", max: nn(s.bdt), left: nn(s.bdt) - nn(s.bodyDamage), nl: nn(d.bodyNonlethal) },
-    { name: "Resolve", cls: "r", max: nn(s.mdt), left: nn(s.mdt) - nn(s.mindDamage), nl: nn(d.mindNonlethal) }
+    { shape: healthOfSys(s), key: actor.uuid }   // the trial of 2026-12-31: Vigor, Grit and Resolve in one frame (healthshape.mjs)
   ];
   const statuses = actor.statuses ?? new Set(), dn = downState(s, statuses), t = healthTags(s);
   const tag = dn.down ? { cls: "down", text: dn.state } : statuses.has?.("unconscious") ? { cls: "down", text: "Unconscious" } : t.bloodied && t.strained ? { cls: "hurt", text: "Bloodied, Strained" } : t.bloodied ? { cls: "hurt", text: "Bloodied" } : t.strained ? { cls: "hurt", text: "Strained" } : null;
