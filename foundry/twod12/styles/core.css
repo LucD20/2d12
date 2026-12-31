@@ -2,7 +2,7 @@
    FOUNDRY'S OWN INTERFACE in the system's look (v0.1.60; Lucas's pick, foundry/mockups/core-theme; the variable names: its build-plan.md 3.3).
    The SOLE OWNER of everything on screen that Foundry draws: the scene controls, the scenes, the players, the hotbar, the sidebar, the chat's
    plain messages, and Foundry's windows, menus and forms. Rules (t804):
-   - Colors, fonts, corners and shadows only: never a size, a place or a border's width. Foundry's layout stays Foundry's.
+   - Colors, fonts, corners and shadows only: never a size, a place or a border's width (one exception: the vertical tabs' side padding, section 6). Foundry's layout stays Foundry's.
    - Every value is a --ui-* token, so dark, light and both looks come from tokens.css. Classic's paint: look-classic.css section 37.
    - It is the FIRST stylesheet of system.json: a system's sheets all beat Foundry's own (cascade layers), and ours beat this one.
    - The scope ends at the edge of every 2d12 window, card and bar: nothing here reaches inside them.
@@ -105,9 +105,11 @@ input[type="range"] { accent-color: var(--ui-rule-gold); }
 .application > .window-header .window-icon { color: var(--ui-gold); }
 .application > .window-header .header-control { color: var(--ui-mute); }
 .application > .window-header .header-control:hover { color: var(--ui-ink); }
-.application nav.tabs [data-tab] { color: var(--ui-mute); }
-.application nav.tabs [data-tab]:hover { color: var(--ui-ink); }
-.application nav.tabs [data-tab].active { color: var(--ui-ink); background-color: var(--ui-band); }
+/* V14's tabs are buttons: plain, so that only the chosen one is filled, and without Foundry's glow (v0.1.74) */
+.application nav.tabs [data-tab] { background: none; border-color: transparent; box-shadow: none; text-shadow: none; color: var(--ui-mute); }
+.application nav.tabs [data-tab]:hover { background-color: var(--ui-hover); color: var(--ui-ink); }
+.application nav.tabs [data-tab].active { color: var(--ui-ink); background-color: var(--ui-band); border-color: var(--ui-border); }
+.application nav.tabs.vertical [data-tab] { padding-inline: 8px; }   /* the one size set here: V14 starts the name on the fill's edge */
 
 /* ---------------------------------------------------------------- 7. The menu on a right click, the hover text */
 #context-menu {
