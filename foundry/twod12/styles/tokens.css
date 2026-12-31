@@ -372,11 +372,11 @@
   --look-card-rim: 0px; --look-card-head-m: 0; --look-card-head-pad: 0 0 2px;
 }
 :root, .theme-dark {
-  /* the Health bars (module/healthshape.mjs; Lucas, 2026-12-31, D1): fills, track, the frame's plate and line; Grit dim, then bright (-up); the words on
-     them. healthshape.mjs MAP_INK has the ones over a token */
-  --hs-v: #b63f36; --hs-r: #4a78c4; --hs-g: #928d82; --hs-g-up: #f4f1e6; --hs-track: #14110e; --hs-line: #8d7650; --hs-plate: #42341f;
-  --hs-edge: #fff8ea; --hs-ghost: #f6efe2; --hs-off: #efe6d5; --hs-on: #fff8ea; --hs-on-g: #14100b; --hs-on-g-up: #1c1409; --hs-shard: #d9cbb0; --hs-ink: #150d03; --hs-rv0: #2a1b06; --hs-rv: #f0d794;
-  --hs-nl: #a27fe0; --hs-nl-g: #45227f; --hs-nl-g-up: #6f47c0; --hs-nl-up: #d3bcff;   /* Nonlethal's stripes: on the empty line, on dim Grit, on bright Grit; the line round it at full Grit */
+  /* the Health bars (module/healthshape.mjs; Lucas, 2026-12-31, layout B, Grit G1): the three fills and Grit's bright green (-up), the empty bar, the dark
+     line round a bar, the thin one round that, the numbers. Dark bars in both themes, so one ink reads on all. MAP_INK there has the ones over a token */
+  --hs-v: #b63f36; --hs-r: #436fba; --hs-g: #2b8143; --hs-g-up: #7fe07a; --hs-track: #0f0d0b; --hs-rim: #0a0806; --hs-line: #8d7650;
+  --hs-edge: #fff8ea; --hs-ghost: #f6efe2; --hs-on: #ffffff; --hs-shard: #d9cbb0;
+  --hs-nl: #b18cf5; --hs-nl-g: #2c0f5e; --hs-nl-g-up: #8322cc; --hs-nl-up: #d8c4ff;   /* Nonlethal's stripes: light, their dark edge on Grit, on bright Grit; the lines at their end and round full Grit */
   --art-dmg-ac: url("../icons/modern/dark/ac.svg");
   --art-dmg-bl: url("../icons/modern/dark/bl.svg");
   --art-dmg-co: url("../icons/modern/dark/co.svg");
@@ -393,9 +393,7 @@
   --art-dmg-r: url("../icons/modern/dark/r.svg");
 }
 .theme-light {
-  --hs-v: #a63a33; --hs-r: #3b63a8; --hs-g: #8f887a; --hs-g-up: #2f2c28; --hs-track: #e9dfc9; --hs-line: #8a6c3a; --hs-plate: #cfb988;
-  --hs-edge: #2a1c10; --hs-ghost: #c79a4a; --hs-off: #2a1c10; --hs-on: #fff8ea; --hs-on-g: #14100b; --hs-on-g-up: #fff8ea; --hs-shard: #5a431a; --hs-ink: #150d03; --hs-rv0: #2a1b06; --hs-rv: #f0d794;
-  --hs-nl: #7a52c4; --hs-nl-g: #45227f; --hs-nl-g-up: #b795f2; --hs-nl-up: #5a2fae;
+  --hs-line: #8a6c3a; --hs-shard: #5a431a;   /* the Health bars: the rest as in dark */
   --art-dmg-ac: url("../icons/modern/light/ac.svg");
   --art-dmg-bl: url("../icons/modern/light/bl.svg");
   --art-dmg-co: url("../icons/modern/light/co.svg");

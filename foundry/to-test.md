@@ -79,9 +79,9 @@ Expect: Flanking is in the roll window, not ticked.
 
 Setup: **Durgan (level 1)**, a **Goblin Sneak**, an **Orc Warrior** and an **Ash Priest** on a map, in a fight.
 
-### grit-bars · v0.1.58 · The bars on the map, the HUD and the sheet
+### grit-bars · v0.1.72 · The bars on the map, the HUD and the sheet
 Do: Look at the tokens, zoomed in and out, in Modern and then in Classic.
-Expect: Vigor and Resolve on one line, Grit under them, in a brass frame that hangs a little under the token, with no symbols there. The HUD has a heart, a brain and an anvil. The bars change with the look.
+Expect: On the token: thick red and blue bars over a green one, inside its lower edge, easy to read, with no symbols. In the HUD and on the sheet: numbers and no names, the heart and the anvil at the left, the brain at the right. The bars change with the look.
 Do: Deal the orc 10 Vigor damage from its Token HUD (type -10 in the red box).
 Expect: The red part shrinks from right to left with a pale trail. The Turn order and the HUD follow. Nothing jumps.
 Do: Deal it 15 more Vigor damage.
@@ -90,7 +90,7 @@ Do: Hold Shift and click the red box on the orc's sheet with the right button, a
 Expect: Violet stripes grow over Grit's line from the right, on the token too. You still see how much Grit is left.
 Do: Open Durgan's sheet, pop it out, click a bar, then right-click it.
 Expect: The same bars in the new window. A click heals 1, a right-click deals 1. Nothing happens on a right-click on Grit.
-Rev: 2
+Rev: 3
 
 ### breaking-point · v0.1.58 · The first time Bloodied or Strained
 Do: Hit Durgan with an attack that takes his Vigor to 0.
@@ -106,10 +106,10 @@ Expect: The window shows Grit filling first, then Vigor and Resolve with "Change
 
 Setup: Any world with a scene and a few chat messages, as the GM.
 
-### core-ui-modern · v0.1.60 · Foundry's interface in Modern
+### core-ui-modern · v0.1.71 · Foundry's interface in Modern
 Setup: Look on Modern, Foundry's color schemes on Dark.
 Do: Look at the scene controls, the scenes, the players, the hotbar and the sidebar's tabs.
-Expect: Warm dark panels, thin borders, the chosen one with a bronze edge and a gold icon. Nothing blue-black, orange or out of place.
+Expect: Warm dark panels, thin borders, the ones that are on solid bronze with a light icon, easy to tell even while the bars are faded. Nothing blue-black, orange or out of place.
 Do: Type a line in the chat, whisper one, and roll `/r 2d12`.
 Expect: Dark cards like the system's own, not parchment. The name, the time and the result are easy to read.
 Do: Open Configure Settings, a journal page and Configure Scene.

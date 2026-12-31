@@ -48,17 +48,22 @@ say("Nonlethal: none, 5 and 15 of 16, 16, 18: striped / the line round it", [0, 
 say("no word for it in the bar", /Nonlethal/.test(nlOf(9)), false);
 say("no full Grit: no stripes", /hs-nl/.test(nlOf(9, { g: 0, gm: 0 })), false);
 say("symbols: on the sheet, the HUD, the Turn order; none over a token", ["sheet", "hud", "row", "t100", "t50"].map(z => /<image/.test(nlOf(0, {}, z))), [true, true, true, false, false]);
-console.log("--- a box at 0 breaks beside its word and its numbers");
-const hits = [];
-for (const size of ["sheet", "hud"]) for (const W of size === "hud" ? [170, 239, 300] : [239, 300, 504]) for (const [vm, rm] of [[17, 11], [10, 18], [22, 12], [30, 30], [12, 40]]) {
-  const i = S.shapeSvg(size, W, { v: 0, vm, g: 5, gm: 13, r: 0, rm }, {}).inner, an = size === "sheet" ? 13 : 10, l = S.shapeSlots(size, W, { vm, rm });
-  const at = [...i.matchAll(/class="hs-shard" d="([^"]+)"/g)].map(m => m[1].match(/-?[\d.]+ -?[\d.]+/g).map(p => +p.split(" ")[0])).map(x => [Math.min(...x), Math.max(...x)]);
-  for (const [k, word, full] of [["v", "Vigor", vm], ["r", "Resolve", rm]]) {
-    const b = l[k], mine = at.find(([a]) => a >= b.x - 1 && a <= b.x + b.w), end = b.x + an * (0.4 + (k === "v" ? 2.32 : 3.46)), num = b.x + b.w - an * (0.35 + 0.339 + 0.528 * (1 + String(full).length));
-    if (!mine || mine[1] > num + 0.5 || (i.includes(`>${word}<`) && mine[0] < end - 0.5)) hits.push([size, W, k, mine, end, num]);
-  }
+console.log("--- layout B (Lucas, 2026-12-31): numbers only, each symbol and number in its own place, a crack beside the number");
+say("no words; three numbers of one size; none over a token", ["sheet", "hud", "row", "t100"].map(z => { const i = nlOf(0, {}, z), n = [...i.matchAll(/<text[^>]*font-size="([\d.]+)"[^>]*>([^<]*)</g)]; return [/Vigor|Resolve|Grit/.test(i), n.length, new Set(n.map(m => m[1])).size, n.every(m => /^\d+\/\d+$/.test(m[2]))]; }), [[false, 3, 1, true], [false, 3, 1, true], [false, 0, 0, true], [false, 0, 0, true]]);
+say("Grit brightens at 0: edges under a number, the whole bar without one", [["sheet", 0], ["sheet", 9], ["row", 0], ["row", 9]].map(([z, v]) => { const i = nlOf(0, { v }, z); return [/hs-up/.test(i), /f-g up/.test(i)]; }), [[true, false], [false, false], [false, true], [false, false]]);
+const hits = [], wd = t => [...t].reduce((n, c) => n + (c === "/" ? 0.36 : 0.53), 0);
+for (const size of ["sheet", "hud"]) for (const W of size === "hud" ? [170, 239, 300] : [239, 300, 504]) for (const [vm, rm, gm] of [[17, 11, 13], [10, 18, 9], [22, 12, 16], [30, 30, 30], [12, 40, 26], [120, 120, 120]]) {
+  const h = { v: 0, vm, g: gm, gm, r: 0, rm }, i = S.shapeSvg(size, W, h, { art: S.HEALTH_ART.classic }).inner, an = +i.match(/font-size="([\d.]+)"/)[1], l = S.shapeSlots(size, W, h);
+  const nums = [...i.matchAll(/<text[^>]* x="([\d.]+)"[^>]*>([^<]*)</g)].map(m => { const w = wd(m[2].replace(/^\d+/, d => d)) * an; return [+m[1] - w / 2, +m[1] + w / 2]; });   // v, r, g
+  ["v", "r", "g"].forEach((k, n) => { if (nums[n][0] < l[k].x || nums[n][1] > l[k].x + l[k].w) hits.push([size, W, vm, k, "a number past its bar"]); });
+  const cr = [...i.matchAll(/class="hs-shard" d="([^"]+)"/g)].map(m => m[1].match(/-?[\d.]+ -?[\d.]+/g).map(p => +p.split(" ")[0]));
+  if (cr.length !== 2) hits.push([size, W, "cracks", cr.length]);
+  for (const x of cr) { const n = Math.min(...x) >= l.r.x - 1 ? 1 : 0, k = "vr"[n]; if (Math.min(...x) < l[k].x - 0.5 || Math.max(...x) > nums[n][0] + 0.5) hits.push([size, W, vm, k, "a crack on the number"]); }
+  for (const m of i.matchAll(/<image href="[^"]*" x="([\d.-]+)" y="[\d.-]+" width="([\d.]+)"/g)) if (+m[1] < l.v.x && +m[1] + +m[2] > l.v.x || +m[1] > l.v.x && +m[1] < l.xe) hits.push([size, W, "a symbol on a bar"]);
 }
-say("cracks on a word or a number (30 bars)", hits, []);
+say("a number past its bar, a crack on it, a symbol on a bar (36 drawings)", hits, []);
+const BAR = await import(ROOTURL + "module/healthbar.mjs").catch(e => { console.log("healthbar.mjs:", e.message); return null; });
+if (BAR) say("a token's bars: a square at any grid takes the thick ones, half a square the lower ones; they end on its edge", [[100, 1, 100], [50, 1, 50], [50, 0.5, 100], [200, 2, 100]].map(([w, t, g]) => { const at = BAR.barPlace(w, t, g); return [at.size, Math.round(BAR.barTop(w, at) + at.H * at.scale - w * 1.005)]; }), [["t100", 0], ["t100", 0], ["t50", 0], ["t100", 0]]);
 
 console.log("--- Nonlethal damage at the full Grit (book, Going Down and Desperate: Drak, Grit 16)");
 const D = await import(ROOTURL + "module/down.mjs"), W2 = await import(ROOTURL + "module/downwin.mjs");

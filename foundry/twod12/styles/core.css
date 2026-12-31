@@ -33,9 +33,9 @@
 .ui-control {
   --control-bg-color: var(--ui-panel); --control-border-color: var(--ui-border); --control-icon-color: var(--ui-mute);
   --control-hover-bg-color: var(--ui-panel); --control-hover-border-color: var(--ui-rule-gold); --control-hover-icon-color: var(--ui-ink);
-  --control-active-bg-color: var(--ui-band); --control-active-border-color: var(--ui-rule-gold); --control-active-icon-color: var(--ui-gold);
+  --control-active-bg-color: var(--ui-btn-primary-bg); --control-active-border-color: var(--ui-gold); --control-active-icon-color: var(--ui-btn-primary-ink);   /* on: solid bronze (Lucas, 2026-12-31; mockups/toggled-controls, B) */
   --control-button-border-color: var(--ui-rule-gold); --control-button-hover-bg-color: var(--ui-band); --control-button-hover-border-color: var(--ui-gold);
-  --toggle-bg-color: var(--ui-panel); --toggle-border-color: var(--ui-border); --toggle-active-bg-color: var(--ui-band); --toggle-active-border-color: var(--ui-rule-gold);
+  --toggle-bg-color: var(--ui-panel); --toggle-border-color: var(--ui-border); --toggle-active-bg-color: var(--ui-btn-primary-bg); --toggle-active-border-color: var(--ui-gold);
   border-radius: var(--ui-radius-sm);
 }
 #scene-navigation .scene { color: var(--ui-mute); }

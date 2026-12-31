@@ -685,6 +685,8 @@
    shows its state: on, the bronze accent; off, faint and struck through */
 #sidebar .twod12-turnbtn[aria-pressed="true"],
 .twod12-turnbtn[aria-pressed="true"] { color: var(--ui-gold); }
+/* while Foundry's controls are styled, one that is on is solid bronze: this icon takes the light ink the others have (v0.1.71) */
+html.twod12-core :is(#sidebar, #chat-notifications, body) .twod12-turnbtn[aria-pressed="true"] { color: var(--ui-btn-primary-ink); }
 .twod12-turnbtn[aria-pressed="false"] { color: var(--ui-faint); position: relative; }
 .twod12-turnbtn[aria-pressed="false"]::after {
   content: "";
