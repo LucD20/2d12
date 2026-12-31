@@ -37,11 +37,13 @@ export function heightenLabel(id, ranks) {
   return x ? `Heighten (${x.label} ${x.rank})` : "Heighten";
 }
 
+/** The highest Circle, and the highest Affinity (book, Chapter 10). */
+export const TOP_CIRCLE = 6;
 /** Pure: returns normalized { paths, schools } rank maps (0..6) for an actor or raw magic object. v0.0.937 (book, Ranks): an opened Path's or School's rank also rises with its Mastery. */
 export function actorMagicRanks(actorOrMagic) {
   const m = actorOrMagic?.system?.magic ?? actorOrMagic?.magic ?? actorOrMagic ?? {};
   const paths = {}, schools = {}, mastery = actorOrMagic?.flags?.twod12?.mastery ?? actorOrMagic?.getFlag?.("twod12", "mastery") ?? {};
-  const rank = (n, key) => { const r = Math.max(0, Math.min(6, Math.trunc(Number(n) || 0))); return r ? Math.max(r, rankOfMastery(mastery[key]?.value)) : 0; };
+  const rank = (n, key) => { const r = Math.max(0, Math.min(TOP_CIRCLE, Math.trunc(Number(n) || 0))); return r ? Math.max(r, rankOfMastery(mastery[key]?.value)) : 0; };
   for (const k of PATH_KEYS) paths[k] = rank(m.paths?.[k], `path-${k}`);
   for (const k of SCHOOL_KEYS) schools[k] = rank(m.schools?.[k], `school-${k}`);
   // v0.0.979 (book, Chapter 14): an NPC has at least the ranks its spells write; the GM's (system.magic) raise them or add others
@@ -107,16 +109,19 @@ export const areaStretches = (item, picked = []) => overcastOfAction(item).path.
 export const stretchMarks = (picked = []) => (picked ?? []).map(id => /^path:(\d+)$/.exec(String(id))).filter(Boolean).map(m => `__stretch:${Number(m[1]) + 1}`);
 /** Pure (v0.1.34): the damage cut a used Interrupt has with these stretches chosen ("reduce that damage by 8 instead of 5"); 0: the card's own. */
 export const stretchCut = (item, picked = []) => Math.max(0, ...overcastOfAction(item).path.filter(p => (picked ?? []).includes(p.id)).map(p => Number(p.heldLess) || 0));
-/** Pure (v0.1.44): how many creatures a Target line names ("One enemy" 1, "Up to two creatures" 2); 0: it names no number (an area, "You or one ally" is 1). */
+/** Pure (v0.1.44): how many creatures a Target line names ("One enemy", "The ally", "An enemy you can see" 1, "Up to two creatures" 2); 0: it names no number (an area, "Each enemy"). */
 export function targetsNamed(text) {
-  const t = String(text ?? "").trim().toLowerCase(), m = /^(?:you or |up to )?(one|two|three|four|five)\b/.exec(t);
-  return !m || /\bor (?:more|two|three|four|five)\b|\beach\b/.test(t) ? 0 : ["one", "two", "three", "four", "five"].indexOf(m[1]) + 1;
+  const t = String(text ?? "").trim().toLowerCase(), m = /^(?:you or |up to )?(one|two|three|four|five|six|an?|the|your)\b/.exec(t);
+  if (m && /^(an?|the|your)$/.test(m[1])) return /^\S+(?: \S+)*? ?(creatures|enemies|allies)\b/.test(t) ? 0 : 1;   // "the triggering creature", never "the creatures in the Area"
+  return !m || /\bor (?:more|two|three|four|five)\b|\beach\b/.test(t) ? 0 : ["one", "two", "three", "four", "five", "six"].indexOf(m[1]) + 1;
 }
+/** Pure (v0.1.49): what a stretch gives on one Tier: a chip's on: ("exactly these Tiers") leaves it off the others' text, so its length can differ by Tier. */
+export const givesOn = (gives, n) => String(gives).replace(/@\w+\[[^\]]*\](?:\{[^}]*\})?/g, chip => { const on = /\|on:([\d,]+)/.exec(chip); return !on ? chip : on[1].split(",").includes(String(n)) ? chip.replace(on[0], "") : ""; }).trim();
 /** Pure (v0.0.945): the Version with what the chosen stretches give ({ tiers, gives }) written on their Tiers, so it shows, waits for the damage and
  *  applies as the card's own Tier text does. The same Version when none gives anything to a Tier. */
 export function withStretches(version, stretches) {
   const add = {};
-  for (const s of stretches ?? []) if (s?.gives) for (const n of s.tiers ?? []) (add[`x${n}`] ??= []).push(s.gives);
+  for (const s of stretches ?? []) if (s?.gives) for (const n of s.tiers ?? []) { const g = givesOn(s.gives, n); if (g) (add[`x${n}`] ??= []).push(g); }
   if (!version || !Object.keys(add).length) return version;
   const own = k => { const x = String(version[k] ?? "").trim(); return /^no effect\.?$/i.test(x) ? "" : x.replace(/\.$/, ""); };
   return { ...version, ...Object.fromEntries(Object.entries(add).map(([k, g]) => [k, [own(k), ...g].filter(Boolean).join("; ")])) };

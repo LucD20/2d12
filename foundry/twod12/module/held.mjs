@@ -19,7 +19,7 @@ import { sysLine } from "./sysmsg.mjs";
 import { esc, unset } from "./util.mjs";
 
 const F = "twod12", num = v => Number(v) || 0;
-const isHeldRule = e => !e.disabled && effectRules(e).some(r => r.ruleType === "coreBehavior" && r.behavior === "heldInReach");
+export const isHeldRule = e => !e.disabled && effectRules(e).some(r => r.ruleType === "coreBehavior" && r.behavior === "heldInReach");
 /** Does `holder` hold `held` (a Grabbed whose origin it is)? */
 export const holds = (holder, held) => !!holder?.uuid && [...(held?.effects ?? [])].some(e => isHeldRule(e) && String(e.origin ?? "") === holder.uuid);
 const ck = c => `${c.i},${c.j}`, corner = cells => ({ i: Math.min(...cells.map(c => c.i)), j: Math.min(...cells.map(c => c.j)) });

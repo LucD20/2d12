@@ -82,7 +82,7 @@ import { spendState, oneSquareApart, wholeCost, clumsyIn, movedLeg, extraCostOf,
 import { moveState, isAdvance, terrainOf, terrainFree, terrainFirst, endUpdate, endMoveState, grantUpdate, setTerrainFlag, currentUndo, undoWith, moveBefore } from "./movestate.mjs";   // v0.0.831: the combatant's movement state
 import { squareHard, stepCostOf, enterCostOf, freeSquare, spaceOf } from "./moverules.mjs";   // v0.0.833: what a square costs a mover, written once
 import { moveKind, moveOpts, repositionOpts, revertRecorded } from "./moveops.mjs";   // v0.0.834: the kind of a move, in one option
-import { draggedBy, dragOfPiece, barredAreas, dragStarts, afterDragPiece, moveHeld } from "./held.mjs";   // v0.1.1: Dragging a held creature
+import { draggedBy, dragOfPiece, barredAreas, dragStarts, afterDragPiece, moveHeld, isHeldRule } from "./held.mjs";   // v0.1.1: Dragging a held creature
 import { planMove } from "./moveplan.mjs";   // v0.0.830: the drag's checks and price
 export { planMove };
 export * from "./movepay.mjs";
@@ -136,7 +136,7 @@ export function heldDc(actor) {
  * break `held` free: 2 for each creature that holds them beyond the first, whoever rolls. Only holders count, not a web. Pure.
  */
 export function holderBanes(held) {
-  const by = new Set([...(held?.effects ?? [])].filter(e => !e.disabled && effectRules(e).some(r => r.ruleType === "coreBehavior" && r.behavior === "heldInReach")).map(e => String(e.origin ?? "")));
+  const by = new Set([...(held?.effects ?? [])].filter(isHeldRule).map(e => String(e.origin ?? "")));
   return 2 * Math.max(0, by.size - 1);
 }
 /**

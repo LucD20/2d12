@@ -632,10 +632,12 @@ export async function createEffect(actor, item, origin, over = null, extra = {})
     // a second Action of the same holder renews its hold (held.mjs, hands.mjs let go of one)
     const beside = e => s.isCondition && !atOnce && !hold && keeps(e) && !sameGiver({ origin: e.origin, action: e.getFlag(F, "cause")?.actionName }, me);
     olds = olds.filter(e => !beside(e));
-    const same = olds.filter(keeps);
+    // v0.1.49: one of its group at a time (Held Magic's [Woven]): the same source's new one ends the earlier one, so that one covers nothing
+    const renewed = e => !!again.exclusiveGroup && (again.exclusiveGroupMax || 1) === 1 && !!origin?.actorUuid && e.origin === origin.actorUuid;
+    const same = olds.filter(e => keeps(e) && !renewed(e));
     // v0.0.781: a tie renews (the new one replaces it, Guard and all), except a new linked one: an own instance as strong keeps it (t84)
     if (same.some(e => covers(instOf(e), now) && (extra.linkedTo || !covers(now, instOf(e))))) return;
-    old = olds.filter(e => !keeps(e) || covers(now, instOf(e))).map(e => e.id);
+    old = olds.filter(e => !keeps(e) || renewed(e) || covers(now, instOf(e))).map(e => e.id);
   }
   { const e2 = { ...ends }; delete e2.duration; if (d.until) e2.duration = d.until === "rounds" ? { until: "rounds", rounds: d.rounds } : { until: d.until }; ends = normEnds(e2); }
   if (old.length) await deleteEffects(actor, old);

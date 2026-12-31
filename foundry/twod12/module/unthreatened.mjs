@@ -4,6 +4,7 @@
 // Since v0.0.829 a move is checked once, in updateToken (it was checked twice: in moveToken too, with the same destination).
 import { esc } from "./roll.mjs";
 import { sysLine } from "./sysmsg.mjs";
+import { isDown } from "./util.mjs";
 import { tokenDistance } from "./light.mjs";
 import { effectEnds } from "./rulequery.mjs";
 import { moveKind } from "./moveops.mjs";   // v0.0.834: the kind of a move
@@ -35,7 +36,7 @@ export async function checkUnthreatenedEffects(overrides = null, removedIds = nu
       if (!origUuid) continue;
       const ot = byActor.get(origUuid) ?? toks.find(x => x.document?.uuid === origUuid) ?? null;
       const oa = ot?.actor ?? null;
-      const down = !oa || !!oa.system?.atZero || oa.statuses?.has?.("unconscious") || oa.statuses?.has?.("dead");
+      const down = !oa || isDown(oa);
       const ok = ot && stillThreatens(threatProfile(oa), tokenDistance(at(ot), at(t)), down);
       if (!ok) {
         const key = e.uuid || `${a.uuid}|${e.id}`;

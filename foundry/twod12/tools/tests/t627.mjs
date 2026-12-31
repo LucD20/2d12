@@ -76,7 +76,7 @@ check("Single Gate starts with 1 more", H.startSurgeOf({ type: "character", name
 // 6. [Woven]
 const a = K.actor("Orc Warrior"), b = K.actor("Goblin Sneak"); K.place(a, 1, 2); K.place(b, 2, 2); combat.add(tir); combat.add(a); combat.add(b);
 const cast = async (target, turn) => { const o = { actorUuid: tir.uuid, round: 2, turn, cause: { actionName: "Borrowed Pace" } };
-  await FX.createEffect(target, K.item("Borrowed Pace (Bound)", "effects"), o); await FX.createEffect(tir, K.item("Borrowed Pace (Pace)", "effects"), { ...o, aimUuid: target.uuid }); };
+  await FX.createEffect(target, K.item("Borrowed Pace", "effects"), o); await FX.createEffect(tir, K.item("Borrowed Pace (Pace)", "effects"), { ...o, aimUuid: target.uuid }); };
 const has = x => [...x.effects].filter(e => e.name.startsWith("Borrowed Pace")).length;
 await cast(a, 1);
 check("Borrowed Pace: its two Effects stand together (one spell)", has(a) === 1 && has(tir) === 1, [has(a), has(tir)]);

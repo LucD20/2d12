@@ -24,7 +24,7 @@ const cfg = I.saveActionCfg({ uuid: "Actor.k", system: { attributes: {} } }, blo
 check("the Save's Tier 1 deals its damage and gives Lingering by itself", I.saveTierChips(cfg.tiers.t1).length === 1 && !I.saveTierChips(cfg.tiers.t2).length && I.parseParts(cfg.tiers.t1).damage.length === I.parseParts(cfg.tiers.t2).damage.length, cfg.tiers);
 
 console.log("--- the roll dialog");
-const path = [{ ...st, html: "each creature <a class=\"twod12-inline\">Lingering</a>", givesHtml: "<a class=\"twod12-inline\">Lingering</a> [V] 1d4 Fi" }];
+const path = [{ ...st, html: "each creature <a class=\"twod12-inline\">Lingering</a>", givesHtml: { 1: "<a class=\"twod12-inline\">Lingering</a> [V] 1d4 Fi" } }];
 const parsed = M.parseSpellRanksFull("Fire 1 • Evocation 1"), elig = M.spellEligibility({ paths: { fire: 2 }, schools: { evocation: 1 } }, parsed);
 const seg = { parts: [{ pool: "B", t: "1d4!", sub: "Fi" }], riders: [] };
 const ver = { ap: 2, cost: "2 AP", traits: [], tiers: { 1: seg, 2: seg, 3: seg }, meta: {}, card: { heading: "", top: [], before: [], after: [], roll: null, special: null } };

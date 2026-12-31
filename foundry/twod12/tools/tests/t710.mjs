@@ -33,7 +33,7 @@ const hit = async (from, to, comps, o = {}) => {
 console.log("--- damage: Anointed in Ash");
 {
   const [tem, th] = await scene("Ash Templar", "Thaugrim (level 1)");
-  await E.createEffect(th, K.item("Anointed in Ash", "effects"), E.originInfo(tem.uuid));
+  await E.createEffect(th, K.item("Anointed in Ash", "effects"), { ...E.originInfo(tem.uuid), cause: { tier: 1 } });
   await hit(tem, th, [{ sub: "Sl", total: 8 }]);
   check("a Slash hit gives no Ash Catches", !named(th, "Ash Catches").length);
   await hit(tem, th, [{ sub: "Fi", total: 8 }]);
