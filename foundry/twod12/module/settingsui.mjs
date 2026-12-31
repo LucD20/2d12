@@ -151,11 +151,12 @@ export const SETTINGS_GROUPS = [
     id: "sound",   // v0.0.959 (Lucas: "Sound should be in the "me" tab of the settings"): each player's own
     who: "client",
     label: "Sound",
-    icon: "fa-solid fa-guitar",
+    icon: "fa-solid fa-volume-high",
     desc: "",
     defaultOpen: false,
     keys: [
-      "rollSounds",
+      "heroSounds",
+      "enemySounds",
       "combatSfx"
     ]
   },
@@ -188,7 +189,8 @@ export const RELOAD_STATUS = {
   hideTargetDetails: "next",
   highlightTraits: "next",
   designerMode: "next",
-  rollSounds: "next"
+  heroSounds: "next",
+  enemySounds: "next"
 };
 
 /** Classify any `twod12` setting key into its category, sort order, and reload timing. */

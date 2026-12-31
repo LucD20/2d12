@@ -347,7 +347,7 @@ if (!isMainThread && workerData?.x === "seat") {
     globalThis.AudioContext = class { state = "running"; sampleRate = 100; get currentTime() { return X.at() / 1000; } destination = {}; createGain() { return node(); } createBiquadFilter() { return node(); } createBuffer(c, n) { return { getChannelData: () => new Float32Array(n) }; }
       createOscillator() { return node({ start: () => X.log.push({ at: X.at(), what: "steel" }) }); } createBufferSource() { const n = node({ buffer: null, start: () => X.log.push({ at: X.at(), what: n.buffer?.riff ? "riff" : "steel", riff: n.buffer?.riff }) }); return n; } async close() {} };
     globalThis.OfflineAudioContext = class { async decodeAudioData(b) { return { riff: b.riff, sampleRate: 100, getChannelData: () => new Float32Array(rings * 100).fill(0.5) }; } };
-    const old = globalThis.fetch; globalThis.fetch = async u => { const m = /systems\/twod12\/(sounds\/riffs\/(\w+\/\w+)\.ogg)/.exec(String(u)); if (!m) return old(u); const fs = await import("node:fs"), { ROOT } = await import("./_kit.mjs"), ok = fs.existsSync(`${ROOT}/${m[1]}`) && fs.statSync(`${ROOT}/${m[1]}`).size > 0; return { ok, status: ok ? 200 : 404, arrayBuffer: async () => ({ riff: m[2] }) }; };
+    const old = globalThis.fetch; globalThis.fetch = async u => { const m = /systems\/twod12\/(sounds\/riffs\/(\w+\/\w+\/\w+)\.ogg)/.exec(String(u)); if (!m) return old(u); const fs = await import("node:fs"), { ROOT } = await import("./_kit.mjs"), ok = fs.existsSync(`${ROOT}/${m[1]}`) && fs.statSync(`${ROOT}/${m[1]}`).size > 0; return { ok, status: ok ? 200 : 404, arrayBuffer: async () => ({ riff: m[2] }) }; };
   };
 
   K.setting("refreshAskedFor", game.system.version);   // a world already asked about this version's compendium

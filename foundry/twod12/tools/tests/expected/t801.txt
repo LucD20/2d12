@@ -7,3 +7,5 @@ who is asked: GM table+me | a second GM me | a player me | a new world, same bro
 the foot: Table: You can change all of this later in 2d12 Settings. All settings Later Next | Me: You can change all of this later in 2d12 Settings. All settings Later Back Finish | a player: You can change all of this later in 2d12 Settings. All settings Later Finish
 pictures named: 174 | missing: none | shipped and never shown: none | under 7 MB: true
 the Quick setup has the same levels: true
+heroSounds: steel, guitar, classic, town (picked), arcade | each plays its own: true | in the list: true
+enemySounds: steel, guitar, classic, town (picked), arcade | each plays its own: true | in the list: true

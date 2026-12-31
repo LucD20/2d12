@@ -1,6 +1,6 @@
 // Run with: node tools/tests/run.mjs t795
 // v0.1.30 (the live run's player window, no guitar): a page nobody sees draws no frame, so the roll's animation stopped halfway and its riff never came: such a page has the result's sound alone, at once.
-const ROOTURL = new URL("../../", import.meta.url).href, A = class {}, on = {}, played = [], set = { rollAnim: true, combatSfx: true, rollSounds: "guitar" };
+const ROOTURL = new URL("../../", import.meta.url).href, A = class {}, on = {}, played = [], set = { rollAnim: true, combatSfx: true, heroSounds: "guitar", enemySounds: "guitar" };
 globalThis.foundry = { applications: { api: { DialogV2: A, ApplicationV2: A }, ux: { TextEditor: { implementation: {} } } }, utils: { deepClone: o => JSON.parse(JSON.stringify(o)), getRoute: p => `/${p}` } };
 globalThis.Hooks = { on: (k, f) => { (on[k] ??= []).push(f); return 1; }, once: (k, f) => { (on[k] ??= []).push(f); }, callAll: (k, ...a) => { for (const f of on[k] ?? []) f(...a); } };
 globalThis.CONFIG = { statusEffects: [], sounds: {} }; globalThis.CONST = { TOKEN_DISPOSITIONS: { FRIENDLY: 1 } }; globalThis.fromUuidSync = () => null;

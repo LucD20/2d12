@@ -6,6 +6,7 @@
 import { LEVELS, SWITCH_KEYS, ALWAYS_TEXT, nearestLevel } from "./autolevel.mjs";
 import { buildRows, hintOf, say, saveRows, askReload, regOf, readSetting, plainValue, openSettingsWindow } from "./settingswin.mjs";
 import { applyLook, lookNow } from "./theme.mjs";
+import { SIDES, SOUND_KEYS, SOUND_SETS, loadRiffs, rollVoice } from "./riffs.mjs";
 
 const F = "twod12", MEDIA = "systems/twod12/media/signin/";
 const ApplicationV2 = globalThis.foundry?.applications?.api?.ApplicationV2;
@@ -37,7 +38,7 @@ const onOff = (scene, on, off, o = {}) => ({ scene, media: [["on", on], ["off", 
 export const ME = [
   { group: "Look", list: [{ key: "look", kind: "look" }] },
   { group: "Sound", list: [
-    { key: "rollSounds", kind: "sound", plays: { steel: [["steel", "Play"]], guitar: [["heroes", "Play hero"], ["enemies", "Play enemy"]] }, note: "Each sample is one attack that ends in a Critical." },
+    ...SIDES.map(side => ({ key: SOUND_KEYS[side], kind: "sound", plays: Object.fromEntries(Object.keys(SOUND_SETS).map(set => [set, [[`${set}/${side}`, "Play"]]])), note: "Each sample is one attack that ends in a Critical." })),
     { key: "combatSfx", kind: "sound", plays: { on: [["hit", "Play"]] } },
     { key: "rxChime", kind: "sound", plays: { on: [["chime", "Play"]] } }
   ] },
@@ -114,7 +115,7 @@ export function signInHtml(st) {
 
 /* ---------- the samples of the Sound settings ---------- */
 let turn = 0;
-/** what: steel | heroes | enemies (one roll: two dice, the Modifier, a Boon, a Critical), hit (three dice of damage), chime. They sound whatever is saved. */
+/** what: a set and its side, "town/enemies" (one roll: two dice, the Modifier, a Boon, a Critical), hit (three dice of damage), chime. They sound whatever is saved. */
 async function playSample(what) {
   const me = ++turn, wait = ms => new Promise(r => setTimeout(r, ms)), RA = await import("./rollaudio.mjs");
   RA.sampling(true);
@@ -125,9 +126,9 @@ async function playSample(what) {
       if (me === turn) RA.playRollCue("dmgTotal");
       return await wait(500);
     }
-    const RF = await import("./riffs.mjs"), guitar = what !== "steel";
-    if (guitar) await RF.loadRiffs();
-    const v = RF.rollVoice(null, null, { guitar, side: guitar ? what : null });
+    const [set, side] = what.split("/");
+    if (set !== "steel") await loadRiffs([[set, side]]);
+    const v = rollVoice(null, null, { set, side });
     for (const [cue, ms] of [["detach", 260], ["detach", 260], ["merge", 420], ["boon", 420]]) { if (me !== turn) return; v.cue(cue); await wait(ms); }
     if (me === turn) await wait(v.result({ tier: 3, crit: true }) || 900);
   } finally { if (me === turn) RA.sampling(false); }
