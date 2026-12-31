@@ -10,7 +10,7 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 
 - [x] **(v0.1.53: `load.mjs`, `cards.py`, `content.mjs`; t802)** The old cards are text in `archive/old-cards/`; the tests use made-up cards (`tools/tests/_made-up.mjs`); the old SIM is archived.
 - [x] **(v0.1.53: the filter left `content.mjs`)** The 13 Combat Talents of v0.1.31 weren't in the compendium.
-- [ ] **(Lucas decides)** The class window's Talent slot offers only Skill Talents (`config.mjs` `talentsSetAside`, `classwindow.mjs`): the Combat Talents are in the compendium, but level 2 doesn't offer them. They can be dragged onto the sheet.
+- [x] **(v0.1.56; Lucas, 2026-12-31: "Yes, offer them"; n1053)** The class window's Talent slot offered only Skill Talents (`config.mjs` `talentsSetAside`, `classwindow.mjs`): the Combat Talents are in the compendium, but level 2 doesn't offer them. They can be dragged onto the sheet.
 
 ## FIRST SIGN IN (2026-12-31, `mockups/first-sign-in/`)
 
@@ -37,7 +37,7 @@ The book is done (`book/rules-backlog.md`, LEVEL 2). The source list: `book/leve
 - [x] **(v0.1.31)** **The 22 new spells and the 13 combat Talents.**
 - [x] **(v0.1.31)** **Level 2 of each class:** the seven hooks (Unchecked Power, Coven's Due, Gates Thrown Wide and Battle Rhythm by themselves since v0.1.35), Cutting Feint, Iron Grit, the third Fundamental, the 14 Out-of-Combat Spells as Features to read.
 - [x] **(v0.1.31)** **Kaela:** a second one, "Kaela (level 1, Backdraft)", knows Backdraft in Burning Ground's place.
-- [ ] **A pregenerated PC at level 2** for each class: none yet.
+- [x] **(v0.1.56: `level2` in `content.mjs pc()`; n1053)** **A pregenerated PC at level 2** for each class: the nine named level 1 PCs, one level up.
 
 ### The extensions to go through with Lucas, one at a time (the Effects gate, step 3)
 

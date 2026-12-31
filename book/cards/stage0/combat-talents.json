@@ -285,10 +285,6 @@
    "name": "Tempest Strike",
    "category": "Combat Talent",
    "level": 2,
-   "talent": {
-    "group": "combat",
-    "theme": "Domain"
-   },
    "flavor": "Lightning cracks along the blow and the shockwave hurls everyone nearby back.",
    "frequency": "Round",
    "cost": "1 AP · 1 Surge",
@@ -512,10 +508,6 @@
    "name": "Hearthward",
    "category": "Combat Talent",
    "level": 2,
-   "talent": {
-    "group": "combat",
-    "theme": "Domain"
-   },
    "flavor": "A ring of steady warmth settles over the ground, steeling every hand within it.",
    "frequency": "Encounter",
    "cost": "1 AP · 1 Surge",

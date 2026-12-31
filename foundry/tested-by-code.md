@@ -9,6 +9,12 @@ real Foundry (a size, a drag, a sound, a second screen): `live-tests/` does it t
 
 ## Tested by code
 
+### n1053-level-two · v0.1.56 · Level 2's Talent slots, and the level 2 PCs
+Do: Take each level 1 PC to level 2 in the class window, with the choices of their level 2 copy.
+Expect: The Combat Talent slot lists the Combat Talents, the Skill Talent slot the Skill Talents they don't have. The result is the ready-made level 2 PC, item for item, with every slot filled.
+Do: Open each level 2 PC's sheet, then use Footwork Lure (Tobin) and Reach Spell (Kaela).
+Expect: The new Action is on the sheet. Each use posts its card and costs 1 AP.
+
 ### n1052-one-next-roll · v0.1.55 · Boons on one next roll, and Mirror Flicker's Banes
 Do: Use Feint, Boss Punch and Needling Word on an orc, then attack another creature, then the orc.
 Expect: 1 or 2 Boons by Tier, on the attack against the orc only, spent by it. Two Feints: the higher counts. Unused, they end with the turn.

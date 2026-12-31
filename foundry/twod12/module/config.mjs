@@ -259,9 +259,6 @@ export const TWOD12 = {
   // v0.0.186 (pack OT in the book, 16-talents.md): a Talent's Category, and the kinds of Prerequisite the Talent picker can check.
   talentGroups: { combat: "Combat", skill: "Skill" },   // v0.0.874 (Lucas, 2026-12-19: "just add categories. Talents will gain categories"): Combat back for Combat Hallmark
     // v0.0.590 (Lucas, 2026-11-30: placeholders until the Talents pass; "the only so far that I am sure will exist is Skill Talents"): Combat, Mobility and Magic removed
-  // v0.0.407 (Stage 0 in Foundry; book, Chapter 5, Talents): the Talents are set aside: the class window offers none (every Talent slot stays empty;
-  // the slots and the compendium's Talent items stay, and a Talent dropped on a sheet still works). book/cards/set-aside.txt lists them.
-  talentsSetAside: true,
   prereqKinds: { talent: "A Talent", level: "A Level", trait: "An Action with a trait", attribute: "An Attribute", other: "Other (not checked)" },
   // v0.0.186: the Bane rules a setting can switch off for matching Actions (the "Ignore a Bane" setting).
   // v0.0.207 (editability sweep): the general settings that replaced the last hidden card rules (automation.mjs, fists.mjs, mastery.mjs).

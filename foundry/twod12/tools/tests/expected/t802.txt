@@ -3,7 +3,7 @@ ok   the alarm rings for a card, an item in a creature and an inline Action
 ok   the card files
 ok   the book's cards (structure.json)
 ok   what the compendiums are built from (content.mjs)
-ok   every Combat Talent is a Talent in the compendium (13)
+ok   every Combat Talent is a Talent in the compendium (11)
 ok   the built compendiums
 ok   the chapters place none
 ok   the mockups' sample characters

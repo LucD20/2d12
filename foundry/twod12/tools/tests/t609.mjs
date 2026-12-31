@@ -1,7 +1,7 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t609.mjs)
 // v0.0.909 (Lucas, 2026-12-22: "Check all compendium PCs [...] See which ones aren't legal"): each pregen against its class and folk, from the packs
 // (build them first): the Attribute increases the class offers, its granted cards, its choices, one folk feature, 3 skill points (2 at most in one
-// skill), the Modifiers' order, no Combat Talent, and the Mastery it starts with.
+// skill), the Modifiers' order, no Combat Talent at level 1 (one at level 2), and the Mastery it starts with.
 import fs from "node:fs";
 const dir = new URL("../../packs/_source/", import.meta.url).pathname, docs = {}, pcs = [];
 for (const p of fs.readdirSync(dir)) for (const f of fs.readdirSync(dir + p)) { if (!f.endsWith(".json")) continue; const j = JSON.parse(fs.readFileSync(`${dir}${p}/${f}`)); docs[j._id] = j; if (p === "pcs" && j.type === "character") pcs.push(j); }
@@ -22,7 +22,7 @@ for (const pc of pcs.sort((a, b) => a.name.localeCompare(b.name))) {
   if (ff.filter(i => !i.flags?.twod12?.folkAlways).length !== 1 || !folk.system.features.some(u => nm(u) === ff[0].name)) bad.push("folk feature");
   if (sk.reduce((n, v) => n + v, 0) !== 3 || sk.some(v => v > 2)) bad.push("skill points");
   if (c.modOrder !== "either" && c.modOrder !== c.modPriority) bad.push("Modifiers");
-  if (pc.items.some(i => i.type === "talent" && i.system.group === "combat")) bad.push("a Combat Talent");
+  if (pc.items.filter(i => i.type === "talent" && i.system.group === "combat").length !== (pc.system.level >= 2 ? 1 : 0)) bad.push("a Combat Talent");
   const m = Object.values(fl(pc).mastery ?? {}).filter(v => v.value).map(v => `${v.name} ${v.value}`).join(", ");
   console.log(`${pc.name}: ${Object.entries(a).map(([k, v]) => `${k} ${v}`).join(", ")} | Mastery: ${m || "none"} | not legal: ${bad.join("; ") || "nothing"} | still open: ${open.join("; ") || "nothing"}`);
 }

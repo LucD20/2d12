@@ -9,7 +9,7 @@ globalThis.CONFIG = {};
 globalThis.game = { settings: { get: () => true } };
 import fs from "node:fs";
 const { parseTierFull, convertEffects, parseWeaponText, weaponSystemData } = await import("../module/gen.mjs");
-const { TWOD12 } = await import("../module/config.mjs");   // v0.0.407: talentsSetAside
+const { TWOD12 } = await import("../module/config.mjs");   
 const { PARTY1_CARDS, registerParty1Effects, registerParty1Classes, registerParty1Pcs } = await import("./party1-playtest.mjs");
 
 export const SYSTEM = "twod12";
@@ -346,7 +346,7 @@ add("classes", "class", "Paladin", "icons/svg/angel.svg", {
   levels: [
     { sections: [sec("pal1attr", "Attribute increases", "attr", { pairs: [["body", "appeal"], ["mind", "instinct"]] }), sec("pal1core", "Features", "items", { mode: "granted", items: U(["Judge", "Smite", "Sworn Blade", "Drawing Light"]) }),
       sec("pal1hall", "Hallmark Action", "items", { items: U(["Binding Light", "Lay On Hands"]), quick: U(["Binding Light"]) }), sec("pal1react", "Hallmark Reaction", "items", { items: U(["Shield of Faith", "Rebuke"]), quick: U(["Shield of Faith"]) }),
-      sec("pal1skill", "Skill Talent", "talent")] },
+      sec("pal1skill", "Skill Talent", "talent", { category: "skill" })] },
     // v0.0.936 (Lucas, 2026-12-23: "technically removed till we iron level 1 out"): the levels above 2 give nothing (v0.1.31: level 2 is the book's); their cards stay in the compendium
     // (what each gave: book/rules-src/set-aside/class-levels-above-1.md)
     { sections: [sec("pal2core", "Features", "items", { mode: "granted", items: U(["Kindled Wrath"]) }), sec("pal2talent", "Combat Talent", "talent", { category: "combat" }), sec("pal2skill", "Skill Talent", "talent", { category: "skill" })] }, { sections: [] }, { sections: [] }
@@ -368,7 +368,7 @@ add("classes", "class", "Archer", "icons/svg/target.svg", {
   levels: [
     { sections: [sec("arc1attr", "Attribute increases", "attr", { pairs: [["body", "instinct"], ["mind", "appeal"]] }), sec("arc1core", "Features", "items", { mode: "granted", items: U(["Shifting Aim", "Darting Blade", "Steady Draw", "Harrying Shot"]) }),
       sec("arc1hall", "Hallmark Action", "items", { items: U(["Quick Shots", "Strafe"]), quick: U(["Quick Shots"]) }), sec("arc1react", "Hallmark Reaction", "items", { items: U(["Slip Away", "Snap Shot"]), quick: U(["Snap Shot"]) }),
-      sec("arc1skill", "Skill Talent", "talent")] },
+      sec("arc1skill", "Skill Talent", "talent", { category: "skill" })] },
     // v0.0.936 (Lucas, 2026-12-23: "technically removed till we iron level 1 out"): the levels above 2 give nothing (v0.1.31: level 2 is the book's); their cards stay in the compendium
     // (what each gave: book/rules-src/set-aside/class-levels-above-1.md)
     { sections: [sec("arc2core", "Features", "items", { mode: "granted", items: U(["Thrill of the Kill"]) }), sec("arc2talent", "Combat Talent", "talent", { category: "combat" }), sec("arc2skill", "Skill Talent", "talent", { category: "skill" })] }, { sections: [] }, { sections: [] }
@@ -387,7 +387,7 @@ add("classes", "class", "Scoundrel", "icons/svg/daze.svg", {
   levels: [
     { sections: [sec("sco1attr", "Attribute increases", "attr", { pairs: [["appeal", "instinct"], ["body", "mind"]] }), sec("sco1core", "Features", "items", { mode: "granted", items: U(["Dirty Fighting", "Gang Up", "Low Blow", "Needling Word"]) }),
       sec("sco1hall", "Hallmark Action", "items", { items: U(["Get Under Its Skin", "Cheap Distraction"]), quick: U(["Get Under Its Skin"]) }), sec("sco1react", "Hallmark Reaction", "items", { items: U(["Take the Opening", "Heckle"]), quick: U(["Heckle"]) }),
-      sec("sco1skill", "Skill Talent", "talent")] },
+      sec("sco1skill", "Skill Talent", "talent", { category: "skill" })] },
     // v0.0.936 (Lucas, 2026-12-23: "technically removed till we iron level 1 out"): the levels above 2 give nothing (v0.1.31: level 2 is the book's); their cards stay in the compendium
     // (what each gave: book/rules-src/set-aside/class-levels-above-1.md)
     { sections: [sec("sco2core", "Features", "items", { mode: "granted", items: U(["Swing and a Miss"]) }), sec("sco2talent", "Combat Talent", "talent", { category: "combat" }), sec("sco2skill", "Skill Talent", "talent", { category: "skill" })] }, { sections: [] }, { sections: [] }
@@ -407,7 +407,7 @@ add("classes", "class", "Sorcerer: Fire Bloodline", "icons/svg/fire.svg", {
   levels: [
     { sections: [sec("sor1attr", "Attribute increases", "attr", { pairs: [["appeal", "mind"], ["body", "instinct"]] }), sec("sor1core", "Features", "items", { mode: "granted", items: U(["Fireblood", "Stoke", "Unburnt"]) }),
       sec("sor1hall", "Hallmark Action", "items", { items: U(["Heartfire", "Blood Bloom"]), quick: U(["Heartfire"]) }), sec("sor1spells", "Spells", "magic", { pick: 2, quick: U(["Fire Bolt", "Burning Ground"]) }),
-      sec("sor1skill", "Skill Talent", "talent")] },
+      sec("sor1skill", "Skill Talent", "talent", { category: "skill" })] },
     { sections: [sec("sor2core", "Features", "items", { mode: "granted", items: U(["Unchecked Power"]) }), sec("sor2talent", "Combat Talent", "talent", { category: "combat" }), sec("sor2ooc", "Out-of-Combat Spell", "items", { items: OOC })] }, { sections: [] }, { sections: [] }   // levels 3 and 4 are not written yet
   ]
 });
@@ -733,12 +733,14 @@ const pcs = [];
 // v0.0.185: built as the class window would: the class copy records the choices of level 1 (flags classPicks / classAttrs, chosenAttrs) and
 // every item the class gave carries classLevel and classSection (a Talent also its slot), so levelling and re-dropping the class work on them.
 // v0.0.189 (Lucas: "too similar"): picks by level ({ 1: {...}, 2: {...}, 3: {...} }), so a PC can be built at level 3 as the class window would.
-const pc = ({ name, token = "", img, folk, folkFeature = "", skills = {}, knowledge = [], chosen, cls, attrs, picks, level = 1, lead = "weapon", weapon = "", weaponName = "", weaponMastery = 0, armor = "", extras = [], health = "", start = "", choices = {}, talents = [], skillTalent = "", defense = null, ring = false, magic = null }) => {
+const pc = o => {
+  const { name, token = "", img, folk, folkFeature = "", skills = {}, knowledge = [], chosen, cls, attrs, picks, level = 1, lead = "weapon", weapon = "", weaponName = "", weaponMastery = 0, armor = "", extras = [], health = "", start = "", choices = {}, talents = [], skillTalent = "", defense = null, ring = false, magic = null, level2 = null } = o;
+  // v0.1.56 (Lucas, 2026-12-31: "build the level 2 PCs"): level2 = what they choose at level 2: the same character is built a second time, at that level
+  if (level2) pc({ ...o, name: name.replace("level 1", "level 2"), level: 2, picks: { ...picks, 2: level2 }, level2: null });
   const c = docOf("class", cls), lv1 = c.system.levels[0].sections, attrSec = lv1.find(x => x.kind === "attr");
   const byLevel0 = typeof Object.values(picks)[0] === "string" ? { 1: picks } : picks;
-  // v0.0.407 (Stage 0 in Foundry; book, Chapter 5): no Daily Pick in Stage 0 and the Talents set aside: the builds keep their other picks
   const kindAt = (L, id) => c.system.levels[L - 1]?.sections?.find(x => x.id === id)?.kind;
-  const byLevel = Object.fromEntries(Object.entries(byLevel0).map(([L, m]) => [L, Object.fromEntries(Object.entries(m).filter(([id]) => kindAt(Number(L), id) && !(TWOD12.talentsSetAside && kindAt(Number(L), id) === "talent")))]));
+  const byLevel = Object.fromEntries(Object.entries(byLevel0).map(([L, m]) => [L, Object.fromEntries(Object.entries(m).filter(([id]) => kindAt(Number(L), id)))]));
   const uu = x => uuidOf(PACK_OF[docOf(lv1Type(x), x).type], x);
   // a "groups" section's pick is { mode, groups: [ids], items: [names] }: kept as the class window keeps it (classlevels.mjs modeKey, groupsKey)
   const pickedAt = L => Object.fromEntries(Object.entries(byLevel[L] ?? {}).flatMap(([id, n]) => (kindAt(Number(L), id) === "groups" ? [[id, (n.items ?? []).map(uu)], [`${id}/mode`, [n.mode]], [`${id}/groups`, [...(n.groups ?? [])]]] : [[id, [n].flat().map(uu)]])));   // v0.0.604: a section of two picks (the Sorcerer's spells) takes a list
@@ -764,6 +766,8 @@ const pc = ({ name, token = "", img, folk, folkFeature = "", skills = {}, knowle
     for (const x of secs.filter(x => x.kind === "items" && x.mode === "granted")) for (const u of x.items) { if (!byUuid(u)) throw new Error(`${cls} level ${L}: no item ${u}`); give(byUuid(u).name, x.id, x.kind, L); }
     for (const [id, n] of Object.entries(byLevel[L] ?? {})) {
       const sec = secs.find(x => x.id === id); if (!sec) throw new Error(`${cls} level ${L}: no section ${id}`);
+      // v0.1.56: a pick must be one the class window offers there (a Talent of the slot's category and level, an item of its list)
+      for (const x of sec.kind === "groups" ? [] : [n].flat()) { const t = sec.kind === "talent" ? docOf("talent", x).system : null; if (t ? (t.level ?? 1) > L || (sec.category && t.group !== sec.category) : sec.kind === "items" && !sec.items.includes(uu(x))) throw new Error(`${name}: ${sec.title} at level ${L} doesn't offer ${x}`); }
       if (sec.kind === "groups") {
         // as classlevels.mjs levelPlan gives it: the mode's grants, each open group's grants, then the chosen items, each with its group
         const mode = sec.modes.find(m => m.id === n.mode), open = sec.groups.filter(g => (n.groups ?? []).includes(g.id));
@@ -814,15 +818,19 @@ const ART = n => `systems/twod12/art/pcs/${n}`;
 // v0.0.721 (Knives + Armor passes): pregens rebuilt with Gothic Harness / Buff Coat / Gambeson / Brigandine and Dirk.
 // The judging Paladin: Binding Light and Shield of Faith, Appeal and Instinct, Power first; a Longsword and Gothic Harness.
 pc({ name: "Aveline (level 1)", token: "Aveline", skillTalent: "Sworn Before the Gods", img: ART("aveline.png"), folk: "Human", folkFeature: "Push Through", skills: { religion: 2, persuasion: 1 }, knowledge: ["Her order's history", "Noble courts"], chosen: ["body", "appeal"], cls: "Paladin", attrs: ["appeal", "instinct"], lead: "power", health: "vigor",
+  level2: { pal2talent: "Storm Domain", pal2skill: "Look at Me" },
   picks: { 1: { pal1hall: "Binding Light", pal1react: "Shield of Faith" } }, weapon: "Longsword", armor: "Field Harness" });
 // The mending Paladin: Lay On Hands and Rebuke, Body and Mind, Power first; an Arming Sword and Gothic Harness.
 pc({ name: "Durgan (level 1)", token: "Durgan", skillTalent: "Strong Back", img: ART("durgan.png"), folk: "Dwarf", folkFeature: "Stone Blood", skills: { medicine: 2, craft: 1 }, knowledge: ["Stonework and mines", "Dwarven clans"], cls: "Paladin", attrs: ["body", "mind"], lead: "power", health: "vigor",
+  level2: { pal2talent: "Hearth Domain", pal2skill: "Sworn Before the Gods" },
   picks: { 1: { pal1hall: "Lay On Hands", pal1react: "Rebuke" } }, weapon: "Arming Sword", armor: "Almain Rivet" });
 // The far Archer: Quick Shots and Slip Away, Instinct and Appeal; the Recurve Bow, a Dirk, Buff Coat.
 pc({ name: "Sylwen (level 1)", token: "Sylwen", skillTalent: "Hidden Ways", img: ART("sylwen.webp"), folk: "Elf", folkFeature: "Light Step", skills: { survival: 2, perception: 1 }, knowledge: ["The Elderwood", "Wolves"], cls: "Archer", attrs: ["instinct", "appeal"], health: "vigor", start: "Shifting Aim",
+  level2: { arc2talent: "Ricochet", arc2skill: "Strong Back" },
   picks: { 1: { arc1hall: "Quick Shots", arc1react: "Slip Away" } }, extras: [["weapon", "Dirk"]], weapon: "Recurve Bow", weaponMastery: 10, armor: "Buff Coat" });
 // Kaela, a Human Sorcerer of the Fire Bloodline: Blood Bloom, Fire Bolt, Burning Ground; a Dirk, Buff Coat. v0.1.31: a second one knows Backdraft in Burning Ground's place (a level 1 caster knows two spells).
 pc({ name: "Kaela (level 1)", token: "Kaela", skillTalent: "Look at Me", img: ART("kaela.webp"), folk: "Human", folkFeature: "Never the Same Way Twice", skills: { arcana: 2, intimidation: 1 }, knowledge: ["Fire spirits", "City streets"], chosen: ["mind", "instinct"], cls: "Sorcerer: Fire Bloodline", attrs: ["mind", "instinct"], lead: "power", health: "resolve", defense: ["wd"],
+  level2: { sor2talent: "Reach Spell", sor2ooc: "Ember Hearth" },
   picks: { 1: { sor1hall: "Blood Bloom", sor1spells: ["Fire Bolt", "Burning Ground"] } }, weapon: "Dirk", armor: "Buff Coat",
   magic: { paths: { fire: 1 }, schools: { evocation: 1 } } });
 pc({ name: "Kaela (level 1, Backdraft)", token: "Kaela", skillTalent: "Look at Me", img: ART("kaela.webp"), folk: "Human", folkFeature: "Never the Same Way Twice", skills: { arcana: 2, intimidation: 1 }, knowledge: ["Fire spirits", "City streets"], chosen: ["mind", "instinct"], cls: "Sorcerer: Fire Bloodline", attrs: ["mind", "instinct"], lead: "power", health: "resolve", defense: ["wd"],
@@ -830,12 +838,14 @@ pc({ name: "Kaela (level 1, Backdraft)", token: "Kaela", skillTalent: "Look at M
   magic: { paths: { fire: 1 }, schools: { evocation: 1 } } });
 // Tobin, a Human Scoundrel: Get Under Its Skin and Heckle, Appeal and Body, Arms first; a Dirk (Light: Dirty Fighting, Starting Mastery 5; Mastery 10 since v0.0.910, Lucas: "Make Tobin have mastery 10") and Brigandine.
 pc({ name: "Tobin (level 1)", token: "Tobin", skillTalent: "Look at Me", img: ART("tobin.png"), folk: "Human", folkFeature: "Quick Study", skills: { intimidation: 2, stealth: 1 }, knowledge: ["Taverns and gambling dens", "City streets"], chosen: ["appeal", "instinct"], cls: "Scoundrel", attrs: ["appeal", "body"], lead: "weapon", health: "vigor", start: "Dirty Fighting",
+  level2: { sco2talent: "Footwork Lure", sco2skill: "Strong Back" },
   picks: { 1: { sco1hall: "Get Under Its Skin", sco1react: "Heckle" } }, weapon: "Dirk", weaponMastery: 10, armor: "Almain Rivet" });
 // Tobin (Cheap Distraction & Take the Opening): Dirk and Brigandine.
 pc({ name: "Tobin (level 1, Cheap Distraction)", token: "Tobin", skillTalent: "Look at Me", img: ART("tobin.png"), folk: "Human", folkFeature: "Quick Study", skills: { intimidation: 2, stealth: 1 }, knowledge: ["Taverns and gambling dens", "City streets"], chosen: ["appeal", "instinct"], cls: "Scoundrel", attrs: ["appeal", "body"], lead: "weapon", health: "vigor", start: "Dirty Fighting",
   picks: { 1: { sco1hall: "Cheap Distraction", sco1react: "Take the Opening" } }, weapon: "Dirk", weaponMastery: 10, armor: "Almain Rivet" });
 // Playtest Party 1 (Durnik Hearthguard, Thaugrim, Tirza, Ragde — armor since v0.0.893)
 registerParty1Pcs({ pc });
+pcs.sort((a, b) => a.system.level - b.system.level);   // the level 1 ones first
 
 const FOLDER_OF = { folk: "Folk", class: "Class", feature: "Feature", talent: "Talent" };
 for (const d of docs) if ((d.pack === "classes" || d.pack === "features") && !d.folder) d.folder = FOLDER_OF[d.type] ?? null;

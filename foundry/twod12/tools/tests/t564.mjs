@@ -19,7 +19,7 @@ for (const pack of ["pcs", "npcs"]) for (const d of read(pack)) {
   const t = d.prototypeToken;
   assert.equal(t.texture.src, d.img, `${d.name}: the token shows the portrait's file`);
   if (d.img.startsWith(SYS)) assert.ok(fs.statSync(path.join(root, d.img.slice(SYS.length))).size > 1000, `${d.name}: ${d.img} is a file`);
-  if (RING.has(d.name)) {
+  if (RING.has(d.name.replace("level 2", "level 1"))) {
     assert.deepEqual(t.ring, { enabled: true, subject: { texture: d.img, scale: 1 } }, `${d.name}: the ring, its subject the picture`);
     assert.equal(pack, "pcs");
   } else assert.equal(t.ring, undefined, `${d.name}: no ring (its frame is drawn in the picture)`);
