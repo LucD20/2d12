@@ -47,7 +47,8 @@ The book is done (`book/rules-backlog.md`, LEVEL 2). The source list: `book/leve
 
 - [x] **(v0.1.59; n1054, n1055, n1056; Lucas: "Fix the by hand stuff", then "As proposed")** **What the level 2 PCs' choices left by hand:** Cleave Through on your own Action; Footwork Lure's Slide; Tempest Strike's second Push; the 14 Out-of-Combat Spells' Surge, length and one at a time, with a warning at the wrong time.
 - [ ] **Watch (v0.1.59):** the squares of an Evade or a Push are kept on the card by its owner or the GM; anyone else who presses the button keeps them on their own screen only, so a second button pressed by another player finds no square. Look if it happens at the table.
-- [ ] **Still by hand in the Out-of-Combat Spells:** what each does, the casting time, the light on the map (Ember Hearth, Light-Stone), the Affinity 3 lines, Camp Alarm's Check, Lodestone Anchor's 10-minute midair pin.
+- [x] **(2026-12-31, decided; Lucas: "I don't think the rest need any automation, casting time and such isn't necessary ooc")** **Stays by hand in the Out-of-Combat Spells:** what each does, the casting time, the light on the map, Camp Alarm's Check, Lodestone Anchor's 10-minute midair pin.
+- [ ] **The Affinity 3 lines that change how long a spell lasts (Lucas, 2026-12-31: "Automate"):** Lodestone Anchor, Makeshift Gear and Resin & Slick until a Sleep; Briar-Weave and one Mind-Slate snapshot kept for good, outside the one lasting spell. Needs a new option (the creature's Affinity): proposed to Lucas first.
 
 ### The extensions to go through with Lucas, one at a time (the Effects gate, step 3)
 
