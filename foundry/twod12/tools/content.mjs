@@ -735,7 +735,7 @@ const pcs = [];
 // v0.0.189 (Lucas: "too similar"): picks by level ({ 1: {...}, 2: {...}, 3: {...} }), so a PC can be built at level 3 as the class window would.
 const pc = o => {
   const { name, token = "", img, folk, folkFeature = "", skills = {}, knowledge = [], chosen, cls, attrs, picks, level = 1, lead = "weapon", weapon = "", weaponName = "", weaponMastery = 0, armor = "", extras = [], health = "", start = "", choices = {}, talents = [], skillTalent = "", defense = null, ring = false, magic = null, level2 = null } = o;
-  // v0.1.56 (Lucas, 2026-12-31: "build the level 2 PCs"): level2 = what they choose at level 2: the same character is built a second time, at that level
+  // v0.1.57 (Lucas, 2026-12-31: "build the level 2 PCs"): level2 = what they choose at level 2: the same character is built a second time, at that level
   if (level2) pc({ ...o, name: name.replace("level 1", "level 2"), level: 2, picks: { ...picks, 2: level2 }, level2: null });
   const c = docOf("class", cls), lv1 = c.system.levels[0].sections, attrSec = lv1.find(x => x.kind === "attr");
   const byLevel0 = typeof Object.values(picks)[0] === "string" ? { 1: picks } : picks;
@@ -766,7 +766,7 @@ const pc = o => {
     for (const x of secs.filter(x => x.kind === "items" && x.mode === "granted")) for (const u of x.items) { if (!byUuid(u)) throw new Error(`${cls} level ${L}: no item ${u}`); give(byUuid(u).name, x.id, x.kind, L); }
     for (const [id, n] of Object.entries(byLevel[L] ?? {})) {
       const sec = secs.find(x => x.id === id); if (!sec) throw new Error(`${cls} level ${L}: no section ${id}`);
-      // v0.1.56: a pick must be one the class window offers there (a Talent of the slot's category and level, an item of its list)
+      // v0.1.57: a pick must be one the class window offers there (a Talent of the slot's category and level, an item of its list)
       for (const x of sec.kind === "groups" ? [] : [n].flat()) { const t = sec.kind === "talent" ? docOf("talent", x).system : null; if (t ? (t.level ?? 1) > L || (sec.category && t.group !== sec.category) : sec.kind === "items" && !sec.items.includes(uu(x))) throw new Error(`${name}: ${sec.title} at level ${L} doesn't offer ${x}`); }
       if (sec.kind === "groups") {
         // as classlevels.mjs levelPlan gives it: the mode's grants, each open group's grants, then the chosen items, each with its group

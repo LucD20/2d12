@@ -110,7 +110,7 @@ export function candidates(sec, cls, info, talents = []) {
   if (sec.kind === "repertoire") return [...new Set(cls.repertoire ?? [])].filter(u => sec.freq === "any" || !sec.freq || freqOf(info(u)) === sec.freq);
   if (sec.kind === "talent") {
     const cat = String(sec.category ?? "").trim().toLowerCase();
-    return [...new Set(talents)].filter(u => { const i = info(u); return !cat || `${i?.group ?? ""} ${i?.category ?? ""}`.toLowerCase().includes(cat); });   // v0.1.56: a Talent keeps its category in group ("combat", "skill")
+    return [...new Set(talents)].filter(u => { const i = info(u); return !cat || `${i?.group ?? ""} ${i?.category ?? ""}`.toLowerCase().includes(cat); });   // v0.1.57: a Talent keeps its category in group ("combat", "skill")
   }
   return [];
 }

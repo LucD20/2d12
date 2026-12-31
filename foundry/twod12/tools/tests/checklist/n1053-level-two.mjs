@@ -1,4 +1,4 @@
-// foundry/tested-by-code.md, n1053-level-two (v0.1.56): level 2's Talent slots offer the Talents of their category, and each level 2 PC is what the level-up
+// foundry/tested-by-code.md, n1053-level-two (v0.1.57): level 2's Talent slots offer the Talents of their category, and each level 2 PC is what the level-up
 // window makes of the level 1 one with the same choices; then its new Action is used.
 import { bench, check, done, F } from "./_x-d.mjs";
 const T = await bench(), K = T.K, CW = await K.mod("classwindow"), CL = await K.mod("classlevels"), M = await K.mod("magic");
