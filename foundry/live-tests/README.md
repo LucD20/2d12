@@ -5,11 +5,11 @@ A script Lucas runs once inside his own Foundry (V14, the 2d12 system, as GM). I
 | File | What it is |
 |---|---|
 | `runner.mjs` | the core: safety, the helper `t`, the report, the panel |
-| `recipes-a.mjs` to `recipes-f.mjs` | the tests' recipes, one file for each group |
-| `recipes-demo.mjs` | three real tests as examples; in dist only while the six files are empty |
+| `recipes-a.mjs` to `recipes-i.mjs` | the tests' recipes, one file for each group (g to i since v0.1.80: the switches of the first sign in, Health bars, Foundry's interface) |
+| `recipes-demo.mjs` | three real tests as examples; in dist only while all the files are empty |
 | `build.mjs` | joins all of it into `dist/2d12-live-tests.js` (`--check`: is dist behind? `--claims FILE`: which claims have no recipe) |
 | `macro.js` | the macro he pastes |
-| `smoke.mjs`, `_bench.mjs`, `_bench-page.mjs` | the proof without Foundry: the runner's own promises (`node smoke.mjs`, about 2 minutes), one group (`--only`), all six and a table (`--all`; `RED=300` prints what isn't PASS) |
+| `smoke.mjs`, `_bench.mjs`, `_bench-page.mjs` | the proof without Foundry: the runner's own promises (`node smoke.mjs`, about 2 minutes), one group (`--only`), all of them and a table (`--all`; `RED=300` prints what isn't PASS) |
 
 ## How it is run
 
@@ -73,7 +73,7 @@ export default {
 - A check compares; a step that can't be done throws. Use `t.need` and `t.until` for steps, `t.check`, `t.equal`, `t.near` for claims, so that BROKE and FAIL mean what they say.
 - The map is 30 x 20 squares of 100 px, with no walls and global light; (0, 0) is the top left square. The HUD covers the bottom of the screen: rows 6 to 12 are a good place.
 - Run it: `node smoke.mjs --only recipes-b.mjs n1031-fall-place` (no build needed). The bench runs the system's real code, its sheets and its style sheets (colors, sizes in px, what is hidden), but has no layout: give a box in `smoke-rects-b.json` where a step needs one. A FAIL about a size or a place can be the bench's.
-- Don't commit `dist` from a group's branch: it is built once all six are in.
+- Don't commit `dist` from a group's branch: it is built once all are in.
 
 ### The helper `t`
 
