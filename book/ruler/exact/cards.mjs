@@ -97,11 +97,18 @@ export const NEEDS = {
   condition: "what a Condition is worth (`cli.mjs conditions`)", blow: "the attack it protects from", turn: "the turn it changes: Boons, AP, other Actions",
   healing: "a whole fight: healing (pack 7)", fight: "a whole fight: how long it lasts, how often it goes off (packs 5 and 7)", map: "a map: movement, Cover, sight (pack 8)", none: "nothing: it has no use in a fight's damage"
 };
-const NEED_OF = { Condition: "condition", Move: "map", Guard: "blow", Rally: "healing", Bounce: "", Effect: "turn", Template: "map", Place: "map", Extend: "condition" };
+const NEED_OF = { Condition: "condition", Move: "map", Guard: "blow", Rally: "healing", Bounce: "", Effect: "turn", Boon: "turn", Template: "map", Place: "map", Extend: "condition" };
+/** The words of its sentence before a tag, with no tags in them. */
+const before = (text, index) => text.slice(0, index).replace(TAG, " ").split(/[.](?=\s|$)/).pop();
+/** A Condition the text asks about and doesn't give ("If the target is Prone or Immobilized, ..."). */
+const asksAt = (text, index) => /\bif\b[^,:;]*$/i.test(before(text, index));
+/** A damage some Tiers deal and others don't, written in the Effect ("On a Tier 2 or 3, ...", a Save the Effect asks for): not sure damage; its note prices it. */
+const onSomeTier = (text, index) => /\bTier \d/.test(before(text, index));
 /** What a text gives that has no price yet, from its tags: "Pushed 3", "Prone", "Guard 6". needs: a Set to fill. */
 function ridersOf(text, c, needs) {
   const out = [];
-  for (const [, tag, body, label] of text.matchAll(TAG)) {
+  for (const { 1: tag, 2: body, 3: label, index } of text.matchAll(TAG)) {
+    if (tag === "Condition" && asksAt(text, index)) continue;
     const p = { 0: body.split("|")[0], ...params(body) }, need = tag === "Condition" && p[0] === "lingering" ? "fight" : NEED_OF[tag];
     if (need) needs.add(need);
     if (tag === "Condition") out.push(p[0] === "lingering" ? `Lingering ${p.dmg} ${p.sub ?? ""}`.trim() : CONDITION(p));
@@ -109,7 +116,7 @@ function ridersOf(text, c, needs) {
     else if (tag === "Guard") out.push(`Guard ${p[0] === "rally" ? "(a Rally Point's healing)" : p[0].replace(/pow/g, c.power).replace(/^(\d+)\+(\d+)$/, (m, a, b) => Number(a) + Number(b))}`);
     else if (tag === "Rally") out.push(`Rally ${p[0]}`);
     else if (tag === "Bounce") out.push("a bounce");
-    else if (tag === "Effect" && label) out.push(label);
+    else if (["Effect", "Boon"].includes(tag) && label) out.push(label);
     else if (tag === "Template") out.push(p.htdamage ? `Hazardous Terrain ${p.htdamage}` : label ?? "terrain");
     else if (tag === "Place") out.push(label ?? "an object");
     else if (tag === "Extend") out.push("Extend");
@@ -201,12 +208,13 @@ export function priceCard(card, { live, notes = {}, weapon = "", target = TARGET
   const s = card.system, note = notes[noteKey(card)] ?? null, words = wordsOf(s), mods = modsOf(card, live);
   const out = { name: card.name, npc: card.npc, owner: card.owner, type: card.type, category: s.category ?? "", frequency: s.frequency ?? "", reaction: !!s.reaction, rows: [], riders: [], why: note?.why ?? "", needs: [], unread: "", errors: [], print: words.print, words: words.left };
   if (words.print && note?.print !== words.print) out.unread = note ? "its words changed since they were read" : "no one has read its words";
+  const says = text => { if (!words.left.some(l => l.includes(text))) throw new Error(`its note prices "${text}", which the card doesn't say`); };
   const isWeapon = (s.traits ?? []).includes("weapon"), all = live.all ?? live.cards, find = n => all.find(x => x.type === "action" && x.name === n && (!x.npc || x.npc === card.npc));
-  const linked = (name, extra, tgt, m) => {   // the Action another card tells you to use, priced with this card's weapon
+  const linked = (name, { noMod = false, ...extra }, tgt, m) => {   // the Action another card tells you to use, priced with this card's weapon
     let c = find(name); if (card.npc && name === "Basic Attack") c = all.find(x => x.npc === card.npc && x.system.basicAttack && (x.system.traits ?? []).includes("melee"));   // Chapter 14: a creature uses one of its own Basic attacks
     if (!c) throw new Error(`it uses "${name}", which isn't a live card`);
     const w = c.npc ? "" : weaponName(card, live, note, weapon);
-    return { ...priceRow(c, c.system.versions[0], {}, tgt, { ...extra }, m, w), card: c };
+    return { ...priceRow(c, c.system.versions[0], noMod ? { noMod } : {}, tgt, extra, m, w), card: c };
   };
   const priceRow = (c, v, state, tgt, extra, m, wName) => {
     const roll = rollOf(c.system, v), md = { ...modsOf(c, live) }; if (m !== null) { md.arms += m; md.power += m; }
@@ -215,6 +223,8 @@ export function priceCard(card, { live, notes = {}, weapon = "", target = TARGET
     const w = weapons ? weaponOf(c, live, notes[noteKey(c)], wName || weapon) : null;
     const ctx = { weapon: w, isWeapon: weapons, mod: uses, arms: md.arms, power: md.power, rule: v.diceRule, state };
     const tiers = tiersOf(c, v, ctx), more = Number(state.more) || 0;
+    if (state.noMod) for (const k of ["t1", "t2", "t3"]) tiers[k] = instances((v[k] ?? []).filter(i => !i.useAt), Number(k[1]), ctx);   // @Use[Basic Attack|mod:no]: no [Mod] in its damage
+    for (const k of ["t1", "t2", "t3", "crit"]) if (state.instead?.[k]) tiers[k] = readDamage(state.instead[k], ctx);
     if (more) for (const n of ["t1", "t2", "t3"]) if (tiers[n].length) tiers[n].push({ ...tiers[n][0], dice: String(more) });
     const paid = ["t1", "t2", "t3", "crit"].some(k => tiers[k].length) || tiers.critUse;
     if (!paid) return { paid: false };
@@ -227,7 +237,8 @@ export function priceCard(card, { live, notes = {}, weapon = "", target = TARGET
   for (const [vi, v] of (s.versions ?? []).entries()) {
     try {
       const label = v.mode ? `${CAP(v.mode)}` : "", reach = reachOf(s, v), extra = { boons: note?.boons ?? 0, banes: note?.banes ?? 0 };
-      const states = [...(STATES[v.diceRule] ?? [["", {}]]), ...(note?.guarded ? [["the target has Guard", { more: note.guarded }]] : [])];
+      const states = [...(STATES[v.diceRule] ?? [["", {}]]), ...(note?.guarded ? [["the target has Guard", { more: note.guarded }]] : []), ...(note?.instead ? [[note.instead.when, { instead: note.instead }]] : [])];
+      if (note?.instead) says(note.instead.text);
       if (v.diceRule && !STATES[v.diceRule]) throw new Error(`a dice rule the Ruler doesn't know: "${v.diceRule}"`);
       const base = { version: vi, ap: v.ap, label, max: reach };
       for (const [stateName, state] of states) {
@@ -245,27 +256,35 @@ export function priceCard(card, { live, notes = {}, weapon = "", target = TARGET
       for (const [k, t] of [["", v.effects], ["Tier 1", v.x1], ["Tier 2", v.x2], ["Tier 3", v.x3], ["Critical", v.critical]]) {
         const text = bare(t);
         for (const [, when, dmg] of text.replace(TAG, " ").matchAll(HT)) each(readDamage(dmg, c), `Hazardous Terrain: ${when}`);
-        for (const [, tag, body, lab] of text.matchAll(TAG)) {
+        for (const { 1: tag, 2: body, 3: lab, index } of text.matchAll(TAG)) {
           const p = params(body);
+          if (tag === "Damage" && onSomeTier(text, index)) { if (!out.unread && !note?.damage) throw new Error("only some Tiers deal the damage of its Effect, and its note doesn't price it"); continue; }
           if (tag === "Damage") each(readDamage(lab, c), "sure damage");
           if (tag === "Template" && p.htdamage) each(readDamage(p.htdamage, c), `Hazardous Terrain: ${CAP(p.ht)}`, k);
-          if (tag === "Use" && k === "") uses({ name: body.split("|")[0], boons: Number(p.boons) || 0, banes: Number(p.banes) || 0, times: 1 }, base);
+          if (tag === "Use" && k === "") uses({ name: body.split("|")[0], boons: Number(p.boons) || 0, banes: Number(p.banes) || 0, times: 1, noMod: p.mod === "no" }, base);
         }
       }
-      for (const e of note?.each ?? []) { if (!words.left.some(l => l.includes(e.text))) throw new Error(`its note prices "${e.text}", which the card doesn't say`); each(readDamage(e.dice, c), e.when); }
+      for (const e of note?.each ?? []) {
+        says(e.text);
+        if (!e.tiers) { each(readDamage(e.dice, c), e.when); continue; }
+        // only some Tiers deal it: of the Save the text asks for (against your Power DC), or of the card's own roll
+        const own = out.rows.find(r => r.version === vi && r.odds), odds = e.save ? saveOdds({ mod: mods.power, save: target.save }) : own?.odds; if (!odds) throw new Error(`its note prices "${e.text}" by Tier, and the card has no roll`);
+        const by = Object.entries(e.tiers).map(([k, t]) => [k, readDamage(t, c)]);
+        out.rows.push({ ...base, max: e.save ? base.max : Infinity, kind: "each", against: e.when, state: "", weapon: c.weapon?.name ?? "", tiers: { t1: [], t2: [], t3: [], crit: [], ...Object.fromEntries(by) }, damages: [], one: by.reduce((n, [k, d]) => n + odds[k] * avg(d), 0) });
+      }
       for (const u of note?.uses ?? []) uses(u, base);
     } catch (e) { out.errors.push(`${v.ap} AP${v.mode ? ` ${v.mode}` : ""}: ${e.message}`); }
   }
   function uses(u, base) {
-    const at = (tgt, m = null) => linked(u.name, { boons: u.boons ?? 0, banes: u.banes ?? 0 }, tgt, m), r = at(target), n = u.times ?? 1, k = x => x.mean * n;
+    const at = (tgt, m = null) => linked(u.name, { boons: u.boons ?? 0, banes: u.banes ?? 0, noMod: !!u.noMod }, tgt, m), r = at(target), n = u.times ?? 1, k = x => x.mean * n;
     if (!r.paid) { if (note?.uses?.includes(u)) throw new Error(`its note prices "${u.name}", which deals no damage`); return; }   // an Action that deals none (Quick Study's Assess) adds none
     const extra = u.banes ? `, ${u.banes} Bane` : u.boons ? `, ${u.boons} Boon` : "";
     // several blows shared between the targets ("Make two Basic Attacks, each against any creature"): more creatures, the same damage in all
-    out.rows.push({ ...base, max: n > 1 ? 1 : base.max, kind: "uses", against: r.roll.against, state: `${n > 1 ? `${n} × ` : ""}${u.name}${extra}`, use: { ...u, times: n, name: r.card.name, npc: r.card.npc }, mod: r.ctx.mod, weapon: r.ctx.weapon?.name ?? "", tiers: r.tiers, odds: r.odds, one: k(r), easy: k(at(easy)), hard: k(at(hard)), low: mods.either ? k(at(target, -1)) : null });
+    out.rows.push({ ...base, max: n > 1 || s.areaCfg?.size ? 1 : base.max, kind: "uses", against: r.roll.against, state: `${n > 1 ? `${n} × ` : ""}${u.name}${extra}`, use: { ...u, times: n, name: r.card.name, npc: r.card.npc }, mod: r.ctx.mod, weapon: r.ctx.weapon?.name ?? "", tiers: r.tiers, odds: r.odds, one: k(r), easy: k(at(easy)), hard: k(at(hard)), low: mods.either ? k(at(target, -1)) : null });
   }
   if (card.type !== "action") for (const e of note?.each ?? []) {
     try {
-      if (!words.left.some(l => l.includes(e.text))) throw new Error(`its note prices "${e.text}", which the card doesn't say`);
+      says(e.text);
       const c = { weapon: null, isWeapon: false, mod: mods.arms, arms: mods.arms, power: mods.power }, dmg = readDamage(e.dice, c);
       out.rows.push({ version: 0, ap: null, label: "", max: 1, kind: "each", against: e.when, state: "", weapon: "", tiers: { t1: [], t2: [], t3: [], crit: [] }, damages: dmg, one: avg(dmg) });
     } catch (e2) { out.errors.push(e2.message); }

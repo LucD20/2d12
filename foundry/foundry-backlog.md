@@ -10,6 +10,7 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 
 - [x] **(v0.1.70: `atMoment` damage at `actionRoll`, `givesTo: "user"`, `1dE` in a rule's dice; `automation.mjs answerRoll`; n1059)** **Swing and a Miss' damage** ([R] 1dE Ps to the enemy that missed) by itself, after the Escalation's raise. A new target chosen on the attack's card takes neither back.
 - [x] **(v0.1.70: `@self.escalation`)** **Follow-Through** adds 1 + the Escalation.
+- [ ] **Tempest Strike's Power mode rolls against Ward** in Foundry; its card in the book prints Power vs. Armor Defense (found by the Ruler's catch-up, 2026-12-31). Foundry gives every [Split] Action's Power mode Ward (`cardmodel.mjs splitRoll`), and Rime Strike prints Ward too. Lucas decides: the card or Foundry. After the fix, take it out of `knownRolls` (`book/ruler/check/cards.json`).
 - [ ] **[E] typed in a damage text** isn't read: no Action has one today. A rule writes `@self.escalation`.
 - [x] **(v0.1.68)** The Overcast limit is gone (`stretchCap`), Counter's reach included: the Surge left after the spell's cost.
 

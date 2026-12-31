@@ -1,14 +1,14 @@
 {
- "about": "Cards worked out by hand, on the printed numbers and the pairs of goldens.json (each of 144). Averages: d4! 3, d6! 4, d8! 5, d10! 6, d12! 7. target: 13 and an Attribute of +1 when not written; state, version, creatures: which row. riders: what these cards give with no price, and what a price would need. knownErrors: cards the Ruler can't price until something else is fixed. bookOnly, foundryOnly: the cards on one side only when this was last looked at.",
+ "about": "Cards worked out by hand, on the printed numbers and the pairs of goldens.json (each of 144). Averages: d4! 3, d6! 4, d8! 5, d10! 6, d12! 7. target: 13 and an Attribute of +1 when not written; state, version, creatures: which row. riders: what these cards give with no price, and what a price would need. knownRolls: a roll Foundry and the card disagree on, and why. knownErrors: cards the Ruler can't price until something else is fixed. bookOnly, foundryOnly: the cards on one side only when this was last looked at.",
  "goldens": [
   {"card": "Heat Haze", "version": 1, "target": {"dc": 13, "save": 2}, "expect": "(40*10 + 65.5*8 + 38.5*4)/144", "work": "Save +2 needs 11: 2d8! 10, 2d6! 8, 1d6! 4."},
-  {"card": "Opportunity Attack", "expect": "(40*3 + 65.5*10 + 38.5*19 + (4+352/144)*10)/144", "work": "One Basic Attack with the Mattock: 3 / 4 + 4 + 2 / 9 + 4 + 4 + 2; a Critical adds d10! and Vicious's d6!."},
+  {"card": "Opportunity Attack", "expect": "(40*3 + 65.5*8 + 38.5*17 + (4+352/144)*10)/144", "work": "One Basic Attack with the Mattock, without its [Mod]: 3 / 4 + 4 / 9 + 4 + 4; a Critical adds d10! and Vicious's d6!."},
   {"card": "Elemental Blast (Fire)", "state": "Critical", "expect": "2", "work": "The burning square of its Critical, each time."},
   {"card": "Strafe", "creatures": 4, "expect": "3*(40*2 + 65.5*6 + 38.5*7)/144", "work": "Up to three: a fourth creature adds nothing. 2 / 1 + 3 + 2 / 2 + 3 + 2."},
   {"card": "Cleaving Arc", "npc": "Orc Warrior", "creatures": 3, "expect": "2*(65.5*11.5 + 38.5*17.5)/144", "work": "Up to two: a third adds nothing. 1d12 is 6.5 (it doesn't explode): 0 / 5 + 6.5 / 11 + 6.5."},
   {"card": "Volley", "creatures": 3, "expect": "3*(40*2 + 65.5*10 + 38.5*17)/144", "work": "An Area: each creature takes it."},
   {"card": "Basic Attack", "weapon": "Longsword", "creatures": 3, "expect": "(40*3 + 65.5*11 + 38.5*19 + (4+352/144)*6)/144", "work": "One creature: more of them add nothing."},
-  {"card": "Barbed Javelin", "npc": "Orc Warrior", "expect": "(104*7 + (4+352/144)*6)/144", "work": "Nothing on Tier 1; 1 + 6 = 7 on Tiers 2 and 3; a Critical adds 6."},
+  {"card": "Barbed Javelin", "npc": "Orc Warrior", "expect": "(104*7 + (4+352/144)*6)/144", "work": "Nothing on Tier 1; 3 + 4 = 7 on Tiers 2 and 3; a Critical adds d10!, 6."},
   {"card": "Barbed Javelin", "npc": "Orc Warrior", "target": {"dc": 11, "save": -1}, "expect": "(120*7 + 9.125*6)/144", "work": "The same at Defense 11: needing 9, goldens.json."},
   {"card": "Pitch Pot", "npc": "Pyre Guard", "expect": "(65.5*6 + 38.5*11 + (4+352/144)*6)/144", "work": "d10! 6; 4 + d12! 7 = 11; a Critical adds 6."},
   {"card": "Heartfire", "state": "no stack", "expect": "(40*6 + 65.5*7 + 38.5*12)/144", "work": "2 + 4 / 2 + 5 / 2 + 10; the Critical deals nothing more."},
@@ -42,7 +42,16 @@
   {"card": "Steady Draw", "expect": "5", "work": "2dE at Escalation 1 (Chapter 1, the Escalation die: 1d4 there)."},
   {"card": "Dirty Fighting", "expect": "3", "work": "d4!, for each Boon."},
   {"card": "Follow-Through", "expect": "2", "work": "1 + [E] at Escalation 1."},
-  {"card": "Feed on Misery", "expect": "3", "work": "d4!."},
+  {"card": "Feed on Misery", "expect": "5", "work": "d8!."},
+  {"card": "Swing and a Miss", "expect": "2.5", "work": "1dE at Escalation 1: a d4 that doesn't explode."},
+  {"card": "Hoarfrost", "state": "", "expect": "(40*3 + 65.5*5 + 38.5*8 + (4+352/144)*5)/144", "work": "The damage outside the parentheses: 3 / 5 / 5 + 3; a Critical adds d8!."},
+  {"card": "Hoarfrost", "state": "the target is Prone, Immobilized or on Difficult Terrain", "expect": "(40*4 + 65.5*6 + 38.5*10 + (4+352/144)*6)/144", "work": "The damage in parentheses: 4 / 6 / 10; a Critical adds d10!."},
+  {"card": "Shatter Spear", "against": "each other creature in the Cone, on a Tier 2 or 3", "creatures": 2, "expect": "2*(65.5 + 38.5)*3/144", "work": "d4! on each of two others, on a Tier 2 or 3 of the Strike."},
+  {"card": "Flash Flood", "creatures": 2, "expect": "2*(50*4 + 60.5*3)/144", "work": "Save +1 against DC 13: 50 / 60.5 / 33.5 pairs. Tier 1 falls Prone into the water, 1d6!; Tier 2, 1d4!."},
+  {"card": "Briar Snare", "expect": "(50 + 60.5)*3/144", "work": "Save +1: 1d4! on a Tier 1 or 2."},
+  {"card": "Crooked Step", "expect": "6", "work": "d10!, each time it is chosen."},
+  {"card": "Pinning Fire", "creatures": 3, "expect": "(40*3 + 65.5*6 + 38.5*10 + (4+352/144)*6)/144", "work": "One Basic Attack with the Hunting Bow (its numbers are under Quick Shots), whatever stands in the Area."},
+  {"card": "Tempest Strike", "version": 1, "expect": "(40*3 + 65.5*7 + 38.5*12)/144", "work": "Power mode: 3 / 5 + 2 / 6 + 4 + 2; no Critical row."},
   {"card": "Word of Ash", "npc": "Ash Priest", "expect": "((65+2/3)*6 + (46+1/3)*11 + (7+30/144)*6)/144", "work": "Power +3 against Ward 13: needing 10: 32 / 65.6667 / 46.3333 pairs, 7.2083 Critical. d10! 6; 4 + d12! 11; a Critical adds 6."}
  ],
  "riders": {
@@ -54,9 +63,12 @@
   "Boss Punch": [["gains 1 Boon (Tier 1)", "gains 2 Boons (Tier 2)"], ["turn"]],
   "Evade": [["Evade 1", "Evade half your Speed"], ["map"]],
   "Bulwark of Faith": [["Guard (a Rally Point's healing)", "Slid 1"], ["blow", "map"]],
+  "Hoarfrost": [["Overcast"], ["map"]],
+  "Feint": [["1 Boon (Tier 2)", "2 Boons (Tier 3)", "can't use a Reaction (Critical)"], ["turn"]],
   "Basic Attack": [[], []]
  },
  "knownErrors": {},
- "bookOnly": ["Footwork", "Trick Shots", "Spotter", "Lean and Loose", "Blade and Bow", "Clear Lines", "Opening Shot", "One More Arrow", "Fleet", "Fundamentals", "Lantern of Faith", "Hold the Line", "Commandment", "Armor of Faith", "Roving Judgment", "Weight of Judgment", "Tireless Vigil", "Reckoning", "Hallowed Stance"],
- "foundryOnly": ["Master of One", "Jack of Trades", "Weaponmaster's Basic Attack", "Gate Spells", "Single Gate (Earth)", "Single Gate (Fire)"]
+ "knownRolls": {"Tempest Strike": "Power mode: the card prints Power vs. Armor Defense, and Foundry rolls a [Split] Action's Power mode against Ward (foundry-backlog.md, 2026-12-31). Both Defenses are 13 here, so its price is the same."},
+ "bookOnly": ["Fundamentals"],
+ "foundryOnly": ["Master of One", "Jack of Trades", "Weaponmaster's Basic Attack", "Gate Spells", "Single Gate (Earth)", "Single Gate (Fire)", "Hearth's Warmth"]
 }

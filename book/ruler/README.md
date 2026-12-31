@@ -19,13 +19,15 @@ The new Ruler, built pack by pack. Whole distributions, never averages.
 - **Options:** a name (`cards Smite`: its Tiers, odds and dice), `--who Paladin`, `--def 15`, `--save 3` (an Attribute: Saves and Attribute DCs), `--mod 1`, `--weapon Mattock`, `--draft file.json` (cards Foundry doesn't have yet), `--json`.
 - **`exact/foundry.mjs`** takes the cards from the documents Foundry builds. **`exact/cards.mjs`** prices one card. **`exact/report.mjs`** writes the report.
 - **`exact/notes.json`: a person's reading of the words no code can price,** tied to the wording. **After a card's text changes the report says "unread":** run `cards --unread`, read the words, then write the note again with the new `print`. Never copy the new print without reading. `needs` says what a price would take (`cards.mjs NEEDS`).
+- **What a note can price:** `each` (a damage with no roll; with `tiers`, one only some Tiers deal: the card's roll, or with `save` the Save its text asks for), `instead` (a state's other damage: Hoarfrost), `uses`, `blow`, `gives`. Damage an Effect deals "on a Tier 2 or 3" is never counted as sure: with no note for it, the card is an error.
 - **`check/bookcards.py`**: the second reader, from the book's card files alone. The same rule as the referee: never copy between it and `exact/`.
-- **`check/cards.json`**: 43 cards by hand, the cards on one side only, the known errors.
+- **`check/cards.json`**: 52 values by hand, the cards on one side only, the known errors, and `knownRolls` (a card and Foundry disagree on the roll).
 - **After any change to a card or to this code:** `node book/ruler/check/cards.mjs` (2 seconds).
 
 ## The turn and the verdicts (`exact/turn.mjs`, `exact/verdict.mjs`; pack 3, 2026-12-24)
 
 - **`node book/ruler/cli.mjs verdict [name]`**: is the card in its band? A use against a Basic Attack with its own weapon, then the best 4 AP turn with the card against the best without it: standing, charging, must move. With a name it also prints each rider and the turn chosen. Options: `--who`, `--def`, `--save`, `--mod`, `--weapon`, `--draft file.json` (the Fighter before Foundry has it).
+- **An Out-of-Combat Spell** has no turn to weigh, so no verdict.
 - **Only Weapon Techniques have a band** (Lucas, 2026-12-18: 10% to 35% over). Every other card shows its percentages and no judgment. A Technique of more than 1 AP is judged on the turn; a Reaction, on what it keeps off a Standard's Round Action.
 - **An Area or an "up to three" counts two creatures** (Lucas, 2026-12-24). Name the card to see 1 and 3.
 - **`node book/ruler/cli.mjs turn [--weapon Longsword]`**: the plain PC's best turn at 4 AP and at 3, so what an AP is worth, and a Standard's turn. **`cli.mjs weapons`**: each weapon's worth.

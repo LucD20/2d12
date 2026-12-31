@@ -72,7 +72,7 @@ export function detail(c, card) {
   for (const r of c.rows) {
     L.push(`**${[`${r.ap ?? "no"} AP`, r.label, r.state].filter(Boolean).join(", ")}**${r.weapon ? `, ${r.weapon}` : ""}: ${n2(r.one)} on one creature${r.max > 1 ? `, ${n2(onTargets(r, 2))} on two${r.max > 2 ? `, ${n2(onTargets(r, 3))} on three` : ""}` : r.half ? `, ${n2(onTargets(r, 2))} with a second` : ""}`);
     const say = l => l.map(x => `[${x.pool}] ${x.dice} ${x.sub}`).join(" + ") || "nothing";
-    if (r.kind === "each") L.push(`- ${r.against}: ${say(r.damages)}`);
+    if (r.kind === "each") L.push(`- ${r.against}: ${r.damages.length ? say(r.damages) : ["t1", "t2", "t3"].filter(k => r.tiers[k].length).map(k => `Tier ${k[1]}, ${say(r.tiers[k])}`).join("; ")}`);
     else { L.push(`- +${r.mod} against ${r.against}`); const o = r.odds; for (const [k, t, p] of [["Tier 1", "t1", o.t1], ["Tier 2", "t2", o.t2], ["Tier 3", "t3", o.t3]]) L.push(`- ${k} (${pct(p)}): ${say(r.tiers[t])}`); if (r.tiers.crit.length || r.tiers.critUse) L.push(`- Critical (${pct(o.crit)}, on top of Tier 3): ${r.tiers.critUse ? `a use of ${r.tiers.critUse.name}` : say(r.tiers.crit)}`); }
     L.push("");
   }

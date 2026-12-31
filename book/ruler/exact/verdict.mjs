@@ -71,7 +71,7 @@ export function playsOf(card, { live, notes, prices, target = TARGET, creatures 
         list.push({ roll: rollCase(row.kind, row.against, row.mod, target, x), tiers: { t1: row.tiers.t1 ?? [], t2: row.tiers.t2 ?? [], t3: row.tiers.t3 ?? [], crit: row.tiers.crit ?? [] }, onCrit: crit, times: share, worth });
         if (guard) riders.items.push({ at: "guard", where: "Special", name: "ignores Guard", worth: null, from: prices.guard.from });
       }
-      for (const u of uses) for (let i = 0; i < u.use.times; i++) list.push({ ...plain(live, notes, u.weapon, { target, mod: u.mod, name: u.use.name, boons: (u.use.boons ?? 0) + (own.target?.boons ?? 0), banes: u.use.banes ?? 0 }).rolls[0], linked: true });
+      for (const u of uses) for (let i = 0; i < u.use.times; i++) list.push({ ...plain(live, notes, u.weapon, { target, mod: u.mod, name: u.use.name, boons: (u.use.boons ?? 0) + (own.target?.boons ?? 0), banes: u.use.banes ?? 0 }).rolls[0], ...(u.use.noMod ? { tiers: u.tiers } : {}), linked: true });
       const play = { name: card.name, ap: v.ap, frequency: !v.ap && s.frequency === "atwill" ? "turn" : FREQ[s.frequency] ?? (s.frequency ? "" : "at-will"), traits: traitsOf(s, v, w), rolls: list, sure: each.filter(e => e.against === "sure damage").flatMap(e => e.damages), moves, still: !!own.still };
       if (!row) { play.worth = riders.worth.all ?? 0; riders.open.push(...riders.items.filter(i => i.at !== "all").map(i => `${i.name} (${i.where}), its roll unknown`)); }
       if (gives) play.gives = gives;
@@ -125,6 +125,7 @@ export function verdict(card, opts) {
     out.blow = { ...out.blow, weapon: w.name, baseUse, over: out.blow.round / baseUse - 1, verdict: placed(out.blow.round / baseUse - 1, prices.band, own.top) };
   }
   if (s.reaction) { out.reaction = true; return out; }
+  if (s.frequency === "none") return out;   // an Out-of-Combat Spell: minutes to cast, no turn to weigh
   const many = Math.max(...s.versions.map(v => reachOf(s, v))) > 1 || /@Bounce/.test(JSON.stringify(s.versions));
   const at = n => playsOf(card, { live, notes, prices, target, weapon, mod, creatures: n }), lists = (many ? [2, 1, 3] : [1]).map(n => [n, at(n)]);
   lists[0][1].forEach((x, i) => {
