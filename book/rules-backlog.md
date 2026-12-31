@@ -22,6 +22,7 @@ His rule of 2026-12-28 stood only in the magic rules; now in `.claude/rules/card
 - [x] **(book; Foundry v0.1.38)** **The +1d4! features:** Follow-Through +3; Feed on Misery +1d8!, only against a negative effect from one of your [Witch] Actions; Dirty Fighting stays.
 - [x] **Cheap Distraction stays as it is.** The change was Claude's draft; Lucas, 2026-12-31: "why we changing cheap distraction again?" Dropped.
 - [x] **(book; Foundry v0.1.46)** **Fire Bolt, Earth Uppercut and Elemental Blast (Fire) no longer share 1d4! / 1d8! / 1d12!** (Lucas, 2026-12-31: "Apply"). Fire Bolt keeps it: one dart, one die. Earth Uppercut, one slab: 2 / 2 + 1d4! / 4 + 1d6!, Critical 1d8! as before (5.2, as before). The Blast, several lashes: 1 / 2d4! / 2d6!, Critical 2d4! (5.4, was 5.3); its Flavor line now says lashes.
+- [ ] **The damage dice guide** (Lucas, 2026-12-31: "make just a nice instructions of this and make one more pass on the cards"; mixed dice such as 1d4 + 1d8 are fine with him). Draft and the proposed pass on 15 lines: `book/dice-guide.md`. Waits for his yes; then the rule files point to it and the cards change. The creatures come after.
 - [ ] **Next (Lucas, 2026-12-31): the Bloodied and Strained pass:** "I see no reason to actually use this mechanic, so more cards needs it or classes need to 'abuse' it more. And current strained/bloodied need to be stronger". See the "Not yet" of 2026-12-18 below and `research/hurt-states-worth-chasing.md`.
 
 ## LEVEL 2: THE REVIEW APPLIED (Lucas, 2026-12-30: "Apply and start fixing")
