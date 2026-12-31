@@ -20,8 +20,8 @@ const grow = (r, d) => [[r.x - d, r.y - d], [r.x + r.w + d, r.y - d], [r.x + r.w
    lines (-o: they share one); ic: a symbol; gut: its place at each end; an: the numbers; np: Nonlethal's stripes, how far apart; nr: the line round Grit
    once they fill it. t100: a token of a square or more; t50: a smaller one ---- */
 const SIZES = {
-  t100: { o: 1.5, l: 0, h1: 12.4, h2: 10.6, gap: -1.5, gut: 0, np: 4.4, nr: 1.6 },
-  t50: { o: 1.5, l: 0, h1: 9.6, h2: 8, gap: -1.5, gut: 0, np: 4.4, nr: 1.5 },
+  t100: { o: 1.4, l: 0, h1: 10, h2: 8.4, gap: -1.4, gut: 0, np: 4.2, nr: 1.4 },
+  t50: { o: 1.4, l: 0, h1: 8.4, h2: 7, gap: -1.4, gut: 0, np: 4, nr: 1.3 },
   sheet: { o: 1.3, l: 1, h1: 22, h2: 17, gap: 1.2, ic: 21, gut: 26, an: 15.5, np: 6.4, nr: 2 },
   hud: { o: 0.9, l: 0.8, h1: 14.6, h2: 12.4, gap: 0.8, ic: 15, gut: 18, an: 11.5, np: 5, nr: 1.5 },
   row: { o: 0.7, l: 0.6, h1: 7.8, h2: 6.6, gap: 0.6, ic: 9.6, gut: 12, np: 3.8, nr: 1.5 }
