@@ -1,9 +1,9 @@
 // The token's Health bar and the marks of its state (below token.effects, the marks and the bars):
-//   - the bar: Vigor and Resolve over Grit in one forged frame, the picture healthshape.mjs draws for the look the player picked (Lucas, 2026-12-31),
+//   - the bar: Vigor and Resolve over Grit, the picture healthshape.mjs draws for the look the player picked (Lucas, 2026-12-31),
 //     turned into a texture once for each set of numbers and shared by every token that shows them; a hit's ghost fades over it.
 //   - Guard: a flat crown bar above it. A Minion: its ticks.
 //   - the state: a rim and a ribbon for Bloodied, Strained, both, Down (Dying / Shattered / Unconscious / Desperate); a faded Dead one.
-import { mapSvg, shapeSlots, shapeHeight, healthOfSys, ghostShare } from "./healthshape.mjs";
+import { mapSvg, shapeSlots, shapeFoot, healthOfSys, ghostShare } from "./healthshape.mjs";
 import { boxesOf, statesOf } from "./healthboxes.mjs";
 import { lookNow } from "./theme.mjs";
 
@@ -130,11 +130,15 @@ function setPicture(bar, p) {
 
 /* ------------------------------------------------------------------ the bar */
 const SEEN = new WeakMap();   // a token's numbers when its bar was last drawn, and its last hit's ghost
-/** Pure: where a token's bar goes: the drawing 104 wide on a token of 100, its lower part under the token's edge; a small one takes the simpler drawing. */
+/** Pure: where a token's bar goes: the drawing 104 wide on a token of 100, its foot on the token's lower edge; a token under a square (w / grid) takes the
+ *  lower bars. */
 export function barPlace(w, tall, grid = 100) {
-  const scale = Math.max(0.35, (grid / 100) * (tall >= 2 ? 1.25 : 1)), size = w < 75 ? "t50" : "t100", W = Math.round((w / scale) * 1.04);
-  return { scale, size, W, H: shapeHeight(size), x: -0.02 * w };
+  const scale = Math.max(0.35, (grid / 100) * (tall >= 2 ? 1.25 : 1)), size = w < grid * 0.75 ? "t50" : "t100", W = Math.round((w / scale) * 1.04);
+  return { scale, size, W, H: shapeFoot(size), x: -0.02 * w };
 }
+const CROWN = 7;   // Guard's line over the bars, with its edges and the room under it
+/** Pure: the top of the bars on a token h tall (its Guard above it too): the state's ribbon stands over it. */
+export const barTop = (h, at, guard = false) => h * 1.005 - (at.H + (guard ? CROWN : 0)) * at.scale;
 function draw(token, number, bar) {
   const s = token.actor.system, w = token.w, grid = canvas.dimensions.size, p = planHealthBar(s, token.actor.statuses, w);
   bar.clear();
@@ -158,8 +162,8 @@ function draw(token, number, bar) {
   const sp = pic ? setPicture(bar, pic) : bar.twod12Pic;   // while it is made, the one before stays
   if (sp && !sp.destroyed) { const q = sp.twod12Of; sp.scale.set(at.scale / SHARP); sp.position.set(at.x - q.pad * at.scale, -q.pad * at.scale); sp.alpha = p.dead ? 0.6 : 1; }
   // Guard: the crown over line 1, where the fills are
-  if (p.guardW > 0) { const l = shapeSlots(at.size, at.W, h), x = at.x + l.v.x * at.scale, len = (l.xe - l.v.x) * at.scale, gh = 3.6 * at.scale; crown(bar, x, -gh - 1.4 * at.scale, len, gh, Math.max(3, Math.min(len, (p.guard / p.pool) * len))); }
-  bar.position.set(0, number === 0 ? token.h * 0.86 : 0);
+  if (p.guardW > 0) { const l = shapeSlots(at.size, at.W, h), x = at.x + l.v.x * at.scale, len = (l.xe - l.v.x) * at.scale, gh = 4.2 * at.scale; crown(bar, x, -gh - 1.4 * at.scale, len, gh, Math.max(3, Math.min(len, (p.guard / p.pool) * len))); }
+  bar.position.set(0, number === 0 ? barTop(token.h, at) : 0);
   if (pic) {
     const was = mine.h;
     if (was && was.vm === h.vm && was.rm === h.rm && ["v", "g", "r"].some(k => h[k] < was[k]) && !["v", "g", "r"].some(k => h[k] > was[k])) { mine.from = was; mine.at = performance.now(); }
@@ -238,7 +242,9 @@ function drawStateOverlay(token) {
     return;
   }
 
-  const key = `${w}|${h}|${p.overlay.kind ?? ""}|${p.overlay.label ?? ""}`;
+  // the ribbon stands clear of the bars and of Guard's line
+  const place = barPlace(w, token.document?.height, canvas.dimensions?.size ?? canvas.grid?.size ?? 100), top = p.ticks ? h : barTop(h, place, p.guardW > 0);
+  const key = `${w}|${h}|${p.overlay.kind ?? ""}|${p.overlay.label ?? ""}|${Math.round(top)}`;
   const anchorIndices = [token.effects, token.bars, ...(token.children?.filter(c => c.name === "twod12-quarry") ?? [])]
     .map(c => (c ? token.children.indexOf(c) : -1))
     .filter(i => i >= 0);
@@ -293,7 +299,7 @@ function drawStateOverlay(token) {
   const padX = Math.max(5, w * 0.055), padY = Math.max(2, h * 0.018);
   const pillW = Math.min(w * 0.96, txt.width + padX * 2);
   const pillH = txt.height + padY * 2;
-  const pillY = h * (p.down || p.dead ? 0.68 : 0.72);
+  const pillY = Math.min(h * (p.down || p.dead ? 0.68 : 0.72), top - pillH / 2 - 1);
 
   roundRectFill(g, cx - pillW / 2, pillY - pillH / 2, pillW, pillH, 3, st.bg, 0.92);
   roundRectStroke(g, cx - pillW / 2, pillY - pillH / 2, pillW, pillH, 3, 1.2, st.border, 0.9);

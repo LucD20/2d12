@@ -23,8 +23,11 @@ ok   Nonlethal: none, 5 and 15 of 16, 16, 18: striped / the line round it: [[fal
 ok   no word for it in the bar: false
 ok   no full Grit: no stripes: false
 ok   symbols: on the sheet, the HUD, the Turn order; none over a token: [true,true,true,false,false]
---- a box at 0 breaks beside its word and its numbers
-ok   cracks on a word or a number (30 bars): []
+--- layout B (Lucas, 2026-12-31): numbers only, each symbol and number in its own place, a crack beside the number
+ok   no words; three numbers of one size; none over a token: [[false,3,1,true],[false,3,1,true],[false,0,0,true],[false,0,0,true]]
+ok   Grit brightens at 0: edges under a number, the whole bar without one: [[true,false],[false,false],[false,true],[false,false]]
+ok   a number past its bar, a crack on it, a symbol on a bar (36 drawings): []
+ok   a token's bars: a square at any grid takes the thick ones, half a square the lower ones; they end on its edge: [["t100",0],["t100",0],["t50",0],["t100",0]]
 --- Nonlethal damage at the full Grit (book, Going Down and Desperate: Drak, Grit 16)
 ok   10, 15, 16, 18 of 16; none, with no Grit: [false,false,true,true,false]
 ok   the Check at the end of a turn: ["","desperate","","dying","shattered",""]
