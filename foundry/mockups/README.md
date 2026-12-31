@@ -14,7 +14,7 @@ Don't move, rename or tidy these: a rule names them, or a test, a tool or the ga
 - `sheets/` (2026-11-18): the small PC and NPC sheets. Built in v0.0.441 and v0.0.442. Its `model.mjs`, `sheets.css` and `handlebars.min.js` run `foundry/gallery/looks/`
 - `fx-redesign/` (2026-12-11): the Effect editor's redesign: the spec, the words table (t506 reads it), the names. Built in v0.0.745 to v0.0.774
 - `icon-sheets/` (2026-12-22): where a new batch of painted icons is drawn for Lucas's review, before `icon-art.mjs`; its rules: `foundry/icon-style.md`
-- `icon-sheets-2/` (2026-12-31): the second batch, 202 painted icons on six sheets (`sheet-a.png` to `sheet-f.png`), **waiting for Lucas**; `node build.mjs` draws and checks them, `BRIEF.md` is what the artists got
+- `icon-sheets-2/` (2026-12-31): the second batch, 202 painted icons on six sheets (`sheet-a.png` to `sheet-f.png`), approved, in v0.1.84; `node build.mjs` draws and checks them, `BRIEF.md` is what the artists got
 - `build-choices/` (2026-12-21): the Build tab's outline and the one Choices window. Built in v0.0.904; `tools/preview-build.mjs` writes its `built/`
 - `tally-riffs/` (2026-12-23): the guitar sounds of the roll and the script that makes them. Heroes: Grit and Enemies, v0.0.935
 - `classic-sounds/` (2026-12-31): old-game sounds for the roll, heroes and enemies. Round 1 built in v0.1.56: Armory as "Classic", Town drums, Arcade. Round 2 (Loot, Melee, Forge, from CC0 recordings) not built. Its build reads `tally-riffs/`
