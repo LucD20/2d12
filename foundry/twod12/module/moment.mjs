@@ -457,7 +457,8 @@ export async function collectTriggered(ev) {
         if (!auto && !offers) continue;   // v0.1.50: the table offers no Reactions
         // v0.1.8 (Lucas, the Effects review, 9): one that goes off by itself answers its own creature too, when its trigger says so ("you down an enemy",
         // "you go Down"); never what such a Feature did (two that deal damage when you deal damage would never stop)
-        if (own && !(auto && ownTrigger(tr.when) && !byAuto(e, actor))) continue;
+        // v0.1.58 (Cleave Through): a Reaction does too, but only when its trigger names its user as the one who acts ("your Action puts an enemy Down")
+        if (own && !((auto ? ownTrigger(tr.when) : (tr.when ?? []).includes("user:is:self")) && !byAuto(e, actor))) continue;
         if (down && !isLastGasp(item)) continue;
         const kind = !auto && item.system.reactionKind === "interrupt" ? "interrupt" : "trigger";
         if (e.point && e.point !== "any" && kind !== e.point) continue;
