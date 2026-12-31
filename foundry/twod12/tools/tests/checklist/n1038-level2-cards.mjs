@@ -38,8 +38,8 @@ const has = (list, n) => list.some(x => String(x).startsWith(n));
 await give("Cutting Feint (Bane)", orc, durnik);
 const vsD = mods(orc, ["strike", "melee"], durnik), vsK = mods(orc, ["strike", "melee"], kaela);
 console.log("  against Durnik:", vsD.join(", ") || "-", "| against Kaela:", vsK.join(", ") || "-");
-await give("Veiled Cast", kaela, kaela);
+await give("Veiled Cast", kaela, kaela); await (await K.mod("effects")).setValued(kaela.effects.find(e => /^Veiled Cast/.test(e.name)), 1);   // v0.1.37: X
 check("Cutting Feint: the Bane is against its origin alone", has(vsD, "Cutting Feint") && !has(vsK, "Cutting Feint"), [vsD, vsK]);
-const cast = mods(kaela, ["spell", "power"], orc), stab = mods(kaela, ["strike", "arms"], orc);
+const cast = mods(kaela, ["spell", "power", "__circle:1"], orc), stab = mods(kaela, ["strike", "arms"], orc);
 check("Veiled Cast: the Boon is on a [Spell], not on another Action", has(cast, "Veiled Cast") && !has(stab, "Veiled Cast"), [cast, stab]);
 done();

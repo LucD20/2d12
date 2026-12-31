@@ -5,6 +5,7 @@
 //   Otherwise, an Attribute Action: the Attribute Modifier of its Body, Mind, Appeal or Instinct trait (or its check), nothing added.
 // [Mod] on a card is always the Modifier used on the roll (src.mod).
 import { TWOD12, checkAttr, parseSpellRanks } from "./config.mjs";
+import { circleOf } from "./magic.mjs";
 
 /** s: the actor's system; it: the Action's system. { kind, attrKey, mod, label, attrMode: "all" | "t2" | "none" } (kind null: no roll). */
 export function rollSource(s, it, pref = "") {   // pref (v0.0.520, B2-046): the Attribute the player chose, for an Action with two
@@ -66,7 +67,8 @@ export const attrFromTier = ctx => (ctx?.attrMode === "all" ? 1 : ctx?.attrMode 
 export function spellMarks(ranks = "") {
   if (!ranks) return [];
   const { paths, schools } = parseSpellRanks(ranks);
-  return [...paths.map(p => `__path:${p}`), ...schools.map(s => `__school:${s}`)];
+  const circle = circleOf(ranks);
+  return [...paths.map(p => `__path:${p}`), ...schools.map(s => `__school:${s}`), ...(circle ? [`__circle:${circle}`] : [])];   // v0.1.37: its Circle (action:circle)
 }
 /** The traits effects see for a roll: the Action's traits, the Attribute it rolls ("Body Rolls": Checks, Saves and Attribute Actions; pack MOD: not a Weapon,
  *  Power or Signature roll, which has no attrKey), and what kind of roll it is. */
@@ -75,6 +77,7 @@ export function rollTraits(useTraits, src, name = "", ranks = "") {
   const out = new Set([...useTraits, "__action"]);
   if (name) out.add(nameKey(name));   // effects can ask for an Action by name ("your next Smite")
   for (const m of spellMarks(ranks || src?.ranks || "")) out.add(m);
+  if ((out.has("spell") || out.has("magical")) && ![...out].some(m => String(m).startsWith("__circle:"))) out.add("__circle:1");   // v0.1.37 (book, Chapter 10, Circle): a spell that writes no number, and magic that isn't a spell
   if (src?.attrKey) out.add(src.attrKey);
   if (src?.kind === "attribute") out.add(src.check ? "__check" : "__attr");
   if (src?.skill) out.add(`__skill:${src.skill}`);   // v0.0.792: roll:skill (Stiff's Bane on Athletics)

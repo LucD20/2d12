@@ -48,7 +48,8 @@ A new, renamed or deleted file: `node tools/maps.mjs` adds or drops its line (a 
 - `hooks.mjs`: the rules that change an Action as it is used: AP cost, Surge, Action lines, Evade squares
 - `usage.mjs`: what a creature has already used: Frequencies and the three-Strike limit
 - `once.mjs`: the one place that remembers a "once a turn, round, encounter or day" use of a rule
-- `price.mjs`: an Effect as a cost ("3 Fury")
+- `price.mjs`: an Effect as a cost ("3 Fury"), and X, the part of a price chosen on use ("X Surge")
+- `counter.mjs`: how high a Reaction can Counter now (`@circle`), Heighten counted
 - `split.mjs`: Actions with Modes (Weapon or Power): which Version belongs to which
 - `setup.mjs`: Setup: the movement made before the roll
 - `freeuse.mjs`: @Use: an Action that lets you use another, and an Effect's granted use

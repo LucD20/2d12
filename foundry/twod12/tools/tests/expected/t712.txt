@@ -6,6 +6,7 @@ ok   "action:path:fire": yes, and its not: no
 ok   "action:school:evocation": yes, and its not: no
 ok   "action:name:hb-ember": yes, and its not: no
 ok   {"atLeast":["action:ap",2]}: yes, and its not: no
+ok   {"atMost":["action:circle",1]}: yes, and its not: no
 ok   {"atLeast":["action:paid",2]}: yes, and its not: no
 ok   "action:frequency:round": yes, and its not: no
 ok   "action:reaction": no, and its not: yes
@@ -21,6 +22,7 @@ ok   "action:path:fire": no, and its not: yes
 ok   "action:school:evocation": no, and its not: yes
 ok   "action:name:hb-ember": no, and its not: yes
 ok   {"atLeast":["action:ap",2]}: no, and its not: yes
+ok   {"atMost":["action:circle",1]}: unknown, and its not too
 ok   {"atLeast":["action:paid",2]}: no, and its not: yes
 ok   "action:frequency:round": no, and its not: yes
 ok   "action:reaction": no, and its not: yes
@@ -30,4 +32,4 @@ ok   "action:with-release": no, and its not: yes
 ok   "action:via:hb-card": no, and its not: yes
 ok   "weapon:property:light": yes, and its not: no
 ok   the Dirk's own rule, "with this weapon": yes
-VERDICT auto-pass (30 ok, 0 failed, 0 for Lucas's eyes)
+VERDICT auto-pass (32 ok, 0 failed, 0 for Lucas's eyes)

@@ -244,8 +244,8 @@
    "foundry": {
     "img": "icons/svg/silenced.svg",
     "folder": "Talents (playtest)",
-    "automation": "silver",
-    "automationNote": "the Veiled Cast Effect on you until your next [Spell] Action this turn: it gains [Subtle] and 1 Boon on its roll. By hand: the X Surge, that the spell's Circle is X or lower, and the 1 Bane (Pressure) on its targets' Saves.",
+    "automation": "gold",
+    "automationNote": "the Veiled Cast Effect on you until your next [Spell] Action this turn: X is asked and paid as you use it, and the Effect keeps it as its value: a spell of that Circle or lower gains [Subtle] and 1 Boon on its roll, or its targets take 1 Bane (Pressure) on their Saves.",
     "version": {
      "fx": {
       "all": [

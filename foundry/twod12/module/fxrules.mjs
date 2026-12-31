@@ -174,7 +174,7 @@ export function triggerIssues(tr, { kind = "trigger", host = "action", known = n
   else if (kind === "interrupt" && !m.interrupt) out.push(`an Interrupt can't come before "${tr.moment}" (a Trigger only)`);
   else if (kind !== "interrupt" && m.trigger === false) out.push(`nothing comes after "${tr.moment}": only an Interrupt, before it`);
   if (Array.isArray(tr.when) && !tr.when.length) out.push("an empty when is never stored");
-  out.push(...whenProblems(tr.when, [m.point], { host, known }), ...neverIssues(tr.when, readersAt("trigger", tr.moment, { auto }), [m.point]));
+  out.push(...whenProblems(tr.when, [m.point], { host, known, trigger: true }), ...neverIssues(tr.when, readersAt("trigger", tr.moment, { auto }), [m.point]));
   // v0.0.868 (E14, Opportunity Attack: "would leave a square ..., or would use the Stand Action"): `also`, the other moments it may come at, each { moment, when }
   if (tr.also !== undefined) {
     if (!Array.isArray(tr.also) || !tr.also.length) out.push("also is a list of { moment, when } (left out when empty)");
@@ -318,7 +318,7 @@ export function whenGroups(when) {
   for (const t of Array.isArray(when) ? when : []) {
     const inner = t && typeof t === "object" && t.not !== undefined ? t.not : t;
     const cmp = inner && typeof inner === "object" && Array.isArray(inner.atLeast ?? inner.atMost ?? inner.equals) ? (inner.atLeast ?? inner.atMost ?? inner.equals)[0] : "";
-    if (["action:paid", "action:damaged", "action:affected"].includes(cmp) || ["action:moved-user", "action:overcast"].includes(famOf(inner))) g.minAp.push(t);   // v0.0.788: said after the Action ("an Action that didn't move them")
+    if (["action:paid", "action:circle", "action:damaged", "action:affected"].includes(cmp) || ["action:moved-user", "action:overcast"].includes(famOf(inner))) g.minAp.push(t);   // v0.0.788: said after the Action ("an Action that didn't move them")
     else if (cmp === "action:ap") g.filter.push(t);
     else if (/^(target|user):distance$|^(action|source):tier$/.test(cmp)) g.vs.push(t);
     else if (famOf(inner) === "action:with-release") g.release.push(t);
@@ -374,7 +374,7 @@ const lightOf = l => {
 };
 const NORMALIZE = {
   rolls(x) {
-    x.whoseRolls = oneOf(x.whoseRolls, ["theirs", "againstThem"], "theirs");
+    x.whoseRolls = oneOf(x.whoseRolls, WHOSE_ROLLS, "theirs");
     if (x.oncePer !== "round") delete x.oncePer;
     flag(x, "nextRollOnly");
     part(x, "boonsAndBanes", bbOf);
@@ -690,9 +690,13 @@ const ORIGIN = o => o?.originName || "the origin";
 const an = w => (/^[AEIOU]/i.test(String(w).replace(/^\[/, "")) ? "an" : "a");
 const dmgPhrase = d => (!String(d.dice).trim() ? "" : d.asAction ? `${formulaWords(d.dice)} damage (the same pool and subtype as the Action's)${tiersT(d.tiers)}` : `⟦d:${POOL(d.pool)}:${formulaWords(d.dice)} [${POOL(d.pool)}]⟧${d.subtype && d.subtype !== "W" ? ` ⟦s:${d.subtype}⟧` : ""} damage${d.subtype === "W" ? " (the same subtype as the weapon)" : ""}${tiersT(d.tiers)}`);
 const COVER_W = { lowCover: "Low", mediumCover: "Medium", highCover: "High" };
+/** Whose rolls a `rolls` rule is about: the bearer's own, the ones made against them, and (v0.1.37, Veiled Cast) the Saves others make against their
+ *  [Save] Actions, which their own Boons never reach (book, Chapter 1, Save Actions): a Bane here is on the saver. */
+export const WHOSE_ROLLS = ["theirs", "againstThem", "savesAgainstThem"];
+const ownRolls = r => (r.whoseRolls ?? "theirs") === "theirs";
 /** The payload of a `rolls` rule: ["1 Boon", "Empowered", "ignore Low cover", ...]. */
 function payload(r, withDmg = true) {
-  const p = [], b = r.boonsAndBanes, theirs = r.whoseRolls !== "againstThem";
+  const p = [], b = r.boonsAndBanes, theirs = ownRolls(r);
   if (b) {
     if (b.favored) p.push("⟦o:Favored⟧");
     if (b.doomed) p.push("⟦b:Doomed⟧");
@@ -727,7 +731,7 @@ function payload(r, withDmg = true) {
   return p.filter(x => !/^\(/.test(x)).length ? p.reduce((a, x) => (/^\(/.test(x) && a.length ? [...a.slice(0, -1), `${a.at(-1)} ${x}`] : [...a, x]), []) : [];
 }
 const actScope = (r, lower = false) => {
-  let sc = r.whoseRolls !== "againstThem" ? (r.nextRollOnly ? "Their next Roll" : "Their Rolls") : (r.nextRollOnly ? "The next Roll against them" : "Rolls against them");
+  let sc = r.whoseRolls === "savesAgainstThem" ? "Saves against their Actions" : r.whoseRolls !== "againstThem" ? (r.nextRollOnly ? "Their next Roll" : "Their Rolls") : (r.nextRollOnly ? "The next Roll against them" : "Rolls against them");
   if (lower) sc = sc.charAt(0).toLowerCase() + sc.slice(1);
   return sc;
 };
@@ -971,7 +975,8 @@ function rollsSaid(r, ctx, who) {
   const own = ctx.host === "action";   // a rule on an Action is read only for its own roll (section 5)
   const o = sortTerms(own ? c.filter.filter(t => famOf(t) !== "action:name") : c.filter);
   let head, after = "";
-  if (r.whoseRolls === "againstThem") {
+  if (r.whoseRolls === "savesAgainstThem") head = `Saves against their ${traitsPhrase(o) || "Actions"}${o.names.length ? ` (${orJoin(o.names.map(v => `⟦a:${nameW(v)}⟧`))})` : ""}${withsW(o, nmz)}`;
+  else if (r.whoseRolls === "againstThem") {
     const tp = traitsPhrase(o);
     const rolls = o.kinds.length ? `${cap(kindsW(o.kinds, o.kindGroups))} against them` : "Rolls against them";
     head = `${r.nextRollOnly ? `The next ${o.kinds.length ? kindsW(o.kinds, o.kindGroups).replace(/s$/, "") : "Roll"} against them` : rolls}${o.names.length ? ` with ${orJoin(o.names.map(v => `⟦a:${nameW(v)}⟧`))}` : tp ? ` with ${tp}` : ""}${sourceW(c.from)}`;
@@ -993,9 +998,16 @@ function rollsSaid(r, ctx, who) {
     if (c.vs.includes("target:is:origin")) after += ` (on ⟦a:${nmz.origin}⟧'s line only)`;
     for (const t of c.vs) if (typeof t !== "string") after += `, ${factWords(t, false, nmz)}`;
   }
-  if (r.nextRollOnly && r.whoseRolls !== "againstThem") after += ", on their next roll only";
+  // v0.1.37 (Veiled Cast): "Their [Spell] Actions whose Circle is the value or lower"
+  const ofCircle = c.minAp.filter(t => /"action:circle"/.test(J(t)));
+  if (ofCircle.length) {
+    const w = andJoin(ofCircle.map(t => factWords(t, false, nmz)));
+    head = / Actions/.test(head) ? head.replace(/ Actions/, ` Actions ${w}`) : `${head} with a spell ${w}`;
+    c.minAp = c.minAp.filter(t => !ofCircle.includes(t));
+  }
+  if (r.nextRollOnly && ownRolls(r)) after += ", on their next roll only";
   if (r.oncePer === "round") after += ", once a round";
-  const one = r.whoseRolls === "againstThem" ? !!r.nextRollOnly : own || (o.names.length === 1 && head === `Their ⟦a:${nameW(o.names[0])}⟧`);
+  const one = r.whoseRolls === "savesAgainstThem" ? false : r.whoseRolls === "againstThem" ? !!r.nextRollOnly : own || (o.names.length === 1 && head === `Their ⟦a:${nameW(o.names[0])}⟧`);
   const now = nowClauses([...c.gate, ...c.minAp, ...c.release], nmz, r, ctx);
   return `${p.length ? [`${headAndPayload(head, p, one)}${after}${now}`, ...gains].join("; ") : `${head}${after}${now}: ${gains.join("; ")}`}.`;
 }
@@ -1513,7 +1525,7 @@ export const TYPES = {
     isEmpty: r => !payload(r).length && !gainsSaid(r, {}).length,
     polarity(r) {
       let buff = 0, debuff = 0;
-      const b = r.boonsAndBanes, theirs = r.whoseRolls !== "againstThem";
+      const b = r.boonsAndBanes, theirs = ownRolls(r);
       if (b) {
         if (b.boons || b.favored) { if (theirs) buff++; else debuff++; }
         if (b.banes || b.doomed) { if (theirs) debuff++; else buff++; }
@@ -1880,7 +1892,7 @@ export const ENDS_WHEN = { theyUseAction: "U2", theyRoll: "R2" };
 
 /* ------------------------------------------------------------------ what each reader can know (v0.1.3, H10) */
 const OWN_ROLL = ["+source:*", "+roll:save", "+roll:check", "+roll:skill"];   // an Action's own roll: no Save, no Check, and its Action is action:
-const ONLY_MOVES = { "action:name": ["advance", "charge"], "action:trait": ["move"], "action:frequency": ["at-will", "round"] }, NO_CARD = ["+action:path", "+action:school", "+action:via", "+action:reaction", "+weapon:property"];
+const ONLY_MOVES = { "action:name": ["advance", "charge"], "action:trait": ["move"], "action:frequency": ["at-will", "round"] }, NO_CARD = ["+action:path", "+action:school", "+action:via", "+action:reaction", "+weapon:property", "action:circle"];
 /**
  * Each reader of a `when`: `me`, the role the creature with the rule plays there (what is asked of it is `self:`; facts.mjs testFact answers nothing by
  * the role's name), and `no`, the facts its event never says: a fact, a family, "source:*" (a subject), "+roll:save" (it never holds; its `not` always
@@ -1891,7 +1903,8 @@ const AT_ROLL = { me: "target", no: [...OWN_ROLL, "action:targets"] };
 const ROLL_READS = {
   theirs: { boonsAndBanes: [], empowered: OWN_ROLL, extraDamage: OWN_ROLL, lessDamage: OWN_ROLL, ignoresGuard: OWN_ROLL,
     ignores: [...OWN_ROLL, "action:ap"], ignoresConditions: ["source:*"], flanksWithAnyAlly: [...OWN_ROLL, "action:ap"], raisesOwnCover: [], showsNote: { no: ["target:*", "user:is:origin", "user:is:aim", "source:*", "weapon:*", "-action:trait", "action:*", "roll:save", "roll:check", "roll:skill", "roll:critical", "-roll:attribute"], only: { "action:trait": ["body", "mind", "appeal", "instinct"] }, why: { "": 'a note asks only the Attribute ("roll:attribute:body")' } } },
-  againstThem: { boonsAndBanes: ["+source:*", "+roll:save"], extraDamage: [...OWN_ROLL, "user:hears"], ignores: [...OWN_ROLL, "action:ap", "action:targets"] }
+  againstThem: { boonsAndBanes: ["+source:*", "+roll:save"], extraDamage: [...OWN_ROLL, "user:hears"], ignores: [...OWN_ROLL, "action:ap", "action:targets"] },
+  savesAgainstThem: { boonsAndBanes: ["target:*", "+source:*", "+roll:save", "+roll:check", "+roll:skill"] }   // v0.1.37: read once, as the Action is used (effects.mjs savesAgainst)
 };
 const TAKEN = { me: "target", no: ["user:hears", "source:direct", "self:damaged", "target:becomes"] };
 const STAT_READS = {
@@ -1927,7 +1940,7 @@ const usesUser = { me: "user", no: [] };
 export function readersOf(rIn) {
   const r = isObj(rIn) ? rIn : {}, w = Array.isArray(r.when) ? r.when : [];
   if (r.ruleType === "rolls") {
-    const mine = r.whoseRolls !== "againstThem", list = ROLL_READS[mine ? "theirs" : "againstThem"], parts = Object.keys(ROLL_READS.theirs).filter(k => r[k] !== undefined);
+    const mine = r.whoseRolls !== "againstThem", list = ROLL_READS[r.whoseRolls ?? "theirs"] ?? ROLL_READS.theirs, parts = Object.keys(ROLL_READS.theirs).filter(k => r[k] !== undefined);
     if (mine && isObj(r.ignores) && r.ignores.conditions?.length) { parts.push("ignoresConditions"); if (Object.keys(r.ignores).filter(k => !blank(r.ignores[k])).length < 2) parts.splice(parts.indexOf("ignores"), 1); }
     return parts.map(k => ({ at: parts.length > 1 ? k.replace("Conditions", "") : "", me: mine ? "user" : "target", ...(Array.isArray(list[k] ?? []) ? { no: list[k] ?? [] } : list[k]) }));
   }
@@ -2002,10 +2015,11 @@ const POINT_WORDS = { R1: "when a roll is built", R2: "when a roll is resolved",
 /** v0.1.3 (H10): the facts about the item that has the rule (passives.mjs): which item. */
 const HOST_ONLY = { "weapon:is:host": ["weapon", "a weapon's own rule"], "action:chosen:host": ["feature", "a rule of a Feature that chooses on a Rest"] };
 /** The issues of one `when` read at these points. */
-function whenProblems(when, points, { host = "", known = null, where = "", self = "" } = {}) {   // host "": not said, so nothing about it is refused
+function whenProblems(when, points, { host = "", known = null, where = "", self = "", trigger = false } = {}) {   // host "": not said, so nothing about it is refused
   const out = [], at = where ? `${where}: ` : "";
   if (when === undefined) return out;
   if (!Array.isArray(when)) return [`${at}its when isn't a list of terms`];
+  if (!trigger && JSON.stringify(when).includes("@circle")) out.push(`${at}"@circle" is known only in a Reaction's trigger: what that spell can Counter`);   // v0.1.37
   for (const t of when) {
     const bad = termIssues(t);
     if (bad.length) { out.push(`${at}${bad[0]}`); continue; }
@@ -2094,7 +2108,11 @@ const ONCE_ROUND = ["boonsAndBanes", "extraDamage", "lessDamage"], SPENDS = ["bo
 /** v0.1.3 (H10, R18): a `rolls` part nobody reads on that side, and a limit no part of the rule counts. */
 function rollIssues(r) {
   if (r.ruleType !== "rolls") return [];
-  const out = [], mine = r.whoseRolls !== "againstThem", parts = Object.keys(TYPES.rolls.parts).filter(k => !blank(r[k]) || (k === "empowered" && isObj(r[k]))), ig = isObj(r.ignores) ? Object.keys(r.ignores).filter(k => !blank(r.ignores[k])) : [], said = l => l.map(k => `"${k}"`).join(" and ");
+  const out = [], mine = ownRolls(r), parts = Object.keys(TYPES.rolls.parts).filter(k => !blank(r[k]) || (k === "empowered" && isObj(r[k]))), ig = isObj(r.ignores) ? Object.keys(r.ignores).filter(k => !blank(r.ignores[k])) : [], said = l => l.map(k => `"${k}"`).join(" and ");
+  if (r.whoseRolls === "savesAgainstThem") {   // v0.1.37
+    const more = [...parts.filter(k => k !== "boonsAndBanes"), ...["oncePer", "nextRollOnly"].filter(k => r[k])];
+    return more.length ? [`on the Saves against their Actions nothing but "boonsAndBanes" is read: not ${said(more)}`] : [];
+  }
   if (!mine) for (const k of parts) if (ONE_SIDE.includes(k)) out.push(`"${k}" is read only on the Rolls they make`);
   if (!mine && ig.some(k => !["oneCoverLevel", "flankingBoon"].includes(k))) out.push('ignores: on Rolls against them nothing but "oneCoverLevel" and "flankingBoon" is read');
   if (mine && ig.includes("flankingBoon")) out.push('ignores: "flankingBoon" is read only on Rolls against them');
@@ -2209,6 +2227,7 @@ export function itemIssueList(sys, ctx = {}) {
     else if (!(sys.reaction || sys.reactionUse) || sys.reactionKind !== "interrupt" || !(sys.trigger?.moment === "damage" || sys.takesTarget)) add("heldLess", ["only an Interrupt at the damage, or one that takes the target's place, lowers it"]);
   }
   // v0.1.34: who takes the target's place, what a creature kept up is given, a stretch's own cut
+  if (sys?.vs === "action" && sys.trigger?.moment && !["actionUse", "actionRoll"].includes(sys.trigger.moment)) add("vs", ["its trigger answers no Action, so there is no Action DC to roll against: 13"]);   // v0.1.37
   if (sys?.takesTarget && (!(sys.reaction || sys.reactionUse) || sys.reactionKind !== "interrupt" || sys.trigger?.moment !== "actionUse" || sys.reactsTo !== "target")) add("takesTarget", ["only an Interrupt at an Action's use, used on the creature it is done to, takes that creature's place"]);
   if ((sys?.overcast?.stretches ?? []).some(x => x?.heldLess > 0) && !(sys.heldLess > 0)) add("heldLess", ["a stretch has a damage cut and the card has none to change"]);
   if (sys?.disruptsMove) {   // v0.0.899 (Not One Step)
@@ -2221,6 +2240,9 @@ export function itemIssueList(sys, ctx = {}) {
     // v0.1.16: with one Mode named, the Modes are what is offered (split.mjs artModes): a Version without one can't be chosen
     if (!v?.mode && all.some(o => o?.mode && !["weapon", "power"].includes(o.mode))) return add(`version:${i}`, ['another Version has a Mode and this one has none: it can\'t be chosen. Give it a "mode" (its name)']);
     const s = v?.spends ?? {}, named = !!(String(s.name ?? "").trim() || String(s.uuid ?? "").trim()), n = Number(s.amount) || 0;
+    // v0.1.37: X, the part of the price its user chooses (price.mjs xOf), and where it is given as a value (actions.mjs: with the use, or with a Tier that deals no damage)
+    if (v?.chooseX && !(Number(v.surge) > 0) && !(n > 0 && named)) add(`version:${i}`, ['"chooseX" has nothing to choose: write the least Surge, or the least of the Effect it spends']);
+    else if (v?.chooseX && ([1, 2, 3].some(t => v[`t${t}`]?.length && v.fx?.[`t${t}`]?.length) || ([...(sys.traits ?? [])].includes("save") && !v.noTiers && v.fx?.all?.length))) add(`version:${i}`, ["X isn't given to an Effect that waits for the damage or a Save: apply it with the use"]);
     if (n > 0 && !named) add(`version:${i}`, ['"spends" has an amount and no Effect']);
     if (named && !(n > 0)) add(`version:${i}`, ['"spends" names an Effect and no amount: it costs nothing']);
     if (n > 0 && named && all.some((o, j) => j !== i && (Number(o?.ap) || 0) === (Number(v.ap) || 0) && (!o?.mode || !v.mode || o.mode === v.mode))) add(`version:${i}`, [`two Versions cost ${Number(v.ap) || 0} AP: give each a "mode" (its name), or only the first is ever used`]);

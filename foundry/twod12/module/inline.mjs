@@ -1590,7 +1590,7 @@ export function saveActionCfg(actor, item, version, src) {
 }
 
 /** v0.0.747: the Save Action a Save card's row turns the saver's rules around against: its traits and its user. */
-const saveUse = cfg => { let user = null; try { const d = cfg?.actorUuid ? fromUuidSync(cfg.actorUuid) : null; user = d?.documentName === "Actor" ? d : d?.actor ?? null; } catch (e) { /* none */ } return { actionTraits: cfg?.actionTraits ?? [], user, fromYou: !!cfg?.fromYou }; };
+const saveUse = cfg => { let user = null; try { const d = cfg?.actorUuid ? fromUuidSync(cfg.actorUuid) : null; user = d?.documentName === "Actor" ? d : d?.actor ?? null; } catch (e) { /* none */ } return { actionTraits: cfg?.actionTraits ?? [], user, fromYou: !!cfg?.fromYou, userGives: cfg?.userGives ?? [] }; };
 /** v0.0.419: the token ids that give no Cover against the area: its creatures (the targets) and the creature using the Action. */
 const areaIds = (targets, actorUuid = "") => {
   const ids = (targets ?? []).map(t => String(t.uuid ?? "").split(".").pop()).filter(Boolean);
@@ -1601,12 +1601,12 @@ const areaIds = (targets, actorUuid = "") => {
  * The banes and boons a creature takes on a Save Action's Save: its "rolls against them" rules turned around (v0.0.747, decision 5b: Vulnerable N
  * gives N Banes, Prone a Field Bane against a [Melee] Save Action and a Field Boon against a [Ranged] one; effects.mjs saveTurnAround); Cover from
  * the area's center gives Field Boons (Low 1, Medium 2), and High cover makes the Save Favored (v0.0.301, PACK BB; book Ch. 1, Saves).
- * use: { actionTraits (the Save Action's), user (the creature that uses it) }.
+ * use: { actionTraits (the Save Action's), user (the creature that uses it), userGives (what its own rules give these Saves: effects.mjs savesAgainst) }.
  */
 export function saveRowMods(tokenDoc, point, exclude = [], use = {}) {
   const out = { boon: 0, bane: 0, favored: false, why: [], mods: [] };
   const a = tokenDoc?.actor;
-  for (const m of saveTurnAround(a, use.user ?? null, use.actionTraits ?? [])) {
+  for (const m of [...(use.userGives ?? []), ...saveTurnAround(a, use.user ?? null, use.actionTraits ?? [])]) {   // v0.1.37: what its user gives the Saves too
     out.boon += m.boons; out.bane += m.banes; if (m.favored) out.favored = true; if (m.doomed) out.doomed = true;
     const bits = [m.boons ? bbAmount(m.boons, m.bb, "Boon") : "", m.banes ? bbAmount(m.banes, m.bb, "Bane") : "", m.favored ? "Favored" : "", m.doomed ? "Doomed" : ""].filter(Boolean);
     out.why.push(m.bb || m.favored || m.doomed ? `${m.name}: ${bits.join(", ")}` : m.name); out.mods.push(m);   // v0.0.780 (Lucas, Q5): "Prone: 1 Bane (Field)"

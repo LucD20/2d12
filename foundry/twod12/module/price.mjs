@@ -12,10 +12,13 @@ export function spendOf(v) {
   const s = v?.spends, amount = whole(s?.amount), name = String(s?.name ?? "").trim(), uuid = String(s?.uuid ?? "").trim();
   return amount > 0 && (name || uuid) ? { uuid, name: name || "?", amount } : null;
 }
-/** Pure: "3 Fury" ("" without one). */
-export const spendWords = v => { const s = spendOf(v); return s ? `${s.amount} ${s.name}` : ""; };
+/** Pure (v0.1.37, Veiled Cast): what a Version's X is, the part of its price its user chooses (`chooseX`): its "surge", or, with none, the Effect it
+ *  "spends"; "" when nothing is chosen. The number written is the least X can be. */
+export const xOf = v => (!v?.chooseX ? "" : whole(v.surge) ? "surge" : spendOf(v) ? "spends" : "");
+/** Pure: "3 Fury", "X Fury" ("" without one). */
+export const spendWords = v => { const s = spendOf(v); return s ? `${xOf(v) === "spends" ? "X" : s.amount} ${s.name}` : ""; };
 /** Pure: a Version's whole price after its AP: " · 1 Surge · 3 Fury" ("" without one). */
-export const priceTail = (v, { surge = false } = {}) => [surge && whole(v?.surge) ? `${whole(v.surge)} Surge` : "", spendWords(v)].filter(Boolean).map(x => ` \u00b7 ${x}`).join("");
+export const priceTail = (v, { surge = false } = {}) => [(surge || v?.paidX) && whole(v?.surge) ? `${xOf(v) === "surge" ? "X" : whole(v.surge)} Surge` : "", spendWords(v)].filter(Boolean).map(x => ` \u00b7 ${x}`).join("");
 /** Pure: an Action's prices for a line under its name: "3 Fury", or "2 AP: 3 Fury" where its Versions differ. */
 export function spendLine(sys) {
   const vs = sys?.versions ?? [], said = vs.map(spendWords);
@@ -43,6 +46,30 @@ export function spendCant(actor, v) {
 }
 /** Does what is spent give something by itself (a rule of its own)? Then the roll window says it is paid before the roll. */
 export const spendMatters = (actor, v) => spentFrom(actor, spendOf(v)).some(e => effectRules(e).length > 0);
+/** Pure: the numbers X can be: from the least written to the most its user can pay; the least alone when they can't pay it (the use is refused after).
+ *  surgeLeft: their Surge after the least is paid; null: theirs isn't counted (an NPC without spells): up to the highest Circle. */
+const TOP_CIRCLE = 6;
+export function xChoices(v, { surgeLeft = 0, held = 0 } = {}) {
+  const what = xOf(v), least = what === "surge" ? whole(v.surge) : what ? spendOf(v).amount : 0;
+  const most = what === "surge" ? (surgeLeft === null ? TOP_CIRCLE : least + surgeLeft) : held;
+  return what ? Array.from({ length: Math.max(1, Math.min(20, most) - least + 1) }, (_, i) => least + i) : [];
+}
+/** Asks X and gives the Version with it paid ({ ..., paidX }): the same Version when it chooses none, null when its user cancels. ask false: the least. */
+export async function chooseX(actor, item, v, { ask = true, surgeLeft = 0 } = {}) {
+  const what = xOf(v);
+  if (!what) return v;
+  const s = spendOf(v), list = xChoices(v, { surgeLeft, held: what === "spends" ? heldOf(actor, s) : 0 }), unit = what === "surge" ? "Surge" : s.name;
+  let x = list[0];
+  if (ask && list.length > 1) {
+    const { pickOne } = await import("./pickwindow.mjs");
+    const k = await pickOne({ title: item?.name ?? "X", text: `Choose X: how much ${unit} does this use spend?`, options: list.map(n => ({ k: String(n), l: `${n} ${unit}` })) });
+    if (!k) return null;
+    x = Number(k);
+  }
+  return { ...v, chooseX: false, paidX: x, ...(what === "surge" ? { surge: x } : { spends: { ...v.spends, amount: x } }) };
+}
+/** The value a Version's X gives the Effects it applies (effects.mjs applyEffects' last argument); null without one. */
+export const xValue = v => (v?.paidX ? { value: v.paidX } : null);
 /** Pay it: true, or false when there isn't enough (nothing is changed). */
 export async function paySpend(actor, v) {
   const s = spendOf(v);

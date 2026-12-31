@@ -9,6 +9,14 @@ real Foundry (a size, a drag, a sound, a second screen): `live-tests/` does it t
 
 ## Tested by code
 
+### n1043-circle-counter · v0.1.37 · Veiled Cast's X, and Eclipse's Counter
+Do: Use Veiled Cast with 6 Surge and choose 2.
+Expect: 2 Surge are paid, and the Effect holds 2. Closing the question spends nothing.
+Do: With X 1, use a Circle 1 [Save] spell on an orc; then again with a Circle 2 spell.
+Expect: Circle 1: 1 Bane (Pressure) on the orc's Save, in the roll window and the Save window. Circle 2: nothing. The Effect ends both times.
+Do: Have an orc cast a Circle 1 spell near a creature with Eclipse; then a spell of a Circle that creature can't Counter.
+Expect: Eclipse is offered for the first only, and rolls against 11 + the Modifier the orc used.
+
 ### n1042-toll-tier-object · v0.1.36 · Crooked Step's price, and the level 2 cards of group 1
 Do: Give an orc Crooked Step. On its turn, Advance or Evade with it, and refuse the price in the bar. On its next turn, take the price.
 Expect: Refused: 1 square, then Prone. Paid: a [R] Psychic damage card, then its whole movement. The bar comes once a turn.

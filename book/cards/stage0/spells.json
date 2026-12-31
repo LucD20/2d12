@@ -1366,11 +1366,17 @@
     "img": "icons/svg/daze.svg",
     "folder": "Spells",
     "automation": "silver",
-    "automationNote": "offered by itself when a creature would cast a spell (held); its 1 Surge and its roll. By hand: whether you can Counter it, the spell's Action DC, and each Tier's result. Its Overcast (not at Affinity 1).",
+    "automationNote": "offered by itself when a creature would cast a spell (held); only when its Circle can be Countered, Heighten counted; its 1 Surge; its roll against the Action DC of the held spell. By hand: the Heighten either spell uses, and each Tier's result. Its Overcast (not at Affinity 1).",
     "trigger": {
      "moment": "actionUse",
      "when": [
       "action:trait:spell",
+      {
+       "atMost": [
+        "action:circle",
+        "@circle"
+       ]
+      },
       "user:enemy"
      ]
     },

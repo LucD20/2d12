@@ -23,7 +23,7 @@ const dirk = H.own(kaela, "weapon", "HB Dirk", { ...structuredClone(K.item("Dirk
 const cut = H.own(kaela, "action", "HB Cut", { ...base, traits: ["melee", "strike", "weapon"], distance: "Weapon", frequency: "atwill", versions: V(1, ...dmg("4", "Pi", "M")) });
 const T = { // term: [Ember, Cut]
   "action:trait": ["action:trait:spell", true, false], "action:path": ["action:path:fire", true, false], "action:school": ["action:school:evocation", true, false], "action:name": ["action:name:hb-ember", true, false],
-  "action:ap": [{ atLeast: ["action:ap", 2] }, true, false], "action:paid": [{ atLeast: ["action:paid", 2] }, true, false], "action:frequency": ["action:frequency:round", true, false], "action:reaction": ["action:reaction", false, false],
+  "action:ap": [{ atLeast: ["action:ap", 2] }, true, false], "action:circle": [{ atMost: ["action:circle", 1] }, true, null], "action:paid": [{ atLeast: ["action:paid", 2] }, true, false], "action:frequency": ["action:frequency:round", true, false], "action:reaction": ["action:reaction", false, false],
   "action:moved-user": ["action:moved-user", false, false], "action:overcast": ["action:overcast", false, false], "action:with-release": ["action:with-release", false, false], "action:tier": [{ atLeast: ["action:tier", 3] }, true, false], "action:via": ["action:via:hb-card", false, false],
   "weapon:property": ["weapon:property:light", false, true], "roll:critical": ["roll:critical", true, false], "roll:save": ["roll:save", false, false], "roll:check": ["roll:check", false, false], "roll:skill": ["roll:skill:stealth", false, false],
   "roll:attribute": ["roll:attribute:body", false, false],   // a [Power] and a [Weapon] roll are no Attribute's (rollsource.mjs rollTraits)

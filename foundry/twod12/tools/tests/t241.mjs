@@ -118,7 +118,7 @@ console.log("--- v0.0.359 (Lucas on v0.0.358)");
 const dsrc = src("module/data.mjs"), rb2 = actionTabHtml({ sys: { ...JSON.parse(JSON.stringify(acts.find(x => x.name === "Rebuke").system)) }, v: 0, step: 0, names, lines: {}, card: "", rulesTab: "", dmgText });
 const { evalExpr } = await import(ROOTURL + "module/refs.mjs");
 // v0.0.771 (stage 7b): the Within field is gone; a trigger's distance term takes a formula (worked out for the reacting creature)
-console.log("a trigger's distance term takes a formula:", src("module/moment.mjs").includes("formula: raw => RQ.numberOf(raw, { actor })"), "| pow+2 with Power 3:", evalExpr("pow+2", who));
+console.log("a trigger's distance term takes a formula:", src("module/moment.mjs").includes("formula: raw => RQ.numberOf(raw, { actor, "), "| pow+2 with Power 3:", evalExpr("pow+2", who));
 console.log("the area tooltip asks what is under the mouse:", src("module/zonetip.mjs").includes("document.elementFromPoint(ev.clientX, ev.clientY)") && src("module/zonetip.mjs").includes("if (!overMap(ev)) return hide();"));
 console.log("--- v0.0.360 (Lucas: \"fix those 3 from this pack before merging\")");
 const mkq = ALLDOCS.find(d => d.name === "Mark Quarry"), arc = ALLDOCS.find(d => d.name === "Archer" && d.type === "class");

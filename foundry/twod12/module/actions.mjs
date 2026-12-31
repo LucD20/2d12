@@ -14,7 +14,7 @@ import { rollAgainstW, eotWord } from "./fxrules.mjs";   // v0.0.939
 import { actionLineRules, lineState, spendDeCount, effectiveAp, rollChoicesFor, rollAgainstFor, rollsLowest, againstKey, rollSourceFor, useOptionFor, apLessOf, actionChangesFor } from "./hooks.mjs";   // Pack 3: canonical rules queries
 import { sysLine } from "./sysmsg.mjs";
 import { canPayEscalation, raiseEscalation, hasSurge } from "./escalation.mjs";
-import { spendCant, paySpend, priceTail, spendMatters, spendWords } from "./price.mjs";   // v0.1.15: an Effect as a cost
+import { spendCant, paySpend, priceTail, spendMatters, spendWords, chooseX, xValue } from "./price.mjs";   // v0.1.15: an Effect as a cost
 import { weaponUse, weaponRanges, rangeEnds, npcBasics } from "./weaponrange.mjs";
 import { rollTraits, saveDcOf, listedDefenses, signatureChoiceKey, spellMarks } from "./rollsource.mjs";
 import { perceptionOf, perceive, youGain } from "./senses.mjs";
@@ -34,7 +34,7 @@ import { fxTipHtml, hoverOf, tipAttrs, unset, deleteEffects } from "./util.mjs";
 import { effectWhat, itemEnds } from "./rulequery.mjs";
 import { cardVars, cardHead, flavorHtml, apIcon, traitChevrons, categoryText, highlightText, metaRowHtml, effectiveFrequency, distanceText, distanceNote, areaText, cardColorFor, vsText, targetsRowHtml, targetEntries, requirementProblem, requirementTargetCondition, doomStatus } from "./config.mjs";
 import { collectBonuses, collectLessDamage, useTheirs, extraChoices, lowerDamage, expireOnUse, endArmed, countedBoons, splitOnce, withChosen } from "./bonus.mjs";
-import { notesFor, useOnceModifiers, resolveModifiers, saveUserSide, applyEffects, originInfo, echoRounds, safeOnly, damageSteps, modifierList } from "./effects.mjs";
+import { notesFor, useOnceModifiers, resolveModifiers, saveUserSide, savesAgainst, applyEffects, originInfo, echoRounds, safeOnly, damageSteps, modifierList } from "./effects.mjs";
 import { spendAP, combatantOf, getAP } from "./combat.mjs";
 import { computeDC } from "./defense.mjs";
 import { markUsed, activeGrants, atWillUses, demoralizedTarget, markDemoralized } from "./usage.mjs";   // (markAtWill: imported where used)
@@ -68,6 +68,7 @@ const { DialogV2 } = foundry.applications.api;
 import { ensureFreeHand } from "./hands.mjs";
 import * as CC from "./chatcards.mjs";   // v0.0.283 (pack chat-cards)
 import { attrFromTier } from "./rollsource.mjs";
+import { counters } from "./counter.mjs";
 import { alliesNear, pickTrait, splitReach, traitChoiceOf } from "./traitreach.mjs";   // v0.1.7
 import { autoMoveChain } from "./setup.mjs";
 export { autoMoveChain };
@@ -900,7 +901,10 @@ export async function useAction(actor, item, opts = {}) {
   }
   let targetToken = rollsAtOthers ? (aimed[0] ?? null) : selfToken;   // v0.1.34: let: a Reaction may take the target's place (takesTarget)
   const srcAt = a => (rollsAtOthers && !saveAct && rollsLowest(actor, item, a) ? { ...src, lowest: true } : src);   // v0.0.976 (Quick Study): this creature's lowest Defense
-  let dcInfo = computeDC(item, rollsAtOthers ? (targetToken?.actor ?? null) : actor, preAttr, srcAt(targetToken?.actor), actor);
+  // v0.1.37 (Eclipse: "Power vs. Action DC"): a Reaction's roll is against the DC of the Action it answers (moment.mjs rowState held), whoever is aimed at; 13 when it answers none
+  const dcOver = it.vs !== "action" || basicKey === "breakFree" ? null : opts.held?.dc ? { dc: opts.held.dc, note: `Action DC of ${opts.held.name || "the Action"}: ${opts.held.dc}` } : { note: "It answers no Action: DC 13" };
+  const dcAt = a => ({ ...computeDC(item, a, preAttr, srcAt(a), actor), ...dcOver });
+  let dcInfo = dcAt(rollsAtOthers ? (targetToken?.actor ?? null) : actor);
   // the core rework B11 (book, Chapter 6, Break Free): its Check rolls against the Action DC of what holds the creature (the highest; 13 with none)
   if (basicKey === "breakFree") { const { breakFreeCheck } = await import("./move.mjs"); const bf = breakFreeCheck(actor, freed ?? actor); dcInfo = { dc: bf.dc, vs: "", defense: "", note: `Action DC of what holds ${freed && freed !== actor ? freed.name : "you"}: ${bf.dc}` }; }
   // v0.0.655 (the sheets pass; book, Chapter 6, Assess): a skill Check with Mind or Instinct against the creature's Assess DC (13; 16 rare), adding
@@ -929,6 +933,7 @@ export async function useAction(actor, item, opts = {}) {
     setupDraw = (actor.itemTypes?.weapon ?? []).find(w => weaponWhere(w) === "worn" && hasProp(w, it.weaponNeeds) && (!needProp || hasProp(w, needProp) || (needProp === "ranged" && hasProp(w, "thrown")))) ?? null;
     if (setupDraw) needsOk = [setupDraw];
   }
+  if (opts.held && counters(it.trigger)) { const { heightenWords } = await import("./counter.mjs"), w = heightenWords(actor, item, opts.held.circle); if (w) earlyWarns.push(w); }   // v0.1.37
   const dlgWarns = [...earlyWarns];   // v0.0.460: the Requirement, Staggered and locked-Technique warnings too
   if (it.weaponNeeds && it.traits.has("weapon") && !linkedW && !needsOk.length && fitting.length) dlgWarns.push(`${item.name} needs ${(TWOD12.weaponNeeds?.[it.weaponNeeds] ?? it.weaponNeeds).toLowerCase()} in hand`);
   const candidates = needsOk.length ? needsOk : fitting;
@@ -1031,7 +1036,7 @@ export async function useAction(actor, item, opts = {}) {
     for (const tk of aimed) {
       const a = tk.actor;
       if (!a || tk.id === selfToken?.id && !areaSet?.self && !areaOutcome?.took) continue;   // v0.1.24: a placed area took its creatures (its "You too", a Burst over the user): the user is one of them
-      const row = { token: tk, uuid: tk.document?.uuid ?? tk.uuid, name: tk.name, actor: a, actorUuid: a.uuid, dcInfo: computeDC(item, a, preAttr, srcAt(a), actor), favored: false, doomed: false, note: [] };
+      const row = { token: tk, uuid: tk.document?.uuid ?? tk.uuid, name: tk.name, actor: a, actorUuid: a.uuid, dcInfo: dcAt(a), favored: false, doomed: false, note: [] };
       const cov0 = areaOutcome?.cover?.[tk.id] ?? (selfToken && String(it.targets ?? "").trim() ? coverBetween(selfToken, tk) : null);   // an area: cover from its Point of Origin
       if (cov0?.noLoE && !noLoENeeded) { skipped.push(`${tk.name}: no Line of Effect`); continue; }
       // v0.0.186, the "Ignore a Bane" rules of the creature's effects and passives (Long Draw, Steady Nerves, Sharpshooter): the names of what ignores each rule; v0.1.3 (R10): against this creature
@@ -1454,9 +1459,12 @@ export async function useAction(actor, item, opts = {}) {
   // v0.0.772 (P2, X3): the cost after the `changesAction` surgeCost rules (Heavy armor's Draining: the first spell on each of the caster's own turns,
   // +1; a refused use spends no "first"); the once-a-turn rules are stamped (once.mjs) once it is paid
   const { effectiveSurge } = await import("./hooks.mjs");
-  const sc = effectiveSurge(actor, item, version, { basicKey: basicKey ?? "" });
   const ovData = data.overcast ?? null;
   const ovSurge = Math.max(0, Math.trunc(Number(ovData?.extraSurge)) || 0);
+  // v0.1.37 (Veiled Cast: "Choose X (at least 1) and spend that much Surge"): X is asked before anything is paid; it is the value of what the Version gives
+  version = await chooseX(actor, item, version, { ask: !disrupted && !opts.byItself, surgeLeft: hasSurge(actor) ? (Number(actor.system?.surge) || 0) - effectiveSurge(actor, item, version, { basicKey: basicKey ?? "" }).cost - ovSurge : null });
+  if (!version) return;
+  const sc = effectiveSurge(actor, item, version, { basicKey: basicKey ?? "" });
   const ownCut = stretchCut(item, (ovData?.path ?? []).map(p => p.id));   // v0.1.34 (Stone Aegis: "by 8 instead of 5")
   const surgeCost = sc.cost + ovSurge, surgeWhy = [...sc.changes.map(x => `${x.n < 0 ? "\u2212" : "+"}${Math.abs(x.n)} ${x.name}`), ...(ovSurge > 0 ? [`+${ovSurge} Overcast`] : [])].join(", ");
   const paysSurge = surgeCost > 0 && hasSurge(actor);   // v0.0.937: outside an encounter too (its Surge is the party's Momentum)
@@ -1495,13 +1503,13 @@ export async function useAction(actor, item, opts = {}) {
       let tActors = heldToks.map(t => t.actor).filter(Boolean); const mtraits = rollTraits(rollUse, src, actionSlugOf(item));
       const idsNow = () => new Set(modifierList(actor, mtraits, tActors, null, { ap: version.ap }).filter(m => m.match).map(m => String(m.id)));
       const before = idsNow();
-      const heldBy = await M.useMoment(actor, item, { heldTargets, use: { version, traits: mtraits, ap: version.ap, paid: apCost, moved: movesUser(useTraits, version, basicKey), overcast: !!((ovData?.school ?? []).length || (ovData?.path ?? []).length), released: Number(bloodPv?.release) > 0, weapon: it.traits.has("weapon") ? previewWeapon : null } });   // v0.1.3 (C8): what this use is
+      const heldBy = await M.useMoment(actor, item, { heldTargets, use: { version, traits: mtraits, ap: version.ap, paid: apCost, moved: movesUser(useTraits, version, basicKey), overcast: !!((ovData?.school ?? []).length || (ovData?.path ?? []).length), released: Number(bloodPv?.release) > 0, weapon: it.traits.has("weapon") ? previewWeapon : null, dc: saveDcOf(src, s.attributes), circle: useFactsOf(actor, item, { version, traits: mtraits }).get("action")?.circle ?? null } });   // v0.1.3 (C8): what this use is
       // v0.1.34 (Interpose: "The Action targets you instead of them, whatever its Distance and Line of Effect"): the roll is against their Defense, with
       // their own rules; what the map gave the roll against the first target (Cover, Range, Flanking, Senses) stays, and nothing is asked again
       for (const t of isAreaAction || it.area || !rollsAtOthers ? [] : await M.takersOf(heldBy)) {
         const old = aimed.findIndex(x => (x.document?.uuid ?? x.uuid) === t.from), was = aimed[old]?.actor;
         if (old < 0 || !was || (multi ? perT.map(p => p.token) : aimed).some(x => x?.actor?.uuid === t.actor.uuid)) continue;
-        const info = computeDC(item, t.actor, preAttr, srcAt(t.actor), actor), uuid = t.token.document?.uuid ?? t.token.uuid;
+        const info = dcAt(t.actor), uuid = t.token.document?.uuid ?? t.token.uuid;
         // Favored and Doomed: the old target's own rules no longer count; what the map or a hand gave does
         const rdC = (data.rd?.creatures ?? []).find(c => c.uuid === was.uuid) ?? null, ownNames = new Set(modifierList(actor, mtraits, [was], null, { ap: version.ap }).filter(m => m.match && String(m.id).startsWith(`${was.uuid}|`)).map(m => m.name));
         const names = k => (rdC?.[k] ?? []).filter(n => !ownNames.has(typeof n === "string" ? n : n?.name));
@@ -1575,6 +1583,7 @@ export async function useAction(actor, item, opts = {}) {
   // v0.0.962 (book, Chapter 1, Save Actions): what your side gives the Saves, without the targets' side (their Cover, the effects on them: each is on
   // its own Save). Read here, before what ends on this use is gone
   const saveSide = saveAct ? saveUserSide(actor, data.fx, extraMods, (multi ? perT.map(p => p.token) : rollsAtOthers ? aimed : []).map(t => ({ uuid: t.document?.uuid ?? t.uuid, actorUuid: t.actor?.uuid })), { boons: manB, banes: manN, favored: data.favored === "on", doomed: data.doomed === "on" }) : null;
+  const userGives = saveAct ? savesAgainst(actor, rollTraits(rollUse, src, actionSlugOf(item)), { ap: version.ap, targets: (aimed ?? []).map(t => t.actor).filter(Boolean) }) : [];   // v0.1.37: read here for the same reason
   // v0.0.292 (brief section 7): the Boons and Banes added by hand are named "Situational" on the chat card's breakdown
   const situational = (b, n) => (data.rd && (b || n) ? [{ name: "Situational", boons: b, banes: n }] : []);
   // v0.0.533 (the roll card's written sum, foundry/mockups/roll-breakdown): the sources that made the roll Favored or Doomed, by name, stored with the
@@ -2055,7 +2064,7 @@ export async function useAction(actor, item, opts = {}) {
     }
     const auto = version.fx.all.filter(x => x.mode === "auto" && !zoneSkip.has(x.uuid)).map(x => x.uuid);
     // onSelf (v0.1.34): a Reaction for "you or an ally", used for yourself
-    if (auto.length) await applyEffects(auto, isSelf || (opts.onSelf && !targets.length) ? [actor.uuid] : targets.map(t => t.uuid), { ...originInfo(actor.uuid), srcName: item.name, escalation: escCost > 0, ...echoRounds(ovData?.echo), ...safeOnly(ovData?.safe), ...(src.kind ? { mod: Number(src.mod) || 0 } : {}), cause: { actionName: item.name, ap: version.ap, traits: keptTraits, ...answers } });   // v0.0.742: its context (no Tier)
+    if (auto.length) await applyEffects(auto, isSelf || (opts.onSelf && !targets.length) ? [actor.uuid] : targets.map(t => t.uuid), { ...originInfo(actor.uuid), srcName: item.name, escalation: escCost > 0, ...echoRounds(ovData?.echo), ...safeOnly(ovData?.safe), ...(src.kind ? { mod: Number(src.mod) || 0 } : {}), cause: { actionName: item.name, ap: version.ap, traits: keptTraits, ...answers } }, xValue(version));   // v0.0.742: its context (no Tier)
     // v0.0.260 (Lucas, Double Shot): the granted uses an applied effect brings are buttons on the card, one per use (freeuse.mjs)
     if (auto.length && cmsg) await attachGrantCard(cmsg, actor, auto);
   }
@@ -2076,6 +2085,7 @@ export async function useAction(actor, item, opts = {}) {
       if (Number(blood?.release) > 0) cfg.release = { n: Number(blood.release), source: blood.source };   // v0.1.11 (Stoke on a Save spell)
       cfg.logId = logId;   // v0.0.881 (the Ash Cult report: Save Actions showed "0 (0)"): its damage lines name this use's log line
       if (!it.area && it.traits.has("ranged")) cfg.fromYou = true;   // v0.0.981: its Cover is counted from the user's square (saveRowMods)
+      if (userGives.length) cfg.userGives = userGives;
       cfg.empOn = stepOf(data.empowered) > 0;   // v0.0.468 (Lucas, checklist v0.0.467: "if I click on empowered on the roll dialog, it doesnt ask"): the dialog's Empowered (the condition's chip or one added by hand)
       cfg.nonlethal = dealsNl;   // v0.0.458: its damage Nonlethal when it has the trait or was switched to it
       if (nlSwitched) { cfg.boon = (Number(cfg.boon) || 0) + 1; cfg.nlSwitched = true; }   // the switch: every creature gains 1 Boon on its Save (book, Chapter 4)
@@ -2195,18 +2205,18 @@ export async function useAction(actor, item, opts = {}) {
   if (!version.noTiers) {
     // v0.0.283 (Ch. 1 Riders): a Tier's own effects ride on its damage: on a Tier that deals damage they wait for the damage message (applied if it lands)
     const ridesOn = t => (version[`t${t}`] ?? []).some(i => i.useW || i.useD || i.dice || i.useAt);
-    const autoFor = (t, bon) => [...(t >= 2 ? (version.fx?.all ?? []) : []), ...(ridesOn(t) ? [] : (version.fx?.[`t${t}`] ?? [])), ...(bon ?? []).filter(b => b.fxUuid).map(b => ({ uuid: b.fxUuid, mode: "auto" }))]
+    const autoFor = t => [...(t >= 2 ? (version.fx?.all ?? []) : []), ...(ridesOn(t) ? [] : (version.fx?.[`t${t}`] ?? []))]
       .filter(x => x.mode === "auto").map(x => x.uuid);
+    const byBonus = bon => (bon ?? []).map(b => b.fxUuid).filter(Boolean);   // v0.1.37: another rule's Effect: it doesn't take this Version's X
     const how0 = { ...originInfo(actor.uuid), ...echoRounds(ovData?.echo), ...safeOnly(ovData?.safe), srcName: item.name, escalation: escCost > 0, ...(src.kind ? { mod: Number(src.mod) || 0 } : {}) };   // mod: the Action DC (11 + mod) of what it applies
     const how = t => ({ ...how0, cause: { actionName: item.name, tier: t, ap: version.ap, traits: keptTraits, ...answers } });   // v0.0.742: its context, the Tier each creature got
     // v0.0.748 (Lucas on v0.0.747: "Effects are being placed before Dice so Nice animations finish"): the Effects and conditions a Tier gives
     // wait for the dice, as its squares do (v0.0.728)
     try { await (await import("./rollanim.mjs")).whenRevealed(cmsg?.id); } catch (e) { /* no animation */ }
     if (mres) {
-      for (const r of mres) { const u = autoFor(r.chk.tier, r.bonuses); if (u.length && r.chk.tier >= 1) await applyEffects(u, [isSelf ? actor.uuid : r.uuid], how(r.chk.tier)); }
+      for (const r of mres) if (r.chk.tier >= 1) for (const [u, x] of [[autoFor(r.chk.tier), xValue(version)], [byBonus(r.bonuses), null]]) if (u.length) await applyEffects(u, [isSelf ? actor.uuid : r.uuid], how(r.chk.tier), x);
     } else if (tier >= 1) {
-      const u = autoFor(tier, bonuses);
-      if (u.length) await applyEffects(u, isSelf ? [actor.uuid] : targets.map(t => t.uuid), how(tier));
+      for (const [u, x] of [[autoFor(tier), xValue(version)], [byBonus(bonuses), null]]) if (u.length) await applyEffects(u, isSelf ? [actor.uuid] : targets.map(t => t.uuid), how(tier), x);
     }
     // v0.0.421 (the audit: Trip's Prone, Thwart Cut's Tier 1 Pressed, Trick Shots' Pin and Startle never applied): a condition written in a Tier
     // that deals no damage applies now, to each creature that got that Tier (a damaging Tier's conditions wait for its damage to land: ccdamage.mjs)
@@ -2386,7 +2396,8 @@ export async function useAction(actor, item, opts = {}) {
       const tiers = {}, crits = {};
       if (mres) for (const r of mres) { tiers[r.uuid] = Number(r.chk?.tier) || 0; crits[r.uuid] = !!r.chk?.crit; }
       else if (targets[0]?.uuid) { tiers[targets[0].uuid] = Number(tier) || 0; crits[targets[0].uuid] = !!chk?.crit; }
-      const use = { item, traits: rollTraits(rollUse, src, actionSlugOf(item)), ap: version.ap, weapon: it.traits.has("weapon") ? weapon ?? previewWeapon : null };   // v0.1.3 (C8): what the roll itself read
+      const use = { item, traits: rollTraits(rollUse, src, actionSlugOf(item)), ap: version.ap, weapon: it.traits.has("weapon") ? weapon ?? previewWeapon : null,
+        dc: saveDcOf(src, s.attributes), circle: useFactsOf(actor, item, { version, traits: rollUse }).get("action")?.circle ?? null };   // v0.1.3 (C8): what the roll itself read; v0.1.37: its Action DC and Circle, for a Reaction to it
       M.strikeMoment(actor, targets, { tiers, crits, name: item.name, slug: actionSlugOf(item), msgId: cmsg?.id ?? "", use });   // v0.0.781: the trigger reads its Rules name
     }
     if (basicKey === "stand" && selfToken?.document) M.moveMoment(selfToken.document, null, null, { stand: true });
@@ -3006,7 +3017,9 @@ async function retargetCc(msg, toks) {
   const VS2 = { body: "Bo", mind: "Mi", appeal: "Ap", instinct: "In" };
   const label = info => (info?.defense === "armor" ? "AD" : info?.defense === "ward" ? "WD" : info?.defense === "vs" && VS2[info.vs] ? VS2[info.vs] : "DC");
   const specs = toks.map(t => {
-    const info = computeDC(item, t.actor, roll.attrKey, roll.against && rollAgainstFor(actor, item, [t.actor]).includes(roll.against) ? { ...src, against: roll.against } : roll.lowest?.includes(t.document.uuid) || rollsLowest(actor, item, t.actor) ? { ...src, lowest: true } : src, actor), own = [];   // v0.0.939: the other Defense, where its rule holds
+    const info = computeDC(item, t.actor, roll.attrKey, roll.against && rollAgainstFor(actor, item, [t.actor]).includes(roll.against) ? { ...src, against: roll.against } : roll.lowest?.includes(t.document.uuid) || rollsLowest(actor, item, t.actor) ? { ...src, lowest: true } : src, actor), own = [];
+    if (item.system.vs === "action") info.dc = Number(model.rows?.[0]?.dc) || info.dc;   // v0.1.37: the DC of the Action it answered, the same for any target
+    // v0.0.939: the other Defense, where its rule holds
     for (const m of modifierList(actor, new Set(f.igTraits ?? traits), [t.actor], null, { ap: f.ap ?? null })) {   // v0.1.3: the roll's own set: its Action's name, its weapon
       const id = String(m.id), owner = id.startsWith("syn:") ? (id.split("|")[1] ?? null) : (id.includes("|") ? id.split("|")[0] : null);
       if (m.match && owner === t.actor?.uuid) own.push(m);

@@ -178,7 +178,7 @@ const kOf = (byValue, e) => (byValue ? effectValue(e) : 1);
  */
 export function saveTurnAround(saver, user, actionTraits = []) {
   if (!saver) return [];
-  const traits = new Set([...(actionTraits ?? [])].filter(t => !/^__(?!path:|school:)/.test(String(t))));
+  const traits = new Set([...(actionTraits ?? [])].filter(t => !/^__(?!path:|school:|circle:)/.test(String(t))));
   const f = againstFacts(saver, user ?? null, traits);
   const out = [];
   for (const { rule: r, effect: e, index: i } of rulesOfType(saver, "rolls", { target: user ?? null })) {
@@ -189,6 +189,23 @@ export function saveTurnAround(saver, user, actionTraits = []) {
     out.push({ id: `turn|${e.id}:${i}`, name: shortName(e.name), boons: (Number(bb.banes) || 0) * k, banes: (Number(bb.boons) || 0) * k,
       ...(bb.doomed ? { favored: true } : {}), ...(bb.favored ? { doomed: true } : {}), bb: bbOf(r, e), match: true, turned: true,
       text: ruleText(r, e), where: "on you", lasts: lastsOf(e) });
+  }
+  return out;
+}
+/**
+ * v0.1.37 (Veiled Cast: "or its targets take 1 Bane (Pressure) on their Saves"): what the user's own rules give the Saves against their [Save] Action
+ * (`rolls` savesAgainstThem), as saveRowMods takes a saver's modifiers. Read once, as the Action is used, before what ends on that use is gone; the Save
+ * card keeps it (cfg.userGives), so a new target and an area's later Saves have it too. traits: the Action's (rollTraits); opts: ap, targets (creatures).
+ */
+export function savesAgainst(user, traits, opts = {}) {
+  if (!user) return [];
+  const f = rollFacts(user, traits, { ...opts, targets: opts.targets?.map(t => t.uuid) ?? null }), out = [];
+  for (const { rule: r, effect: e, index: i } of rulesOfType(user, "rolls", { event: f })) {
+    const bb = r.boonsAndBanes;
+    if (r.whoseRolls !== "savesAgainstThem" || !bb || !ruleHolds(r, f, e)) continue;
+    const k = kOf(bb.timesValue, e);
+    out.push({ id: `user|${e.id}:${i}`, name: shortName(e.name), boons: (Number(bb.boons) || 0) * k, banes: (Number(bb.banes) || 0) * k, ...(bb.favored ? { favored: true } : {}), ...(bb.doomed ? { doomed: true } : {}),
+      bb: bbOf(r, e), match: true, text: ruleText(r, e), where: `from ${user.name}`, lasts: "" });
   }
   return out;
 }
@@ -358,7 +375,7 @@ export function resolveModifiers(actor, ids, extra = []) {
   let favored = false, doomed = false;
   const favBy = [], doomBy = [];
   for (const id of ids ?? []) {
-    if (/^(?:syn:|turn\|)/.test(String(id))) {   // v0.1.24: a saver's rule turned around (saveTurnAround) has its Boons and Banes on the other side already
+    if (/^(?:syn:|turn\||user\|)/.test(String(id))) {   // v0.1.24: a saver's rule turned around (saveTurnAround) has its Boons and Banes on the other side already
       const m = [...derivedMods(actor), ...extra].find(x => x.id === id);
       if (m) {
         sources.push({ name: m.name, boons: m.boons ?? 0, banes: m.banes ?? 0, bb: bbKey(m.bb) });
