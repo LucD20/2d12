@@ -1,11 +1,11 @@
 --- parity: the frozen matcher (v0.0.744) = the new test
-ok   filterMatches: 2600 pairs answer as frozen
-ok   matches: 2054 pairs answer as frozen
+ok   filterMatches: 2522 pairs answer as frozen
+ok   matches: 1976 pairs answer as frozen
 ok   afterActionMatches: 1170 pairs answer as frozen
 ok   resistApplies: 30 pairs answer as frozen
-ok   originOk: 980 pairs answer as frozen
-ok   gateWhyNot: 3111 pairs answer as frozen
-ok   actionEndMatches: 5568 pairs answer as frozen
+ok   originOk: 950 pairs answer as frozen
+ok   gateWhyNot: 3060 pairs answer as frozen
+ok   actionEndMatches: 4524 pairs answer as frozen
 ok   insideFor: 60 pairs answer as frozen
 --- the named exceptions met (final-spec 4.6)
   actionEndMatches: 2.5: "their next roll that isn't a Strike" honors its not (the old `__roll` won over it)

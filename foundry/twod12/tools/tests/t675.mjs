@@ -78,7 +78,7 @@ check("a movement hands its Action to that reader", fs.readFileSync(`${ROOT}/mod
 
 console.log("--- the readers of one Basic Action: the Advance's toll, the Evade's squares");
 const basicTerms = (name, trait) => ({ ...Object.fromEntries(Object.entries(TERMS).map(([k, [t]]) => [k, [t, false]])), "action:name": [`action:name:${name}`, true], "action:trait": trait ? [`action:trait:${trait}`, true] : ["action:trait:move", false], "action:frequency": ["action:frequency:at-will", true], "action:circle": [TERMS["action:circle"][0], null] });
-reader("The Advance's toll", w => ["changesAction", { what: "toll", ap: 1, orSquares: 1, when: w }], () => HK.tollFor(c, { traits: ["move"], basicKey: "advance" }), { items: [["Advance", null, 1]], terms: basicTerms("advance", "move") });
+reader("The Advance's toll", w => ["changesAction", { what: "toll", dice: "1d6", orSquares: 1, when: w }], () => HK.tollFor(c, { traits: ["move"], basicKey: "advance" }), { items: [["Advance", null, 1]], terms: basicTerms("advance", "move") });
 reader("The Evade's squares", w => ["changesAction", { what: "evadeSquares", squares: 1, when: w }], () => HK.evadeBonus(c) > 0, { items: [["Evade", null, 1]], terms: { ...basicTerms("evade", ""), "action:ap": [{ atLeast: ["action:ap", 2] }, null] } });
 
 console.log("--- a Reaction: the block names it, and the rest of the rule is asked too");

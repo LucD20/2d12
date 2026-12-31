@@ -86,7 +86,7 @@ export function reachProblem(reaches, dist, targetName = "the target") {
 /* ------------------------------------------------------------------ Foundry */
 const F = "twod12", SOCKET = "system.twod12";
 /** Pure (v0.1.35): can this "After the damage" step run by itself? It has nothing to choose: conditions and Effects on the target alone. */
-export const runsItself = chips => (chips ?? []).length > 0 && chips.every(c => /^@(?:Condition|Effect)\[/.test(c) && !/\|\s*who\s*:\s*(?!targets)/i.test(c));
+export const runsItself = chips => (chips ?? []).length > 0 && chips.every(c => /^@(?:Condition|Effect|Boon)\[/.test(c) && !/\|\s*who\s*:\s*(?!targets)/i.test(c));
 /** The held damage landed on this creature (down: is it Down now?): its Reactions' cards unlock their "After the damage" step (on the client that may update each card). */
 export function afterLanded(actor, { down = null } = {}) {
   if (!actor) return;

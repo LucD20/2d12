@@ -45,7 +45,7 @@ check("the moments read the Rules name (useMoment, strikeMoment, the miss hooks)
 check("the auto-started moves carry their Action (Charge, Trail, Evade, the banner, a chain)", (A.match(/stampChip\("Move", parseInline\("Move", /g) ?? []).length === 5 && A.includes("|action:${own}"));
 check("a dragged move is an Advance", (MV.match(/basicSpeed\(c\.actor, "advance"\)/g) ?? []).length === 2);
 check("a faint instance gets no disc", src("tokenhalo.mjs").includes("return { sprite: sp, drop: true }") && src("tokenhalo.mjs").includes("all.filter(i => !i.drop)"));
-check("a Boon carries its card's slug; gainView reads the slug field", src("inline.mjs").includes("slug ? { ...cfg, slug } : cfg") && src("effects.mjs").includes("slug: `boon-${cfg.slug}`")
+check("a Boon carries its card's slug; gainView reads the slug field", src("inline.mjs").includes("...(slug ? { slug } : {})") && src("effects.mjs").includes("slug: `boon-${cfg.slug}`")
   && src("effects.mjs").includes("slugOf(item?.system?.slug || shortName(item?.name ?? \"\"))"));
 const I = src("inline.mjs");
 // v0.0.783 ([Chain]): the v0.0.782 loop inside doCheck is gone; a [Chain] card's runner walks the links, one doCheck a link (ctx.vsCreature)

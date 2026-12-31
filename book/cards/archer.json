@@ -700,7 +700,7 @@
      ],
      "effects": "Against your [[Marked Quarry]], this Action has 1 Boon. If the target goes Down, you can choose a new Marked Quarry (0R) and make a [Ranged, Projectile] Weapon Attack (1A) against them.",
      "foundry": {
-      "after": "@Effect[{{fx:Deathmark (Weapon Attack)}}|who:targets|down:yes]"
+      "after": "@Effect[{{fx:Deathmark (Weapon Attack)}}|who:targets|when:target:becomes:down]"
      }
     }
    ],

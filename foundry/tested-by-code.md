@@ -9,6 +9,18 @@ real Foundry (a size, a drag, a sound, a second screen): `live-tests/` does it t
 
 ## Tested by code
 
+### n1052-one-next-roll · v0.1.52 · Boons on one next roll, and Mirror Flicker's Banes
+Do: Use Feint, Boss Punch and Needling Word on an orc, then attack another creature, then the orc.
+Expect: 1 or 2 Boons by Tier, on the attack against the orc only, spent by it. Two Feints: the higher counts. Unused, they end with the turn.
+Do: Have an orc Strike an ally near a creature with Mirror Flicker, with and without its stretch.
+Expect: On a Tier 2 the Strike has 1 Bane (Pressure), 2 with the stretch, and nothing is left after it. Eclipse's and Mirror Flicker's on one Action add up.
+
+### n1051-pull · v0.1.52 · Moving a creature that others hold
+Do: Have a creature grabbed by two allies and two enemies. Drag them with one ally, and fail the roll; next turn, pass it.
+Expect: With the allies alone, nothing is asked. With the enemies, the bar asks for Body or Appeal against their highest DC. A Tier 1 stops you for the turn; a Tier 2 or 3 frees your movement of them for the turn. "They are willing" needs no roll.
+Do: Move them with an Action that rolled.
+Expect: No second roll: that roll is compared with the highest DC.
+
 ### n1050-area-taken-back · v0.1.49 · A placed Area whose use stops
 Do: Cast Burning Ground. Cast it again elsewhere: Place, choose Heighten, place again, and have Eclipse disrupt it. Then Place and close the window. Then aim at two targets with a stretch, remove one with ×, and have Eclipse cancel the stretch.
 Expect: After the disruption and after closing, only the first Zone stands and closing costs nothing. The removed target isn't asked about.

@@ -520,7 +520,7 @@ function bindDocumentHandlers(doc) {
   doc.addEventListener("keydown", ev => { if (ev.key === "Enter" && ev.target.matches?.("[data-cc-book]")) { ev.preventDefault(); ev.target.click(); } });
   doc.addEventListener("dragstart", ev => {
     const inl = ev.target.closest?.("[data-twod12-inline]");
-    if (!inl || !["Condition", "Effect"].includes(inl.dataset.twod12Inline)) return;
+    if (!inl || !["Condition", "Effect", "Boon"].includes(inl.dataset.twod12Inline)) return;
     if (!inl.closest?.(".chat-message, .message, #chat-log")) return;
     try { ev.dataTransfer.setData("text/plain", JSON.stringify({ type: "twod12Chip", kind: inl.dataset.twod12Inline, cfg: JSON.parse(inl.dataset.cfg), messageId: inl.closest("[data-message-id]")?.dataset.messageId ?? "", ...(inl.dataset.typed !== undefined ? { typed: inl.dataset.typed, typedLabel: labelOf(inl) } : {}) })); } catch (err) { /* no data */ }
   });

@@ -16,7 +16,7 @@ import { tokenSquare, logPush, logDamageCard } from "./enclog.mjs";
 import { stepCorners, solidCorner, creatureIn } from "./corners.mjs";
 import { holdTokenClicks, wentTo } from "./util.mjs";
 import { hazardIn } from "./areafx.mjs";
-import { holds } from "./held.mjs";
+import { holds, pullAgainst, pullDc, pullFree } from "./held.mjs";
 import { tierDistance } from "./inline.mjs";
 import { steadinessOf } from "./defense.mjs";
 import { pingLink, cardLink } from "./sitnames.mjs";
@@ -542,18 +542,21 @@ async function pushOne(origin, target, N0, mode = "push", opts = {}) {
 }
 
 /** Immobilized (v0.0.174): checked before Steadiness in both pushFlow and pushPicker. Returns true if `t` may be moved. */
-async function checkImmobilizedPush(origin, t, mode, f, state) {
+export async function checkImmobilizedPush(origin, t, mode, f, state) {
   if (!hasCore(t?.actor, "forcedMoveLock")) return true;
-  if (holds(origin?.actor, t.actor)) return true;   // v0.1.1 (book, Grabbed): the holder's own movement of the creature ignores its Immobilized
-  const dc = heldDc(t.actor), save = !!f?.traits?.includes?.("save");
+  // v0.1.1 (book, Grabbed): the holder's own movement of the creature ignores its Immobilized; v0.1.52 (Pulling): unless another holder isn't willing
+  const others = holds(origin?.actor, t.actor) ? pullAgainst(origin.actor, t.actor) : null;
+  if (others && !others.length) return true;
+  const dc = others ? pullDc(others) : heldDc(t.actor), save = !!f?.traits?.includes?.("save");
+  const res = f?.results?.find?.(r => r.uuid === (t.document?.uuid ?? t.uuid)), rolls = !!f && (Number.isFinite(f.total) || Number.isFinite(res?.total));
+  if (others && !rolls && !save) return pullFree(origin.actor, t);
   if (save && state.saveTotal === null) {
     // v0.0.616 (Lucas, checklist v0.0.615 pushpicker-immob, image 5: "the chat card is using foundry's default chat card"): the system's Check card
     const { rollCheck } = await import("./roll.mjs");
     const r = await rollCheck({ actor: origin.actor ?? null, label: `${MOVE_LABEL[mode]} an Immobilized creature (${origin.name})`, mod: num(f.attrVal), dc, chips: [`Modifier ${num(f.attrVal) >= 0 ? "+" : "\u2212"}${Math.abs(num(f.attrVal))}`] });
     state.saveTotal = r.total;
   }
-  const res = f?.results?.find?.(r => r.uuid === (t.document?.uuid ?? t.uuid));
-  const out = heldMoveOutcome({ rolls: !!f && (Number.isFinite(f.total) || Number.isFinite(res?.total)), total: res?.total ?? f?.total, save, saveTotal: state.saveTotal, dc });
+  const out = heldMoveOutcome({ rolls, total: res?.total ?? f?.total, save, saveTotal: state.saveTotal, dc });
   if (!out.moved) { await post(`<b>${esc(t.name)}</b> is Immobilized and isn't moved: ${out.why}.`); return false; }
   await post(`<b>${esc(t.name)}</b> is Immobilized, but ${out.why}: they can be moved.`);
   return true;

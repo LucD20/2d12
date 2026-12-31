@@ -45,7 +45,7 @@ globalThis.fromUuidSync = u => map.get(u) ?? null;
 const vsOf = a => a.effects.map(e => `${e.getFlag("twod12", "aimUuid")}=${e.getFlag("twod12", "value")}`).join(", ");
 
 console.log("--- A1: a vs.-the-target Effect is kept per target");
-const feint = item("feint-boon");
+const feint = structuredClone((await import("./_aimed.mjs")).AIMED); feint.uuid ??= `Compendium.twod12.effects.Item.${feint._id}`;
 await FX.createEffect(tob, feint, { actorUuid: tob.uuid }, { aim: orcA.uuid, value: 2 });
 await FX.createEffect(tob, feint, { actorUuid: tob.uuid }, { aim: orcB.uuid, value: 1 });
 console.log("  Feint T3 on A, then T2 on B:", vsOf(tob));

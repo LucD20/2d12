@@ -47,8 +47,6 @@ console.log("--- the Scoundrel's data (v0.0.678)");
   console.log("  Dirty Fighting:", df.map(r => `${r.ruleType}${r.extraDamage?.length ? ` ${r.extraDamage[0].dice} ${r.extraDamage[0].subtype} ${r.oncePer}` : ""}${r.what === "startingMastery" ? ` mastery ${r.masteryProperty} ${r.masteryValue}` : ""}`).join(" + "), "| needs:", JSON.stringify(df[0].when));
   console.log("  Gang Up flanks with any ally:", doc("Gang Up").system.rules[0].flanksWithAnyAlly, "| Low Blow:", doc("Low Blow").system.rules[0].cardLine, doc("Low Blow").system.rules[0].secondUseOf);
   console.log("  Needling Word: after", nw.versions[0].after.replace(/Compendium\.[\w.]+/, "…"), "| Strained:", nw.stateLines.strained.replace(/Compendium\.[\w.]+/, "…"), "| no per-Tier slot:", ["t1", "t2", "t3"].every(k => !nw.versions[0].fx?.[k]?.length));
-  const nb = doc("Needling Word (Boon)").system;
-  console.log("  Needling Word (Boon): self", nb.appliedToUser, "| valued", nb.hasValue, "| when", JSON.stringify(nb.rules[0].when), "| timesValue", nb.rules[0].boonsAndBanes?.timesValue);
   console.log("  Get Under Its Skin: the Strained line drawn in the block of", gu.versions.filter(v => (v.ownState ?? []).includes("strained")).map(v => `${v.ap} AP`).join(", "), "| 3 AP Tiers:", [gu.versions[1].x1, gu.versions[1].x2, gu.versions[1].x3].map(x => x.match(/value:(\d)\|(\w+)/)?.slice(1).join(" ")).join(" / "));
   console.log("  Cheap Distraction: Bloodied before:", cd.stateLines.bloodiedBefore, "| 3 AP Vulnerable on every Tier:", [1, 2, 3].every(n => /vulnerable\|value:1\|rounds:1/.test(cd.versions[1][`x${n}`])));
   const sc = C.docs.find(d => d.type === "class" && d.name === "Scoundrel").system;

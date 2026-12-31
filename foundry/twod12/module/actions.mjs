@@ -2213,6 +2213,7 @@ export async function useAction(actor, item, opts = {}) {
       if (!it.area && it.traits.has("ranged")) cfg.fromYou = true;   // v0.0.981: its Cover is counted from the user's square (saveRowMods)
       if (userGives.length) cfg.userGives = userGives;
       if (opts.held) cfg.answered = opts.held;   // v0.1.42
+      Object.assign(cfg, answers);   // v0.1.52
       cfg.empOn = stepOf(data.empowered) > 0;   // v0.0.468 (Lucas, checklist v0.0.467: "if I click on empowered on the roll dialog, it doesnt ask"): the dialog's Empowered (the condition's chip or one added by hand)
       cfg.nonlethal = dealsNl;   // v0.0.458: its damage Nonlethal when it has the trait or was switched to it
       if (nlSwitched) { cfg.boon = (Number(cfg.boon) || 0) + 1; cfg.nlSwitched = true; }   // the switch: every creature gains 1 Boon on its Save (book, Chapter 4)
@@ -2389,7 +2390,7 @@ export async function useAction(actor, item, opts = {}) {
       }
       if (!chips.length || !uuids.length) return;
       const { applyConditionChip } = await import("./inline.mjs");
-      for (const chip of chips) { try { await applyConditionChip(chip, { targets: uuids.map(u => ({ uuid: u, crit: !!crit })), actor, message: cmsg, tier: t }); } catch (e) { console.warn("twod12 | a Tier's condition", chip, e); } }
+      for (const chip of chips) { try { await applyConditionChip(chip, { targets: uuids.map(u => ({ uuid: u, crit: !!crit })), actor, message: cmsg, tier: t, cause: how(t).cause }); } catch (e) { console.warn("twod12 | a Tier's condition", chip, e); } }
     };
     if (mres) { for (const r of mres) await giveConds(r.chk.tier, [isSelf ? actor.uuid : r.uuid], r.chk.crit); }
     else await giveConds(tier, isSelf ? [actor.uuid] : targets.map(t => t.uuid), chk?.crit);
@@ -2448,7 +2449,7 @@ export async function useAction(actor, item, opts = {}) {
       }
     } catch (e) { console.warn("twod12 | Hide", e); }
   }
-  // v0.0.683: Feint's Tier 2 / 3 Boon is the Effect item "Feint (Boon)", written in its Tiers (it applies as a no-damage Tier's Effect, above)
+  // v0.0.683: Feint's Tier 2 / 3 Boon is written in its Tiers (v0.1.52: a @Boon; it applies as a no-damage Tier's, above)
   // v0.0.655 (Assess): a Tier 2 or 3 picks the groups; the roll's card tells the whole table and the encounter keeps what is known (assess.mjs)
   if (basicKey === "assess" && chk) {
     try {

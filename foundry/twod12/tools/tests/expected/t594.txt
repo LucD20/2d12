@@ -1,9 +1,9 @@
 --- 1. The rule
-ok   toll keeps ap, orSquares, orEffect and oncePer turn
-ok   defaults and limits: ap 1 to 4, orSquares 0 to 10, oncePer only turn
+ok   toll keeps its dice, orSquares, orEffect and oncePer turn
+ok   defaults and limits: 1d6 with no dice written, orSquares 0 to 10, oncePer only turn
 ok   another what keeps none of them
 ok   no issue
-  "The first [Move] Action on each of their turns costs 1 more AP, or it moves only 1 square, then they gain Prone and it ends (their choice)." | "+1 AP or 1 sq., Prone"
+  "The first [Move] Action on each of their turns makes them take 1d6 [V] damage, or it moves only 1 square, then they gain Prone and it ends (their choice)." | "1d6 or 1 sq., Prone"
 ok   its sentence and label
 ok   the editor: its line, its control, the first-each-turn line
 ok   Tier 3's Speed rule names its [Move] Actions
@@ -18,7 +18,7 @@ ok   a drag that starts a Move Action while owed is refused; within one, not
 ok   after a refused toll: a drag past its squares is refused; an Evade never
 ok   the flag tollFall is a movement flag, dropped by every end but the banner's
 ok   move.mjs: asked when any granted movement starts (an Evade too), capped, stamped
-ok   toll.mjs: the bottom bar, no question without the AP, a damage price always asked
+ok   toll.mjs: the bottom bar; no price in AP (v0.1.52)
 ok   move.mjs: it falls once its squares are moved; the drag check
 --- 4. The card
 ok   the curse: the toll, 2 rounds of its own (one Effect since v0.1.35)

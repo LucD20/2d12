@@ -6,12 +6,13 @@
 // started), last (by token: where it stood before the last square, and the squares the holder left if it is the one behind) }. The price and the squares
 // barred go into the movement's own rules (move.mjs moverOf, moverules.mjs, moveplan.mjs); the creatures follow after each piece of the movement and
 // step by step (v0.1.2, Lucas): the closest one into the square the holder just left, the others up to 1 square, within Reach (followSteps).
-import { grabbedBy } from "./config.mjs";
+import { grabbedBy, TWOD12 } from "./config.mjs";
 import { squaresBetween } from "./distance.mjs";
 import { tokenCells, cellAt } from "./template.mjs";
 import { areasNow, isIn } from "./areafx.mjs";
 import { basicSpeed } from "./speedmods.mjs";
-import { effectRules } from "./rulequery.mjs";
+import { effectRules, effectOriginActor } from "./rulequery.mjs";
+import { onceUsed, onceNow, writeOnce } from "./once.mjs";
 import { terrainMode } from "./movestate.mjs";
 import { moveKind, moveOpts } from "./moveops.mjs";
 import { cellLine, wallBetween, spaceInWall, deadTok, endMoveFor, clearRange, showRange, diagParOf } from "./move.mjs";
@@ -22,6 +23,33 @@ const F = "twod12", num = v => Number(v) || 0;
 export const isHeldRule = e => !e.disabled && effectRules(e).some(r => r.ruleType === "coreBehavior" && r.behavior === "heldInReach");
 /** Does `holder` hold `held` (a Grabbed whose origin it is)? */
 export const holds = (holder, held) => !!holder?.uuid && [...(held?.effects ?? [])].some(e => isHeldRule(e) && String(e.origin ?? "") === holder.uuid);
+/* ---- Pulling (v0.1.52; book, Chapter 8, Several holders) ---- */
+/** The Action DCs `holder` pulls `held` against: one for each other holder that isn't willing (on another side of the fight, or unknown). [{ name, dc }] */
+export function pullAgainst(holder, held) {
+  const side = a => a?.getActiveTokens?.()[0]?.document?.disposition, mine = side(holder);
+  return [...(held?.effects ?? [])].filter(e => isHeldRule(e) && String(e.origin ?? "") !== holder?.uuid).map(e => ({ a: effectOriginActor(e), dc: num(e.getFlag?.(F, "actionDc") ?? e.flags?.[F]?.actionDc) || TWOD12.baseDC }))
+    .filter(x => !x.a || side(x.a) === undefined || side(x.a) !== mine).map(x => ({ name: x.a?.name ?? "Another holder", dc: x.dc }));
+}
+export const pullDc = list => Math.max(...list.map(x => x.dc));
+/** May `holder` move or drag this creature it holds, with no roll of the movement's own? Free if the other holders are willing; else a Body or Appeal roll, once a turn. */
+export async function pullFree(holder, heldTok) {
+  const held = heldTok?.actor, list = pullAgainst(holder, held);
+  if (!list.length) return true;
+  const key = `pull~${String(held.uuid).replace(/\./g, "_")}`, had = onceUsed(holder, key, "turn"), dc = pullDc(list), who = list.map(x => x.name).join(" and ");
+  if (had) { if (!had.won) ui.notifications.warn(`${holder.name} already failed to pull ${heldTok.name} this turn.`); return !!had.won; }
+  const { pickBar } = await import("./pickbar.mjs"), sg = n => (n < 0 ? `\u2212${-n}` : `+${n}`), at = k => num(holder.system?.attributes?.[k]);
+  const pick = await pickBar({ icon: "fa-hand", text: `<b>Pull</b>: ${esc(heldTok.name)} is also held by ${esc(who)}. Roll against DC ${dc}?`,
+    options: [...["body", "appeal"].sort((a, b) => at(b) - at(a)).map(k => ({ id: k, label: `${TWOD12.attributes[k]} ${sg(at(k))}` })), { id: "willing", label: "They are willing" }] });
+  if (!pick || pick === "done") return false;
+  if (pick === "willing") return true;
+  const { doCheck, parseInline } = await import("./inline.mjs");
+  const tier = await doCheck("Check", parseInline("Check", `${pick}|roll:action|dc:${dc}`), { roller: holder, about: `pulling ${heldTok.name}` });
+  if (!tier) return false;   // the roll window was closed: nothing was rolled
+  const won = tier >= 2, now = onceNow("turn", game.combat);
+  if (now) await writeOnce(holder, { [key]: { at: now, won } });
+  await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: holder }), content: sysLine("fa-hand", won ? `<b>${esc(holder.name)}</b> pulls <b>${esc(heldTok.name)}</b> from ${esc(who)}: they can move or drag them this turn.` : `<b>${esc(holder.name)}</b> can't pull <b>${esc(heldTok.name)}</b> from ${esc(who)} this turn.`, "fxm") });
+  return won;
+}
 const ck = c => `${c.i},${c.j}`, corner = cells => ({ i: Math.min(...cells.map(c => c.i)), j: Math.min(...cells.map(c => c.j)) });
 const sizeOf = d => [Math.max(1, Math.round(d.width ?? 1)), Math.max(1, Math.round(d.height ?? 1))];
 const foot = (c, w, h) => { const out = []; for (let a = 0; a < h; a++) for (let b = 0; b < w; b++) out.push({ i: c.i + a, j: c.j + b }); return out; };
@@ -170,13 +198,19 @@ export function heldRows(actor, combat, c) {
 }
 /** The Drag switch: on; off before the Advance moves; once it has moved, it ends the Advance and places the creature. */
 export async function dragClick(actor, tokenId, { first = false } = {}) {
-  const c = game.combat?.combatants?.find?.(x => x.actor?.uuid === actor?.uuid), st = c?.getFlag(F, "dragging");
+  const c = game.combat?.combatants?.find?.(x => x.actor?.uuid === actor?.uuid);
+  let st = c?.getFlag(F, "dragging");
   if (!c) return;
   const on = !!st?.ids?.includes(tokenId);
   if (first) { if (on) await c.update({ [`flags.${F}.dragging.ids`]: [tokenId, ...st.ids.filter(x => x !== tokenId)] }); return; }   // which one goes behind, when both are as close
   if (on && st.moved) { dragStarts(c); try { await endMoveFor(c.id); await endDrag(c); } finally { dragStops(c); } return; }
   const why = on ? "" : dragOff(c);
   if (why) return ui.notifications.warn(`${c.name} can't drag now: ${why}.`);
+  if (!on) {   // v0.1.52: pulled from its other holders first
+    if (!(await pullFree(actor, grabbedBy(actor).find(g => g.token.id === tokenId)?.token))) return;
+    if (dragOff(c)) return;
+    st = c.getFlag(F, "dragging");
+  }
   const ids = on ? st.ids.filter(x => x !== tokenId) : [...(st?.ids ?? []), tokenId];
   clearRange();
   await c.update(ids.length ? { [`flags.${F}.dragging`]: { ids, moved: !!st?.moved } } : unset(`flags.${F}.dragging`));

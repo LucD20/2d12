@@ -9,13 +9,11 @@ import { isFaded } from "../../module/usage.mjs";
 const ROOT = path.resolve(import.meta.dirname, "../..");
 
 export default async function run() {
-  // 1. Canonical Raised Shield & Boss Punch (Boon) Compendium Effect items exist (no inline hardcoded ActiveEffect in actions.mjs)
+  // 1. The canonical Raised Shield Compendium Effect item exists (no inline hardcoded ActiveEffect in actions.mjs)
   const fxDir = path.join(ROOT, "packs/_source/effects");
   const raisedFx = JSON.parse(fs.readFileSync(path.join(fxDir, "raised-shield.effect.json"), "utf8"));
   assert.equal(raisedFx.system.valued, true, "Raised Shield Effect is valued");
   assert.equal(raisedFx.system.rules[0].byValue, true, "Raised Shield rule scales byValue");
-  const bpFx = JSON.parse(fs.readFileSync(path.join(fxDir, "boss-punch-boon.effect.json"), "utf8"));
-  assert.equal(bpFx.system.valued, true, "Boss Punch (Boon) Effect is valued");
   const actionsSrc = fs.readFileSync(path.join(ROOT, "module/actions.mjs"), "utf8");
   assert.ok(!actionsSrc.includes("Raised Shield (+"), "actions.mjs no longer hardcodes an inline Raised Shield ActiveEffect");
 
@@ -34,7 +32,7 @@ export default async function run() {
   const db = defenseBonus(mockActor, "armor", new Set());
   assert.equal(db.total, 2, "defenseBonus multiplies byValue (Raised Shield 2 => +2 AD)");
 
-  // 3. Gap Thrust Tier 3 rolls extra 1[D], Drop & Absorb has @Condition[prone|self], Slip Aside has @Move[evade|distance:1], Boss Punch uses Boss Punch (Boon)
+  // 3. Gap Thrust Tier 3 rolls extra 1[D], Drop & Absorb has @Condition[prone|self], Slip Aside has @Move[evade|distance:1], Boss Punch gives its @Boon (v0.1.52)
   const gt = JSON.parse(fs.readFileSync(path.join(ROOT, "packs/_source/actions/gap-thrust.action.json"), "utf8"));
   assert.ok(gt.system.versions[0].t3.some(i => i.useD && i.dCount === 1), "Gap Thrust Tier 3 has 1[D] damage instance");
   const da = JSON.parse(fs.readFileSync(path.join(ROOT, "packs/_source/actions/drop-absorb.action.json"), "utf8"));
@@ -42,8 +40,8 @@ export default async function run() {
   const sa = JSON.parse(fs.readFileSync(path.join(ROOT, "packs/_source/actions/slip-aside.action.json"), "utf8"));
   assert.ok(sa.system.versions[0].effects.includes("@Move[evade|distance:1]"), "Slip Aside has clickable @Move[evade|distance:1]");
   const bp = JSON.parse(fs.readFileSync(path.join(ROOT, "packs/_source/actions/boss-punch.action.json"), "utf8"));
-  assert.ok(bp.system.versions[0].x1.includes("@Effect[Compendium.twod12.effects.Item."), "Boss Punch T1 applies canonical Effect");
-  assert.ok(bp.system.versions[0].x3.includes("value:2"), "Boss Punch T3 applies value:2");
+  assert.ok(bp.system.versions[0].x1.includes("@Boon[1|traits:strike|vs:target]"), "Boss Punch T1: 1 Boon against the target");
+  assert.ok(bp.system.versions[0].x3.includes("@Boon[2|traits:strike|vs:target]"), "Boss Punch T3: 2 Boons");
 
   // 4. Armor Reaction moments (strikeTier12, meleeStrikeHit) exist in moment.mjs
   const momentSrc = fs.readFileSync(path.join(ROOT, "module/moment.mjs"), "utf8");

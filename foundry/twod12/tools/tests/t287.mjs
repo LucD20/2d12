@@ -14,7 +14,7 @@ const C = await import(ROOTURL + "tools/content.mjs");
 const act = (npc, n) => (C.actors.find(a => a.name === npc).items.find(i => i.name === n) ?? C.OLD_CLASS_DOCS.find(i => i.name === n)).system.versions[0];
 console.log("Dirty Trick, Tier 2:", act("Goblin Sneak", "Dirty Trick").x2, "| Rally the Tribe:", act("Ogre Chieftain", "Rally the Tribe").effects);
 const inl = src("module/inline.mjs"), bon = src("module/bonus.mjs"), eff = src("module/effects.mjs");
-console.log("next:roll read:", inl.includes('key === "next") cfg.next'), "| stored as theyRoll (v0.0.750):", eff.includes('cfg.next === "roll" && !traits.length ? { theyRoll: true }'),
+console.log("next:roll read:", inl.includes('key === "next") cfg.next'), "| stored as theyRoll (v0.0.750):", eff.includes('cfg.next === "roll" && !uw.length ? { theyRoll: true }'),
   "| spent only by a roll:", bon.includes('if (r === true && rolled) return true;'), "| a Save or Check spends it:", (inl.match(/expireOnUse\(actor, (?:new Set\(\["__save", [^\n]*?\]\)|chipTraits\("ShakeOff", cfg, key\)|rollTr), new Set\(\), \{ rolled: true, /g) ?? []).length === 4,
   "| an Action's roll:", src("module/actions.mjs").includes("kept, { rolled, targetUuids: targetActorUuids, use: true, ...used })"), "| a Move doesn't:", src("module/move.mjs").includes('expireOnUse(c.actor, new Set(["move"]), new Set(), { use: true, ...dragUse(c.actor, spent ? 1 : 0) }).catch'));
 console.log("--- the Save Action's Nonlethal switch");

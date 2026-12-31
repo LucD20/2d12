@@ -8,6 +8,8 @@
 
 import { areaWords } from "./linearea.mjs";
 import { priceTail } from "./price.mjs";
+import { chipWhen } from "./fxrules.mjs";
+import { termWords } from "./facts.mjs";
 
 /** Split at a separator outside brackets, braces and quotes. */
 function splitTop(str, sep) {
@@ -26,12 +28,13 @@ export const STEP_KINDS = {
   Move: { title: "Forced Movement", tile: "M", cls: "rule", group: "Moves", head: "pushed", opts: [["distance", "1"]] },
   Condition: { title: "A condition", tile: "C", cls: "cond", group: "Gives", head: "prone", opts: [] },
   Effect: { title: "An Effect", tile: "E", cls: "cond", group: "Gives", head: "", opts: [] },
+  Boon: { title: "Boons or Banes", tile: "B", cls: "cond", group: "Gives", head: "1", opts: [] },
   Guard: { title: "Guard", tile: "G", cls: "wp", group: "Gives", head: "1d6", opts: [] },
   Heal: { title: "A heal", tile: "H", cls: "au", group: "Gives", head: "1d6", opts: [] },
   EndEffect: { title: "End an Effect", tile: "X", cls: "tk", group: "Other", head: "eot1", opts: [] },
   Pause: { title: "A pause", tile: "P", cls: "rule", group: "Other", head: "After the damage", opts: [] }
 };
-export const STEP_MENU = [["Moves", ["Move"]], ["Gives", ["Condition", "Effect", "Guard", "Heal"]], ["Other", ["EndEffect", "Pause"]]];
+export const STEP_MENU = [["Moves", ["Move"]], ["Gives", ["Condition", "Effect", "Boon", "Guard", "Heal"]], ["Other", ["EndEffect", "Pause"]]];
 
 /** The chain as steps: [{ kind, head, opts: [[key, value | null]], label }]; text between chips is kept as { kind: "text", text }. A bare option ("eot") has a null value. */
 export function parseAfter(str) {
@@ -118,6 +121,7 @@ export const formulaWords = f => String(f ?? "").replace(/\s+/g, "").replace(/\b
 export function stepWho(st) {
   const area = optGet(st, "area"), near = optGet(st, "near"), who = low(optGet(st, "who")), side = low(optGet(st, "side"));
   if (st.kind === "Move") return yes(optGet(st, "pick")) ? `the others in ${area ? `a ${area} Emanation around the target` : "the area"}, one by one` : side ? `the ${side} among the targets` : "the target";
+  if (st.kind === "Boon") return yes(optGet(st, "self")) || low(optGet(st, "vs")) === "target" ? "you" : "the target";   // v0.1.52
   if (["Guard", "Heal"].includes(st.kind)) {
     const where = area ? ` in a ${area} Emanation around the target` : near ? ` within ${near} squares` : "";
     if (who === "pick") return `you or one ally${where}`;
@@ -142,6 +146,7 @@ export function stepLabel(st, isSave = false) {
   if (st.kind === "Guard") return `Guard ${formulaWords(st.head)}`;
   if (st.kind === "Heal") return `Heal ${formulaWords(st.head)}`;
   if (st.kind === "Effect") return st.label || "An Effect";
+  if (st.kind === "Boon") { const n = Number(st.head) || 1, bb = optGet(st, "bb"); return `${Math.abs(n)} ${n < 0 ? "Bane" : "Boon"}${Math.abs(n) === 1 ? "" : "s"}${bb ? ` (${cap(low(bb))})` : ""}`; }
   if (st.kind === "EndEffect") return low(st.head) === "any" ? "End an Effect" : "End an Effect (EoT or 1 round)";
   if (st.kind === "Pause") return `Pause: ${st.head}`;
   return `${st.kind} ${st.head}`;
@@ -150,8 +155,8 @@ export function stepLabel(st, isSave = false) {
 export function stepSentence(st, isSave = false) {
   if (st.kind === "text") return st.text;
   const tiers = stepTiers(st, isSave), who = stepWho(st), plural = /^the (others|allies|targets)|every|among/.test(who);
-  const down = optHas(st, "down") ? yes(optGet(st, "down")) : null;   // v0.0.360; v0.1.35: down:no
-  const when = `${tiers.length === 3 ? "After the damage" : `On ${tiers.map(k => (k === "crit" ? "a Critical" : `a Tier ${k[1]}`)).join(" or ")}`}${down === null ? "" : down ? ", if the target goes Down" : ", if the target isn't Down"}`;
+  const only = chipWhen(optGet(st, "when")).map(t => ({ "target:becomes:down": "if the target goes Down", "not target:becomes:down": "if the target isn't Down" }[typeof t === "object" ? `not ${t.not}` : t] ?? termWords(t)));   // v0.1.52
+  const when = `${tiers.length === 3 ? "After the damage" : `On ${tiers.map(k => (k === "crit" ? "a Critical" : `a Tier ${k[1]}`)).join(" or ")}`}${only.map(w => `, ${w}`).join("")}`;
   let what;
   if (st.kind === "Move") {
     const from = { target: "the target", area: "the area's center" }[low(optGet(st, "from"))] ?? "you";
@@ -162,7 +167,10 @@ export function stepSentence(st, isSave = false) {
   else if (st.kind === "Guard") what = `${who} gain${plural || who.startsWith("you") ? "" : "s"} Guard ${formulaWords(st.head)}`;
   else if (st.kind === "Heal") what = `${who} heal${plural || who.startsWith("you") ? "" : "s"} ${formulaWords(st.head)}`;
   else if (st.kind === "Effect") what = `${who} gain${plural ? "" : "s"} ${st.label || "the Effect"}`;
-  else if (st.kind === "EndEffect") what = `${who} end${plural ? "" : "s"} ${low(st.head) === "any" ? "one effect on them" : "one effect that lasts until the end of a turn or 1 round"}`;
+  else if (st.kind === "Boon") {
+    const tr = optGet(st, "traits") || optGet(st, "trait"), on = low(optGet(st, "next")) === "save" ? "Save" : tr ? `[${tr.split(",").map(t => cap(t.trim())).join(", ")}] Action` : "roll";
+    what = `${who} gain${who === "you" ? "" : "s"} ${stepLabel(st)} on ${who === "you" ? "your" : "their"} next ${on}${low(optGet(st, "vs")) === "target" ? " against the target" : ""}`;
+  } else if (st.kind === "EndEffect") what = `${who} end${plural ? "" : "s"} ${low(st.head) === "any" ? "one effect on them" : "one effect that lasts until the end of a turn or 1 round"}`;
   else if (st.kind === "Pause") what = `the chain stops; the rest waits for the "${st.head}" button`;
   else what = `${st.kind} ${st.head}`;
   return `${when}: ${what}.`;
