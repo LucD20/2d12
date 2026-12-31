@@ -105,7 +105,7 @@ export function overcastRows(actionOrSys) {
 export const areaStretches = (item, picked = []) => overcastOfAction(item).path.filter(p => (picked ?? []).includes(p.id) && p.gives && !p.tiers.length).map(p => p.gives);
 /** Pure (v0.1.34): the damage cut a used Interrupt has with these stretches chosen ("reduce that damage by 8 instead of 5"); 0: the card's own. */
 export const stretchCut = (item, picked = []) => Math.max(0, ...overcastOfAction(item).path.filter(p => (picked ?? []).includes(p.id)).map(p => Number(p.heldLess) || 0));
-/** Pure (v0.1.43): how many creatures a Target line names ("One enemy" 1, "Up to two creatures" 2); 0: it names no number (an area, "You or one ally" is 1). */
+/** Pure (v0.1.44): how many creatures a Target line names ("One enemy" 1, "Up to two creatures" 2); 0: it names no number (an area, "You or one ally" is 1). */
 export function targetsNamed(text) {
   const t = String(text ?? "").trim().toLowerCase(), m = /^(?:you or |up to )?(one|two|three|four|five)\b/.exec(t);
   return !m || /\bor (?:more|two|three|four|five)\b|\beach\b/.test(t) ? 0 : ["one", "two", "three", "four", "five"].indexOf(m[1]) + 1;

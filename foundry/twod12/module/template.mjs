@@ -770,7 +770,7 @@ export async function startTemplate(cfg, ctx = {}) {
     }
     // v0.0.604 (Burning Ground's Special): a Zone whose Ends say "a recast ends the earlier one": the origin's earlier Zone of the same name goes
     // v0.0.613 (Burning Ground's 2 and 3 AP Versions place two different Zones): the earlier one is the same placing Action's (its srcName), else the same Zone's
-    if (zone?.ends?.originPlacesAgain && origin?.actor?.uuid) { try { const nowSrc = flags.twod12.zone?.srcName ?? ""; const old = (canvas?.scene?.regions ?? []).filter(r => { const z = r.getFlag?.("twod12", "zone"); return z?.originUuid === origin.actor.uuid && (nowSrc && z?.srcName ? z.srcName === nowSrc : z?.name === zone.name); }); if (ctx?.outcome) ctx.outcome.earlier = old.map(r => r.toObject?.()).filter(Boolean);   // v0.1.43: a disrupted casting gives it back (areafx.mjs putZonesBack)
+    if (zone?.ends?.originPlacesAgain && origin?.actor?.uuid) { try { const nowSrc = flags.twod12.zone?.srcName ?? ""; const old = (canvas?.scene?.regions ?? []).filter(r => { const z = r.getFlag?.("twod12", "zone"); return z?.originUuid === origin.actor.uuid && (nowSrc && z?.srcName ? z.srcName === nowSrc : z?.name === zone.name); }); if (ctx?.outcome) ctx.outcome.earlier = old.map(r => r.toObject?.()).filter(Boolean);   // v0.1.44: a disrupted casting gives it back (areafx.mjs putZonesBack)
       if (old.length) await canvas.scene.deleteEmbeddedDocuments("Region", old.map(r => r.id)); } catch (e) { console.warn("twod12 | the earlier Zone", e); } }
     // The area starts when it is placed (reactions included); see registerEffectHooks for the countdown.
     if (timed) Object.assign(flags.twod12, {

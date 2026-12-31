@@ -8,7 +8,7 @@
 //   parts: { uuid: [{ id, kind ("fixed" | "auto"), pool, sub, t ("1d4!+2"), name, src, text, effect (an automatic Effect's name) }] },
 //   notes: { uuid: [{ name ("Resistance Fire 3"), t ("−3"), text }] } (Resistance and Weakness; empty when hidden from this user),
 //   extras: [{ id, kind ("once" | "steady" | "crit"), key (the once key), name, src, pool, sub, t, per: { uuid: t } (each target's own amount),
-//     cost ("once a round"), ap (AP it costs), warn ("used this round already"), text, on (ticked at first), kinds: [{ pool, sub }] (an open die's types) }],
+//     one (it goes to one target: the line asks which; v0.1.43), cost ("once a round"), ap (AP it costs), warn ("used this round already"), text, on (ticked at first), kinds: [{ pool, sub }] (an open die's types) }],
 //   emp: { auto (the roll window had it), free (not used this turn), kinds: [{ pool, sub }], to: [uuid] } | null,
 //   subs: [[key, name]] (the damage types a typed line can take)
 // }
@@ -76,8 +76,13 @@ const extraOn = (e, st) => !!st.x?.[e.id];
 const critKindOf = (inp, st, e) => (e?.kinds?.length ? e.kinds[Math.min(Number(st.critKind) || 0, e.kinds.length - 1)] : null);
 const empKindOf = (inp, st) => (inp.emp?.kinds ?? []).find(k => kindKey(k) === st.emp?.kind) ?? inp.emp?.kinds?.[0] ?? { pool: "B", sub: "" };
 const empTo = (inp, st) => (inp.multi ? (inp.emp?.to ?? []).includes(st.emp?.to) ? st.emp.to : inp.emp?.to?.[0] ?? "" : inp.targets?.[0]?.uuid ?? "");
+/** v0.1.43: an extra for one target only (a rule's oneTarget): the creatures it fits, and the one it goes to: the one picked, else the first. */
+const extraFits = e => Object.keys(e.per ?? {}).filter(u => e.per[u]);
+const extraTo = (e, st) => { const l = extraFits(e), w = st.to?.[e.id]; return l.includes(w) ? w : l[0] ?? ""; };
 /** A once-a-round extra's amount on one target ("" when it deals nothing there). */
-const extraAmount = (e, uuid) => (e.per && uuid in e.per ? e.per[uuid] ?? "" : e.t ?? "");
+const extraAmount = (e, uuid, st) => (e.one && e.per && extraTo(e, st) !== uuid ? "" : e.per && uuid in e.per ? e.per[uuid] ?? "" : e.t ?? "");
+/** The "It goes to" buttons: k says whose choice it is (dmgClick). */
+const goesTo = (k, uuids, on, ts) => ({ label: "It goes to", k, opts: uuids.map(u => ({ v: u, label: ts.find(x => x.uuid === u)?.name ?? "?", on: u === on })) });
 /** The hand lines that are dice (the others are shown with their reason and not rolled). */
 export const handLines = st => (st.hand ?? []).map(h => ({ ...h, dice: handDice(h.dice) })).filter(h => h.dice);
 
@@ -91,7 +96,7 @@ export function contributions(inp, st, tg) {
       if (!tg?.crit || !e.t) continue;
       const k = critKindOf(inp, st, e);
       out.push({ pool: e.pool || k?.pool || "B", sub: e.sub || k?.sub || "", t: e.t, name: "Critical" });
-    } else { const t = extraAmount(e, u); if (t) out.push({ pool: e.pool, sub: e.sub, t, name: e.name }); }
+    } else { const t = extraAmount(e, u, st); if (t) out.push({ pool: e.pool, sub: e.sub, t, name: e.name }); }
   }
   if (inp.emp && st.emp?.on && empTo(inp, st) === u) { const k = empKindOf(inp, st); out.push({ pool: k.pool, sub: k.sub, t: EMP_DICE, name: "Empowered" }); }
   for (const h of handLines(st)) out.push({ pool: h.pool === "M" ? "M" : "B", sub: h.sub ?? "", t: h.dice, name: `${h.name || "Extra damage"}, by hand` });
@@ -122,6 +127,7 @@ export function dmgChoices(inp, st) {
   return {
     off: Object.keys(st.off ?? {}).filter(k => st.off[k]),
     extras: ex.filter(e => e.kind === "once" && extraOn(e, st)).map(e => e.key),
+    to: Object.fromEntries(ex.filter(e => e.kind === "once" && e.one && e.per && extraOn(e, st)).map(e => [e.key, extraTo(e, st)])),   // v0.1.43
     steady: ex.some(e => e.kind === "steady" && extraOn(e, st)),
     crit: crit ? { apply: extraOn(crit, st), kind: critKindOf(inp, st, crit) } : null,
     emp: inp.emp ? { on: !!st.emp?.on, to: empTo(inp, st), kind: st.emp?.on ? empKindOf(inp, st) : null } : null,
@@ -145,7 +151,7 @@ export function dmgLedger(inp, st) {
   } else {
     const subs = ts.map(tg => {
       const lines = partLines(inp, st, tg.uuid);
-      for (const e of inp.extras ?? []) if (e.kind === "once" && extraOn(e, st)) { const t = extraAmount(e, tg.uuid); if (t) lines.push({ id: `xt:${e.id}:${tg.uuid}`, state: "fixed", amt: { pool: e.pool, sub: e.sub, t: plusOf(t) }, name: e.name, src: "", text: "" }); }
+      for (const e of inp.extras ?? []) if (e.kind === "once" && extraOn(e, st)) { const t = extraAmount(e, tg.uuid, st); if (t) lines.push({ id: `xt:${e.id}:${tg.uuid}`, state: "fixed", amt: { pool: e.pool, sub: e.sub, t: plusOf(t) }, name: e.name, src: "", text: "" }); }
       if (inp.emp && st.emp?.on && empTo(inp, st) === tg.uuid) { const k = empKindOf(inp, st); lines.push({ id: `emp:${tg.uuid}`, state: "fixed", amt: { pool: k.pool, sub: k.sub, t: plusOf(EMP_DICE) }, name: "Empowered", src: "", text: "" }); }
       return { uuid: tg.uuid, name: tg.name, img: tg.img ?? "", right: `Tier ${tg.tier}${tg.crit ? ", Critical" : ""}`, lines };
     });
@@ -157,11 +163,11 @@ export function dmgLedger(inp, st) {
     const pick = e.kind === "crit" && (e.kinds ?? []).length > 1 ? { label: "Its type", k: "critKind", opts: e.kinds.map((x, i) => ({ v: String(i), pool: x.pool, label: subWord(x.sub), on: i === (Number(st.critKind) || 0) })) } : null;
     const t = e.per && inp.multi ? "" : e.t;
     lines.push({ id: e.id, act: "x", data: e.id, state: on ? "on" : "choice", amt: { pool: e.pool || k?.pool || "B", sub: e.sub || k?.sub || "", t: t ? plusOf(t) : "" }, name: e.name, src: e.src ?? "", cost: e.cost ?? "", ap: Number(e.ap) || 0,
-      text: [e.per && inp.multi ? Object.entries(e.per).filter(([, v]) => v).map(([u, v]) => `${ts.find(x => x.uuid === u)?.name ?? "?"}: ${v}`).join(", ") : "", e.text ?? ""].filter(Boolean).join(". "), warn: e.warn ?? "", pick });
+      text: [e.per && inp.multi ? Object.entries(e.per).filter(([, v]) => v).map(([u, v]) => `${ts.find(x => x.uuid === u)?.name ?? "?"}: ${v}`).join(", ") : "", e.text ?? ""].filter(Boolean).join(". "), warn: e.warn ?? "", pick: on && e.one && e.per && extraFits(e).length > 1 ? goesTo(`to:${e.id}`, extraFits(e), extraTo(e, st), ts) : pick });
   }
   if (inp.emp && st.emp?.on) {
     const k = empKindOf(inp, st), picks = [];
-    if (inp.multi && (inp.emp.to ?? []).length > 1) picks.push({ label: "It goes to", k: "empTo", opts: inp.emp.to.map(u => ({ v: u, label: ts.find(x => x.uuid === u)?.name ?? "?", on: u === empTo(inp, st) })) });
+    if (inp.multi && (inp.emp.to ?? []).length > 1) picks.push(goesTo("empTo", inp.emp.to, empTo(inp, st), ts));
     if ((inp.emp.kinds ?? []).length > 1) picks.push({ label: "It joins", k: "empKind", opts: inp.emp.kinds.map(x => ({ v: kindKey(x), pool: x.pool, label: subWord(x.sub), on: kindKey(x) === kindKey(k) })) });
     lines.push({ id: "emp", act: "emp", data: "", state: "on", amt: { pool: k.pool, sub: k.sub, t: plusOf(EMP_DICE) }, name: "Empowered", src: inp.emp.auto ? "from the roll" : "by hand", text: "", warn: inp.emp.free ? "" : "used this turn already", picks });
   }
@@ -236,6 +242,7 @@ export function dmgClick(inp, st, act, d = {}) {
   else if (act === "rmhand") st.hand.splice(Number(d.i) || 0, 1);
   else if (act === "hpool") { const h = st.hand[Number(d.i)]; if (h) h.pool = d.v === "M" ? "M" : "B"; }
   else if (act === "pick" && d.k === "critKind") st.critKind = Number(d.v) || 0;
+  else if (act === "pick" && String(d.k).startsWith("to:")) (st.to ??= {})[d.k.slice(3)] = d.v;
   else if (act === "pick" && d.k === "empTo") st.emp.to = d.v;
   else if (act === "pick" && d.k === "empKind") st.emp.kind = d.v;
   return st;

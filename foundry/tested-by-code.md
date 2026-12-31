@@ -9,7 +9,7 @@ real Foundry (a size, a drag, a sound, a second screen): `live-tests/` does it t
 
 ## Tested by code
 
-### n1047-cancelled-casting · v0.1.43 · A casting disrupted or cut back
+### n1047-cancelled-casting · v0.1.44 · A casting disrupted or cut back
 Do: Near a creature with Eclipse, cast Burning Ground twice, Stonebind Grit on two creatures (its stretch) and Flash Flood, and force Eclipse's Tiers.
 Expect: Burning Ground disrupted: its earlier Zone stays. Stretches cancelled on Stonebind Grit: its caster is asked who is no longer a target. Flash Flood's Save has Eclipse's Boon by name.
 

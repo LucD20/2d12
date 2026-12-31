@@ -760,7 +760,7 @@ export function useFacts(actor, traits, opts = {}) {
 }
 /** Pure (v0.1.42): does this Version have a roll or a Save: its user's roll, its [Save], or a Save its text asks for (a Check to get free of it is neither)? */
 export const versionRolls = (s, v) => !v?.noTiers || !!(s?.traits?.has?.("save") ?? listOf(s?.traits).includes("save")) || asksSave(s, v);
-/** Pure (v0.1.43): does its text ask for a Save (a @Save chip)? */
+/** Pure (v0.1.44): does its text ask for a Save (a @Save chip)? */
 export const asksSave = (s, v) => /@(?:Save|SaveCard)\[/.test([v?.effects, v?.after, v?.x1, v?.x2, v?.x3, s?.special, ...listOf(s?.lines).map(l => l?.text)].join(" "));
 /**
  * v0.1.3 (the Effects review, C4): the facts of one Action, from the Action itself: of its use (U1, U2), or of its roll with o.roll (R1, R2). Every

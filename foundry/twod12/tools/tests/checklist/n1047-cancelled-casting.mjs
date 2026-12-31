@@ -1,4 +1,4 @@
-// foundry/tested-by-code.md, n1047-cancelled-casting (v0.1.43): a [Sustained] spell cast again and disrupted keeps its earlier Zone; a second target that came
+// foundry/tested-by-code.md, n1047-cancelled-casting (v0.1.44): a [Sustained] spell cast again and disrupted keeps its earlier Zone; a second target that came
 // from a cancelled stretch is let go; what a user's rules give Saves counts for a Save its text asks for (no [Save] trait).
 import { bench, check, done, F } from "./_x-d.mjs";
 const T = await bench(), K = T.K;

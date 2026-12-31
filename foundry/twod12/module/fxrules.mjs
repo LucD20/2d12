@@ -389,6 +389,8 @@ const NORMALIZE = {
     part(x, "boonsAndBanes", bbOf);
     part(x, "empowered", () => ({ amount: 1 }));   // v0.1.3 (R24; book, Chapter 8, Empowered): a switch, one 1d6! whatever number was written
     if (Array.isArray(x.extraDamage)) x.extraDamage = x.extraDamage.map(dmgOf); else delete x.extraDamage;
+    // v0.1.43 (Lucas, 2026-12-31: "Add it yes"; Feed on Misery): a once-a-round extra damage goes to one of the Action's targets, the user's choice
+    flag(x, "oneTarget"); if (!x.extraDamage || x.oncePer !== "round" || x.whoseRolls !== "theirs") delete x.oneTarget;
     // v0.0.864 (Lucas, 2026-12-19, "Build E4 and E6"; E6, Frays of Sleep: "the target's [Strike] Actions deal 1d6 less damage (min 0)"): the damage of
     // the roll is lower by these dice (rolled once, the whole damage at least 0: actions.mjs rollDamage, bonus.mjs collectLessDamage)
     part(x, "lessDamage", d => ({ dice: String(d.dice ?? "").trim() || "1d6" }));
@@ -1015,7 +1017,7 @@ function rollsSaid(r, ctx, who) {
     c.minAp = c.minAp.filter(t => !ofCircle.includes(t));
   }
   if (r.nextRollOnly && ownRolls(r)) after += ", on their next roll only";
-  if (r.oncePer === "round") after += ", once a round";
+  if (r.oncePer === "round") after += `, once a round${r.oneTarget ? " and for one target only" : ""}`;
   const one = r.whoseRolls === "savesAgainstThem" ? false : r.whoseRolls === "againstThem" ? !!r.nextRollOnly : own || (o.names.length === 1 && head === `Their ⟦a:${nameW(o.names[0])}⟧`);
   const now = nowClauses([...c.gate, ...c.minAp, ...c.release], nmz, r, ctx);
   return `${p.length ? [`${headAndPayload(head, p, one)}${after}${now}`, ...gains].join("; ") : `${head}${after}${now}: ${gains.join("; ")}`}.`;
@@ -1516,13 +1518,13 @@ export const TYPES = {
   rolls: {
     heads: ["whoseRolls"],
     parts: { boonsAndBanes: p("R1", "effects"), empowered: p("R1", "effects"), extraDamage: p("R2", "bonus actionrows"), lessDamage: p("R2", "bonus"), ignores: p("R1", "automation"), raisesOwnCover: p("S", "automation"), flanksWithAnyAlly: p("R1", "flanking"), ignoresGuard: p("R2", "bonus ccdamage"), showsNote: p("R1", "effects") },
-    keys: { oncePer: "effects bonus", nextRollOnly: "rulequery effects" },
+    keys: { oncePer: "effects bonus", oneTarget: "bonus", nextRollOnly: "rulequery effects" },
     sentence(r, ctx, { nm, esc0, gc }) {
       const pl = payload(r);
       const gains = gainsSaid(r, ctx);
       if (!pl.length && !gains.length) return "Does nothing yet: switch on a part below.";
       let sc = actScope(r);
-      if (r.oncePer === "round") sc += ", once a round";
+      if (r.oncePer === "round") sc += `, once a round${r.oneTarget ? " and for one target only" : ""}`;
       if (pl.length === 1 && !gains.length && pl[0].startsWith("flank ")) return `${headAndPayload("Their Rolls", pl)}${sc.replace("Their Rolls", "")}${gc}${esc0}.`;
       return `${sc}${gc}${esc0}: ${[...(pl.length ? [andJoin(pl)] : []), ...gains].join("; ")}.`;
     },
@@ -2127,6 +2129,7 @@ function rollIssues(r) {
   if (mine && ig.includes("flankingBoon")) out.push('ignores: "flankingBoon" is read only on Rolls against them');
   const loose = l => parts.filter(k => !l.includes(k));
   if (r.oncePer === "round" && loose(ONCE_ROUND).length) out.push(`${loose(ONCE_ROUND).length < parts.length ? "warning: " : ""}"oncePer" isn't read for ${said(loose(ONCE_ROUND))}`);
+  if (r.oneTarget && loose(["extraDamage"]).length) out.push(`warning: "oneTarget" is read for "extraDamage" alone, not ${said(loose(["extraDamage"]))}`);   // v0.1.43
   if (r.nextRollOnly && parts.length && loose(SPENDS).length === parts.length) out.push(`nothing spends "nextRollOnly" with ${said(parts)} alone`);
   if (parts.includes("showsNote") && !namesAttribute(r.when)) out.push('a note is shown on no roll until it names an Attribute: add a term ("roll:attribute:body")');   // effects.mjs notesFor
   return out;
