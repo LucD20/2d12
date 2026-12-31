@@ -205,19 +205,19 @@
         },
         {
           "label": "Tier 1",
-          "text": "[R] 1d4! Ho."
+          "text": "[R] 2 Ho."
         },
         {
           "label": "Tier 2",
-          "text": "[R] 1d8! Ho; Pulled 1."
+          "text": "[R] 2 + 1d4! Ho; Pulled 1."
         },
         {
           "label": "Tier 3",
-          "text": "[R] 2d6! Ho; Pulled 2."
+          "text": "[R] 2 + 2d4! Ho; Pulled 2."
         },
         {
           "label": "Critical",
-          "text": "[R] 1d10! Ho."
+          "text": "[R] 2d4! Ho."
         },
         {
           "label": "Bloodied",
@@ -281,15 +281,15 @@
           "body": [
             {
               "label": "Tier 1",
-              "text": "[R] 1d6 Ho."
+              "text": "[R] 3 Ho."
             },
             {
               "label": "Tier 2",
-              "text": "[V] 1[W] + [Mod] + [R] 1d6 Ho; Immobilized (1 round)."
+              "text": "[V] 1[W] + [Mod] + [R] 3 Ho; Immobilized (1 round)."
             },
             {
               "label": "Tier 3",
-              "text": "[V] 1[W] + [Mod] + [R] 1d8 Ho; Immobilized (1 round)."
+              "text": "[V] 1[W] + [Mod] + [R] 2 + 1d4! Ho; Immobilized (1 round)."
             }
           ]
         },
@@ -303,9 +303,9 @@
           ],
           "foundry": {
             "tiers": [
-              "[R] 1d6 Ho",
-              "[V] 1[W] + [Mod] + [R] 1d6 Ho; Immobilized (until they Break Free)",
-              "[V] 1[W] + [Mod] + [R] 1d8 Ho; Immobilized (until they Break Free)"
+              "[R] 3 Ho",
+              "[V] 1[W] + [Mod] + [R] 3 Ho; Immobilized (until they Break Free)",
+              "[V] 1[W] + [Mod] + [R] 2 + 1d4! Ho; Immobilized (until they Break Free)"
             ]
           }
         }

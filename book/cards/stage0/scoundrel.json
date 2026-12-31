@@ -133,15 +133,15 @@
     },
     {
      "label": "Tier 2",
-     "text": "[R] 1d8! Ps; your next [Weapon] Action against the target this turn has 1 Boon."
+     "text": "[R] 2d4! Ps; your next [Weapon] Action against the target this turn has 1 Boon."
     },
     {
      "label": "Tier 3",
-     "text": "[R] 2d6! Ps; your next [Weapon] Action against the target this turn has 1 Boon."
+     "text": "[R] 3d4! Ps; your next [Weapon] Action against the target this turn has 1 Boon."
     },
     {
      "label": "Critical",
-     "text": "[R] 1d10! Ps."
+     "text": "[R] 2d4! Ps."
     },
     {
      "label": "Strained",
@@ -190,15 +190,15 @@
      "body": [
       {
        "label": "Tier 1",
-       "text": "[R] 1d6 Ps; Provoked 1 by you (1 round)."
+       "text": "[R] 1d4! Ps; Provoked 1 by you (1 round)."
       },
       {
        "label": "Tier 2",
-       "text": "[V] 1[W] + [Mod] + [R] 1d6 Ps; Provoked 2 by you (1 round)."
+       "text": "[V] 1[W] + [Mod] + [R] 1d4! Ps; Provoked 2 by you (1 round)."
       },
       {
        "label": "Tier 3",
-       "text": "[V] 1[W] + [Mod] + [R] 1d10 Ps; Provoked 2 by you (Fading)."
+       "text": "[V] 1[W] + [Mod] + [R] 2d4! Ps; Provoked 2 by you (Fading)."
       },
       {
        "label": "Strained",
@@ -216,9 +216,9 @@
      ],
      "foundry": {
       "tiers": [
-       "[R] 1d6 Ps; Provoked 2 by you (Fading).",
-       "[V] 1[W] + [Mod] + [R] 1d6 Ps; Provoked 3 by you (Fading).",
-       "[V] 1[W] + [Mod] + [R] 1d10 Ps; Provoked 3 by you (Fading)."
+       "[R] 1d4! Ps; Provoked 2 by you (Fading).",
+       "[V] 1[W] + [Mod] + [R] 1d4! Ps; Provoked 3 by you (Fading).",
+       "[V] 1[W] + [Mod] + [R] 2d4! Ps; Provoked 3 by you (Fading)."
       ]
      }
     }

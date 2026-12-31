@@ -24,7 +24,7 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | 18-skills.md | Chapter 11: Skills | core | Part V: Outside a Fight | 12.2 | 149 |
 | 19-weaponmaster.md | Weaponmaster | weaponmaster |  | 2.3 | 78 |
 | 20-kineticist.md | Kineticist | kineticist |  | 3.6 | 85 |
-| 21-witch.md | Witch | witch |  | 2.4 | 64 |
+| 21-witch.md | Witch | witch |  | 2.5 | 64 |
 | 22-talents.md | Playtest Talents | talents |  | 1.3 | 78 |
 | 23-exploration.md | Chapter 12: Exploration | core | Part V: Outside a Fight | 6.2 | 59 |
 

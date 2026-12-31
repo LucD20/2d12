@@ -15,12 +15,12 @@ ok   the view reads Guard and any condition
 ok   the shipped card has no rule any more
   Guard 4: [["2","B","W"]] | no Guard: 0 | another Action against Guard: 0
 ok   +2 against a target with Guard, of the weapon's subtype (W) and Vigor; none without Guard or on another Action
---- 3. Feed on Misery: 1d4! of the spell's pool and subtype against a target with a condition, once a round
-  a target with Riled: [["1d4!","M","Ps","once"]] | no condition: 0 | not a [Spell]: 0 | no Version (a preview): [["B",""]]
-ok   1d4! of Mind Needle's pool (Resolve) and subtype (Psychic), once a round
+--- 3. Feed on Misery: 1d8! of the spell's pool and subtype against a target with a condition, once a round
+  a target with Riled: [["1d8!","M","Ps","once"]] | no condition: 0 | not a [Spell]: 0 | no Version (a preview): [["B",""]]
+ok   1d8! of Mind Needle's pool (Resolve) and subtype (Psychic), once a round
 ok   nothing against a target with no condition, nor on an Action that isn't a [Spell]
 ok   nothing on a Tier that deals no damage
-  its words: +1d4! (the Action's)
+  its words: +1d8! (the Action's)
 ok   its words say the Action's
 --- 4. Mind Needle (Exposed): the target's Cover 1 level lower against its enemies, its origin too (v0.1.31)
   Ragde: ["Mind Needle (Exposed)"] | the Orc's ally: [] | Tirza (its origin): ["Mind Needle (Exposed)"] | no target: []

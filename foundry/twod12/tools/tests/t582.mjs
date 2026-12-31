@@ -1,6 +1,6 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t582.mjs; build the packs first)
 // v0.0.863 (Lucas, 2026-12-18, "Build E1 to E3"; foundry/party1-auto-plan.md section 2): E1, the fact X:guard (Vicious Swing's 2 extra damage
-// against a target with Guard); E2, the value X:condition:any and an extra damage of the Action's pool and subtype (Feed on Misery's 1d4!, once a
+// against a target with Guard); E2, the value X:condition:any and an extra damage of the Action's pool and subtype (Feed on Misery's 1d8!, once a
 // round); E3, a target's own `againstThem` rule that lowers its Cover by one level (Mind Needle's Strained line: Mind Needle (Exposed)).
 import * as K from "./t501-corpus.mjs";
 K.stubs();
@@ -52,14 +52,14 @@ const g4 = vs(guarded), g0 = vs(plain), other = vs(guarded, new Set([...vsDoc.sy
 console.log(`  Guard 4: ${JSON.stringify(g4.map(x => [x.dmg, x.pool, x.sub]))} | no Guard: ${g0.length} | another Action against Guard: ${other.length}`);
 check("+2 against a target with Guard, of the weapon's subtype (W) and Vigor; none without Guard or on another Action", g4.length === 1 && g4[0].dmg === "2" && g4[0].pool === "B" && g4[0].sub === "W" && !g0.length && !other.length);
 
-console.log("--- 3. Feed on Misery: 1d4! of the spell's pool and subtype against a target with a condition, once a round");
+console.log("--- 3. Feed on Misery: 1d8! of the spell's pool and subtype against a target with a condition, once a round");
 const fom = read("features", "Feed on Misery", "feature"), mn = read("actions", "Mind Needle", "action"), evil = read("actions", "Hexing Stare", "action");
 const tirza = creature("Tirza", { type: "character", items: [item(fom, "feature")] });
 const spell = new Set(mn.system.traits);
 const fomOn = (target, tier, version = mn.system.versions[0], traits = spell) => BO.collectBonuses(tirza, traits, tier, { target, version }).filter(b => b.effect === "Feed on Misery");
 const a = fomOn(conded, 2), b = fomOn(plain, 2), c = fomOn(conded, 2, mn.system.versions[0], new Set(["power", "strike"])), d = fomOn(conded, 2, null);
 console.log(`  a target with Riled: ${JSON.stringify(a.map(x => [x.dmg, x.pool, x.sub, x.once ? "once" : ""]))} | no condition: ${b.length} | not a [Spell]: ${c.length} | no Version (a preview): ${JSON.stringify(d.map(x => [x.pool, x.sub]))}`);
-check("1d4! of Mind Needle's pool (Resolve) and subtype (Psychic), once a round", a.length === 1 && a[0].dmg === "1d4!" && a[0].pool === "M" && a[0].sub === "Ps" && !!a[0].once);
+check("1d8! of Mind Needle's pool (Resolve) and subtype (Psychic), once a round", a.length === 1 && a[0].dmg === "1d8!" && a[0].pool === "M" && a[0].sub === "Ps" && !!a[0].once);
 check("nothing against a target with no condition, nor on an Action that isn't a [Spell]", !b.length && !c.length);
 const noDmg = { ...mn.system.versions[0], t2: [] };
 check("nothing on a Tier that deals no damage", !fomOn(conded, 2, noDmg).length);

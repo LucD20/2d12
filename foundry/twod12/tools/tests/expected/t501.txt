@@ -33,7 +33,9 @@ ok   effectiveAp: 38 keys x 12 contexts answer as frozen
   blockingEffect: 4.7: Armor of Faith and Blade and Bow are by hand (automationNote: no rules); an empty block was nothing, so it is no rule
   bonusesNotNow: 4.6 row 9 (decision 8c, v0.0.749; v0.0.750: the chip's predicate too): the n/a reasons, the predicates and the sentences are the `when`'s words (t506)
   bonusesNotNow: v0.1.31 (level 2's review): the card changed
+  bonusesNotNow: v0.1.37 (Lucas, 2026-12-31: dice fit the flavor): Follow-Through adds 3 and Feed on Misery 1d8! (both were 1d4!); nothing else in the answer changed
   collectBonuses: v0.1.31 (level 2's review): the card changed
+  collectBonuses: v0.1.37 (Lucas, 2026-12-31: dice fit the flavor): Follow-Through adds 3 and Feed on Misery 1d8! (both were 1d4!); nothing else in the answer changed
   collectBonuses:against: v0.1.31 (level 2's review): the card changed
   effectiveAp: v0.0.936 (the book's class pages): the card is Through the Press now
   effectiveAp: v0.1.31: a new spell's Effect

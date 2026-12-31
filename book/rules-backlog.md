@@ -5,6 +5,17 @@ Not found here? The finished sections (no open item, before 2026-12-06) were mov
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
 
+## DICE THAT FIT THE FLAVOR, ON CLASS CARDS (Lucas, 2026-12-31: "Apply the new dice")
+
+His rule of 2026-12-28 stood only in the magic rules; now in `.claude/rules/cards.md` too. Averages against today's dice, one use at +2 against Defense 13.
+
+- [x] **(book; Foundry v0.1.37)** **The 1 AP attacks** (all three were 1d4! / 1d8! / 2d6!, 5.5): Drawing Light 2 / 2 + 1d4! / 2 + 2d4! (5.2); Needling Word 1d4! / 2d4! / 3d4! (6.2); Fire Bolt 1d4! / 1d8! / 1d12! (5.3). The first two's Critical is 2d4!.
+- [x] **(book; Foundry v0.1.37)** **The dice beside the weapon hit:** Binding Light 3 / 3 / 2 + 1d4! (3.5, was 3.8); Get Under Its Skin 1d4! / 1d4! / 2d4! (3.8, was 4.0).
+- [x] **(book; Foundry v0.1.37)** **The +1d4! features:** Follow-Through +3; Feed on Misery +1d8!, only against a negative effect from one of your [Witch] Actions; Dirty Fighting stays.
+- [ ] **Cheap Distraction:** Claude's draft cuts Tiers 2 and 3 to 1[W] + [Mod] and adds "you or an ally adjacent to the target can Evade 2". Not priced, not decided.
+- [ ] **Fire Bolt, Earth Uppercut and Elemental Blast (Fire) now share 1d4! / 1d8! / 1d12!.** Claude's proposal: Uppercut flat plus dice, the Blast many small dice.
+- [ ] **Next (Lucas, 2026-12-31): the Bloodied and Strained pass:** "I see no reason to actually use this mechanic, so more cards needs it or classes need to 'abuse' it more. And current strained/bloodied need to be stronger". See the "Not yet" of 2026-12-18 below and `research/hurt-states-worth-chasing.md`.
+
 ## LEVEL 2: THE REVIEW APPLIED (Lucas, 2026-12-30: "Apply and start fixing")
 
 His answers and the numbers: `book/level2-review/README.md`; each fix's reason: the report named.

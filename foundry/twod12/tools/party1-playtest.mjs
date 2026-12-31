@@ -104,14 +104,14 @@ export const PARTY1_CARDS = [
     cost: "Passive",
     flavor: "You step into the opening your maneuver just made and drive the blade home.",
     body: [
-      { label: "Passive", text: "Once per turn, after you get a Tier 2 or 3 on **Feint**, **Grab**, **Shove**, **Trip**, or a **Weapon Technique**, your next [Weapon, Strike] Action this turn against that same target gains **1 Boon** and deals **+1d4!** damage on Tier 2 or 3 (same pool and subtype as the weapon; on a multi-target Action, only to that target). If your next [Weapon, Strike] Action doesn't target that creature, Follow-Through is lost. Basic Attacks that a Weapon Technique gives you don't trigger Follow-Through." }
+      { label: "Passive", text: "Once per turn, after you get a Tier 2 or 3 on **Feint**, **Grab**, **Shove**, **Trip**, or a **Weapon Technique**, your next [Weapon, Strike] Action this turn against that same target gains **1 Boon** and deals **+3** damage on Tier 2 or 3 (same pool and subtype as the weapon; on a multi-target Action, only to that target). If your next [Weapon, Strike] Action doesn't target that creature, Follow-Through is lost. Basic Attacks that a Weapon Technique gives you don't trigger Follow-Through." }
     ],
     // v0.0.971 (Lucas: "yes"): the roll gives the Effect by itself, on the user and against the target; the line on each card says so. Hammer
     // Then Beak and Shield Wall don't roll, and Hammer Then Beak's two Basic Attacks don't count (Lucas: "No, never")
     foundry: { img: "icons/svg/sword.svg", folder: "Weaponmaster (Playtest)", rules: [
-      { ruleType: "changesAction", what: "actionLine", line: "Follow-Through: on Tier 2 or 3, 1 Boon and 1d4! more damage on your next [Weapon, Strike] Action this turn against this target (once per turn).", when: [{ or: ROLLED.map(n => `action:name:${n}`) }] },
+      { ruleType: "changesAction", what: "actionLine", line: "Follow-Through: on Tier 2 or 3, 1 Boon and 3 more damage on your next [Weapon, Strike] Action this turn against this target (once per turn).", when: [{ or: ROLLED.map(n => `action:name:${n}`) }] },
       { ruleType: "atMoment", moment: "actionRoll", does: "givesEffect", effect: { uuid: "{{fx:Follow-Through (Boon)}}", name: "Follow-Through (Boon)" }, against: "target", oncePer: "turn", when: [{ or: ROLLED.map(n => `action:name:${n}`) }, { atLeast: ["action:tier", 2] }, "user:is:self"] }
-    ], automation: "gold", automationNote: "a Tier 2 or 3 on Feint, Grab, Shove, Trip or a Weapon Technique that rolls gives you the Follow-Through Effect against that target, once a turn in an encounter: 1 Boon and 1d4! more on a Tier 2 or 3 of your next [Weapon, Strike] Action this turn, which ends it whoever it targets." }
+    ], automation: "gold", automationNote: "a Tier 2 or 3 on Feint, Grab, Shove, Trip or a Weapon Technique that rolls gives you the Follow-Through Effect against that target, once a turn in an encounter: 1 Boon and 3 more damage on a Tier 2 or 3 of your next [Weapon, Strike] Action this turn, which ends it whoever it targets." }
   },
   {
     name: "Weaponmaster's Basic Attack",
@@ -295,10 +295,10 @@ export const PARTY1_CARDS = [
     flavor: "Every bruise and tremor makes the next curse bite deeper.",
     traits: ["witch"],
     body: [
-      { label: "Passive", text: "Once a round, when your [Spell] Action deals damage to a creature that already has an ongoing [[Negative Effects|negative effect]], it deals **1d4!** more damage to one such target (same pool and subtype as the spell)." }
+      { label: "Passive", text: "Once a round, when your [Spell] Action deals damage to a creature that already has an ongoing [[Negative Effects|negative effect]] from one of your [Witch] Actions, it deals **1d8!** more damage to one such target (same pool and subtype as the spell)." }
     ],
-    foundry: { img: "icons/svg/blood.svg", folder: "Witch (Playtest)", automation: "gold", automationNote: "once a round, your [Spell] against a target with a negative effect (a condition but Empowered and Quickened, or an Effect marked negative, such as Crooked Step's curse) adds 1d4! of the spell's pool and subtype on a Tier that deals damage.",
-      rules: [{ ruleType: "rolls", whoseRolls: "theirs", oncePer: "round", when: ["action:trait:spell", "target:negative-effect"], extraDamage: [{ dice: "1d4!", asAction: true }] }] }
+    foundry: { img: "icons/svg/blood.svg", folder: "Witch (Playtest)", automation: "silver", automationNote: "once a round, your [Spell] against a target with a negative effect (a condition but Empowered and Quickened, or an Effect marked negative, such as Crooked Step's curse) adds 1d8! of the spell's pool and subtype on a Tier that deals damage. By hand: the damage window offers it, unticked, against any negative effect; tick it only when one of your [Witch] Actions gave that effect.",
+      rules: [{ ruleType: "rolls", whoseRolls: "theirs", oncePer: "round", when: ["action:trait:spell", "target:negative-effect"], extraDamage: [{ dice: "1d8!", asAction: true }] }] }
   },
   {
     name: "Mind Needle",
@@ -792,9 +792,9 @@ export function registerParty1Effects({ add, fxSys, track = () => {} }) {
   // v0.0.936 (book, Chapter 19): Follow-Through, on the user, aimed at the creature the maneuver hit; the next [Weapon, Strike] Action ends it, whoever it targets
   const WS = ["action:trait:weapon", "action:trait:strike"];
   add("effects", "effect", "Follow-Through (Boon)", "icons/svg/sword.svg", fxSys(
-    "<p>Your next [Weapon, Strike] Action this turn against the target gains 1 Boon and deals 1d4! more damage on Tier 2 or 3. If that Action doesn't target it, this is lost.</p>",
+    "<p>Your next [Weapon, Strike] Action this turn against the target gains 1 Boon and deals 3 more damage on Tier 2 or 3. If that Action doesn't target it, this is lost.</p>",
     [{ ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 }, when: [...WS, "target:is:aim"] },
-     { ruleType: "rolls", whoseRolls: "theirs", extraDamage: [{ dice: "1d4!", asAction: true, tiers: [2, 3] }], when: [...WS, "target:is:aim"] }],
+     { ruleType: "rolls", whoseRolls: "theirs", extraDamage: [{ dice: "3", asAction: true, tiers: [2, 3] }], when: [...WS, "target:is:aim"] }],
     { ends: { duration: { until: "endOfTurn" }, theyUseAction: { when: WS, lastsThroughIt: true } }, appliedToUser: true }), "Weaponmaster (Playtest)");
   track();
 

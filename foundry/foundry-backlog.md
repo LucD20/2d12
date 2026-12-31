@@ -39,6 +39,7 @@ The book is done (`book/rules-backlog.md`, LEVEL 2). The source list: `book/leve
 - [x] **(v0.1.36: `@Use[...|mod:no]`)** **4. A Basic Attack without [Mod]** from a button: Opportunity Attack.
 - [ ] **Opportunity Attack's "[Melee]"** isn't enforced: its button also offers a [Ranged] Basic Attack.
 - [x] **(v0.1.36)** **5. "Damaged since the start of your most recent turn":** Thrill of the Kill.
+- [ ] **A negative effect from one of your own Actions with a trait** (v0.1.37, Feed on Misery): no condition says whose Action gave it. The Effect's cause already keeps it, as Hold the Hex reads it. Waits for Lucas's yes.
 - [ ] **6. X Surge** chosen on use, with the Circle it covers: Veiled Cast.
 - [ ] **7. Walls:** placing, breaking, Passable (Rime Barrier, Veil Wall, Sundering Blow).
 - [ ] **8. Smaller ones:** a stretch bought more than once (`each`), a [Chain] of Attacks (Arc Lightning), Eclipse's roll against the held Action's DC, Hoarfrost's two damages, the Overreach switch, halved Guard and healing (Hollow Siphon). Built in v0.1.36: the Metal Tag, Weapon Infusion's [Ranged], Heat Shimmer on Stand.

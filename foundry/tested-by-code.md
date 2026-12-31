@@ -577,12 +577,12 @@ Do: Roll Tirza's Mind Needle at it again.
 Expect: Her own roll sees Low Cover too.
 Rev: 1
 
-### n863-feed-on-misery · v0.0.942 · Feed on Misery adds 1d4! once a round
+### n863-feed-on-misery · v0.0.942 · Feed on Misery adds 1d8! once a round
 Setup: Press Stage, or drop **Mind Needle** on **Tirza (level 1)**.
 Do: Hit a Riled **Goblin Sneak** with Mind Needle and press Damage.
 Expect: Feed on Misery is a line under Extras, not ticked.
 Do: Tick it.
-Expect: It adds 1d4! [R] Psychic.
+Expect: It adds 1d8! [R] Psychic.
 Do: Hit the goblin again the same round and look at Extras.
 Expect: The line warns that it was used this round.
 Do: In a new round, hit a goblin whose only condition is Empowered.
@@ -735,7 +735,7 @@ Setup: Import a new **Thaugrim (level 1)**, in combat with an **Orc Warrior** an
 Do: Trip the orc and get a Tier 2 or 3.
 Expect: Thaugrim gets Follow-Through (Boon) by himself, against the orc.
 Do: Use Basic Attack on the orc.
-Expect: Follow-Through gives 1 Boon (Prone gives its own), and 1d4! more on a Tier 2 or 3. The Effect goes when his next Action starts or his turn ends, and the next window doesn't show it.
+Expect: Follow-Through gives 1 Boon (Prone gives its own), and 3 more damage on a Tier 2 or 3. The Effect goes when his next Action starts or his turn ends, and the next window doesn't show it.
 Do: Trip the orc again, but hit the goblin.
 Expect: There is no Boon from it, and the Effect ends in the same way.
 Rev: 3
@@ -869,7 +869,7 @@ Expect: It ends when it would have ended with Tirza standing.
 Do: Put Cinder Mantle on a creature from two casters, with Power 1 and Power 4, in both orders.
 Expect: Resist Fire 6 each time, from the higher Power.
 Do: Thaugrim has Follow-Through about one orc and hits both with one Action, both on Tier 2.
-Expect: Its 1d4! is on that orc's damage alone.
+Expect: Its 3 more damage is on that orc's damage alone.
 
 ### n1010-ogre-line · v0.1.6 · A Large creature picks where its Line starts
 Setup: The **Ogre Chieftain**, with **Tobin (level 1)** beside its upper row and **Sylwen (level 1)** 3 squares away in its lower row.

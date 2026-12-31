@@ -204,9 +204,9 @@ Also from the research: a grid with no labels is hard on a first reading (said o
 > Weapon · Strike · Divine
 > Distance: Weapon | Target: One creature
 > **Attack:** Weapon vs. Armor Defense
-> **Tier 1:** [R] 1d6 Ho.
-> **Tier 2:** [V] 1[W] + [Mod] + [R] 1d6 Ho; Immobilized (1 round).
-> **Tier 3:** [V] 1[W] + [Mod] + [R] 1d8 Ho; Immobilized (1 round).
+> **Tier 1:** [R] 3 Ho.
+> **Tier 2:** [V] 1[W] + [Mod] + [R] 3 Ho; Immobilized (1 round).
+> **Tier 3:** [V] 1[W] + [Mod] + [R] 2 + 1d4! Ho; Immobilized (1 round).
 
 > **Lay On Hands** · Round · 1 or 2 AP
 > *You stride to an ally's side and lay a hand on them, and a skin of pale light settles over them.*

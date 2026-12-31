@@ -21,7 +21,7 @@ const useAt = async (th, name, at, tier) => {
   return { lines, on: lines.filter(l => l.state === "on").map(l => l.amount), msg, boons: (msg?.flags.twod12.cc.rows[0].sources ?? []).filter(s => s.name === FT).reduce((n, s) => n + s.boons, 0) };
 };
 // v0.0.971: no button: the roll itself gives the Effect
-const CHIP = /@Effect\[([^\]]*)\]\{1 Boon\}/, LINE = /Follow-Through: on Tier 2 or 3, 1 Boon and 1d4! more damage/;
+const CHIP = /@Effect\[([^\]]*)\]\{1 Boon\}/, LINE = /Follow-Through: on Tier 2 or 3, 1 Boon and 3 more damage/;
 const damage = async msg => { const i = await A.damageInput(msg); return Object.values(i.parts).flat().filter(p => p.name === FT).map(p => p.t).join(); };
 
 for (const t of [2, 3]) {
@@ -33,7 +33,7 @@ for (const t of [1, 2, 3]) {
   const { th, orc } = await scene(); await useAt(th, "Trip", orc, 2);
   const hit = await useAt(th, "Basic Attack", orc, t), more = await damage(hit.msg);
   check(`Basic Attack on the orc, a Tier ${t}: it has its 1 Boon, in the window and on the card`, hit.on.includes("▲1") && hit.boons === 1, [hit.lines, hit.boons]);
-  check(t === 1 ? "a Tier 1: no 1d4! more" : `a Tier ${t}: 1d4! more damage`, more === (t === 1 ? "" : "1d4!"), more);
+  check(t === 1 ? "a Tier 1: no 3 more" : `a Tier ${t}: 3 more damage`, more === (t === 1 ? "" : "3"), more);
   if (t !== 2) continue;
   await A.rollDamage(hit.msg);
   const next = await useAt(th, "Basic Attack", orc, null);
@@ -44,7 +44,7 @@ for (const t of [1, 2, 3]) {
 {
   const { th, orc, gob } = await scene(); await useAt(th, "Trip", orc, 2);
   const hit = await useAt(th, "Basic Attack", gob, 2);
-  check("Trip the orc, hit the goblin: there is no Boon (and no 1d4!)", !hit.on.length && hit.boons === 0 && (await damage(hit.msg)) === "", [hit.lines, hit.boons]);
+  check("Trip the orc, hit the goblin: there is no Boon (and no 3 more)", !hit.on.length && hit.boons === 0 && (await damage(hit.msg)) === "", [hit.lines, hit.boons]);
   await A.rollDamage(hit.msg);
   const back = await useAt(th, "Basic Attack", orc, null);
   check("the orc again: the window doesn't offer the lost Boon", !back.on.length, back.lines.map(l => `${l.state} ${l.amount} ${l.name}`));
