@@ -6,6 +6,21 @@ Current version: **v0.1.80**. Tests: `node tools/tests/run.mjs` (739 tests; test
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
+## THE NINE TESTS OF V0.1.52 TO V0.1.76, AUTOMATED (2026-12-31, `pack-live-run-3`; each bug: `test-reset/bugs-G.md`, `bugs-H.md`, `bugs-I.md`)
+
+- [x] **(v0.1.81: `healthboxes.mjs npcDownWord`; npc-down-word)** A Dead NPC said Dying or Shattered in the HUD.
+- [x] **(v0.1.81: `down.mjs checkDead`, `autolevel.mjs`; npc-down-word)** "Bloodied, Strained and Down" switched on again left an NPC at 0 without Dead.
+- [x] **(v0.1.81: `hud.mjs`; first-sign-in)** The Reaction chime sounded with Foundry's Interface volume at 0.
+- [x] **(v0.1.81: `tokenhalo.mjs`; grit-disc-order, t601)** A condition disc covered the creature beside it, by the order the two were put on the map.
+- [x] **(v0.1.81: `styles/core.css` section 4; core-ui-modern)** An empty tick box in Foundry's windows was almost the panel's color in Modern.
+- [ ] A Zone placed right after "Auras and Zones" goes off asks nobody already inside (`zone.mjs offersIn`).
+- [ ] On a slow server the first sign in window can open before the question about the sheets (`firstsignin.mjs`, `refresh.mjs`).
+- [ ] The first sign in window's "2 changed" scrolls out of view when Movement is in view.
+- [ ] A PC marked Dead at 0 still says Dying in the HUD and on the sheet (`sheetmodel.mjs downState`).
+- [ ] **For Lucas:** Aveline (level 1) has 0 Longsword Mastery, so her HUD and sheet leave out Thwart Cut, which the first sign in window's films show her using. Give both Avelines 10, as Tobin got?
+- [ ] **For Lucas:** in Modern the scene that is on, in the list of scenes, has a bronze line and no bronze fill, as the mockup left it. Fill it too?
+- [ ] **For Lucas:** on the empty track the bars' colors are under 3 to 1 (Modern's red 2.8; Classic's red 2.2, blue 2.1, green 2.7). The pale line at a bar's end is over 3. Keep them?
+
 ## ESCALATION ON THE CARDS (2026-12-31, `pack-level2-review`; the log: `book/rules-backlog.md`)
 
 - [x] **(v0.1.70: `atMoment` damage at `actionRoll`, `givesTo: "user"`, `1dE` in a rule's dice; `automation.mjs answerRoll`; n1059)** **Swing and a Miss' damage** ([R] 1dE Ps to the enemy that missed) by itself, after the Escalation's raise. A new target chosen on the attack's card takes neither back.

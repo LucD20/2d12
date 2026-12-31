@@ -115,3 +115,7 @@ The numbers are the claims of each kind. "player" counts the sentences only a se
 | `chain-begin` | F | second screen | 13 | 1 | 0 | 0 | 0 | 1 part(s) on a player's own screen; showed a bug, fixed in v0.1.24 |
 | `n832-undo-shared` | F | second screen | 6 | 2 | 0 | 3 | 0 | 4 part(s) on a player's own screen |
 | `fx10-players` | F | second screen | 7 | 1 | 0 | 0 | 0 | 2 part(s) on a player's own screen |
+
+## The nine after it (2026-12-31)
+
+Lucas: "Novos testes foram colocados. Automatize eles assim como vc fez com os anteriores." The 9 tests that stood in `to-test.md` at v0.1.80, in three groups: G the first sign in and its switches, H Vigor, Resolve and Grit, I Foundry's interface (`ledger-G.json` to `ledger-I.json`, `bugs-G.md` to `bugs-I.md`, `../live-tests/recipes-g.mjs` to `recipes-i.mjs`). Each is a headless check with its text in `tested-by-code.md`, and live parts for what only Foundry shows; 5 questions are left for his eye or ear. Five bugs were fixed in v0.1.81.
