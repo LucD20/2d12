@@ -234,6 +234,35 @@ export async function syncDownSlowed(actor) {
   await actor.createEmbeddedDocuments("ActiveEffect", [{ name: data.name, img: "systems/twod12/icons/conditions/token/slowed.svg", statuses: ["slowed"], flags: { twod12: { value: want, rider: "down", baseName: "Slowed", rules } } }]);
 }
 
+/**
+ * An NPC that goes Down (Chapter 4, NPCs Going Down) dies with more Lethal damage (the Dead condition, an overlay on its token) and falls Unconscious
+ * with more Nonlethal damage, whichever of Vigor and Resolve ran out first; equal, the GM chooses (a pick window). If it is healed it is back. v0.0.433 (the Bestiary audit): Unconscious and the
+ * GM's choice were missing (a Down NPC on more Nonlethal damage stayed up: it threatened, flanked and took its turns).
+ */
+const askingDown = new Set();
+export async function checkDead(actor, hurt = false) {
+  if (!game.user.isActiveGM || actor?.type !== "npc" || !statesAuto()) return;
+  const s = actor.system, down = !!s.atZero;
+  let want = null;
+  if (down) {
+    if (s.lethal > s.nonlethal) want = "dead";
+    else if (s.nonlethal > s.lethal) want = "unconscious";
+    else {
+      if (actor.statuses?.has("dead") || (actor.statuses?.has("unconscious") && !hurt) || askingDown.has(actor.uuid)) return;
+      askingDown.add(actor.uuid);
+      try {
+        const { pickOne } = await import("./pickwindow.mjs");
+        want = await pickOne({ title: `${actor.name}: Down`,
+          text: "Its Lethal and Nonlethal damage are equal. What happens to it?", note: "The GM chooses (Chapter 4, NPCs Going Down).", options: [{ k: "dead", l: "It dies" }, { k: "unconscious", l: "It falls Unconscious" }] });
+      } finally { askingDown.delete(actor.uuid); }
+      if (!want) return;
+    }
+  }
+  const hasDead = !!actor.statuses?.has("dead");
+  if ((want === "dead") !== hasDead) await actor.toggleStatusEffect("dead", { active: want === "dead", overlay: false });
+  if (want === "unconscious" && !actor.statuses?.has("unconscious")) await actor.toggleStatusEffect("unconscious", { active: true });
+}
+
 /** When the hour after which a Down and Unconscious creature wakes began (sleep.mjs onWorldTime). GM side. */
 const hourBegins = actor => actor.setFlag(F, "unconsciousAt", Number(game.time?.worldTime ?? 0));
 export function registerDownHooks() {

@@ -28,12 +28,16 @@ export function handStates(effects, { full = false, skip = "" } = {}) {
   const ids = new Set([...(effects ?? [])].filter(e => !e.disabled && e.id !== skip).flatMap(e => [...(e.statuses ?? [])]));
   return { bloodied: ids.has("bloodied"), strained: ids.has("strained"), down: ["dead", "dying", "shattered", "desperate"].some(k => ids.has(k)) || (full && ids.has("unconscious")) };
 }
-/** The setting changed: every creature is read again; switched on, Bloodied and Strained are set by the damage they have now (the active GM). */
+/** The setting changed: every creature is read again; switched on, Bloodied and Strained are set by the damage they have now, and an NPC of this scene
+ *  at 0 dies or falls Unconscious, as when its damage changes (down.mjs checkDead; the active GM). One with health left stays as it was marked. */
 async function statesChanged(now) {
   const actors = new Set([...(globalThis.game?.actors ?? []), ...(globalThis.canvas?.scene?.tokens ?? []).map(t => t.actor).filter(Boolean)]);
   for (const a of actors) { try { a.reset(); a.render(false); } catch (e) { /* not drawn */ } }
   try { for (const t of globalThis.canvas?.tokens?.placeables ?? []) t.renderFlags?.set?.({ refreshBars: true }); } catch (e) { /* no map */ }
-  if (now && game.user.isActiveGM) for (const a of actors) for (const k of ["bloodied", "strained"]) if (!!a.system?.[k] !== !!a.statuses?.has?.(k)) await a.toggleStatusEffect(k, { active: !!a.system?.[k] });
+  if (!now || !game.user.isActiveGM) return;
+  for (const a of actors) for (const k of ["bloodied", "strained"]) if (!!a.system?.[k] !== !!a.statuses?.has?.(k)) await a.toggleStatusEffect(k, { active: !!a.system?.[k] });
+  const here = new Set([...(globalThis.canvas?.scene?.tokens ?? [])].map(t => t.actor).filter(a => a?.type === "npc" && a.system?.atZero));   // not the sidebar's: it may ask, and what falls drops its weapons in the chat
+  if (here.size) { const { checkDead } = await import("./down.mjs"); for (const a of here) checkDead(a).catch(e => console.warn("twod12 | an NPC at 0", e)); }
 }
 
 /** The levels. set: the value of every switch. Full is each setting's own default (Lucas: it opens on Full, Skip unanswered Reactions off). */

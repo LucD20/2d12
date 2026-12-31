@@ -1,4 +1,4 @@
-// Shared by the tests of the first sign in window's switches (first-sign-in, conditions-by-hand, turns-by-hand, _npc-down-word): the world of _x-b.mjs, with what it leaves out
+// Shared by the tests of the first sign in window's switches (first-sign-in, conditions-by-hand, turns-by-hand, npc-down-word): the world of _x-b.mjs, with what it leaves out
 // of Foundry's settings: each registration is kept in game.settings.settings (a switch of autolevel.mjs counts only once it is registered, and the window reads its name and its
 // default there). Set before the system starts, so the system's own registrations are the ones kept.
 import { world } from "./_x-b.mjs";

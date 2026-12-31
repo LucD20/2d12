@@ -130,3 +130,10 @@ export function boxTyped(text, box, damage, pool, { nonlethal = false } = {}) {
 
 /** Pure (book, Going Down): is the Nonlethal damage equal to or higher than the full Grit (never the Grit left)? nonlethal, grit: the creature's numbers. */
 export const nonlethalFull = s => nn(s?.nonlethal) > 0 && nn(s?.nonlethal) >= nn(s?.grit);
+/** Pure (book, Chapter 4, NPCs Going Down): the word for an NPC that is Down, everywhere it is written: what it is marked as, else what its damage says.
+ *  An NPC never keeps fighting: it is Dying, Shattered or Desperate only where the states are set by hand and the GM set that. s: { lethal, nonlethal, handStates }. */
+export function npcDownWord(s, statuses = null) {
+  const mark = ["Dead", "Unconscious", ...(s?.handStates ? ["Dying", "Shattered", "Desperate"] : [])].find(w => statuses?.has?.(w.toLowerCase()));
+  const l = nn(s?.lethal), n = nn(s?.nonlethal);
+  return mark ?? (l > n ? "Dead" : n > l ? "Unconscious" : "Dead or Unconscious");
+}

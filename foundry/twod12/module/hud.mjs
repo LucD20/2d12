@@ -158,7 +158,7 @@ async function healthOf(actor) {
   const bars = s.isMinion ? [{ name: "Ticks", cls: "t", max: nn(s.ticksMax), left: nn(s.ticksLeft), nl: 0, ticks: true }] : [
     { shape: healthOfSys(s), key: actor.uuid }   // the trial of 2026-12-31: Vigor, Grit and Resolve in one frame (healthshape.mjs)
   ];
-  const statuses = actor.statuses ?? new Set(), dn = downState(s, statuses), t = healthTags(s);
+  const statuses = actor.statuses ?? new Set(), dn = downState(s, statuses, actor.type === "npc"), t = healthTags(s);
   const tag = dn.down ? { cls: "down", text: dn.state } : statuses.has?.("unconscious") ? { cls: "down", text: "Unconscious" } : t.bloodied && t.strained ? { cls: "hurt", text: "Bloodied, Strained" } : t.bloodied ? { cls: "hurt", text: "Bloodied" } : t.strained ? { cls: "hurt", text: "Strained" } : null;
   return { bars, tag, guard: nn(s.guard) };
 }
@@ -1317,11 +1317,10 @@ export function waitingFor(stx, userId, isGM = false) {
 }
 /** A soft two-note chime, made by the browser (no sound file), at Foundry's interface volume via the shared rollaudio AudioContext. */
 export function chime() {
-  import("./rollaudio.mjs").then(({ sharedAudioContext }) => {
+  import("./rollaudio.mjs").then(({ sharedAudioContext, interfaceVolume }) => {
     try {
       const ctx = sharedAudioContext(); if (!ctx) return;
-      let vol = 0.5; try { vol = Number(game.settings.get("core", "globalInterfaceVolume")) || 0.5; } catch (e) { vol = 0.5; }
-      if (vol <= 0) return;
+      const vol = interfaceVolume(); if (vol <= 0) return;
       // v0.0.392 (Lucas: "sounds too tech, we need some more medieval like"): a small bronze hand bell struck twice
       const t = ctx.currentTime, base = 392;
       const out = ctx.createGain(); out.gain.value = 0.16 * vol; out.connect(ctx.destination);

@@ -1,7 +1,7 @@
 // foundry/to-test.md, first-sign-in (v0.1.52): "The first sign in window".
 // Do: Load the world. Expect: The window opens by itself about 2 seconds after the world is ready, after any question about updating the sheets. The three loops play. The level picked fits your present settings.
 // Do: Switch AP off, then Movement off. Expect: The example at the right changes to that switch, on its Off side. "2 changed" shows above the list.
-// Do: Press Next, pick Classic, then play each sound. Expect: The whole interface turns Classic at once, and each Play button is heard.
+// Do: Press Next, pick Classic, then play each sound. Expect: The whole interface turns Classic at once, and each Play button is heard (none at Foundry's Interface volume 0).
 // Do: Press Finish and load the world again. Expect: It doesn't open. 2d12 Settings shows what you picked.
 // Do: In a fight, use an Action, then drag a token through an enemy's space. Expect: The Action takes no AP. The drag goes through and spends nothing: v150-by-hand.mjs.
 // The real window in the real elements, its real "ready" hook; the waits it asks for are counted, and run ten times faster. t801 has its texts, its pictures and who is asked what.
@@ -58,6 +58,8 @@ for (const key of ["heroSounds", "enemySounds", "combatSfx", "rxChime"]) { await
 fast(false); const sets = Object.keys(RF.SOUND_SETS), want = [...sets.map(s => `${s}/heroes`), ...sets.map(s => `${s}/enemies`), "hit", "chime"];
 check("there are 12 Play buttons, one a sound set and a side, the hit and the chime", rows.map(r => r.p).join() === want.join() && want.length === 12, rows.map(r => r.p));
 check("each lights up and sends sound out, though this browser's own sounds are off", rows.every(r => r.lit && r.n > 0), rows); K.setting("combatSfx", true);
+const { chime } = await K.mod("hud"), rings = async v => { await game.settings.set("core", "globalInterfaceVolume", v); heard.length = 0; chime(); await pause(60); return heard.length; }, loud = await rings(0.5), mute = await rings(0); await game.settings.set("core", "globalInterfaceVolume", 0.5);
+check("with Foundry's Interface volume at 0 the chime makes no sound", loud > 0 && mute === 0, { at50: loud, at0: mute });
 const files = sets.filter(s => s !== "steel").flatMap(s => RF.SIDES.flatMap(d => RF.RIFFS.map(n => `sounds/riffs/${s}/${d}/${n}.ogg`))), bad = files.filter(f => { try { return fs.readFileSync(new URL(`../../../${f}`, import.meta.url)).toString("latin1", 0, 4) !== "OggS"; } catch (e) { return true; } }); check(`the ${files.length} recorded sounds are there, and are Ogg files`, !bad.length, bad);
 
 // ---- 4: Finish, and the next load
