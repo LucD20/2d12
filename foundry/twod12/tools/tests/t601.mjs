@@ -24,4 +24,4 @@ console.log("the Fire Gate's button is three words:", p1.includes("{[HT: Turn]: 
 console.log("--- the chat and the start of the encounter");
 console.log("a settled Save card keeps its Effect lines with a button:", src("module/chatcards.mjs").includes('l.label === "Effect" && /data-twod12-inline/.test(l.html ?? "")'));
 console.log("the start list waits for the Mode picked:", src("module/encstart.mjs").includes("waitPick: true"), src("module/actions.mjs").includes("if (!picked) done(undefined)"));
-console.log("the discs sort above their own token:", src("module/tokenhalo.mjs").includes("(Number(mesh?.sort) || 0) + HALO_OVER"));
+console.log("a disc that lies on another token is one layer under the tokens (checklist/grit-disc-order.mjs runs it):", src("module/tokenhalo.mjs").includes("(mesh?.sortLayer ?? TOKENS_LAYER()) - UNDER"));

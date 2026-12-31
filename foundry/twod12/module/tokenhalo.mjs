@@ -2,7 +2,7 @@
 // scripts/features/effects-halo.js, which works on V14): the token's condition icons as round discs in a ring just outside its footprint (an
 // ellipse for a token that is not square; a second ring when the first is full). Each disc is two sprites, one shown at a time (v0.1.75, Lucas: "the
 // effects are still under the selection and stuff"): one over Foundry's frame, bars and target arrows (mapmark.mjs addOnTop), and one among the tokens'
-// pictures, for a disc that lies on another token (haloUp). The icons are the
+// pictures and under them all, for a disc that lies on another token (haloUp, haloUnder). The icons are the
 // ones Foundry already drew on the token (so only what this user may see), copied, and Foundry's are then hidden; its big "defeated" overlay stays.
 // The system's look: a dark disc with a bronze edge (UI_HEX bg / ruleGold), a condition drawn with its painted picture (icons/conditions/painted, v0.0.948; it was
 // the plain line), a condition's value in a small square on the disc. The setting "conditionDiscs" (client, on by default) switches to the
@@ -14,7 +14,7 @@ import { addOnTop, Z } from "./mapmark.mjs";
 import { shadowed } from "./rulequery.mjs";   // v0.0.781: a faint instance gets no disc
 
 const SIZE = 0.25, DISTANCE = 1;   // a disc a quarter of a square wide, its ring right outside the footprint
-const HALO_OVER = 0.5;            // v0.0.885 (Lucas, Ash Cult playtest: the discs drew over the tokens next to them): just above its own token (was 1e6, above every token)
+const UNDER = 1;                   // v0.0.885 (Lucas, Ash Cult playtest: the discs drew over the tokens next to them): the layer right under the tokens' own, over the tiles and drawings
 const BADGE = 96;                  // the disc's texture, in pixels
 const entries = new Map();         // token id -> { token, sprites, key }
 const badgeCache = new Map();      // texture uid | tint | value -> disc texture
@@ -57,11 +57,17 @@ export function haloLayout(count, { grid, width = 1, height = 1, size = SIZE, di
   return { r, points };
 }
 
-/** Pure: is a disc (centre x, y, radius r) drawn over Foundry's frame and bars? Always on a token in use (selected, hovered, targeted); else unless it
+/** Pure: does a disc (centre x, y, radius r) lie on a token's square { x, y, w, h }? */
+const liesOn = (x, y, r, o) => { const dx = x - Math.max(o.x, Math.min(x, o.x + o.w)), dy = y - Math.max(o.y, Math.min(y, o.y + o.h)); return dx * dx + dy * dy < r * r * 0.98; };
+/** Pure: is a disc drawn over Foundry's frame and bars? Always on a token in use (selected, hovered, targeted); else unless it
  *  lies on another token, whose picture it must not cover (v0.0.885). others: [{ x, y, w, h }], the other tokens' squares. */
 export function haloUp(x, y, r, others = [], inUse = false) {
-  return inUse || !others.some(o => { const dx = x - Math.max(o.x, Math.min(x, o.x + o.w)), dy = y - Math.max(o.y, Math.min(y, o.y + o.h)); return dx * dx + dy * dy < r * r * 0.98; });
+  return inUse || !others.some(o => liesOn(x, y, r, o));
 }
+const elevationOf = t => t.mesh?.elevation ?? t.document?.elevation ?? 0;
+/** Pure: the elevation of a disc among the pictures: the lowest of its own token's and of those it lies on. Foundry draws by elevation, then by layer, then by
+ *  `sort` (0 for every token a script makes, higher for one dropped later): there, and one layer lower, it is under all of them. */
+export const haloUnder = (x, y, r, own, others = []) => Math.min(own, ...others.filter(o => liesOn(x, y, r, o)).map(elevationOf));
 
 /** Where a texture was loaded from (PIXI 7's resource; a few fallbacks). */
 function srcOfTexture(tex) {
@@ -213,14 +219,14 @@ function place(entry) {
   const dw = doc.width ?? 1, dh = doc.height ?? 1;
   const cx = (token.x ?? doc.x) + (token.w ?? grid * dw) / 2;
   const cy = (token.y ?? doc.y) + (token.h ?? grid * dh) / 2;
-  const mesh = token.mesh, elevation = mesh?.elevation ?? doc.elevation ?? 0, alpha = doc.hidden ? 0.5 : 1;
+  const mesh = token.mesh, elevation = elevationOf(token), alpha = doc.hidden ? 0.5 : 1;
   const sortLayer = mesh?.sortLayer ?? "";
   const layoutKey = `${sprites.length}:${grid}:${dw}:${dh}`;
   // the tokens near enough for a disc to lie on them
   const w = token.w ?? grid * dw, h = token.h ?? grid * dh, near = grid * 2, others = [];
   if (show) for (const t of canvas.tokens?.placeables ?? []) if (t !== token && !t.isPreview && t.visible && Math.abs(t.x + t.w / 2 - cx) < (t.w + w) / 2 + near && Math.abs(t.y + t.h / 2 - cy) < (t.h + h) / 2 + near) others.push(t);
   const inUse = !!(token.controlled || token.hover || token.targeted?.size);
-  const posKey = `${show ? 1 : 0}:${cx}:${cy}:${elevation}:${alpha}:${sortLayer}:${Number(mesh?.sort) || 0}:${layoutKey}:${inUse ? 1 : 0}:${others.map(t => `${t.x},${t.y},${t.w},${t.h}`).join(";")}`;
+  const posKey = `${show ? 1 : 0}:${cx}:${cy}:${elevation}:${alpha}:${sortLayer}:${Number(mesh?.sort) || 0}:${layoutKey}:${inUse ? 1 : 0}:${others.map(t => `${t.x},${t.y},${t.w},${t.h},${elevationOf(t)}`).join(";")}`;
   if (entry.posKey === posKey) return;
   entry.posKey = posKey;
   if (!entry.layout || entry.layoutKey !== layoutKey) {
@@ -239,9 +245,9 @@ function place(entry) {
       if (d.width !== r * 2) { d.width = r * 2; d.height = r * 2; }
       d.alpha = alpha;
     }
-    if ("elevation" in s && s.elevation !== elevation) s.elevation = elevation;
-    if ("sortLayer" in s) s.sortLayer = mesh?.sortLayer ?? TOKENS_LAYER();
-    if ("sort" in s) { const want = (Number(mesh?.sort) || 0) + HALO_OVER; if (s.sort !== want) s.sort = want; }
+    if ("elevation" in s) { const want = haloUnder(x, y, r, elevation, others); if (s.elevation !== want) s.elevation = want; }
+    if ("sortLayer" in s) s.sortLayer = (mesh?.sortLayer ?? TOKENS_LAYER()) - UNDER;
+    if ("sort" in s) { const want = Number(mesh?.sort) || 0; if (s.sort !== want) s.sort = want; }
   });
 }
 const tick = () => { for (const entry of entries.values()) place(entry); };

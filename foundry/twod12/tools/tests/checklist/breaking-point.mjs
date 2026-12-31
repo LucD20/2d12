@@ -30,7 +30,7 @@ check("one line says it is a Breaking Point and offers Prone alone", lines().len
 check("Prone doesn't come by itself", !dur.statuses.has("prone"), [...dur.statuses]);
 check("the heart on his sheet is broken, the others whole", broken() === "v", broken());
 const msg = lines()[0], job = BH.jobsOf(msg)[0], prone = () => [...dur.effects].filter(e => e.statuses?.has("prone")).length;
-let given = 0; for (const h of ["createActiveEffect", "updateActiveEffect", "deleteActiveEffect"]) Hooks.on(h, e => { if (e.statuses?.has?.("prone")) given++; });
+let given = 0; Hooks.on("createActiveEffect", e => { if (e.statuses?.has?.("prone")) given++; });   // an update of it isn't a second giving
 await Promise.all([BH.giveJob(msg, job.id), BH.giveJob(msg, job.id)]); await BH.giveJob(msg, job.id); await B.pause(100);
 check("clicked twice at once, then again: Prone, once, given a single time", prone() === 1 && given === 1, [prone(), given]);
 BH.renderJobs(msg, said);
