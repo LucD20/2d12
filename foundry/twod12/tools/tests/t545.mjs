@@ -45,6 +45,8 @@ assert.ok(badA.summary().includes("Auto failed (2/3): b (missing); c (got 3, exp
 // 3. Capabilities & autoPlan against the live checklist.json
 const list = JSON.parse(read("checklist.json"));
 // v0.0.810: when every automated test has passed (none left on the list), a sample one with a recipe (armor-almain) is added to "Now"
+// (the whole list may be empty too, since the live runs of 2026-12-30: then the sample gets a run of its own)
+if (!list.groups.length) list.groups.push({ name: "Run 1: sample", items: [] });
 if (!A.autoPlan(list, {}).autoIds.length) { const g = list.groups.find(x => x.name === "Now") ?? list.groups[0];
   g.items.unshift({ id: "armor-almain", v: "v0.0.809", rev: 2, title: "Almain Rivet cancels the flank's Boon", do: "**Durgan (level 1)** wears the Almain Rivet.", expect: "Sample." }); }
 const plan0 = A.autoPlan(list, {});
