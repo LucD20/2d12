@@ -57,6 +57,7 @@ const SOUND = (() => {
   })();
   function context() {
     if (!ctx) {
+      try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) { /* older browser */ }   // iPhone: play with the ring switch on silent
       ctx = new (window.AudioContext || window.webkitAudioContext)();
       master = ctx.createGain(); master.gain.value = STATE.vol; master.connect(ctx.destination);
     }
