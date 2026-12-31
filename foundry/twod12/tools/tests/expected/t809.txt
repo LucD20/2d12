@@ -1,7 +1,7 @@
 ok   Modern, dark: Grit's own green, a plus on a coin left and on one about to be spent, none on a spent one
 ok   Modern, light: Grit's own green, a plus on a coin left and on one about to be spent, none on a spent one
 ok   Classic: Grit's painted green and the plus
-ok   Classic on the light sheet: a pale plus (v0.1.77, Lucas: "classic light still has the black +")
+ok   Classic on the light sheet: a pale plus (v0.1.78, Lucas: "classic light still has the black +")
 ok   the three pictures: Modern's in both themes, Classic's own
 ok   the sheet and the Rally window take the same pictures
 ok   the hover says what each heals (the words can leave a full line)

@@ -1,12 +1,12 @@
 import { openEffectSheet } from "./fxopen.mjs";
-import { boxesOf, healBoxes, BUCKET_KEYS } from "./healthboxes.mjs";
-import { esc, unset, deleteEffects } from "./util.mjs";
+import { boxesOf, healBoxes, BUCKET_KEYS, gritWith, gritLowered, exhaustedOut } from "./healthboxes.mjs";
+import { esc, deleteEffects } from "./util.mjs";
+import { exhaustedNowOf, isCardExhausted } from "./rulequery.mjs";
 import { sysLine } from "./sysmsg.mjs";   // v0.0.415
 // Sleep and Exhausted (see Resting and Exhausted in the rules), driven by the world clock (game.time.worldTime, in seconds).
 //   A Sleep renews Daily Actions and reduces Exhausted by 2; at most once every 16 hours. A Rest includes a Sleep.
 //   24 hours without a Sleep: Exhausted 1, +1 for every further 24 hours.
-//   Exhausted: Speed - value (minimum 1), - value on all Rolls, Mind Damage Threshold - 4 x value (see data.mjs and askRoll).
-//   With the Mind Damage Threshold at 0: a Mind Save, and again every 12 hours (the GM applies the result).
+//   Exhausted: Speed - value (minimum 1), as many Banes on all Rolls, full Grit - 3 x value (data.mjs, healthboxes.mjs). No full Grit left: Unconscious.
 const F = "twod12";
 const HOUR = 3600, DAY = 24 * HOUR;
 // v0.0.415 (pack CL): a sysLine (was a plain line)
@@ -21,13 +21,15 @@ export function hoursText(seconds) {
 }
 
 /** Is this effect the Exhausted condition? Recognized by its status, by our flag, or by its name ("Exhausted", "Exhausted 2"). */
-// v0.0.881: a card's Exhausted Condition (a value flag, no counter flag) is not the counter (data.mjs exhaustedNowOf reads both)
+// v0.0.881: a card's Exhausted Condition (a value flag, no counter flag) is not the counter (rulequery.mjs exhaustedNowOf reads both)
 export const isExhaustedFx = e => !!e && (e.getFlag?.(F, "counter") === "exhausted" || e.flags?.[F]?.counter === "exhausted" || ((!!e.statuses?.has?.("exhausted") || /^\s*Exhausted(\s+\d+)?\s*$/i.test(e.name ?? "")) && (e.getFlag?.(F, "value") ?? e.flags?.[F]?.value) == null));
 
 /** Set Exhausted to a value: the number on the creature, and an "Exhausted N" condition to show it. */
 export async function setExhausted(actor, n) {
   n = Math.max(0, Math.round(Number(n) || 0));
-  await actor.update({ "system.exhausted": n });
+  // the Grit it has left falls by as much, and Vigor and Resolve stay (healthboxes.mjs gritLowered): in the same write, so no state comes and goes
+  const s = actor.system ?? {}, dmg = s.isMinion || !s.damage ? s.damage : gritLowered(boxesOf(s), s.damage, gritWith(s.gritFull ?? s.grit, exhaustedNowOf(actor, n)));
+  await actor.update({ "system.exhausted": n, ...(dmg !== s.damage ? { "system.damage": dmg } : {}) });
   const fx = actor.effects.find(isExhaustedFx);
   if (!n) {
     if (fx) {
@@ -57,11 +59,11 @@ export async function setExhausted(actor, n) {
         showIcon: 2,
         flags: { [F]: { counter: "exhausted", value: n, baseName: "Exhausted", rules } },
         description:
-          "<p>Speed reduced by the value (minimum 1); the value as a penalty on all Rolls; Resolve reduced by 3 times the value. Each Sleep reduces it by 2.</p>"
+          "<p>Speed reduced by the value (minimum 1); the value as a penalty on all Rolls; the full Grit reduced by 3 times the value; with none left, Unconscious. Each Sleep reduces it by 2.</p>"
       }
     ]);
   }
-  await checkExhaustSave(actor, true);
+  await syncExhausted(actor);
   return n;
 }
 
@@ -80,7 +82,7 @@ async function endAtSleep(sleeper) {
 /** The effects of a completed Sleep (also part of a Rest): Daily Actions renewed, Exhausted - 2, what lasts until a Sleep ends, the clock restarts. */
 export async function sleepEffects(actor) {
   const before = Number(actor.system.exhausted ?? 0);
-  await actor.update({ [`flags.${F}.dailyUsed`]: [], [`flags.${F}.lastSleep`]: now(), [`flags.${F}.awakeDays`]: 0, ...unset(`flags.${F}.exhaustSaveAt`) });
+  await actor.update({ [`flags.${F}.dailyUsed`]: [], [`flags.${F}.lastSleep`]: now(), [`flags.${F}.awakeDays`]: 0 });
   const after = before ? await setExhausted(actor, before - 2) : 0;
   await endAtSleep(actor);
   return { before, after };
@@ -108,18 +110,24 @@ export async function completeSleep(actor, { force = false, ask = false } = {}) 
   return true;
 }
 
-/** With Exhausted and Resolve at 0: ask for a Mind Save now (or when it is due), then again every 12 hours. */
-async function checkExhaustSave(actor, changed = false) {
-  const s = actor.system;
-  if (!(s.exhausted > 0) || s.mdt > 0) { if (actor.getFlag(F, "exhaustSaveAt") != null) await actor.unsetFlag(F, "exhaustSaveAt"); return; }
-  const due = actor.getFlag(F, "exhaustSaveAt");
-  if (due != null && now() < due && !changed) return;
-  if (due != null && changed && now() < due) return;   // already asked; the next Save is on its timer
-  await actor.setFlag(F, "exhaustSaveAt", now() + 12 * HOUR);
-  await post(actor, `<b>${esc(actor.name)}</b> is Exhausted ${s.exhausted} and its Resolve is 0: it must make a <b>Mind Save</b> @Check[mind|label:Mind Save].<br>
-    <b>Tier 1:</b> Unconscious, and a Sleep starts; it can't wake up while its Resolve is 0.<br>
-    <b>Tier 2:</b> Exhausted +1, and this Save again in 12 hours.<br>
-    <b>Tier 3:</b> this Save again in 12 hours.`);
+/** Exhausted took all of its full Grit: it falls Unconscious (a Sleep starts), and is back once its full Grit is above 0 (book, Chapter 8). */
+export async function syncExhausted(actor) {
+  if (!["character", "npc"].includes(actor?.type)) return;
+  const out = exhaustedOut(actor.system), had = !!actor.getFlag(F, "exhaustedOut"), cold = !!actor.statuses?.has("unconscious");
+  if (out === had) return;
+  if (out) {
+    await actor.setFlag(F, "exhaustedOut", true);
+    if (!cold) await actor.toggleStatusEffect("unconscious", { active: true });
+    return void (await post(actor, `<b>${esc(actor.name)}</b> is Exhausted ${actor.system.exhaustedNow} and has no full Grit left: <b>Unconscious</b>, and a Sleep starts. They can't wake up until their full Grit is above 0.`));
+  }
+  await actor.unsetFlag(F, "exhaustedOut");
+  if (cold && !actor.system.atZero) { await actor.toggleStatusEffect("unconscious", { active: false }); await post(actor, `<b>${esc(actor.name)}</b> has Grit again and wakes up.`); }
+}
+/** A card's Exhausted came, went or changed its value: the Grit it had left falls by as much, Vigor and Resolve stay. was: the full Grit before it. */
+async function cardExhausted(actor, was) {
+  const s = actor.system ?? {}, d = gritLowered({ ...boxesOf(s), g: was }, s.damage, s.grit);
+  if (d !== s.damage) await actor.update({ "system.damage": d });
+  await syncExhausted(actor);
 }
 
 /** Is Exhaustion counted from the time awake? (A world setting; off lets the clock jump many days.) */
@@ -128,7 +136,7 @@ export const trackingExhaustion = () => { try { return !!game.settings.get(F, "t
 /** Turn the counting on or off. Turning it on starts every character's time awake from now. */
 export async function setTracking(on) {
   await game.settings.set(F, "trackExhaustion", !!on);
-  if (on) for (const actor of game.actors?.filter?.(a => a.type === "character") ?? []) await actor.update({ [`flags.${F}.lastSleep`]: now(), [`flags.${F}.awakeDays`]: 0, ...unset(`flags.${F}.exhaustSaveAt`) });
+  if (on) for (const actor of game.actors?.filter?.(a => a.type === "character") ?? []) await actor.update({ [`flags.${F}.lastSleep`]: now(), [`flags.${F}.awakeDays`]: 0 });
   await ChatMessage.create({ content: sysLine("fa-hourglass-half", `Exhaustion from time awake is now <b>${on ? "counted (everyone's time awake starts from now)" : "paused"}</b>.`) });   // v0.0.415: a sysLine
 }
 
@@ -206,7 +214,7 @@ export function wakeDamage(sys) {
 }
 /** The hour is over: it wakes. */
 export async function wakeUp(actor) {
-  if (!outCold(actor)) return;   // helped, or hit, while the question waited
+  if (!outCold(actor) || exhaustedOut(actor.system)) return;   // helped, or hit, while the question waited
   const r = wakeDamage(actor.system);
   await actor.update({ "system.damage": r.damage });
   // its damage below its Health Pool wakes it by itself (twod12.mjs registerDeadHooks): both at once, the second one finds no Effect to delete, and the line below went missing (the third live run)
@@ -214,7 +222,7 @@ export async function wakeUp(actor) {
   await post(actor, `<b>${esc(actor.name)}</b> wakes up after 1 hour, with 1 Health left (<b>${r.healed}</b> damage removed).`);
 }
 
-/** The world clock moved: count the days without a Sleep, the hour of a Down and Unconscious creature, and Mind Saves due. Active GM only. */
+/** The world clock moved: count the days without a Sleep, the hour of a Down and Unconscious creature. Active GM only. */
 async function onWorldTime(worldTime) {
   if (!game.user?.isActiveGM) return;
   for (const actor of game.actors?.filter?.(a => a.type === "character") ?? []) {
@@ -232,9 +240,8 @@ async function onWorldTime(worldTime) {
         const n = Number(actor.system.exhausted ?? 0) + (days - applied);
         await actor.setFlag(F, "awakeDays", days);
         await post(actor, `<b>${esc(actor.name)}</b> has gone ${hoursText(worldTime - last)} without a Sleep: <b>Exhausted ${n}</b>.`);
-        await setExhausted(actor, n);   // (this asks for the Mind Save if the threshold is now 0)
+        await setExhausted(actor, n);
       }
-      await checkExhaustSave(actor);
     } catch (e) { console.warn(`twod12 | clock check for ${actor.name}`, e); }
   }
 }
@@ -260,6 +267,15 @@ export function registerSleep() {
   Hooks.on("deleteActiveEffect", (e, opts, userId) => {
     const a = e.parent;
     if (userId !== game.user?.id || a?.type !== "character" || !isExhaustedFx(e) || !(Number(a.system.exhausted ?? 0) > 0)) return;
-    a.update({ "system.exhausted": 0 }).catch(() => {});
+    a.update({ "system.exhausted": 0 }).then(() => syncExhausted(a)).catch(() => {});
   });
+  // a card's Exhausted (on any creature): its full Grit before the change is read first, on the client that makes it
+  const card = e => !!e?.parent?.system && e.parent.documentName === "Actor" && isCardExhausted(e), was = (e, d, o) => { if (card(e)) o.twod12Grit = e.parent.system.grit; };
+  const after = (e, o, userId) => { if (userId === game.user?.id && Number.isFinite(o?.twod12Grit)) cardExhausted(e.parent, o.twod12Grit).catch(x => console.warn("twod12 | Exhausted", x)); };
+  Hooks.on("preCreateActiveEffect", was);
+  Hooks.on("preUpdateActiveEffect", was);
+  Hooks.on("preDeleteActiveEffect", (e, o) => was(e, null, o));
+  Hooks.on("createActiveEffect", after);
+  Hooks.on("updateActiveEffect", (e, d, o, userId) => after(e, o, userId));
+  Hooks.on("deleteActiveEffect", after);
 }

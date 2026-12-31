@@ -7,12 +7,12 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | 01-roll.md | Chapter 1: The Roll | core | Part I: Core Rules | 31.1 | 337 |
 | 02-turns.md | Chapter 2: Turns and Actions | core | Part I: Core Rules | 52.0 | 492 |
 | 03-movement.md | Chapter 3: Movement and the Environment | core | Part I: Core Rules | 75.2 | 716 |
-| 04-health.md | Chapter 4: Health | core | Part I: Core Rules | 19.3 | 287 |
+| 04-health.md | Chapter 4: Health | core | Part I: Core Rules | 19.2 | 285 |
 | 05-characters.md | Chapter 5: Characters | core | Part II: Characters | 9.7 | 125 |
 | 06-basic-actions.md | Chapter 6: Basic Actions | core | Part III: Reference | 0.9 | 74 |
 | 07-traits.md | Chapter 7: Traits | core | Part III: Reference | 10.9 | 159 |
-| 08-conditions.md | Chapter 8: Conditions | core | Part III: Reference | 16.0 | 170 |
-| 09-glossary.md | Chapter 9: Glossary | core | Part III: Reference | 54.1 | 317 |
+| 08-conditions.md | Chapter 8: Conditions | core | Part III: Reference | 15.7 | 162 |
+| 09-glossary.md | Chapter 9: Glossary | core | Part III: Reference | 54.2 | 317 |
 | 10-magic.md | Chapter 10: Magic | core | Part IV: Magic | 16.4 | 292 |
 | 11-folk.md | Folk | folk |  | 4.1 | 100 |
 | 12-paladin.md | Paladin | paladin |  | 2.0 | 77 |
@@ -191,20 +191,20 @@ Open (to be decided) boxes: 102: "Swimming, currents and holding your breath are
 - 79:   ### Dominant Damage
 - 90: ## Wounds and the Tables
 - 113: ## Rally Points
-- 131: ## Guard
-- 143:   ### Ignoring Guard
-- 153: ## Recovery
-- 157:   ### Sleep
-- 165:   ### Rest
-- 179:   ### Rough Rest
-- 193: ## Health States
-- 195:   ### Bloodied
-- 199:   ### Strained
-- 207:   ### Breaking Point
-- 215:   ### Desperate
-- 236:   ### Dying
-- 270:   ### Shattered
-- 274:   ### Unconscious
+- 129: ## Guard
+- 141:   ### Ignoring Guard
+- 151: ## Recovery
+- 155:   ### Sleep
+- 163:   ### Rest
+- 177:   ### Rough Rest
+- 191: ## Health States
+- 193:   ### Bloodied
+- 197:   ### Strained
+- 205:   ### Breaking Point
+- 213:   ### Desperate
+- 234:   ### Dying
+- 268:   ### Shattered
+- 272:   ### Unconscious
 
 Open (to be decided) boxes: 8: "Grit and the Breaking Point are on trial."; 110: "The entries of the Dying and Shattered Tables are placeholders."
 
@@ -278,21 +278,21 @@ Open (to be decided) boxes: 156: "The list of Tags (Profane, Metal, Beast, Undea
 - 18:   ### Deafened
 - 22:   ### Empowered
 - 29:   ### Exhausted
-- 49:   ### Grabbed
-- 79:   ### Half-Blinded
-- 83:   ### Hindered
-- 95:   ### Immobilized
-- 107:   ### Imperiled
-- 116:   ### Lingering
-- 126:   ### Pressed
-- 130:   ### Provoked
-- 134:   ### Prone
-- 143:   ### Quickened
-- 147:   ### Riled
-- 151:   ### Slowed
-- 157:   ### Staggered
-- 161:   ### Vulnerable
-- 167:   ### Winded
+- 41:   ### Grabbed
+- 71:   ### Half-Blinded
+- 75:   ### Hindered
+- 87:   ### Immobilized
+- 99:   ### Imperiled
+- 108:   ### Lingering
+- 118:   ### Pressed
+- 122:   ### Provoked
+- 126:   ### Prone
+- 135:   ### Quickened
+- 139:   ### Riled
+- 143:   ### Slowed
+- 149:   ### Staggered
+- 153:   ### Vulnerable
+- 159:   ### Winded
 
 Open (to be decided) boxes: 26: "How the die grows at later Stages is not written yet."
 

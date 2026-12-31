@@ -2,7 +2,7 @@
 
 Not found here? The finished sections (no open item, before 2026-12-06) were moved word for word to `archive/backlogs/foundry-backlog-to-2026-12-09.md` on 2026-12-09: grep in `archive/backlogs/`.
 
-Current version: **v0.1.73**. Tests: `node tools/tests/run.mjs` (736 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog); to v0.0.999, `archive/backlogs/changelog-to-v0.0.999.md`.
+Current version: **v0.1.77**. Tests: `node tools/tests/run.mjs` (739 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog); to v0.0.999, `archive/backlogs/changelog-to-v0.0.999.md`.
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
@@ -10,7 +10,7 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 
 - [x] **(v0.1.70: `atMoment` damage at `actionRoll`, `givesTo: "user"`, `1dE` in a rule's dice; `automation.mjs answerRoll`; n1059)** **Swing and a Miss' damage** ([R] 1dE Ps to the enemy that missed) by itself, after the Escalation's raise. A new target chosen on the attack's card takes neither back.
 - [x] **(v0.1.70: `@self.escalation`)** **Follow-Through** adds 1 + the Escalation.
-- [ ] **Tempest Strike's Power mode rolls against Ward** in Foundry; its card in the book prints Power vs. Armor Defense (found by the Ruler's catch-up, 2026-12-31). Foundry gives every [Split] Action's Power mode Ward (`cardmodel.mjs splitRoll`), and Rime Strike prints Ward too. Lucas decides: the card or Foundry. After the fix, take it out of `knownRolls` (`book/ruler/check/cards.json`).
+- [x] **(v0.1.73; t807)** **Tempest Strike's Power mode rolled against Ward**; its card prints Power vs. Armor Defense, found by the Ruler's catch-up (Lucas, 2026-12-31: "Armor, fix Foundry").
 - [ ] **[E] typed in a damage text** isn't read: no Action has one today. A rule writes `@self.escalation`.
 - [x] **(v0.1.68)** The Overcast limit is gone (`stretchCap`), Counter's reach included: the Surge left after the spell's cost.
 
@@ -27,7 +27,8 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 ## THE AUDIT OF PACK-LEVEL2-REVIEW (2026-12-31, four agents on v0.1.68)
 
 - [x] **(v0.1.73; t807, n1052)** Tempest Strike's Defense and a Power mode's Distance; Reactions without their Surge; a Setup movement that can't be made; an Effect after a movement in a Tier; an Effect's name on a Save; an NPC never breaks (Lucas).
-- [ ] **Undo and the Breaking Point:** undoing the damage leaves the "first time" used up (`breaking.mjs`). Waits for Lucas: without the once-an-encounter limit there is nothing to undo.
+- [x] **(v0.1.77; t812)** **Undo and the Breaking Point:** Undo, Adjust and Reset Turn give the "first time" back (`breaking.mjs breakingUndone`, `combat.mjs`).
+- [x] **(v0.1.77; t812, t74, breaking-point)** **Lucas, 2026-12-31:** Exhausted lowers the full Grit, and with none left the creature falls Unconscious by itself; the heart and the brain stay broken from the Breaking Point to the end of the encounter.
 - [ ] **The Health bars (Lucas has them):** `healthbar.mjs setPicture` counts a shared picture down twice when a token's bar changes, so after about 240 pictures one still shown can be destroyed; a dark window on a light interface shows the light theme's symbols (`primitives.css`, `.hs-dk`).
 - [ ] **Watch:** `system.firstOut` on an unlinked NPC (`states.mjs`, written in `preUpdateActor`): only a PC's Dying or Shattered reads it now.
 
@@ -38,7 +39,7 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [x] **(v0.1.62: `healthshape.mjs`; F1, no word in the bar)** **The Nonlethal fill on the bars; Grit keeps the anvil,** which breaks at 0. The token bars have no symbols (Lucas: "it is already small enough"). The crack misses the words.
 - [x] **(v0.1.72, thinner on tokens in v0.1.75: `healthshape.mjs`, `healthbar.mjs`; t803, grit-bars)** **Readable bars (Lucas, 2026-12-31: "B with G1"; `mockups/health-shapes/round6.html`):** no names, one style of number, each symbol in its own place, Grit green, thicker bars on tokens. Open: numbers on tokens while the pointer is on one (offered, not answered).
 - [x] **(v0.1.75: `healthshape.mjs`, `tokenhalo.mjs haloUp`, `mapmark.mjs Z.DISCS`; t808, grit-bars)** **On a token (Lucas, 2026-12-31):** no crack, a bronze line between Vigor and Resolve; the condition discs over Foundry's selection frame, bars and target arrows.
-- [x] **(v0.1.76, Classic's light coins v0.1.77: `tools/look/kit.mjs coin, flatCoin`, `--art-coin*`; t809, grit-heal)** **The Rally Points (Lucas, 2026-12-31):** coins in Grit's green with a plus, in both looks, on the sheet and in the Rally window.
+- [x] **(v0.1.76, Classic's light coins v0.1.78: `tools/look/kit.mjs coin, flatCoin`, `--art-coin*`; t809, grit-heal)** **The Rally Points (Lucas, 2026-12-31):** coins in Grit's green with a plus, in both looks, on the sheet and in the Rally window.
 - [ ] If the trial stays: the Breaking Point as a rule option (an Effects extension, asked first), so that Milanese Harness's "Becoming Bloodied doesn't knock you Prone" works by itself.
 - [ ] If the trial stays: remove what does nothing now, the option `spaceBlocksEnemies` (no enemy passes a Bloodied creature's space any more) and the old bars' CSS in `hud.css`; `escalation.mjs elitePhases` still speaks of the old states.
 

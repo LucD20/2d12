@@ -23,7 +23,7 @@ ok   used for Minions
 ok   a valued Condition with its hover text
 ok   the highest of the counter and the cards
 ok   the counter's own effect isn't counted twice
-ok   an NPC's Resolve and Speed read it
+ok   a PC's and an NPC's full Grit and Speed read it
 ok   a card's Exhausted ends with the encounter, the counter doesn't
 ok   an NPC's HUD click applies the Condition
 --- 6. The report and Move back

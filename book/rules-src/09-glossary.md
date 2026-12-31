@@ -98,7 +98,7 @@
 | [[Named Boons and Banes\|**Environment**]] | A named Boon or Bane from weather, ground or the surroundings, such as high winds or heavy rain. Up to 2. |
 | [[Escalation\|**Escalation**]] | A PC's adrenaline, a level from 1 to 6: 1 + the party's Momentum at the start of an encounter, +1 at the start of every round after the first, +1 once an encounter on a Critical, and once on your class's hook from level 2. A card that says Escalation N can be used only while it is at least N, and your Escalation die (dE) grows with it. |
 | [[Evade\|**Evade**]] | Movement that doesn't trigger Reactions, in one piece; not into Difficult Terrain; an ally's space counts as normal terrain. |
-| [[Exhausted\|**Exhausted**]] | A condition with a value: less Speed, Banes on all Rolls, a lower Resolve. |
+| [[Exhausted\|**Exhausted**]] | A condition with a value: less Speed, Banes on all Rolls, less full Grit. With none left, you fall Unconscious. |
 | [[Exploding Dice\|**Exploding**]] | A die that shows its highest face and is rolled again: a d12 of a Roll counts the 12 as 11; a damage die written with ! (1d6!) counts its highest face as one less; every weapon's die is one. |
 | [[Exploration Postures\|**Exploration Postures**]] | The focus a PC holds while moving through a risky place (Keep Watch, Search, Keep Low, Study, Cover / Guide or Prepare); one at a time, switched freely in fiction. |
 | [[Fading\|**Fading**]] | A duration for a condition with a value: it counts down like an effect of that many rounds, its value going down by 1 at each count; at 0 it ends (a trial rule). |

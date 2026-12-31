@@ -9,7 +9,7 @@ for (const g of ["dark", "light"]) {
   say(`Modern, ${g}: Grit's own green, a plus on a coin left and on one about to be spent, none on a spent one`, grit(g).some(c => modern(g, "on").includes(`fill="${c}"`)) && /M7 4V10M4 7H10/.test(modern(g, "on")) && /M7 4V10M4 7H10/.test(modern(g, "go")) && !/M7 4V10/.test(modern(g, "off")));
 }
 say("Classic: Grit's painted green and the plus", ["", "-2"].every(s => classic(s).includes("#4aa356") && /M8 5V11M5 8H11/.test(classic(s))) && grit("classic").includes("#4aa356") && !/M8 5V11/.test(classic("-seat") + classic("-seat-light")));
-say("Classic on the light sheet: a pale plus (v0.1.77, Lucas: \"classic light still has the black +\")", ["-light", "-2-light"].every(s => classic(s).includes('stroke="#fbf4e2"')) && /\.theme-light \{[^}]*coin-light\.svg[^}]*coin-2-light\.svg/.test(src("styles/look-classic-tokens.css")));
+say("Classic on the light sheet: a pale plus (v0.1.78, Lucas: \"classic light still has the black +\")", ["-light", "-2-light"].every(s => classic(s).includes('stroke="#fbf4e2"')) && /\.theme-light \{[^}]*coin-light\.svg[^}]*coin-2-light\.svg/.test(src("styles/look-classic-tokens.css")));
 const tok = src("styles/tokens.css"), cl = src("styles/look-classic-tokens.css"), names = ["--art-coin:", "--art-coin-go:", "--art-coin-seat:"];
 say("the three pictures: Modern's in both themes, Classic's own", names.every(n => tok.split(n).length === 3 && cl.includes(n)));
 const sheet = src("styles/actor-sheets.css"), win = src("styles/items-dialogs.css");

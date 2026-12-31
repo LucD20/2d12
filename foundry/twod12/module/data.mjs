@@ -1,11 +1,11 @@
-import { boxesOf, leftOf, statesOf, gritSplit, EXHAUSTED_RESOLVE } from "./healthboxes.mjs";   // the trial of 2026-12-31: Vigor, Grit, Resolve
+import { boxesOf, leftOf, statesOf, gritSplit, gritWith } from "./healthboxes.mjs";   // the trial of 2026-12-31: Vigor, Grit, Resolve
 import { statesAuto, handStates } from "./autolevel.mjs";   // v0.1.52
 import { areaWords } from "./linearea.mjs";
 import { TWOD12, migrateTags, stageOf, stageMod, rallyPointsOf } from "./config.mjs";
 import { classModifiers, classTrack } from "./modifiers.mjs";
 
 import { applySpeedMods } from "./speedmods.mjs";
-import { effectRules } from "./rulequery.mjs";   // v0.0.881: a card's Exhausted, by its rule
+import { exhaustedNowOf } from "./rulequery.mjs";   // v0.0.881: a card's Exhausted, by its rule
 import { applyAttrDeltas, attrMods } from "./attrmods.mjs";   // E2: Riled, Winded
 import { needChoices } from "./senseneeds.mjs";   // v0.0.682: a sense's needs, one list
 import { rankAp, rankReactionAp } from "./npcbudget.mjs";
@@ -24,17 +24,6 @@ const attrSet = () => new SetField(new StringField({ required: true, blank: fals
 /** Unified Details rules host fields: canonical rules[], stored flag, and auto-built hover text (v0.0.605, Pack 1). */
 const rulesFields = () => ({ rules: new ArrayField(new ObjectField()), autoHover: str() });
 
-/** v0.0.881 (Lucas, 2026-12-19: Exhausted "Condition for everyone"): the Exhausted value that applies: the highest of the Sleep counter
- *  (system.exhausted, a PC's) and the Exhausted Conditions a card gave (each with its own value and duration; book, Chapter 8: only the highest applies). */
-export function exhaustedNowOf(actor, counter = 0) {
-  let n = Math.max(0, Math.trunc(Number(counter)) || 0);
-  for (const e of actor?.effects ?? []) {
-    // the Condition's rule (coreBehavior exhaustedSleep), not its status (t498); the Sleep counter (sleep.mjs) is system.exhausted
-    if (e.disabled || e.flags?.twod12?.counter === "exhausted" || !effectRules(e).some(r => r.ruleType === "coreBehavior" && r.behavior === "exhaustedSleep")) continue;
-    n = Math.max(n, Math.trunc(Number(e.flags?.twod12?.value)) || 1);
-  }
-  return n;
-}
 export class CharacterData extends foundry.abstract.TypeDataModel {
   static defineSchema() {
     return {
@@ -126,11 +115,11 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
     }
     // the trial (2026-12-31; book, Chapter 4, Health Pool): a third of each, rounded down, moves into Grit, the last step
     this.healthFull = { vigor: this.bdt, resolve: mdtFull };
-    { const b = gritSplit(this.bdt, mdtFull); this.bdt = b.vigor; this.grit = b.grit; this.mdtFull = b.resolve; }
-    this.mdt = Math.max(0, this.mdtFull - EXHAUSTED_RESOLVE * (this.exhaustedNow ?? 0));
+    { const b = gritSplit(this.bdt, mdtFull); this.bdt = b.vigor; this.gritFull = b.grit; this.mdt = b.resolve; }
+    this.grit = gritWith(this.gritFull, this.exhaustedNow);
     deriveHealth(this);
 
-    this.rallyHeal = Math.ceil((this.bdt + this.mdtFull + this.grit) / 3);   // Rally Points use the Health Pool before Exhausted lowers Resolve; v0.0.583 (Lucas, 2026-11-30): a third (was a quarter)
+    this.rallyHeal = Math.ceil((this.bdt + this.mdt + this.grit) / 3);   // v0.0.583 (Lucas, 2026-11-30): a third (was a quarter)
     // v0.0.243 (pack R; book, Rally Points): the class's Rally value + 1 / 2 / 3 / 4 by Stage (v0.0.407: Stages 0 to 3).
     this.rallyMax = rallyPointsOf(csys?.rallyMod ?? 0, lv);
     this.rallyLeft = Math.max(0, this.rallyMax - this.rallyUsed);
@@ -346,11 +335,11 @@ export class NpcData extends CharacterData {
     // the Bestiary's rebuild (2026-11-25; book, Bestiary, Ticks): a Minion's ticks are its Health Pool (its damage record counts the ticks it
     // lost); with 1 tick left it counts as Bloodied or Strained by the pools of the damage that left it there (tickBy)
     this.isMinion = rank === "minion" && !(this.parent?.flags?.twod12?.object);   // a placed object (the Ice Pillar) keeps its Health
-    // v0.0.881 (Exhausted for every creature; book, Chapter 8): Resolve lower by 3 times the value (no floor), Speed lower by the value
+    // v0.0.881 (Exhausted for every creature; book, Chapter 8): the full Grit lower by 3 times the value, Speed lower by the value
     this.exhaustedNow = exhaustedNowOf(this.parent, this.exhausted);
     // the trial (2026-12-31): a third of each goes into Grit, as a PC's; the typed Vigor and Resolve are the numbers before that step
-    if (!this.isMinion) { this.healthFull = { vigor: this.bdt, resolve: this.mdt }; const b = gritSplit(this.bdt, this.mdt); this.bdt = b.vigor; this.mdt = b.resolve; this.grit = b.grit; this.mdtFull = b.resolve; }
-    if (this.exhaustedNow) this.mdt = Math.max(0, this.mdt - EXHAUSTED_RESOLVE * this.exhaustedNow);
+    if (!this.isMinion) { this.healthFull = { vigor: this.bdt, resolve: this.mdt }; const b = gritSplit(this.bdt, this.mdt); this.bdt = b.vigor; this.mdt = b.resolve; this.grit = b.grit; }
+    if (this.exhaustedNow) { this.gritFull = this.grit; this.grit = gritWith(this.gritFull, this.exhaustedNow); }
     if (this.isMinion) { this.bdt = Math.max(1, Math.trunc(Number(this.ticks)) || MINION_TICKS); this.mdt = 0; }
     deriveHealth(this);
     if (this.isMinion) {

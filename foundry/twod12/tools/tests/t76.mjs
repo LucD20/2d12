@@ -3,7 +3,7 @@ import { fileURLToPath as rootPath } from "node:url"; const ROOTURL = new URL(".
 // The World Clock window and bar, the Exhaustion toggle, and clicking the Exhausted condition.
 const hooks = {}, chat = [], settings = { trackExhaustion: true };
 globalThis.Combat = class {}; globalThis.CONFIG = { time: {} };
-globalThis.Hooks = { on: (h, f) => (hooks[h] = f), once() {} };
+globalThis.Hooks = { on: (h, f) => { const was = hooks[h]; hooks[h] = was ? (...a) => { was(...a); f(...a); } : f; }, once() {} };
 globalThis.ChatMessage = { create: async m => chat.push(m.content.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim()), getSpeaker: () => ({}) };
 globalThis.foundry = { applications: { api: { DialogV2: {}, ApplicationV2: class {} }, ux: { TextEditor: { implementation: { enrichHTML: async h => h } } } }, utils: { deepClone: o => JSON.parse(JSON.stringify(o)) } };
 globalThis.game = { settings: { get: (s, k) => settings[k] ?? true, register() {}, set: async (s, k, v) => { settings[k] = v; } }, time: { worldTime: 0, async advance(s) { this.worldTime += s; hooks.updateWorldTime?.(this.worldTime); } }, user: { isActiveGM: true, isGM: true, id: "u1" }, i18n: { localize: s => s } };

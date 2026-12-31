@@ -68,7 +68,7 @@
   "Basic Attack": [[], []]
  },
  "knownErrors": {},
- "knownRolls": {"Tempest Strike": "Power mode: the card prints Power vs. Armor Defense, and Foundry rolls a [Split] Action's Power mode against Ward (foundry-backlog.md, 2026-12-31). Both Defenses are 13 here, so its price is the same."},
+ "knownRolls": {},
  "bookOnly": ["Fundamentals"],
  "foundryOnly": ["Master of One", "Jack of Trades", "Weaponmaster's Basic Attack", "Gate Spells", "Single Gate (Earth)", "Single Gate (Fire)", "Hearth's Warmth"]
 }

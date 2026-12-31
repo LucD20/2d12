@@ -16,7 +16,7 @@ level 4 (Stage 1): Vigor 22 Resolve 12 Pool 50 | Rally Points 8 (6 + Stage), eac
 level 5 (Stage 1): Vigor 22 Resolve 12 Pool 50 | Rally Points 8 (6 + Stage), each heals 17 | Weapon Modifier 3 | AP a turn 4
 level 8 (Stage 2): Vigor 22 Resolve 12 Pool 50 | Rally Points 9 (6 + Stage), each heals 17 | Weapon Modifier 3 | AP a turn 4
 high on Resolve: Vigor 12 Resolve 22 | healthLine: {"highSide":"resolve","bonusHighSide":"resolve","moved":0}
-Exhausted 2 lowers Resolve by 6: Resolve 6 (Rally heal still 17)
+Exhausted 2 lowers Grit by 6, and a Rally Point heals a third of what is left: Grit 10 of 16, Resolve 12, Rally heal 15
 an old class (multipliers, no high value) keeps the old formula until updated: Vigor 15 Resolve 11 | flagged old: true
 --- wiring: no Health line on the sheet (Lucas, after v0.0.245: chosen in the class and Folk windows): false | the class and folk sheets: true | the class window: true
 the Stage step of the Modifiers: [0, 0, 1]: [0,0,0,1] | Attributes out of Health: true

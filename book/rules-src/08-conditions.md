@@ -32,19 +32,11 @@ Exhausted always has a value, such as **Exhausted 2**. While you are Exhausted:
 
 - Your Speed is reduced by the value (to a minimum of 1).
 - All your [[Rolls]] take as many **Banes** as the value.
-- Your Resolve is reduced by 3 times the value.
+- Your full [[Health Pool|Grit]], and the Grit you have left, are reduced by 3 times the value (to a minimum of 0). Both come back by as much when the value goes down.
 
-A lower Resolve lowers your Health Pool, but not your Rally Points: they use your Health Pool as if you weren't Exhausted. Your Grit doesn't change, and the [[Health Pool|floor]] of a third doesn't apply. A Resolve lowered to 0 this way makes you [[Strained]], with no [[Breaking Point]].
+**If this would lower your full Grit to 0 or less,** you fall [[Unconscious]] and start a [[Sleep]]. You can't wake up until your full Grit is above 0 again.
 
-Completing a [[Sleep]] lowers the value by 2.
-
-If your Resolve reaches 0, you must make a **Mind Save DC 13**. Resolve cannot go below 0.
-
-| Tier | Result |
-|---|---|
-| **Tier 1** | You fall Unconscious and start a [[Sleep]]. You can't wake up while your Resolve is 0. |
-| **Tier 2** | Your Exhausted value increases by 1, and you must make this Save again in 12 hours. |
-| **Tier 3** | You must make this Save again in 12 hours. |
+Completing a [[Sleep]] lowers the value by 2, and then you heal.
 
 ### Grabbed
 

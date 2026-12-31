@@ -1944,7 +1944,6 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <p>Each character begins with <span class="kw-rally">Rally Points</span> equal to <strong>your class's Rally value + 1</strong>, and 1 more at each <a class="xref" href="#stages">Stage</a> after Stage 0 (Rally + 2 at Stage 1, + 3 at Stage 2, + 4 at Stage 3).</p>
 <p>When a <span class="kw-rally">Rally Point</span> is used, normally with Steel Yourself, the target heals <strong>⌈their Health Pool ÷ 3⌉</strong>.</p>
 <p><strong>Heal.</strong> When a creature <strong>heals</strong> a number, they get back that much Health: first any damage past 0, then <strong>Grit</strong>, up to its full value, then Vigor and Resolve, split as the creature chooses. If some of the Health they had lost was Nonlethal damage, they choose how much of the healing removes it. A heal to several creatures is rolled once: each of them heals that much.</p>
-<p>If you are <a class="xref" href="#exhausted">Exhausted</a>, use your Health Pool as if you weren't: Exhausted doesn't lower your <span class="kw-rally">Rally Points</span> or the damage each one removes.</p>
 <p>While <strong><span class="kw-neg">Down</span></strong> or <strong>Unconscious</strong>, you can't use Steel Yourself. Other Actions can still let you use <span class="kw-rally">Rally Points</span>.</p>
 <p>Completing a <a class="xref" href="#sleep">Sleep</a> removes all of your Nonlethal damage: heal that much.</p>
 <p>Only a <a class="xref" href="#rest">Rest</a> or a <a class="xref" href="#rough-rest">rough Rest</a> restores <span class="kw-rally">Rally Points</span>: a Rest all of them, a rough Rest up to half your maximum. A Sleep alone does not, and a new encounter does not.</p>
@@ -1967,7 +1966,7 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <h3 id="sleep">Sleep</h3>
 <p><strong>Sleep</strong> is 8 hours of non-strenuous activity, such as sleeping or keeping a quiet watch. While you are actually asleep you are <a class="xref" href="#unconscious">Unconscious</a>: you sense nothing, and whoever keeps watch is the one who notices an ambush. You can complete a Sleep at most once every 16 hours. Completing a Sleep <strong>removes all of your Nonlethal damage</strong> and lets you use your Daily Actions again.</p>
 <p>If you go 24 hours without completing a Sleep, you are <strong><a class="xref" href="#exhausted">Exhausted</a> 1</strong>. The value increases by 1 for every further 24 hours without one.</p>
-<p>Completing a Sleep reduces your Exhausted value by 2.</p>
+<p>Completing a Sleep first reduces your Exhausted value by 2, and then you heal.</p>
 <h3 id="rest">Rest</h3>
 <p>To complete a <strong>Rest</strong>, a character spends a day (24 hours) resting in a safe place. A Rest includes a <a class="xref" href="#sleep">Sleep</a>.</p>
 <p>A <strong>safe place</strong> is a place where you are sure you can rest safely, such as a town; the wilderness, where a beast could show up at any moment, is not one. The GM decides.</p>
@@ -2015,7 +2014,7 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <p>The first time in an encounter that you become Bloodied, your body gives way: you fall <strong><a class="xref" href="#prone">Prone</a></strong>. The first time in an encounter that you become Strained, your mind slips: you are <strong><a class="xref" href="#dazed">Dazed</a> 1</strong>.</p>
 <ul>
 <li>It happens once the whole Action that dealt the damage is resolved.</li>
-<li>It doesn't happen if that damage took you <span class="kw-neg">Down</span>, if you dealt it to yourself, or if you are a <a class="xref" href="bestiary.html#minions">Minion</a>.</li>
+<li>It doesn't happen if that damage took you <span class="kw-neg">Down</span>, if you dealt it to yourself, or if you are a <a class="xref" href="bestiary.html#minions">Minion</a>. That time doesn't count as your first.</li>
 <li>If one Action makes you both, both happen.</li>
 </ul>
 <h3 id="desperate">Desperate</h3>
@@ -2424,33 +2423,10 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <ul>
 <li>Your Speed is reduced by the value (to a minimum of 1).</li>
 <li>All your <a class="xref" href="#rolls">Rolls</a> take as many <strong><span class="kw-bane">Banes</span></strong> as the value.</li>
-<li>Your Resolve is reduced by 3 times the value.</li>
+<li>Your full <a class="xref" href="#health-pool">Grit</a>, and the Grit you have left, are reduced by 3 times the value (to a minimum of 0). Both come back by as much when the value goes down.</li>
 </ul>
-<p>A lower Resolve lowers your Health Pool, but not your <span class="kw-rally">Rally Points</span>: they use your Health Pool as if you weren't Exhausted. Your Grit doesn't change, and the <a class="xref" href="#health-pool">floor</a> of a third doesn't apply. A Resolve lowered to 0 this way makes you <a class="xref" href="#strained">Strained</a>, with no <a class="xref" href="#breaking-point">Breaking Point</a>.</p>
-<p>Completing a <a class="xref" href="#sleep">Sleep</a> lowers the value by 2.</p>
-<p>If your Resolve reaches 0, you must make a <strong><span class="at-mind">Mind</span> Save DC 13</strong>. Resolve cannot go below 0.</p>
-<div class="tablewrap"><table>
-<thead>
-<tr>
-<th>Tier</th>
-<th>Result</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>Tier 1</strong></td>
-<td>You fall Unconscious and start a <a class="xref" href="#sleep">Sleep</a>. You can't wake up while your Resolve is 0.</td>
-</tr>
-<tr>
-<td><strong>Tier 2</strong></td>
-<td>Your Exhausted value increases by 1, and you must make this Save again in 12 hours.</td>
-</tr>
-<tr>
-<td><strong>Tier 3</strong></td>
-<td>You must make this Save again in 12 hours.</td>
-</tr>
-</tbody>
-</table></div>
+<p><strong>If this would lower your full Grit to 0 or less,</strong> you fall <a class="xref" href="#unconscious">Unconscious</a> and start a <a class="xref" href="#sleep">Sleep</a>. You can't wake up until your full Grit is above 0 again.</p>
+<p>Completing a <a class="xref" href="#sleep">Sleep</a> lowers the value by 2, and then you heal.</p>
 <h3 id="grabbed">Grabbed</h3>
 <p>A creature holds you, within their Reach: you are <a class="xref" href="#immobilized">Immobilized</a> and <a class="xref" href="#vulnerable"><span class="kw-neg">Vulnerable</span></a> 1. The holder's own <a class="xref" href="#forced-movement">Forced Movement</a> or <a class="xref" href="#reposition">Reposition</a> of you ignores your Immobilized (with several holders, see Pulling below); any other creature's needs a roll that beats the <a class="xref" href="#action-dc">Action DC</a> of the Action that grabbed you, as for any Immobilized creature. Grabbed ends when the holder lets go (no Action), when you are no longer within the holder's Reach (an ally's Shove can free you this way), or when you <a class="xref" href="#card-break-free">Break Free</a> (or an ally frees you with it). The Immobilized and the <span class="kw-neg">Vulnerable 1</span> that Grabbed gives end with it; while held, a higher <span class="kw-neg">Vulnerable</span> from another effect applies instead (see <a class="xref" href="#stacking">Stacking</a>). The holder can't use the hand or limb that holds you for anything else.</p>
 <p><strong>Several holders.</strong> More than one creature can hold you at the same time, and each hold is separate. When one holder lets go, or you leave that holder's Reach, only that hold ends. One Break Free ends every hold. It is rolled against the highest of their Action DCs, with <span class="kw-bane">2 Banes</span> for each holder beyond the first, whoever makes the roll. Only creatures that hold you count: something else that Immobilizes you adds no <span class="kw-bane">Banes</span>. Your <span class="kw-neg">Vulnerable</span> is still 1. A creature that grabs you again while holding you renews its hold: it doesn't hold you twice.</p>
@@ -2919,7 +2895,7 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 </tr>
 <tr>
 <td><a class="xref" href="#exhausted"><strong>Exhausted</strong></a></td>
-<td>A condition with a value: less Speed, <span class="kw-bane">Banes</span> on all Rolls, a lower Resolve.</td>
+<td>A condition with a value: less Speed, <span class="kw-bane">Banes</span> on all Rolls, less full Grit. With none left, you fall Unconscious.</td>
 </tr>
 <tr>
 <td><a class="xref" href="#exploding-dice"><strong>Exploding</strong></a></td>
