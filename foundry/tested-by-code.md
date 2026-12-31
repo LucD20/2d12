@@ -1743,3 +1743,12 @@ Do: Attack the orc with Thaugrim, from the player's screen, until a Tier 1.
 Expect: The orc's Escalation goes up by 1, once in the fight.
 Do: Use Cinder Stride from the other player's screen.
 Expect: The Trail is on the map for everyone.
+
+### v150-by-hand · v0.1.50 · AP, movement and Reactions by hand
+Setup: **Aveline (level 1)** and an **Orc Warrior** in a fight, on the Orc's turn.
+Do: Switch AP off, then use an Action and a Reaction.
+Expect: Nothing is taken and nothing is asked. The + and the − still work.
+Do: Switch Movement off and drag past an enemy, twice the Speed.
+Expect: The token goes; no AP and no squares are spent. An Evade's squares are still counted.
+Do: Switch Offer Reactions off, then set off Push Through.
+Expect: Nobody is offered a Reaction.

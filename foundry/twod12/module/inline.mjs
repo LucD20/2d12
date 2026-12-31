@@ -1393,6 +1393,7 @@ export async function dropChip(kind, cfg, tokenDoc, message = null) {
   // v0.0.421 (the audit): through handleInline, which works out the formula options (value:pow, rounds:stage...)
   if (kind === "Condition") return handleInline("Condition", { ...cfg, crit: false, to: "" }, { targets, message });
   if (kind === "Effect") return handleInline("Effect", { ...cfg, who: "targets" }, { targets, message });
+  if (kind === "Boon") return handleInline("Boon", { ...cfg, self: false }, { targets, message });   // v0.1.52
 }
 /** Pure (v0.0.421, the audit): the conditions a Tier's text gives by itself: its @Condition chips, but not one written after a movement ("Slid 1,
  *  then Grabbed": it waits for that movement, a button to click after it, or the movement would meet the condition's Immobilized). */

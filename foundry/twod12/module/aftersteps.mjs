@@ -121,6 +121,7 @@ export const formulaWords = f => String(f ?? "").replace(/\s+/g, "").replace(/\b
 export function stepWho(st) {
   const area = optGet(st, "area"), near = optGet(st, "near"), who = low(optGet(st, "who")), side = low(optGet(st, "side"));
   if (st.kind === "Move") return yes(optGet(st, "pick")) ? `the others in ${area ? `a ${area} Emanation around the target` : "the area"}, one by one` : side ? `the ${side} among the targets` : "the target";
+  if (st.kind === "Boon") return yes(optGet(st, "self")) || low(optGet(st, "vs")) === "target" ? "you" : "the target";   // v0.1.52
   if (["Guard", "Heal"].includes(st.kind)) {
     const where = area ? ` in a ${area} Emanation around the target` : near ? ` within ${near} squares` : "";
     if (who === "pick") return `you or one ally${where}`;
@@ -145,6 +146,7 @@ export function stepLabel(st, isSave = false) {
   if (st.kind === "Guard") return `Guard ${formulaWords(st.head)}`;
   if (st.kind === "Heal") return `Heal ${formulaWords(st.head)}`;
   if (st.kind === "Effect") return st.label || "An Effect";
+  if (st.kind === "Boon") { const n = Number(st.head) || 1, bb = optGet(st, "bb"); return `${Math.abs(n)} ${n < 0 ? "Bane" : "Boon"}${Math.abs(n) === 1 ? "" : "s"}${bb ? ` (${cap(low(bb))})` : ""}`; }
   if (st.kind === "EndEffect") return low(st.head) === "any" ? "End an Effect" : "End an Effect (EoT or 1 round)";
   if (st.kind === "Pause") return `Pause: ${st.head}`;
   return `${st.kind} ${st.head}`;
@@ -165,7 +167,10 @@ export function stepSentence(st, isSave = false) {
   else if (st.kind === "Guard") what = `${who} gain${plural || who.startsWith("you") ? "" : "s"} Guard ${formulaWords(st.head)}`;
   else if (st.kind === "Heal") what = `${who} heal${plural || who.startsWith("you") ? "" : "s"} ${formulaWords(st.head)}`;
   else if (st.kind === "Effect") what = `${who} gain${plural ? "" : "s"} ${st.label || "the Effect"}`;
-  else if (st.kind === "EndEffect") what = `${who} end${plural ? "" : "s"} ${low(st.head) === "any" ? "one effect on them" : "one effect that lasts until the end of a turn or 1 round"}`;
+  else if (st.kind === "Boon") {
+    const tr = optGet(st, "traits") || optGet(st, "trait"), on = low(optGet(st, "next")) === "save" ? "Save" : tr ? `[${tr.split(",").map(t => cap(t.trim())).join(", ")}] Action` : "roll";
+    what = `${who} gain${who === "you" ? "" : "s"} ${stepLabel(st)} on ${who === "you" ? "your" : "their"} next ${on}${low(optGet(st, "vs")) === "target" ? " against the target" : ""}`;
+  } else if (st.kind === "EndEffect") what = `${who} end${plural ? "" : "s"} ${low(st.head) === "any" ? "one effect on them" : "one effect that lasts until the end of a turn or 1 round"}`;
   else if (st.kind === "Pause") what = `the chain stops; the rest waits for the "${st.head}" button`;
   else what = `${st.kind} ${st.head}`;
   return `${when}: ${what}.`;

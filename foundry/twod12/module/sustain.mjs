@@ -94,7 +94,7 @@ export async function sustainClick(actor, name, what) {
   if (what === "end") return send({ uuids, end: true, name: g.name, who: actor.name });
   if (g.cast || g.paid || C.getAP(cb) < g.ap) return;
   if (!(await send({ uuids, key }))) return;   // no GM to write it: nothing is paid
-  await C.setAP(cb, C.getAP(cb) - g.ap, `${g.name}: held 1 more round`, { kind: "spend" });
+  await C.setAP(cb, C.getAP(cb) - g.ap, `${g.name}: held 1 more round`, { kind: "spend", pay: true });
 }
 async function send(data) {
   if (game.user.isGM) { await write(data); return true; }
@@ -131,7 +131,7 @@ export async function askSustain(ended, due, steps, prior, apply) {
       if (ap >= g.ap && mine.some(x => x.step === "end")) await ChatMessage.create({ content: sysLine("fa-hand", `<b>${esc(g.name)}</b> ends (<b>${esc(ended.name)}</b> no longer holds it).`) });
       continue;
     }
-    await C.setAP(ended, C.getAP(ended) - g.ap, `${g.name}: held 1 more round`, { kind: "spend" });
+    await C.setAP(ended, C.getAP(ended) - g.ap, `${g.name}: held 1 more round`, { kind: "spend", pay: true });
     const key = sustainKey(prior.round, ended.id);
     for (const d of g.docs) {
       const counted = mine.find(x => x.doc === d);

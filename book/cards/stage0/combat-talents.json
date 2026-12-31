@@ -346,7 +346,7 @@
       },
       {
        "label": "Tier 3",
-       "text": "[V] 2d8! + [Mod] El."
+       "text": "[V] 1d10! + 1d6! + [Mod] El."
       }
      ]
     }

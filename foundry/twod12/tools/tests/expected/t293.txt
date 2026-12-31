@@ -27,7 +27,7 @@ its Ends read: Lasts until the end of their turn, or until they leave their squa
 the Requirement is the one Foundry checks (hooks.mjs needsStayed): true
 leaving the square ends it (hooks.mjs), not a still movement: true
 --- Rime Strike
-traits: divine,melee,split,strike | modes: weapon weapon T2 [["W","Co"],["Mod","Co"]] | power reach T2 [["2d6!","Co"]]
+traits: divine,melee,split,strike | modes: weapon weapon T2 [["W","Co"],["Mod","Co"]] | power reach T2 [["1d8!","Co"],["1d4!","Co"]]
 the chain: @Place[Compendium.twod12.npcs.Actor.hjLV2tR1thpOOASR|adjacent:yes|one:yes|eoe:yes|defense:action|tier:2]{Ice Pillar}
 [W] with a type: tokens 1WBCo,ModBCo | read back: [[true,"Co"]] | plain [W] keeps none: true
 the card's lines: Ice Pillar | # Weapon mode | Attack | Tier 1 | Tier 2 | Tier 3 | # Power mode | Attack | Tier 1 | Tier 2 | Tier 3 | rolls: Arms vs. Armor Defense / Power vs. Ward Defense

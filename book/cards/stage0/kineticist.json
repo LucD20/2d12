@@ -179,11 +179,11 @@
      "body": [
       {
        "label": "Tier 1",
-       "text": "[V] 2d8! Fi."
+       "text": "[V] 1d12! + 1d4! Fi."
       },
       {
        "label": "Tier 2",
-       "text": "[V] 2d6! Fi."
+       "text": "[V] 1d8! + 1d4! Fi."
       },
       {
        "label": "Tier 3",

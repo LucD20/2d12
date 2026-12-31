@@ -144,7 +144,7 @@ export async function applyBoonEffect(actor, cfg, origin) {
   const save = cfg.next === "save", what = save ? "Save" : traits.length ? traits.map(t => TWOD12.traits[t] ?? t).join(" ") : "Roll", card = origin?.cause?.actionName ?? "";
   const bb = bbKey(cfg.bb);   // v0.0.301 (PACK BB): a named one; v0.0.780: "1 Bane (Pressure)", the name after the amount
   const given = cfg.name && !/\d\s+(?:boon|bane)/i.test(cfg.name) ? cfg.name : "";   // v0.1.52: the button's "gains 1 Boon" is no name: its card's ("Feint (Boon)")
-  const name = given || (card && `${card} (${n < 0 ? "Bane" : "Boon"})`) || cfg.name || `${bbAmount(Math.abs(n), bb, n < 0 ? "Bane" : "Boon")} on the next ${what}`;
+  const name = given || (card && `${card} (${n < 0 ? "Bane" : "Boon"}) ${Math.abs(n)}`) || cfg.name || `${bbAmount(Math.abs(n), bb, n < 0 ? "Bane" : "Boon")} on the next ${what}`;
   const d = Number(cfg.rounds) > 0 ? { until: "rounds", rounds: Number(cfg.rounds) + (Number(origin?.extraRounds) || 0) } : { until: "endOfTurn", rounds: 1 };
   const own = combatantOf(actor);
   // v0.0.750 (stage 5): the new shapes (a `when` of its traits; Ends: theyRoll, their next roll of any kind, or theyUseAction with its traits)

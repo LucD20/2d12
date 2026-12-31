@@ -22,7 +22,9 @@ export const SETTINGS_GROUPS = [
     defaultOpen: true,
     keys: [
       "autoApplyDamage",
-      "enforceHands"
+      "enforceHands",
+      "autoAp",
+      "autoMovement"
     ]
   },
   {
@@ -35,6 +37,7 @@ export const SETTINGS_GROUPS = [
     keys: [
       "initPlayersOpen",
       "initNpcsForPlayers",
+      "offerReactions",
       "reactionTimerOn",
       "reactionTimer",
       "rxNobodyLine",

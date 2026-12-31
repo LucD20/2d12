@@ -165,7 +165,7 @@
     },
     {
      "label": "Tier 1",
-     "text": "[V] 2d4! Fi."
+     "text": "[V] 2 + 1d6! Fi."
     },
     {
      "label": "Tier 2",
@@ -350,7 +350,7 @@
     },
     {
      "label": "Tier 3",
-     "text": "[V] 2d6! + [Mod] Co."
+     "text": "[V] 1 + 1d12! + [Mod] Co."
     },
     {
      "label": "Critical",
@@ -369,7 +369,7 @@
     "stretches": [
      {
       "surge": 1,
-      "text": "the shards deal [V] 1d10! Co instead of 1d4! Co."
+      "text": "the shards deal [V] 2d4! Co instead of 1d4! Co."
      }
     ]
    },

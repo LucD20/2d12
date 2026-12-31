@@ -301,7 +301,7 @@
    },
    {
     "label": "Tier 1",
-    "text": "[V] 2d4! Fi."
+    "text": "[V] 2 + 1d6! Fi."
    },
    {
     "label": "Tier 2",
@@ -3539,11 +3539,11 @@
    },
    {
     "label": "Tier 1",
-    "text": "[R] 2d6! Ps; for 2 rounds, the target's [Strike] Actions deal 3 less damage to each target (minimum 0), and the target is Hindered 1 and takes 1 Bane on all Rolls."
+    "text": "[R] 2 + 2d4! Ps; for 2 rounds, the target's [Strike] Actions deal 3 less damage to each target (minimum 0), and the target is Hindered 1 and takes 1 Bane on all Rolls."
    },
    {
     "label": "Tier 2",
-    "text": "[R] 1d8! Ps; for 1 round, the target's [Strike] Actions deal 3 less damage to each target (minimum 0)."
+    "text": "[R] 2 + 1d4! Ps; for 1 round, the target's [Strike] Actions deal 3 less damage to each target (minimum 0)."
    },
    {
     "label": "Tier 3",
@@ -4446,11 +4446,11 @@
     "body": [
      {
       "label": "Tier 1",
-      "text": "[V] 2d8! Fi."
+      "text": "[V] 1d12! + 1d4! Fi."
      },
      {
       "label": "Tier 2",
-      "text": "[V] 2d6! Fi."
+      "text": "[V] 1d8! + 1d4! Fi."
      },
      {
       "label": "Tier 3",
@@ -5717,11 +5717,11 @@
    },
    {
     "label": "Tier 2",
-    "text": "[R] 1d6! Ps."
+    "text": "[R] 1 + 1d4! Ps."
    },
    {
     "label": "Tier 3",
-    "text": "[R] 2d6! Ps."
+    "text": "[R] 5 + 1d4! Ps."
    },
    {
     "label": "Critical",
@@ -7286,7 +7286,7 @@
      },
      {
       "label": "Tier 2",
-      "text": "[V] 2d6! Co; an Ice Pillar."
+      "text": "[V] 1d8! + 1d4! Co; an Ice Pillar."
      },
      {
       "label": "Tier 3",
@@ -7933,7 +7933,7 @@
    },
    {
     "label": "Tier 3",
-    "text": "[V] 2d6! + [Mod] Co."
+    "text": "[V] 1 + 1d12! + [Mod] Co."
    },
    {
     "label": "Critical",
@@ -7945,7 +7945,7 @@
    },
    {
     "label": "Overcast",
-    "text": "Carry, Safe. **+1 Surge:** the shards deal [V] 1d10! Co instead of 1d4! Co."
+    "text": "Carry, Safe. **+1 Surge:** the shards deal [V] 2d4! Co instead of 1d4! Co."
    }
   ],
   "blocks": [],
@@ -9174,7 +9174,7 @@
      },
      {
       "label": "Tier 3",
-      "text": "[V] 2d8! + [Mod] El."
+      "text": "[V] 1d10! + 1d6! + [Mod] El."
      }
     ]
    }

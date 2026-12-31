@@ -39,4 +39,4 @@ console.log("  Heckle:", hk.reactionKind, JSON.stringify(hk.trigger), "| on", hk
 console.log("  its chain:", hk.versions[0].after.replace(/Compendium\.[\w.]+/, "…"));
 console.log("  Heckle (Doomed): doomed", hd.rules[0].boonsAndBanes.doomed, "| when", JSON.stringify(hd.rules[0].when), "| ends", hd.ends.duration?.until, JSON.stringify(hd.ends.theyRoll), "| self", !!hd.appliedToUser);
 const fb = JSON.parse(src("packs/_source/actions/feint.action.json")).system.versions[0];
-console.log("  Feint's Tier 3 carries its value:", I.parseInline("Effect", I.tierEffectChips(fb.x3)[0].slice(8, -1)).value);
+console.log("  Feint's Tier 3 carries its value:", I.parseInline("Boon", I.tierConditionChips(fb.x3)[0].slice(6, -1)).n);

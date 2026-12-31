@@ -55,7 +55,7 @@ A creature holds you, within their Reach: you are [[Immobilized]] and [[Vulnerab
 **Pulling.** A holder moves or drags you freely only if all your other holders are willing. Otherwise the holder must pull you away from the unwilling ones, against the highest of their [[Action DC|Action DCs]].
 
 - **The roll.** The holder rolls Body or Appeal, as for a [[Grab]]. It costs no AP and is made before you move. On a Tier 2 or 3, the holder can move or drag you until the end of the current turn. On a Tier 1, they can't, and they can't roll again this turn.
-- **An Action that already rolls or asks for a Save.** If the movement comes from such an Action (a [[Shove]], for example), there is no separate pull. The movement works as on any Immobilized creature, against that same DC.
+- **An Action that already rolls or asks for a Save.** If the movement comes from such an Action (a [[Shove]], for example), there is no separate pull. The movement works as on any Immobilized creature, against that same DC, whether or not the holder has pulled you this turn.
 - **Leaving a Reach.** If you are moved out of another holder's Reach, that hold ends.
 
 **Dragging.** When a creature Advances, they can drag a creature they hold. They say so before they move.

@@ -8,7 +8,7 @@ await T.fight([ka, 5, 4], [tob, 5, 5], [orc, 6, 5], [gob, 6, 6]);
 const mine = async who => { while (game.combat.combatant?.actor !== who) await T.end(); };
 const fresh = async () => { for (const a of [tob, ka, orc, gob]) { for (const e of [...a.effects]) await e.delete(); await a.unsetFlag(F, "usage"); if (a.type === "character") await a.update({ "system.surge": 6, "system.escalation": 4 }); } for (const c of game.combat.combatants) { await c.setFlag(F, "ap", 6); await c.unsetFlag(F, "usedHere"); } };
 const boons = (a, t, traits) => E.resolveModifiers(a, E.modifierList(a, new Set(traits), [t]).filter(m => m.match).map(m => m.id)).sources.filter(s => /\((Boon|Bane)s?\)|on the next/.test(s.name ?? "")).reduce((n, s) => n + (s.boons || 0) - (s.banes || 0), 0);
-const names = a => a.effects.map(e => `${e.name} ${e.getFlag(F, "value") ?? ""}`).sort().join("; ");
+const names = a => a.effects.map(e => e.name).sort().join("; ");
 const own = async (a, name) => { if (!K.raw.actions.some(x => x.name === name)) return null; if (![...a.items].some(i => i.name === name)) await a.createEmbeddedDocuments("Item", [structuredClone(K.raw.actions.find(x => x.name === name))]); return K.own(a, name, "action"); };
 
 console.log("--- 1. Feint");
@@ -41,18 +41,18 @@ await own(ka, "Mirror Flicker"); await ka.update({ "system.magic.paths": { veil:
 const live = () => K.messages.map(m => m.getFlag?.(F, "rx")).filter(x => x && !x.done && x.hold), DICE = { 1: [1, 2], 2: [7, 9], 3: [12, 11] };
 const sName = orc.itemTypes.action.find(a => [...a.system.traits].includes("strike"))?.name;
 const flicker = async (tier, stretch = false) => {
-  await mine(orc); await fresh(); T.aim(orc, tob); const old = new Set(live().map(x => x.id)), n0 = K.messages.length; let win = "", end = false, on = false;
+  await mine(orc); await fresh(); T.aim(orc, tob); const old = new Set(live().map(x => x.id)), seen = new Set(K.messages), since = () => [...K.messages].filter(m => !seen.has(m)); const clicks = []; let win = "", end = false, on = false;
   const run = T.use(orc, sName, async w => {
     if (w.inp?.name === "Mirror Flicker") { if (stretch && !on) { on = true; await T.unfold(w); await T.press(w.element.querySelector('[data-act="overcast"][data-id="path:0"]')); if (w.closed || !w.element) return; } await T.roll(w); return; }
     if (/ Save: /.test(w.title)) return;   // T.save answers it
     await T.unfold(w); win = K.text(w.element.innerHTML); await T.roll(w, 2);
-  }).finally(() => { end = true; });
+  }, {}, async () => {}).finally(() => { end = true; });
   const rx = await T.until(() => end ? { end } : live().find(x => !old.has(x.id)), 4000); let got = 0;
-  if (rx && !rx.end) { const msg = K.messages.find(m => m.getFlag?.(F, "rx")?.id === rx.id); for (const r of rx.rows) if (r.state === "wait") MO.rxClick(msg, { dataset: { twod12: r.itemName === "Mirror Flicker" ? "rxUse" : "rxPass", row: String(rx.rows.indexOf(r)) } });
-    const sc = await T.until(() => end ? null : K.messages.slice(n0).find(m => m.getFlag(F, "saveCard")), 4000); if (sc) got = await T.save(sc, ...DICE[tier], "Orc Warrior"); await pause(200);
+  if (rx && !rx.end) { const msg = K.messages.find(m => m.getFlag?.(F, "rx")?.id === rx.id); for (const r of rx.rows) if (r.state === "wait") clicks.push(MO.rxClick(msg, { dataset: { twod12: r.itemName === "Mirror Flicker" ? "rxUse" : "rxPass", row: String(rx.rows.indexOf(r)) } }));
+    const sc = await T.until(() => end ? null : since().find(m => m.getFlag(F, "saveCard")), 4000); if (sc) { await T.save(sc, ...DICE[tier], "Orc Warrior"); got = await T.until(() => sc.getFlag(F, "saveCard")?.rows?.find(x => x.name === "Orc Warrior")?.result?.tier, 4000) ?? 0; } await pause(200);
     const st = live().find(x => x.id === rx.id); if (st && !end) await MO.rxClick(msg, { dataset: { twod12: "rxBegin", row: "-1" } }); }
-  await run; const cc = K.messages.slice(n0).map(m => m.getFlag(F, "cc")).filter(Boolean);
-  return { offered: !!rx && !rx.end, got, win, fx: names(orc), text: K.messages.slice(n0).map(m => K.text(m.content ?? "")).join(" || "), cc: cc.length };
+  await run; await Promise.all(clicks); await pause(150); const cc = since().map(m => m.getFlag(F, "cc")).filter(Boolean);
+  return { offered: !!rx && !rx.end, got, win, fx: names(orc), text: since().map(m => K.text(m.content ?? "")).join(" || "), cc: cc.length };
 };
 const bane = r => /[−-](\d) Thrown Off \(Banes\) \(Pressure\)/.exec(r.text)?.[1] ?? "0";
 const m2 = await flicker(2), m3 = await flicker(3), s2 = await flicker(2, true);
