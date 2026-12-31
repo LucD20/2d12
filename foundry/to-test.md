@@ -37,7 +37,7 @@ differ):
 
 ## Run 1: The live runner
 
-Setup: A new, empty world of this version, as the GM, with nobody else connected and no fight begun.
+Setup: A new, empty world of v0.1.81 or later, as the GM, with nobody else connected and no fight begun. Dice So Nice may be on or off.
 
 ### live-run · v0.1.81 · The 9 tests of the first sign in, the Health bars and Foundry's interface, by themselves
 Do: Load the new world and wait.
@@ -45,7 +45,7 @@ Expect: The first sign in window opens by itself about 2 seconds after the world
 Do: Press Next, then Finish, and press F5.
 Expect: It doesn't open again.
 Do: Make a Script macro with the text of `foundry/live-tests/macro.js`, run it and press "Rodar tudo". Leave the window on the screen and the mouse off the map until it stops.
-Expect: It goes through its parts by itself in its own scene and puts everything back at the end.
+Expect: It goes through its parts by itself in its own scene and puts everything back at the end. After an F5 in the middle, run it again: it puts things back first.
 Do: Answer its questions, each with the thing on the screen.
 Expect: 5 short questions: the sounds, the Health bars, and Foundry's interface in Modern, in Classic and on Light.
 Do: Press "Copiar relatório" and paste it to Claude.

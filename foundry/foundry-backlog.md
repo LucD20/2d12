@@ -16,10 +16,12 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [ ] A Zone placed right after "Auras and Zones" goes off asks nobody already inside (`zone.mjs offersIn`).
 - [ ] On a slow server the first sign in window can open before the question about the sheets (`firstsignin.mjs`, `refresh.mjs`).
 - [ ] The first sign in window's "2 changed" scrolls out of view when Movement is in view.
+- [ ] **Watch the live report** (`core-ui-modern#3`, `core-ui-classic#1.2`): how V14 draws an empty tick box isn't known here. The new color could draw a filled square in Modern; Classic's box may have no edge.
+- [ ] A disc that lies on a creature of a lower floor goes under the floor between them (`tokenhalo.mjs haloUnder`; rare).
 - [ ] A PC marked Dead at 0 still says Dying in the HUD and on the sheet (`sheetmodel.mjs downState`).
 - [ ] **For Lucas:** Aveline (level 1) has 0 Longsword Mastery, so her HUD and sheet leave out Thwart Cut, which the first sign in window's films show her using. Give both Avelines 10, as Tobin got?
 - [ ] **For Lucas:** in Modern the scene that is on, in the list of scenes, has a bronze line and no bronze fill, as the mockup left it. Fill it too?
-- [ ] **For Lucas:** on the empty track the bars' colors are under 3 to 1 (Modern's red 2.8; Classic's red 2.2, blue 2.1, green 2.7). The pale line at a bar's end is over 3. Keep them?
+- [ ] **For Lucas:** on the empty track the bars' colors are under 3 to 1 (the shine counted: Modern's red 2.8; Classic's red 2.2, blue 2.1, green 2.7). The pale line at a bar's end is over 3. Keep them?
 
 ## ESCALATION ON THE CARDS (2026-12-31, `pack-level2-review`; the log: `book/rules-backlog.md`)
 

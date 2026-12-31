@@ -5,7 +5,7 @@ A script Lucas runs once inside his own Foundry (V14, the 2d12 system, as GM). I
 | File | What it is |
 |---|---|
 | `runner.mjs` | the core: safety, the helper `t`, the report, the panel |
-| `recipes-a.mjs` to `recipes-i.mjs` | the tests' recipes, one file for each group (g to i since v0.1.80: the switches of the first sign in, Health bars, Foundry's interface) |
+| `recipes-a.mjs` to `recipes-i.mjs` | the tests' recipes, one file for each group (g to i since v0.1.81: the switches of the first sign in, Health bars, Foundry's interface) |
 | `recipes-demo.mjs` | three real tests as examples; in dist only while all the files are empty |
 | `build.mjs` | joins all of it into `dist/2d12-live-tests.js` (`--check`: is dist behind? `--claims FILE`: which claims have no recipe) |
 | `macro.js` | the macro he pastes |

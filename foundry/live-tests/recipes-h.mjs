@@ -288,7 +288,7 @@ export default {
         let win = null;   // the other window: it is closed whatever became of the sheet
         t.onCleanup(async () => { try { await app.attachWindow({}); } catch (e) { /* closed already */ } try { await app.close({ animate: false }); } finally { if (win && win !== window && !win.closed) win.close?.(); } });
         await app.detachWindow({}); const own = () => app.element?.ownerDocument && app.element.ownerDocument !== document;
-        await t.until(own, { what: "the sheet in a window of its own", timeout: 6000 }); const page = app.element.ownerDocument; win = page.defaultView; await t.sleep(500);
+        if (!await t.until(own, { what: "the sheet in a window of its own", timeout: 6000, soft: true })) t.skip("this Foundry opened no window of its own for a script"); const page = app.element.ownerDocument; win = page.defaultView; await t.sleep(500);
         const first = await sheetBar(t, dur), w = t.box(first), s = t.box(t.$("svg", first)), styles = first.ownerDocument.defaultView?.getComputedStyle?.bind(first.ownerDocument.defaultView) ?? getComputedStyle;
         t.equal("the same numbers", numbers(t, first), said);
         t.check("the bars are drawn over their whole width", w.width > 150 && Math.abs(s.width - w.width) < 2 && s.height > 40, { element: rnd(w), drawing: rnd(s) });

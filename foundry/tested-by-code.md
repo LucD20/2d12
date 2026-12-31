@@ -1847,7 +1847,7 @@ Do: Hit the Orc Warrior with Thwart Cut's Tier 2 and apply the damage.
 Expect: The orc has no Pressed. Under the card: "Orc Warrior: Pressed 2".
 Do: Click that "Pressed 2" twice.
 Expect: The orc is Pressed 2, once. The line shows a check.
-Do: Deal the orc damage past its Vigor, then past its whole Health Pool, as much Lethal as Nonlethal.
+Do: Deal the orc damage past its Vigor, then past its whole Health Pool, as much Lethal as Nonlethal, then 2 more Lethal.
 Expect: No Bloodied, no skull, no Down window (with the switch on, this damage asks the GM).
 Do: Set Bloodied from the token's palette.
 Expect: The token and the HUD say Bloodied, and so does the sheet, under Conditions.

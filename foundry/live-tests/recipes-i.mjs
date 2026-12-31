@@ -141,6 +141,8 @@ function marks(t, e, inner = true, outer = true) {
 function tickBox(t, name, e) {
   const l = marks(t, e, true, !e.checked), what = e.checked ? "a tick" : "an empty tick box"; if (!l) { const c = e.checked ? known(t, t.css(e, "accentColor"), e.parentElement) : null; if (c) t.check(`${name}: a tick is seen, 3 to 1 or more`, t.contrast(e, { ...MAP, color: inWords(c) }).ratio >= 3, `its accent ${hex(c)}`); else t.note(`${name}: ${what}: the browser draws it by itself, not read`); return; }
   t.check(`${name}: ${what} is seen, 3 to 1 or more`, l[0]?.[0] >= 3, l.length ? l.slice(0, 3).map(x => x.join(" by ")).join(", ") : "nothing of it is drawn");
+  // how V14 draws an empty one isn't known: a solid glyph would be a filled square, which its contrast can't tell
+  if (!e.checked) t.note(`${name}: an empty tick box is drawn so: ${["::before", "::after"].map(p => { const c = t.css(e, "content", p) ?? "none", w = [...String(c).replace(/["']/g, "")].map(x => (x > "~" ? `U+${x.codePointAt(0).toString(16)}` : x)).join(""); return `${p} ${w}, weight ${t.css(e, "fontWeight", p)}`; }).join("; ")}`);
 }
 /** What a slider is painted with: Foundry's own variables where it has them (their names are a guess: none is asked for), else the accent. */
 const slider = (t, e) => { const l = ["--range-fill-color", "--range-thumb-background-color", "--range-track-color"].map(k => [k, t.css(e, k)]).filter(x => x[1]); return l.length ? l : [["accent-color", t.css(e, "accentColor")]]; };
