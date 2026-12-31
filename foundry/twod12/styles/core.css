@@ -43,8 +43,7 @@
 #scene-navigation .scene:is(.active, .view) { background-color: var(--ui-band); border-color: var(--ui-rule-gold); color: var(--ui-ink); }
 #scene-navigation .scene-player { border-color: var(--ui-bg); }
 
-/* ---------------------------------------------------------------- 3. The players and the hotbar. A player's own color stays: it means the player */
-#players { --background-color: var(--ui-panel); --border-color: var(--ui-border); --text-color: var(--ui-ink); border-radius: var(--ui-radius-md); }
+/* ---------------------------------------------------------------- 3. The hotbar (the players: section 8) */
 #hotbar {
   --slot-color: color-mix(in srgb, var(--ui-panel) 84%, transparent); --key-bg-color-empty: var(--ui-panel); --key-bg-color-full: var(--ui-panel);
   --key-text-color: var(--ui-mute); --page-control-color: var(--ui-panel);
@@ -91,6 +90,8 @@ input[type="range"] { accent-color: var(--ui-rule-gold); }
 .dice-roll .dice-total { background: var(--ui-band); }
 .dice-roll .dice-total:not(.success, .failure, .critical, .fumble) { color: var(--ui-ink); }
 #chat-message { --text-color: var(--ui-ink); --placeholder-color: var(--ui-faint); --background-color: var(--ui-panel-2); --border-color: var(--ui-border); }
+/* the writing tools over the message box, and over any text edited in a Foundry window (v0.1.68) */
+.editor-menu { background: var(--ui-band); color: var(--ui-ink); border-color: var(--ui-border); border-radius: var(--ui-radius-sm); }
 
 /* ---------------------------------------------------------------- 6. Foundry's windows: the band and the bronze line of the system's own */
 .application {
@@ -117,3 +118,9 @@ input[type="range"] { accent-color: var(--ui-rule-gold); }
 #tooltip { background: var(--ui-panel); color: var(--ui-ink); border-color: var(--ui-border); }
 
 }
+
+/* ---------------------------------------------------------------- 8. The players' box: out of the scope, for the HUD carries it inside itself (hud.mjs placePlayers).
+   V14 may draw the box on a part inside. A player's own color stays: it means the player (v0.1.68) */
+html.twod12-core #players { --background-color: var(--ui-panel); --border-color: var(--ui-border); --text-color: var(--ui-ink); color: var(--ui-ink); font-family: var(--ui-font-body); }
+html.twod12-core #players > :is([id^="players-"]:not(button), :has(li)) { background: var(--ui-panel); color: var(--ui-ink); border-color: var(--ui-border); border-radius: var(--ui-radius-md); box-shadow: inset 0 0 0 1px var(--ui-border); }
+html.twod12-core #players :is(label, .label, button) { color: var(--ui-mute); }

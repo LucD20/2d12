@@ -2183,6 +2183,8 @@
   flex: none;
   cursor: pointer;
 }
+/* it stands on the map: a panel of its own (v0.1.68) */
+.twod12-hud .hb-strip > .hb-none { flex: none; align-self: flex-start; padding: 5px 9px; background: color-mix(in srgb, var(--ui-panel) 90%, transparent); border: 1px solid var(--ui-border); border-radius: var(--ui-radius-md); color: var(--ui-ink); }
 .twod12-hud .hb-mom b { font-family: var(--ui-font-display); font-size: 20px; color: var(--ui-gold); font-weight: 700; }
 .twod12-hud .hb-pc {
   width: 196px;

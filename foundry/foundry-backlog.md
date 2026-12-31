@@ -10,7 +10,8 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 
 - [x] **(v0.1.60: `styles/core.css`, Modern and Classic, the switch "Style Foundry's interface", `game.twod12.coreUi()`)** Foundry's interface in the system's look (`mockups/core-theme/build-plan.md`).
 - [x] **(v0.1.61: `chatedges.mjs`; t805)** The clock over the chat was narrower than the messages, and the Turn dock stuck out at the left (Lucas, 2026-12-31).
-- [ ] Correct the variable names V14 changed, from what `game.twod12.coreUi()` prints in Lucas's Foundry (the names were read in V13).
+- [x] **(v0.1.68; t804)** From Lucas's screenshots: the writing tools, the players' box inside the HUD, Classic's line beside the chat, "No characters yet.".
+- [x] **(2026-12-31: none is missing in 14.368, Lucas's console)** Correct the variable names V14 changed, from what `game.twod12.coreUi()` prints in Lucas's Foundry (the names were read in V13).
 - [ ] Not styled: notifications and the pause mark (their colors mean something, or sit on the map), the token's and tiles' HUDs, the setup screens (a system's styles don't load there), modules' own colors.
 
 ## THE GRIT TRIAL (2026-12-31, `pack-level2-review`; the book, Chapter 4; why: `book/research/hurt-states-core.md`)
