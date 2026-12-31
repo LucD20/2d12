@@ -1,4 +1,4 @@
-# The damage dice guide (approved by Lucas, 2026-12-31; the players' cards follow it since v0.1.50)
+# The damage dice guide (approved by Lucas, 2026-12-31; the players' cards follow it since v0.1.51)
 
 Lucas: "Dice formulas like this (multiple dice, multiple sizes, flat numbers, explosions...) is for the flavor, while maintaining the average." The average is the balance, set first; the shape is the Flavor. Changing the shape never changes the price.
 
@@ -53,7 +53,7 @@ The dice a card prints on one Tier, in one pool, are what these count. The weapo
 
 Say the Flavor in a few words ("one lance, then shards"). Pick the shape. Take the average from the table. Look for the same ladder on another card. If the Flavor line and the dice still disagree, change whichever is easier, and say which.
 
-## 5. The pass on the players' cards (applied, v0.1.50)
+## 5. The pass on the players' cards (applied, v0.1.51)
 
 Tiers in the card's own order; on a Save, Tier 1 is the worst for the target. Every average stays exact. "4 or less" leaves [Mod] out.
 

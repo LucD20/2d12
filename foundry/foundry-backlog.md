@@ -6,6 +6,11 @@ Current version: **v0.1.30**. Tests: `node tools/tests/run.mjs` (724 tests; test
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
+## FIRST SIGN IN (2026-12-31, `mockups/first-sign-in/`)
+
+- [x] **(v0.1.50: `firstsignin.mjs`, `autolevel.mjs`)** The window, the three levels, and switches for AP, Movement and Offer Reactions.
+- [ ] **Six switches left:** Boons and Banes, Conditions and Effects, Bloodied / Strained / Down, Turn start and end, Escalation, Auras and Zones. Each needs a setting and one gate in its automation; then the level texts and `ALWAYS_TEXT` change.
+
 ## PACK-ZENITH PARSER BACKLOG (2026-12-29, holistic audit)
 
 Foundry card parser / data-model items deferred from `pack-zenith`:

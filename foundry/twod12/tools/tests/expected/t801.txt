@@ -1,0 +1,9 @@
+every setting it asks about is in 2d12 Settings: all | the Table's are the GM's: true | the Me ones each player's: true
+Full is every switch's own default: true | each level sets every switch: true | and the window shows them all: true
+read back: defaults full | the old Quick setup's values full | nothing on none | Partial's partial
+Full, untouched: changed 0 | one off: autoAp | Offer Reactions off greys the timer, which doesn't count: offerReactions | true
+it says what no level turns off: true
+who is asked: GM table+me | a second GM me | a player me | a new world, same browser table | done 0 | a player who has finished 0
+the foot: Table: You can change all of this later in 2d12 Settings. All settings Later Next | Me: You can change all of this later in 2d12 Settings. All settings Later Back Finish | a player: You can change all of this later in 2d12 Settings. All settings Later Finish
+pictures named: 126 | missing: none | shipped and never shown: none | under 5 MB: true
+the Quick setup has the same levels: true

@@ -314,7 +314,7 @@ export function registerImpactFx() {
   try {
     game.settings.register(F, "combatSfx", {
       name: "Hit and collision sounds",
-      hint: "At Foundry's Interface volume.",
+      hint: "At Foundry's Interface volume. Off also silences the roll sounds and the chime.",
       scope: "client", config: true, type: Boolean, default: true
     });
   } catch (e) { /* already registered */ }

@@ -33,7 +33,7 @@ export async function tollAsk(c, actor, a) {
     ui.notifications.warn(`${actor.name} goes Down before they move.`);
     return null;
   }
-  if (pay) { await setAP(c, Math.max(0, ap - need), `${t.name}: ${need} more AP`); return { cap: null }; }
+  if (pay) { await setAP(c, Math.max(0, ap - need), `${t.name}: ${need} more AP`, { pay: true }); return { cap: null }; }
   await c.update({ [`flags.${F}.tollFall`]: { effect: t.rule.orEffect ?? null, name: t.name } });
   return { cap: sq };
 }

@@ -2727,7 +2727,7 @@ export async function rollDamage(message, { again = false, fresh = false, extras
     const n = h ? spendDeCount(h.rule) : 0, cost = Number(h?.rule?.spendAp) || 1;
     if (h && n) {
       const C = await import("./combat.mjs"), cb = game.combat?.started ? C.combatantOf(actor) : null;
-      if (cb && C.getAP(cb) >= cost) await C.setAP(cb, C.getAP(cb) - cost, `${key}: ${n}dE more`);
+      if (cb && C.getAP(cb) >= cost) await C.setAP(cb, C.getAP(cb) - cost, `${key}: ${n}dE more`, { pay: true });
       if (game.combat?.started) await writeOnce(actor, { [steadyKey(key)]: { at: onceNow("encounter", game.combat) } });
       steadyN = n; steadyName = key;
       try { await message.setFlag("twod12", "action.steadyDE", n); } catch (e) { /* not the author: a re-roll won't add them */ }

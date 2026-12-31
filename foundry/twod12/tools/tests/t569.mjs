@@ -16,7 +16,7 @@ console.log("a Color:", SW.colorText(new Color(0x4caf50)), "| a number:", SW.col
 const row = { key: "group_friendly", kind: "color", def: SW.colorText("#4caf50") };
 const cur = { group_friendly: SW.plainValue(row, new Color(0x4caf50)) };
 console.log("the default read back is not changed:", !SW.isChanged(row, cur), "| another is:", SW.isChanged(row, { group_friendly: "#ff0000" }), "| a bool untouched:", SW.plainValue({ kind: "bool" }, true));
-console.log("read through plainValue:", (src("module/settingswin.mjs").match(/plainValue\(r, read\(r\.key\)\)/g) ?? []).length, "| the warning only when the tab should have been organized:", src("module/settingsui.mjs").includes("if (!settingsWindowState.hidden && !root?.querySelector?.(\".t12-set-root\")) console.warn("));
+console.log("read through plainValue:", (src("module/settingswin.mjs").match(/plainValue\(r, readSetting\(r\.key\)\)/g) ?? []).length, "| the warning only when the tab should have been organized:", src("module/settingsui.mjs").includes("if (!settingsWindowState.hidden && !root?.querySelector?.(\".t12-set-root\")) console.warn("));
 
 console.log("--- the new chat messages and the floating turn strip");
 const TD = await import(new URL("module/turndock.mjs", ROOTURL));
