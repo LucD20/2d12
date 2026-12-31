@@ -5,6 +5,7 @@ import { rag, check, needsEyes, done } from "./_rag.mjs";
 const K = await rag();
 const CFG = await K.mod("config");
 const du = K.actor("Durnik Hearthguard (level 1)");
+for (const n of ["Oath of Burden", "Bear the Blow"]) await K.learn(du, n);   // a Talent he no longer starts with
 for (const n of ["Oath of Burden", "Bear the Blow"]) {
   const s = K.own(du, n, "action").system, head = CFG.categoryText({ group: s.group, category: s.category, level: s.level });
   check(`${n}'s head reads "Combat Talent 1" (config.mjs categoryText on its data)`, head === "Combat Talent 1", { head, category: s.category, level: s.level });

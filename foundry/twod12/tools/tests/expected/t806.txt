@@ -1,0 +1,1 @@
+every headless test that no list names is green: true

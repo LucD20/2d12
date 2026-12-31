@@ -6,8 +6,8 @@ import { kit, check, needsEyes, done, src } from "./_kit.mjs";
 const K = await kit();
 const t = K.actor("Thaugrim (level 1)");
 const before = t.system.moveSpeed;
-// v0.0.893: Thaugrim wears a Field Harness, so his Speed starts 1 under his folk's (Bulky)
-check("Thaugrim starts at his Speed (his folk's, Bulky −1 in his Field Harness), not Strained", before === t.system.speed - 1 && before > 2 && !t.system.strained, { before, speed: t.system.speed });
+// v0.0.978 (Lucas: "Only Bulky"): a Dwarf takes no Bulky penalty from his Field Harness
+check("Thaugrim starts at his Speed (his folk's: Bulky doesn't apply to a Dwarf in his Field Harness), not Strained", before === t.system.speed && before > 2 && !t.system.strained, { before, speed: t.system.speed });
 // Strained: his Resolve damage reaches his Resolve (data.mjs deriveHealth)
 await t.update({ "system.damage.mindLethal": t.system.mdt });
 check("Resolve damage at his Resolve makes him Strained", t.system.strained === true, { mindDamage: t.system.mindDamage, mdt: t.system.mdt });

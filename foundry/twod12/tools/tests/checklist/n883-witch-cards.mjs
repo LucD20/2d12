@@ -17,7 +17,7 @@ check("Tirza has Hexing Stare, a Witch Feature (Round, 1 AP)", !!hs && hs.system
 check("Hexing Stare's card has Evil Eye's text: Save Mind; Tier 1 Riled 2 (1 round); Tier 2 Riled 1 (1 round); Tier 3 No effect",
   /Save Mind Tier 1 .*\{Riled 2\} \(1 round\)\. Tier 2 .*\{Riled 1\} \(1 round\)\. Tier 3 No effect\./.test(hsCard) && /Your gaze settles on them/.test(hsCard), hsCard);
 const lay = K.own(t, "Lay a Hex", "action"), layCard = lay ? await card(lay) : "";
-check("Lay a Hex's card: Round, 0 AP, \"Your next [Spell] Action this turn gains the [Witch] trait.\"", /Round · 0 AP/.test(layCard) && /Effect Your next \[Spell\] Action this turn gains the \[Witch\] trait\./.test(layCard), layCard);
+check("Lay a Hex's card: Round, 1 AP, \"Your next [Spell] Action this turn gains the [Witch] trait.\"", /Round · 1 AP/.test(layCard) && /Effect Your next \[Spell\] Action this turn gains the \[Witch\] trait\./.test(layCard), layCard);
 
 // the class window's Features: the Witch class item's level 1, as the window's model lists it (classlevels.mjs levelModel, classwindow.mjs itemInfo)
 const cls = K.own(t, "Witch", "class"), info = u => CW.itemInfo(fromUuidSync(u));

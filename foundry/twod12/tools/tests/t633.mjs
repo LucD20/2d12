@@ -49,7 +49,7 @@ check("a granted line's name is not capped", /max-width:\s*none/.test(rule(".hb-
 check("the Distance can shrink", /flex:\s*0 1 auto/.test(distRule) && /min-width:\s*0/.test(distRule), distRule);
 check("the Distance is cut with an ellipsis", /overflow:\s*hidden/.test(distRule) && /text-overflow:\s*ellipsis/.test(distRule), distRule);
 check("the HUD line reads every weapon it could use (hud.mjs hudActionDistance)", /export function hudActionDistance/.test(src("module/hud.mjs")) && /dist: hudActionDistance\(actor, i, changedSys\(i\)\)/.test(src("module/hud.mjs")));
-check("the sheet's row reads the main hand's weapon", /mainHandFirst\(a\.itemTypes\.weapon, heldFirst\(weaponsFor\(a, i\)\)\)\[0\]/.test(src("module/actor-sheets.mjs")));
+check("the sheet's row reads the main hand's weapon", /mainHandFirst\(a\.itemTypes\.weapon, heldFirst\(weaponCandidates\(a, i\)\)\)\[0\]/.test(src("module/actor-sheets.mjs")));
 check("the roll dialog's order is the same rule", /const ord = mainHandFirst\(actor\.itemTypes\?\.weapon \?\? \[\], held\)/.test(src("module/actions.mjs")));
 
 console.log(fails ? `\n${fails} FAILED` : "\nall passed");

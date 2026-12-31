@@ -16,6 +16,16 @@ const ba = actionOf(ave, "Basic Attack");
 check('her Basic Attack made with the held Mattock (as the sheet\'s row and the chat card pick it) reads "Weapon (1 sq.)" (cardmodel.mjs, config.mjs distanceText)', CM.cardModel(ba, { actor: ave, weapon }).grid.distance === "Weapon (1 sq.)" && CFG.distanceText(ba.system, weapon) === "Weapon (1 sq.)");
 const opened = K.text(await AC.buildActionCard(ba, { actor: ave }));
 check('her Basic Attack\'s opened card (actioncard.mjs buildActionCard, the card a sheet or HUD line opens) reads "Weapon (1 sq.)" too', /Weapon \(1 sq\.\)/.test(opened), { distance: opened.match(/Distance:[^\n]{0,24}/)?.[0], why: "buildActionCard looks only at the Action's linked weaponId; the Basic Attack has none, so no weapon reaches distanceText" });
+// v0.1.66: a [Melee] Action never reads a held ranged weapon's range
+const tr0 = ba.system.traits;
+for (const w of ave.itemTypes.weapon) await w.update({ "system.wielded": false });
+const { weapon: bow } = await arm(K, ave, "Hunting Bow");
+ba.system.traits = new Set([...tr0, "melee"]);
+const meleeCard = K.text(await AC.buildActionCard(ba, { actor: ave }));
+ba.system.traits = new Set([...tr0, "ranged"]);
+const rangedCard = K.text(await AC.buildActionCard(ba, { actor: ave }));
+ba.system.traits = tr0;
+check("holding a Hunting Bow: a [Melee] Action doesn't read its range, a [Ranged] one does", !/\d+ \/ \d+/.test(meleeCard.match(/Distance:[^\n]{0,40}/)?.[0] ?? "") && /Weapon \(\d+ \/ \d+/.test(rangedCard), [meleeCard.match(/Distance:[^\n]{0,40}/)?.[0], rangedCard.match(/Distance:[^\n]{0,40}/)?.[0]]);
 for (const w of ave.itemTypes.weapon) await w.update({ "system.wielded": false });
 check('with no weapon wielded: "Weapon"', CFG.distanceText(ba.system, null) === "Weapon");
 needsEyes("The same words on her sheet's rows, her HUD lines and the posted chat cards (the card text built here is the shared card model's).");

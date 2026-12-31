@@ -2,7 +2,9 @@
 import { rag, check, needsEyes, done } from "./_rag.mjs";
 const K = await rag();
 const MV = await K.mod("moment");
-const th = K.actor("Thaugrim (level 1)"), oa = K.own(th, "Opportunity Attack", "action");
+const th = K.actor("Thaugrim (level 1)");
+await K.learn(th, "Opportunity Attack");   // a Talent he no longer starts with
+const oa = K.own(th, "Opportunity Attack", "action");
 check("Opportunity Attack: a Reaction to an enemy's movement", oa.system.reaction && oa.system.trigger.moment === "movement" && oa.system.trigger.when.includes("user:enemy"));
 const m = th.items.find(i => i.type === "weapon" && /Mattock/.test(i.name));
 await m.update({ "system.range": "2", "system.wielded": true });

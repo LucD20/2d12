@@ -26,7 +26,7 @@ import { costPillOf } from "./sheetmodel.mjs";
 import { formatSpellRanks, circleTip } from "./magic.mjs";
 import { esc, wash } from "./util.mjs";
 import { mainHandFirst } from "./loadout.mjs";
-import { heldFirst, weaponsFor } from "./fists.mjs";
+import { heldFirst, weaponCandidates } from "./fists.mjs";
 import { weaponMarks } from "./rulequery.mjs";
 import { cardModel, shortModel, tierLines } from "./cardmodel.mjs";   // Pack CARD-ONE step 2
 
@@ -56,10 +56,14 @@ async function cell(item, v, n, ch) {
   return (html || "&mdash;") + (extra.length ? ` ${extra.join(" ")}` : "");
 }
 
+/** The weapon an Action would be used with: its linked one, else the wielded one that fits, main hand first; null: none (or not a [Weapon] Action). */
+const weaponOfCard = (actor, item) => actor.items?.get?.(item.getFlag?.("twod12", "weaponId"))
+  ?? (item.system?.traits?.has?.("weapon") ? mainHandFirst(actor.itemTypes?.weapon ?? [], heldFirst(weaponCandidates(actor, item)))[0] ?? null : null);
+
 /** The roll dialog's own sources for the "Your roll" chips, about you only (no target): see rollStripChips in cardview.mjs. */
 export function rollStripSources(actor, item) {
   // v0.0.948: with the weapon it would be used with (main hand first), as the roll dialog reads it, so "with a Light weapon" is answered on the card too
-  const w = item.system?.traits?.has?.("weapon") ? actor.items?.get?.(item.getFlag?.("twod12", "weaponId")) ?? mainHandFirst(actor.itemTypes?.weapon ?? [], heldFirst(weaponsFor(actor, item)))[0] ?? null : null;
+  const w = item.system?.traits?.has?.("weapon") ? weaponOfCard(actor, item) : null;
   const traits = new Set([...traitsFor(actor, item), ...weaponMarks(w)]), src = rollSourceFor(actor, item);
   const safe = (f, d) => { try { return f(); } catch (e) { console.warn("twod12 | Your roll", e); return d; } };
   const vs = item.system?.versions ?? [], ap = vs.length === 1 ? vs[0].ap : null;   // v0.1.3: one line for the card: with several Versions no AP is known
@@ -115,7 +119,7 @@ export async function buildActionCard(item, { actor = null, use = true, short = 
   if (short) use = false;
   const it = item.system, versions = it.versions ?? [];
   const ch = actor ? actionChanges(actor, item) : null;
-  const weapon = actor ? (actor.items?.get?.(item.getFlag?.("twod12", "weaponId")) ?? null) : null;
+  const weapon = actor ? weaponOfCard(actor, item) : null;   // v0.1.66 (n880): a Basic Attack, linked to no weapon, reads the wielded one, as the sheet's row does
   const canUse = !!actor && use;
   const now = canUse ? await apNow(actor) : null;
   const btns = versionButtons(versions.map(v => v.ap), { reaction: costsR(it), free: costsR(it) && !it.reaction, inCombat: !!now, ap: now?.ap ?? 0, rap: now?.rap ?? 0, cant: canUse ? versions.map(v => spendCant(actor, v)) : [] });

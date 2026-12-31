@@ -17,7 +17,7 @@ check('Reach\'s card line: "Weapon Infusion (Reach): Distance 2 sq., [Melee] ins
 check("Reach ends when he uses the next such Action (the roll)", !!reach.system.ends?.theyUseAction && !reach.system.ends.theyUseAction.lastsThroughIt, reach.system.ends);
 check("Thrown: it can have a Distance of 4 / 8 / 12 sq., the player chooses", tr.some(x => x.what === "distance" && x.setTo === "4/8/12" && x.optional && !x.ifShorter));
 const tl = tr.find(x => x.what === "actionLine")?.line ?? "";
-check("Thrown's card line with a Push 1 button", /^Weapon Infusion \(Thrown\): it can have a Distance of 4 \/ 8 \/ 12 sq\.; on Tier 3, the target is @Move\[pushed\|distance:1\]\{Pushed 1\}\.$/.test(tl), tl);
+check("Thrown's card line with a Push 1 button", /^Weapon Infusion \(Thrown\): it can have a Distance of 4 \/ 8 \/ 12 sq\., \[Ranged\] instead of \[Melee\]; on Tier 3, the target is @Move\[pushed\|distance:1\]\{Pushed 1\}\.$/.test(tl), tl);
 check("Thrown lasts through that Action and ends at his next one (or the turn's end)", reach.system.ends.duration.until === "endOfTurn" && thrown.system.ends?.theyUseAction?.lastsThroughIt === true, thrown.system.ends);
 const AC = await K.mod("actioncard");
 await K.put(r, reach, r);

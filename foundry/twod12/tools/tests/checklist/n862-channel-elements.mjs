@@ -7,7 +7,7 @@ import { rag, check, needsEyes, done } from "./_rag.mjs";
 const K = await rag();
 const D = await K.mod("defense");
 const r = K.actor("Ragde (level 1)"), ce = K.own(r, "Channel Elements");
-const g = ce.system.rules?.find(x => x.ruleType === "grants");
+const g = ce.system.rules?.find(x => x.does === "offersAction");
 check("Channel Elements is granted at the start of the encounter for 0 AP, and costs 1 AP otherwise", g?.moment === "encounterStart" && g.apCost === 0 && ce.system.versions.every(v => v.ap === 1), { g, aps: ce.system.versions.map(v => v.ap) });
 const earth = K.byUuid(K.version(r, "Channel Elements", "Earth Gate").fx.all[0].uuid), fire = K.byUuid(K.version(r, "Channel Elements", "Fire Gate").fx.all[0].uuid);
 check("its Earth Gate Version gives Living Stone (Earth Gate); its Fire Gate Version gives Fire Gate", earth?.name === "Living Stone (Earth Gate)" && fire?.name === "Fire Gate");
