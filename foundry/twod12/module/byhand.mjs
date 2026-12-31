@@ -100,13 +100,14 @@ export async function holdAreas(list) {
 export const chipName = (kind, cfg, label = "") => label || (kind === "Condition" ? `${cap(cfg.cond)}${cfg.value ? ` ${cfg.value}` : ""}` : kind === "Boon" ? `${Math.abs(Number(cfg.n) || 1)} ${Number(cfg.n) < 0 ? "Bane" : "Boon"}${Math.abs(Number(cfg.n) || 1) === 1 ? "" : "s"}` : "Effect");
 /** Holds a chip of the card's text, for the targets it has now. */
 export async function holdChip(kind, inner, ctx, cfg, label = "") {
-  let name = chipName(kind, cfg, label);
-  if (kind === "Effect" && !label) name = `${(await nameAt(cfg.uuid)) || name}${cfg.value ? ` ${cfg.value}` : ""}`;
+  let name = chipName(kind, cfg, label), item = null;
+  if (kind === "Effect") try { item = await fromUuid(cfg.uuid); } catch (e) { item = null; }
+  if (kind === "Effect" && !label) name = `${item?.name || name}${cfg.value ? ` ${cfg.value}` : ""}`;
   const targets = (ctx.targets ?? []).filter(t => !cfg.crit || t.crit !== false).map(t => ({ uuid: t.uuid, name: t.name ?? "", ...(t.tier === undefined ? {} : { tier: t.tier }), ...(t.crit === undefined ? {} : { crit: !!t.crit }) }));
   if (ctx.targets?.length && !targets.length) return;
   // who gets it: its targets, unless the chip says another (you, an ally: asked at the click; the creature that set the Reaction off)
   const theirs = kind === "Condition" ? cfg.to !== "trigger" : kind === "Effect" ? (cfg.side || cfg.who === "targets") : kind === "Boon" && !cfg.self && cfg.vs !== "target";
-  const mine = kind === "Boon" && !theirs && ctx.actor;   // v0.1.55: Feint's Boon is its user's
+  const mine = ctx.actor && ((kind === "Boon" && !theirs) || !!item?.system?.appliedToUser);   // v0.1.55: Feint's Boon is its user's; v0.1.65: so is an Effect placed on them (Borrowed Pace's bonus)
   const to = mine ? who(ctx.actor) : theirs ? (await Promise.all(targets.map(async t => t.name || nameAt(t.uuid)))).filter(Boolean).join(", ") : "";
   const keep = Object.fromEntries(["attrVal", "tier", "cause", "echo", "safe", "source", "save", "heldTargets"].filter(k => ctx[k] !== undefined && ctx[k] !== null).map(k => [k, plain(ctx[k])]));
   await post(ctx.message ?? null, [{ id: uid(), k: "chip", kind, inner, ctx: { ...keep, targets, actor: ctx.actor?.uuid ?? "" }, name, to }], "", ctx.actor ?? null);

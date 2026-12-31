@@ -271,7 +271,7 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     let zoneName = "";
     const refs = new Set();
     for (const v of sys.versions ?? []) {
-      for (const t of ["all", "t1", "t2", "t3"]) for (const x of v.fx?.[t] ?? []) refs.add(x.uuid);
+      for (const x of v.fx?.all ?? []) refs.add(x.uuid);
       if (v.spends?.uuid) refs.add(v.spends.uuid);
       for (const stp of parseAfter(v.after)) if (stp.kind === "Effect" && stp.head) refs.add(stp.head);
     }
@@ -503,7 +503,7 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       frequency: "round",   // Weapon Techniques are Round (the Weapon trait no longer means Round on its own)
       traits,
       targets: "One creature",
-      versions: [{ ap: 1, noTiers: false, t1: [], t2: [], t3: [], x1: "", x2: "", x3: "", critical: "", effects: "", fx: { all: [], t1: [], t2: [], t3: [] } }]
+      versions: [{ ap: 1, noTiers: false, t1: [], t2: [], t3: [], x1: "", x2: "", x3: "", critical: "", effects: "", fx: { all: [] } }]
     };
     if (w.parent) {
       const [a] = await w.parent.createEmbeddedDocuments("Item", [
@@ -568,7 +568,7 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       level: t.system.level ?? 0,
       traits: [],
       targets: "",
-      versions: [{ ap: 1, noTiers: false, t1: [], t2: [], t3: [], x1: "", x2: "", x3: "", critical: "", effects: "", fx: { all: [], t1: [], t2: [], t3: [] } }]
+      versions: [{ ap: 1, noTiers: false, t1: [], t2: [], t3: [], x1: "", x2: "", x3: "", critical: "", effects: "", fx: { all: [] } }]
     };
     let a;
     if (t.parent) {

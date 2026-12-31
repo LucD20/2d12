@@ -305,7 +305,7 @@ export function moreRecipes2(h) {
         if (!ctx.hasScene()) { a.check("An active scene", false, "no active scene"); return; }
         const { actor: tob } = await ctx.spawn(TOB, { col: 0, row: 0 });
         await ctx.spawn(ORC, { col: 1, row: 0 });
-        const blank = { t1: [], t2: [], t3: [], x1: "No effect.", x2: "No effect.", x3: "No effect.", effects: "", fx: { all: [], t1: [], t2: [], t3: [] } };
+        const blank = { t1: [], t2: [], t3: [], x1: "No effect.", x2: "No effect.", x3: "No effect.", effects: "", fx: { all: [] } };
         const [act] = await tob.createEmbeddedDocuments("Item", [{ name: "Auto Two-Attribute Save", type: "action", system: { traits: ["save", "body", "appeal"], vs: "body", range: "1", versions: [{ ap: 1, noTiers: false, ...blank }] } }]);
         a.check("The test Action is made", Boolean(act));
         if (!act) return;

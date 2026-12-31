@@ -2286,7 +2286,7 @@ export function itemIssueList(sys, ctx = {}) {
     const s = v?.spends ?? {}, named = !!(String(s.name ?? "").trim() || String(s.uuid ?? "").trim()), n = Number(s.amount) || 0;
     // v0.1.37: X, the part of the price its user chooses (price.mjs xOf), and where it is given as a value (actions.mjs: with the use, or with a Tier that deals no damage)
     if (v?.chooseX && !(Number(v.surge) > 0) && !(n > 0 && named)) add(`version:${i}`, ['"chooseX" has nothing to choose: write the least Surge, or the least of the Effect it spends']);
-    else if (v?.chooseX && ([1, 2, 3].some(t => v[`t${t}`]?.length && v.fx?.[`t${t}`]?.length) || ([...(sys.traits ?? [])].includes("save") && !v.noTiers && v.fx?.all?.length))) add(`version:${i}`, ["X isn't given to an Effect that waits for the damage or a Save: apply it with the use"]);
+    else if (v?.chooseX && [...(sys.traits ?? [])].includes("save") && !v.noTiers && v.fx?.all?.length) add(`version:${i}`, ["X isn't given to an Effect that waits for a Save: apply it with the use"]);
     if (n > 0 && !named) add(`version:${i}`, ['"spends" has an amount and no Effect']);
     if (named && !(n > 0)) add(`version:${i}`, ['"spends" names an Effect and no amount: it costs nothing']);
     if (n > 0 && named && all.some((o, j) => j !== i && (Number(o?.ap) || 0) === (Number(v.ap) || 0) && (!o?.mode || !v.mode || o.mode === v.mode))) add(`version:${i}`, [`two Versions cost ${Number(v.ap) || 0} AP: give each a "mode" (its name), or only the first is ever used`]);

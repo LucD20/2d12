@@ -6,7 +6,7 @@ globalThis.foundry = { applications: { api: { DialogV2: {} }, ux: { TextEditor: 
 globalThis.Hooks = { on() {} }; globalThis.game = { settings: { get: () => true }, user: { targets: [] } };
 const posted = []; globalThis.ChatMessage = { getSpeaker: () => ({}), create: async d => posted.push(d) };
 const insts = [{ pool: "", useW: false, wCount: 1, dice: "", useAt: true, subtype: "S", effect: "" }];
-const item = { name: "Reaping Sweep", system: { versions: [{ ap: 1, t1: insts, t2: [], t3: [], fx: { all: [], t1: [], t2: [], t3: [] } }] } };
+const item = { name: "Reaping Sweep", system: { versions: [{ ap: 1, t1: insts, t2: [], t3: [], fx: { all: [] } }] } };
 const actor = { isOwner: true, items: { get: () => item } };
 globalThis.fromUuid = async () => actor;
 const flags = { action: { tier: 1, actorUuid: "a", itemId: "i", ap: 1, attrVal: 2, isWeapon: true, attrLabel: "Body", targets: [{ uuid: "t", name: "Orc" }] } };

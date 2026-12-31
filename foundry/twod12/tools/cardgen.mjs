@@ -94,8 +94,9 @@ export function versionData(c, v, resolve = s => s) {
   // write): a Structure card's [Mod] stays where it is written (Chapter 1: a Modifier is added only where the card writes [Mod]); rollsource.mjs adds
   // none for it. The old cards keep the old way (the Weapon Modifier added from Tier 2).
   const weaponAction = (c.traits ?? []).includes("weapon") && !(c.traits ?? []).includes("save") && !c.structure;   // a Save Action's tiers are the target's result: its [Mod] stays explicit
-  const fx = { all: [], t1: [], t2: [], t3: [] };
+  const fx = { all: [] };
   // v0.0.265: an entry can be { "uuid": "{{fx:X}}", "mode": "conditional" } (the damage card's Effects button applies it: Deathmark's shot when the target goes Down)
+  for (const k of Object.keys(v.foundry?.fx ?? {})) if (k !== "all") throw new Error(`${c.name}: foundry.fx.${k} is gone (v0.1.65): write @Effect[...|who:targets] in the Tier's text`);
   for (const [k, list] of Object.entries(v.foundry?.fx ?? {})) fx[k] = list.map(u => (typeof u === "object" && u ? { uuid: resolve(u.uuid), mode: u.mode || "auto", ...(u.when ? { when: u.when } : {}), ...(u.duration ? { duration: u.duration } : {}) } : { uuid: resolve(u), mode: "auto" }));
   // v0.0.246 (Lucas): a Version's `foundry.text` is its Foundry text written in full ("As 1 AP, but..." is the book's; Foundry says it all); `foundry.after` the chips that run after the damage.
   const out = { ap: v.ap, noTiers: !v.tiers, t1: [], t2: [], t3: [], x1: "", x2: "", x3: "", effects: resolve(fxText(v.foundry?.text ?? v.effects, appendOf(v, "effects"))), fx };
@@ -125,7 +126,7 @@ export function versionData(c, v, resolve = s => s) {
   }
   for (const [a, b] of v.foundry?.sub ?? []) for (const k of ["x1", "x2", "x3"]) if (out[k]) out[k] = out[k].split(a).join(resolve(b));
   // v0.0.334 (Lucas, Rebuke and Skirmish Shot): a Tier's Foundry text written in full (foundry.x1 / x2 / x3), as it is: no buttons made from it
-  // (what it does runs by itself after the damage: the Version's foundry.after chain and its Effects by Tier)
+  // (what it does runs by itself after the damage: the Version's foundry.after chain and its Effects)
   for (const n of [1, 2, 3]) if (typeof v.foundry?.[`x${n}`] === "string") out[`x${n}`] = resolve(v.foundry[`x${n}`]);
   if (v.critical) out.critical = resolve(fxText(v.critical, appendOf(v, "critical")));
   if (typeof v.foundry?.critical === "string") out.critical = resolve(v.foundry.critical);   // v0.0.338: the Critical's Foundry text as it is (its effect runs after the damage)

@@ -1172,17 +1172,9 @@
    "foundry": {
     "img": "icons/svg/fire.svg",
     "version": {
-     "fx": {
-      "t1": [
-       "{{fx:Anointed in Ash}}"
-      ],
-      "t2": [
-       "{{fx:Anointed in Ash}}"
-      ]
-     },
      "tiers": [
-      "Weakness (Fire) 3 (EoT); the first time the target takes Fire damage while they have this Weakness, the ash catches and they also gain Ash Catches (a Lingering of 1d4 Fire, Bo/In).",
-      "Weakness (Fire) 2 (EoT).",
+      "@Effect[{{fx:Anointed in Ash}}|who:targets]{Weakness (Fire) 3} (EoT); the first time the target takes Fire damage while they have this Weakness, the ash catches and they also gain Ash Catches (a Lingering of 1d4 Fire, Bo/In).",
+      "@Effect[{{fx:Anointed in Ash}}|who:targets]{Weakness (Fire) 2} (EoT).",
       "No effect."
      ]
     },

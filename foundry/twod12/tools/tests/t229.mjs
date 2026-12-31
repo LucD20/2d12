@@ -23,7 +23,7 @@ console.log("Tier and Critical names are buttons for the GM:", rd.includes('data
 
 console.log("--- Save Actions: Effects by Tier and the chain after the damage");
 const il = src("module/inline.mjs"), cd = src("module/ccdamage.mjs");
-console.log("the Save card carries the Version's Effects and chain:", il.includes("fx: Object.fromEntries([1, 2, 3].map(n => [`t${n}`,") && il.includes("after: String(version.after ?? \"\").trim() };"), "| its damage message runs them:", il.includes("after: cfg.after ?? \"\", ap: cfg.ap ?? null, echo: cfg.echo ?? 0, safe: !!cfg.safe, save: true, rolls: dmgRolls, actLog: cfg.logId ?? \"\" });") && cd.includes("const afterList = landed;"));
+console.log("the Save card carries the Version's Effects and chain:", il.includes("fx: (version.fx?.all ?? []).filter(") && il.includes("after: String(version.after ?? \"\").trim() };"), "| its damage message runs them:", il.includes("after: cfg.after ?? \"\", ap: cfg.ap ?? null, echo: cfg.echo ?? 0, safe: !!cfg.safe, save: true, rolls: dmgRolls, actLog: cfg.logId ?? \"\" });") && cd.includes("const afterList = landed;"));
 const C = await import(ROOTURL + "tools/tests/_made-up.mjs");
 const ALLDOCS = [...C.docs, ...C.MADE_UP_MORE];   // v0.0.411 (pack F3): pack R's class cards (MADE_UP_MORE) after the compendium's
 for (const n of ["Rebuke", "Test Card 110"]) { const d = ALLDOCS.find(x => x.type === "action" && x.name === n), v = d.system.versions[0]; console.log(`${n} (${d.system.automation || "no rank"}):`, JSON.stringify([v.x1, v.x2, v.x3]), "| after:", v.after); }

@@ -36,7 +36,7 @@ const folders = [];    // { pack, name }
 const add = (pack, type, name, img, system, folder = null) => docs.push({ pack, type, name, img, folder, system });
 
 /* ------------------------------------------------------------------ helpers for Actions */
-const fx0 = () => ({ all: [], t1: [], t2: [], t3: [] });
+const fx0 = () => ({ all: [] });
 const version = (ap, t1, t2, t3, effects = "", extra = {}) => {
   const p = [t1, t2, t3].map(parseTierFull);
   return { ap, noTiers: false, t1: p[0].insts, t2: p[1].insts, t3: p[2].insts, x1: p[0].text, x2: p[1].text, x3: p[2].text, effects: convertEffects(effects), fx: fx0(), ...extra };

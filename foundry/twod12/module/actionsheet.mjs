@@ -189,9 +189,8 @@ function afterBlock(v, m) {
   return `<div class="fr-md as-after"><div class="fr-lst">${steps.map(item).join("")}<div class="fr-adds">${ADD_STEP()}</div></div><div class="fr-pane">${stepPane(steps[cur], cur, m)}</div></div>${fill}`;
 }
 function fxBlock(v, m) {
-  const list = (v.fx?.all ?? []).map((x, i) => `<div class="fr-dropped"><span class="fr-dk">Effect</span><b data-as="openfx" data-v="${esc(x.uuid)}" role="button" tabindex="0">${esc(m.names[x.uuid] || "(missing)")}</b>${x.mode && x.mode !== "auto" ? ` <span class="fr-m">· by hand (the Effects button)</span>` : ""}${x.when?.length ? ` <span class="fr-m">· ${esc(R.fxEntryW({ when: x.when }))}</span>` : ""}<button type="button" class="fr-x" data-as="fxdel" data-t="all" data-i="${i}" aria-label="Remove">×</button>${m.lines[x.uuid] ? `<div class="fr-m2">${esc(m.lines[x.uuid])}</div>` : ""}<div class="fr-m2">Lasts ${seg(`fx.all.${i}.until`, x.duration?.until ?? "", [["", "As it says"], ["endOfTurn", "EoT"], ["rounds", "Rounds"], ["endOfEncounter", "EoE"], ["sleep", "Sleep"]], "w")}${x.duration?.until === "rounds" ? step(`fx.all.${i}.rounds`, x.duration.rounds ?? 1, 1, R.DAY_ROUNDS) : ""}</div></div>`).join("");
-  const old = ["t1", "t2", "t3"].flatMap(t => (v.fx?.[t] ?? []).map((x, i) => `<div class="fr-dropped"><span class="fr-dk">Tier ${t[1]}</span><b data-as="openfx" data-v="${esc(x.uuid)}" role="button" tabindex="0">${esc(m.names[x.uuid] || "(missing)")}</b>${R.fxEntryW(x) ? ` <span class="fr-m">· ${esc(R.fxEntryW(x))}</span>` : ""}<button type="button" class="fr-x" data-as="fxdel" data-t="${t}" data-i="${i}" aria-label="Remove">×</button></div>`)).join("");
-  return `${list}${old}<div class="fr-drop" data-as-drop="fx.all">${list ? "Drop another Effect here" : "Drop an Effect here"}</div>`;
+  const list = (v.fx?.all ?? []).map((x, i) => `<div class="fr-dropped"><span class="fr-dk">Effect</span><b data-as="openfx" data-v="${esc(x.uuid)}" role="button" tabindex="0">${esc(m.names[x.uuid] || "(missing)")}</b>${x.mode && x.mode !== "auto" ? ` <span class="fr-m">· by hand (the Effects button)</span>` : ""}${x.when?.length ? ` <span class="fr-m">· ${esc(R.fxEntryW({ when: x.when }))}</span>` : ""}<button type="button" class="fr-x" data-as="fxdel" data-i="${i}" aria-label="Remove">×</button>${m.lines[x.uuid] ? `<div class="fr-m2">${esc(m.lines[x.uuid])}</div>` : ""}<div class="fr-m2">Lasts ${seg(`fx.all.${i}.until`, x.duration?.until ?? "", [["", "As it says"], ["endOfTurn", "EoT"], ["rounds", "Rounds"], ["endOfEncounter", "EoE"], ["sleep", "Sleep"]], "w")}${x.duration?.until === "rounds" ? step(`fx.all.${i}.rounds`, x.duration.rounds ?? 1, 1, R.DAY_ROUNDS) : ""}</div></div>`).join("");
+  return `${list}<div class="fr-drop" data-as-drop="fx.all">${list ? "Drop another Effect here" : "Drop an Effect here"}</div>`;
 }
 /** v0.1.15: what a Version costs beside its AP: its Surge, and an Effect dropped here ("3 Fury"; price.mjs). */
 function spendRow(v, m) {
@@ -339,7 +338,7 @@ export function wireActionTab(sheet, root) {
     if (a === "tog") return change(f, cur => !cur);
     if (a === "step") return change(f, cur => Math.max(Number(d.min), Math.min(Number(d.max), (Number(cur) || 0) + Number(d.d))));
     if (a === "untrait") return upd({ "system.traits": traitsNow().filter(k => k !== d.v) });
-    if (a === "vadd") { const vs = versions(), used = vs.map(v => v.ap), ap = [1, 2, 3, 4, 5].find(n => !used.includes(n)) ?? 1; vs.push({ ap, noTiers: false, t1: [], t2: [], t3: [], x1: "", x2: "", x3: "", critical: "", effects: "", after: "", fx: { all: [], t1: [], t2: [], t3: [] } }); st.v = vs.length - 1; st.step = 0; return upd({ "system.versions": vs }); }
+    if (a === "vadd") { const vs = versions(), used = vs.map(v => v.ap), ap = [1, 2, 3, 4, 5].find(n => !used.includes(n)) ?? 1; vs.push({ ap, noTiers: false, t1: [], t2: [], t3: [], x1: "", x2: "", x3: "", critical: "", effects: "", after: "", fx: { all: [] } }); st.v = vs.length - 1; st.step = 0; return upd({ "system.versions": vs }); }
     if (a === "vdup") { const vs = versions(), v = foundry.utils.deepClone(vs[vi()]); if (!v) return; const free = [1, 2, 3, 4, 5].find(n => !vs.some(x => x.ap === n)); if (free) v.ap = free; vs.push(v); st.v = vs.length - 1; return upd({ "system.versions": vs }); }
     if (a === "vdel") { const vs = versions(); if (!vs.length) return; const { pickConfirm } = await import("./pickwindow.mjs"); if (!(await pickConfirm({ title: item.name, text: `Delete the ${vs[vi()].ap} AP Version?`, note: "Its Tiers, Effects and steps go with it.", confirm: "Delete" }))) return; vs.splice(vi(), 1); st.v = Math.max(0, vi() - 1); st.step = 0; return upd({ "system.versions": vs }); }
     if (a === "vmove") { const vs = versions(), i = vi(), to = i + Number(d.d); if (to < 0 || to >= vs.length) return; [vs[i], vs[to]] = [vs[to], vs[i]]; st.v = to; return upd({ "system.versions": vs }); }
@@ -348,7 +347,7 @@ export function wireActionTab(sheet, root) {
     if (a === "ovadd") return mutOv(list => list.push({ surge: 1, text: "", tiers: [], gives: "" }));
     if (a === "ovdel") return mutOv(list => list.splice(Number(d.i), 1));
     if (a === "spenddel") return mutV(v => { v.spends = { uuid: "", name: "", amount: 0 }; });
-    if (a === "fxdel") return mutV(v => { v.fx ??= { all: [], t1: [], t2: [], t3: [] }; (v.fx[d.t] ?? []).splice(Number(d.i), 1); });
+    if (a === "fxdel") return mutV(v => { v.fx ??= { all: [] }; (v.fx.all ?? []).splice(Number(d.i), 1); });
     if (a === "fill") return fillFromText();
     // v0.0.356: Create Button, opened from the Effects text: Copy puts the button at its end
     if (a === "button") { const { openBuilder } = await import("./builder.mjs"); return openBuilder({ insert: cmd => mutV(v => { v.effects = `${String(v.effects ?? "").trim()} ${cmd}`.trim(); }) }); }
@@ -378,7 +377,7 @@ export function wireActionTab(sheet, root) {
     if (!doc || doc.type !== "effect") return ui.notifications.warn("Drop an Effect here.");
     const z = zone.dataset.asDrop;
     if (z === "spends") return mutV(v => { v.spends = { uuid: doc.uuid, name: doc.name, amount: Math.max(1, Number(v.spends?.amount) || 1) }; });
-    if (z === "fx.all") return mutV(v => { v.fx ??= { all: [], t1: [], t2: [], t3: [] }; (v.fx.all ??= []).push({ uuid: doc.uuid, mode: "auto" }); });
+    if (z === "fx.all") return mutV(v => { v.fx ??= { all: [] }; (v.fx.all ??= []).push({ uuid: doc.uuid, mode: "auto" }); });
     if (z.startsWith("step.")) return mutSteps(steps => { const s = steps[Number(z.split(".")[1])]; if (s) { s.head = doc.uuid; s.label = doc.name; } });
   }, true);
   tab.addEventListener("dragover", ev => { if (ev.target.closest("[data-as-drop]")) ev.preventDefault(); });

@@ -1807,7 +1807,7 @@ export class NpcSheet extends CharacterSheet {
 
   /** An Action created right on the NPC, with one empty version, opened for editing. */
   static async newAction() {
-    const empty = { ap: 1, noTiers: false, t1: [], t2: [], t3: [], x1: "", x2: "", x3: "", critical: "", effects: "", fx: { all: [], t1: [], t2: [], t3: [] } };
+    const empty = { ap: 1, noTiers: false, t1: [], t2: [], t3: [], x1: "", x2: "", x3: "", critical: "", effects: "", fx: { all: [] } };
     const [a] = await this.actor.createEmbeddedDocuments("Item", [{ name: "New Action", type: "action", img: "icons/svg/sword.svg", system: { versions: [empty] } }]);
     a?.sheet.render(true);
   }
@@ -1848,7 +1848,7 @@ export class NpcSheet extends CharacterSheet {
       model: () => ({ name: `Add to ${this.actor.name}`, sub: "a new card", icon: "fa-plus", sections: [{ title: "", rows: [{ key: "k", label: "", opts: [["action", "A new Action"], ["reaction", "A new Reaction"], ["feature", "A new Feature"]].map(([x, l]) => ({ k: x, l, on: st.k === x })) }] }], complete: !!st.k, message: "", confirm: false }),
       pick: (row, x) => { st.k = x; }, result: () => st.k });
     if (!k) return;
-    const empty = { ap: 1, noTiers: k === "reaction", t1: [], t2: [], t3: [], x1: "", x2: "", x3: "", critical: "", effects: "", fx: { all: [], t1: [], t2: [], t3: [] } };
+    const empty = { ap: 1, noTiers: k === "reaction", t1: [], t2: [], t3: [], x1: "", x2: "", x3: "", critical: "", effects: "", fx: { all: [] } };
     const data = k === "feature" ? { name: "New Feature", type: "feature", img: "icons/svg/aura.svg" }
       : { name: k === "reaction" ? "New Reaction" : "New Action", type: "action", img: k === "reaction" ? "icons/svg/lightning.svg" : "icons/svg/sword.svg", system: { versions: [empty], ...(k === "reaction" ? { reaction: true } : {}) } };
     const [it] = await this.actor.createEmbeddedDocuments("Item", [data]);

@@ -8,9 +8,9 @@ const K = await ash();
 const T = await K.mod("triggers");
 const aco = K.actor("Ash Acolyte"), tem = K.actor("Ash Templar");
 const anoint = K.own(aco, "Anoint in Ash", "action"), v = anoint.system.versions[0];
-const fxUuid = t => v.fx?.[t]?.[0]?.uuid ?? "";
-const fx1 = K.world.byUuid.get(fxUuid("t1")), fx2 = K.world.byUuid.get(fxUuid("t2"));
-check("Anoint in Ash is a Save spell whose Tier 1 and Tier 2 give Anointed in Ash, Tier 3 nothing", anoint.system.traits.has("save") && fx1?.name === "Anointed in Ash" && fx2?.name === "Anointed in Ash" && !(v.fx.t3 ?? []).length, { t1: fx1?.name, t2: fx2?.name });
+const fxUuid = t => String(v[t] ?? "").match(/@Effect\[([^|\]]+)/)?.[1] ?? "";   // v0.1.65: a link in the Tier's text
+const fx1 = K.world.byUuid.get(fxUuid("x1")), fx2 = K.world.byUuid.get(fxUuid("x2"));
+check("Anoint in Ash is a Save spell whose Tier 1 and Tier 2 give Anointed in Ash, Tier 3 nothing", anoint.system.traits.has("save") && fx1?.name === "Anointed in Ash" && fx2?.name === "Anointed in Ash" && !fxUuid("x3"), { t1: fx1?.name, t2: fx2?.name });
 const cardText = await K.card(aco, "Anoint in Ash");
 check("its card asks an Instinct Save", /Instinct/.test(cardText), cardText.slice(0, 300));
 // Tier 1 on Thaugrim

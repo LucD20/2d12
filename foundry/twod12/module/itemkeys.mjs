@@ -37,10 +37,7 @@ export const HIDDEN = {
     [V + "chipTiers"]: ["that roll's three Tier texts"],
     [V + "orTiers"]: ["two Tiers on one line: 12 or 23"],
     [V + "tiersWritten"]: ["the Tiers the card prints: 1, 2, 3"],
-    [V + "effectFirst"]: ["its Effect is printed above the roll"],
-    [V + "fx.t1"]: ["Effects on a Tier 1 (the sheet takes one out, and can't add it)", "part"],
-    [V + "fx.t2"]: ["Effects on a Tier 2 (the same)", "part"],
-    [V + "fx.t3"]: ["Effects on a Tier 3 (the same)", "part"]
+    [V + "effectFirst"]: ["its Effect is printed above the roll"]
   },
   feature: {
     "choiceLabel": ["the heading of its choice"],

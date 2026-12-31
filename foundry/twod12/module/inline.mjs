@@ -613,7 +613,7 @@ async function tierSummary(parts) {
 /** Roll the tier's damage, deal it to the actor right away and post a card showing what happened. */
 async function resolveSaveTier(actor, title, subtitle, cfg, tier, pre = null) {
   const parts = parseParts(cfg.tiers[`t${tier}`]);
-  if (!parts.damage.length && !parts.texts.length && !parts.uuids.length && !cfg.fx?.[`t${tier}`]?.length) return;
+  if (!parts.damage.length && !parts.texts.length && !parts.uuids.length && !cfg.fx?.length) return;
   const { comps, rolls } = pre ?? await rollParts(parts.damage, cfg.nonlethal);
   // v0.0.320 (book, Ch. 1 Riders): after Resist and Immune, a damaging Tier's effects happen only if its damage landed
   const dealt = comps.length ? await dealDamageEx(actor, comps, { tick: { tier, save: true } }) : null, summary = dealt?.text ?? "";   // the Bestiary's rebuild: a Minion's ticks by its own Save
@@ -1409,14 +1409,14 @@ export const tierConditionChips = text => { const s = String(text ?? ""), mi = s
 export const tierEffectChips = text => { const s = String(text ?? ""), mi = s.search(/@Move\[/); return (mi < 0 ? s : s.slice(0, mi)).match(/@Effect\[[^\]]*\]/g) ?? []; };
 /**
  * v0.0.900 (Lucas, n887: "it didnt give Thaugrim anything"; n885: "Steadiness didnt apply automatically"): what a Save's Tier gives by itself: its
- * Effects (the Version's by Tier, cfg.fx, and those of the Tier's parts), then the Conditions, Boons and Effects written in its text. One place for
+ * Effects (the Version's, cfg.fx, and those of the Tier's parts), then the Conditions, Boons and Effects written in its text. One place for
  * one creature's Save, everyone's and the Resolve button, so none of them leaves a kind out. Their origin is the Action's user.
  * Returns the names it gave: { effects, chips }.
  */
 export async function giveSaveTier(cfg, tier, actor, msg = null) {
   // v0.0.950 (Lucas, n883: "It didnt show her picture (to identify the hex) and extend didnt work"): what a Save gives keeps its cause, as an attack's does
   const cause = { actionName: cfg.source ?? "", tier, ap: cfg.ap ?? null, traits: [...(cfg.actionTraits ?? [])], ...(cfg.answers ? { answers: cfg.answers } : {}) };   // v0.1.55: answers, whose Action this Reaction answered (answeredActionOver)
-  const text = cfg.tiers[`t${tier}`], uuids = [...new Set([...parseParts(text).uuids, ...(cfg.fx?.[`t${tier}`] ?? [])])], effects = [], given = [];
+  const text = cfg.tiers[`t${tier}`], uuids = [...new Set([...parseParts(text).uuids, ...(cfg.fx ?? [])])], effects = [], given = [];
   if (uuids.length) {
     if (await giveFx(uuids, [actor.uuid], { ...originInfo(cfg.actorUuid ?? ""), ...echoRounds(cfg.echo), ...safeOnly(cfg.safe), cause }, null, { msg })) for (const u of uuids) effects.push((await fromUuid(u?.uuid ?? u))?.name ?? "?");
   }
@@ -1604,8 +1604,8 @@ export function saveActionCfg(actor, item, version, src) {
     return parts.join(", ") || "0";
   };
   return { attr: it.vs && it.vs !== "roll" ? it.vs : "body", dc: saveDcOf(src, actor.system?.attributes), adj: 0, boon: 0, bane: 0, traits: [], tiers: { t1: tier(1), t2: tier(2), t3: tier(3) }, saveAction: true, source: item.name, mod, ap: version.ap ?? null, actorUuid: actor.uuid, diceRule: version.diceRule ?? "", actionTraits: [...(it.traits ?? []), ...spellMarks(it.ranks)],   /* v0.0.428: Word of Radiance's d8s (saveDamage) */
-    // v0.0.334 (Lucas, Rebuke): the Version's Effects by Tier (applied when the damage is applied and lands) and its "After the damage" chain
-    fx: Object.fromEntries([1, 2, 3].map(n => [`t${n}`, [...(version.fx?.all ?? []), ...(version.fx?.[`t${n}`] ?? [])].filter(x => x?.uuid && (x.mode ?? "auto") === "auto").map(fxGift)])), after: String(version.after ?? "").trim() };
+    // v0.0.334 (Lucas, Rebuke): the Version's Effects (applied when the damage is applied and lands) and its "After the damage" chain
+    fx: (version.fx?.all ?? []).filter(x => x?.uuid && (x.mode ?? "auto") === "auto").map(fxGift), after: String(version.after ?? "").trim() };
 }
 
 /** v0.1.44 (Flash Flood, with no [Save] trait): what its user's rules give the Saves a card's text asks for, kept on the card as the Action was used (actions.mjs saveGives); what is for the casting alone (once) only on the turn it was cast. */
@@ -1800,7 +1800,7 @@ async function dealSaveDamage(msg, st, ready) {
   const cfg = st.cfg, m = msg.getFlag("twod12", "cc");
   const tiers = [...new Set(ready.map(x => x.r.result.tier))].sort((a, b) => a - b);
   const groups = tiers.map(t => { const parts = parseParts(cfg.tiers[`t${t}`]), first = ready.find(x => x.r.result.tier === t).r.result;
-    return { tier: t, crit: false, comps: (st.tierDmg?.[`t${t}`] ?? first.ccComps ?? []).map(c => ({ pool: c.pool, sub: c.sub, nl: c.nl, total: c.total, formula: c.formula, dice: c.dice, kind: c.kind ?? "D" })), fx: [...parts.uuids, ...(cfg.fx?.[`t${t}`] ?? [])].map(u => ({ ...(u?.uuid ? u : { uuid: u }), mode: "auto", rider: true })), riders: m?.tiers?.[t]?.riders ?? [], conds: saveTierChips(cfg.tiers[`t${t}`]) }; });
+    return { tier: t, crit: false, comps: (st.tierDmg?.[`t${t}`] ?? first.ccComps ?? []).map(c => ({ pool: c.pool, sub: c.sub, nl: c.nl, total: c.total, formula: c.formula, dice: c.dice, kind: c.kind ?? "D" })), fx: [...parts.uuids, ...(cfg.fx ?? [])].map(u => ({ ...(u?.uuid ? u : { uuid: u }), mode: "auto", rider: true })), riders: m?.tiers?.[t]?.riders ?? [], conds: saveTierChips(cfg.tiers[`t${t}`]) }; });
   let actor = null; try { actor = cfg.actorUuid ? await fromUuid(cfg.actorUuid) : null; } catch (e) { actor = null; }
   // v0.0.756 (Lucas: the damage "didnt wait for me to click on damage"): a Tier's damage is rolled here, once (Several Targets: the next creature
   // on that Tier takes the same), and Empowered's die with it; the dice show on the card (postCcDamage's rolls)

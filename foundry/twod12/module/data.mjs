@@ -628,7 +628,7 @@ export class ActionData extends foundry.abstract.TypeDataModel {
           critical: str(),
           effects: str(),
           after: str(),   // v0.0.246 (cards 1): chips run one after the other once the damage is applied (Smite 3 AP: the Guard's "who", then the Pushes)
-          fx: new SchemaField({ all: fxList(), t1: fxList(), t2: fxList(), t3: fxList() })
+          fx: new SchemaField({ all: fxList() })   // v0.1.65: a Tier gives its Effects with @Effect chips in its text (the lists by Tier are gone)
         })
       )
     };

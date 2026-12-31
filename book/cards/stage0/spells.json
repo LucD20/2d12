@@ -555,14 +555,16 @@
     "automation": "silver",
     "automationNote": "the Body Save, then the Weaknesses by Tier and by the armor the target wears, or by its Metal Tag, read as it changes; 2 rounds, ending when you become Strained, go Down or cast another [Woven] spell. Its Overcast (not at Affinity 1).",
     "version": {
-     "fx": {
-      "t1": [
-       "{{fx:Brittle Frost (Tier 1)}}"
+     "sub": [
+      [
+       "For 2 rounds, while woven, the target has Weakness Cold 2",
+       "For @Effect[{{fx:Brittle Frost (Tier 1)}}|who:targets]{2 rounds}, while woven, the target has Weakness Cold 2"
       ],
-      "t2": [
-       "{{fx:Brittle Frost (Tier 2)}}"
+      [
+       "For 2 rounds, while woven, the target has Weakness Blunt 2",
+       "For @Effect[{{fx:Brittle Frost (Tier 2)}}|who:targets]{2 rounds}, while woven, the target has Weakness Blunt 2"
       ]
-     }
+     ]
     }
    }
   },
@@ -780,15 +782,11 @@
     "automation": "silver",
     "automationNote": "the Body Save, then the hold on the target for 2 rounds, ending when you become Strained, go Down or cast another [Woven] spell; the Guard button. By hand: halving the Guard and healing they gain, and pressing the button once a round when they take Vigor damage. Its Overcast (not at Affinity 1); by hand: its own stretch.",
     "version": {
-     "fx": {
-      "t1": [
-       "{{fx:Hollow Siphon}}"
-      ],
-      "t2": [
-       "{{fx:Hollow Siphon}}"
-      ]
-     },
      "sub": [
+      [
+       "For 2 rounds, while",
+       "For @Effect[{{fx:Hollow Siphon}}|who:targets]{2 rounds}, while"
+      ],
       [
        "@Guard[3]{Guard 3}",
        "@Guard[3|self:yes]{Guard 3}"

@@ -50,7 +50,7 @@ const inst = (o = {}) => ({ pool: "B", useW: true, wCount: 1, dice: "", useAt: f
 const whirl = { id: "wh", name: "Whirlwind", type: "action", img: "", getFlag() {}, system: {
   traits: new Set(["area", "melee", "self", "strike", "weapon"]), area: "1 Emanation", areaCfg: { size: 1, shape: "emanation", within: 0, targets: "all", center: false, keep: false, rounds: 0 }, targets: "All creatures in the Area", frequency: "encounter",
   requirements: "", vs: "", category: "Talent", level: 1, reaction: false, trigger: "", flavor: "", description: "", setup: "", prerequisites: "", modifiers: [],
-  versions: [{ ap: 2, noTiers: false, t1: [inst({ useW: false, useAt: true })], t2: [inst({ dice: "", wCount: 1 })], t3: [inst({ dice: "1d6" })], x1: "", x2: "", x3: "", effects: "", critical: "", fx: { all: [], t1: [], t2: [], t3: [] } }] } };
+  versions: [{ ap: 2, noTiers: false, t1: [inst({ useW: false, useAt: true })], t2: [inst({ dice: "", wCount: 1 })], t3: [inst({ dice: "1d6" })], x1: "", x2: "", x3: "", effects: "", critical: "", fx: { all: [] } }] } };
 kai.items = { get: id => ({ wh: whirl, gs: sword })[id], find: f => [whirl, sword].find(f), filter: f => [whirl, sword].filter(f), [Symbol.iterator]: function* () { yield whirl; yield sword; } };
 // the area: placing it targets everyone around
 const gfx = () => new Proxy({}, { get: (t, k) => (k === "destroy" ? () => {} : () => gfx()) });
@@ -93,7 +93,7 @@ sceneTokens.pop(); console.log("friendly and friendly never engage:", E.areEnemi
 const bow = { id: "bow", name: "Bow", type: "weapon", img: "", getFlag() {}, system: { traits: new Set(["ranged", "twohanded"]), wielded: true, hands: 2, subtype: "Pi", damage: { t2: "1d6", t3: "1d8" }, range: "10 / 20 / 40", unloaded: false } };
 kai.itemTypes = { weapon: [sword, bow], talent: [], action: [] };
 const mkAct = (id, name, traits, extra = {}, v = {}) => ({ id, name, type: "action", img: "", getFlag() {}, system: { traits: new Set(traits), area: "", areaCfg: { size: 0 }, targets: "One creature", distance: "", frequency: "atwill", requirements: "", vs: "", category: "", level: 0, reaction: false, trigger: "", flavor: "", description: "", setup: "", prerequisites: "", modifiers: [],
-  versions: [{ ap: 1, noTiers: false, t1: [], t2: [inst()], t3: [inst({ dice: "1d6" })], x1: "", x2: "", x3: "", effects: "", critical: "", fx: { all: [], t1: [], t2: [], t3: [] }, ...v }], ...extra } });
+  versions: [{ ap: 1, noTiers: false, t1: [], t2: [inst()], t3: [inst({ dice: "1d6" })], x1: "", x2: "", x3: "", effects: "", critical: "", fx: { all: [] }, ...v }], ...extra } });
 const shoot = mkAct("sh", "Shoot", ["strike", "weapon", "ranged"]), stab = mkAct("st", "Strike", ["strike", "weapon", "melee"]);
 const allItems = [whirl, sword, bow, shoot, stab];
 kai.items = { get: id => allItems.find(i => i.id === id), find: f => allItems.find(f), filter: f => allItems.filter(f), [Symbol.iterator]: function* () { yield* allItems; } };

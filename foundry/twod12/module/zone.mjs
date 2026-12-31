@@ -87,7 +87,7 @@ export function zoneFromItem(item) {
  *  area about to be placed: { zone, uuids } or null. Those effects are not applied to creatures: the area is them. */
 export async function zoneOf(versions) {
   const uuids = new Set(); let zone = null;
-  for (const v of versions ?? []) for (const x of ["all", "t1", "t2", "t3"].flatMap(k => v.fx?.[k] ?? [])) {   // v0.0.329: every bucket (an Effect on a tier is a Zone too)
+  for (const v of versions ?? []) for (const x of v.fx?.all ?? []) {
     if (uuids.has(x.uuid)) continue;
     let item = null; try { item = await fromUuid(x.uuid); } catch (e) { item = null; }
     if (item?.system?.where !== "onMap") continue;

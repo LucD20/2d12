@@ -292,7 +292,6 @@ export async function attackModelParts({ it, item, version, weapon, cardCtx, fxn
     const x = expandAsText(version[`x${n}`], item.system.versions, version, n);
     if (String(x ?? "").trim()) riders.push(String(x).trim());
     for (const b of bon) if (b.text) riders.push(esc(b.text));
-    if (fxn[`t${n}`]?.length) riders.push(fxNames(fxn[`t${n}`]));
     return { parts, riders };
   };
   const outcomes = {};
@@ -1306,8 +1305,7 @@ export async function useAction(actor, item, opts = {}) {
   if (rdUse) {
     const { rollDialogInput, modChips, markTheirs } = await import("./rollinput.mjs"), { askAction } = await import("./rollwindow.mjs"), { splitMods, showVersion } = await import("./rolldlg.mjs");
     const partsFor = async (v, pw = previewWeapon, thrown = !!wUse?.thrown) => {   // v0.0.444: pw, a weapon of the dual columns
-      const fxNameOf = async k => Promise.all((v.fx?.[k] ?? []).map(async x => ({ name: (await fromUuid(x.uuid))?.name ?? "?" })));
-      const fxn = { all: await fxNameOf("all"), t1: await fxNameOf("t1"), t2: await fxNameOf("t2"), t3: await fxNameOf("t3") };
+      const fxn = { all: await Promise.all((v.fx?.all ?? []).map(async x => ({ name: (await fromUuid(x.uuid))?.name ?? "?" }))) };
       const fxNames = list => list.map(x => `<span class="fxname">${esc(x.name)}</span>`).join(", ");
       const cardCtx = { item, weapon: pw, isWeapon: modOnWeapon(src, useTraits), attrMode: src.attrMode, attrVal: src.kind ? (Number(src.mod) || 0) : 0 };
       const ruleCtx = v.diceRule ? { escalation: Number(actor.system?.escalation) || 0, profane: !!(rollsAtOthers && targetToken && isProfaneFor(actor, targetToken)), more: false } : null;   // v0.0.440
@@ -1828,8 +1826,7 @@ export async function useAction(actor, item, opts = {}) {
   const dbl = !!chk?.doubles && !chk?.crit;
   const rolledTier = chk ? (chk.forced ? tier : chk.base) : 0;
   // v0.0.253 (Lucas): each effect's name on the card carries its hover card (the description, the duration, how it is applied)
-  const fxName = async k => Promise.all((version.fx?.[k] ?? []).map(async x => { const it = await fromUuid(x.uuid); const d = x.duration?.until ? x.duration : itemEnds(it?.system).duration; return { name: it?.name ?? "?", what: it ? effectWhat(it) : "", tip: it ? fxTipHtml({ name: it.name, dur: eotWord(d?.until) ? eotWord(d.until) : d?.until ? durationText(d) : "until removed", text: hoverOf(it.system?.hoverText, it.system?.description), what: effectWhat(it), controls: x.mode === "auto" ? "Applied with the damage." : "Applied with the Effects button." }) : "" }; }));
-  const fxn = { all: await fxName("all"), t1: await fxName("t1"), t2: await fxName("t2"), t3: await fxName("t3") };
+  const fxn = { all: await Promise.all((version.fx?.all ?? []).map(async x => { const it = await fromUuid(x.uuid); const d = x.duration?.until ? x.duration : itemEnds(it?.system).duration; return { name: it?.name ?? "?", what: it ? effectWhat(it) : "", tip: it ? fxTipHtml({ name: it.name, dur: eotWord(d?.until) ? eotWord(d.until) : d?.until ? durationText(d) : "until removed", text: hoverOf(it.system?.hoverText, it.system?.description), what: effectWhat(it), controls: x.mode === "auto" ? "Applied with the damage." : "Applied with the Effects button." }) : "" }; })) };
   // v0.0.769 (Lucas on v0.0.767: "the chat just says 'afterglow' after the dice number, I dont know what is supposed to say"): the Effect's name, then
   // what it does (its rules in words, as its hover card writes them): "Afterglow: Sheds Bright light … Is Vulnerable 1. Lasts 1 round."
   const fxNames = list => list.map(x => `<span class="fxname"${x.tip ? ` ${tipAttrs(x.tip)}` : ""}>${esc(x.name)}</span>${x.what ? `: ${esc(x.what)}.` : ""}`).join(list.some(x => x.what) ? " " : ", ");
@@ -1859,7 +1856,7 @@ export async function useAction(actor, item, opts = {}) {
     // The weapon's real dice and the Modifier, like the roll dialog's preview (the sheet keeps the book's 1[W]).
     const lines = await tierLines(version[k], n, cardCtx, expandAsText(version[`x${n}`], item.system.versions, version, n));   // "As 1 AP" written out
     const txt = lines.length ? lines.join("<br>") : "&mdash;";
-    rowParts.push(`<tr class="${cls}"><th>${ranges[i] || `Tier ${n}`}</th><td><div class="tcell"><div class="ttxt">${txt}${fxn[k].length ? `<div class="fxrow">&#10022; ${fxNames(fxn[k])}</div>` : ""}</div>${tag}</div></td></tr>`);
+    rowParts.push(`<tr class="${cls}"><th>${ranges[i] || `Tier ${n}`}</th><td><div class="tcell"><div class="ttxt">${txt}</div>${tag}</div></td></tr>`);
   }
   // Critical: a row under Tier 3, gold when it happened (Doubles on a Tier 3, or 20 above the DC), dimmed otherwise.
   if (!version.noTiers && version.critical) {
@@ -1887,7 +1884,6 @@ export async function useAction(actor, item, opts = {}) {
       t
         ? [
             ...(t >= 2 ? (version.fx?.all ?? []) : []),
-            ...(version.fx?.[`t${t}`] ?? []),
             ...bon.filter(b => b.fxUuid).map(b => ({ uuid: b.fxUuid, mode: "auto" }))
           ].filter(x => x.mode !== "auto")   // automatic effects are applied when the Action is used (below)
         : []
@@ -2104,8 +2100,7 @@ export async function useAction(actor, item, opts = {}) {
           attrVal: src.kind ? (Number(src.mod) || 0) : 0,   // [Mod]: the Modifier used on the roll (also Cleave's damage)
           isWeapon: modOnWeapon(src, useTraits),
           escalation: escCost > 0,   // the effects it applies end with the encounter (escalation.mjs)
-          fxOnUse: true,   // its automatic effects were applied on use: the damage card doesn't apply them again
-          ridersOnDamage: true,   // v0.0.283: except a damaging Tier's own effects (riders): the damage message applies them when the damage lands
+          fxOnUse: true,   // its automatic effects were applied on use: the damage card doesn't apply them again (what a damaging Tier's text gives rides on the damage)
           attrMode: src.attrMode, ...(item.noModView ? { noMod: true } : {}),
           nl: dealsNl,
           targets,
@@ -2343,8 +2338,7 @@ export async function useAction(actor, item, opts = {}) {
   if (!version.noTiers) {
     // v0.0.283 (Ch. 1 Riders): a Tier's own effects ride on its damage: on a Tier that deals damage they wait for the damage message (applied if it lands)
     const ridesOn = t => (version[`t${t}`] ?? []).some(i => i.useW || i.useD || i.dice || i.useAt);
-    const autoFor = t => [...(t >= 2 ? (version.fx?.all ?? []) : []), ...(ridesOn(t) ? [] : (version.fx?.[`t${t}`] ?? []))]
-      .filter(x => x.mode === "auto").map(fxGift);
+    const autoFor = t => (t >= 2 ? (version.fx?.all ?? []) : []).filter(x => x.mode === "auto").map(fxGift);
     const byBonus = bon => (bon ?? []).map(b => b.fxUuid).filter(Boolean);   // v0.1.37: another rule's Effect: it doesn't take this Version's X
     const how0 = { ...originInfo(actor.uuid), ...echoRounds(ovData?.echo), ...safeOnly(ovData?.safe), srcName: item.name, escalation: escCost > 0, ...(src.kind ? { mod: Number(src.mod) || 0 } : {}) };   // mod: the Action DC (11 + mod) of what it applies
     const how = t => ({ ...how0, cause: { actionName: item.name, tier: t, ap: version.ap, traits: keptTraits, ...answers } });   // v0.0.742: its context, the Tier each creature got
@@ -2815,9 +2809,8 @@ export async function rollDamage(message, { again = false, fresh = false, extras
     // v0.0.764: the lines typed by hand in the damage window (their name and "by hand" on the card)
     const hand = keep.hand.filter(h => h?.dice).map(h => ({ pool: h.pool === "M" ? "M" : "B", useW: false, wCount: 1, useD: false, dCount: 1, dice: String(h.dice), useAt: false, subtype: h.sub ?? "", source: `${h.name || "Extra damage"} (by hand)` }));
     const insts = [...(version[`t${tier}`] ?? []), ...extraD, ...hand, ...bonus.filter(b => b.dmg).map(b => ({ pool: b.pool, useW: false, wCount: 1, dice: b.dmg, useAt: false, subtype: b.sub === "W" ? wSub : b.sub, source: b.effect, srcUuid: b.srcUuid ?? "" }))];
-    const riders = f.ridersOnDamage && version[`t${tier}`]?.some(i => i.useW || i.useD || i.dice || i.useAt) ? (version.fx?.[`t${tier}`] ?? []).filter(x => x.mode === "auto").map(x => ({ ...x, rider: true })) : [];
-    const fx = [...[...(version.fx?.all ?? []), ...(version.fx?.[`t${tier}`] ?? []), ...bonus.filter(b => b.fxUuid).map(b => ({ uuid: b.fxUuid, mode: "auto" }))]
-      .filter(x => !f.fxOnUse || x.mode !== "auto"), ...riders];   // cards from v0.0.144 on applied their automatic effects when the Action was used (v0.0.283: riders wait for the damage)
+    const fx = [...(version.fx?.all ?? []), ...bonus.filter(b => b.fxUuid).map(b => ({ uuid: b.fxUuid, mode: "auto" }))]
+      .filter(x => !f.fxOnUse || x.mode !== "auto");   // cards from v0.0.144 on applied their automatic effects when the Action was used
     const rolls = [];
     const ctx = { weapon, weaponSub: wSub, tier: tier, attrVal: f.attrVal, rolls, empowered: stepOf(f.empowered), thrown: !!f.thrown };
     // v0.0.409 (pack F2): Smite's dice (the Escalation, 1 more with the Reaction Point spent) and d8s against a Profane creature (Judged, or the Tag)
@@ -2851,7 +2844,6 @@ export async function rollDamage(message, { again = false, fresh = false, extras
     const xt = expandAsText(version[`x${tier}`], item.system.versions, version, tier);
     if (String(xt ?? "").trim()) riderHtml.push(await enrich(String(xt).trim(), item));
     for (const b of bonus) if (b.text) riderHtml.push(esc(b.text));
-    for (const x of version.fx?.[`t${tier}`] ?? []) { try { const e = await fromUuid(x.uuid); if (e) riderHtml.push(`<span class="fxname">${esc(e.name)}</span>`); } catch (e) { /* gone */ } }
     // v0.0.338 (Lucas: "the Critical should show on the damage chat card too"): a Critical's line under the Tier's
     if (critRow.applied && String(version.critical ?? "").trim()) riderHtml.push(`<b class="cc-critl">Critical:</b> ${await enrich(String(version.critical).trim(), item)}`);
     // v0.0.418 (Lucas, playtest 5, G1-G3): the conditions written in the Tier's text are applied when its damage lands (a rule of the system,

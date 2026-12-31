@@ -90,7 +90,7 @@ export function actionFromForm(f) {
     const t = [1, 2, 3].map(n => parseCardTier(v[`t${n}`]));
     const noTiers = t.every(x => !x.insts.length && !x.text) && !String(v.critical ?? "").trim();
     return { ap: Math.max(0, Math.min(5, Math.trunc(Number(v.ap)) || 0)), mode: "", noTiers, t1: t[0].insts, t2: t[1].insts, t3: t[2].insts, x1: t[0].text, x2: t[1].text, x3: t[2].text,
-      critical: convertEffects(v.critical ?? ""), effects: convertEffects(v.effects ?? ""), fx: { all: [], t1: [], t2: [], t3: [] } };
+      critical: convertEffects(v.critical ?? ""), effects: convertEffects(v.effects ?? ""), fx: { all: [] } };
   });
   return { traits: [...(f.traits ?? [])], frequency: f.frequency ?? "", reaction: !!f.reaction, targets: f.targets ?? "", distance: f.distance ?? "", versions };
 }

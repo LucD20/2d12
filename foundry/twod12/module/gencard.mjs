@@ -140,7 +140,7 @@ export function cardSystem(card, old = null) {
     const words = k => (!keep && steps.length ? written[k] : conv[k]);   // with steps, the text is the book's words: nothing happens twice
     return { ap: Math.max(0, Math.min(5, Math.trunc(Number(v.ap)) || 0)), mode: keep?.mode ?? "", noTiers, t1: t[0].insts, t2: t[1].insts, t3: t[2].insts, x1: words("x1"), x2: words("x2"), x3: words("x3"),
       critical: words("critical"), effects: convertEffects(v.effects ?? ""), after: A.writeAfter(steps), areaSize: keep?.areaSize ?? 0, areaRounds: keep?.areaRounds ?? 0,
-      fx: keep?.fx ? JSON.parse(JSON.stringify(keep.fx)) : { all: [], t1: [], t2: [], t3: [] } };
+      fx: keep?.fx ? JSON.parse(JSON.stringify(keep.fx)) : { all: [] } };
   });
   const system = { traits: [...card.traits], frequency: card.frequency || (old?.frequency ?? ""), reaction: !!card.reaction, reactionKind: card.reactionKind === "interrupt" ? "interrupt" : "trigger", triggerText: card.triggerText,
     targets: card.targets, distance: card.distance, vs: card.vsKey, flavor: card.flavor, requirements: card.requirements, versions };

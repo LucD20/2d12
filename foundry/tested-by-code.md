@@ -9,6 +9,10 @@ real Foundry (a size, a drag, a sound, a second screen): `live-tests/` does it t
 
 ## Tested by code
 
+### n1058-tier-effects · v0.1.65 · Effects given by a Tier, as links
+Do: In a fight, cast Brittle Frost, Hollow Siphon, Borrowed Pace and Crooked Step with Tirza, and Anoint in Ash with an Ash Acolyte, on an Orc Warrior.
+Expect: On a Tier 1 the orc gains each spell's Effect once, for 2 rounds (Anoint in Ash: EoT). Borrowed Pace also gives Tirza her own. On a Tier 3 only Crooked Step gives one, the Stumble.
+
 ### n1057-affinity-3 · v0.1.63 · The Out-of-Combat Spells at Affinity 3
 Do: Cast Lodestone Anchor, Makeshift Gear and Resin & Slick with Affinity 2, then with 3.
 Expect: They last 1 hour at 2 and until a Sleep at 3. A pin in midair always lasts 10 minutes.

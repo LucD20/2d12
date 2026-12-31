@@ -62,7 +62,7 @@ const strip = x => x.system.rules.map(({ id, ...y }) => y);
 check("the curse: the toll, 2 rounds of its own (one Effect since v0.1.35)", [e2].every(e => (r => r.what === "toll" && r.dice === "1d10!" && r.pool === "M" && r.subtype === "Ps" && r.orSquares === 1 && r.orEffect.name === "Prone" && /conditions/.test(r.orEffect.uuid) && r.oncePer === "turn")(strip(e)[0])) && e2.system.ends.duration.rounds === 2);
 check("Tier 3: 1 less Speed for its next [Move] Action, EoT", JSON.stringify(strip(e3)) === JSON.stringify([{ ruleType: "stats", stat: "speed", amount: -1, countsAs: "bonus", when: ["action:trait:move"] }, { ruleType: "changesAction", what: "evadeSquares", squares: -1 }]) && e3.system.ends.duration.until === "endOfTurn" && e3.system.ends.theyUseAction?.lastsThroughIt);
 const a = J("actions/crooked-step.action.json"), fx = a.system.versions[0].fx;
-check("Crooked Step applies them by Tier", a.system.versions[0].x1.includes(`${e2._id}|who:targets|rounds:2]`) && a.system.versions[0].x2.includes(`${e2._id}|who:targets|rounds:1]`) && !fx.t1.length && !fx.t2.length && fx.t3[0]?.uuid.endsWith(e3._id) && a.system.automation === "silver");
+check("Crooked Step applies them by Tier", a.system.versions[0].x1.includes(`${e2._id}|who:targets|rounds:2]`) && a.system.versions[0].x2.includes(`${e2._id}|who:targets|rounds:1]`) && a.system.versions[0].x3.includes(`${e3._id}|who:targets]`) && a.system.automation === "silver");
 check("the draft says Lucas's words", /The first `\[Move\]` Action the target uses on its turn costs \*\*1 extra AP\*\*, or it falls \*\*Prone\*\* after its first square and the Action ends/.test(src("../../book/playtests/playtest-drafts/party-1.md")));
 
 console.log(fails ? `${fails} FAILED` : "all ok");

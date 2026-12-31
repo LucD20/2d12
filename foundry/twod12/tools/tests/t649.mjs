@@ -23,7 +23,7 @@ console.log("the order of events:", AS.versionEvents({ areaCfg: d.areaCfg, trait
 console.log("--- the sheets offer it");
 const src = f => fs.readFileSync(ROOT + "module/" + f, "utf8");
 console.log(["actionsheet.mjs", "fxsheet.mjs", "builder.mjs"].map(f => `${f} ${/\["cone", "Cone/.test(src(f))}`).join(", "));
-const AH = await import(ROOTURL + "module/actionsheet.mjs"), html = AH.actionTabHtml({ sys: { areaCfg: d.areaCfg, versions: [{ ap: 2, areaSize: 0, t1: [], t2: [], t3: [], fx: { all: [], t1: [], t2: [], t3: [] }, after: "" }], traits: [], rules: [] }, v: 0, step: 0, show: {}, open: new Set(), stageOpen: -1, names: {}, lines: {}, card: "", rulesTab: "", ruleLabels: [], dmgText: () => "", calc: [], onActor: false, basicRatings: [], basicSuggest: "" });
+const AH = await import(ROOTURL + "module/actionsheet.mjs"), html = AH.actionTabHtml({ sys: { areaCfg: d.areaCfg, versions: [{ ap: 2, areaSize: 0, t1: [], t2: [], t3: [], fx: { all: [] }, after: "" }], traits: [], rules: [] }, v: 0, step: 0, show: {}, open: new Set(), stageOpen: -1, names: {}, lines: {}, card: "", rulesTab: "", ruleLabels: [], dmgText: () => "", calc: [], onActor: false, basicRatings: [], basicSuggest: "" });
 console.log("the Action sheet's Area:", /An Area<\/[^>]+><span class="fr-psum">([^<]*)|fr-psum">(Cone[^<]*)/.exec(html)?.slice(1).find(Boolean), "| no Placed row:", !html.includes("@placed"), "| no \"creature it is around\":", !html.includes("areaCfg.center"));
 const pv = R.previewCells("cone", 5), row = {}; for (const c of pv.cells) { const x = c.split(",")[0] - 5; row[x] = (row[x] ?? 0) + 1; }
 console.log("a Zone's preview, straight:", Object.values(row).join(", "));

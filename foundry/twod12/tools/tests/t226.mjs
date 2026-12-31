@@ -31,7 +31,7 @@ console.log("the rules tab renders:", Object.entries(counts).map(([k, n]) => `${
 const cg = C.allDocs.find(d => d.type === "effect" && /Consecrated Ground/.test(d.name) && d.system.where === "onMap");
 console.log("an Effect on the map (Set here):", /<h3>The area/.test((await tab("effect", "Fire", { rules: [], ends: {}, where: "onMap", zone: { area: "setHere", shape: "emanation", size: 2, inside: [{ row: "givesEffect", affects: "enemies", effect: {} }] } })).html ?? ""), "| Consecrated Ground on the map:", cg ? /<h3>The area/.test((await tab("effect", cg.name, cg.system)).html ?? "") : "(not on the map in the source)");
 // v0.0.329 (Lucas: "effects can't be placed on the map"): Place on the map with no Action (From the Action reads the shape set here), and with one;
-// an Effect on a tier (t1, t2, t3) of an Action's Version is a Zone too.
+// an Effect on the map that an Action's Version gives is a Zone (v0.1.65: the lists by Tier are gone).
 const noAct = (await tab("effect", "Trap", { rules: [], ends: {}, where: "onMap", zone: { area: "fromAction", shape: "burst", size: 2, inside: [{ row: "givesEffect", affects: "enemies", effect: {} }] } })).html ?? "";
 console.log("From the Action, no Action: the shape set here and Place on the map:", /fr-zpv/.test(noAct) && /data-fr="placeZone"/.test(noAct));
 const V = await import(ROOTURL + "module/fxsheet.mjs");
@@ -40,8 +40,8 @@ console.log("From the Action, with one: its card and Place on the map:", /Area: 
 globalThis.fromUuid = async u => (u === "Z" ? { name: "Fire", uuid: "Z", system: { where: "onMap", zone: {}, ends: {} } } : { name: "Burning", system: { where: "onCreature" } });
 globalThis.fromUuidSync = () => null;
 const { zoneOf } = await import(ROOTURL + "module/zone.mjs");
-const zn = await zoneOf([{ fx: { all: [{ uuid: "B" }], t1: [{ uuid: "Z" }] } }]);
-console.log("a Zone on a tier:", zn?.zone?.name, [...(zn?.uuids ?? [])].join(","));
+const zn = await zoneOf([{ fx: { all: [{ uuid: "B" }, { uuid: "Z" }] } }]);
+console.log("a Zone among a Version's Effects:", zn?.zone?.name, [...(zn?.uuids ?? [])].join(","));
 // v0.0.330 (Lucas: double-click a Zone to edit its Effect; a test Action whose area deals damage): an edit reaches a placed Zone (its rows, Ends,
 // colors; its squares, origin, Action's Area and given rounds stay); the test Action places the test Zone.
 const { zoneEdited } = await import(ROOTURL + "module/areafx.mjs");
