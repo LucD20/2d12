@@ -8,7 +8,7 @@ ok   10 Mastery with Fire: Fire 2; a Path not opened stays closed
 ok   the Mastery tab lists her Path and School with the ranks
 ok   the words when a rank is reached
 ok   a spell cast notes its Path and its School, once
-  Evocation 3, Carry once: carry+ carry:2 echo safe path:0(Needs Fire 2)
+  Evocation 3, Carry once: carry+ carry:2 echo safe heighten.evocation path:0(Needs Fire 2)
 ok   Carry can be bought again with one more rank
 ok   twice: 2 Surge, +4 squares
 ok   Safe is bought once

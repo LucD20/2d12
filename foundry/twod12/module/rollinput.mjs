@@ -224,7 +224,7 @@ export async function rollDialogInput(c) {
   let spell = null;
   if (isSpellAction(item)) {
     const actorRanks = actorMagicRanks(actor);
-    const parsed = parseSpellRanksFull(it.ranks ?? "");
+    const parsed = parseSpellRanksFull(item.printedRanks ?? it.ranks ?? "");   // v0.1.39: its stretches are counted from what the card writes
     const innate = !!it.traits?.has?.("innate");
     spell = {
       ranks: formatSpellRanks(parsed) || String(it.ranks ?? "").trim(),

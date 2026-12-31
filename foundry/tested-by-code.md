@@ -9,6 +9,12 @@ real Foundry (a size, a drag, a sound, a second screen): `live-tests/` does it t
 
 ## Tested by code
 
+### n1044-heighten · v0.1.39 · Heighten in the roll window
+Do: With Death Affinity 3, use Veiled Cast with X 1, open a Circle 1 Death [Save] spell and press Heighten Death.
+Expect: 1 Surge more, the card says Heighten (Death 3), and Veiled Cast gives nothing: the spell is Circle 3. With X 3 it gives its Bane.
+Do: Have an orc cast a spell above Eclipse's own Circle but within your reach, and use Eclipse.
+Expect: Its window opens with the Heighten it needs chosen, and that Surge is paid.
+
 ### n1043-circle-counter · v0.1.37 · Veiled Cast's X, and Eclipse's Counter
 Do: Use Veiled Cast with 6 Surge and choose 2.
 Expect: 2 Surge are paid, and the Effect holds 2. Closing the question spends nothing.

@@ -2,13 +2,13 @@ import { tokenPic, picHtml } from "./tokenpic.mjs";   // v0.0.956: a token's pic
 import { triggerNotices } from "./triggers.mjs";
 import { actionSlugOf } from "./facts.mjs";   // v0.0.771 (P1, C8 + C9): the name rules know an Action by
 import { techniqueLock, TECHNIQUE_AT, masteryAfterRoll, masteryAfterCast, techniqueState } from "./mastery.mjs";
-import { areaStretches, stretchCount, stretchCut, withStretches } from "./magic.mjs";
+import { actorMagicRanks, areaStretches, heightenedRanks, heightenLabel, isHeighten, stretchCount, stretchCut, withStretches } from "./magic.mjs";
 import { plainEnrichers } from "./sheetmodel.mjs";
 import { climbDoom } from "./move.mjs";
 import { setQuarry, markWords, markedWord, clearMarkNudge } from "./mark.mjs";
 import { ignoredBy, rangeBanesLeft, coverLoweredOn, markOnce, markSpent, coverIgnored, adjustCover, onceTargets, onceBlocked, againAllowed, stateMet, momentRules } from "./automation.mjs";
 import { onceOk, stampOnce, writeOnce, onceNow, onceUsed, onceOf } from "./once.mjs";   // v0.1.8
-import { splitModes, splitView, SPLIT_LABEL, artModes, modeView, noAreaView, changedView, changeChoice, distanceNums, viaView, noModView, noModVersion } from "./split.mjs";
+import { splitModes, splitView, SPLIT_LABEL, artModes, modeView, noAreaView, changedView, changeChoice, distanceNums, viaView, noModView, noModVersion, heightenView } from "./split.mjs";
 import { ruledDice, isProfaneFor, isJudgedBy } from "./judge.mjs";   // v0.0.409 (pack F2): Smite's dice, Profane
 import { rollAgainstW, eotWord } from "./fxrules.mjs";   // v0.0.939
 import { actionLineRules, lineState, spendDeCount, effectiveAp, rollChoicesFor, rollAgainstFor, rollsLowest, againstKey, rollSourceFor, useOptionFor, apLessOf, actionChangesFor } from "./hooks.mjs";   // Pack 3: canonical rules queries
@@ -60,7 +60,7 @@ import { coverBetween, coverWhy } from "./cover.mjs";
 import { whoKnows } from "./spellknow.mjs";   // v0.0.979: who knows the spell (the GM's fold on its card)
 import { reactionsOffWhy, useBlockedWhy } from "./condrules.mjs";   // v0.0.314 (pack AU): Staggered
 import { seenBy } from "./states.mjs";
-import { hasCore, rulesOfType, shortName, useFactsOf, ruleHolds, momentFacts, itemIdMarks, weaponMarks } from "./rulequery.mjs";
+import { hasCore, overcastRanks, rulesOfType, shortName, useFactsOf, ruleHolds, momentFacts, itemIdMarks, weaponMarks } from "./rulequery.mjs";
 import { consumeGrant, attachGrantCard, withGrantLine } from "./freeuse.mjs";
 import { zoneOf, withOvercast } from "./zone.mjs";   // v0.0.261 (Consecrated Ground): the zone a Version's effects describe goes on the placed area
 import { updateOdds, applyTalentMods, tierLines, liveAvg } from "./preview.mjs";
@@ -650,6 +650,11 @@ export async function useAction(actor, item, opts = {}) {
     }
     const cv = changedView(item, ch && { ...ch, optional: opts.otherDistance === true }); if (cv) return useAction(actor, cv, opts);
   }
+  // v0.1.39 (book, Chapter 10, Heighten): the casting's numbers, from the Heightens chosen in the roll window; a Reaction that Counters opens with those it needs
+  if (opts.held && !opts.rdState && counters(item.system?.trigger)) { const { counterPicks } = await import("./counter.mjs"), school = counterPicks(actor, item, opts.held.circle); if (school.length) opts = { ...opts, rdState: { overcast: { school, path: [] } } }; }
+  { const picked = (opts.rdState?.overcast?.school ?? []).filter(isHeighten), plain = item.printedRanks ?? item.system?.ranks ?? "";
+    const ranks = picked.length ? heightenedRanks(plain, overcastRanks(actor, item, actorMagicRanks(actor)), picked) : plain;
+    if (ranks !== (item.system?.ranks ?? "")) return useAction(actor, heightenView(item.unchanged ?? item, ranks, plain), opts); }
   const s = actor.system, it = item.system;
   // v0.0.189 asked for the targets on the map (targeting.mjs) here; v0.0.392 (Lucas) opens the roll dialog instead (its Target button and its DC).
   // v0.0.392 (Lucas: "Remove the target | no target: DC prompt. If you dont have a target, simply open the roll dialog"): the dialog shows
@@ -801,7 +806,8 @@ export async function useAction(actor, item, opts = {}) {
   // size; Roll places the area, then rolls with the dialog's choices (rollwindow.mjs). The HUD's "Skip roll dialog" and a shortcut keep the old order.
   // v0.0.460 (Lucas, checklist v0.0.459: "Clicking on word of radiance on the token hud places it, then opens the roll dialog"): the HUD passes its
   // Version as rdState ({ ap }), which turned this off; only a run again after the dialog (restart: the area placed) skips it now
-  const deferArea = !!areaSet && !opts.restart && !opts.skipDialog && opts.quickAp == null && typeof globalThis.__twod12RollDialog !== "function"
+  const again = !!opts.again; opts = { ...opts, again: false };   // v0.1.39: read again with a new Heighten, the area still to place
+  const deferArea = !!areaSet && (!opts.restart || again) && !opts.skipDialog && opts.quickAp == null && typeof globalThis.__twod12RollDialog !== "function"
     && typeof foundry.applications?.api?.ApplicationV2?.prototype?.render === "function";
   if (!deferArea && areaSet && canvas.ready && canvas.grid?.isSquare && new Set(versions.map(v => `${v.areaSize || areaSet.distance}|${v.areaRounds || areaSet.rounds}`)).size > 1) {
     const { pickBar } = await import("./pickbar.mjs");
@@ -839,7 +845,7 @@ export async function useAction(actor, item, opts = {}) {
     const damaging = versions.some(v => ["t1", "t2", "t3"].some(t => (v[t] ?? []).length));
     // v0.0.744 (Burning Ground's 3 AP Difficult Terrain): the Version's AP goes on the placed Zone's context (no card yet); a choice still open: none
     const placeAp = versions.length === 1 ? versions[0].ap : versions.find(v => v.ap === Number(opts.rdState?.ap))?.ap ?? null;
-    await startTemplate({ ...areaSet, self: areaSet.self && !damaging, quick: true, within, htSave: saveAct }, { token: selfToken, outcome, act: item.name, actUuid: item.uuid, ap: placeAp, byItself: !!opts.byItself,
+    await startTemplate({ ...areaSet, self: areaSet.self && !damaging, quick: true, within, htSave: saveAct }, { token: selfToken, outcome, act: item.name, actUuid: item.uuid, ranks: it.ranks ?? "", ap: placeAp, byItself: !!opts.byItself,
       bane: versions.some(v => (placeAp === null || v.ap === placeAp) && !v.noTiers) });   // v0.0.593 (G4): the bar's title; v0.0.961: does it roll (or ask a Save), to take the Bane of over heads, under feet and empty air
     // v0.0.399 (Lucas: "Placing a burst is unselecting the token"): back on the token layer with the creature's token selected (the HUD follows it)
     try { if (selfToken && !selfToken.controlled && !opts.byItself) { if (canvas.tokens && canvas.tokens.active === false) canvas.tokens.activate?.(); selfToken.control?.({ releaseOthers: true }); } } catch (e) { console.warn("twod12 | reselect", e); }
@@ -933,8 +939,9 @@ export async function useAction(actor, item, opts = {}) {
     setupDraw = (actor.itemTypes?.weapon ?? []).find(w => weaponWhere(w) === "worn" && hasProp(w, it.weaponNeeds) && (!needProp || hasProp(w, needProp) || (needProp === "ranged" && hasProp(w, "thrown")))) ?? null;
     if (setupDraw) needsOk = [setupDraw];
   }
-  if (opts.held && counters(it.trigger)) { const { heightenWords } = await import("./counter.mjs"), w = heightenWords(actor, item, opts.held.circle); if (w) earlyWarns.push(w); }   // v0.1.37
-  const dlgWarns = [...earlyWarns];   // v0.0.460: the Requirement, Staggered and locked-Technique warnings too
+  const short = [];
+  if (opts.held && counters(it.trigger)) { const { counterShort } = await import("./counter.mjs"), w = counterShort(actor, item, opts.held.circle); if (w) short.push(w); }   // v0.1.37
+  const dlgWarns = [...earlyWarns, ...short];   // v0.0.460: the Requirement, Staggered and locked-Technique warnings too
   if (it.weaponNeeds && it.traits.has("weapon") && !linkedW && !needsOk.length && fitting.length) dlgWarns.push(`${item.name} needs ${(TWOD12.weaponNeeds?.[it.weaponNeeds] ?? it.weaponNeeds).toLowerCase()} in hand`);
   const candidates = needsOk.length ? needsOk : fitting;
   if (needProp && !linkedW && !candidates.length) return ui.notifications.warn(`${item.name} needs a wielded ${needProp === "melee" ? "Melee" : "Ranged"} weapon.`);
@@ -1377,7 +1384,7 @@ export async function useAction(actor, item, opts = {}) {
     }
     // the targets changed on the map, or the area is placed again: the Action runs again with the same choices (no hands or turn question again;
     // v0.0.440: a Setup not made yet still comes when Roll is pressed)
-    if (rdData.restart && !disrupted) return useAction(actor, item, { ...opts, rdState: rdData.state, restart: true, noSetup: opts.noSetup || opts.setupRan, setupRan: !!opts.setupRan || (setupLater && !!rdData.rollAfter), noHandle: true, weaponId: rdData.weaponId ?? wKey ?? opts.weaponId, attrKey: rdData.attrKey ?? opts.attrKey, rollAfterPlace: !!rdData.rollAfter });
+    if (rdData.restart && !disrupted) return useAction(actor, item, { ...opts, rdState: rdData.state, restart: true, again: !!rdData.again, noSetup: opts.noSetup || opts.setupRan, setupRan: !!opts.setupRan || (setupLater && !!rdData.rollAfter), noHandle: true, weaponId: rdData.weaponId ?? wKey ?? opts.weaponId, attrKey: rdData.attrKey ?? opts.attrKey, rollAfterPlace: !!rdData.rollAfter });
   }
   const data = quick ? { ap: String(opts.quickAp), fx: [], bonusOn: [], boons: 0, banes: 0, mod: 0, dc: 13, empowered: 0, enfeebled: 0 } : rdData ? rdData : await askRoll(actor, {   // v0.0.439: only the tests reach this (no ApplicationV2.render): the old dialog, now without its preview
     title: item.name,
@@ -1866,7 +1873,7 @@ export async function useAction(actor, item, opts = {}) {
   if (ccModel && ovData && ((ovData.school?.length ?? 0) + (ovData.path?.length ?? 0) > 0)) {
     const nC = Number(ovData.carry) || 0, nE = Number(ovData.echo) || 0, times = n => (n > 1 ? ` ×${n}` : "");
     const sLab = { carry: `Carry${times(nC)} (+${2 * nC} sq)`, echo: `Echo${times(nE)} (+${nE} round${nE === 1 ? "" : "s"})`, safe: "Safe (enemies only)" };
-    ccModel.overcast = { cost: ovData.extraSurge ?? 0, labels: [...[...new Set(ovData.school ?? [])].map(k => sLab[k] ?? k), ...(ovData.path ?? []).map(p => `${p.label}: ${plainEnrichers(p.text)}`)] };
+    ccModel.overcast = { cost: ovData.extraSurge ?? 0, labels: [...[...new Set(ovData.school ?? [])].map(k => sLab[k] ?? (isHeighten(k) ? heightenLabel(k, it.ranks) : k)), ...(ovData.path ?? []).map(p => `${p.label}: ${plainEnrichers(p.text)}`)] };
     // v0.0.945: a stretch's buttons are buttons; one on a Tier has its button on that Tier's line, so here it is words
     const path = await Promise.all((ovData.path ?? []).map(async p => `${esc(p.label)}: ${p.gives && (p.tiers?.length || areaSet?.zone) ? esc(plainEnrichers(p.text)) : await enrich(p.text, item)}`));
     ccModel.overcast.html = [...ccModel.overcast.labels.slice(0, ccModel.overcast.labels.length - path.length).map(esc), ...path].join(" \u00b7 ");
@@ -2112,7 +2119,8 @@ export async function useAction(actor, item, opts = {}) {
       const rz = region?.getFlag?.("twod12", "zone");
       if ((rz?.inside ?? []).some(r => r.row === "hazardousTerrain")) {
         const { replaceWhole } = await import("./fxrules.mjs");
-        await region.update({ "flags.twod12.zone": replaceWhole({ ...rz, inside: rz.inside.map(r => (r.row === "hazardousTerrain" ? { ...r, save: cfg, savePoint: point } : r)) }) });
+        const later = cfg.userGives ? { ...cfg, userGives: cfg.userGives.filter(m => !m.once) } : cfg;   // v0.1.39: what is for this casting alone (Veiled Cast) isn't on its later Saves
+        await region.update({ "flags.twod12.zone": replaceWhole({ ...rz, inside: rz.inside.map(r => (r.row === "hazardousTerrain" ? { ...r, save: later, savePoint: point } : r)) }) });
         if (game.combat?.started) {
           const stamp = [game.combat.round, turnAt(game.combat)];
           for (const t of targets) {

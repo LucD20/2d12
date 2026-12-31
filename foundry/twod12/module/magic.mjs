@@ -19,6 +19,24 @@ export const SCHOOL_STRETCHES = {
 export const stretchCount = (list, key) => (list ?? []).filter(x => x === key || String(x).startsWith(`${key}:`)).length;
 const REPEATS = new Set(["carry", "echo"]);
 
+/* ---- Heighten (v0.1.39; book, Overcast): any spell can buy it, for one Path or School it writes. Chosen as "heighten.fire", "heighten.fire:2"... among the
+ * school stretches. The casting's numbers are the item's `ranks` as heightenView gives them, so its Circle, its marks and its card all read the raised ones. ---- */
+const HEIGHTEN = "heighten.", HEIGHTEN_SURGE = 1, HEIGHTEN_BY = 2;
+export const isHeighten = id => String(id).startsWith(HEIGHTEN);
+export const heightenIds = (key, n) => Array.from({ length: n }, (_, i) => `${HEIGHTEN}${key}${i ? `:${i + 1}` : ""}`);
+/** Pure: a written number with n Heightens: up to 2 higher each, never above the Affinity. */
+export const heightenedTo = (rank, affinity, n) => Math.max(rank, Math.min(Number(affinity) || 0, rank + HEIGHTEN_BY * n));
+/** Pure: what a spell writes, with these stretches' Heightens: "Fire 3 · Evocation 1". have: the caster's { paths, schools } as they count for stretches. */
+export function heightenedRanks(ranks, have, picked = []) {
+  const r = parseSpellRanksFull(ranks), up = f => x => ({ ...x, rank: heightenedTo(x.rank, have?.[f]?.[x.key], stretchCount(picked, HEIGHTEN + x.key)) });
+  return formatSpellRanks({ paths: r.paths.map(up("paths")), schools: r.schools.map(up("schools")) });
+}
+/** Pure: a stretch's key in words, on the card: "heighten.fire" → "Heighten (Fire 3)". ranks: the casting's, raised. */
+export function heightenLabel(id, ranks) {
+  const key = String(id).split(":")[0].slice(HEIGHTEN.length), r = parseSpellRanksFull(ranks), x = [...r.paths, ...r.schools].find(y => y.key === key);
+  return x ? `Heighten (${x.label} ${x.rank})` : "Heighten";
+}
+
 /** Pure: returns normalized { paths, schools } rank maps (0..6) for an actor or raw magic object. v0.0.937 (book, Ranks): an opened Path's or School's rank also rises with its Mastery. */
 export function actorMagicRanks(actorOrMagic) {
   const m = actorOrMagic?.system?.magic ?? actorOrMagic?.magic ?? actorOrMagic ?? {};
@@ -123,7 +141,7 @@ export function spellEligibility(actorRanks, spellRanks, { innate = false, pathO
     missing,
     pathSlots, schoolSlots,
     pathOnly: !!pathOnly,   // v0.0.937 (the Kineticist, no Schools): Carry, Echo and Safe need a Path's rank too, from the same ones
-    actorRanks: ar,
+    actorRanks: ar, stretchRanks: over,
     spellRanks: sr
   };
 }
@@ -135,8 +153,12 @@ export function overcastState(overcast, elig, { pickedSchool = [], pickedPath = 
   const pathList = overcast?.path ?? [];
   const schoolIds = schoolList.flatMap(k => [...new Set(pickedSchool)].filter(x => base(x) === k)), schoolChosen = schoolIds.map(base);
   const pathChosen = pathList.filter(p => pSet.has(p.id));
+  // v0.1.39: Heighten, a line for each Path and School with Affinity to spare
+  const highs = [...(elig.spellRanks?.paths ?? []).map(x => ({ ...x, of: "paths" })), ...(elig.pathOnly ? [] : elig.spellRanks?.schools ?? []).map(x => ({ ...x, of: "schools" }))]
+    .map(x => ({ ...x, have: Number((elig.stretchRanks ?? elig.actorRanks)?.[x.of]?.[x.key]) || 0, mine: [...new Set(pickedSchool)].filter(id => base(id) === HEIGHTEN + x.key) }));
+  const raised = of => highs.filter(x => x.of === of).reduce((n, x) => n + x.mine.length, 0);
   const extraSurge = schoolChosen.reduce((n, k) => n + SCHOOL_STRETCHES[k].surge, 0)
-    + pathChosen.reduce((n, p) => n + p.surge, 0);
+    + pathChosen.reduce((n, p) => n + p.surge, 0) + (raised("paths") + raised("schools")) * HEIGHTEN_SURGE;
   const totalSurge = Math.max(0, Math.trunc(Number(baseSurge) || 0)) + extraSurge;
   const surgeLeft = (Math.trunc(Number(surgeHave) || 0)) - totalSurge;
 
@@ -144,8 +166,8 @@ export function overcastState(overcast, elig, { pickedSchool = [], pickedPath = 
   const firstPath = elig.spellRanks?.paths?.[0];
 
   // a Path-only caster pays every stretch with the same spare Path ranks
-  const usedPath = pathChosen.length + (elig.pathOnly ? schoolChosen.length : 0);
-  const schoolBy = elig.pathOnly ? { first: firstPath, used: usedPath, slots: elig.pathSlots, word: "Path" } : { first: firstSchool, used: schoolChosen.length, slots: elig.schoolSlots, word: "School" };
+  const usedPath = pathChosen.length + raised("paths") + (elig.pathOnly ? schoolChosen.length : 0);
+  const schoolBy = elig.pathOnly ? { first: firstPath, used: usedPath, slots: elig.pathSlots, word: "Path" } : { first: firstSchool, used: schoolChosen.length + raised("schools"), slots: elig.schoolSlots, word: "School" };
   const whyNot = (by, surge) => (by.used >= by.slots ? (by.first ? `Needs ${by.first.label} ${by.first.rank + by.used + 1}` : `Needs a higher ${by.word} Affinity`)
     : cap !== null && extraSurge + surge > cap ? `At most ${cap} Surge on stretches now` : surgeLeft < surge ? `Needs ${surge} Surge` : "");
   const schoolRows = schoolList.flatMap(k => {
@@ -164,9 +186,17 @@ export function overcastState(overcast, elig, { pickedSchool = [], pickedPath = 
       rankLabel: firstPath ? `${firstPath.label} ${firstPath.rank + 1}` : "" };
   });
 
+  const highRows = highs.flatMap(x => {
+    const n = x.mine.length, by = x.of === "paths" ? { first: x, used: usedPath, slots: elig.pathSlots, word: "Path" } : schoolBy, more = x.have > x.rank + n;   // each needs 1 Affinity of its own in the number it raises
+    const row = (id, on, k, why) => ({ id, kind: "school", name: `Heighten ${x.label}${k > 1 ? " again" : ""}`, surge: HEIGHTEN_SURGE, on, disabled: !on && Boolean(why), why: on ? "" : why, rankLabel: `${x.label} ${x.rank + k}`,
+      desc: `${x.label} counts as ${heightenedTo(x.rank, x.have, k)} in this casting, which can raise its Circle.` });
+    const why = whyNot(by, HEIGHTEN_SURGE), next = heightenIds(x.key, n + 1).find(id => !x.mine.includes(id));
+    return [...x.mine.map((id, i) => row(id, true, i + 1, "")), ...(more && (!n || !why) && heightenedTo(x.rank, x.have, n + 1) > heightenedTo(x.rank, x.have, n) ? [row(next, false, n + 1, why)] : [])];
+  });
+
   return {
-    rows: [...schoolRows, ...pathRows],
-    chosenSchool: schoolChosen,
+    rows: [...schoolRows, ...highRows, ...pathRows],
+    chosenSchool: [...schoolChosen, ...highs.flatMap(x => x.mine.map(base))],
     chosenPath: pathChosen,
     extraSurge,
     totalSurge,

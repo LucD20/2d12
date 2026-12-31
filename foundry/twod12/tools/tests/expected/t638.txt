@@ -3,6 +3,7 @@ ok   Crooked Step alone: its cause is known, and it is no hex
 ok   after Lay a Hex: a hex, and Hold the Hex can extend it
 ok   Frays of Sleep after it deals damage first: its damage row carries [Witch], its AP and its user
 ok   Hexing Stare, a [Witch] spell of its own: Riled is a hex
+ok   v0.1.40: Feed on Misery reads that cause: a hex, or a spell after Lay a Hex; not Crooked Step alone, nor another Witch's hex
 --- Your roll, every character's cards
 ok   Aveline: nothing struck before anything is used
 ok   Durgan: nothing struck before anything is used
@@ -15,4 +16,4 @@ ok   Tobin: nothing struck before anything is used
 ok   the source's `used` decides, not its words
 --- Armor Training is gone
 ok   no file of the system names it
-VERDICT auto-pass (14 ok, 0 failed, 0 for Lucas's eyes)
+VERDICT auto-pass (15 ok, 0 failed, 0 for Lucas's eyes)

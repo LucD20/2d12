@@ -19,6 +19,7 @@ ok   +2 against a target with Guard, of the weapon's subtype (W) and Vigor; none
   a target with Riled: [["1d8!","M","Ps","once"]] | no condition: 0 | not a [Spell]: 0 | no Version (a preview): [["B",""]]
 ok   1d8! of Mind Needle's pool (Resolve) and subtype (Psychic), once a round
 ok   nothing against a target with no condition, nor on an Action that isn't a [Spell]
+ok   v0.1.40: nothing against a Riled that another creature's [Witch] Action gave, nor one of their own Actions without [Witch]
 ok   nothing on a Tier that deals no damage
   its words: +1d8! (the Action's)
 ok   its words say the Action's

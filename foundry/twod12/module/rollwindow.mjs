@@ -3,6 +3,7 @@
 //   the roll's data (result()), null (closed), or { restart: true, state, place } when the targets changed on the map or the area is placed again
 //   (actions.mjs then runs the Action again with the same choices).
 import * as RD from "./rolldlg.mjs";
+import { isHeighten } from "./magic.mjs";
 const { ApplicationV2 } = foundry.applications?.api ?? {};
 
 /** v0.0.986: where the window stood when it closed to read the Action again (a new use of the weapon, new targets): the next one opens there. */
@@ -94,7 +95,10 @@ export class RollWindow extends (ApplicationV2 ?? class {}) {
     else if (a === "qtog") { if (st.manual?.[b.dataset.scope]?.[b.dataset.k]) RD.removeManual(st, b.dataset.scope, b.dataset.k); else RD.addManual(st, b.dataset.scope, b.dataset.k); }
     else if (a === "grp") { st.fold[b.dataset.key] = !st.fold[b.dataset.key]; game.user?.setFlag?.("twod12", "rollFolds", RD.savedFolds(st.fold))?.catch?.(() => null); }
     else if (a === "chip") RD.toggleChip(st, this._chip(b.dataset.id));
-    else if (a === "overcast") RD.toggleOvercast(st, b.dataset.kind, b.dataset.id);
+    else if (a === "overcast") {
+      RD.toggleOvercast(st, b.dataset.kind, b.dataset.id);
+      if (isHeighten(b.dataset.id)) return this._finish({ restart: true, again: !this.inp.area?.placed, state: st });   // v0.1.39: the casting's Circle changed: what counts with it is read again (an area not placed yet stays so)
+    }
     else if (a === "dualbane" && b.dataset.id) { if (st.toggled[b.dataset.id] === false) delete st.toggled[b.dataset.id]; else st.toggled[b.dataset.id] = false; }   // v0.0.449: a weapon column's hand Bane, off or on again
     // v0.0.986: the weapon's use (in hand, thrown, the Fists): the Action is read again with it, nothing is rolled; "thr": a column's Thrown weapon
     else if (a === "use") { if (b.dataset.t === this.inp.uses?.current) return; return this._finish({ restart: true, weaponId: b.dataset.t, state: st }); }
