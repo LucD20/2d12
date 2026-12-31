@@ -16,7 +16,7 @@ Don't move, rename or tidy these: a rule names them, or a test, a tool or the ga
 - `icon-sheets/` (2026-12-22): where a new batch of painted icons is drawn for Lucas's review, before `icon-art.mjs`; its rules: `foundry/icon-style.md`
 - `build-choices/` (2026-12-21): the Build tab's outline and the one Choices window. Built in v0.0.904; `tools/preview-build.mjs` writes its `built/`
 - `tally-riffs/` (2026-12-23): the guitar sounds of the roll and the script that makes them. Heroes: Grit and Enemies, v0.0.935
-- `classic-sounds/` (2026-12-31): three sets of old-game sounds for the roll (Armory, Town drums, Arcade), heroes and enemies. Waits for Lucas; its build reads `tally-riffs/`
+- `classic-sounds/` (2026-12-31): old-game sounds for the roll, heroes and enemies. Lucas picked Armory's vibe from round 1 (Armory, Town drums, Arcade); round 2 is Loot, Melee and Forge, from CC0 recordings. Waits for his pick; its build reads `tally-riffs/`
 
 ## Open: not built, or waiting for Lucas
 - `core-theme/` (2026-12-12): Foundry's own windows in the system's colors. Approved ("Yes to all default", 2026-12-14); its plan waits for `foundry2.css` from Lucas's Foundry

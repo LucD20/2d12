@@ -11,7 +11,7 @@ from scipy import signal
 
 from tools import CEIL, CUES, OUT, SR, TARGET, hp, loudness, n, true_peak
 
-SETS = [f"{d}/{s}" for d in ("armory", "town", "arcade") for s in ("heroes", "enemies")]
+SETS = [f"{d}/{s}" for d in ("loot", "melee", "forge", "armory", "town", "arcade") for s in ("heroes", "enemies")]
 GUITAR = os.path.join(OUT, "..", "..", "tally-riffs", "sounds")
 # The note checked in each pitched cue: (note, from, to) in seconds. The steps at their note; the results at the last chord.
 S6 = lambda text: {f"step{i + 1}": (w, 0.004, 0.13) for i, w in enumerate(text.split())}
@@ -77,7 +77,7 @@ def measure(args):
     m["power_c"] = int((p * f).sum() / p.sum())
     m["low"] = round(10 * np.log10(p[f < 250].sum() / p.sum()), 1)
     m["small"] = round(loudness(hp(x, 250, 4)) - loudness(x), 1)        # what a small speaker (nothing under 250 Hz) loses, dB
-    m["over11k"] = round(10 * np.log10(p[f > 11200].sum() / p.sum() + 1e-12), 0)
+    m["over"] = round(10 * np.log10(p[f > (15000 if key.split("/")[0] in ("loot", "melee", "forge") else 11200)].sum() / p.sum() + 1e-12), 0)      # above the period's sample rate
     tail = x[-fade - int(0.2 * SR): -fade] if len(x) > 0.5 * SR else x[-fade - int(0.04 * SR): -fade]
     ft, pt = spectrum(tail * np.hanning(len(tail)))
     m["hiss"] = round(10 * np.log10(pt[ft > 5000].sum() / len(tail) ** 2 * 8 / 3 * 2 + 1e-14), 0)      # dBFS above 5 kHz in the last 0.2 s before the fade
@@ -92,7 +92,8 @@ def measure(args):
     if m["t50"] > 5 and m["first"] < -9: bad.append(f"attack {m['t50']} ms")
     if len(x) > 0.4 * SR and m["ring"] > -20: bad.append(f"ring {m['ring']}")
     if m["cents"] is not None and abs(m["cents"]) > 10: bad.append(f"{m['cents']} cents")
-    if m["over11k"] > -45: bad.append(f"over 11k {m['over11k']}")
+    if m["over"] > -45: bad.append(f"over {m['over']}")
+    if key.split("/")[0] in ("loot", "melee", "forge") and m["small"] < -4: bad.append(f"small {m['small']}")
     if m["end"] > -66: bad.append(f"end {m['end']}")
     if kind == "step" and m["at90"] > -9: bad.append(f"step still {m['at90']} at 90 ms")
     m["bad"] = bad
@@ -159,13 +160,15 @@ def distance(prints, a, b):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
+    ap.add_argument("--only", help="sets to print and draw, e.g. loot,melee,forge")
     ap.add_argument("--today", help="folder written by today-wav.mjs")
     ap.add_argument("--png", help="write spectrograms here")
     a = ap.parse_args()
+    show = [k for k in SETS if not a.only or k.split("/")[0] in a.only.split(",")]
     with Pool(4) as pool:
-        rows = pool.map(measure, [(k, c) for k in SETS for c in CUES])
-    cols = ["cue", "sec", "kb", "lufs", "tp", "t50", "first", "ring", "t20", "at90", "end", "centroid", "power_c", "low", "small", "over11k", "hiss", "jump", "cents"]
-    for key in SETS:
+        rows = pool.map(measure, [(k, c) for k in show for c in CUES])
+    cols = ["cue", "sec", "kb", "lufs", "tp", "t50", "first", "ring", "t20", "at90", "end", "centroid", "power_c", "low", "small", "over", "hiss", "jump", "cents"]
+    for key in show:
         mine = [m for k, m in rows if k == key]
         steps = [m["centroid"] for m in mine[:6]]
         print(f"\n{key}  {sum(m['kb'] for m in mine):.0f} KB; steps rise: {all(x < y for x, y in zip(steps, steps[1:]))}; into tier3 / crit / crit2 in dBTP (a step over what still sounds, least, dB): {pile(key, 'tier3')} {pile(key, 'crit')} {pile(key, 'crit2')}")
@@ -187,4 +190,4 @@ if __name__ == "__main__":
     if a.png:
         os.makedirs(a.png, exist_ok=True)
         with Pool(4) as pool:
-            pool.starmap(picture, [(k, os.path.join(a.png, k.replace("/", "-") + ".png")) for k in SETS])
+            pool.starmap(picture, [(k, os.path.join(a.png, k.replace("/", "-") + ".png")) for k in show])

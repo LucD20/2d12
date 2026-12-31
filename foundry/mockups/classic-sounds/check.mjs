@@ -1,6 +1,6 @@
 // Browser check of index.html: node check.mjs [folder for extra screenshots]   (needs playwright; about a minute)
 // Decoding, every button, the cue against the picture, the level of a whole roll, the fight, "Play all", phone width. Writes screenshot.png.
-// The parts run in separate pages at the same time.
+// The parts run in separate pages at the same time: round 2 first, then round 1 and today's sounds.
 import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
@@ -8,7 +8,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url)), shots = process.argv[
 const { chromium } = createRequire(import.meta.url)("playwright");
 const browser = await chromium.launch();
 const errors = [], out = [], wrong = [];
-const ROLLS = ["t1", "t2", "t3", "crit", "boom", "bane", "dmg"], NEW = ["armory", "town", "arcade"];
+const ROLLS = ["t1", "t2", "t3", "crit", "boom", "bane", "dmg"], NEW = ["loot", "melee", "forge"], ROUND1 = ["armory", "town", "arcade"];
 let played = 0;
 const open = async (w = 1200, h = 900, scale = 1) => {
   const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: scale });
@@ -55,7 +55,7 @@ async function singles(sets) {
 async function rolls(dir, side, light) {
   const page = await open(), set = dir === "steel" ? "steel" : `${dir}/${side}`;
   if (light) await page.click('#theme button[data-v="light"]');
-  await page.click(`#dir button[data-v="${dir}"], #dir-old button[data-v="${dir}"]`);
+  await page.click(`[id^="dir"] button[data-v="${dir}"]`);
   await page.click(`#side button[data-v="${side}"]`);
   for (const roll of ROLLS) {
     const log = await press(page, `#rolls button[data-v="${roll}"]`, `roll ${set}/${roll}`, roll === "dmg" ? 1200 : roll === "boom" ? 2400 : 1850);
@@ -86,9 +86,9 @@ async function fight(dir, i) {
 async function all() {
   const page = await open();
   await page.click('#rolls button[data-v="t2"]'); await page.click("#all");
-  const seen = new Set(), end = Date.now() + 14000; let started = false;
+  const seen = new Set(), end = Date.now() + 18000; let started = false;
   while (Date.now() < end) { const t = await page.textContent("#now"); if (t) { seen.add(t); started = true; } else if (started) break; await page.waitForTimeout(80); }
-  if (seen.size !== 3) wrong.push(`Play all showed ${seen.size}`);
+  if ([...seen].map(t => t.split(",")[0]).join() !== "Loot,Melee,Forge,Armory") wrong.push(`Play all showed ${[...seen].join(" | ")}`);
   out[5] = `Play all: ${[...seen].join(" | ")}`;
   await page.close();
 }
@@ -127,7 +127,8 @@ async function pictures() {
   out[7] = `phone: page ${wide} px wide in a 390 px window`;
   if (shots) await phone.screenshot({ path: path.join(shots, "phone.png"), fullPage: true });
 }
-await Promise.all([buffers(), all(), ...NEW.map(fight), ...NEW.flatMap((d, i) => [singles([`${d}/heroes`, `${d}/enemies`]), rolls(d, "heroes", false), rolls(d, "enemies", i === 0)]),
+await Promise.all([buffers(), all(), ...NEW.map(fight), ...NEW.flatMap((d, i) => [singles([`${d}/heroes`, `${d}/enemies`]), rolls(d, "heroes", false), rolls(d, "enemies", i === 0)])]);
+await Promise.all([...ROUND1.flatMap(d => [singles([`${d}/heroes`, `${d}/enemies`]), rolls(d, d === "town" ? "enemies" : "heroes", false)]),
   singles(["steel", "guitar/heroes", "guitar/enemies"]), rolls("steel", "heroes", false), rolls("guitar", "enemies", false)]);
 await sync();
 await pictures();

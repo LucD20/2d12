@@ -1,28 +1,40 @@
 /* The page: directions, sound and buttons. AUDIO (the mp3 of every cue, base64) and MAP come from build.mjs. */
 const DIRS = {
-  armory: { name: "Armory", from: "After Dominions and Diablo.",
+  loot: { name: "Loot", from: "After Diablo's items.",
+    about: "Each number is a thing landing on wood or stone, from a leather pouch up to a gem. A result turns once in the air first: a plain knife on Tier 1, a suit of mail on Tier 3. The Critical is the rare find, a tapped glass over a heavy landing.",
+    heroes: "Leather, wood, a buckle, a knife, coins, a gem. Critical 2 opens a chest first.",
+    enemies: "A hide sack, bone, a cracked pot, scrap iron, chain, a nail. On the Criticals the glass is low and cracked." },
+  melee: { name: "Melee", from: "After Dominions and Diablo II.",
+    about: "Each number is another weapon's strike, dull to bright. Tier 1 glances off, Tier 2 bites, Tier 3 cleaves armor and body with a wet crunch. The Critical is a run of blade on blade, then the blow.",
+    heroes: "Spear shafts first, then a mace, a seax, swords, a dagger. Critical 1 has three parries; Critical 2 slides down the blade.",
+    enemies: "A club, shafts and hafts, then a mace on an axe and on a sword. Slower and lower." },
+  forge: { name: "Forge", from: "After film sound, which records something bigger than what is shown.",
+    about: "Hammers, an anvil, sheet iron, chain and a gate. Tier 1 is a hammer that slips off a sheet, Tier 3 a great door shutting. On the Critical the anvil rings and the gate slams.",
+    heroes: "A mallet, two sheets of iron, then the hammer on the anvil. Critical 2 is two strokes, the gate, and chain running out.",
+    enemies: "A ram, a barred door, plate, a grate, chain, a spike. The results are a portcullis and its chain." },
+  armory: { round1: true, name: "Armory", from: "After Dominions and Diablo.",
     about: "Things struck and dropped, no melody. The numbers go from leather and wood to a blade and a coin. Tier 1 skids off a shield, Tier 3 is a heavy blow on one, and the Critical adds a bell.",
     heroes: "Leather, wood, a buckle, mail, a blade, a coin. Critical 1 is a blow with a bell; Critical 2 is blade on blade, then the blow.",
     enemies: "A club, hide, bone, a chain, rusted iron, a hook. The Criticals are an iron maul and a cracked low bell." },
-  town: { name: "Town drums", from: "After Age of Empires 1 and 2.",
+  town: { round1: true, name: "Town drums", from: "After Age of Empires 1 and 2.",
     about: "Hand drums with a kalimba note for each number. Pan flute on Tiers 1 and 2, horns and timpani on Tier 3, and a short fanfare on the Critical.",
     heroes: "G minor. The flute falls on Tier 1 and climbs home on Tier 2. The two fanfares are for horns, one going up, one coming down.",
     enemies: "Big drums struck with a stick, a low reed, tuba and horns. In C with the flat second and the flat fifth, and slower." },
-  arcade: { name: "Arcade", from: "After Golden Axe.",
+  arcade: { round1: true, name: "Arcade", from: "After Golden Axe.",
     about: "A 4-operator FM chip and rough 8000 Hz drum samples. A plucked string for each number, brass stabs for the Tiers, and a fast run into a last chord on the Critical.",
     heroes: "E minor, fast. Critical 1 runs up, Critical 2 runs down.",
     enemies: "Lower and slower, on B with the flat second and the flat fifth, and an iron ring on the big results." },
   steel: { old: true, name: "Steel & Leather", about: "What the system plays by default: ticks, a drum and a steel strike, the same for both sides. Only a Critical has a result sound.", both: "The same for heroes and enemies." },
   guitar: { old: true, name: "Guitar", about: "The other choice in the system today: a muted guitar note for each number, a chord or a riff for the result.", heroes: "Heroes: Grit, in D minor.", enemies: "Enemies, tuned down to C." }
 };
-const NEW = Object.keys(DIRS).filter(k => !DIRS[k].old);
+const PLAY_ALL = ["loot", "melee", "forge", "armory"];
 const SIDES = { heroes: "Heroes", enemies: "Enemies" };
 const CUES = [["steps", "Steps 1-6"], ["bane", "Bane"], ["explode", "Exploding 12"], ["tier1", "Tier 1"], ["tier2", "Tier 2"], ["tier3", "Tier 3"], ["crit", "Critical 1"], ["crit2", "Critical 2"], ["damage", "Damage"]];
 const TODAY_CUES = [["detach", "Die"], ["merge", "Sum"], ["boon", "Boon"], ["bane", "Bane"], ["explode", "Exploding 12"], ["crit", "Critical"], ["dmgTick", "Damage die"], ["dmgTotal", "Damage total"]];
 const FIGHT = [["heroes", "t2", "A hero attacks"], ["heroes", "dmg", "The hero's damage"], ["enemies", "t3", "An enemy attacks"], ["enemies", "dmg", "The enemy's damage"],
   ["heroes", "t1", "A hero attacks"], ["enemies", "crit", "An enemy attacks"], ["heroes", "crit", "A hero attacks"]];
 const RESULT = { t1: "tier1", t2: "tier2", t3: "tier3", boom: "tier3", bane: "tier1" };
-const STATE = { dir: "armory", side: "heroes", roll: "t3", vol: 0.5, token: 0 }, critTurn = {};
+const STATE = { dir: "melee", side: "heroes", roll: "t3", vol: 0.5, token: 0 }, critTurn = {};
 /** The two Criticals of a set take turns, as in module/riffs.mjs. */
 const critOf = set => (critTurn[set] = !critTurn[set]) ? "crit" : "crit2";
 const $ = s => document.querySelector(s);
@@ -121,7 +133,7 @@ function stop() { STATE.token++; SOUND.fresh(); TALLY.cancel($("#vp")); $("#now"
 async function playOne(key) { stop(); STATE.roll = key; showRoll(); await roll(setOf(STATE.dir, STATE.side), key); }
 async function playAll() {
   stop(); const mine = STATE.token;
-  for (const dir of NEW) {
+  for (const dir of PLAY_ALL) {
     $("#now").textContent = `${DIRS[dir].name}, ${STATE.side}`;
     await roll(setOf(dir, STATE.side), STATE.roll); if (STATE.token !== mine) return;
     await sleep(SOUND.left() + 250); if (STATE.token !== mine) return;
@@ -139,11 +151,11 @@ async function single(set, cue) {
 const mark = (sel, v) => document.querySelectorAll(`${sel} button`).forEach(b => b.classList.toggle("on", b.dataset.v === v));
 const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 function button(text, v, fn) { const b = make("button", "", text); b.type = "button"; if (v != null) b.dataset.v = v; b.addEventListener("click", fn); return b; }
-function showDir() { mark("#dir", STATE.dir); mark("#dir-old", STATE.dir); const d = DIRS[STATE.dir]; $("#about").textContent = d.from ? `${d.from} ${d.about}` : d.about; }
-function showRoll() { mark("#rolls", STATE.roll); $("#all-note").textContent = `${TALLY.CASES[STATE.roll].label} in the three directions, ${STATE.side}.`; }
+function showDir() { mark("#dir", STATE.dir); mark("#dir-r1", STATE.dir); mark("#dir-old", STATE.dir); const d = DIRS[STATE.dir]; $("#about").textContent = d.from ? `${d.from} ${d.about}` : d.about; }
+function showRoll() { mark("#rolls", STATE.roll); $("#all-note").textContent = `${TALLY.CASES[STATE.roll].label}, ${STATE.side}: Loot, Melee, Forge, then Armory.`; }
 function build() {
   $("#vp").style.backgroundImage = `url("${MAP}")`;
-  for (const [k, d] of Object.entries(DIRS)) $(d.old ? "#dir-old" : "#dir").appendChild(button(d.name, k, () => { STATE.dir = k; showDir(); }));
+  for (const [k, d] of Object.entries(DIRS)) $(d.old ? "#dir-old" : d.round1 ? "#dir-r1" : "#dir").appendChild(button(d.name, k, () => { STATE.dir = k; showDir(); }));
   for (const [k, c] of Object.entries(TALLY.CASES)) $("#rolls").appendChild(button(c.label, k, () => playOne(k)));
   for (const b of document.querySelectorAll("#side button")) b.addEventListener("click", () => { STATE.side = b.dataset.v; mark("#side", STATE.side); showRoll(); });
   for (const b of document.querySelectorAll("#theme button")) b.addEventListener("click", () => {
@@ -155,6 +167,7 @@ function build() {
   $("#fight").addEventListener("click", playFight);
   $("#stop").addEventListener("click", stop);
   for (const [k, d] of Object.entries(DIRS)) {
+    if (k === "armory") $("#cues").appendChild(make("h3", "old", "Round 1"));
     if (k === "steel") $("#cues").appendChild(make("h3", "old", "In the system today, to compare"));
     const box = make("div", "cue-set"); box.append(make("h3", "", d.name));
     for (const side of k === "steel" ? ["both"] : Object.keys(SIDES)) {

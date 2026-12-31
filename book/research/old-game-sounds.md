@@ -26,11 +26,24 @@
 
 | Direction | From | In one line |
 |---|---|---|
-| Armory | Dominions, Diablo | Each cue is a thing struck: wood, leather, blade, shield, bell |
+| Armory (Lucas's pick) | Dominions, Diablo | Each cue is a thing struck: wood, leather, blade, shield, bell |
 | Town drums | Age of Empires 1 and 2 | Hand drums and kalimba; flute and horn for the result |
 | Arcade | Golden Axe | FM synth and rough drum samples |
 
+## Round 2: struck metal, loot and blows (2026-12-31, Lucas: "I like armory, but give me more on that vibe, according to the research")
+
+- **Diablo 1's loot** [checked]: a dropped item has a spinning picture, "a whooshing sound effect, and an additional audio clip played when the item hits the ground". The landing depends on the kind of item, and these were "clearer, louder, and longer in duration" than the game's other sounds, so no treasure was missed. Diablo III kept the drop's "fwip-fwip-fwip".
+- **Diablo II's gem** [checked]: Matt Uelmen bought dozens of wine glasses and tapped them until one gave the right note.
+- **Diablo II's blows** [checked]: groceries wrapped in plastic and smashed were "the basis for almost all of the melee damage sounds". A club on leather and on chainmail sound different.
+- **Making medieval blows, film sound editors** [checked, 2002]: record objects bigger than the ones shown (Randy Thom); crash every kind of ringy metal together; car jacks and snow chains for armor; tempered steel for the "shing", since plain steel is dull; a very short reverb; push the peak until it clips, for bite.
+- **Not found:** any length or loudness for these, and how the inventory sounds were made. No game's own sound was listened to.
+- **Recordings we may use:** CC0 packs on OpenGameArt (each page's license read): weapon on weapon, sword clashes, chains, hammers, metal sheets, coins, glass, wood breaking. Round 1's metal was computed; round 2 starts from these real strikes.
+
+**What it gives:** three ways to go deeper in Armory. Loot: each number is an item that flips and lands, the result a rarer one. Melee: weapon on armor and body. Forge: bigger objects than the ones shown (anvil, sheet iron, chain, gate).
+
 ## Sources
+
+- [How audio design enhances Diablo 2 (David Craddock)](https://www.gamedeveloper.com/audio/how-audio-design-enhances-diablo-2), [A Night With the Devil](https://significant-bits.com/night-with-devil/), [PCWorld, Diablo III's sound](https://www.pcworld.com/article/465972/scoring_sanctuary_the_sound_design_of_diablo_iii.html), [FilmSound, medieval war sounds](http://www.filmsound.org/QA/medievalwarsounds.htm)
 
 - [Dominions 5 modding manual](https://illwinter.com/dom5/modmanual.html)
 - [Aftermath, the story behind Age of Empires' "Wololo"](https://aftermath.site/boss-fight-age-of-empires/), [Mix, Ensemble Studios](https://www.mixonline.com/?p=94824)

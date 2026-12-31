@@ -24,7 +24,7 @@ const fonts = [["Source Sans 3", "source-sans-3"], ["Source Serif 4", "source-se
 // The page plays mp3 (every browser decodes it; Safari may refuse OGG in decodeAudioData). The files for Foundry are the OGGs.
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "classic-sounds-"));
 const AUDIO = {}, sides = ["heroes", "enemies"];
-const sets = [...["armory", "town", "arcade"].flatMap(d => sides.map(s => [`${d}/${s}`, `${HERE}/sounds/${d}/${s}`, "96k"])), ["guitar/heroes", `${RIFFS}/sounds/h1`, "128k"], ["guitar/enemies", `${RIFFS}/sounds/e`, "128k"]];
+const sets = [...["loot", "melee", "forge", "armory", "town", "arcade"].flatMap(d => sides.map(s => [`${d}/${s}`, `${HERE}/sounds/${d}/${s}`, "96k"])), ["guitar/heroes", `${RIFFS}/sounds/h1`, "128k"], ["guitar/enemies", `${RIFFS}/sounds/e`, "128k"]];
 for (const [set, dir, rate] of sets) for (const f of fs.readdirSync(dir).filter(f => f.endsWith(".ogg")).sort()) {
   const mp3 = path.join(tmp, "cue.mp3");
   execFileSync("ffmpeg", ["-v", "error", "-y", "-i", `${dir}/${f}`, "-c:a", "libmp3lame", "-b:a", rate, "-map_metadata", "-1", mp3]);

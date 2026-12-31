@@ -17,7 +17,8 @@ hp, lp, bell_eq, fade_tail, repitch = riffs.hp, riffs.lp, riffs.bell, riffs.fade
 loudness, true_peak, TARGET, CEIL, soft_ceiling = riffs.loudness, riffs.true_peak, riffs.TARGET, riffs.CEIL, riffs.soft_ceiling
 CUES = ["step1", "step2", "step3", "step4", "step5", "step6", "bane", "explode", "tier1", "tier2", "tier3", "crit", "crit2", "damage"]
 OUT = os.path.join(HERE, "..", "sounds")
-RATE = 22050            # the period's sample rate: nothing above 11 kHz
+PERIOD = (22050, 9800)     # the period's samples a second, and the highest tone kept, Hz
+STEEL = (32000, 12000)     # round 2: the same 8 bits, with more of the top left, because real steel lives there
 
 
 def secs(s):
@@ -177,13 +178,16 @@ def adpcm(x, rate=8000):
     return signal.resample_poly(out, SR, rate)[: len(x)] / 0.9 * peak
 
 
-def period(x, coded):
-    """Through 22050 Hz, and 8-bit A-law when coded; back at 44.1 kHz."""
-    y = signal.resample_poly(lp(x, 9800, 4), 1, 2)
+def period(x, coded, form=PERIOD):
+    """Through the period's sample rate, and 8-bit A-law when coded; back at 44.1 kHz."""
+    rate, top = form
+    down = np.gcd(rate, SR)
+    y = signal.resample_poly(lp(x, top, 4), rate // down, SR // down)
     if coded:
         top = np.abs(y).max()
         y = alaw(y / top * 0.98) / 0.98 * top
-    return signal.resample_poly(y, 2, 1)[: len(x)]
+    y = signal.resample_poly(y, SR // down, rate // down)
+    return np.pad(y, (0, max(0, len(x) - len(y))))[: len(x)]
 
 
 # ---------------------------------------------------------------- the finish
@@ -201,7 +205,7 @@ def limit(x, ceil):
     return x * np.convolve(np.pad(g, (w, w), mode="edge"), h / h.sum(), "valid")
 
 
-def finish(x, kind, ring=None, coded=True, fall=14.0):
+def finish(x, kind, ring=None, coded=True, fall=14.0, form=PERIOD):
     """ring: the second from which the last sound is left to die. On top of its own decay it falls `fall` dB more, evenly, then a short fade."""
     x = hp(x, 40)
     x[:10] *= np.linspace(0, 1, 10)
@@ -215,18 +219,18 @@ def finish(x, kind, ring=None, coded=True, fall=14.0):
     for _ in range(6):
         x = x * gain(TARGET[kind] - loudness(x))
         x = soft_ceiling(limit(x, 0.92 * CEIL[kind]), CEIL[kind])
-    x = period(x, coded)
+    x = period(x, coded, form)
     x *= min(gain(TARGET[kind] - loudness(x)), CEIL[kind] / true_peak(x))
     x[-64:] *= np.linspace(1, 0, 64)
     return x
 
 
-def write(cues, rings_at, folder, work, coded, fall):
+def write(cues, rings_at, folder, work, coded, fall, form=PERIOD):
     os.makedirs(folder, exist_ok=True)
     tag = folder.replace(os.sep, "-").strip("-.")[-40:]
     for name in CUES:
         kind = "step" if name.startswith("step") else name.replace("crit2", "crit")
-        x = finish(cues[name], kind, rings_at.get(name), coded, fall)
+        x = finish(cues[name], kind, rings_at.get(name), coded, fall, form)
         wav = os.path.join(work, f"{tag}-{name}.wav")
         sf.write(wav, x, SR, subtype="PCM_24")
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", wav, "-c:a", "libvorbis", "-q:a", "4", "-map_metadata", "-1", "-bitexact",
