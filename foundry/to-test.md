@@ -79,7 +79,7 @@ Expect: Flanking is in the roll window, not ticked.
 
 Setup: **Durgan (level 1)**, a **Goblin Sneak**, an **Orc Warrior** and an **Ash Priest** on a map, in a fight.
 
-### grit-bars · v0.1.70 · The bars on the map, the HUD and the sheet
+### grit-bars · v0.1.72 · The bars on the map, the HUD and the sheet
 Do: Look at the tokens, zoomed in and out, in Modern and then in Classic.
 Expect: On the token: thick red and blue bars over a green one, inside its lower edge, easy to read, with no symbols. In the HUD and on the sheet: numbers and no names, the heart and the anvil at the left, the brain at the right. The bars change with the look.
 Do: Deal the orc 10 Vigor damage from its Token HUD (type -10 in the red box).
@@ -108,10 +108,10 @@ Expect: The window shows Grit filling first, then Vigor and Resolve with "Change
 
 Setup: Any world with a scene and a few chat messages, as the GM.
 
-### core-ui-modern · v0.1.60 · Foundry's interface in Modern
+### core-ui-modern · v0.1.71 · Foundry's interface in Modern
 Setup: Look on Modern, Foundry's color schemes on Dark.
 Do: Look at the scene controls, the scenes, the players, the hotbar and the sidebar's tabs.
-Expect: Warm dark panels, thin borders, the chosen one with a bronze edge and a gold icon. Nothing blue-black, orange or out of place.
+Expect: Warm dark panels, thin borders, the ones that are on solid bronze with a light icon, easy to tell even while the bars are faded. Nothing blue-black, orange or out of place.
 Do: Type a line in the chat, whisper one, and roll `/r 2d12`.
 Expect: Dark cards like the system's own, not parchment. The name, the time and the result are easy to read.
 Do: Open Configure Settings, a journal page and Configure Scene.

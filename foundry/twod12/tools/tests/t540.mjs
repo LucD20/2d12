@@ -100,7 +100,7 @@ const cases = { "[Move] trait": movesUser(new Set(["move"]), {}), Evade: movesUs
 console.log(`  ${Object.entries(cases).map(([k, v]) => `${k}: ${v}`).join(" | ")}`);
 check("moves: [Move], Evade, the user's chips; not a target's push or a spell", Object.values(cases).slice(0, 5).every(Boolean) && !cases["Pushed (a target)"] && !cases["a spell"] && !cases.Stand && !cases["Break Free"]);
 const fn = AU.slice(AU.indexOf("export async function applyAfterActionDamage"), AU.indexOf("/** v0.0.426"));
-check("the damage takes the Lingering's path (postRuleDamage), from its origin, with its cause's traits", /postRuleDamage\(actor/.test(fn) && /postCcDamage\(\{ indirect: true/.test(src("ccdamage.mjs")) && /effectOriginActor\(e\)/.test(fn) && /flagOf\(e, "cause"\)\?\.traits/.test(fn));
+check("the damage takes the Lingering's path (postRuleDamage), from its origin, with its cause's traits", /postRuleDamage\(onOf\(r\)/.test(fn) && /postCcDamage\(\{ indirect: true/.test(src("ccdamage.mjs")) && /effectOriginActor\(e\)/.test(fn) && /flagOf\(e, "cause"\)\?\.traits/.test(fn));
 check("useAction gives the moved fact to both readers", A.includes("moved: movesUser(useTraits, version, basicKey), on: partiesOf(") && A.includes("applyAfterActionMoments(actor, item, apCost, used)") && A.includes("applyAfterActionDamage(actor, item, apCost, used)"));
 
 console.log(fails ? `${fails} FAILED` : "all ok");

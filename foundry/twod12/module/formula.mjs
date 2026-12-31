@@ -2,6 +2,7 @@
 // a chip's distance, a Rally heal) is read here: a tokenizer and a small recursive-descent parser, no code built from text. Pure (tests load it directly).
 // The names a formula reads are REFERENCES below (one table, refs.mjs re-exports it: pow/power, wpn/weapon, sig/signature are aliases).
 // The values of a creature a formula can read (one table, v0.0.739: moved from refs.mjs), and that text can refer to, e.g. @Move[evade|distance:walk/2] (half your Walk). Results round up.
+import { escalationOf, escalationDie } from "./roundrules.mjs";   // v0.1.70: pure, and it imports no reader of formulas
 export const REFERENCES = {
   // Your Speed as it is now: with Hindered, Exhausted and the like (the book's "Speed"), not the base Speed of your Folk and Class.
   speed: { label: "Speed (your movement)", get: a => a.system.moveSpeed ?? a.system.speed },
@@ -22,14 +23,15 @@ export const REFERENCES = {
   stage: { label: "Stage", get: a => a.system.stage },
   hp: { label: "Health Pool", get: a => a.system.pool },
   rally: { label: "HP healed by a Rally Point", get: a => a.system.rallyHeal },
-  reach: { label: "Reach", get: a => Math.max(1, Number(a.system.reach) || 1) }   // v0.0.736 (Rooted Line: "each ally within your Reach")
+  reach: { label: "Reach", get: a => Math.max(1, Number(a.system.reach) || 1) },   // v0.0.736 (Rooted Line: "each ally within your Reach")
+  escalation: { label: "Escalation", get: a => escalationOf(a) }   // v0.1.70 (Follow-Through: "1 + [E]"); 0 for a creature that has none
 };
 
 /** The functions a formula may call, with how many arguments each takes ([min, max]). */
 const FUNCS = { floor: [Math.floor, 1, 1], ceil: [Math.ceil, 1, 1], round: [Math.round, 1, 1], abs: [Math.abs, 1, 1], min: [Math.min, 1, 9], max: [Math.max, 1, 9] };
 /** The names a formula reads from a creature (@origin.pow, @self.speed, or bare `speed` where the reader allows it). */
 export const NAME_KEYS = Object.keys(REFERENCES);
-const DICE_RE = /\d\s*d\s*\d/i;
+const DICE_RE = /\d\s*d\s*\d|\ddE\b/i, ESC_DIE = /^dE\b/;   // dE (v0.1.70): the Escalation die
 
 /** A creature's values by name (NaN where it has none): the scope of @origin., @target. and @self. */
 export function valuesOf(actor) {
@@ -140,6 +142,7 @@ export function resolve(text, scope = {}, { round = "none", min = null, missing 
 const DICE_FUNCS = ["floor", "ceil"];   // the functions that may hold dice: the roller reads them
 /**
  * A damage formula ("1d6 + @origin.pow", "2d6!", "(@value)d4 + max(1, @self.body)"): each name, function and has( ) becomes its number (resolve, with
+ * dE (v0.1.70; book, Chapter 2, Escalation Die): the die of the origin's Escalation, who uses the card; it never explodes ("dE!" can't be read).
  * the same scope) and the dice stay, for the roller. A known name with no value, or of a creature the reader doesn't give, is 0. marks: the marks its
  * reader replaces ([Mod], [W], [D], [Boons]: bonus.mjs) stay as they are; without it they are no damage formula. missing: as resolve's. Returns { ok, value (the text), error }.
  */
@@ -151,6 +154,7 @@ export function diceText(text, scope = {}, { marks = false, missing = "zero" } =
   while (i < src.length) {
     const rest = src.slice(i), before = out.trimEnd().slice(-1);
     const die = /[\d)\]]/.test(before) || !before ? /^d\s*\d+/i.exec(rest) : null, mark = marks ? /^\[(?:mod|w|d|boons)\]/i.exec(rest) : null;
+    if (/\d|\)/.test(before) && ESC_DIE.test(rest)) { if (rest[2] === "!") return no("dE never explodes"); out += `d${escalationDie(sc.origin.escalation)}`; i += 2; continue; }
     const word = die || mark ? null : /^(?:@[a-z]+(?:\.[a-z_]\w*)?|[a-z_]\w*)/i.exec(rest);
     if (word && /^[x×]/i.test(rest) && /^\s*[\d(@]/.test(rest.slice(1))) { out += "*"; i++; continue; }   // 2 x 3
     if (!word) { const t = (die ?? mark)?.[0] ?? { "×": "*", "÷": "/", "−": "-" }[src[i]] ?? src[i]; out += t; i += t.length; continue; }
@@ -201,8 +205,8 @@ export function diceIssue(text, marks = [], names = ANY_SCOPE) {
 const REF_NAMES = { pow: "Power Modifier", wpn: "Arms Modifier", sig: "Signature Modifier", body: "Body", mind: "Mind", appeal: "Appeal", instinct: "Instinct", stage: "Stage" };
 const refWord = k => REF_NAMES[k] ?? (REFERENCES[k] ? REFERENCES[k].label.replace(/\s*\(.*\)\s*$/, "") : k);
 const CAUSE_WORDS = { tier: "Tier", ap: "AP spent" };
-/** "@origin.pow + 2" -> "the origin's Power Modifier + 2" (sentences); @self.k "its ...", @value "the value", @cause.tier "the Tier". */
-export const formulaWords = t => String(t ?? "").replace(/@(origin|target)\.(\w+)/g, (m, w, k) => `the ${w}'s ${refWord(k)}`).replace(/@self\.(\w+)/g, (m, k) => `its ${refWord(k)}`)
+/** "@origin.pow + 2" -> "the origin's Power Modifier + 2" (sentences); @self.k "their ...", @value "the value", @cause.tier "the Tier". */
+export const formulaWords = t => String(t ?? "").replace(/@(origin|target)\.(\w+)/g, (m, w, k) => `the ${w}'s ${refWord(k)}`).replace(/@self\.(\w+)/g, (m, k) => `their ${refWord(k)}`)
   .replace(/@value\b/g, "the value").replace(/@circle\b/g, "what this spell can try to Counter").replace(/@cause\.(\w+)/g, (m, k) => `the ${CAUSE_WORDS[k] ?? k}`).replace(/\*/g, "×").replace(/\//g, "÷");
 const BARE_RE = new RegExp(`(?<![.@\\w])(${NAME_KEYS.join("|")})\\b`, "g");
 /** v0.1.3 (H13): the number a term compares with, in words: 3 as it is, "body + 1" as "their Body + 1" (a bare name is the bearer's). */

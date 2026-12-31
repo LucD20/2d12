@@ -1,0 +1,19 @@
+/* The four options, as they would read in core.css section 2 (there without the html.opt-* in front). "Now" and Classic take none of them */
+/* A: a double gold edge, a lighter fill, the icon in the brightest ink */
+html.opt-a .ui-control {
+  --control-active-bg-color: color-mix(in srgb, var(--ui-gold) 30%, var(--ui-panel)); --toggle-active-bg-color: var(--control-active-bg-color);
+  --control-active-border-color: var(--ui-gold); --toggle-active-border-color: var(--ui-gold); --control-active-icon-color: var(--ui-chev);
+}
+html.opt-a .ui-control:not(.scene):is([aria-pressed="true"], .active) { box-shadow: inset 0 0 0 1px var(--ui-gold); }
+/* B: the primary button's bronze, solid */
+html.opt-b .ui-control {
+  --control-active-bg-color: var(--ui-btn-primary-bg); --toggle-active-bg-color: var(--ui-btn-primary-bg);
+  --control-active-border-color: var(--ui-gold); --toggle-active-border-color: var(--ui-gold); --control-active-icon-color: var(--ui-btn-primary-ink);
+}
+/* C: as now, with a thick gold bar along the bottom */
+html.opt-c .ui-control:not(.scene):is([aria-pressed="true"], .active) { box-shadow: inset 0 -4px 0 var(--ui-gold); }
+/* D: a solid gold square, the icon dark (cream on light) */
+html.opt-d .ui-control {
+  --control-active-bg-color: var(--ui-gold); --toggle-active-bg-color: var(--ui-gold);
+  --control-active-border-color: var(--ui-gold); --toggle-active-border-color: var(--ui-gold); --control-active-icon-color: var(--ui-panel);
+}

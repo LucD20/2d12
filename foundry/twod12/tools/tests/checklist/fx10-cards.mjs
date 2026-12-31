@@ -45,7 +45,7 @@ const cbOf = (c, a) => c.combatants.contents.find(x => x.actor === a), left = e 
   aim(th, orc, two); const { msgs } = await K.useWin(th, sweep, w => { w.st.forceTier = 2; K.press(w, K.rollButtons(w)[0]); }); await pause(20);
   const msg = msgs.find(m => m.flags.twod12?.action); await A.rollDamage(msg); const cc = game.messages.get(msg.id).flags.twod12.ccDmg;
   const of = a => { const r = cc.rows.find(x => [a.token?.document?.uuid, a.token?.uuid].includes(x.uuid) || globalThis.fromUuidSync(x.uuid)?.actor === a); return cc.groups[r.g].comps.filter(x => !x.hidden).map(x => x.formula).join(" + "); };
-  check("both on Tier 2: 3 more on the one Follow-Through is about, not on the other", /\b3\b/.test(of(orc)) && !/\b3\b/.test(of(two)), [of(orc), of(two)]);
+  check("both on Tier 2: 2 more (1 + Escalation 1) on the one Follow-Through is about, not on the other", /\b2\b/.test(of(orc)) && !/\b2\b/.test(of(two)), [of(orc), of(two)]);
 }
 note("Homebrew rules are tests t670 to t751.");
 done();

@@ -99,7 +99,7 @@
    "items": [
     {
      "id": "grit-bars",
-     "v": "v0.1.70",
+     "v": "v0.1.72",
      "title": "The bars on the map, the HUD and the sheet",
      "steps": [
       {
@@ -171,13 +171,13 @@
    "items": [
     {
      "id": "core-ui-modern",
-     "v": "v0.1.60",
+     "v": "v0.1.71",
      "title": "Foundry's interface in Modern",
      "setup": "Look on Modern, Foundry's color schemes on Dark.",
      "steps": [
       {
        "do": "Look at the scene controls, the scenes, the players, the hotbar and the sidebar's tabs.",
-       "expect": "Warm dark panels, thin borders, the chosen one with a bronze edge and a gold icon. Nothing blue-black, orange or out of place."
+       "expect": "Warm dark panels, thin borders, the ones that are on solid bronze with a light icon, easy to tell even while the bars are faded. Nothing blue-black, orange or out of place."
       },
       {
        "do": "Type a line in the chat, whisper one, and roll `/r 2d12`.",
@@ -193,7 +193,7 @@
       }
      ],
      "do": "Look on Modern, Foundry's color schemes on Dark. Look at the scene controls, the scenes, the players, the hotbar and the sidebar's tabs. Type a line in the chat, whisper one, and roll `/r 2d12`. Open Configure Settings, a journal page and Configure Scene. Open **Aveline (level 1)** and 2d12 Settings beside them.",
-     "expect": "Warm dark panels, thin borders, the chosen one with a bronze edge and a gold icon. Nothing blue-black, orange or out of place. Dark cards like the system's own, not parchment. The name, the time and the result are easy to read. The head has a bronze line. The fields, tick boxes, sliders and tabs are easy to read. Only the Save button is filled. Both look as they did in v0.1.59.",
+     "expect": "Warm dark panels, thin borders, the ones that are on solid bronze with a light icon, easy to tell even while the bars are faded. Nothing blue-black, orange or out of place. Dark cards like the system's own, not parchment. The name, the time and the result are easy to read. The head has a bronze line. The fields, tick boxes, sliders and tabs are easy to read. Only the Save button is filled. Both look as they did in v0.1.59.",
      "rev": 1
     },
     {

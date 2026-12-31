@@ -146,7 +146,7 @@ export function bonusesNotNow(actor, traits, roll = {}) {
     const t = testRule(r, facts, e, ["roll"]), off = t.answer !== "holds";   // v0.0.750: the rule's roll terms
     const once = r.oncePer === "round" ? onceKey(e, "b", i) : "";
     for (const d of r.extraDamage) {
-      const base = { effect: shortName(e.name), dmg: d.dice || "", sub: d.subtype || "", pool: d.pool || "B", tiers: tierList(d.tiers), srcUuid: e.srcUuid || flagOf(e, "effectUuid") || e.uuid || "" };
+      const base = { effect: shortName(e.name), dmg: d.dice ? diceOf(d.dice, { actor, effect: e }) : "", sub: d.subtype || "", pool: d.pool || "B", tiers: tierList(d.tiers), srcUuid: e.srcUuid || flagOf(e, "effectUuid") || e.uuid || "" };
       if (off) { out.push({ ...base, why: whyNotWords(r, t.miss, namesOf(e)) }); continue; }
       if (once && onceBlocked(actor, once)) out.push({ ...base, used: true, why: "used once this round already" });
     }

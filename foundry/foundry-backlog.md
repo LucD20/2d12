@@ -2,21 +2,22 @@
 
 Not found here? The finished sections (no open item, before 2026-12-06) were moved word for word to `archive/backlogs/foundry-backlog-to-2026-12-09.md` on 2026-12-09: grep in `archive/backlogs/`.
 
-Current version: **v0.1.68**. Tests: `node tools/tests/run.mjs` (735 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog); to v0.0.999, `archive/backlogs/changelog-to-v0.0.999.md`.
+Current version: **v0.1.70**. Tests: `node tools/tests/run.mjs` (735 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog); to v0.0.999, `archive/backlogs/changelog-to-v0.0.999.md`.
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
 ## ESCALATION ON THE CARDS (2026-12-31, `pack-level2-review`; the log: `book/rules-backlog.md`)
 
-- [ ] **Swing and a Miss' damage** ([R] 1dE Ps to the creature that missed) is by hand. Needs an Effects extension, proposed to Lucas first: `damage` at the moment `actionRoll`, dealt to the Action's user, and dE read in a rule's dice.
-- [ ] **Follow-Through still adds 3; the book says 1 + [E].** No rule's dice can read Escalation. Needs one name more in `formula.mjs REFERENCES` (`@self.escalation`), proposed to Lucas first. Then the card, its line and its Effect change (`tools/party1-playtest.mjs`).
-- [ ] **[E] typed in a damage text** isn't read (nor is it on any Action today): the same extension.
+- [x] **(v0.1.70: `atMoment` damage at `actionRoll`, `givesTo: "user"`, `1dE` in a rule's dice; `automation.mjs answerRoll`; n1059)** **Swing and a Miss' damage** ([R] 1dE Ps to the enemy that missed) by itself, after the Escalation's raise. A new target chosen on the attack's card takes neither back.
+- [x] **(v0.1.70: `@self.escalation`)** **Follow-Through** adds 1 + the Escalation.
+- [ ] **[E] typed in a damage text** isn't read: no Action has one today. A rule writes `@self.escalation`.
 - [x] **(v0.1.68)** The Overcast limit is gone (`stretchCap`), Counter's reach included: the Surge left after the spell's cost.
 
 ## FOUNDRY'S OWN INTERFACE (2026-12-31, `pack-core-theme`; how: `twod12/styles/STYLE-MAP.md` section 8)
 
 - [x] **(v0.1.60: `styles/core.css`, Modern and Classic, the switch "Style Foundry's interface", `game.twod12.coreUi()`)** Foundry's interface in the system's look (`mockups/core-theme/build-plan.md`).
 - [x] **(v0.1.61: `chatedges.mjs`; t805)** The clock over the chat was narrower than the messages, and the Turn dock stuck out at the left (Lucas, 2026-12-31).
+- [x] **(v0.1.71: B, solid bronze; t804)** The controls that are on, clearer in Modern (`mockups/toggled-controls/`).
 - [x] **(v0.1.69; t804)** From Lucas's screenshots: the writing tools, the players' box inside the HUD, Classic's line beside the chat, "No characters yet.".
 - [x] **(2026-12-31: none is missing in 14.368, Lucas's console)** Correct the variable names V14 changed, from what `game.twod12.coreUi()` prints in Lucas's Foundry (the names were read in V13).
 - [ ] Not styled: notifications and the pause mark (their colors mean something, or sit on the map), the token's and tiles' HUDs, the setup screens (a system's styles don't load there), modules' own colors.
@@ -26,7 +27,7 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [x] **(v0.1.58: `healthboxes.mjs`, `breaking.mjs`, `healthshape.mjs`, `healwin.mjs`; t803)** Vigor, Resolve and Grit; the bars D1 on the map, the HUD, the sheets and the Turn order; the Breaking Point as a chat line; an NPC that breaks.
 - [x] **(v0.1.62: `healthboxes.mjs nonlethalFull`, `down.mjs`, `downwin.mjs`; t803, desperate-check)** **Nonlethal at full Grit (book, Chapter 4, Going Down and Desperate):** the choice, and the Check each turn. An NPC keeps its own rule.
 - [x] **(v0.1.62: `healthshape.mjs`; F1, no word in the bar)** **The Nonlethal fill on the bars; Grit keeps the anvil,** which breaks at 0. The token bars have no symbols (Lucas: "it is already small enough"). The crack misses the words.
-- [x] **(v0.1.70: `healthshape.mjs`, `healthbar.mjs`; t803, grit-bars)** **Readable bars (Lucas, 2026-12-31: "B with G1"; `mockups/health-shapes/round6.html`):** no names, one style of number, each symbol in its own place, Grit green, thicker bars on tokens. Open: numbers on tokens while the pointer is on one (offered, not answered).
+- [x] **(v0.1.72: `healthshape.mjs`, `healthbar.mjs`; t803, grit-bars)** **Readable bars (Lucas, 2026-12-31: "B with G1"; `mockups/health-shapes/round6.html`):** no names, one style of number, each symbol in its own place, Grit green, thicker bars on tokens. Open: numbers on tokens while the pointer is on one (offered, not answered).
 - [ ] If the trial stays: the Breaking Point as a rule option (an Effects extension, asked first), so that Milanese Harness's "Becoming Bloodied doesn't knock you Prone" works by itself.
 - [ ] If the trial stays: remove what does nothing now, the option `spaceBlocksEnemies` (no enemy passes a Bloodied creature's space any more) and the old bars' CSS in `hud.css`; `escalation.mjs elitePhases` still speaks of the old states.
 

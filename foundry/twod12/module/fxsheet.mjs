@@ -131,7 +131,7 @@ export const FIELDS = {
       return x;
     },
     effectValue: r => { const v = r.effectValue; return `${seg("effectValue.how", v.how, [["raiseTo", "Set to"], ["raiseBy", "Raised by"]], "w")} ${step("effectValue.amount", v.amount ?? 1, 1, 20)} <span class="fr-m">at most</span> ${step("effectValue.max", v.max ?? 0, 0, 20)}`; },
-    givesTo: r => `<span class="fr-m">${r.moment === "stateChange" ? "The creature that changed" : r.anyTarget ? "Each target of the Action" : r.moment === "actionRoll" ? "Each target that got the Tier" : "Each target that fits"}</span>`,
+    givesTo: r => `<span class="fr-m">${R.hitBack(r) ? "The creature that rolled against them" : r.moment === "stateChange" ? "The creature that changed" : r.anyTarget ? "Each target of the Action" : r.moment === "actionRoll" ? "Each target that got the Tier" : "Each target that fits"}</span>`,
     anyTarget: () => `<span class="fr-m">Off: asked of each target by itself</span>`,
     against: () => `<span class="fr-m">Its “aimed at” creature</span>`,
     oncePer: r => seg("oncePer", r.oncePer, [["turn", "Once a turn"], ["encounter", "Once an encounter"]], "w")

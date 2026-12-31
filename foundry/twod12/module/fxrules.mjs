@@ -246,20 +246,22 @@ export const areaWhenSentence = (w, names = null) => (Array.isArray(w) && w.leng
 /** v0.0.783: the stop's sentence on the card ("The chain stops on a Tier 1."); none: "The chain goes to the last target." */
 export const chainSentence = (stops, names = null) => (Array.isArray(stops) && stops.length ? `The chain stops ${whenText(stops, names)}.` : "The chain goes to the last target.");
 /** Which Do each moment runs (automation.mjs momentRules asks this list; its readers: automation, states, triggers, condrules, actions, effectcopy). A pair
- *  not here does nothing. At actionRoll the Escalation is for a roll against the bearer (actions.mjs escalationAtRoll). v0.1.8 (Lucas, the Effects
+ *  not here does nothing. At actionRoll the Escalation is for a roll against the bearer (automation.mjs rollAgainstRules), and the damage (v0.1.70) always is. v0.1.8 (Lucas, the Effects
  *  review, 1 and 4): offersAction, what a `grants` rule with a moment was; and all four at stateChange (states.mjs), the bearer's own change too. */
 export const MOMENT_PAIRS = {
   turnStart: ["givesEffect", "postsMessage", "offersAction"], turnEnd: ["damage"], encounterStart: ["givesEffect", "postsMessage", "offersAction"], damage: ["givesEffect"],
   stateChange: ["raisesEscalation", "givesEffect", "postsMessage", "offersAction"],
-  actionUse: ["givesEffect", "damage", "raisesEscalation"], actionRoll: ["raisesEscalation", "givesEffect"], effectGain: ["copiesApplied"]   // v0.0.788 (Lucas, "Approve all"; Heat Shimmer): actionUse deals damage (automation.mjs applyAfterActionDamage)
+  actionUse: ["givesEffect", "damage", "raisesEscalation"], actionRoll: ["raisesEscalation", "givesEffect", "damage"], effectGain: ["copiesApplied"]   // v0.0.788 (Lucas, "Approve all"; Heat Shimmer): actionUse deals damage (automation.mjs applyAfterActionDamage)
 };
 /** v0.1.8: the pairs that count a "once a turn", "once an encounter" (once.mjs); a rise of the Escalation is once an encounter by itself. */
 export const countsOnce = r => (["actionUse", "actionRoll", "damage", "stateChange"].includes(r?.moment) && r.does !== "raisesEscalation");
 /** v0.1.8 (Lucas, the Effects review, 21; book, Chapter 1, Several Targets): the moments of an Action's targets, where a rule is asked for each; the ones
  *  where the Effect can go to the creature it is about (`givesTo`). */
 export const TARGETS_MOMENTS = ["actionUse", "actionRoll"], GIVES_TARGET = [...TARGETS_MOMENTS, "stateChange"];
+/** v0.1.70 (Swing and a Miss): damage at a roll against the bearer, the only target it asks about; `givesTo: "user"`: the creature that rolled takes it, else the bearer. */
+export const hitBack = r => r?.moment === "actionRoll" && r.does === "damage";
 /** Does a rule ask something of each target of the Action (its state, its own Tier or Critical)? Then it does what it says for each one that fits. */
-export const asksEach = r => TARGETS_MOMENTS.includes(r?.moment) && (whenNames(r.when, "target:*") || (r.moment === "actionRoll" && (whenNames(r.when, "action:tier") || whenNames(r.when, "roll:critical"))));
+export const asksEach = r => TARGETS_MOMENTS.includes(r?.moment) && !hitBack(r) && (whenNames(r.when, "target:*") || (r.moment === "actionRoll" && (whenNames(r.when, "action:tier") || whenNames(r.when, "roll:critical"))));
 // v0.0.678 (E9, Low Blow; book, Chapter 2: one "Bloodied/Strained:" line): a card line's slot (`cardLine`: the Action's own stateLines names)
 export const TARGET_STATES = { bloodied: "Bloodied", strained: "Strained", bloodiedBefore: "Bloodied before the roll", strainedBefore: "Strained before the roll", either: "Bloodied/Strained", eitherBefore: "Bloodied/Strained before the roll" };
 /** E1: the Frequencies a block can name (book, Chapter 8, Staggered (X)). */
@@ -451,13 +453,13 @@ const NORMALIZE = {
     if (!["turn", "encounter"].includes(x.oncePer)) delete x.oncePer;
     // v0.0.971 (Lucas: "Give -> Effect to Target"): at a roll, who gains the Effect (none: the bearer) and which creature it is against (its aim)
     const gives = x.does === "givesEffect";
-    if (!gives || !GIVES_TARGET.includes(x.moment) || x.givesTo !== "target") delete x.givesTo;
+    if (!(gives && GIVES_TARGET.includes(x.moment) && x.givesTo === "target") && !(hitBack(x) && x.givesTo === "user")) delete x.givesTo;
     if (!gives || x.moment !== "actionRoll" || x.givesTo || x.against !== "target") delete x.against;
     if (x.does !== "offersAction") for (const k of ["action", "apCost", "asReaction"]) delete x[k];
     if (x.action !== undefined) x.action = ref(x.action);
     if (x.apCost !== undefined) x.apCost = clamp(x.apCost, 0, 4);
     flag(x, "asReaction"); flag(x, "anyTarget");
-    if (!TARGETS_MOMENTS.includes(x.moment) || x.does === "raisesEscalation") delete x.anyTarget;
+    if (!TARGETS_MOMENTS.includes(x.moment) || x.does === "raisesEscalation" || hitBack(x)) delete x.anyTarget;
   },
   grants(x) {
     if (x.effect !== undefined) x.effect = ref(x.effect);
@@ -709,7 +711,7 @@ const tiersT = t => (t.length === 3 || !t.length ? "" : ` on ${t.map(x => `T${x}
 const bbWord = (n, name, w) => bbAmount(n, name, w);   // v0.0.780: "1 Bane (Pressure)", the name after the amount
 const ORIGIN = o => o?.originName || "the origin";
 const an = w => (/^[AEIOU]/i.test(String(w).replace(/^\[/, "")) ? "an" : "a");
-const dmgPhrase = d => (!String(d.dice).trim() ? "" : d.asAction ? `${formulaWords(d.dice)} damage (the same pool and subtype as the Action's)${tiersT(d.tiers)}` : `⟦d:${POOL(d.pool)}:${formulaWords(d.dice)} [${POOL(d.pool)}]⟧${d.subtype && d.subtype !== "W" ? ` ⟦s:${d.subtype}⟧` : ""} damage${d.subtype === "W" ? " (the same subtype as the weapon)" : ""}${tiersT(d.tiers)}`);
+const dmgPhrase = d => (!String(d.dice).trim() ? "" : d.asAction ? `${/@.*[+]|[+].*@/.test(d.dice) ? `(${formulaWords(d.dice)})` : formulaWords(d.dice)} damage (the same pool and subtype as the Action's)${tiersT(d.tiers)}` : `⟦d:${POOL(d.pool)}:${formulaWords(d.dice)} [${POOL(d.pool)}]⟧${d.subtype && d.subtype !== "W" ? ` ⟦s:${d.subtype}⟧` : ""} damage${d.subtype === "W" ? " (the same subtype as the weapon)" : ""}${tiersT(d.tiers)}`);
 const COVER_W = { lowCover: "Low", mediumCover: "Medium", highCover: "High" };
 /** Whose rolls a `rolls` rule is about: the bearer's own, the ones made against them, and (v0.1.37, Veiled Cast) the Saves others make against their
  *  [Save] Actions, which their own Boons never reach (book, Chapter 1, Save Actions): a Bane here is on the saver. */
@@ -1657,7 +1659,7 @@ export const TYPES = {
     sentence(r, ctx, { esc0, gc, g }) {
       const trig = MOMENT_TRIG(r, g), ev = r.effectValue;
       let act = "";
-      if (r.does === "damage") act = `they take ${dmgW(r)} damage`;
+      if (r.does === "damage") act = `${r.givesTo === "user" ? "that creature takes" : "they take"} ${dmgW(r)} damage`;
       else if (r.does === "givesEffect") {
         act = `${r.anyTarget && r.givesTo ? "each of its targets gains" : r.givesTo === "target" || (r.moment === "damage" && !whenOf(r).includes("target:is:self")) ? "that creature gains" : "they gain"} ⟦a:${refName(r.effect, ctx, "an Effect")}⟧${valueWords(ev)}${r.against ? " against that target" : ""}`;
       } else if (r.does === "postsMessage") act = `“${r.message?.text || "…"}” is posted to ${r.message?.to === "everyone" ? "everyone" : "their owners and the GM"}`;
@@ -1674,7 +1676,7 @@ export const TYPES = {
       return `${momentTerms(r).label || (MOMENT_LABEL[r.moment] ?? r.moment)}: ${act}`;
     },
     isEmpty: r => (r.does === "givesEffect" && !r.effect?.uuid && !r.effect?.name) || (r.does === "offersAction" && !r.action?.uuid && !r.action?.name),
-    polarity: r => (r.does === "damage" ? { buff: 0, debuff: 1 } : ["raisesEscalation", "offersAction"].includes(r.does) ? { buff: 1, debuff: 0 } : { buff: 0, debuff: 0 })
+    polarity: r => (r.does === "damage" ? (r.givesTo === "user" ? { buff: 1, debuff: 0 } : { buff: 0, debuff: 1 }) : ["raisesEscalation", "offersAction"].includes(r.does) ? { buff: 1, debuff: 0 } : { buff: 0, debuff: 0 })
   },
   grants: {
     heads: ["effect", "action"],
@@ -1939,7 +1941,7 @@ const MOMENT_READS = {
   "damage:dealt": { me: "user", no: ["+target:is:self", "target:becomes", "self:damaged"] }, "damage:taken": { me: "target", no: ["+user:is:self", "user:hears", "target:becomes", "self:damaged"] },
   "stateChange:raisesEscalation": STATE, "stateChange:givesEffect": STATE, "stateChange:postsMessage": STATE, "stateChange:offersAction": STATE,
   "actionUse:givesEffect": { me: "user", no: ["target:becomes", ...ENEMY_COUNTS] }, "actionUse:damage": { me: "user", no: ["target:becomes", ...ENEMY_COUNTS] }, "actionUse:raisesEscalation": { me: "user", no: ["target:becomes"] },
-  "actionRoll:givesEffect": { me: "user", no: [...OWN_ROLL, "+target:is:self"] }, "actionRoll:raisesEscalation": { me: "target", no: [...OWN_ROLL, "user:hears"] }, "actionRoll:raisesEscalation:own": { me: "user", no: [...OWN_ROLL, "+target:is:self"] },   // v0.1.35: own: the bearer's own roll
+  "actionRoll:givesEffect": { me: "user", no: [...OWN_ROLL, "+target:is:self"] }, "actionRoll:raisesEscalation": { me: "target", no: [...OWN_ROLL, "user:hears"] }, "actionRoll:damage": { me: "target", no: [...OWN_ROLL, "user:hears"] }, "actionRoll:raisesEscalation:own": { me: "user", no: [...OWN_ROLL, "+target:is:self"] },   // v0.1.35: own: the bearer's own roll
   "effectGain:copiesApplied": { no: ["user:*", "source:*", "+target:is:self", "target:distance", "target:ally", "target:enemy"] }
 };
 const ENDING_READS = {
@@ -2201,6 +2203,7 @@ export function ruleIssues(rIn, ctx = {}) {
   }
   // v0.0.771 (stage 7b): a moment that names who does it is the bearer's own only when the rule says so (no hidden default; its readers run on the bearer's)
   if (rIn.ruleType === "atMoment" && rIn.moment === "actionRoll" && rIn.does === "givesEffect" && !(rIn.when ?? []).includes?.("user:is:self")) out.push('an Effect given at actionRoll is after the bearer\'s own roll: its when says "user:is:self"');
+  if (rIn.ruleType === "atMoment" && hitBack(rIn) && !(rIn.when ?? []).includes?.("target:is:self")) out.push('damage at actionRoll is for a roll against the bearer: its when says "target:is:self"');   // v0.1.70
   if (asksWhose(rIn)) out.push(`at ${rIn.moment} its when says whose: "user:is:self" (the bearer's own; at damage, "target:is:self": the damage they take)`);   // v0.0.887
   // v0.1.3 (M6): "once" is kept after an Action and at a roll (automation.mjs onceOk); a rise of the Escalation is once an encounter by itself
   if (rIn.ruleType === "atMoment" && rIn.oncePer && !countsOnce(rIn) && !(rIn.does === "raisesEscalation" && rIn.oncePer === "encounter")) out.push(`nothing reads "once" at ${rIn.moment}`);
