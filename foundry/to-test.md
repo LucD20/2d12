@@ -79,9 +79,9 @@ Expect: Flanking is in the roll window, not ticked.
 
 Setup: **Durgan (level 1)**, a **Goblin Sneak**, an **Orc Warrior** and an **Ash Priest** on a map, in a fight.
 
-### grit-bars · v0.1.72 · The bars on the map, the HUD and the sheet
+### grit-bars · v0.1.74 · The bars on the map, the HUD and the sheet
 Do: Look at the tokens, zoomed in and out, in Modern and then in Classic.
-Expect: On the token: thick red and blue bars over a green one, inside its lower edge, easy to read, with no symbols. In the HUD and on the sheet: numbers and no names, the heart and the anvil at the left, the brain at the right. The bars change with the look.
+Expect: On the token: red and blue bars over a green one, inside its lower edge, easy to read, with no symbols. In the HUD and on the sheet: numbers and no names, the heart and the anvil at the left, the brain at the right. The bars change with the look.
 Do: Deal the orc 10 Vigor damage from its Token HUD (type -10 in the red box).
 Expect: The red part shrinks from right to left with a pale trail. The Turn order and the HUD follow. Nothing jumps.
 Do: Deal it 15 more Vigor damage.
