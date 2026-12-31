@@ -161,6 +161,98 @@
     }
    ],
    "setup": "**Durgan (level 1)**, a **Goblin Sneak**, an **Orc Warrior** and an **Ash Priest** on a map, in a fight."
+  },
+  {
+   "name": "Run 3: Foundry's interface",
+   "items": [
+    {
+     "id": "core-ui-modern",
+     "v": "v0.1.60",
+     "title": "Foundry's interface in Modern",
+     "setup": "Look on Modern, Foundry's color schemes on Dark.",
+     "steps": [
+      {
+       "do": "Look at the scene controls, the scenes, the players, the hotbar and the sidebar's tabs.",
+       "expect": "Warm dark panels, thin borders, the chosen one with a bronze edge and a gold icon. Nothing blue-black, orange or out of place."
+      },
+      {
+       "do": "Type a line in the chat, whisper one, and roll `/r 2d12`.",
+       "expect": "Dark cards like the system's own, not parchment. The name, the time and the result are easy to read."
+      },
+      {
+       "do": "Open Configure Settings, a journal page and Configure Scene.",
+       "expect": "The head has a bronze line. The fields, tick boxes, sliders and tabs are easy to read. Only the Save button is filled."
+      },
+      {
+       "do": "Open **Aveline (level 1)** and 2d12 Settings beside them.",
+       "expect": "Both look as they did in v0.1.59."
+      }
+     ],
+     "do": "Look on Modern, Foundry's color schemes on Dark. Look at the scene controls, the scenes, the players, the hotbar and the sidebar's tabs. Type a line in the chat, whisper one, and roll `/r 2d12`. Open Configure Settings, a journal page and Configure Scene. Open **Aveline (level 1)** and 2d12 Settings beside them.",
+     "expect": "Warm dark panels, thin borders, the chosen one with a bronze edge and a gold icon. Nothing blue-black, orange or out of place. Dark cards like the system's own, not parchment. The name, the time and the result are easy to read. The head has a bronze line. The fields, tick boxes, sliders and tabs are easy to read. Only the Save button is filled. Both look as they did in v0.1.59.",
+     "rev": 1
+    },
+    {
+     "id": "core-ui-classic",
+     "v": "v0.1.60",
+     "title": "Foundry's interface in Classic",
+     "setup": "Look on Classic, Foundry's color schemes on Dark.",
+     "steps": [
+      {
+       "do": "Look at the same bars, then open Configure Settings and a journal page.",
+       "expect": "Bronze and leather like the sheet's, on Foundry's bars and windows too. The page itself stays easy to read."
+      },
+      {
+       "do": "Right-click an actor in the sidebar and hover a few entries.",
+       "expect": "The menu has the same paint, and the entry under the mouse stands out."
+      }
+     ],
+     "do": "Look on Classic, Foundry's color schemes on Dark. Look at the same bars, then open Configure Settings and a journal page. Right-click an actor in the sidebar and hover a few entries.",
+     "expect": "Bronze and leather like the sheet's, on Foundry's bars and windows too. The page itself stays easy to read. The menu has the same paint, and the entry under the mouse stands out.",
+     "rev": 1
+    },
+    {
+     "id": "chat-edges",
+     "v": "v0.1.61",
+     "title": "The clock and the Turn dock on the chat's edges",
+     "steps": [
+      {
+       "do": "As the GM, open the chat with a few messages in it and look at the clock above them.",
+       "expect": "Its left and right sides are in line with the messages."
+      },
+      {
+       "do": "Start a combat with Aveline and one enemy, and look at Aveline's Turn dock.",
+       "expect": "Both its sides are in line with the messages too."
+      },
+      {
+       "do": "Change the look to Classic in 2d12 Settings.",
+       "expect": "Both are still in line with the messages."
+      }
+     ],
+     "do": "As the GM, open the chat with a few messages in it and look at the clock above them. Start a combat with Aveline and one enemy, and look at Aveline's Turn dock. Change the look to Classic in 2d12 Settings.",
+     "expect": "Its left and right sides are in line with the messages. Both its sides are in line with the messages too. Both are still in line with the messages.",
+     "rev": 1
+    },
+    {
+     "id": "core-ui-switch",
+     "v": "v0.1.60",
+     "title": "Light, and the switch",
+     "steps": [
+      {
+       "do": "Set both of Foundry's color schemes to Light and look at each part in both looks.",
+       "expect": "Light panels with dark words everywhere, the chat's messages too."
+      },
+      {
+       "do": "Switch \"Style Foundry's interface\" off in 2d12 Settings, World tools.",
+       "expect": "Foundry's own look is back at once, the messages in parchment too. The 2d12 sheets and cards keep theirs."
+      }
+     ],
+     "do": "Set both of Foundry's color schemes to Light and look at each part in both looks. Switch \"Style Foundry's interface\" off in 2d12 Settings, World tools.",
+     "expect": "Light panels with dark words everywhere, the chat's messages too. Foundry's own look is back at once, the messages in parchment too. The 2d12 sheets and cards keep theirs.",
+     "rev": 1
+    }
+   ],
+   "setup": "Any world with a scene and a few chat messages, as the GM. In the console (F12), type `game.twod12.coreUi()` once and paste what it prints with the report."
   }
  ]
 }

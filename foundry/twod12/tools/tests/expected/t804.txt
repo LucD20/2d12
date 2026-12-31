@@ -1,0 +1,21 @@
+--- 1. The sheet
+colors, fonts and corners only: yes
+no !important, no hex: true
+it never sets one of our own tokens: yes
+our token names are none of Foundry's: yes
+first of the sheets, a plain entry (Foundry puts it in the system layer): true
+waits for its class: html.twod12-core | stops at our windows, cards and bars: true | nothing outside the scope: true
+Classic paints Foundry's parts too: true | never one of our framed cards: yes
+--- 2. The switch
+on: twod12-type twod12-core | off: twod12-type
+the GM's, on unless changed, at once: true | in 2d12 Settings: true
+reads the setting: true | before it is registered: true
+--- 3. A plain message: Foundry draws it light; ours is the Interface's scheme, and it goes back
+dark table: chat-message theme-dark themed
+light table: chat-message theme-light themed
+switched off: chat-message theme-light themed
+one with no scheme gets none back: chat-message
+a popped-out one stays: chat-message themed theme-light
+--- 4. game.twod12.coreUi()
+names Foundry doesn't have: --gone-color | parts looked for: 8
+variables core.css sets: 100
