@@ -11,7 +11,7 @@ import { fight, pause } from "./checklist/_b-table.mjs";
 import { check, done } from "./checklist/_kit.mjs";
 
 const VALUES = { trait: ["spell"], path: ["fire"], school: ["evocation"], mark: ["marked"], frequency: ["round"], property: ["light"], pool: ["vitality"], subtype: ["fire"], attribute: ["body"], skill: ["stealth"], armor: ["heavy"], material: ["mail"], condition: ["prone", "any"] };
-const OPEN = { "action:name": "hb-act", "action:via": "hb-card", "self:tag": "undead", "target:tag": "undead", "user:tag": "undead" };
+const OPEN = { "action:name": "hb-act", "action:via": "hb-card", "action:stretch": "1", "self:tag": "undead", "target:tag": "undead", "user:tag": "undead" };
 function terms(X) {
   const out = [];
   for (const f of X.REGISTRY.values()) {
@@ -101,7 +101,7 @@ const acts = (s, n) => {
 };
 const useAt = async (s, item, tier, opts = {}, to = s.foe) => { aim(s.me, to); s.c.combatants.contents.forEach(x => { (x.flags.twod12 ??= {}).ap = 9; }); const r = await K.useWin(s.me, item, w => { w.st.forceTier = tier; K.press(w, K.rollButtons(w)[0]); }, opts); await pause(5); return r; };
 const cardOf = r => r.msgs.find(m => m.flags.twod12?.action) ;
-const plays = n => (n ? [["spell", n === 3 ? 4 : 2, { via: "HB Card" }]] : [["cut", 1, {}]]);
+const plays = n => (n ? [["spell", n === 3 ? 4 : 2, { via: "HB Card", rdState: { overcast: { school: [], path: ["path:0"] } } }]] : [["cut", 1, {}]]);
 const cells = [];
 /** name; make(when): the rule; worlds: [{ n, bearer, run }]: run(s, n) uses the real reader and says the rules that held, a Set for each time it read them. */
 const cell = (name, make, worlds, o = {}) => cells.push({ name, make, worlds, base0: o.base ?? [], host: o.host ?? "effect", ...o });
@@ -119,7 +119,7 @@ const them = { bearer: "foe" };
 cell("rolls: Boons", roll({ boonsAndBanes: { boons: 1 } }, "theirs"), W3(rolled(boonsOf, (s, n) => [saveOf(s.me, n), checkOf(s.me, n)])));
 cell("rolls against them: Boons", roll({ boonsAndBanes: { boons: 1 } }, "againstThem"), W3(rolled(boonsOf, (s, n) => [checkOf(s.me, n, [s.bearer])]), them));
 // the Saves against its own [Save] Action (v0.1.37): asked once, as the Action is used
-cell("rolls: Saves against their Actions", roll({ boonsAndBanes: { banes: 1 } }, "savesAgainstThem"), W3((s, n) => { const a = acts(s, n); return (n ? [a.spell, a.via, a.step] : [a.cut, a.parry]).map(it => { const src = RS.rollSource(s.me.system, it.system); return nums(E.savesAgainst(s.me, RS.rollTraits([...it.system.traits, ...Q.itemIdMarks(it)], src, X.actionSlugOf(it)), { ap: n || 1, targets: [s.own ? s.me : s.foe] }).map(m => m.name)); }); }));
+cell("rolls: Saves against their Actions", roll({ boonsAndBanes: { banes: 1 } }, "savesAgainstThem"), W3((s, n) => { const a = acts(s, n); return (n ? [a.spell, a.via, a.step] : [a.cut, a.parry]).map(it => { const src = RS.rollSource(s.me.system, it.system); return nums(E.savesAgainst(s.me, RS.rollTraits([...it.system.traits, ...Q.itemIdMarks(it), ...(n ? ["__stretch:1"] : [])], src, X.actionSlugOf(it)), { ap: n || 1, targets: [s.own ? s.me : s.foe] }).map(m => m.name)); }); }));
 cell("rolls: Empowered", roll({ empowered: { amount: 1 } }, "theirs"), W3(rolled((m, s) => nums(E.damageSteps(s.me, setOf(m), s.aimed, { targets: [s.aimed], ap: m.flags.twod12.action.ap }).empowered.map(x => x.name)))));
 cell("rolls: extra damage", roll({ extraDamage: [{ dice: "1", pool: "B", tiers: [1, 2, 3] }] }, "theirs"), W3(rolled(m => nums((m.flags.twod12.action.bonuses ?? []).map(b => b.effect)))));
 cell("rolls against them: extra damage", roll({ extraDamage: [{ dice: "1", pool: "B", tiers: [1, 2, 3] }] }, "againstThem"), W3(rolled(m => nums((m.flags.twod12.action.bonuses ?? []).map(b => b.effect))), them));

@@ -322,7 +322,7 @@ export const PARTY1_CARDS = [
       { label: "Strained", text: "On Tier 3, the target's Low, Medium or High Cover against your Actions and your allies' Actions is reduced by 1 level (EoT)." }
     ],
     overcast: { school: ["carry"], stretches: [{ surge: 1, text: "Also ignores Medium Cover." }] },
-    foundry: { img: "icons/svg/lightning.svg", folder: "Spells", rules: [{ ruleType: "rolls", whoseRolls: "theirs", ignores: { lowCover: true }, when: ["action:name:mind-needle"] }], automation: "gold", automationNote: "the attack (Low Cover ignored), the damage by Tier, its Critical's Riled 1 (EoT); Strained, on Tier 3, Mind Needle (Exposed) on the target: their Cover 1 level lower against you and your allies' Actions (EoT; v0.0.863). Its Overcast (not usable at Affinity 1).",
+    foundry: { img: "icons/svg/lightning.svg", folder: "Spells", rules: [{ ruleType: "rolls", whoseRolls: "theirs", ignores: { lowCover: true }, when: ["action:name:mind-needle"] }, { ruleType: "rolls", whoseRolls: "theirs", ignores: { mediumCover: true }, when: ["action:name:mind-needle", "action:stretch:1"] }], automation: "gold", automationNote: "the attack (Low Cover ignored), the damage by Tier, its Critical's Riled 1 (EoT); Strained, on Tier 3, Mind Needle (Exposed) on the target: their Cover 1 level lower against you and your allies' Actions (EoT; v0.0.863). Its Overcast: with its own stretch, Medium Cover is ignored too.",
       stateLines: { strained: "On Tier 3, the target's Low, Medium or High Cover against your Actions and your allies' Actions is @Effect[{{fx:Mind Needle (Exposed)}}|who:targets|on:3]{reduced by 1 level} (EoT)." } }
 
   },

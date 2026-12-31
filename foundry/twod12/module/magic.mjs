@@ -103,6 +103,8 @@ export function overcastRows(actionOrSys) {
 
 /** Pure: what the chosen stretches ("path:0", ...) that name no Tier give: the area's Hazardous Terrain gives it to each creature it affects. */
 export const areaStretches = (item, picked = []) => overcastOfAction(item).path.filter(p => (picked ?? []).includes(p.id) && p.gives && !p.tiers.length).map(p => p.gives);
+/** Pure (v0.1.47): the marks a casting's roll carries for the stretches chosen of its own ("path:0" -> "__stretch:1", as the card lists them): the fact action:stretch. */
+export const stretchMarks = (picked = []) => (picked ?? []).map(id => /^path:(\d+)$/.exec(String(id))).filter(Boolean).map(m => `__stretch:${Number(m[1]) + 1}`);
 /** Pure (v0.1.34): the damage cut a used Interrupt has with these stretches chosen ("reduce that damage by 8 instead of 5"); 0: the card's own. */
 export const stretchCut = (item, picked = []) => Math.max(0, ...overcastOfAction(item).path.filter(p => (picked ?? []).includes(p.id)).map(p => Number(p.heldLess) || 0));
 /** Pure (v0.1.44): how many creatures a Target line names ("One enemy" 1, "Up to two creatures" 2); 0: it names no number (an area, "You or one ally" is 1). */

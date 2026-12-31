@@ -221,6 +221,9 @@ Columns: **today's sentence** (`sentence`, what the editor and the roll dialog's
 | Veiled Cast r3 | Saves against their [Spell] Actions whose Circle is the value or lower: 1 Bane (Pressure). | Saves against their [Spell] Actions whose Circle is the value or lower: 1 Bane (Pressure). | none (it works or does nothing, silently) | as today (v0.1.31: a new Action's Effect, added after the freeze) | as today |
 | Eclipse (Banes) r1 | Their [Spell] Actions, not [Save]: 1 Bane (Pressure) times its value. | Their [Spell] Actions, not [Save]: 1 Bane (Pressure) times its value. | none (it works or does nothing, silently) | as today (v0.1.31: a new Action's Effect, added after the freeze) | as today |
 | Eclipse (Banes) r2 | Saves against their [Spell] Actions: 1 Boon times its value. | Saves against their [Spell] Actions: 1 Boon times its value. | none (it works or does nothing, silently) | as today (v0.1.31: a new Action's Effect, added after the freeze) | as today |
+| Eclipse r1 | This Action's roll: 1 Boon, with its Overcast stretch 1. | This Action's roll: 1 Boon, with its Overcast stretch 1. | none (it works or does nothing, silently) | as today (v0.1.31: a new Action's Effect, added after the freeze) | as today |
+| Mind Needle r2 | This Action's roll ignores Medium cover, with its Overcast stretch 1. | This Action's roll ignores Medium cover, with its Overcast stretch 1. | none (it works or does nothing, silently) | as today (v0.1.31: a new Action's Effect, added after the freeze) | as today |
+| Veil Wall r1 | Saves against their Actions: 1 Bane (Pressure), with its Overcast stretch 1. | Saves against their Actions: 1 Bane (Pressure), with its Overcast stretch 1. | none (it works or does nothing, silently) | as today (v0.1.31: a new Action's Effect, added after the freeze) | as today |
 
 ## 2. Endings (44 parts on 32 hosts)
 
