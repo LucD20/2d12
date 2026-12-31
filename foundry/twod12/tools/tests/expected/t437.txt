@@ -1,6 +1,6 @@
 Hidden Ways: Survival | Passive, Tier 1, Tier 2, Tier 3 | the book's words: true
 Look at Me: Intimidation | Passive, Tier 1, Tier 2, Tier 3 | the book's words: true
-Not My Magic: Arcana | Passive, Tier 1, Tier 2, Tier 3 | the book's words: true
+Sour Milk: Spellcraft | Passive, Tier 1, Tier 2, Tier 3 | the book's words: true
 Strong Back: Athletics, Survival | Passive, Passive | the book's words: true
 Sworn Before the Gods: Religion | Passive, Tier 1, Tier 2, Tier 3 | the book's words: true
 Aveline (level 1): Sworn Before the Gods (Religion, bronze, playtest flag: false)
@@ -18,8 +18,8 @@ Sylwen (level 1): Hidden Ways (Survival, bronze, playtest flag: false)
 Sylwen (level 2): Strong Back (Athletics, Survival, bronze, playtest flag: false); Hidden Ways (Survival, bronze, playtest flag: false)
 Thaugrim (level 1): Strong Back (Athletics, Survival, bronze, playtest flag: false)
 Thaugrim (level 2): Strong Back (Athletics, Survival, bronze, playtest flag: false)
-Tirza (level 1): Not My Magic (Arcana, bronze, playtest flag: false)
-Tirza (level 2): Not My Magic (Arcana, bronze, playtest flag: false)
+Tirza (level 1): Sour Milk (Spellcraft, bronze, playtest flag: false)
+Tirza (level 2): Sour Milk (Spellcraft, bronze, playtest flag: false)
 Tobin (level 1): Look at Me (Intimidation, bronze, playtest flag: false)
 Tobin (level 1, Cheap Distraction): Look at Me (Intimidation, bronze, playtest flag: false)
 Tobin (level 2): Strong Back (Athletics, Survival, bronze, playtest flag: false); Look at Me (Intimidation, bronze, playtest flag: false)

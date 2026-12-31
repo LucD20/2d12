@@ -21,7 +21,7 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | 15-gear.md | Gear | gear |  | 24.7 | 380 |
 | 16-scoundrel.md | Scoundrel | scoundrel |  | 2.5 | 81 |
 | 17-sorcerer.md | Sorcerer: Fire Bloodline | sorcerer |  | 2.4 | 71 |
-| 18-skills.md | Chapter 11: Skills | core | Part V: Outside a Fight | 12.8 | 159 |
+| 18-skills.md | Chapter 11: Skills | core | Part V: Outside a Fight | 13.0 | 159 |
 | 19-weaponmaster.md | Weaponmaster | weaponmaster |  | 2.3 | 78 |
 | 20-kineticist.md | Kineticist | kineticist |  | 3.6 | 85 |
 | 21-witch.md | Witch | witch |  | 2.5 | 64 |
@@ -509,7 +509,7 @@ Action cards: Fireblood (40, Sorcerer Feature 1); Stoke (42, Sorcerer Feature 1,
 - 101: ## Skill Talents
 - 112:   ### Hidden Ways
 - 122:   ### Look at Me
-- 132:   ### Not My Magic
+- 132:   ### Sour Milk
 - 142:   ### Strong Back
 - 150:   ### Sworn Before the Gods
 

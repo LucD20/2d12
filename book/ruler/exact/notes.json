@@ -93,7 +93,7 @@
   "Unbound Mind": {"print":"013e3cf9ef","needs":["condition"],"why":"One Save is Favored."},
   "Hidden Ways (Talent)": {"print":"78ac7fe1d0","needs":["none"],"why":"A skill Talent, outside fights."},
   "Look at Me (Talent)": {"print":"c3cd123dc8","needs":["none"],"why":"A skill Talent, outside fights."},
-  "Not My Magic (Talent)": {"print":"008b04b5ff","needs":["none"],"why":"A skill Talent, outside fights."},
+  "Sour Milk (Talent)": {"print":"46e4f11134","needs":["none"],"why":"A skill Talent, outside fights."},
   "Strong Back (Talent)": {"print":"29f0638ee3","needs":["none"],"why":"A skill Talent, outside fights."},
   "Sworn Before the Gods (Talent)": {"print":"9bf5998e0a","needs":["none"],"why":"A skill Talent, outside fights."},
   "Dirty Fighting (Feature)": {"print":"1dd7615f8e","needs":["turn"],"why":"Priced: the dice of one Boon. Not priced: how many Boons a turn has.","damage":true,"each":[{"text":"[R] 1d4! Ps more for each Boon","dice":"[R] 1d4! Ps","when":"for each Boon that counts, once a round, on any Tier"}]},

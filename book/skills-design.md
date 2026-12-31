@@ -198,7 +198,18 @@ Claude's proposal: 4 points at level 1 (no skill above +2), 1 point at each odd 
 
 **Kept on file:** I Vouch for Them (Persuasion) stays, to be made different from Look at Me with Lucas's ideas; Not My Magic (Arcana: bend how a noticed casting is read; flag: it touches [Subtle]). **K6's first round is complete:** Strong Back (Durgan), Sworn Before the Gods (Aveline), Hidden Ways (Sylwen), Look at Me (Kaela). On file: Sanctuary, I Vouch for Them, Not My Magic, The Forest's Price, Half-Seen. Open: K7 (Tend and Medicine; the Lead Check's numbers; the book's chapter), the rule for later Skill Talents (anyone who uses the skill; empty skills first), the Attributes' definitions, Insight's failed-Check line.
 
-**Not My Magic, WRITTEN (2026-12-31; Lucas: "Lets make one for arcana").** Claude's draft, in Chapter 11; Tirza has it. Why it passes the test: no Arcana Check changes what a person believes they saw, at any Tier. Anyone can still lie about it with Persuasion, at a heavy price. The flag about [Subtle]: a Subtle spell isn't noticed, and this starts once one is, so they don't overlap.
+**Arcana is now Spellcraft (Lucas, 2026-12-31: "Let's do spellcraft").** The lines above keep the old word.
+
+**Not My Magic, SAVED FOR HIGHER LEVELS (Lucas, 2026-12-31: "interesting but I am afraid it's too low level, I think it should be higher up").** It was in v0.1.81 only. It works with the Out-of-Combat Spells: none is Subtle, so each casting is noticed. It needs one more line, because a witness with the Affinity knows a spell with no roll: "Someone who knows the spell can only be fooled about who cast it, or why."
+
+> **Not My Magic** · Skill Talent · Spellcraft
+> *Everyone saw the light. What they saw is up to you.*
+> When someone notices magic that you or an ally worked, you may make them take it for something else with a Spellcraft Check: a blessing, a trick of the light, another caster's spell. The DC is higher when they know magic or watched closely. You can do this once for each casting.
+> **Tier 1:** They see through it, and now they suspect you of any magic that happens near you.
+> **Tier 2:** They take it for what you say, until something gives them a reason to doubt.
+> **Tier 3:** As Tier 2, and they tell it that way to others.
+
+**Sour Milk, WRITTEN (2026-12-31; Lucas: "Make something more "witchy", of course it needs to be broad as talents shouldn't be gated per class, but we can make themed ones no problem").** Claude's draft, in Chapter 11; Tirza has it. Anyone can hold it: a hedge healer, a priest, a sailor who knows the old signs. It passes the test: no Spellcraft Check gives an act a lasting weight in someone's life. It stays small on purpose: it never wounds, and the one cursed can end it by making it right.
 
 **Talents never forbid (Lucas, 2026-12-03, for the Skills chapter):** "Talents dont prevent players from doing things without them. In a scene where Drak attempted to persuade someone but failed and the someone got angry, Zack wants to step in. Zack is allowed even though he doesnt have Look at Me, but it wont be as easy: the angry someone is now redirecting to both and Zack can attempt to intimidate, likely Doomed or with a few Banes, while Look at Me would allow it without many penalties (though the GM can still apply bonuses and penalties at will). Players, and GM included, are supposed to work together to make skill talents feel good. Dont prevent players from doing something just because a skill talent exists for it, the skill talents make those things easier and give ideas." **How it reads with the test above:** a Skill Talent is never the skill's ordinary job; it is something anyone may still attempt in the fiction, at a heavy price (Banes, Doomed, a worse outcome), that the Talent makes clean, and an idea the table would not have had. Asked the same day: a Critical line on each Skill Talent, or not.
 

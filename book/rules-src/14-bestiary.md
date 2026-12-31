@@ -208,7 +208,7 @@ This Feature is free: it isn't the one Feature a rank's numbers leave room for.
 Every stat block has two more lines, for the players' side of the table:
 
 - **Common knowledge:** what everyone knows of the creature without rolling ("Orcs fight harder once they bleed."). The GM can strike or move a fact for their table.
-- **Assess:** the skill (or skills) an [[Assess]] of the creature uses, **each with its own DC**: 13, or **16 where the creature is rare** or strange to that skill, never by their level or rank ("Assess: Survival DC 13, Arcana DC 16": common to a hunter, strange to a scholar). With no skill, Assess is a plain Mind or Instinct Check against DC 13, or 16 for a creature marked rare.
+- **Assess:** the skill (or skills) an [[Assess]] of the creature uses, **each with its own DC**: 13, or **16 where the creature is rare** or strange to that skill, never by their level or rank ("Assess: Survival DC 13, Spellcraft DC 16": common to a hunter, strange to a scholar). With no skill, Assess is a plain Mind or Instinct Check against DC 13, or 16 for a creature marked rare.
 
 Without a roll, the players see what the eye sees, the creature's health state, whether they are a Minion, their Common knowledge, and what the creature has done in front of them (an Action they have used, a Resistance shown when damage hits them). The rest is Assess's: the creature's Hurts, Guard, Weak spot, Danger and [[Last Gasp]], and what you answer when a player picks Other.
 

@@ -147,7 +147,7 @@ A Skill Talent changes what a Check can do outside a fight; the GM rules the out
 |---|---|---|
 | Hidden Ways (Survival; Sylwen) | Bronze | the Survival Check from the Skills tab; the way and the find ruled by the GM |
 | Look at Me (Intimidation; Kaela) | Bronze | the Intimidation Check from the Skills tab; the anger ruled by the GM |
-| Not My Magic (Arcana; Tirza) | Bronze | the Arcana Check from the Skills tab; what they believe ruled by the GM |
+| Sour Milk (Spellcraft; Tirza) | Bronze | the Spellcraft Check from the Skills tab; the misfortunes ruled by the GM |
 | Strong Back (Athletics, Survival; Durgan) | Bronze | the ally's cost taken by hand (a Condition, an item, the damage) |
 | Sworn Before the Gods (Religion; Aveline) | Bronze | the Religion Check from the Skills tab; the oath ruled by the GM |
 

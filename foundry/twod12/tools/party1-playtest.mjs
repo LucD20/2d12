@@ -744,7 +744,7 @@ export function registerParty1Classes({ add, sec, OOC, U }) {
 export function registerParty1Pcs({ pc }) {
   // v0.0.837 (Lucas, 2026-12-18): their pictures (art/pcs). Durnik, Tirza and Ragde are Dynamic Token Ring subjects (ring: true); Thaugrim's has its frame drawn in.
   // v0.0.909 (Lucas, 2026-12-22): legal by the book, no Combat Talent (a level 1 PC has none; the Talents stay in the compendium). v0.1.81: a PC's
-  // Mastery is their class's starting one (content.mjs), and Tirza has Not My Magic.
+  // Mastery is their class's starting one (content.mjs), and Tirza has Sour Milk.
   // 1. Durnik Hearthguard (Dwarf Paladin, Round Shield + Fists, Milanese Harness (v0.0.893))
   pc({
     name: "Durnik Hearthguard (level 1)", token: "Durnik",
@@ -771,8 +771,8 @@ export function registerParty1Pcs({ pc }) {
   pc({
     name: "Tirza (level 1)", token: "Tirza",
     img: "systems/twod12/art/pcs/tirza.webp", ring: true, folk: "Human", folkFeature: "Quick Study",
-    skills: { arcana: 2, insight: 1 }, knowledge: ["Curses and hexes", "Old folklore"],
-    skillTalent: "Not My Magic", chosen: ["mind", "appeal"], cls: "Witch", attrs: ["mind", "instinct"], lead: "power", health: "resolve", defense: ["wd"],
+    skills: { spellcraft: 2, insight: 1 }, knowledge: ["Curses and hexes", "Old folklore"],
+    skillTalent: "Sour Milk", chosen: ["mind", "appeal"], cls: "Witch", attrs: ["mind", "instinct"], lead: "power", health: "resolve", defense: ["wd"],
     level2: { wit2talent: "Veiled Cast", wit2ooc: "Waymark" },
     picks: { 1: { wit1spells: ["Crooked Step", "Borrowed Pace", "Frays of Sleep"] } },
     weapon: "", armor: "Buff Coat",

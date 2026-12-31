@@ -8,11 +8,12 @@ The book is built from `rules-src/` with `build_rules.py` (assets in `rules-asse
 ## THE PREMADES, CHECKED (Lucas, 2026-12-31: "Check if all the Premades are legal, including NPCs"; Foundry v0.1.81)
 
 - [x] **Mastery (Lucas: "Level 1 keep at 5, level 2 make all the ones who start with a higher mastery have mastery 10 (scoundrel, weapon master..)"):** a level 1 PC has the class's starting Mastery, so Sylwen and Tobin go from 10 to 5 (this replaces "Make Tobin have mastery 10"). A character made at level 2 has 10 where the class gives a starting Mastery, 0 elsewhere. Written in Chapter 15, Mastery.
-- [x] **A Skill Talent for Arcana (Lucas: "Lets make one for arcana"):** Not My Magic, Claude's draft from the idea on file (`skills-design.md`). Tirza has it.
+- [x] **A Skill Talent for Spellcraft (Lucas: "Lets make one for arcana", then "Make something more "witchy", of course it needs to be broad"; v0.1.82):** Sour Milk, Claude's draft; Tirza has it. Why it passes: `skills-design.md`.
+- [ ] **Not My Magic, saved for higher levels (Lucas: "I am afraid it's too low level, I think it should be higher up"):** the text and the line it still needs are in `skills-design.md`.
 - [x] **The Orc Warrior's Either Hand (Lucas: "It doesn't take penalties from using a thrown weapon with their off-hand"):** a second Feature, at no cost: the javelin was priced with no Banes. CV 100 stays.
 - [x] **The Sunken Road (Lucas: "Your choice; whichever is best to playtest"):** one Wolf fewer, 40, Normal. The six Minions stay; at 52 it was a second Hard fight beside Fight 2.
 - [x] **Fixed on the way:** Chapter 13 named an "Awareness" skill (Perception); Raise Shield's Requirement line was missing from its card.
-- [ ] **Arcana's new name:** he asked what Claude thinks of Spellcraft or Magic. Claude: Spellcraft. Waits for his yes.
+- [x] **Arcana is now Spellcraft (Lucas: "Let's do spellcraft"; v0.1.82):** the book and Foundry (key `spellcraft`). Old records keep the old word.
 
 ## EXHAUSTED LOWERS GRIT (Lucas, 2026-12-31; Foundry v0.1.77)
 
@@ -112,7 +113,7 @@ His answers and the numbers: `book/level2-review/README.md`; each fix's reason: 
 - [x] **Wall rules (2026-12-28):** Chapter 3 `Walls` (`[Wall: Kind, Break]`, `Low` / `Full X` / `Passable`, Threshold + AP escape valve, Collision crash-through + diagram) and `Wall X` area shape (+ diagram); harmonized `Rime Barrier`, `Stone Slab`, and `Ice Pillar`.
 - [x] **Dismiss Basic Action + Unbound trait (2026-12-28):** `Dismiss` (`1 AP`, `[Subtle]`, ends an ongoing spell or `[Magical]` effect you created, no sight/LoE needed) in Chapter 6 + `Unbound` trait in Chapter 7 (blocks `Dismiss` and recasting while active).
 - [ ] **Saved for higher Path ranks / later passes:** **Skating Sheet** (Water Alteration — slick ice where moving creatures can't turn), **Riptide** (Water Enchantment `[Woven]` — moving away costs double, moving away tows `Pulled 1`), and **Lodestone** (Earth Conjuration — magnetized monolith pulling metal-armored/metal creatures).
-- [ ] **Skill rename idea (Lucas, 2026-12-29):** Consider renaming the **Arcana** skill to **Spellcraft** so players don't bring "Arcana = arcane magic only" assumptions from other games (also fits crafting later).
+- [x] **(v0.1.82)** **Skill rename idea (Lucas, 2026-12-29):** Consider renaming the **Arcana** skill to **Spellcraft** so players don't bring "Arcana = arcane magic only" assumptions from other games (also fits crafting later).
 - [ ] **Elemental reactions design note (Lucas, 2026-12-29):** Elemental reactions should stay relatively rare (likely keyed off traits rather than any matching damage type), while avoiding PF2e's Fire-trait vs. Fire-damage immunity confusion. Keep elemental traits off non-spell Domain Strikes until the elemental reactions pass.
 - [ ] **Anti-`[Focus]` triggers (Lucas, 2026-12-29):** Add abilities, reactions, and enemy actions that trigger on or disrupt `[Focus]` Actions (covering spells, Sustain, Basic Actions, and Focus Talents).
 - [ ] **`Arcane Initiate II` (Stage 1+ upgrade, Lucas, 2026-12-29):** Opens the other half (School or Path) of the spell picked with `Arcane Initiate` at rank 1, restores that spell to its normal Frequency, and learns 1 more Rank 1 spell whose ranks you meet.

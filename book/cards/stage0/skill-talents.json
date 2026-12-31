@@ -35,20 +35,20 @@
    "foundry": { "img": "icons/svg/terror.svg", "folder": "Skill Talents", "automation": "bronze", "automationNote": "text only: roll the Intimidation Check from the Skills tab; the GM rules the anger." }
   },
   {
-   "name": "Not My Magic",
+   "name": "Sour Milk",
    "category": "Skill Talent",
    "book": false,
    "level": 1,
-   "flavor": "Everyone saw the light. What they saw is up to you.",
+   "flavor": "The milk sours, the dog won't settle, and they know whose door to knock on.",
    "cost": "Passive",
    "body": [
-    { "label": "Passive", "text": "When someone notices magic that you or an ally worked, you may make them take it for something else with an Arcana Check: a blessing, a trick of the light, another caster's spell. The DC is higher when they know magic or watched closely. You can do this once for each casting." },
-    { "label": "Tier 1", "text": "They see through it, and now they suspect you of any magic that happens near you." },
-    { "label": "Tier 2", "text": "They take it for what you say, until something gives them a reason to doubt." },
-    { "label": "Tier 3", "text": "As Tier 2, and they tell it that way to others." }
+    { "label": "Passive", "text": "When someone wrongs you or an ally, you may put a small curse on them with a Spellcraft Check. You must see them or hold something of theirs. The DC is higher when the wrong was slight, or when they know how to turn a curse aside. You can try once for each wrong." },
+    { "label": "Tier 1", "text": "The bad luck comes home with you: something small of yours goes wrong, and the GM picks when." },
+    { "label": "Tier 2", "text": "Small misfortunes follow them until they make it right: milk sours, dogs bark at them, a bootlace snaps on the stairs. It never wounds anyone. They know they are cursed, and by whom." },
+    { "label": "Tier 3", "text": "As Tier 2, and people around them notice and keep their distance." }
    ],
-   "talent": { "group": "skill", "theme": "Arcana" },
-   "foundry": { "img": "icons/svg/daze.svg", "folder": "Skill Talents", "automation": "bronze", "automationNote": "text only: roll the Arcana Check from the Skills tab; the GM rules what they believe." }
+   "talent": { "group": "skill", "theme": "Spellcraft" },
+   "foundry": { "img": "icons/svg/poison.svg", "folder": "Skill Talents", "automation": "bronze", "automationNote": "text only: roll the Spellcraft Check from the Skills tab; the GM rules the misfortunes." }
   },
   {
    "name": "Strong Back",
