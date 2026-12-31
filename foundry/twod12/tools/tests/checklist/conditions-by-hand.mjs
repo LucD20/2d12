@@ -9,12 +9,12 @@
 import { check, needsEyes, done } from "./_kit.mjs";
 import { switches } from "./_x-g.mjs";
 const B = await switches(), { K, $, $$, text } = B, F = "twod12";
-const HB = await K.mod("healthbar"), MA = await K.mod("mastery"), SP = await K.mod("statuspal"), CD = await K.mod("ccdamage"), D = await K.mod("damage");
+const HB = await K.mod("healthbar"), US = await K.mod("usage"), MA = await K.mod("mastery"), SP = await K.mod("statuspal"), CD = await K.mod("ccdamage"), D = await K.mod("damage");
 const ave = K.actor("Aveline (level 1)"), orc = K.actor("Orc Warrior"); K.place(ave, 8, 9); K.place(orc, 9, 9);
 const fight = await B.fight([[ave, 20], [orc, 10]]), cut = ave.items.find(i => i.name === "Thwart Cut");
-check("(the Setup) Aveline (level 1) can't use Thwart Cut as she stands: it needs 10 Longsword Mastery, and she has 0", MA.techniqueState(ave, cut) === "locked", MA.techniqueState(ave, cut));
+check("(the Setup) Aveline (level 1)'s HUD and sheet don't list Thwart Cut: it is locked before 10 Longsword Mastery, and she has 0", MA.techniqueState(ave, cut) === "locked" && US.listHidden(ave, cut), MA.techniqueState(ave, cut));
 await ave.setFlag(F, "mastery", { longsword: { name: "Longsword", value: 10 } });
-check("with 10 she can", MA.techniqueState(ave, cut) === "ok", MA.techniqueState(ave, cut));
+check("with 10 they do", MA.techniqueState(ave, cut) === "ok" && !US.listHidden(ave, cut), MA.techniqueState(ave, cut));
 await game.settings.set(F, "autoConditions", false); await game.settings.set(F, "autoStates", false);
 const LAND = cut.system.versions[0], names = a => [...a.effects].map(e => e.name).join(), of = (a, n) => [...a.effects].filter(e => e.name.startsWith(n));
 check("Thwart Cut's Tier 2 gives Pressed 2", /\{Pressed 2\}/.test(LAND.x2), LAND.x2);
@@ -36,15 +36,16 @@ check("clicked twice, the orc is Pressed 2, once, by Aveline", pressed.length ==
 check("the line shows a check, with nothing left to click", !!$(".fa-check", line()) && !$("a", line()) && text(line()).startsWith("Orc Warrior: Pressed 2"), line()?.innerHTML);
 
 // ---- 3: damage with no state
-const deal = async n => { await D.applyToActor(orc, { B: { l: n, n: 0 }, M: { l: 0, n: 0 } }, { announce: false, from: { uuid: ave.uuid } }); await B.pause(200); };
+const deal = async (n, nl = 0) => { await D.applyToActor(orc, { B: { l: n, n: nl }, M: { l: 0, n: 0 } }, { announce: false, from: { uuid: ave.uuid } }); await B.pause(200); };
 const STATES = ["bloodied", "strained", "dead", "dying", "shattered", "unconscious"], onToken = () => HB.planHealthBar(orc.system, orc.statuses, 100, true).overlay?.label ?? "";
 const hud = () => B.tagOf(orc);
 const asks = () => $$(".application").filter(w => /pickwin|pw-down/.test(w.className)).map(w => text($(".window-title", w))).join();
 const plain = async () => ({ on: STATES.filter(k => orc.statuses.has(k)).join(), token: onToken(), hud: await hud(), skull: !!B.comb(fight, orc).isDefeated, windows: asks() }), none = p => Object.values(p).every(v => !v);
 await deal(orc.system.bdt + 1 - orc.system.totalDamage); const p1 = await plain();
 check("past its Vigor: no Bloodied anywhere, no window", orc.system.vigorLeft === 0 && none(p1), p1);
-await deal(orc.system.pool + 2 - orc.system.totalDamage); const p2 = await plain();
-check("past its whole Health Pool: no skull, no Down window", orc.system.hpLeft <= 0 && none(p2), p2);
+const half = Math.max(orc.system.lethal, Math.ceil((orc.system.pool + 2) / 2)); await deal(half - orc.system.lethal, half); const p2 = await plain();   // a tie: with the switch on, a window asks the GM
+check("past its whole Health Pool, as much Lethal as Nonlethal: no skull, no Down window", orc.system.hpLeft <= 0 && orc.system.lethal === orc.system.nonlethal && none(p2), p2);
+await deal(2); check("(2 more Lethal, for what follows)", orc.system.lethal > orc.system.nonlethal, [orc.system.lethal, orc.system.nonlethal]);
 
 // ---- 4: the palette as Foundry's Token HUD draws it, grouped by the system
 const el = document.createElement("div"); el.id = "token-hud";

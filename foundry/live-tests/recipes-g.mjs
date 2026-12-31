@@ -20,9 +20,11 @@ async function atReady(t) {
   } finally { try { Hooks.once = once; } catch (e) { /* locked */ } if (own) S.register = reg; else delete S.register; }
   return t.need(got.length === 1 ? got[0] : null, "what the window does when the world is ready");
 }
+/** The window waits for every ".pickwin" on the page, and his Encounter Builder is one (encounterbuilder.mjs) with no end of its own: it stays open, without that class while the part runs. */
+function aside(t) { const his = t.$$(".pickwin"); if (!his.length) return; t.note(`left open, and not counted as a question that waits: ${his.map(w => words(w.querySelector(".window-title")) || w.id).join(", ")}`); for (const w of his) w.classList.remove("pickwin"); t.onCleanup(() => { for (const w of his) w.classList.add("pickwin"); }); }
 /** Nobody has signed in here yet; the window opened as at a first load, once it is drawn. at: ms from "ready" to the window. */
 async function firstLoad(t, { table = false, me = false } = {}) {
-  await dress(); await shut(t); await t.setting("signedInTable", table); await t.setting("signedInMe", me);
+  await dress(); await shut(t); aside(t); await t.setting("signedInTable", table); await t.setting("signedInMe", me);
   const go = await atReady(t), t0 = t.now(), seen = t.appears(`#${FIRST} .sw`); Promise.resolve(go()).catch(e => console.error("twod12 | first sign in", e));
   const app = await t.window(FIRST, { timeout: 8000, fail: true, what: "the window opens by itself" }); await t.until(() => t.$(".sw", app.element), { what: "the window drawn" }); await t.sleep(400); return { app, el: app.element, at: (seen.at ?? t.now()) - t0 };
 }
@@ -47,9 +49,12 @@ async function rolling(t, app) { const b = t.$('[data-act="pause"]', app.element
 const next = async (t, app) => { await t.click(t.need(t.$('.sw-foot [data-act="next"]', app.element), "Next")); await t.until(() => t.$(".fs-stage", app.element), { what: "the Me step" }); await t.sleep(200); };
 const lookBox = (t, app, v) => t.need(t.$(`.fs-look input[data-me-key="look"][value="${v}"]`, app.element), `the look ${v}`);
 const pickLook = (t, app, v) => t.click(t.need(lookBox(t, app, v).closest("label"), `the picture of ${v}`));
-/** How an area of the page is painted: the colors, borders and letters of what it holds. */
+/** How an area of the page is painted: the colors, borders and letters of what it holds, by piece (its tag and classes, and which of those it is). null: it isn't there. */
 const LOOKS = ["color", "backgroundColor", "backgroundImage", "borderTopColor", "borderBottomColor", "borderTopWidth", "borderRadius", "boxShadow", "fontFamily"];
-const paint = (t, sel) => { const root = t.$(sel); return root ? [root, ...root.querySelectorAll("*")].filter(e => t.visible(e)).slice(0, onBench() ? 25 : 150).map(e => { const c = getComputedStyle(e); return LOOKS.map(k => c[k]).join("|"); }) : null; };
+const paint = (t, sel) => {
+  const root = t.$(sel), n = {}, out = new Map(); if (!root) return null;
+  for (const e of [root, ...root.querySelectorAll("*")].filter(x => t.visible(x)).slice(0, onBench() ? 25 : 150)) { const k = `${e.localName}.${[...e.classList].join(".")}`, c = getComputedStyle(e); out.set(`${k}#${n[k] = (n[k] ?? 0) + 1}`, LOOKS.map(p => c[p]).join("|")); } return out;
+};
 
 /* its sounds */
 const SOUND_ROWS = ["heroSounds", "enemySounds", "combatSfx", "rxChime"];
@@ -117,10 +122,12 @@ export default {
         const over = t.covered(t.$(".sw-foot .go", el)); t.check("nothing covers its Next button", !over, over); t.equal("nothing is cut", t.cutText(t.$(".sw-foot", el)), []);
         await t.closeWindow(app);
       } },
-      { claim: "first-sign-in#1", text: "while the system asks about updating the sheets it waits, then it opens", kind: "auto", async run(t) {
-        await dress(); await shut(t); await t.setting("signedInTable", false); await t.setting("signedInMe", false);
-        const go = await atReady(t); Promise.resolve((await t.system("refresh")).askRefresh("The live test's own question.")).catch(() => {}); const ask = await t.until(() => t.$(".pickwin"), { what: "the question about the sheets" });
-        t.check("it is the question about the sheets", /Update from the compendium/.test(words(ask)), () => words(ask).slice(0, 120)); Promise.resolve(go()).catch(() => {}); await t.sleep(3200); t.check("3 seconds later the question is still up, and no window over it", t.visible(ask) && !first(t));
+      { claim: "first-sign-in#1", text: "while a question of the system is up (as the one about updating the sheets) it waits, then it opens", kind: "auto", async run(t) {
+        await dress(); await shut(t); aside(t); await t.setting("signedInTable", false); await t.setting("signedInMe", false); const P = await t.system("pickwindow"), go = await atReady(t), mine = () => t.$$(".pickwin").find(w => /Live test/.test(words(w))) ?? null;
+        // a question of the test's own, in the window class that the one about the sheets has (both are pickwindow.mjs's): whatever is pressed on it, nothing is written
+        P.pickConfirm({ title: "Live test: a question", text: "The test's own question. It closes by itself, and no answer changes anything.", confirm: "OK" }).catch(() => {});
+        t.onCleanup(async () => { const w = mine(); if (!w) return; await t.click(w.querySelector("[data-cancel]")); await t.until(() => first(t), { timeout: 1500, soft: true }); await first(t)?.close({ animate: false }); });
+        const ask = await t.until(mine, { what: "the test's question" }); Promise.resolve(go()).catch(() => {}); await t.sleep(3200); t.check("3 seconds later the question is still up, and no window over it", ask.isConnected && t.visible(ask) && !first(t));
         await t.click(t.need(t.$("[data-cancel]", ask), "the question's Cancel")); await t.window(FIRST, { timeout: 4000, fail: true, what: "the window opens once the question is answered" });
       } },
       { claim: "first-sign-in#1", text: "the three levels' loops play", kind: "auto", async run(t) {
@@ -147,11 +154,18 @@ export default {
         const st = t.$(".fs-status", el), rows = t.$$(".fs-row", el); t.check("the count is above the list", t.box(st).bottom <= t.box(rows[0]).top + 1, { count: t.box(st), first: t.box(rows[0]) }); if (t.box(st).bottom < t.box(t.$(".fs-pane", el)).top) t.note("with Movement in view, the count is scrolled away above it: he has to scroll up to see \"2 changed\""); st.scrollIntoView({ block: "start" }); await t.frames(2); t.readable("the count", t.$(".sw-mark b", st));
       } },
       { claim: "first-sign-in#3", text: "Classic picked: the whole interface turns Classic at once, before anything is saved", kind: "auto", timeout: 60000, async run(t) {
-        await t.spawn(AVE, { col: 8, row: 9, name: "Aveline" }); await t.select("Aveline"); await t.until(t.hudEl, { what: "the HUD" }); await t.openChat(); const app = await openIt(t); await next(t, app); t.check("the Me step starts on the look, Modern picked", lookBox(t, app, "modern").checked);
-        const parts = { "this window": `#${FIRST}`, "the HUD": "#twod12-hud", "the scene controls": "#scene-controls", "the sidebar": "#sidebar", "the players": "#players", "the hotbar": "#hotbar" }, was = Object.fromEntries(Object.entries(parts).map(([k, s]) => [k, paint(t, s)]));
+        await t.spawn(AVE, { col: 8, row: 9, name: "Aveline" }); await t.select("Aveline"); await t.until(t.hudEl, { what: "the HUD" }); await t.openChat();
+        const parts = { "this window": `#${FIRST}`, "the HUD": "#twod12-hud", "the scene controls": "#scene-controls", "the sidebar": "#sidebar", "the players": "#players", "the hotbar": "#hotbar" }, all = () => Object.fromEntries(Object.entries(parts).map(([k, sel]) => [k, paint(t, sel)]));
+        // first the page as it is with Classic saved, with the same window at the same step: what the pick has to give
+        await t.look("classic"); let app = await openIt(t); await next(t, app); await t.sleep(600); const want = all(); await t.closeWindow(app); await t.look("modern");
+        app = await openIt(t); await next(t, app); t.check("the Me step starts on the look, Modern picked", lookBox(t, app, "modern").checked); await t.sleep(400); const was = all();
         const root = document.documentElement, t0 = t.now(); await pickLook(t, app, "classic"); await t.until(() => root.classList.contains("look-classic"), { what: "the page turns Classic", fail: true, timeout: 1000 }); t.check("within half a second", t.now() - t0 < 500, `${Math.round(t.now() - t0)} ms`);
-        t.equal("nothing is saved yet", await t.setting("look"), "modern"); await t.sleep(400);
-        for (const [k, s] of Object.entries(parts)) { if (!was[k]?.length) { t.note(`${k} (${s}) isn't on this screen`); continue; } const now = paint(t, s) ?? []; t.check(`${k} is painted anew`, now.length > 0 && now.filter((x, i) => x !== was[k][i]).length >= Math.max(1, now.length / 10), `${now.filter((x, i) => x !== was[k][i]).length} of ${now.length} pieces changed`); }
+        t.equal("nothing is saved yet", await t.setting("look"), "modern"); await t.sleep(600); const now = all();
+        for (const k of Object.keys(parts)) {
+          if (!was[k]?.size || !want[k]?.size) { t.note(`${k} (${parts[k]}) isn't on this screen`); continue; }
+          const both = [...want[k].keys()].filter(x => was[k].has(x) && now[k]?.has(x)), turn = both.filter(x => was[k].get(x) !== want[k].get(x)), off = both.filter(x => now[k].get(x) !== want[k].get(x));   // off: a piece that isn't as Classic paints it
+          t.check(`${k}: Classic paints it otherwise than Modern`, turn.length > 0, `${turn.length} of ${both.length} pieces`); t.check(`${k} is painted as with Classic saved`, both.length >= want[k].size * 0.8 && off.length <= both.length * 0.05, () => `${off.length} of ${both.length} pieces aren't (of ${want[k].size}): ${off.slice(0, 3).join(", ")}`);
+        }
         t.check("the round button is on Classic", lookBox(t, app, "classic").checked);
       } },
       { claim: "first-sign-in#3", text: "each of the 12 Play buttons sends sound to the speakers", kind: "auto", timeout: 120000, async run(t) {
@@ -159,7 +173,7 @@ export default {
         t.equal("the buttons", got.map(x => x.play), [...sets.map(s => `${s}/heroes`), ...sets.map(s => `${s}/enemies`), "hit", "chime"]);
         for (const x of got) t.check(`${x.play}: the button lights up and sound goes out`, x.lit && x.top > 0.0005 && x.ms < 12000, x); t.equal("no recorded sound was missing", t.warnings().slice(warned).filter(w => /can't be played/.test(w.text)).map(w => w.text), []);
       } },
-      { claim: "first-sign-in#3", text: "his ear hears each Play button", kind: "look", timeout: 60000, question: "Na janela aberta, os 12 botões Play estão tocando sozinhos, um por vez (leva uns 40 segundos e recomeça). Você ouviu um som em cada um?", async run(t) {
+      { claim: "first-sign-in#3", text: "his ear hears each Play button", kind: "look", timeout: 60000, question: "Os botões Play estão tocando sozinhos. Dá para ouvir som em todos?", async run(t) {
         const app = await openIt(t); await tap(t); await next(t, app); let on = true; t.onCleanup(() => { on = false; }); (async () => { while (on) { await pressPlays(t, app, null, () => on && first(t) === app); if (first(t) !== app) return; await t.sleep(1500); } })().catch(() => {});
       } },
       { claim: "first-sign-in#4", text: "Finish saves what was picked and closes it; at the next load it doesn't open; 2d12 Settings shows the same", kind: "auto", timeout: 60000, async run(t) {
@@ -199,12 +213,14 @@ export default {
         t.equal("Pressed, once", fxOf(orc, "Pressed").map(e => flag(e, "value")), [2]); t.equal("its origin is Aveline", fxOf(orc, "Pressed").map(e => fromUuidSync(e.origin)?.name ?? e.origin), ["Aveline"]);
         const now = await waits(t, t.shared.at, x => x.given === 1, "the line with its check"); t.check("nothing is left to click", !now.chips.length && /^Orc Warrior: Pressed 2/.test(now.words), now.words); const i = now.line.querySelector(CHECK); t.check("the check is seen", t.visible(i), () => t.box(i)); await t.sleep(300); t.equal("and still once", fxOf(orc, "Pressed").length, 1);
       } },
-      { claim: "conditions-by-hand#3", text: "damage past the orc's Vigor, then past its whole Health Pool: no Bloodied, no skull, no window", kind: "auto", timeout: 60000, async run(t) {
+      { claim: "conditions-by-hand#3", text: "damage past the orc's Vigor, then past its whole Health Pool, as much Lethal as Nonlethal (which asks the GM while the switch is on): no Bloodied, no skull, no window", kind: "auto", timeout: 60000, async run(t) {
         const orc = t.who("Orc Warrior"), s = () => orc.actor.system, quiet = async label => {
-          await t.sleep(900); t.equal(`${label}: no state on it`, [...orc.actor.statuses].filter(x => ["bloodied", "strained", "dead", "dying", "shattered", "unconscious", "prone"].includes(x)), []); t.equal(`${label}: nothing is written on its token`, ribbon(t, orc).filter(x => /bloodied|strained|dead|dying|shattered|unconscious|down/i.test(x)), []); t.equal(`${label}: the HUD says none`, (await hudTag(t, orc)).says, "");
+          await t.sleep(2500); t.equal(`${label}: no state on it`, [...orc.actor.statuses].filter(x => ["bloodied", "strained", "dead", "dying", "shattered", "unconscious", "prone"].includes(x)), []); t.equal(`${label}: nothing is written on its token`, ribbon(t, orc).filter(x => /bloodied|strained|dead|dying|shattered|unconscious|down/i.test(x)), []); t.equal(`${label}: the HUD says none`, (await hudTag(t, orc)).says, "");
           t.check(`${label}: no skull, and its turns go on`, !orc.combatant.isDefeated && !t.tokenDraw(orc).some(d => /skull|dead/i.test(d.src) && d.visible), t.tokenDraw(orc).filter(d => d.src).map(d => d.src)); t.equal(`${label}: no window asks`, windows(t), []); };
         await t.damage(orc, { vigor: Math.max(1, s().bdt + 1 - hurt(orc)), from: "Aveline" }); t.check("its Vigor is gone", s().vigorLeft === 0 && s().hpLeft > 0, [s().vigorLeft, s().hpLeft]); await quiet("past its Vigor");
-        await t.damage(orc, { vigor: s().pool + 2 - hurt(orc), from: "Aveline" }); t.check("its Health Pool is gone", s().hpLeft <= 0, s().hpLeft); await quiet("past its Health Pool"); t.check("no line offers a Breaking Point", !t.messages().some(m => /Breaking Point/.test(m.content)));
+        const half = Math.max(num(s().lethal), Math.ceil((s().pool + 2) / 2)); if (half > num(s().lethal)) await t.damage(orc, { vigor: half - num(s().lethal), from: "Aveline" }); await t.damage(orc, { vigor: half, nonlethal: true, from: "Aveline" });
+        t.check("its Health Pool is gone, with as much Lethal as Nonlethal damage", s().hpLeft <= 0 && num(s().lethal) === num(s().nonlethal), [s().hpLeft, s().lethal, s().nonlethal]); await quiet("past its Health Pool"); t.check("no line offers a Breaking Point", !t.messages().some(m => /Breaking Point/.test(m.content)));
+        await t.damage(orc, { vigor: 2, from: "Aveline" }); t.check("2 more Lethal, for the parts after this one: it isn't a tie any more", num(s().lethal) > num(s().nonlethal), [s().lethal, s().nonlethal]);
       } },
       { claim: "conditions-by-hand#4", needs: "conditions-by-hand#3", text: "Bloodied set from the token's palette: the token, the sheet and the HUD say it", kind: "auto", timeout: 60000, async run(t) {
         const orc = t.who("Orc Warrior"), pal = await palette(t, orc); await t.click(t.need(pal.querySelector('[data-status-row="bloodied"]'), "Bloodied in the palette")); await t.until(() => orc.actor.statuses.has("bloodied"), { what: "Bloodied on the orc" }); await canvas.hud.token.close({ animate: false }); await t.sleep(700);
@@ -215,8 +231,9 @@ export default {
         const orc = t.who("Orc Warrior"); await t.setting("autoStates", true); await t.sleep(1200); t.check("it counts as Down", orc.actor.system.atZero === true, orc.actor.system.atZero); const el = await t.sheet(orc), down = t.$(".ps-downbox", el); t.check("the sheet has its Down box, with the word Dead (more Lethal damage)", !!down && /dead/i.test(words(down)), () => words(down ?? el).slice(0, 200)); if (down) t.check("the box is seen", t.visible(down)); await t.closeWindow(orc.actor.sheet);
         const tag = await hudTag(t, orc); t.check("the HUD marks it as Down, not only hurt", !!tag.el?.classList.contains("down"), tag.says || "no word"); t.shared.hud = tag.says;
       } },
-      { claim: "conditions-by-hand#5", after: "conditions-by-hand#5", text: "the HUD and the token say the sheet's word: an NPC at 0 is Dead, never Dying", kind: "auto", async run(t) {
-        const orc = t.who("Orc Warrior"); t.equal("the HUD", (await hudTag(t, orc)).says, "Dead"); t.equal("the token's ribbon", ribbon(t, orc).filter(x => /bloodied|dead|dying|shattered|down/i.test(x)).map(x => x.toLowerCase()), ["dead"]);
+      { claim: "conditions-by-hand#5", after: "conditions-by-hand#5", text: "the HUD says the sheet's word: an NPC at 0 is Dead, never Dying", kind: "auto", async run(t) { t.equal("the HUD", (await hudTag(t, t.who("Orc Warrior"))).says, "Dead"); } },
+      { claim: "conditions-by-hand#5", after: "conditions-by-hand#5", text: "the token's ribbon says it too, and its turns are over", kind: "auto", async run(t) {
+        const orc = t.who("Orc Warrior"); t.equal("the token's ribbon", ribbon(t, orc).filter(x => /bloodied|dead|dying|shattered|down/i.test(x)).map(x => x.toLowerCase()), ["dead"]); t.check("it has the state Dead, and its place in the turns is a dead one's", orc.actor.statuses.has("dead") && !!orc.combatant.isDefeated, fxNames(orc));
       } }
     ]
   },
@@ -242,7 +259,7 @@ export default {
       } },
       { claim: "turns-by-hand#3", text: "Hearthward is placed, Kaela walks in and out: one line names her, a click gives her the Effect, and it stays when she leaves", kind: "auto", timeout: 90000, async run(t) {
         const d = t.who("Durgan"), k = t.who("Kaela"), zones = () => [...t.scene.regions].filter(r => flag(r, "zone")), has = h => fxOf(h, "Hearthward").length; await t.turnOf("Durgan"); await t.health(d, { surge: 3 }); await t.setAP(d, 4); const at = t.now(); await t.use("Durgan", "Hearthward", { roll: true });
-        const main = await t.until(() => zones().length ? true : t.$(".twod12-areabar .lb-main"), { timeout: 4000, soft: true }); if (main && main !== true) await t.click(main); await t.until(() => zones().length === 1, { what: "Hearthward on the map", timeout: 8000 }); await t.sleep(900);
+        let bar = null; await t.until(() => { const b = t.$(".twod12-areabar .lb-main"); if (b && b !== bar && !b.disabled && t.visible(b)) { bar = b; t.click(b).catch(() => {}); } return zones().length === 1; }, { what: "Hearthward on the map (the bar that places it is pressed whenever it shows, after the dice)", timeout: 20000, every: 100 }); await t.sleep(900);
         const hers = () => waiting(t, at).filter(x => /Kaela/.test(x.words)); t.equal("no line names her while she is outside", hers().length, 0); await t.move(k, { col: 14, row: 13 }); await waits(t, at, x => /Kaela/.test(x.words), "a line that names Kaela"); await t.sleep(700); t.equal("one line names her", hers().map(x => x.words.replace(/^Hearthward: /, "")), ["Kaela: Hearthward (Boon)"]);
         t.equal("she has nothing yet", has(k), 0); plainToSee(t, "the line", hers()[0]); await twice(t, hers()[0].chips[0]); await t.until(() => has(k) === 1, { what: "Kaela has the Effect", fail: true }); await t.move(k, { col: 6, row: 13 }); await t.sleep(1500); t.equal("she is out, and keeps it, once", has(k), 1); t.equal("no new line for her", hers().length, 1);
       } },

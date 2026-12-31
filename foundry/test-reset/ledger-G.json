@@ -67,10 +67,10 @@
       }
      },
      {
-      "text": "It waits while the system's real question about the sheets is up",
+      "text": "It waits while a question of the system is up",
       "by": "script",
       "part": "first-sign-in#1.2",
-      "how": "refresh.mjs askRefresh opened, the ready function started, 3.2 s; then Cancel",
+      "how": "a question of the test's own in the same window (pickwindow.mjs pickConfirm; whatever is pressed on it, nothing is written), the ready function started, 3.2 s; then Cancel. The real question about the sheets is the headless check's",
       "mutation": {
        "file": "module/firstsignin.mjs",
        "find": "while (globalThis.document?.querySelector(\".pickwin\")) await wait(500);",
@@ -181,6 +181,16 @@
       }
      },
      {
+      "text": "(bug 2, fixed) at Foundry's Interface volume 0 the chime is silent too",
+      "by": "code",
+      "check": "with Foundry's Interface volume at 0 the chime makes no sound",
+      "mutation": {
+       "file": "module/hud.mjs",
+       "find": "const vol = interfaceVolume();",
+       "replace": "const vol = interfaceVolume() || 0.5;"
+      }
+     },
+     {
       "text": "The recorded sounds are there",
       "by": "code",
       "check": "recorded sounds are there, and are Ogg files",
@@ -191,14 +201,14 @@
       }
      },
      {
-      "text": "Six areas of the page are painted anew within half a second: the window, the HUD, the scene controls, the sidebar, the players, the hotbar",
+      "text": "Six areas of the page are painted within half a second as they are with Classic saved: the window, the HUD, the scene controls, the sidebar, the players, the hotbar",
       "by": "script",
       "part": "first-sign-in#3",
-      "how": "getComputedStyle of up to 150 pieces of each, before and after; the setting is still Modern",
+      "how": "getComputedStyle of up to 150 pieces of each: with Classic saved, with Modern, then after the pick (nothing saved); at most 5% of the pieces may differ from the first",
       "mutation": {
        "file": "module/firstsignin.mjs",
        "find": "if (r.key === \"look\") applyLook(this.cur.look);",
-       "replace": ""
+       "replace": "if (r.key === \"look\") { applyLook(this.cur.look); for (const e of document.querySelectorAll(\"#twod12-hud, #twod12-hud *\")) e.style.color = \"#123456\"; }"
       }
      },
      {
@@ -215,7 +225,7 @@
      {
       "text": "each Play button is heard",
       "by": "look",
-      "question": "Na janela aberta, os 12 botões Play estão tocando sozinhos, um por vez (leva uns 40 segundos e recomeça). Você ouviu um som em cada um?",
+      "question": "Os botões Play estão tocando sozinhos. Dá para ouvir som em todos?",
       "why": "only an ear can tell; that each one sends sound out is measured"
      }
     ]
@@ -315,9 +325,9 @@
     "claims": [
      {
       "text": "Aveline (level 1) hits with Thwart Cut",
-      "by": "stale",
-      "now": "she can't: a Weapon Technique is locked, and isn't listed, before 10 Mastery, and her card has 0 Longsword Mastery. The Setup has to give her 10 (the recipe does).",
-      "evidence": "module/mastery.mjs:15 TECHNIQUE_AT, usage.mjs:93 grantHidden; packs/_source/pcs/aveline-level-1.pc.json flags.twod12.mastery; the check \"(the Setup)\" of conditions-by-hand.mjs"
+      "by": "text",
+      "now": "her HUD and her sheet don't list it: a Weapon Technique is locked before 10 Mastery, and she has 0 with the Longsword, as the book gives a Paladin. A macro or a favorite still opens its roll, with the warning that it is locked. The Setup has to give her 10 (the recipe does). It was so when the text was written (v0.0.412).",
+      "evidence": "book/rules-src/15-gear.md, Mastery; module/mastery.mjs:15 TECHNIQUE_AT, usage.mjs grantHidden, actions.mjs:592; packs/_source/pcs/aveline-level-1.pc.json flags.twod12.mastery; bugs-G.md, \"For Lucas\""
      },
      {
       "text": "The orc has no Pressed",
@@ -404,22 +414,22 @@
      {
       "text": "Past its whole Health Pool: no skull, no Down window",
       "by": "code",
-      "check": "past its whole Health Pool: no skull, no Down window",
+      "check": "past its whole Health Pool, as much Lethal as Nonlethal: no skull, no Down window",
       "mutation": {
-       "file": "module/twod12.mjs",
-       "find": "if (!game.user.isActiveGM || actor?.type !== \"npc\" || !statesAuto()) return;\n  const s = actor.system, down = !!s.atZero;",
-       "replace": "if (!game.user.isActiveGM || actor?.type !== \"npc\") return;\n  const s = actor.system, down = s.totalDamage >= s.pool;"
+       "file": "module/down.mjs",
+       "find": "!statesAuto()) return;\n  const s = actor.system, down = !!s.atZero;",
+       "replace": "false) return;\n  const s = actor.system, down = s.totalDamage >= s.pool;"
       }
      },
      {
       "text": "Nothing on the map's token, in the HUD, in the turns, and no window",
       "by": "script",
       "part": "conditions-by-hand#3",
-      "how": "the texts and pictures drawn on the token, the HUD's word, Combatant#isDefeated, the open windows",
+      "how": "as much Lethal as Nonlethal damage, with which the GM is asked while the switch is on; read 2.5 s after each blow: the texts and pictures drawn on the token, the HUD's word, Combatant#isDefeated, the open windows",
       "mutation": {
-       "file": "module/autolevel.mjs",
-       "find": "statesAuto = () => on(\"autoStates\")",
-       "replace": "statesAuto = () => true"
+       "file": "module/down.mjs",
+       "find": "!statesAuto()) return;\n  const s = actor.system, down = !!s.atZero;",
+       "replace": "false) return;\n  const s = actor.system, down = s.totalDamage >= s.pool;"
       }
      }
     ]
@@ -474,13 +484,13 @@
       }
      },
      {
-      "text": "The HUD marks it as Down",
+      "text": "The HUD marks it as Down, and says Dead, as the token does",
       "by": "code",
-      "check": "the HUD marks it as Down",
+      "check": "the HUD marks it as Down, and says Dead, as the token does",
       "mutation": {
-       "file": "module/hud.mjs",
-       "find": "dn.down ? { cls: \"down\", text: dn.state }",
-       "replace": "dn.down ? { cls: \"hurt\", text: dn.state }"
+       "file": "module/autolevel.mjs",
+       "find": "if (here.size) {",
+       "replace": "if (false) {"
       }
      },
      {
@@ -495,11 +505,26 @@
       }
      },
      {
-      "text": "(the word itself) the HUD and the token say the sheet's word, Dead",
+      "text": "(bug 1, fixed) the HUD says the sheet's word, Dead",
       "by": "script",
       "part": "conditions-by-hand#5.2",
-      "how": "the HUD's word and the token's ribbon against \"Dead\"; headless: _npc-down-word.mjs",
-      "bug": true
+      "how": "the HUD's word",
+      "mutation": {
+       "file": "module/hud.mjs",
+       "find": "downState(s, statuses, actor.type === \"npc\")",
+       "replace": "downState(s, statuses)"
+      }
+     },
+     {
+      "text": "(bug 3, fixed) the token's ribbon says it too, and its turns are over",
+      "by": "script",
+      "part": "conditions-by-hand#5.3",
+      "how": "the ribbon's text, the state Dead, Combatant#isDefeated",
+      "mutation": {
+       "file": "module/autolevel.mjs",
+       "find": "if (here.size) {",
+       "replace": "if (false) {"
+      }
      }
     ]
    }
@@ -605,9 +630,9 @@
     "claims": [
      {
       "text": "Tobin's Hearthward",
-      "by": "stale",
+      "by": "text",
       "now": "no Tobin has it: it is Durgan (level 2)'s (Paladin, Hearth Domain). The Setup and the Do have to name him.",
-      "evidence": "packs/_source/pcs/*.json; the check \"(the Setup) Tobin (level 1) has no Hearthward\" of turns-by-hand.mjs"
+      "evidence": "packs/_source/pcs/*.json; the check \"(the Setup) Tobin (level 1) has no Hearthward\" of turns-by-hand.mjs; bugs-G.md, \"For Lucas\""
      },
      {
       "text": "One line names her",
@@ -653,7 +678,7 @@
       "text": "Hearthward placed by its Action on the real map, a real walk in and out",
       "by": "script",
       "part": "turns-by-hand#3",
-      "how": "Durgan (level 2) uses it from the HUD; TokenDocument#move in and out; the lines that name Kaela; her effects",
+      "how": "Durgan (level 2) uses it from the HUD; the bar that places it is pressed whenever it shows, up to 20 s; TokenDocument#move in and out; the lines that name Kaela; her effects",
       "mutation": {
        "file": "module/zone.mjs",
        "find": "if (stale.length && zonesAuto())",
@@ -684,6 +709,91 @@
        "file": "module/autolevel.mjs",
        "find": "boonsAuto = () => on(\"autoBoons\")",
        "replace": "boonsAuto = () => true"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "npc-down-word": {
+  "runs": "The same small page. Not one of the nine: it came from what conditions-by-hand found (bugs 1 and 3).",
+  "steps": [
+   {
+    "n": 1,
+    "claims": [
+     {
+      "text": "Killed by Vigor or by Resolve damage, the HUD, the sheet and the token say Dead",
+      "by": "code",
+      "check": "killed by Resolve damage: Dead, never Shattered",
+      "mutation": {
+       "file": "module/hud.mjs",
+       "find": "downState(s, statuses, actor.type === \"npc\")",
+       "replace": "downState(s, statuses)"
+      }
+     },
+     {
+      "text": "Equal Lethal and Nonlethal damage: one window; until then all three say \"Dead or Unconscious\"",
+      "by": "code",
+      "check": "as much Lethal as Nonlethal: one window asks",
+      "mutation": {
+       "file": "module/healthbar.mjs",
+       "find": "w, actor.type === \"npc\");",
+       "replace": "w);"
+      }
+     },
+     {
+      "text": "Then what the GM chose",
+      "by": "code",
+      "check": "the GM's answer is the word",
+      "mutation": {
+       "file": "module/healthboxes.mjs",
+       "find": "return mark ?? (",
+       "replace": "return ("
+      }
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "claims": [
+     {
+      "text": "The switch on again: one at 0 is Dead, and out of the turns; equal damage asks",
+      "by": "code",
+      "check": "on again: the one at 0 is Dead, and out of the turns",
+      "mutation": {
+       "file": "module/autolevel.mjs",
+       "find": "if (here.size) {",
+       "replace": "if (false) {"
+      }
+     },
+     {
+      "text": "Only the active GM's page writes",
+      "by": "code",
+      "check": "on again, on a page that isn't the active GM's: it writes nothing",
+      "mutation": {
+       "file": "module/autolevel.mjs",
+       "find": "if (!now || !game.user.isActiveGM) return;",
+       "replace": "if (!now) return; game.user.isActiveGM = true;"
+      }
+     },
+     {
+      "text": "One that sleeps with health left is not touched",
+      "by": "code",
+      "check": "one that sleeps with health left stays as it was",
+      "mutation": {
+       "file": "module/autolevel.mjs",
+       "find": "a?.type === \"npc\" && a.system?.atZero)",
+       "replace": "a?.type === \"npc\" && (a.system?.atZero || a.statuses.has(\"unconscious\") && a.toggleStatusEffect(\"unconscious\", { active: false })))"
+      }
+     },
+     {
+      "text": "Nothing is asked, marked or posted for a creature that isn't on the map",
+      "by": "code",
+      "check": "the ones that aren't on the map: not marked, nothing asked",
+      "mutation": {
+       "file": "module/autolevel.mjs",
+       "find": "const here = new Set([...(globalThis.canvas?.scene?.tokens ?? [])].map(t => t.actor).filter(",
+       "replace": "const here = new Set([...actors].filter("
       }
      }
     ]
