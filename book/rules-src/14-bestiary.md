@@ -383,6 +383,7 @@ Four creatures, one for each rank. **Their numbers are playtest values.** The Fl
 - **Cleaving Arc** (Round, 2 AP; [Arms, Weapon, Melee, Strike]; Reach (1); two creatures; Arms vs. Armor Defense). *The axe goes through the first and doesn't stop.* Requirement: a second target must be adjacent to the first. Tier 2: [V] 5 + 1d12 Sl. Tier 3: [V] 11 + 1d12 Sl; Hindered (EoT).
 - **Blood for Blood** (Reaction; Round, 1R; 2 sq.; the triggering creature). *The wound only makes it angrier.* Requirement: the orc is Bloodied. Trigger: the target deals Vigor damage to the orc (the blow that makes the orc Bloodied counts). Effect: the orc Advances up to 2 toward the target, then makes a [Melee] Basic attack against them with 1 Bane.
 - **Cornered** (Feature). *Hurt, it stops fencing and starts throwing its weight around.* While the orc is Bloodied, their [[Shove]] gains 1 Boon.
+- **Either Hand** (Feature). *The axe never leaves the right hand, so the left learned to throw.* The orc's [Strike] Actions with a thrown weapon don't take the off hand's Banes.
 
 ### Ogre Chieftain
 

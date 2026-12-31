@@ -5,7 +5,7 @@
 //   and the entry stays when the weapon goes. Characters only (NPCs' items are flavor and loot).
 // Stored as the actor flag twod12.mastery = { key: { name, value } }.
 import { TWOD12, parseSpellRanks } from "./config.mjs";
-import { MASTERY_STEPS, rankOfMastery } from "./roundrules.mjs";
+import { MASTERY_STEPS, rankOfMastery, startingMasteryAt } from "./roundrules.mjs";
 import { itemRules } from "./rulequery.mjs";   // v0.0.738: items store their rules sparse
 const F = "twod12";
 // v0.0.412 (pack F3 part 2; book, Chapter 15, Mastery, 2026-11-16): +1 with one weapon at the end of a won encounter that was normal or harder (the GM
@@ -246,7 +246,7 @@ export function startMasteryOf(actor) {
     const rules = itemRules(it.system);
     for (const r of rules) {
       if (r?.ruleType !== "changesAction" || r.what !== "startingMastery") continue;
-      const trait = r.masteryProperty || "projectile", value = Math.max(0, Math.trunc(Number(r.masteryValue)) || 0), any = trait === "any";
+      const trait = r.masteryProperty || "projectile", value = startingMasteryAt(r.masteryValue, actor.system?.level), any = trait === "any";
       // v0.0.939: any weapon or shield, a second property, more than one weapon; `chosen` is said once every one is chosen (list: the ones so far)
       const list = [picks[it.id] ?? []].flat().filter(Boolean), count = Number(r.masteryCount) || 1, also = r.masteryAlso ?? "", L = k => TWOD12.weaponTraits?.[k] ?? k;
       const what = any ? "weapon or shield" : also ? `${L(trait)} ${L(also)} weapon or shield` : `${L(trait)} weapon`;

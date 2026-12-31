@@ -1,5 +1,5 @@
 {
- "_about": "The four Skill Talents of the playtest PCs (book, Chapter 11, Skill Talents; book/skills-design.md), in the card Structure (book: false: Chapter 11 prints them as prose, not as cards). Foundry reads this file (load.mjs FOUNDRY_STRUCTURE, v0.0.663: the sheets pass, item 3); the book prints them as prose in Chapter 11, so its words are the source: a change goes into 18-skills.md and here together. Text only: every one Bronze (a Skill Talent changes what a Check can do; the GM rules it).",
+ "_about": "The five Skill Talents of the playtest PCs (book, Chapter 11, Skill Talents; book/skills-design.md), in the card Structure (book: false: Chapter 11 prints them as prose, not as cards). Foundry reads this file (load.mjs FOUNDRY_STRUCTURE, v0.0.663: the sheets pass, item 3); the book prints them as prose in Chapter 11, so its words are the source: a change goes into 18-skills.md and here together. Text only: every one Bronze (a Skill Talent changes what a Check can do; the GM rules it).",
  "structure": 2,
  "cards": [
   {
@@ -33,6 +33,22 @@
    ],
    "talent": { "group": "skill", "theme": "Intimidation" },
    "foundry": { "img": "icons/svg/terror.svg", "folder": "Skill Talents", "automation": "bronze", "automationNote": "text only: roll the Intimidation Check from the Skills tab; the GM rules the anger." }
+  },
+  {
+   "name": "Not My Magic",
+   "category": "Skill Talent",
+   "book": false,
+   "level": 1,
+   "flavor": "Everyone saw the light. What they saw is up to you.",
+   "cost": "Passive",
+   "body": [
+    { "label": "Passive", "text": "When someone notices magic that you or an ally worked, you may make them take it for something else with an Arcana Check: a blessing, a trick of the light, another caster's spell. The DC is higher when they know magic or watched closely. You can do this once for each casting." },
+    { "label": "Tier 1", "text": "They see through it, and now they suspect you of any magic that happens near you." },
+    { "label": "Tier 2", "text": "They take it for what you say, until something gives them a reason to doubt." },
+    { "label": "Tier 3", "text": "As Tier 2, and they tell it that way to others." }
+   ],
+   "talent": { "group": "skill", "theme": "Arcana" },
+   "foundry": { "img": "icons/svg/daze.svg", "folder": "Skill Talents", "automation": "bronze", "automationNote": "text only: roll the Arcana Check from the Skills tab; the GM rules what they believe." }
   },
   {
    "name": "Strong Back",

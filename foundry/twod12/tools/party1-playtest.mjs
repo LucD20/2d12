@@ -475,7 +475,7 @@ export const PARTY1_CARDS = [
     flavor: "You tear a shard of stone from the floor and hurl it at a foe.",
     frequency: "At-will",
     cost: "1 AP",
-    traits: ["power", "ranged", "strike", "kineticist"],
+    traits: ["power", "strike", "kineticist"],
     distance: "3 sq.",
     target: "One creature",
     body: [
@@ -743,8 +743,8 @@ export function registerParty1Classes({ add, sec, OOC, U }) {
 
 export function registerParty1Pcs({ pc }) {
   // v0.0.837 (Lucas, 2026-12-18): their pictures (art/pcs). Durnik, Tirza and Ragde are Dynamic Token Ring subjects (ring: true); Thaugrim's has its frame drawn in.
-  // v0.0.909 (Lucas, 2026-12-22): legal by the book, no Combat Talent (a level 1 PC has none; the Talents stay in the compendium), Mastery 10 only for
-  // Thaugrim here, Sylwen and Tobin (content.mjs). Tirza has no Skill Talent: none is written for Arcana or Insight.
+  // v0.0.909 (Lucas, 2026-12-22): legal by the book, no Combat Talent (a level 1 PC has none; the Talents stay in the compendium). v0.1.81: a PC's
+  // Mastery is their class's starting one (content.mjs), and Tirza has Not My Magic.
   // 1. Durnik Hearthguard (Dwarf Paladin, Round Shield + Fists, Milanese Harness (v0.0.893))
   pc({
     name: "Durnik Hearthguard (level 1)", token: "Durnik",
@@ -764,7 +764,7 @@ export function registerParty1Pcs({ pc }) {
     skillTalent: "Strong Back", cls: "Weaponmaster", attrs: ["body", "instinct"], lead: "weapon", health: "vigor",
     level2: { wm2talent: "Cleave Through", wm2fund: "Iron Nerve" },
     picks: { 1: { wm1train: "Master of One", wm1fund: ["Through the Press", "Brutish Grip"] } },
-    weapon: "Mattock", weaponMastery: 10, start: "Master of One", weaponName: 'Mattock "Matilda"', armor: "Field Harness"
+    weapon: "Mattock", start: "Master of One", weaponName: 'Mattock "Matilda"', armor: "Field Harness"
   });
 
   // 3. Tirza (Human [Orc flavor] Witch, Crooked Step / Borrowed Pace / Frays of Sleep, Buff Coat (v0.0.893), NO weapon)
@@ -772,7 +772,7 @@ export function registerParty1Pcs({ pc }) {
     name: "Tirza (level 1)", token: "Tirza",
     img: "systems/twod12/art/pcs/tirza.webp", ring: true, folk: "Human", folkFeature: "Quick Study",
     skills: { arcana: 2, insight: 1 }, knowledge: ["Curses and hexes", "Old folklore"],
-    chosen: ["mind", "appeal"], cls: "Witch", attrs: ["mind", "instinct"], lead: "power", health: "resolve", defense: ["wd"],
+    skillTalent: "Not My Magic", chosen: ["mind", "appeal"], cls: "Witch", attrs: ["mind", "instinct"], lead: "power", health: "resolve", defense: ["wd"],
     level2: { wit2talent: "Veiled Cast", wit2ooc: "Waymark" },
     picks: { 1: { wit1spells: ["Crooked Step", "Borrowed Pace", "Frays of Sleep"] } },
     weapon: "", armor: "Buff Coat",

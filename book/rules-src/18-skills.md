@@ -129,6 +129,16 @@ When an ally's Check to sway someone (Persuasion, Performance or Insight, for ex
 - **Tier 2:** The anger is yours instead of your ally's.
 - **Tier 3:** As Tier 2, and they back down from your ally for the rest of the scene.
 
+### Not My Magic
+
+**Arcana** · *Everyone saw the light. What they saw is up to you.*
+
+When someone notices magic that you or an ally worked, you may make them take it for something else with an Arcana Check: a blessing, a trick of the light, another caster's spell. The DC is higher when they know magic or watched closely. You can do this once for each casting.
+
+- **Tier 1:** They see through it, and now they suspect you of any magic that happens near you.
+- **Tier 2:** They take it for what you say, until something gives them a reason to doubt.
+- **Tier 3:** As Tier 2, and they tell it that way to others.
+
 ### Strong Back
 
 **Athletics, Survival** · *Some backs were made to carry what others cannot.*

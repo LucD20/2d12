@@ -28,6 +28,7 @@ export const PACKS = {
 // v0.0.683: the ids in tools/ids.mjs (gen-basic.mjs reads them too)
 import { iconOf } from "./icon-art.mjs";
 import { areaWords } from "../module/linearea.mjs";
+import { startingMasteryAt } from "../module/roundrules.mjs";
 import { idOf, uuidOf } from "./ids.mjs";
 export { idOf };
 
@@ -759,7 +760,7 @@ const pcs = [];
 // every item the class gave carries classLevel and classSection (a Talent also its slot), so levelling and re-dropping the class work on them.
 // v0.0.189 (Lucas: "too similar"): picks by level ({ 1: {...}, 2: {...}, 3: {...} }), so a PC can be built at level 3 as the class window would.
 const pc = o => {
-  const { name, token = "", img, folk, folkFeature = "", skills = {}, knowledge = [], chosen, cls, attrs, picks, level = 1, lead = "weapon", weapon = "", weaponName = "", weaponMastery = 0, armor = "", extras = [], health = "", start = "", choices = {}, talents = [], skillTalent = "", defense = null, ring = false, magic = null, level2 = null } = o;
+  const { name, token = "", img, folk, folkFeature = "", skills = {}, knowledge = [], chosen, cls, attrs, picks, level = 1, lead = "weapon", weapon = "", weaponName = "", armor = "", extras = [], health = "", start = "", choices = {}, talents = [], skillTalent = "", defense = null, ring = false, magic = null, level2 = null } = o;
   // v0.1.57 (Lucas, 2026-12-31: "build the level 2 PCs"): level2 = what they choose at level 2: the same character is built a second time, at that level
   if (level2) pc({ ...o, name: name.replace("level 1", "level 2"), level: 2, picks: { ...picks, 2: level2 }, level2: null });
   const c = docOf("class", cls), lv1 = c.system.levels[0].sections, attrSec = lv1.find(x => x.kind === "attr");
@@ -803,7 +804,7 @@ const pc = o => {
       } else for (const x of [n].flat()) give(x, id, sec.kind, L);
     }
   }
-  for (const [type, n] of extras) items.push(copyDoc(name, type, n, {}));
+  for (const [type, n] of extras) { const x = copyDoc(name, type, n, {}); items.push(x); if (type === "weapon") for (const u of (x.system.actions ?? [])) { const a = byUuid(u); if (a) items.push(copyDoc(name, "action", a.name, { weaponId: x._id })); } }   // v0.1.81: a carried weapon brings its Technique, as a wielded one does
   // pack TALENTS-PT (book/cards/talents-playtest.md): the playtest Talent, outside the class's slots (the sheet's "Extra" row: the Talents are set
   // aside in the class window), and the Actions it gives
   // v0.0.663: the level 1 Skill Talent (book/skills-design.md), shown on the Skills and Build tabs; v0.0.673 (Lucas's checklist on v0.0.672: it
@@ -827,7 +828,8 @@ const pc = o => {
   // v0.0.331: the Mastery tab's entry for the weapon (mastery.mjs: flags twod12.mastery by kind), and a Starting Mastery already chosen (Sharpshooter: 3)
   const mkey = weapon ? String(weapon).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") : "";
   const startSys = start ? docOf("feature", start).system : null;
-  const startValue = Math.max(Number(weaponMastery) || 0, startSys ? ((startSys.rules ?? []).find(r => r.ruleType === "changesAction" && r.what === "startingMastery")?.masteryValue ?? 0) : 0);
+  const startRule = (startSys?.rules ?? []).find(r => r.ruleType === "changesAction" && r.what === "startingMastery")?.masteryValue ?? 0;
+  const startValue = startingMasteryAt(startRule, level);   // v0.1.81 (Lucas, 2026-12-31): the class's own at level 1; 10 at level 2
   const flags = { twod12: { ...(mkey ? { mastery: { [mkey]: { name: weapon, value: startValue } } } : {}), ...(start ? { startMastery: { [idOf("Item", `${name}:feature:${start}`)]: weapon } } : {}) } };
   // the class's high Health value on Vigor or Resolve (the character's healthHigh; a Human's +3 goes with it: folkHigh "")
   // v0.0.662 (the Skills tab; book/skills-design.md, "The PCs' skills, DECIDED"): the 3 skill points and the two Knowledge subjects (placeholders there)
@@ -852,7 +854,7 @@ pc({ name: "Durgan (level 1)", token: "Durgan", skillTalent: "Strong Back", img:
 // The far Archer: Quick Shots and Slip Away, Instinct and Appeal; the Recurve Bow, a Dirk, Buff Coat.
 pc({ name: "Sylwen (level 1)", token: "Sylwen", skillTalent: "Hidden Ways", img: ART("sylwen.webp"), folk: "Elf", folkFeature: "Light Step", skills: { survival: 2, perception: 1 }, knowledge: ["The Elderwood", "Wolves"], cls: "Archer", attrs: ["instinct", "appeal"], health: "vigor", start: "Shifting Aim",
   level2: { arc2talent: "Ricochet", arc2skill: "Strong Back" },
-  picks: { 1: { arc1hall: "Quick Shots", arc1react: "Slip Away" } }, extras: [["weapon", "Dirk"]], weapon: "Recurve Bow", weaponMastery: 10, armor: "Buff Coat" });
+  picks: { 1: { arc1hall: "Quick Shots", arc1react: "Slip Away" } }, extras: [["weapon", "Dirk"]], weapon: "Recurve Bow", armor: "Buff Coat" });
 // Kaela, a Human Sorcerer of the Fire Bloodline: Blood Bloom, Fire Bolt, Burning Ground; a Dirk, Buff Coat. v0.1.31: a second one knows Backdraft in Burning Ground's place (a level 1 caster knows two spells).
 pc({ name: "Kaela (level 1)", token: "Kaela", skillTalent: "Look at Me", img: ART("kaela.webp"), folk: "Human", folkFeature: "Never the Same Way Twice", skills: { arcana: 2, intimidation: 1 }, knowledge: ["Fire spirits", "City streets"], chosen: ["mind", "instinct"], cls: "Sorcerer: Fire Bloodline", attrs: ["mind", "instinct"], lead: "power", health: "resolve", defense: ["wd"],
   level2: { sor2talent: "Reach Spell", sor2ooc: "Ember Hearth" },
@@ -861,13 +863,13 @@ pc({ name: "Kaela (level 1)", token: "Kaela", skillTalent: "Look at Me", img: AR
 pc({ name: "Kaela (level 1, Backdraft)", token: "Kaela", skillTalent: "Look at Me", img: ART("kaela.webp"), folk: "Human", folkFeature: "Never the Same Way Twice", skills: { arcana: 2, intimidation: 1 }, knowledge: ["Fire spirits", "City streets"], chosen: ["mind", "instinct"], cls: "Sorcerer: Fire Bloodline", attrs: ["mind", "instinct"], lead: "power", health: "resolve", defense: ["wd"],
   picks: { 1: { sor1hall: "Blood Bloom", sor1spells: ["Fire Bolt", "Backdraft"] } }, weapon: "Dirk", armor: "Buff Coat",
   magic: { paths: { fire: 1 }, schools: { evocation: 1 } } });
-// Tobin, a Human Scoundrel: Get Under Its Skin and Heckle, Appeal and Body, Arms first; a Dirk (Light: Dirty Fighting, Starting Mastery 5; Mastery 10 since v0.0.910, Lucas: "Make Tobin have mastery 10") and Brigandine.
+// Tobin, a Human Scoundrel: Get Under Its Skin and Heckle, Appeal and Body, Arms first; a Dirk (Light: Dirty Fighting, Starting Mastery 5; 10 at level 2: Lucas, 2026-12-31) and Brigandine.
 pc({ name: "Tobin (level 1)", token: "Tobin", skillTalent: "Look at Me", img: ART("tobin.png"), folk: "Human", folkFeature: "Quick Study", skills: { intimidation: 2, stealth: 1 }, knowledge: ["Taverns and gambling dens", "City streets"], chosen: ["appeal", "instinct"], cls: "Scoundrel", attrs: ["appeal", "body"], lead: "weapon", health: "vigor", start: "Dirty Fighting",
   level2: { sco2talent: "Footwork Lure", sco2skill: "Strong Back" },
-  picks: { 1: { sco1hall: "Get Under Its Skin", sco1react: "Heckle" } }, weapon: "Dirk", weaponMastery: 10, armor: "Almain Rivet" });
+  picks: { 1: { sco1hall: "Get Under Its Skin", sco1react: "Heckle" } }, weapon: "Dirk", armor: "Almain Rivet" });
 // Tobin (Cheap Distraction & Take the Opening): Dirk and Brigandine.
 pc({ name: "Tobin (level 1, Cheap Distraction)", token: "Tobin", skillTalent: "Look at Me", img: ART("tobin.png"), folk: "Human", folkFeature: "Quick Study", skills: { intimidation: 2, stealth: 1 }, knowledge: ["Taverns and gambling dens", "City streets"], chosen: ["appeal", "instinct"], cls: "Scoundrel", attrs: ["appeal", "body"], lead: "weapon", health: "vigor", start: "Dirty Fighting",
-  picks: { 1: { sco1hall: "Cheap Distraction", sco1react: "Take the Opening" } }, weapon: "Dirk", weaponMastery: 10, armor: "Almain Rivet" });
+  picks: { 1: { sco1hall: "Cheap Distraction", sco1react: "Take the Opening" } }, weapon: "Dirk", armor: "Almain Rivet" });
 // Playtest Party 1 (Durnik Hearthguard, Thaugrim, Tirza, Ragde — armor since v0.0.893)
 registerParty1Pcs({ pc });
 pcs.sort((a, b) => a.system.level - b.system.level);   // the level 1 ones first

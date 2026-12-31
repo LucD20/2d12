@@ -225,6 +225,8 @@ What a Path's or a School's Mastery gives is in [[Affinity]]. The rest of this s
 
 Mastery belongs to you, not to the weapon you hold: it is for a kind of weapon (a Hunting Bow, a Longsword), so a better or different Hunting Bow uses the same Mastery, and you keep it when you lose the weapon.
 
+**A character made at level 2** whose class gives a starting Mastery (5 or 10, such as the Archer's [[Weapon Training]]) starts with Mastery 10 in each weapon they choose for it. Every other weapon starts at 0.
+
 **The group follows.** Your Mastery with a weapon is never lower than **half your highest Mastery with a weapon of its [[Weapon Groups|group]]** (rounded down). When you gain Mastery with a weapon, it rises by 1 from what it is.
 
 > [!example]

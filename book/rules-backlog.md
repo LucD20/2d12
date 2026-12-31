@@ -5,6 +5,15 @@ Not found here? The finished sections (no open item, before 2026-12-06) were mov
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
 
+## THE PREMADES, CHECKED (Lucas, 2026-12-31: "Check if all the Premades are legal, including NPCs"; Foundry v0.1.81)
+
+- [x] **Mastery (Lucas: "Level 1 keep at 5, level 2 make all the ones who start with a higher mastery have mastery 10 (scoundrel, weapon master..)"):** a level 1 PC has the class's starting Mastery, so Sylwen and Tobin go from 10 to 5 (this replaces "Make Tobin have mastery 10"). A character made at level 2 has 10 where the class gives a starting Mastery, 0 elsewhere. Written in Chapter 15, Mastery.
+- [x] **A Skill Talent for Arcana (Lucas: "Lets make one for arcana"):** Not My Magic, Claude's draft from the idea on file (`skills-design.md`). Tirza has it.
+- [x] **The Orc Warrior's Either Hand (Lucas: "It doesn't take penalties from using a thrown weapon with their off-hand"):** a second Feature, at no cost: the javelin was priced with no Banes. CV 100 stays.
+- [x] **The Sunken Road (Lucas: "Your choice; whichever is best to playtest"):** one Wolf fewer, 40, Normal. The six Minions stay; at 52 it was a second Hard fight beside Fight 2.
+- [x] **Fixed on the way:** Chapter 13 named an "Awareness" skill (Perception); Raise Shield's Requirement line was missing from its card.
+- [ ] **Arcana's new name:** he asked what Claude thinks of Spellcraft or Magic. Claude: Spellcraft. Waits for his yes.
+
 ## EXHAUSTED LOWERS GRIT (Lucas, 2026-12-31; Foundry v0.1.77)
 
 - [x] **Exhausted** (Chapter 8, the glossary) lowers your full Grit and the Grit you have left by 3 times its value; Resolve stays. If that would leave no full Grit you fall Unconscious until you have some again. The Mind Save is gone. Lucas gave "-2/3 Grit"; 3 is Claude's pick, and he saw it.

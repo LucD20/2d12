@@ -107,6 +107,8 @@ export const surgeOutside = (surge, momentum, { gained = false } = {}) => { cons
 
 /* ---- Mastery (Ch. 15) and the ranks it gives (Ch. 10, Ranks) ---- */
 export const MASTERY_STEPS = [10, 20, 30, 45, 60];
+/** v0.1.81 (Lucas, 2026-12-31; book, Chapter 15, Mastery): a class's starting Mastery for a character made at this level: its own at level 1, at least 10 from level 2. */
+export const startingMasteryAt = (value, level) => { const n = Math.max(0, Math.trunc(Number(value)) || 0); return n && Number(level) >= 2 ? Math.max(10, n) : n; };
 /** Pure: the rank an opened Path or School has at this Mastery: 1, and 1 more at each step (10, 20, 30, 45, 60: rank 6). */
 export const rankOfMastery = v => 1 + MASTERY_STEPS.filter(s => (Number(v) || 0) >= s).length;
 

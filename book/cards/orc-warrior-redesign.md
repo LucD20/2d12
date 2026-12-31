@@ -216,3 +216,4 @@ It also has every Basic Action (Charge, Shove, Trip, Grab, Demoralize, Feint and
 | The Howl on three PCs and two axes | 15.7 |
 | Blood for Blood, each use | 2.9 |
 
+**Either Hand, added (2026-12-31; Lucas: "Add a feature to the orc: It doesn't take penalties from using a thrown weapon with their off-hand").** The axe is in the main hand, so by the hands rule the drawn javelin took 2 Banes. The Feature removes them. It is the orc's second Feature and costs no CV: the javelin's damage was priced as a Standard's Basic attack with no Banes. Foundry v0.1.81: `noOffhandBane` on Barbed Javelin.

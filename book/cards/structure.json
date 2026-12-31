@@ -2204,6 +2204,27 @@
   "after": [],
   "passive": false
  },
+ "Either Hand": {
+  "name": "Either Hand",
+  "ranks": null,
+  "escalation": null,
+  "frequency": null,
+  "flavor": "The axe never leaves the right hand, so the left learned to throw.",
+  "distance": null,
+  "area": null,
+  "target": null,
+  "traits": [],
+  "cost": "Passive",
+  "body": [
+   {
+    "label": "Passive",
+    "text": "The orc's [Strike] Actions with a thrown weapon don't take the off hand's Banes."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": true
+ },
  "Elemental Blast (Earth)": {
   "name": "Elemental Blast (Earth)",
   "ranks": null,
@@ -4891,6 +4912,39 @@
   "after": [],
   "passive": false
  },
+ "Not My Magic": {
+  "name": "Not My Magic",
+  "ranks": null,
+  "escalation": null,
+  "frequency": null,
+  "flavor": "Everyone saw the light. What they saw is up to you.",
+  "distance": null,
+  "area": null,
+  "target": null,
+  "traits": [],
+  "cost": "Passive",
+  "body": [
+   {
+    "label": "Passive",
+    "text": "When someone notices magic that you or an ally worked, you may make them take it for something else with an Arcana Check: a blessing, a trick of the light, another caster's spell. The DC is higher when they know magic or watched closely. You can do this once for each casting."
+   },
+   {
+    "label": "Tier 1",
+    "text": "They see through it, and now they suspect you of any magic that happens near you."
+   },
+   {
+    "label": "Tier 2",
+    "text": "They take it for what you say, until something gives them a reason to doubt."
+   },
+   {
+    "label": "Tier 3",
+    "text": "As Tier 2, and they tell it that way to others."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": true
+ },
  "Not One Step": {
   "name": "Not One Step",
   "ranks": null,
@@ -5417,6 +5471,10 @@
   ],
   "cost": "1 AP",
   "body": [
+   {
+    "label": "Requirement",
+    "text": "You are wielding a weapon with the [[Shield (property)|Shield]] property."
+   },
    {
     "label": "Effect",
     "text": "You gain a bonus to Armor Defense (Item) equal to your shield's Shield value for 1 round. It ends early if you stop wielding the shield."

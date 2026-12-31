@@ -508,7 +508,8 @@ A new one goes in t637's `KNOWN`, red on purpose, until its fix takes its line o
 - [x] **(v0.0.905: the Magic step in creation; v0.0.907: in the Choices window)** Paths and Schools, then their spells.
 - [x] **(v0.0.908: only in the Magic step, 4 spells each as the book says)** A caster picked spells twice (Lucas: "Only magic step").
 - [x] **(v0.0.909: Burning Ground added)** **Kaela knew 2 spells;** the fourth waits for one more spell of Fire 1 and Evocation 1.
-- [ ] **Tirza has no Skill Talent:** none is written for Arcana or Insight ("Not My Magic" is on file, `book/skills-design.md`).
+- [x] **(v0.1.81: Not My Magic, for Arcana)** **Tirza has no Skill Talent.** Insight still has none.
+- [ ] **Not My Magic has no painted icon** (a Foundry picture for now): on a sheet first (`foundry/icon-style.md`).
 - [ ] **Thaugrim's Combat Hallmark has nothing to choose** at level 1 since Party 1 has no Combat Talents (v0.0.909). Asked.
 
 ## LUCAS'S FIGHT 2 NOTES (2026-12-21; Party 1's armor in v0.0.893, the rest in v0.0.894, `pack-fight2-rerun`; not tried in Foundry)

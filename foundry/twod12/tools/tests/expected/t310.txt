@@ -6,7 +6,7 @@ Archer: no Escalation lists: true | sections: 1: Attribute increases, Features, 
 --- the pregens (the sheets)
 Aveline (level 1): level 1 | picks: 1: pal1hall,pal1react | Push Through, Judge, Smite, Sworn Blade, Drawing Light, Binding Light, Shield of Faith, Thwart Cut
 Durgan (level 1): level 1 | picks: 1: pal1hall,pal1react | Stone Blood, Born to the Weight, Judge, Smite, Sworn Blade, Drawing Light, Lay On Hands, Rebuke, Seizing Cut
-Sylwen (level 1): level 1 | picks: 1: arc1hall,arc1react | Light Step, Shifting Aim, Darting Blade, Steady Draw, Harrying Shot, Quick Shots, Slip Away, Circling Shot
+Sylwen (level 1): level 1 | picks: 1: arc1hall,arc1react | Light Step, Shifting Aim, Darting Blade, Steady Draw, Harrying Shot, Quick Shots, Slip Away, Gap Thrust, Circling Shot
 Kaela (level 1): level 1 | picks: 1: sor1hall,sor1spells | Never the Same Way Twice, Fireblood, Stoke, Unburnt, Blood Bloom, Fire Bolt, Burning Ground, Gap Thrust
 Kaela (level 1, Backdraft): level 1 | picks: 1: sor1hall,sor1spells | Never the Same Way Twice, Fireblood, Stoke, Unburnt, Blood Bloom, Fire Bolt, Backdraft, Gap Thrust
 Tobin (level 1): level 1 | picks: 1: sco1hall,sco1react | Quick Study, Dirty Fighting, Gang Up, Low Blow, Needling Word, Get Under Its Skin, Heckle, Gap Thrust
@@ -17,7 +17,7 @@ Tirza (level 1): level 1 | picks: 1: wit1spells | Quick Study, Hexing Stare, Lay
 Ragde (level 1): level 1 | picks: 1: kin1gates,kin1gates/mode,kin1gates/groups | Push Through, Channel Elements, Gate Spells, Elemental Blast (Earth), Living Stone, Elemental Blast (Fire), Heat Haze, Fault Line, Heat Shimmer
 Aveline (level 2): level 2 | picks: 1: pal1hall,pal1react / 2: pal2talent,pal2skill | Push Through, Judge, Smite, Sworn Blade, Drawing Light, Binding Light, Shield of Faith, Kindled Wrath, Tempest Strike, Thwart Cut
 Durgan (level 2): level 2 | picks: 1: pal1hall,pal1react / 2: pal2talent,pal2skill | Stone Blood, Born to the Weight, Judge, Smite, Sworn Blade, Drawing Light, Lay On Hands, Rebuke, Kindled Wrath, Hearthward, Seizing Cut
-Sylwen (level 2): level 2 | picks: 1: arc1hall,arc1react / 2: arc2talent,arc2skill | Light Step, Shifting Aim, Darting Blade, Steady Draw, Harrying Shot, Quick Shots, Slip Away, Thrill of the Kill, Ricochet, Circling Shot
+Sylwen (level 2): level 2 | picks: 1: arc1hall,arc1react / 2: arc2talent,arc2skill | Light Step, Shifting Aim, Darting Blade, Steady Draw, Harrying Shot, Quick Shots, Slip Away, Thrill of the Kill, Ricochet, Gap Thrust, Circling Shot
 Kaela (level 2): level 2 | picks: 1: sor1hall,sor1spells / 2: sor2talent,sor2ooc | Never the Same Way Twice, Fireblood, Stoke, Unburnt, Blood Bloom, Fire Bolt, Burning Ground, Unchecked Power, Reach Spell, Ember Hearth, Ember Hearth, Gap Thrust
 Tobin (level 2): level 2 | picks: 1: sco1hall,sco1react / 2: sco2talent,sco2skill | Quick Study, Dirty Fighting, Gang Up, Low Blow, Needling Word, Get Under Its Skin, Heckle, Swing and a Miss, Footwork Lure, Gap Thrust
 Durnik Hearthguard (level 2): level 2 | picks: 1: pal1hall,pal1react / 2: pal2talent,pal2skill | Rooted Line, Born to the Weight, Judge, Smite, Sworn Blade, Drawing Light, Lay On Hands, Shield of Faith, Kindled Wrath, Interpose, Shield Wall
