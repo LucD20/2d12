@@ -577,6 +577,7 @@ export class ActionData extends foundry.abstract.TypeDataModel {
         new SchemaField({
           ap: int(1, 0),   // 0: a 0 AP Action (only on your turn), or a 0R Reaction
           surge: int(0, 0),   // v0.0.862 (Party 1, Frays of Sleep: "2 AP · 1 Surge"): the Surge this Version spends on use (hooks.mjs effectiveSurge)
+          chooseX: bool(),   // v0.1.37 (Veiled Cast): its user chooses how much of it they pay on use, at least the number written (price.mjs xOf): the Surge, or with none the Effect it spends
           spends: new SchemaField({ uuid: str(), name: str(), amount: int(0, 0) }),   // v0.1.15: the Effect it spends on use ("3 Fury"; price.mjs)
           // a Split Action's versions ("weapon" / "power"); v0.0.409 (pack F2): any other text is an Art's Mode (its name), with its own traits,
           // Distance, Target and roll (empty: the Action's); "" for the others

@@ -10,6 +10,7 @@ import { hasNamed } from "./refs.mjs";   // v0.0.614: only the effects still the
 import { FactSet, slugOf, toSlug, toKey, testWhen, causeOf, termClass, termSubjects, parseFact, actionSlugOf } from "./facts.mjs";   // v0.0.746 (the Effect redesign, stage 2): the fact builders below
 import { TWOD12, parseSpellRanks, effectiveActionTraits, effectiveFrequency } from "./config.mjs";
 import { BASIC_ACTIONS } from "./basic-data.mjs";
+import { circleOf } from "./magic.mjs";   // v0.1.37: action:circle
 import { turnAt } from "./places.mjs";   // v0.1.21: the turn, whatever its index in the order now
 
 const F = "twod12";
@@ -142,11 +143,12 @@ export function effectOriginActor(e) {
 export const causeFlagOf = e => { const c = flagOf(e, "cause"); return c && typeof c === "object" ? c : {}; };
 /**
  * The names a rule's formula reads (formula.mjs resolve's scope). actor: the bearer (@target., @self. and bare names); origin: the creature that gave
- * it (default: the effect's origin, else the bearer); value: @value (default: the effect's value); cause: @cause.k (default: the effect's cause).
+ * it (default: the effect's origin, else the bearer); value: @value (default: the effect's value); cause: @cause.k (default: the effect's cause);
+ * circle: @circle, how high a Circle this spell can Counter (v0.1.37: a Reaction's trigger alone; counter.mjs).
  */
-export function formulaScope({ actor = null, effect = null, origin, value, cause } = {}) {
+export function formulaScope({ actor = null, effect = null, origin, value, cause, circle } = {}) {
   const me = valuesOf(actor), o = origin === undefined ? (effectOriginActor(effect) ?? actor) : (origin ?? actor);
-  return { self: me, target: me, origin: o === actor ? me : valuesOf(o), value: value ?? (effect ? effectValue(effect) : 1), cause: cause ?? causeFlagOf(effect), has: name => hasNamed(actor, name) };
+  return { self: me, target: me, origin: o === actor ? me : valuesOf(o), value: value ?? (effect ? effectValue(effect) : 1), circle, cause: cause ?? causeFlagOf(effect), has: name => hasNamed(actor, name) };
 }
 /** The number a rule's formula gives (formulaScope's names), rounded toward 0; `fallback` when the formula can't be read. */
 export function numberOf(formula, { round = "trunc", fallback = 0, ...names } = {}) {
@@ -678,7 +680,7 @@ export function eventOf(traits, { basicKey = "", name = "", from = null, fromRan
   const atr = new Set(), props = new Set(), attributes = new Set();
   let nm = basicKey ? toSlug("name", basicKey) : name ? slugOf(name) : "", skill = "", weaponId = "";
   const ids = new Set();
-  let via = "";
+  let via = "", circle = ranks ? circleOf(ranks) || null : null;   // v0.1.37: from what it writes, or the mark its roll carries (spellMarks); unknown when nobody says it
   for (const k of set) {
     const s = String(k);
     if (s.startsWith("__name:")) { if (!nm) nm = slugOf(s.slice(7)); continue; }
@@ -687,6 +689,7 @@ export function eventOf(traits, { basicKey = "", name = "", from = null, fromRan
     if (s === "__twohanded") { props.add("two-handed"); continue; }
     if (s.startsWith("__prop:")) { props.add(toSlug("property", s.slice(7))); continue; }   // v0.1.3: weaponMarks
     if (s.startsWith("__weapon:")) { weaponId = s.slice(9); continue; }
+    if (s.startsWith("__circle:")) { circle ??= Number(s.slice(9)) || null; continue; }
     if (s.startsWith("__via:")) { via = slugOf(s.slice(6)); continue; }   // v0.0.877 (E11): the Action whose card it was used from (action:via)
     if (s.startsWith("__id:")) { ids.add(s.slice(5)); continue; }   // v0.0.874: the item used and the Talent that gives it (action:chosen:host)   // v0.0.856: the weapon the roll is made with (weapon:is:host)
     if (s.startsWith("__")) continue;
@@ -698,7 +701,7 @@ export function eventOf(traits, { basicKey = "", name = "", from = null, fromRan
   addImpliedSpellTraits(atr);
   const am = extractSpellMeta(set, ranks, paths, schools);
   const said = b => (b === null || b === undefined ? null : !!b);   // v0.1.3 (C4): what the reader doesn't say is unknown (null), never "no"
-  const action = isAction ? { traits: atr, paths: am.paths, schools: am.schools, name: nm, ap, paid, frequency: freq === null || freq === undefined ? null : freq ? toSlug("frequency", freq) : "", reaction: said(reaction), withRelease: said(released), targets: targets ? new Set(listOf(targets)) : null, tier, movedUser: said(moved), overcast: said(overcast), damagedEnemies, affectedEnemies, ids, via: via || (ids.size ? "" : null) } : null;   // v0.0.788: moved (action:moved-user), given at U2
+  const action = isAction ? { traits: atr, paths: am.paths, schools: am.schools, circle, name: nm, ap, paid, frequency: freq === null || freq === undefined ? null : freq ? toSlug("frequency", freq) : "", reaction: said(reaction), withRelease: said(released), targets: targets ? new Set(listOf(targets)) : null, tier, movedUser: said(moved), overcast: said(overcast), damagedEnemies, affectedEnemies, ids, via: via || (ids.size ? "" : null) } : null;   // v0.0.788: moved (action:moved-user), given at U2
   const weapon = isAction && !chip && (set.has("weapon") || props.size || weaponId) ? { properties: props, id: weaponId } : null;
   const roll = use ? null : { save, check, attributes, skill, critical: said(crit) };
   let source = null;
@@ -759,6 +762,7 @@ export function useFacts(actor, traits, opts = {}) {
  *
  * THE CONTRACT. Each fact is what `o` gives, else what the item says, else unknown:
  *   traits, weapon properties  o.traits (a use's or a roll's set, its marks included), else the item's
+ *   circle                     o.ranks, else the item's, or the set's `__circle:` mark; 1 for a spell that writes no number
  *   path, school               o.ranks, else the item's, and the set's `__path:` / `__school:` marks
  *   name                       o.basicKey or o.name, else the item's (actionSlugOf)
  *   ap (printed)               o.ap, else o.version's, else the item's when it has one Version; several and none said: unknown
@@ -783,7 +787,7 @@ export function useFactsOf(actor, item, o = {}) {
   const a = facts.get("action"), w = facts.get("weapon");
   if (!a) return facts;   // a Save or a Check that names no Action
   // what the two builders can't tell from an empty set or name: nobody said it
-  const action = { ...a, name: a.name || null, ...(traits === null ? { traits: null, paths: null, schools: null } : {}) };
+  const action = { ...a, name: a.name || null, circle: a.circle ?? (item && (a.traits.has("spell") || a.traits.has("magical")) ? 1 : null), ...(traits === null ? { traits: null, paths: null, schools: null } : {}) };
   const unsaid = o.weapon === undefined && !w?.id && (traits === null || a.traits.has("weapon"));
   return facts.with({ action, ...(unsaid ? { weapon: { properties: new Set(), id: "", ...w, unsaid: true } } : {}) });
 }

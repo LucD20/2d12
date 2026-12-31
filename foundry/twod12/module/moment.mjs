@@ -16,6 +16,7 @@ import { cantMoveWhy } from "./setup.mjs";
 import { reachWhy } from "./traitreach.mjs";
 import { hasCore } from "./rulequery.mjs";
 import { spendCant } from "./price.mjs";
+import { counterReach } from "./counter.mjs";   // v0.1.37: @circle
 import { threatProfile } from "./flanking.mjs";   // v0.0.303: "a creature you threaten" (Opportunity Attack)
 import { isFaded } from "./usage.mjs";
 import { answererFor } from "./healwin.mjs";
@@ -467,7 +468,7 @@ export async function collectTriggered(ev) {
         const user = party(e.user), targets = e.targets.map(party).filter(Boolean).sort((x, y) => (x.distance ?? 99) - (y.distance ?? 99));
         const userTok = e.user?.token ?? null;
         const rel = { "user:hears:self": () => (userTok && SN?.hears ? !!SN.hears(userTok, tk) : null) };
-        const mf = RQ.momentFacts(e.moment, { self: actor, user, targets, action: e.action, weapon: e.weapon, source: e.source, damage: e.damage, applied: e.applied, rel, formula: raw => RQ.numberOf(raw, { actor }) });
+        const mf = RQ.momentFacts(e.moment, { self: actor, user, targets, action: e.action, weapon: e.weapon, source: e.source, damage: e.damage, applied: e.applied, rel, formula: raw => RQ.numberOf(raw, { actor, fallback: null, ...(String(raw).includes("@circle") ? { circle: counterReach(actor, item).top } : {}) }) });
         const hurt = t => ({ "self:damaged:target": () => damagedLately(actor, t.actor) });
         const res = RQ.triggerTest(when, mf, { rel: hurt });
         if (res.answer !== "holds") { misses.push({ actor, item, why: res.miss?.words ?? res.answer }); continue; }
@@ -658,6 +659,7 @@ function rowState(r, i, ev) {
     targetUuid: r.target.token?.document?.uuid ?? r.target.actor.uuid, targetActorUuid: r.target.actor?.uuid ?? "", targetName: fightName(r.target), targetImg: tf.img ?? "", targetDisp: tf.disp ?? 0,
     turn: turnIndex(globalThis.game?.combat?.turns, f.uuid ?? r.token?.document?.uuid, r.actor.uuid),   // v0.0.638: the turn order
     heldTargets: ev.heldTargets ?? [],   // v0.0.684 (E7): the held Action's targets ({ uuid, actorUuid, name }), for the Reaction's vs:held chip
+    held: (r.ev ?? ev).action?.dc ? { dc: (r.ev ?? ev).action.dc, circle: (r.ev ?? ev).action.circle ?? null, name: (r.ev ?? ev).action.item?.name ?? "" } : null,   // v0.1.37: the held Action's own DC and Circle, for a Reaction that rolls against it
     answerer: answererFor(r.actor)?.id ?? game.user.id, state: "wait", order: 0, result: "", color: "", out: null
   };
   if (!ev.each) return row;
@@ -823,7 +825,7 @@ async function resolveStack(L) {
     const who = game.users.get(r.answerer)?.active ? r.answerer : (answererFor(fromUuidSync(r.actorUuid))?.id ?? game.user.id);
     // v0.0.428 (the audit: a Snap Shot rolled before Move back was Doomed by the mover itself): "would enter a square adjacent to you" is answered
     // before the mover enters, so the mover doesn't Engage the reactor for that roll
-    const data = { actorUuid: r.actorUuid, itemId: r.itemId, targetUuid: r.targetUuid, targetName: r.targetName, sourceUuid: r.sourceUuid ?? "", notEngagedBy: r.moment === "entering" ? r.targetUuid : "", heldTargets: r.heldTargets ?? [] };
+    const data = { actorUuid: r.actorUuid, itemId: r.itemId, targetUuid: r.targetUuid, targetName: r.targetName, sourceUuid: r.sourceUuid ?? "", notEngagedBy: r.moment === "entering" ? r.targetUuid : "", heldTargets: r.heldTargets ?? [], held: r.held ?? null };
     // v0.0.275 (the book, Chapter 2): the triggering creature dropped before this one resolved: its Reaction is spent (the AP lost), nothing is rolled
     // v0.0.637 (Fable's reading of the stack, 2026-12-03): not when the moment is about a creature that went Down on purpose (base.keepDown: the mark
     // fell, Judge's 0R; a Dying Flare with no attacker): its "triggering creature" is the fallen one, and the Reaction was spent with nothing asked
@@ -1037,7 +1039,7 @@ export function registerLateResults() {
 /** v0.0.887: a Feature that goes off by itself (isAutoFeature): used on its owner's client (the GM's for an NPC), with no question. */
 async function runAuto(r, ev) {
   const st = rowState(r, 0, ev), who = game.users.get(st.answerer)?.active ? st.answerer : (answererFor(r.actor)?.id ?? game.user.id);
-  const data = { actorUuid: st.actorUuid, itemId: st.itemId, targetUuid: st.targetUuid, targetName: st.targetName, sourceUuid: st.sourceUuid, notEngagedBy: "", heldTargets: st.heldTargets, byItself: true };
+  const data = { actorUuid: st.actorUuid, itemId: st.itemId, targetUuid: st.targetUuid, targetName: st.targetName, sourceUuid: st.sourceUuid, notEngagedBy: "", heldTargets: st.heldTargets, held: st.held ?? null, byItself: true };
   try { return who === game.user.id ? await runHere(data) : await runRemote(who, data); } catch (e) { console.warn("twod12 | a Feature that goes off by itself", e); return { ok: false }; }
 }
 function runRemote(userId, data) {
@@ -1105,7 +1107,7 @@ export async function runHere(data) {
   let ok = false;
   try {
     const { useAction } = await import("./actions.mjs");
-    ok = (await useAction(actor, item, { triggerUuid: data.sourceUuid || "", notEngagedBy: data.notEngagedBy || "", heldTargets: data.heldTargets ?? [], ...(selfRx && item.system.reactsTo === "target" ? { onSelf: true } : {}), ...(data.byItself ? { skipDialog: true, byItself: true } : {}), ...(rxUse ? { asReaction: true, free: ap0 === 0, ap: ap0 } : {}) })) === true;
+    ok = (await useAction(actor, item, { triggerUuid: data.sourceUuid || "", notEngagedBy: data.notEngagedBy || "", heldTargets: data.heldTargets ?? [], held: data.held ?? null, ...(selfRx && item.system.reactsTo === "target" ? { onSelf: true } : {}), ...(data.byItself ? { skipDialog: true, byItself: true } : {}), ...(rxUse ? { asReaction: true, free: ap0 === 0, ap: ap0 } : {}) })) === true;
     if (ok) {
       const card = game.messages.contents.slice(-8).reverse().find(m => !before.has(m.id) && m.getFlag?.(F, "grantCard")?.actorUuid === actor.uuid);   // the card this use just posted
       const g = card?.getFlag(F, "grantCard")?.effects?.[0];
@@ -1736,7 +1738,8 @@ export function strikeMoment(actor, targets, { tiers = {}, crits = {}, name = ""
 }
 /** v0.0.684 (E7, Heckle): an Action would be used (actions.mjs useAction, its AP paid, before its roll): the Interrupts of the moment actionUse
  *  (Heckle; v0.0.748 Shield Wall: a [Strike] against an ally), held until answered. heldTargets: its targets ({ uuid, actorUuid, name }), carried
- *  to the Reaction's use; use: what this use is (rulequery.mjs momentFacts: { version, traits, ap, paid, moved, weapon }), the rest from the item.
+ *  to the Reaction's use; use: what this use is (rulequery.mjs momentFacts: { version, traits, ap, paid, moved, weapon }), the rest from the item;
+ *  v0.1.37: dc (its Action DC) and circle go to the Reaction's use (rowState held).
  *  Resolves to openMoment's result ({ used: [] } with none). */
 export async function useMoment(actor, item, { heldTargets = [], use = {} } = {}) {
   const user = party(actor);

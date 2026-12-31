@@ -91,7 +91,7 @@ const base = { targets: "One creature", vs: "armor", distance: "6" };
 /** The Actions of the user: a Fire spell (2 AP, or 3), a Light weapon's Strike with Body (1 AP). */
 const acts = (s, n) => {
   const u = s.me; for (const w of u.itemTypes.weapon) w.system.wielded = false;
-  const spell = H.own(u, "action", "HB Act", { ...base, traits: ["power", "ranged", "spell"], ranks: "Fire 1 • Evocation 1", frequency: "round", versions: V(n || 1, dmg("4", "Fi")) });
+  const spell = H.own(u, "action", "HB Act", { ...base, traits: ["power", "ranged", "spell"], ranks: `Fire ${s.w?.far ? 1 : n || 1} • Evocation 1`, frequency: "round", versions: V(n || 1, dmg("4", "Fi")) });
   const dirk = H.own(u, "weapon", "HB Dirk", { ...structuredClone(K.item("Dirk", "weapons").system), wielded: true });
   const cut = H.own(u, "action", "HB Cut", { ...base, traits: ["body", "melee", "strike", "weapon"], distance: "Weapon", frequency: "atwill", versions: V(1, dmg("4", "Pi")) });
   const step = H.own(u, "action", "HB Step", { ...base, targets: "You", vs: "", distance: "", traits: ["move"], frequency: "atwill", versions: [{ ap: 2, noTiers: true, effects: "x" }] });
@@ -117,6 +117,8 @@ const setOf = m => new Set(m.flags.twod12.action.igTraits), at = (s, m) => ({ ta
 const them = { bearer: "foe" };
 cell("rolls: Boons", roll({ boonsAndBanes: { boons: 1 } }, "theirs"), W3(rolled(boonsOf, (s, n) => [saveOf(s.me, n), checkOf(s.me, n)])));
 cell("rolls against them: Boons", roll({ boonsAndBanes: { boons: 1 } }, "againstThem"), W3(rolled(boonsOf, (s, n) => [checkOf(s.me, n, [s.bearer])]), them));
+// the Saves against its own [Save] Action (v0.1.37): asked once, as the Action is used
+cell("rolls: Saves against their Actions", roll({ boonsAndBanes: { banes: 1 } }, "savesAgainstThem"), W3((s, n) => { const a = acts(s, n); return (n ? [a.spell, a.via, a.step] : [a.cut, a.parry]).map(it => { const src = RS.rollSource(s.me.system, it.system); return nums(E.savesAgainst(s.me, RS.rollTraits([...it.system.traits, ...Q.itemIdMarks(it)], src, X.actionSlugOf(it)), { ap: n || 1, targets: [s.own ? s.me : s.foe] }).map(m => m.name)); }); }));
 cell("rolls: Empowered", roll({ empowered: { amount: 1 } }, "theirs"), W3(rolled((m, s) => nums(E.damageSteps(s.me, setOf(m), s.aimed, { targets: [s.aimed], ap: m.flags.twod12.action.ap }).empowered.map(x => x.name)))));
 cell("rolls: extra damage", roll({ extraDamage: [{ dice: "1", pool: "B", tiers: [1, 2, 3] }] }, "theirs"), W3(rolled(m => nums((m.flags.twod12.action.bonuses ?? []).map(b => b.effect)))));
 cell("rolls against them: extra damage", roll({ extraDamage: [{ dice: "1", pool: "B", tiers: [1, 2, 3] }] }, "againstThem"), W3(rolled(m => nums((m.flags.twod12.action.bonuses ?? []).map(b => b.effect))), them));
@@ -233,7 +235,7 @@ const OPENS = {
   turnStart: ["trigger", s => [{ user: P(s.foe) }, { user: P(s.third) }]], encounterStart: ["", () => []]
 };
 const pairs = s => [[P(s.foe), P(s.me)], [P(s.foe), P(s.third)], [P(s.third), P(s.foe)]];
-const rollEv = (s, n) => { const f = s.foe, u = s.third, mk = who => { const it = H.own(who, "action", n ? "HB Act" : "HB Cut", { ...base, traits: n ? ["power", "ranged", "spell"] : ["body", "melee", "strike", "weapon"], ranks: n ? "Fire 1 • Evocation 1" : "", frequency: n ? "round" : "atwill", versions: V(n || 1, dmg("4", "Fi")) }), v = n ? SV.viaView(it, "HB Card") : it, dirk = H.own(who, "weapon", "HB Dirk", { ...structuredClone(K.item("Dirk", "weapons").system), wielded: true });
+const rollEv = (s, n) => { const f = s.foe, u = s.third, mk = who => { const it = H.own(who, "action", n ? "HB Act" : "HB Cut", { ...base, traits: n ? ["power", "ranged", "spell"] : ["body", "melee", "strike", "weapon"], ranks: n ? `Fire ${s.w?.far ? 1 : n} • Evocation 1` : "", frequency: n ? "round" : "atwill", versions: V(n || 1, dmg("4", "Fi")) }), v = n ? SV.viaView(it, "HB Card") : it, dirk = H.own(who, "weapon", "HB Dirk", { ...structuredClone(K.item("Dirk", "weapons").system), wielded: true });
   const src = RS.rollSource(who.system, it.system); return { item: v, traits: RS.rollTraits(it.system.traits, src, X.actionSlugOf(it)), version: it.system.versions[0], ap: n || 1, paid: n || 1, moved: n > 0, released: n > 0, overcast: n > 0, weapon: n ? null : dirk, name: X.actionSlugOf(it) }; };
   const party1 = (a, t) => ({ ...P(a), tier: t, crit: n === 3 }), t = n || 1;
   return [[f, [s.me]], [f, [s.me, s.third]], [u, [s.foe, s.me]], [f, [s.third]], [u, [s.foe]]].map(([who, l]) => { const a = mk(who); return { user: P(who), targets: l.map(x => party1(x, t)), action: a, weapon: a.weapon }; }); };

@@ -5,13 +5,14 @@ import { tokenPic } from "./tokenpic.mjs";   // v0.0.956: a token's picture at i
 import { apLessOf } from "./hooks.mjs";
 import { areaWords } from "./linearea.mjs";
 import { TWOD12, traitGroupOf, orderTraits, effectiveFrequency, FREQ_COLORS, distanceText, vsText, doomStatus, highlightText, weaponSubtypes } from "./config.mjs";
-import { modifierList, theirSideOfSave, ONE_TARGET_SYN } from "./effects.mjs";
+import { modifierList, savesAgainst, theirSideOfSave, ONE_TARGET_SYN } from "./effects.mjs";
 import { bonusesNotNow, guardIgnoredBy } from "./bonus.mjs";
 import { isFaded } from "./usage.mjs";
 import { combatantOf, getAP, getRAP } from "./combat.mjs";
 import { applyTalentMods } from "./preview.mjs";
 import { esc } from "./util.mjs";
-import { saveDcOf, spellMarks } from "./rollsource.mjs";
+import { saveDcOf, spellMarks, rollTraits } from "./rollsource.mjs";
+import { actionSlugOf } from "./facts.mjs";
 import { cleanLabel, versionButtons } from "./cardview.mjs";
 import { spendCant, priceTail } from "./price.mjs";
 import { versionCardLines } from "./cardlines.mjs";   // Pack CARD-ONE step 3
@@ -20,7 +21,7 @@ import { mapGate, inEncounter, escalationOf } from "./escalation.mjs";   // v0.0
 import { actorMagicRanks, formatSpellRanks, isSpellAction, overcastOfAction, parseSpellRanksFull, spellEligibility, classMagicPlan } from "./magic.mjs";
 import { plainEnrichers } from "./sheetmodel.mjs";
 import { stretchCap } from "./roundrules.mjs";
-import { overcastRanks } from "./rulequery.mjs";   // v0.0.939
+import { overcastRanks, itemIdMarks } from "./rulequery.mjs";   // v0.0.939
 /** v0.0.945 (Lucas: Blood Bloom's stretch showed "@Condition[bleed"): a spell's Overcast with each text's buttons drawn (html), and what it gives its Tiers drawn (givesHtml). */
 async function drawnOvercast(item) {
   const ov = overcastOfAction(item), TE = foundry.applications?.ux?.TextEditor?.implementation;
@@ -207,11 +208,12 @@ export async function rollDialogInput(c) {
       const I = await import("./inline.mjs"), attr = it.vs && it.vs !== "roll" ? it.vs : "body";
       const toks = c.multi ? (c.perT ?? []).map(p => ({ uuid: p.actorUuid, tk: p.token })) : c.targetToken?.actor ? [{ uuid: c.targetToken.actor.uuid, tk: c.targetToken }] : [];
       const ex = I.saveAreaIds(toks.map(x => ({ uuid: x.tk?.document?.uuid ?? x.tk?.uuid })), actor.uuid), point = c.areaOutcome?.point ?? null;
+      const userGives = savesAgainst(actor, rollTraits([...c.useTraits, ...itemIdMarks(item)], c.src, actionSlugOf(item)), { ap: c.versions?.[0]?.ap ?? null, targets: toks.map(x => x.tk?.actor).filter(Boolean) });   // v0.1.37; the first Version's AP: this list is one for every Version (the Save card reads the AP paid)
       saveTargets = {};
       for (const { uuid, tk } of toks) {
         const doc = tk?.document ?? tk, ta = doc?.actor;
         if (!ta) continue;
-        const row = I.saveRowFor(doc, point, ex, { actionTraits: [...(it.traits ?? []), ...spellMarks(it.ranks)], user: actor, fromYou: !it.area && !!it.traits?.has?.("ranged") }), m = I.saveStartMods(ta, { attr, traits: [] }, row, new Set([...c.useTraits, ...spellMarks(it.ranks)]));
+        const row = I.saveRowFor(doc, point, ex, { actionTraits: [...(it.traits ?? []), ...spellMarks(it.ranks)], user: actor, fromYou: !it.area && !!it.traits?.has?.("ranged"), userGives }), m = I.saveStartMods(ta, { attr, traits: [] }, row, new Set([...c.useTraits, ...spellMarks(it.ranks)]));
         saveTargets[uuid] = { attr: TWOD12.attributes[attr] ?? attr, mod: Number(ta.system?.attributes?.[attr]) || 0,
           mods: [...m.fx, ...m.extra].filter(x => x.match !== false && (x.boons || x.banes || x.favored || x.doomed)).map(x => ({ id: x.id, name: x.name, boons: Number(x.boons) || 0, banes: Number(x.banes) || 0, favored: !!x.favored, doomed: !!x.doomed, bb: x.bb ?? "", match: x.match !== false, why: x.naWhy || x.predicate || "", text: x.text ?? "" })) };
       }

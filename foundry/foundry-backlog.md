@@ -14,7 +14,7 @@ Foundry card parser / data-model items deferred from `pack-zenith`:
 - [ ] **`overreach`:** parse and render `overreach` (`cost` + `text`) on spell cards, and apply its unreduced Nonlethal Resolve cost after resolution.
 - [ ] (list below, 8) **Repeatable Overcast stretches (`"each": true`):** allow buying an Overcast stretch marked `"each": true` more than once per casting (Twin Sigils, Veil Wall).
 - [ ] (list below, 8) **`Hoarfrost` parenthetical damage:** parse conditional alternate damage lines (`[V] 1d4! Co (or [V] 1d6! Co).`) in `cardgen.mjs` / `load.mjs`.
-- [ ] (list below, 8) **`Eclipse` (was Spell Snag) `Action DC`:** support `Power vs. Action DC` as a roll target in `cardgen.mjs` / roll resolution.
+- [x] **(v0.1.37: `opts.held`, `counter.mjs`; n1043)** (list below, 8) **`Eclipse` (was Spell Snag) `Action DC`:** support `Power vs. Action DC` as a roll target in `cardgen.mjs` / roll resolution.
 
 ## LEVEL 2: WHAT FOUNDRY MUST FOLLOW (2026-12-30, `pack-level2-review`)
 
@@ -39,10 +39,10 @@ The book is done (`book/rules-backlog.md`, LEVEL 2). The source list: `book/leve
 - [x] **(v0.1.36: `@Use[...|mod:no]`)** **4. A Basic Attack without [Mod]** from a button: Opportunity Attack.
 - [ ] **Opportunity Attack's "[Melee]"** isn't enforced: its button also offers a [Ranged] Basic Attack.
 - [x] **(v0.1.36)** **5. "Damaged since the start of your most recent turn":** Thrill of the Kill.
-- [ ] **A negative effect from one of your own Actions with a trait** (v0.1.37, Feed on Misery): no condition says whose Action gave it. The Effect's cause already keeps it, as Hold the Hex reads it. Waits for Lucas's yes.
-- [ ] **6. X Surge** chosen on use, with the Circle it covers: Veiled Cast.
+- [ ] **A negative effect from one of your own Actions with a trait** (v0.1.38, Feed on Misery): no condition says whose Action gave it. The Effect's cause already keeps it, as Hold the Hex reads it. Waits for Lucas's yes.
+- [x] **(v0.1.37: `chooseX`, `action:circle`, `savesAgainstThem`; n1043)** **6. X Surge** chosen on use, with the Circle it covers: Veiled Cast.
 - [ ] **7. Walls:** placing, breaking, Passable (Rime Barrier, Veil Wall, Sundering Blow).
-- [ ] **8. Smaller ones:** a stretch bought more than once (`each`), a [Chain] of Attacks (Arc Lightning), Eclipse's roll against the held Action's DC, Hoarfrost's two damages, the Overreach switch, halved Guard and healing (Hollow Siphon). Built in v0.1.36: the Metal Tag, Weapon Infusion's [Ranged], Heat Shimmer on Stand.
+- [ ] **8. Smaller ones:** a stretch bought more than once (`each`), a [Chain] of Attacks (Arc Lightning), Eclipse's disruption and cancelled stretches, Heighten itself (its Surge is by hand), Hoarfrost's two damages, the Overreach switch, halved Guard and healing (Hollow Siphon). Built in v0.1.37: Eclipse's DC and its Counter test. Built in v0.1.36: the Metal Tag, Weapon Infusion's [Ranged], Heat Shimmer on Stand.
 - [ ] **Weapon Infusion (Thrown) on an Action whose Distance is Reach:** nothing is asked, so it keeps Reach and [Melee] (by hand). Only a Distance in squares is offered the other one.
 - [ ] **Smite's dice** (the audit of the Effects options, 2026-12-30): the most it can have (4) and how they grow are written in the code (`judge.mjs smiteDice`, `diceRule`), not on the card.
 - [x] **(v0.1.36)** **A Tier 2 copy over a Tier 1 copy** (older than v0.1.35): when both would end at the same time, the newer one stays, so Frays of Sleep loses its Bane. The stronger one should stay (Anointed in Ash is fine: checked).

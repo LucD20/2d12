@@ -54,7 +54,7 @@ export const PART_NEW = {
   originSustains: () => ({ ap: 1 }),
   someoneEndsIt: () => ({ who: "origin", ap: 1 }), originPlacesAgain: () => true
 };
-const theirs = r => r.whoseRolls !== "againstThem";
+const theirs = r => (r.whoseRolls ?? "theirs") === "theirs", notSaves = r => r.whoseRolls !== "savesAgainstThem";
 const amountW = a => R.formulaWords(String(a ?? ""));
 const STAT_W = { material: "Material worn (Natural Armor)", coverGiven: "Cover given (in the way)", sizeRank: "Size Rank (for Requirements)", surgeStart: "Starting Surge", overcastRank: "Affinity for Overcast", defense: "Defense", speed: "Speed", guard: "Guard", rally: "Rally Points", attributes: "Attributes", frequencyUses: "Frequency uses", resistance: "Resistance", weakness: "Weakness", immunity: "Immunity" };
 const DEF_W = { every: "every Defense", armor: "Armor Defense", ward: "Ward Defense", body: "the Body Defense", mind: "the Mind Defense", appeal: "the Appeal Defense", instinct: "the Instinct Defense", steadiness: "Steadiness" };
@@ -74,18 +74,18 @@ const LIMIT_W = { blocksActions: "blocks the Actions its “if” lines name", c
 
 export const TYPE_LINES = {
   rolls: [
-    L("whoseRolls", "on", "Whose rolls", { pre: true, head: true, words: r => (theirs(r) ? "the Rolls they make" : "Rolls made against them") }),
+    L("whoseRolls", "on", "Whose rolls", { pre: true, head: true, words: r => (theirs(r) ? "the Rolls they make" : notSaves(r) ? "Rolls made against them" : "Saves against their Actions") }),
     L("boonsAndBanes", "does", "Boons and Banes", { words: r => R.partSummary(r, "boonsAndBanes") }),
     L("empowered", "does", "Empowered", { applies: theirs, words: r => R.partSummary(r, "empowered") }),
     L("ignores", "does", "Ignores Cover, range or Engaged", { applies: theirs, words: r => `ignores ${R.partSummary(r, "ignores")}` }),
     L("ignoresGuard", "does", "Ignores Guard", { applies: theirs, words: r => (r.ignoresGuard === "all" ? "ignores all Guard" : `ignores ${r.ignoresGuard ?? "…"} Guard`) }),   // v0.0.852 (M4)
     L("raisesOwnCover", "does", "Raises their own Cover", { applies: theirs, words: () => "raises their own Cover by one level, up to High" }),
     L("flanksWithAnyAlly", "does", "Flanks with any ally", { applies: theirs, words: () => "flanks with any ally who threatens the target" }),
-    L("extraDamage", "adds", "Extra damage", { words: r => R.partSummary(r, "extraDamage") }),
+    L("extraDamage", "adds", "Extra damage", { applies: r => notSaves(r) || r.extraDamage, words: r => R.partSummary(r, "extraDamage") }),
     L("lessDamage", "does", "Less damage", { applies: theirs, words: r => R.partSummary(r, "lessDamage") }),   // v0.0.864 (E6)
-    L("showsNote", "shows", "Shows a note", { words: r => `the note “${r.showsNote?.title || "…"}”` }),
-    L("oncePer", "limit", "Once a round", { applies: r => !r.nextRollOnly || r.oncePer, words: () => "once a round" }),
-    L("nextRollOnly", "limit", "On the next roll only", { applies: r => !r.oncePer || r.nextRollOnly, words: () => "on the next roll only, then it is spent" })
+    L("showsNote", "shows", "Shows a note", { applies: r => notSaves(r) || r.showsNote, words: r => `the note “${r.showsNote?.title || "…"}”` }),
+    L("oncePer", "limit", "Once a round", { applies: r => (notSaves(r) && !r.nextRollOnly) || r.oncePer, words: () => "once a round" }),
+    L("nextRollOnly", "limit", "On the next roll only", { applies: r => (notSaves(r) && !r.oncePer) || r.nextRollOnly, words: () => "on the next roll only, then it is spent" })
   ],
   stats: [
     L("stat", "changes", "What changes", { pre: true, head: true, words: r => STAT_W[r.stat] ?? r.stat }),

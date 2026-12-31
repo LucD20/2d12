@@ -6,7 +6,7 @@
 //   - the three-answer test (holds, fails, unknown) with its miss (the term, its class, its words), over a FactSet built by one point.
 import { TWOD12 } from "./config.mjs";
 import { BASIC_ACTIONS } from "./basic-data.mjs";
-import { numberWords, formulaIssue, cantRead } from "./formula.mjs";
+import { numberWords, formulaIssue, cantRead, TERM_NAMES } from "./formula.mjs";
 
 /* ------------------------------------------------------------------ slugs */
 /** The slug of a name: lowercase, every run of other characters one "-" ("Two-handed" -> "two-handed", "Break Free" -> "break-free"). */
@@ -103,6 +103,8 @@ const a = w => (/^[AEIOU]/i.test(w) ? "an" : "a");
 const inWords = n => /[a-z]/i.test(n);
 /** "3 AP or more", "3 AP"; its not: "less than 3 AP" (an exact number's not is the family's to say). */
 const cmpW = (op, n, unit, yes = true) => (yes ? `${n}${unit}${op === "atLeast" ? " or more" : op === "atMost" ? " or less" : ""}` : `${op === "atLeast" ? "less" : "more"} than ${n}${unit}`);
+/** "of Circle 2 or lower", "of Circle 3", "whose Circle is the value or lower". */
+const circleW = (op, n) => (op === "atMost" && /^what this spell can Counter/.test(n) ? "whose Circle this spell can Counter" : (inWords(n) ? "whose Circle is " : "of Circle ") + `${n}${op === "atLeast" ? " or higher" : op === "atMost" ? " or lower" : ""}`);
 /** "Tier 2 or higher", "Tier 3", "Tier 1": there are three. */
 const tierW = (op, n) => `Tier ${n}${op === "atLeast" && !(Number(n) >= 3) ? " or higher" : op === "atMost" && !(Number(n) <= 1) ? " or lower" : ""}`;
 /** A distance from them: "adjacent to them", "within 3 squares", "5 or more squares away", "within their Reach"; its not. */
@@ -196,6 +198,8 @@ fam("action", "path", { values: "path", points: ["R1", "R2", "U1", "U2"], marks:
 fam("action", "school", { values: "school", points: ["R1", "R2", "U1", "U2"], marks: "S", words: W(v => `with ${/^[aeiou]/.test(v) ? "an" : "a"} ${slugLabel("school", v)} spell`, v => `, not ${slugLabel("school", v)}`) });
 fam("action", "name", { values: "open", points: ["R1", "R2", "U1", "U2"], marks: "S W", words: W(v => `their ${slugLabel("name", v)}`, v => `any Action but ${slugLabel("name", v)}`) });
 fam("action", "ap", { type: "number", points: ["R1", "R2", "U1", "U2"], marks: "W", words: W((op, n) => `of ${cmpW(op, n, " AP")}`, (op, n) => (op === "equals" ? `not of ${n} AP` : `of ${cmpW(op, n, " AP", false)}`)) });
+// v0.1.37 (Veiled Cast, every Counter): a spell's Circle (book, Chapter 10), the higher of its Path and School numbers (magic.mjs circleOf); 1 for a spell that writes none and for magic that isn't a spell; unknown for anything else
+fam("action", "circle", { type: "number", points: ["R1", "R2", "U1", "U2"], marks: "S W", words: W((op, n) => circleW(op, n), (op, n) => `not ${circleW(op, n)}`) });
 fam("action", "paid", { type: "number", points: ["U2"], marks: "S", words: W((op, n) => `that costs ${cmpW(op, n, " AP")}`, (op, n) => (op === "equals" ? `that doesn't cost ${n} AP` : `that costs ${cmpW(op, n, " AP", false)}`)) });
 fam("action", "frequency", { values: "frequency", points: ["U1", "U2"], marks: "S R", words: W(v => `${/^[aeiou]/.test(v) ? "an" : "a"} ${slugLabel("frequency", v)} Action`, v => `not ${/^[aeiou]/.test(v) ? "an" : "a"} ${slugLabel("frequency", v)} Action`) });
 fam("action", "reaction", { points: ["U1", "U2"], marks: "S R", words: W(() => "a Reaction", () => "that isn't a Reaction") });
@@ -268,7 +272,7 @@ const MENU = {
   "user:bloodied": "made by a Bloodied creature", "user:strained": "made by a Strained creature", "user:condition": "made by a creature with a Condition…", "user:effect": "made by a creature with an Effect…", "user:negative-effect": "made by a creature with a negative effect", "user:is": "made by…", "user:material": "made by a creature in a material…",
   "user:mark": "made by a creature they marked…", "user:tag": "made by a creature with a Tag…", "user:distance": "made by a creature within N squares", "user:guard": "made by a creature with Guard…", "user:ally": "made by an ally", "user:enemy": "made by an enemy", "user:hears": "made by a creature that can hear them", "user:flanks": "made by a creature flanking them", "user:engaged": "made by an Engaged creature",
   "origin:bloodied": "is Bloodied", "origin:strained": "is Strained", "origin:condition": "has a Condition…", "origin:effect": "has an Effect…", "origin:negative-effect": "has a negative effect", "origin:engaged": "is Engaged", "origin:guard": "has Guard…", "origin:material": "wears a material…",
-  "action:targets": "an Action whose targets include…", "action:trait": "has a trait…", "action:path": "is of a Path…", "action:school": "is of a School…", "action:name": "is a named Action…", "action:ap": "its printed AP is…", "action:paid": "the AP it cost is…",
+  "action:targets": "an Action whose targets include…", "action:trait": "has a trait…", "action:path": "is of a Path…", "action:school": "is of a School…", "action:name": "is a named Action…", "action:ap": "its printed AP is…", "action:circle": "the spell's Circle is…", "action:paid": "the AP it cost is…",
   "action:frequency": "has a Frequency…", "action:reaction": "is a Reaction", "action:with-release": "a release went into it", "action:moved-user": "it moved its user", "action:overcast": "it was Overcast", "action:damaged": "the enemies it damaged are…", "action:affected": "the enemies it damaged, moved or gave a Condition to are…", "action:tier": "the Tier it got is…",
   "source:trait": "against an Action with a trait…", "source:path": "against a spell of a Path…", "source:school": "against a spell of a School…", "source:tier": "from a Tier…", "roll:save": "is a Save", "roll:check": "is a Check", "roll:attribute": "is made with an Attribute…", "roll:skill": "is a Check with a skill…", "roll:critical": "is a Critical",
   "weapon:property": "has a property…", "weapon:is": "is this weapon", "action:chosen": "is what its Feature chose", "action:via": "is used from an Action's card…", "damage:pool": "deals damage to a pool…", "damage:subtype": "deals damage of a subtype…",
@@ -293,6 +297,7 @@ const LATE = {
   "action:trait": (yes, v) => withW(yes, `${a(slugLabel("trait", v))} [${slugLabel("trait", v)}] Action`), "action:name": (yes, v) => withW(yes, `their ${slugLabel("name", v)}`),
   "action:path": (yes, v) => withW(yes, `${a(slugLabel("path", v))} ${slugLabel("path", v)} spell`), "action:school": (yes, v) => withW(yes, `${a(slugLabel("school", v))} ${slugLabel("school", v)} spell`),
   "action:frequency": (yes, v) => withW(yes, `${a(slugLabel("frequency", v))} ${slugLabel("frequency", v)} Action`), "action:reaction": yes => withW(yes, "a Reaction"),
+  "action:circle": (yes, op, n) => withW(yes, `a spell ${circleW(op, n)}`),
   "action:ap": (yes, op, n) => (op === "equals" ? withW(yes, `an Action of ${n} AP`) : `with an Action of ${cmpW(op, n, " AP", yes)}`), "action:paid": (yes, op, n) => `with an Action ${REGISTRY.get("action:paid").words[yes ? "clause" : "not"](op, n)}`,
   "roll:save": yes => `${yes ? "" : "not "}on a Save`, "roll:check": yes => `${yes ? "" : "not "}on a Check`,
   "roll:attribute": (yes, v) => `${yes ? "" : "not "}on ${a(slugLabel("attribute", v))} ${slugLabel("attribute", v)} roll`, "roll:skill": (yes, v) => `${yes ? "" : "not "}on ${a(slugLabel("skill", v))} ${slugLabel("skill", v)} Check`,
@@ -388,7 +393,7 @@ export function termIssues(t, { point = "", depth = 0, inOr = false } = {}) {
     const f = parseFact(v[0]);
     if (f.family?.numeric && k === "atLeast" && Number(v[1]) === 1) return [`{ atLeast: ["${v[0]}", 1] } is refused: write the flag`];
     if (typeof v[1] === "number" ? !Number.isFinite(v[1]) : typeof v[1] !== "string" || !v[1].trim()) return [`${k}: the second value is a number or a formula`];
-    if (typeof v[1] === "string") { const why = cantRead(v[1], formulaIssue(v[1])); if (why) return [why]; }   // v0.1.3 (H13): it answered "unknown", with no word why
+    if (typeof v[1] === "string") { const why = cantRead(v[1], formulaIssue(v[1], TERM_NAMES)); if (why) return [why]; }   // v0.1.3 (H13): it answered "unknown", with no word why
     return [];
   }
   return [`"${k}" isn't a term (a fact, not, or, and, atLeast, atMost, equals)`];
@@ -428,7 +433,7 @@ export function whenNames(when, famKey) {
 /**
  * What one point knows: each subject a value, null (this event has none) or a function (resolved once, on the first ask: lazy). A creature is a
  * view { uuid, bloodied, strained, condition(slug) -> number|true|0, effect(slug), escalation (null: none), movedSinceStrike, leftSquare, ownTurn
- * (null outside a turn), mark(slug), tag(slug), distance }; action { traits: Set, name, ap, paid, frequency, reaction, withRelease, targets: Set
+ * (null outside a turn), mark(slug), tag(slug), distance }; action { traits: Set, name, circle, ap, paid, frequency, reaction, withRelease, targets: Set
  * (uuids) }, each null when the reader didn't say (rulequery.mjs useFactsOf fills them from the Action); source { traits: Set }; roll { save, check,
  * attributes: Set, skill, critical }; weapon { properties: Set, unsaid }; damage { pools: Set, subtypes: Set };
  * cause { ap, tier, traits: Set }; aim: { uuid }. rel: lazy relations by fact ("self:sees:origin" -> () => boolean).
@@ -490,6 +495,7 @@ export function numberOf(s, facts) {
     case "target:distance": case "user:distance": return v.distance ?? null;
     case "action:ap": return v.ap ?? null;
     case "action:paid": return v.paid ?? null;
+    case "action:circle": return v.circle ?? null;   // v0.1.37
     case "action:damaged": return v.damagedEnemies ?? null;   // v0.1.35
     case "action:affected": return v.affectedEnemies ?? null;
     case "action:tier": case "source:tier": return v.tier ?? null;

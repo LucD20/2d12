@@ -24,7 +24,7 @@ const dirk = H.own(kaela, "weapon", "HB Dirk", { ...structuredClone(K.item("Dirk
 const cut = H.own(kaela, "action", "HB Cut", { ...base, traits: ["melee", "strike", "weapon"], distance: "Weapon", frequency: "atwill", versions: V(1, ...dmg("4", "Pi")) });
 const T = { // term: [Ember, Cut]
   "action:trait": ["action:trait:spell", true, false], "action:path": ["action:path:fire", true, false], "action:school": ["action:school:evocation", true, false], "action:name": ["action:name:hb-ember", true, false],
-  "action:ap": [{ atLeast: ["action:ap", 2] }, true, false], "action:paid": [{ atLeast: ["action:paid", 2] }, true, false], "action:frequency": ["action:frequency:round", true, false], "action:reaction": ["action:reaction", false, false],
+  "action:ap": [{ atLeast: ["action:ap", 2] }, true, false], "action:circle": [{ atMost: ["action:circle", 1] }, true, null], "action:paid": [{ atLeast: ["action:paid", 2] }, true, false], "action:frequency": ["action:frequency:round", true, false], "action:reaction": ["action:reaction", false, false],
   "action:moved-user": ["action:moved-user", false, false], "action:overcast": ["action:overcast", false, false], "action:with-release": ["action:with-release", false, false], "action:via": ["action:via:hb-card", false, false],
   "weapon:property": ["weapon:property:light", false, true]
 };
@@ -45,7 +45,7 @@ const after = async item => { aim(kaela, orc); await K.useWin(kaela, item, w => 
 for (const [item, col, what] of [[ember, 1, "a 2 AP Fire spell"], [cut, 2, "a 1 AP Strike with a Light weapon"]]) {
   const got = await after(item);
   console.log(`--- after ${what}`);
-  for (const [key, row] of Object.entries(T)) check(`${J(row[0])}: ${row[col] ? "yes, and its not: no" : "no, and its not: yes"}`, got.has(`is ${key}`) === row[col] && got.has(`not ${key}`) === !row[col], [got.has(`is ${key}`), got.has(`not ${key}`)]);
+  for (const [key, row] of Object.entries(T)) check(`${J(row[0])}: ${row[col] ? "yes, and its not: no" : row[col] === null ? "unknown, and its not too" : "no, and its not: yes"}`, got.has(`is ${key}`) === !!row[col] && got.has(`not ${key}`) === (row[col] === false), [got.has(`is ${key}`), got.has(`not ${key}`)]);
   check(`the Dirk's own rule, "with this weapon": ${col === 2 ? "yes" : "no"}`, got.has("with this weapon") === (col === 2));
 }
 done();

@@ -80,7 +80,7 @@ const dmgRow = (b, d, extra = "") => `${text(`${b}.dice`, d.dice, "1d6", "dice")
 /** FIELDS[type][line key](r, m): the controls a line opens. A flag part has none (its line is the whole setting). */
 export const FIELDS = {
   rolls: {
-    whoseRolls: r => seg("whoseRolls", r.whoseRolls, [["theirs", "the Rolls they make"], ["againstThem", "Rolls made against them"]], "w"),
+    whoseRolls: r => seg("whoseRolls", r.whoseRolls, [["theirs", "the Rolls they make"], ["againstThem", "Rolls made against them"], ["savesAgainstThem", "Saves against their Actions"]], "w"),
     boonsAndBanes: (r, m) => { const b = r.boonsAndBanes; return grid([
       ["Boons", step("boonsAndBanes.boons", b.boons ?? 0, 0, 5, "boon")], ["Banes", step("boonsAndBanes.banes", b.banes ?? 0, 0, 5, "bane")],
       ["Always", tog("boonsAndBanes.favored", b.favored, "Favored") + tog("boonsAndBanes.doomed", b.doomed, "Doomed")],

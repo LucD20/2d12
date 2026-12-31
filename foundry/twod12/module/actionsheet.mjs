@@ -188,7 +188,8 @@ function spendRow(v, m) {
   const x = v.spends ?? {}, has = !!(x.uuid || x.name), name = m.names[x.uuid] || x.name;
   const fx = has ? `<div class="fr-dropped"><span class="fr-dk">Effect</span>${step("v.@spend", x.amount || 1, 1, 20)} <b data-as="openfx" data-v="${esc(x.uuid ?? "")}" role="button" tabindex="0">${esc(name)}</b><button type="button" class="fr-x" data-as="spenddel" aria-label="Remove">×</button></div>`
     : '<div class="fr-drop" data-as-drop="spends">Drop an Effect here: its value pays for this Version</div>';
-  return `${step("v.surge", v.surge ?? 0, 0, 9)} <span class="fr-m">Surge</span>${fx}`;
+  const pick = v.chooseX || v.surge || has ? ` ${tog("v.chooseX", v.chooseX, "X: its user chooses how much, at least this")}` : "";   // v0.1.37
+  return `${step("v.surge", v.surge ?? 0, 0, 9)} <span class="fr-m">Surge</span>${fx}${pick}`;
 }
 function versionBody(v, vi, m) {
   const s = m.sys, a = s.areaCfg ?? {}, areaOn = (Number(a.size) || 0) > 0, calc = m.calc?.[vi];
