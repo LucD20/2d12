@@ -7,7 +7,7 @@ import { slugOf, toSlug, actionSlugOf, testTerm } from "./facts.mjs";   // v0.0.
 import { BASIC_ACTIONS } from "./basic-data.mjs";
 import { useFactsOf, momentFacts, triggerTest } from "./rulequery.mjs";
 import { onceNow } from "./once.mjs";
-import { chipWhen } from "./fxrules.mjs";
+import { chipWhen, roundsSaid } from "./fxrules.mjs";
 // @Check[body|dc:14|adj:2|boon:1|bane:2|traits:divine]   @Damage[(1d4+1)[body,slash],1d6[mind,holy]]
 // @Save[appeal|dc:13|t1:1d6[mind,holy]|t2:"text"|t3:0]   @Template[emanation|distance:2|targets:enemies|self:no|places:yes]
 import { releaseOptions, regripPrompt } from "./hands.mjs";
@@ -236,7 +236,7 @@ export function parseInline(kind, inner) {
     else if (key === "quick") cfg.quick = yes(val);
     else if (key === "reach") cfg.withinReach = yes(val);   // v0.0.174: a Reposition whose target must remain within your Reach (Relocate)
     // v0.0.246 (cards 1, Smite): who:pick asks "you or one ally" (a picker); area:N looks in an N Emanation around the card's target; pick:yes on a
-    // Pushed / Pulled / Slid lists the creatures to move one by one; from:target makes the card's target the origin of the Forced Movement.
+    // Pushed / Pulled / Slid lists the creatures to move one by one; from:target makes the card's target the origin of the Forced Movement; from:start (v0.1.59) where that target stood (stood.mjs).
     else if (key === "who") cfg.who = val.toLowerCase();
     // v0.0.684: an @Effect chip's value (value:2; Feint's and Needling Word's Tier 3 lost it: only @Condition read it), and vs:held (Heckle: the
     // Effect is about one of the held Action's targets, picked when more than one)
@@ -249,6 +249,7 @@ export function parseInline(kind, inner) {
     else if (key === "area") cfg.area = Math.max(0, Number(val) || 0);
     else if (key === "pick") cfg.pick = yes(val);
     else if (key === "from") cfg.from = val.toLowerCase();
+    else if (key === "into") cfg.into = val.toLowerCase();   // v0.1.59 (Footwork Lure): @Move[slid|distance:1|into:start]: into the squares its user left since this card first moved anybody (stood.mjs)
     else if (key === "doc") cfg.doc = val;
     else if (key === "crit") cfg.crit = yes(val);   // v0.0.249: @Condition[prone|crit:yes]: only the targets that rolled a Critical
     else if (key === "tier") cfg.tier = Math.max(0, Number(val) || 0);   // v0.0.267: tier:2: only the targets that rolled that Tier or more (a Grant's line on the Tier rows)
@@ -280,13 +281,13 @@ export function chipsNow(chips, held = null) {
   const facts = useFactsOf(null, null, { ...Object.fromEntries(["traits", "circle", "ap", "freq", "reaction", "paid", "moved", "released", "overcast", "rolls"].map(k => [k, held?.[k] ?? null])), ranks: held?.ranks ?? "", name: held?.slug ?? "", point: "U2" });
   return chips.filter(c => { const w = /\|\s*when:([^|\]]*)/i.exec(String(c))?.[1]; return !w || chipWhen(w).every(t => testTerm(t, facts) === "holds"); });
 }
-/** Pure (v0.1.10, one reader for @Condition and @Effect): a length written on a chip: "eot", "eoe", "fading", "2", "rounds:2" -> { dur, rounds }; null: not one. */
+/** Pure (v0.1.10, one reader for @Condition and @Effect): a length written on a chip: "eot", "eoe", "fading", "sleep", "2", "rounds:2" -> { dur, rounds }; null: not one. */
 export function chipLength(seg) {
-  const m = String(seg ?? "").trim().toLowerCase().match(/^(?:(?:rounds?|duration)\s*:\s*)?(eot|eoe|fading|\d+)$/);
+  const m = String(seg ?? "").trim().toLowerCase().match(/^(?:(?:rounds?|duration)\s*:\s*)?(eot|eoe|fading|sleep|\d+)$/);
   return !m ? null : /^\d/.test(m[1]) ? { dur: "rounds", rounds: Math.max(1, Number(m[1])) } : { dur: m[1] };
 }
 /** Pure: a chip's length as an applied duration ({ until, rounds }), or null: what the Effect or condition says itself. value: a Fading one lasts as many rounds. */
-export const chipDuration = cfg => (cfg?.dur === "eot" ? { until: "endOfTurn" } : cfg?.dur === "eoe" ? { until: "endOfEncounter" } : cfg?.dur === "fading" ? { until: "fading", rounds: cfg.value ?? 1 } : cfg?.dur === "rounds" ? { until: "rounds", rounds: cfg.rounds } : null);
+export const chipDuration = cfg => (cfg?.dur === "eot" ? { until: "endOfTurn" } : cfg?.dur === "eoe" ? { until: "endOfEncounter" } : cfg?.dur === "sleep" ? { until: "sleep" } : cfg?.dur === "fading" ? { until: "fading", rounds: cfg.value ?? 1 } : cfg?.dur === "rounds" ? { until: "rounds", rounds: cfg.rounds } : null);
 /** The traits of an Action that aren't one of the four Attributes (a chip's roll keeps its own Attribute only). */
 const nonAttrTraits = traits => [...(traits ?? [])].map(t => String(t).toLowerCase()).filter(t => !(t in (TWOD12.attributes ?? {})));
 /**
@@ -462,7 +463,7 @@ export function registerInline() {
       }
       if (kind === "Condition") {
         const nm = cfg.cond.charAt(0).toUpperCase() + cfg.cond.slice(1);
-        const dur = cfg.dur === "eot" ? " (EoT)" : cfg.dur === "fading" ? " (Fading)" : (cfg.dur === "rounds" ? ` (${cfg.rounds} round${cfg.rounds === 1 ? "" : "s"})` : "");
+        const dur = cfg.dur === "eot" ? " (EoT)" : cfg.dur === "fading" ? " (Fading)" : cfg.dur === "sleep" ? " (until a Sleep)" : (cfg.dur === "rounds" ? ` (${roundsSaid(cfg.rounds)})` : "");
         const el = inlineEl("Condition", cfg, cfg.label ?? match[3] ?? `${nm}${cfg.value ? ` ${cfg.value}` : ""}${cfg.quiet ? "" : dur}`, "fa-triangle-exclamation");
         if (cfg.quiet && dur) el.dataset.rule = `${nm}${dur}`;
         return el;
@@ -1040,8 +1041,9 @@ export async function runAfter(text, ctx = {}, { side = "" } = {}) {
     if (m[3]) cfg.label = m[3];
     // v0.0.250: a chip for one side (side:allies / side:enemies) runs with that side's creatures among the targets; an Apply button for a side runs only its chips
     if (side && cfg.side && cfg.side !== side) continue;
-    let targets = cfg.side ? sideTargets(ctx, cfg.side) : ctx.targets;
-    if (cfg.side && !targets?.length) continue;
+    const own = cfg.side && !(m[1] === "Move" && cfg.area > 0);   // v0.1.59: on a Move with an Area, the side is that of the creatures around the target (forcedmove.mjs)
+    let targets = own ? sideTargets(ctx, cfg.side) : ctx.targets;
+    if (own && !targets?.length) continue;
     // v0.0.267: a chip for a Tier (tier:2) or a Critical (crit:yes) runs for the targets that rolled it; a target without a result (a click by hand) passes
     // v0.0.334: after a Save Action, tier:N means that Tier or worse for the target (tier:1: only those who rolled a Tier 1)
     if (cfg.onTiers?.length) { targets = (targets ?? []).filter(t => t.tier === undefined || cfg.onTiers.includes(Number(t.tier) || 0)); if (!targets.length) continue; }   // v0.0.358

@@ -1,4 +1,4 @@
-// Foundry's own interface in both looks (v0.1.58): node ../gallery/looks/shoot-core.mjs   (from foundry/twod12; about 30 s). Run it for a change of core.css or of
+// Foundry's own interface in both looks (v0.1.60): node ../gallery/looks/shoot-core.mjs   (from foundry/twod12; about 30 s). Run it for a change of core.css or of
 // Classic's section 37, and LOOK at shots/core-*.jpg. It says: every text under 4.5:1; every box of Foundry's that changes size or place (there must be
 // none); and every element of OUR windows, HUD and cards that core.css changes (there must be none). A stand-in, not Foundry: Lucas's screen is the truth.
 import fs from "node:fs";

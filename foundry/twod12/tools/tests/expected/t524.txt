@@ -1,9 +1,11 @@
 --- 1. every shipped Reaction: its sentence and its lines (frozen)
-the shipped Reactions read: true (22)
+the shipped Reactions read: true (23)
 Bear the Blow: A creature would deal damage, from the Action itself, against the creature they Bound, adjacent to them.
    [is] an Interrupt (before it happens) | [on] a creature would deal damage | [if] from the Action itself | the target is the creature they Bound | the target is adjacent to them | [used on] the creature it is done to | [holds] half to you (rounded up), past your Resistance and Immunity | your part is 3 less (minimum 0) | [card] An Action would damage your Bound Ally.
 Bulwark of Faith: An enemy would deal damage with a [Strike] Action, from the Action itself, against an ally.
    [is] an Interrupt (before it happens) | [on] a creature would deal damage | [if] with a [Strike] Action | from the Action itself | the creature is an enemy | the target is an ally | [used on] the creature it is done to | [card] An enemy's [Strike] Action would damage the target.
+Cleave Through: An enemy goes Down with a [Melee, Strike] Action, from the Action itself, from their own Action, on their own turn.
+   [is] a Trigger (after it happens) | [on] a creature becomes Bloodied or Strained, or goes Down | [if] from the Action itself | with a [Melee] Action | with a [Strike] Action | from their own Action | the target is an enemy | that makes them Down | on their own turn | [used on] you | [card] On your turn, your [Melee, Strike] Action puts an enemy Down.
 Death's Reprieve: A creature would deal damage, from the Action itself, against an ally, that makes them Down.
    [is] an Interrupt (before it happens) | [on] a creature would deal damage | [if] from the Action itself | the target is an ally | that makes them Down | [used on] the creature it is done to | [holds] the damage is 8 less (minimum 0) | [card] An Action's damage would bring the target's total damage to their Health Pool or more.
 Eclipse: An enemy would use a [Spell] Action, whose Circle this spell can try to Counter.
@@ -72,7 +74,7 @@ held lines: an Interrupt's, at its moment; a movement Reaction is offered heldAc
    actionUse: 61 families
    actionRoll: 59 families
    damage: 56 families
-   stateChange: 56 families
+   stateChange: 57 families
    movement: 31 families
    entering: 31 families
    forcedMovement: 50 families

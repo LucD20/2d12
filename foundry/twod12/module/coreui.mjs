@@ -1,4 +1,4 @@
-// v0.1.58: what styles/core.css asks of Foundry, checked against the Foundry that is running (game.twod12.coreUi() in the console). Its variable names were
+// v0.1.60: what styles/core.css asks of Foundry, checked against the Foundry that is running (game.twod12.coreUi() in the console). Its variable names were
 // read in V13; a name this Foundry doesn't have leaves that part plain, never broken. The report says which, so core.css can be corrected.
 
 /** Every rule of a sheet, the rules inside layers, scopes, media and imported sheets too. */

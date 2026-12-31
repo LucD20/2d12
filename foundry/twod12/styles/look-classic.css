@@ -865,7 +865,7 @@ html.look-classic .application.pickwin .as-tier { border-radius: 1px; }
 html.look-classic.twod12-type .is-sheet .is-plate a.cv-brace { color: var(--cl-name-2); }
 html.look-classic.twod12-type .is-sheet .is-plate a.cv-brace.on { border-bottom-color: var(--cl-name-2); }
 
-/* ---------------------------------------------------------------- 37. FOUNDRY'S OWN INTERFACE (v0.1.58; core.css) */
+/* ---------------------------------------------------------------- 37. FOUNDRY'S OWN INTERFACE (v0.1.60; core.css) */
 /* Every rule waits for twod12-core (the GM's switch) and stops at our own windows, bars and cards, as core.css does. Foundry's sheets sit in lower layers,
    so a background here also covers its hover color: the hover is a brighter plate. */
 

@@ -1,5 +1,5 @@
 --- every key of the schema has a field on its sheet, or words in itemkeys.mjs
-ok   action: 105 keys
+ok   action: 106 keys
 ok   feature: 19 keys
 ok   talent: 21 keys
 ok   weapon: 23 keys

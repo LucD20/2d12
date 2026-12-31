@@ -556,3 +556,33 @@ img.tkp.over { position: absolute !important; inset: 0; width: 100% !important; 
 .twod12-ac .ac-rk.rk-elite { background: var(--ui-rk-elite); }
 .pa-q + .twod12-ac { margin-top: 9px; }
 .twod12-ac.ac-after { position: fixed; z-index: 97; width: 336px; max-width: calc(100vw - 16px); padding: 7px 9px 8px; border: 1px solid var(--ui-border); border-top: 2px solid var(--ui-rule-gold); border-radius: var(--ui-radius-md); background: var(--ui-panel); box-shadow: 0 8px 22px color-mix(in srgb, var(--ui-bg) 70%, transparent); }
+
+/* The Health bars (module/healthshape.mjs draws them; Lucas, 2026-12-31): the same drawing on the sheet, the HUD, the party strip and the Combat tab. Its
+   room is kept before it is drawn (the heights are healthshape.mjs SIZES'). */
+twod12-health { display: block; min-width: 0; width: 100%; }
+twod12-health.s-sheet { height: 52px; }
+twod12-health.s-hud { height: 37px; }
+twod12-health.s-row { height: 21px; }
+twod12-health svg { display: block; overflow: visible; }
+twod12-health .hs-ink { fill: var(--hs-ink); stroke: var(--hs-ink); stroke-width: 1.4; stroke-linejoin: round; }
+twod12-health .hs-plate { fill: var(--hs-plate); stroke: var(--hs-line); stroke-width: 1; }
+twod12-health .hs-track { fill: var(--hs-track); }
+twod12-health .hs-track.ln { stroke: var(--hs-line); stroke-width: 1; }
+twod12-health .hs-rv0 { fill: var(--hs-rv0); }
+twod12-health .hs-rv { fill: var(--hs-rv); }
+twod12-health .f-v { fill: var(--hs-v); }
+twod12-health .f-r { fill: var(--hs-r); }
+twod12-health .f-g { fill: var(--hs-g); }
+twod12-health .hs-loud .f-g { fill: var(--hs-g-up); }
+twod12-health .hs-lo { fill: black; opacity: .2; }
+twod12-health .hs-edge { fill: var(--hs-edge); opacity: .85; }
+twod12-health .hs-ghost { fill: var(--hs-ghost); opacity: .6; }
+twod12-health .hs-shard { fill: none; stroke: var(--hs-shard); stroke-width: .9; }
+twod12-health .hs-t { font-family: var(--ui-font-body); font-weight: 700; pointer-events: none; }
+twod12-health .hs-t.off { fill: var(--hs-off); }
+twod12-health .hs-t.on { fill: var(--hs-on); }
+twod12-health .hs-t.on-g { fill: var(--hs-on-g); }
+twod12-health .hs-loud .hs-t.on-g { fill: var(--hs-on-g-up); }
+twod12-health .hs-hit { fill: transparent; cursor: pointer; }
+twod12-health .hs-lt, .theme-light twod12-health .hs-dk { display: none; }
+.theme-light twod12-health .hs-lt { display: inline; }

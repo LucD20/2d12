@@ -134,8 +134,8 @@ Don't move, rename or tidy these: a rule names them, or a test, a tool or the ga
 - `style-build.mjs`, `style-dark.css`, `style-tokens.css` (2026-11-12): the generator of the first dark look. Now `foundry/twod12/tools/build-theme.mjs` (v0.0.369)
 - `color-headings/` (2026-12-22): color on headings: A + B, the chat card A only. Built in v0.0.911
 - `light-colors/` (2026-12-22): the light sheet's colors. B, v0.0.922
-- `core-theme/` (2026-12-12): Foundry's own windows in the system's colors, Modern. Approved 2026-12-14 ("Yes to all default"), built in v0.1.58
-- `core-classic/` (2026-12-31): Classic's paint for Foundry's own interface. Built in v0.1.58; Lucas has not seen it before the build
+- `core-theme/` (2026-12-12): Foundry's own windows in the system's colors, Modern. Approved 2026-12-14 ("Yes to all default"), built in v0.1.60
+- `core-classic/` (2026-12-31): Classic's paint for Foundry's own interface. Built in v0.1.60; Lucas has not seen it before the build
 - `classic-sheet/` (2026-12-22): the Classic look beside Modern. Built in v0.0.926
 - `classic-tabs/` (2026-12-23): Classic's tab pictures. A, v0.0.960
 - `classic-last/` (2026-12-23): Classic's last windows, and the Reactions report. Built in v0.0.930
@@ -149,4 +149,4 @@ Don't move, rename or tidy these: a rule names them, or a test, a tool or the ga
 - `pt24/` (2026-12-02): playtest 24: `breakdown/` (A), `hud/` (B), `situational/` (C and A), `sound/` (set B), `versions/` (C). Built in v0.0.613
 - `pt26/` (2026-12-03): playtest 26: `trigger-stack/` (A, v0.0.638), `action-groups/` (A, v0.0.642), `roll-dialog/` (D, v0.0.645 to v0.0.651), `check-window/` (v0.0.653)
 - `checklist-triage/` (2026-12-14): the test checklist of v0.0.750 to v0.0.759 sorted by what is worth testing; the later one: `archive/foundry-plans/checklist-triage.md`
-- `health-shapes/` (2026-12-31): Health as Vigor, Grit and Resolve that only count down. Settled: Vigor and Resolve on one line, a wide Grit line under them, all emptying right to left (rounds 1 and 2's ring, candle bar and core and wings turned down). Round 3: five styles, D1 to D5, waiting for Lucas's pick. Rebuild: `node foundry/mockups/health-shapes/src/build.mjs`
+- `health-shapes/` (2026-12-31): Health as Vigor, Grit and Resolve that only count down. Settled: Vigor and Resolve on one line, a wide Grit line under them, all emptying right to left (rounds 1 and 2's ring, candle bar and core and wings turned down). Round 3: five styles, D1 to D5; picked (Lucas, 2026-12-31): D1, the brass frame, with an anvil for Grit, and Grit brighter once Vigor or Resolve is at 0. Built in v0.1.58 (`module/healthshape.mjs`). Rebuild: `node foundry/mockups/health-shapes/src/build.mjs`

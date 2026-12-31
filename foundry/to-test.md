@@ -75,11 +75,37 @@ Expect: One line names her. The click gives the Effect, and it stays when she le
 Do: Attack the orc with a flanking ally.
 Expect: Flanking is in the roll window, not ticked.
 
-## Run 2: Foundry's interface
+## Run 2: Vigor, Resolve and Grit
+
+Setup: **Durgan (level 1)**, a **Goblin Sneak**, an **Orc Warrior** and an **Ash Priest** on a map, in a fight.
+
+### grit-bars · v0.1.58 · The bars on the map, the HUD and the sheet
+Do: Look at the tokens, zoomed in and out, in Modern and then in Classic.
+Expect: Vigor and Resolve on one line, Grit under them, in a brass frame that hangs a little under the token. A heart, a brain and an anvil. The bars change with the look.
+Do: Deal the orc 10 Vigor damage from its Token HUD (type -10 in the red box).
+Expect: The red part shrinks from right to left with a pale trail. The Turn order and the HUD follow. Nothing jumps.
+Do: Deal it 15 more Vigor damage.
+Expect: The heart breaks, a crack shows, Grit turns brighter and starts to go down. The ribbon says Bloodied.
+Do: Open Durgan's sheet, pop it out, click a bar, then right-click it.
+Expect: The same bars in the new window. A click heals 1, a right-click deals 1. Nothing happens on a right-click on Grit.
+
+### breaking-point · v0.1.58 · The first time Bloodied or Strained
+Do: Hit Durgan with an attack that takes his Vigor to 0.
+Expect: One line says this is a Breaking Point and offers Prone. Clicked twice, he is Prone, once.
+Do: Heal him to full and take his Vigor to 0 again.
+Expect: No second line in this fight.
+Do: Take the Ash Priest's Resolve to 0 first, then the rest of its Health.
+Expect: A line says it breaks and that the GM says how. It is crossed out in the Turn order and has no skull.
+
+### grit-heal · v0.1.58 · Healing
+Do: With Durgan Bloodied and missing Grit, use a Rally Point.
+Expect: The window shows Grit filling first, then Vigor and Resolve with "Change the split". The chat says how much went to each.
+
+## Run 3: Foundry's interface
 
 Setup: Any world with a scene and a few chat messages, as the GM. In the console (F12), type `game.twod12.coreUi()` once and paste what it prints with the report.
 
-### core-ui-modern · v0.1.58 · Foundry's interface in Modern
+### core-ui-modern · v0.1.60 · Foundry's interface in Modern
 Setup: Look on Modern, Foundry's color schemes on Dark.
 Do: Look at the scene controls, the scenes, the players, the hotbar and the sidebar's tabs.
 Expect: Warm dark panels, thin borders, the chosen one with a bronze edge and a gold icon. Nothing blue-black, orange or out of place.
@@ -88,16 +114,16 @@ Expect: Dark cards like the system's own, not parchment. The name, the time and 
 Do: Open Configure Settings, a journal page and Configure Scene.
 Expect: The head has a bronze line. The fields, tick boxes, sliders and tabs are easy to read. Only the Save button is filled.
 Do: Open **Aveline (level 1)** and 2d12 Settings beside them.
-Expect: Both look as they did in v0.1.57.
+Expect: Both look as they did in v0.1.59.
 
-### core-ui-classic · v0.1.58 · Foundry's interface in Classic
+### core-ui-classic · v0.1.60 · Foundry's interface in Classic
 Setup: Look on Classic, Foundry's color schemes on Dark.
 Do: Look at the same bars, then open Configure Settings and a journal page.
 Expect: Bronze and leather like the sheet's, on Foundry's bars and windows too. The page itself stays easy to read.
 Do: Right-click an actor in the sidebar and hover a few entries.
 Expect: The menu has the same paint, and the entry under the mouse stands out.
 
-### core-ui-switch · v0.1.58 · Light, and the switch
+### core-ui-switch · v0.1.60 · Light, and the switch
 Do: Set both of Foundry's color schemes to Light and look at each part in both looks.
 Expect: Light panels with dark words everywhere, the chat's messages too.
 Do: Switch "Style Foundry's interface" off in 2d12 Settings, World tools.

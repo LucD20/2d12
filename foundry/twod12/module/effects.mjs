@@ -15,7 +15,7 @@ import { combatantOf } from "./combat.mjs";
 import { onceKey, onceBlocked, ignoredBy, ignoreHolds } from "./automation.mjs";
 import { bbCount, bbKey, bbAmount, BB_NAMES, saveTurned } from "./calc.mjs";
 import { bleedOf, bleedText, needsOrigin, hasBleed, sameLingeringKind, onlyLingering, attrsToSaveAttr } from "./condrules.mjs";   // v0.0.314 (pack AU)
-import { rowReaches, diceAvg, normRule, normEnds, normIfAppliedAgain, capValue, givenValue, grantedValue, chosenBlock, replaceWhole, endsSentence, sentence, plainText, whyNotWords, whenText, eotWord } from "./fxrules.mjs";
+import { rowReaches, diceAvg, normRule, normEnds, normIfAppliedAgain, capValue, givenValue, grantedValue, chosenBlock, replaceWhole, endsSentence, sentence, plainText, whyNotWords, whenText, eotWord, roundsSaid } from "./fxrules.mjs";
 import { diceText } from "./formula.mjs";
 import { toSlug, slugOf, termClass } from "./facts.mjs";   // v0.0.426: Lingering keeps the higher average
 import { damageGuardEffects, higherGuardEndedIds } from "./guard.mjs";
@@ -26,7 +26,7 @@ let appliedSeq = 0;
  *  every client and after a reload; appliedSeq, this client's own count, orders those of one moment. */
 const appliedNow = () => ({ appliedAt: globalThis.game?.time?.serverTime ?? Date.now(), appliedSeq: ++appliedSeq, appliedTime: appliedTimeNow() });
 
-export const durationText = d => (eotWord(d?.until) ? eotWord(d.until) : d?.until === "fading" ? "Fading" : (d?.until === "rounds" ? `${d.rounds} round${d.rounds === 1 ? "" : "s"}` : ""));
+export const durationText = d => (eotWord(d?.until) ? eotWord(d.until) : d?.until === "fading" ? "Fading" : (d?.until === "rounds" ? roundsSaid(d.rounds) : d?.until === "sleep" ? "Until a Sleep" : ""));
 
 /** v0.0.779 (the new Stacking, C10): how long an instance lasts, to compare two: nothing (over, v0.1.21: it goes with the turn that ends now), the end of a turn, its rounds, its next AP regained (v0.1.21: `regain`, a Slowed with no time of its own),
  *  else (an encounter, a Save, none) the longest. */
@@ -237,7 +237,8 @@ const lastsOf = e => {
   if (eotWord(d.until)) return eotWord(d.until);
   if (d.until === "fading") return "Fading";
   if (d.until === "endOfEncounter") return "EoE";
-  if (d.until === "rounds") { const n = left ?? d.rounds ?? 1; return `${n} round${n === 1 ? "" : "s"}`; }
+  if (d.until === "sleep") return "until a Sleep";
+  if (d.until === "rounds") return roundsSaid(left ?? d.rounds ?? 1);
   return "";
 };
 const ruleText = (r, e) => { try { return plainText(sentence(r, { host: "effect", originName: e?.origin ? "its origin" : "" })); } catch { return ""; } };
@@ -524,7 +525,7 @@ export function gainView(item, over = null, extra = {}) {
   const s = item?.system ?? {}, ends = itemEnds(s);
   const d = over?.duration ?? ends.duration ?? null;
   const inside = !!(extra.zoneFrom || extra.auraFrom);
-  const rounds = inside || d?.until === "endOfEncounter" || (!d && ends.save) ? 99 : d?.until === "rounds" || d?.until === "fading" ? Math.max(1, Number(d.rounds) || 1) : 1;
+  const rounds = inside || ["endOfEncounter", "sleep"].includes(d?.until) || (!d && ends.save) ? 99 : d?.until === "rounds" || d?.until === "fading" ? Math.max(1, Number(d.rounds) || 1) : 1;
   const slug = slugOf(item?.system?.slug || shortName(item?.name ?? "")), given = givenValue(s, over?.value), value = given ?? true;
   const cond = s.isCondition ? toSlug("condition", slug) : "";
   return { name: given !== undefined ? `${item.name} ${given}` : item?.name ?? "", condition: c => (cond && (c === cond || c === "any") ? value : false), effect: e => e === slug, rounds };
@@ -1180,7 +1181,7 @@ export function dockTipHtml(f = {}) {
 export const endsLine = sentence => { const t = String(sentence ?? "").replace(/^Lasts\s+/, "").replace(/\.$/, "").trim(); return /^until removed$/i.test(t) ? "" : t.charAt(0).toUpperCase() + t.slice(1); };
 /** Pure (v0.0.631, Lucas, playtest 25: "Hindered says 'lasts until removed' even when it has a turn limit"): the Ends line of an Effect applied
  *  with a duration (a condition's "(EoT)", "(2 rounds)") whose own item has no end: "" for none. */
-export const durEndsLine = d => (d?.until === "endOfTurn" ? "At the end of the turn (EoT)" : d?.until === "endOfOriginTurn" ? "At the end of its origin's turn" : d?.until === "rounds" ? `After ${Number(d.rounds) || 1} round${Number(d.rounds) === 1 || !d.rounds ? "" : "s"}` : d?.until === "fading" ? "Fading" : d?.until === "endOfEncounter" ? "At the end of the encounter" : "");
+export const durEndsLine = d => (d?.until === "endOfTurn" ? "At the end of the turn (EoT)" : d?.until === "endOfOriginTurn" ? "At the end of its origin's turn" : d?.until === "rounds" ? `After ${roundsSaid(Number(d.rounds) || 1)}` : d?.until === "sleep" ? "When its origin completes a Sleep" : d?.until === "fading" ? "Fading" : d?.until === "endOfEncounter" ? "At the end of the encounter" : "");
 /** v0.0.742: the dock card's "From" Action: its name (srcName, else the cause's), with the Tier it got when the cause has one ("Feint, Tier 3"). */
 export function actOf(e) {
   const c = e?.getFlag?.(F, "cause") ?? e?.flags?.[F]?.cause ?? {}, nm = e?.getFlag?.(F, "srcName") ?? e?.flags?.[F]?.srcName ?? c.actionName ?? "";
@@ -1191,7 +1192,7 @@ function dockTipOf(e, actor) {
   const name = valued ? `${baseNameOf(e)} ${Number(e.getFlag(F, "value")) || 1}` : counter && actor.system.exhausted > 0 ? `${e.name} ${actor.system.exhausted}` : e.name;
   const by = e.origin ? (e.origin === actor?.uuid ? "Yourself" : (fromUuidSync(e.origin)?.name ?? "")) : "";
   const d = e.getFlag(F, "duration") ?? {}, rem = e.getFlag(F, "remaining");
-  const left = d.until === "rounds" ? `${rem ?? d.rounds ?? 1} round${(rem ?? d.rounds) === 1 ? "" : "s"} left` : durationText(d) || "";
+  const left = d.until === "rounds" ? `${roundsSaid(rem ?? d.rounds ?? 1)} left` : durationText(d) || "";
   const gl = effectGuardLeft(e), gm = Number(e.getFlag(F, "guardMax")) || 0;
   const parent = e.getFlag(F, "linkedTo") ? actor?.effects?.get?.(e.getFlag(F, "linkedTo")) : null;
   let ends = "";

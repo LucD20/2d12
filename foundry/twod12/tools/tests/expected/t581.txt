@@ -19,6 +19,6 @@ ok   Mind Needle ignores Low Cover, only on its own roll, not Medium
 ok   Opportunity Attack: an Interrupt whose trigger reads
   Living Stone: interrupt on damage, used on self | issues: []
 ok   Living Stone: an Interrupt whose trigger reads
---- 6. Stonebind Grit's Steadiness
-  Steadiness 3: 3 | Stonebind Grit 2: 1 | 1: 2
+--- 6. Stonebind's Steadiness
+  Steadiness 3: 3 | Stonebind 2: 1 | 1: 2
 ok   its value lowers Steadiness

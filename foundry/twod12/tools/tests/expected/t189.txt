@@ -1,9 +1,8 @@
---- the symmetrical split (each damage against its own threshold, the higher share first, lethal before nonlethal)
-Vigor 10/20, Resolve 2/10, heal 6: {"bodyLethal":6,"mindLethal":0,"bodyNonlethal":0,"mindNonlethal":0}
-Vigor 4/20, Resolve 6/10, heal 5: {"bodyLethal":1,"mindLethal":4,"bodyNonlethal":0,"mindNonlethal":0}
-more heal than damage: {"bodyLethal":3,"mindLethal":0,"bodyNonlethal":0,"mindNonlethal":1} | nothing to heal: {"bodyLethal":0,"mindLethal":0,"bodyNonlethal":0,"mindNonlethal":0}
-the Rally window: Krysta heals 6 Rally Points 2 of 3 left Vigor 12 &rarr; 17 / 20 Resolve 8 &rarr; 9 / 10 Split evenly between the two. Change the split Cancel Use 1 Rally Point | two bars: 2 | the split behind its link: true
-the plan caps each bucket and the total: {"bodyLethal":6}
+--- the healing (v0.1.58: damage past 0 first, then Grit, then Vigor and Resolve)
+Vigor 25, Resolve 4, heal 6: {"damage":{"bodyLethal":19,"bodyNonlethal":0,"mindLethal":4,"mindNonlethal":0},"healed":6,"past":0,"grit":5,"vigor":1,"resolve":0,"nonlethal":0,"free":1}
+the same, heal 12, 2 of them chosen for Vigor: {"damage":{"bodyLethal":17,"bodyNonlethal":0,"mindLethal":0,"mindNonlethal":0},"healed":12,"past":0,"grit":5,"vigor":3,"resolve":4,"nonlethal":0,"free":7}
+more heal than damage: {"damage":{"bodyLethal":0,"bodyNonlethal":0,"mindLethal":0,"mindNonlethal":0},"healed":4,"past":0,"grit":0,"vigor":3,"resolve":1,"nonlethal":1,"free":4} | nothing to heal: {"damage":{"bodyLethal":0,"bodyNonlethal":0,"mindLethal":0,"mindNonlethal":0},"healed":0,"past":0,"grit":0,"vigor":0,"resolve":0,"nonlethal":0,"free":0}
+the Rally window: Krysta heals 6 Rally Points 2 of 3 left Grit 5 &rarr; 8 / 8 Vigor 0 &rarr; 3 / 20 Resolve 8 &rarr; 8 / 10 Split evenly between Vigor and Resolve. Change the split Grit fills first. Cancel Use 1 Rally Point | the bars: 3 | the split behind its link: true
 the effects that can be ended: ["Prone EoT","Test Card 52 1 round"] | any: 1
 --- the chips
 The target can use @Rally[1|extra:1d6+pow]{1 Rally Point (+1d6+Pow)}, healing 1d6 + your Power Modifier more.

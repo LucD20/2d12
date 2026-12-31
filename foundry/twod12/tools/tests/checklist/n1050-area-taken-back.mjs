@@ -7,7 +7,7 @@ const tir = K.actor("Tirza (level 1)"), orc = K.actor("Kaela (level 1)"), dur = 
 await T.fight([tir, 5, 5], [orc, 8, 5], [dur, 5, 7]); orc.token.disposition = -1; if (orc.token.object) orc.token.object.document.disposition = -1;   // the caster, on the other side
 const mine = async who => { while (game.combat.combatant?.actor !== who) await T.end(); };
 await tir.createEmbeddedDocuments("Item", [structuredClone(K.raw.actions.find(a => a.name === "Eclipse"))]);
-const SP = ["Burning Ground", "Stonebind Grit", "Fire Bolt"];
+const SP = ["Burning Ground", "Stonebind", "Fire Bolt"];
 for (const n of SP) if (!orc.itemTypes.action.some(a => a.name === n)) await orc.createEmbeddedDocuments("Item", [structuredClone(K.raw.actions.find(a => a.name === n))]);
 const circle0 = Object.fromEntries(SP.map(n => [n, K.own(orc, n, "action").system.ranks]));
 await orc.update({ "system.magic.paths": { fire: 5, earth: 5, water: 5 }, "system.magic.schools": { evocation: 5, abjuration: 5, conjuration: 5, alteration: 5 } });
@@ -44,7 +44,7 @@ r = await go("Burning Ground", 1, { place: [10, 9], keep: true, first: true, clo
 check("placed, then the window closed: the earlier Zone is back and nothing is paid", same(reg(r), one) && r.surge === 0 && r.ap === 6, { at: reg(r), surge: r.surge, ap: r.ap });
 r = await go("Burning Ground", 1, { place: [10, 9], keep: true, first: true });
 check("cast to the end: the new Zone alone stands", reg(r).length === 1 && !same(reg(r), one), reg(r));
-await K.own(orc, "Fire Bolt", "action").update({ "system.overcast": structuredClone(K.own(orc, "Stonebind Grit", "action").system.toObject?.().overcast ?? K.own(orc, "Stonebind Grit", "action").system.overcast) });
+await K.own(orc, "Fire Bolt", "action").update({ "system.overcast": structuredClone(K.own(orc, "Stonebind", "action").system.toObject?.().overcast ?? K.own(orc, "Stonebind", "action").system.overcast) });
 r = await go("Fire Bolt", 2, { over: ["path:0"], two: true, less: `[data-act="untarget"][data-uuid="${dur.uuid}"]` });
 check("a target taken out with × isn't asked about, and the other is still attacked", r.offered && !r.asked && /Tirza/.test(r.text) && !T.errors.length, { asked: r.asked, text: r.text.slice(-300), errors: T.errors });
 console.log("--- Borrowed Pace, one Effect for both Tiers, cast again on the same target");

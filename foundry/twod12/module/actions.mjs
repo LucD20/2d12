@@ -17,7 +17,7 @@ import { rollAgainstW, eotWord } from "./fxrules.mjs";   // v0.0.939
 import { actionLineRules, lineState, spendDeCount, effectiveAp, rollChoicesFor, rollAgainstFor, rollsLowest, againstKey, rollSourceFor, useOptionFor, apLessOf, actionChangesFor } from "./hooks.mjs";   // Pack 3: canonical rules queries
 import { sysLine } from "./sysmsg.mjs";
 import { canPayEscalation, raiseEscalation, hasSurge } from "./escalation.mjs";
-import { spendCant, paySpend, priceTail, spendMatters, spendWords, chooseX, xValue } from "./price.mjs";   // v0.1.15: an Effect as a cost
+import { spendCant, paySpend, priceTail, timeWord, spendMatters, spendWords, chooseX, xValue } from "./price.mjs";   // v0.1.15: an Effect as a cost
 import { weaponUse, weaponRanges, rangeEnds, npcBasics } from "./weaponrange.mjs";
 import { rollTraits, saveDcOf, listedDefenses, signatureChoiceKey, spellMarks } from "./rollsource.mjs";
 import { perceptionOf, perceive, youGain } from "./senses.mjs";
@@ -35,7 +35,7 @@ import { performCheck, capTier, performMultiCheck, multiCheckHtml, collapseNames
 import { buildRollAnim, buildSharedRollAnim } from "./rollanim.mjs";
 import { fxTipHtml, hoverOf, tipAttrs, unset, deleteEffects } from "./util.mjs";   // v0.0.253: the effects' hover cards
 import { effectWhat, itemEnds } from "./rulequery.mjs";
-import { cardVars, cardHead, flavorHtml, apIcon, traitChevrons, categoryText, highlightText, metaRowHtml, effectiveFrequency, distanceText, distanceNote, areaText, cardColorFor, vsText, targetsRowHtml, targetEntries, requirementProblem, requirementTargetCondition, doomStatus } from "./config.mjs";
+import { cardVars, cardHead, flavorHtml, apIcon, costBadge, traitChevrons, categoryText, highlightText, metaRowHtml, effectiveFrequency, distanceText, distanceNote, areaText, cardColorFor, vsText, targetsRowHtml, targetEntries, requirementProblem, requirementTargetCondition, doomStatus } from "./config.mjs";
 import { collectBonuses, collectLessDamage, useTheirs, extraChoices, lowerDamage, expireOnUse, endArmed, countedBoons, splitOnce, withChosen, chosenTo } from "./bonus.mjs";
 import { notesFor, useOnceModifiers, resolveModifiers, saveUserSide, savesAgainst, originInfo, echoRounds, safeOnly, damageSteps, modifierList } from "./effects.mjs";
 import { spendAP, combatantOf, getAP } from "./combat.mjs";
@@ -584,6 +584,12 @@ export async function useAction(actor, item, opts = {}) {
   // warnings (dlgWarns), not a Foundry notification; a use that skips the dialog still gets the notification (below)
   const earlyWarns = opts._earlyWarns ?? [];
   const warnOnly = msg => { earlyWarns.push(`${msg} Used anyway.`); return false; };
+  // v0.1.59 (book, Chapter 10, Magic Outside an Encounter; Lucas: "As proposed"): an Action with a casting time isn't used in an encounter, and a [Spell] with none isn't cast outside one
+  if (!opts._earlyWarns && !opts.byItself) {
+    const fighting = (await import("./escalation.mjs")).inEncounter(actor);
+    if (item.system?.castingTime && fighting) warnOnly(`${item.name} takes ${item.system?.castingTime}: it can't be used during an encounter.`);
+    else if (!item.system?.castingTime && !fighting && item.system?.traits?.has?.("spell")) warnOnly(`${item.name} isn't an Out-of-Combat Spell: it can't be cast outside an encounter.`);
+  }
   // v0.0.412 (book, Wounding Shot): "You haven't left your square this turn": its Requirement, checked on its turn in a combat (hooks.mjs leftThisTurn)
   const H0 = await import("./hooks.mjs");
   if (H0.needsStayed(item.system?.requirements)) { const H = H0; if ((await H.leftThisTurn(actor)) === true && warnOnly(`${item.name}: ${actor.name} has left their square this turn (its Requirement).`)) return; }
@@ -1588,7 +1594,7 @@ export async function useAction(actor, item, opts = {}) {
   // Distance, the spell is disrupted)"): from here on it is the spell as its card writes it
   let endWhy = "";
   if (heldEnd === "cancelStretches" && wasOvercast) {
-    // v0.1.44 (Stonebind Grit: "Target a second creature..."): one of the spell's own stretches is cancelled and it is used on more creatures than its Target line names: its user says who is left out
+    // v0.1.44 (Stonebind: "Target a second creature..."): one of the spell's own stretches is cancelled and it is used on more creatures than its Target line names: its user says who is left out
     const most = !isAreaAction && !it.area && rollsAtOthers && (ovData.path ?? []).length ? targetsNamed(it.targets) : 0;
     while (most > 0 && aimed.length > most) {
       const { pickBar } = await import("./pickbar.mjs");
@@ -1912,7 +1918,7 @@ export async function useAction(actor, item, opts = {}) {
     const steadyApplied = rowsM.some(r => r.tier === 3 && preStrained.includes(r.uuid)) ? basicLineHooks.filter(h => Number(h.rule?.extraDice) > 0 && lineState(h.rule) === "strainedBefore").map(h => ({ name: h.item.name, uuid: h.item.uuid ?? "" })) : [];
     // v0.0.748: Steady Draw's dE are chosen after the roll; v0.0.764: in the damage window (steadyOffer), paid when Roll damage rolls them
     ccModel = {
-      v: 1, kind: "attack", name: item.name, auto: autoChip(it.automation, it.automationNote), freq: effectiveFrequency(it), cost: `${costsR(it) || opts.asReaction ? `${version.ap}R` : `${version.ap} AP`}${priceTail(version)}`,   /* v0.0.525: asReaction */ traitsHtml: useTraits.size ? traitsHtml(useTraits) : "",
+      v: 1, kind: "attack", name: item.name, auto: autoChip(it.automation, it.automationNote), freq: effectiveFrequency(it), cost: `${timeWord(opts.asReaction ? { reaction: true } : it, version.ap)}${priceTail(version)}`,   /* v0.0.525: asReaction */ traitsHtml: useTraits.size ? traitsHtml(useTraits) : "",
       tline: { targets: it.targets ?? "", dist: mk.dist, area: mk.areaHtml, names: shownTargets.map(t => t.name) },
       rows: rowsM, outcomes: mk.outcomes, effectsHtml: mk.effectsHtml, effectsFrom: 1, critHtml: version.critical ? await enrich(version.critical, item) : "", flavor: it.flavor ?? "",
       setupHtml: setupRow, hasDamage: !!btn, card: cardLines,   // v0.0.764: no extra buttons on the card: the damage window offers them (Dirty Fighting, Steady Draw)
@@ -1955,7 +1961,7 @@ export async function useAction(actor, item, opts = {}) {
       if (tok && tok !== selfToken) useOff = NR.reachProblem(reaches, squaresBetween(selfToken, tok), tok.name);
     }
     ccModel = {
-      v: 1, kind: "noroll", name: item.name, auto: autoChip(it.automation, it.automationNote), freq: effectiveFrequency(it), cost: `${costsR(it) || opts.asReaction ? `${version.ap}R` : `${version.ap} AP`}${priceTail(version)}`,   /* v0.0.525: asReaction */ traitsHtml: useTraits.size ? traitsHtml(useTraits) : "",
+      v: 1, kind: "noroll", name: item.name, auto: autoChip(it.automation, it.automationNote), freq: effectiveFrequency(it), cost: `${timeWord(opts.asReaction ? { reaction: true } : it, version.ap)}${priceTail(version)}`,   /* v0.0.525: asReaction */ traitsHtml: useTraits.size ? traitsHtml(useTraits) : "",
       tline: { distTip: distanceNote(it, weapon ?? previewWeapon ?? null), targets: it.targets ?? "", dist: sqText(distanceText(it, weapon ?? previewWeapon ?? null)), area: "", names: shownTargets.map(t => t.name) },
       triggerHtml: it.triggerText ? await enrich(esc(it.triggerText), item) : "", triggerLabel: it.reactionKind === "interrupt" ? "Interrupt" : "Trigger",
       // v0.0.613 (playtest 24, I7): the granted Action's button stays in the text (no "Granted Action" row of its own: one button for one thing)
@@ -1971,7 +1977,7 @@ export async function useAction(actor, item, opts = {}) {
   if (!ccModel && saveAct && !version.noTiers) {
     try {
       const I = await import("./inline.mjs"), cfg0 = I.saveActionCfg(actor, item, version, src);
-      ccModel = { v: 1, kind: "save", name: item.name, auto: autoChip(it.automation, it.automationNote), freq: effectiveFrequency(it), cost: `${costsR(it) ? `${version.ap}R` : `${version.ap} AP`}${priceTail(version)}`, traitsHtml: useTraits.size ? traitsHtml(useTraits) : "",
+      ccModel = { v: 1, kind: "save", name: item.name, auto: autoChip(it.automation, it.automationNote), freq: effectiveFrequency(it), cost: `${timeWord(it, version.ap)}${priceTail(version)}`, traitsHtml: useTraits.size ? traitsHtml(useTraits) : "",
         tline: { targets: it.targets ?? "", dist: sqText(distanceText(it, weapon ?? previewWeapon ?? null)), area: "", names: targets.map(t => t.name), retargetKind: "retargetSave" },
         triggerHtml: it.triggerText ? await enrich(esc(it.triggerText), item) : "", triggerLabel: it.reactionKind === "interrupt" ? "Interrupt" : "Trigger", flavor: it.flavor ?? "", card: cardLines,
         saveName: `${TWOD12.attributes[cfg0.attr] ?? cfg0.attr} Save`, dc: cfg0.dc, tiers: await I.saveTierOutcomes(cfg0), creatures: targets.map(t => ({ uuid: t.uuid, name: t.name, result: null, damageDone: false, hasDamage: false })),
@@ -1999,7 +2005,7 @@ export async function useAction(actor, item, opts = {}) {
   if (ccModel && cancelled) ccModel.overcast = { cost: ovSurge, labels: [`cancelled (${cancelled})`] };   // v0.1.42
   if ((ccModel?.kind === "noroll" || ccModel?.kind === "save") && useTraits.has("chain")) { try { chainRun = (await import("./chainrun.mjs")).chainAtUse({ actor, item, version, selfToken, traits: useTraits, targets: ccModel.kind === "save" ? targets : null }); } catch (e) { console.warn("twod12 | chain", e); } }
   const html = ccModel ? CC.cardContent(chainRun ? { ...ccModel, chain: chainRun } : ccModel) : `<div class="twod12 chat action" style="${cardVars(color)}">
-    ${cardHead(item.name, categoryText(it), apIcon(version.ap, it.reaction), effectiveFrequency(it), it.automation, it.automationNote)}
+    ${cardHead(item.name, categoryText(it), costBadge({ castingTime: it.castingTime, versions: [version], reaction: it.reaction }), effectiveFrequency(it), it.automation, it.automationNote)}
     ${flavorHtml(it)}
     ${useTraits.size ? `<div class="traits">${traitsHtml(useTraits)}</div>` : ""}
     ${trow}${areaRow}${setupRow}
@@ -2232,7 +2238,7 @@ export async function useAction(actor, item, opts = {}) {
       // v0.0.317 (Lucas: "without a target (setting the DC) it uses the old card"): no target is the new card too, empty, with its target button
       if (cmsg) {
         const { ccSaveOnCard } = await import("./inline.mjs");
-        const model = { name: item.name, auto: autoChip(it.automation, it.automationNote), freq: effectiveFrequency(it), cost: `${costsR(it) ? `${version.ap}R` : `${version.ap} AP`}${priceTail(version)}`, traitsHtml: useTraits.size ? traitsHtml(useTraits) : "",
+        const model = { name: item.name, auto: autoChip(it.automation, it.automationNote), freq: effectiveFrequency(it), cost: `${timeWord(it, version.ap)}${priceTail(version)}`, traitsHtml: useTraits.size ? traitsHtml(useTraits) : "",
           tline: { targets: it.targets ?? "", dist: sqText(distanceText(it, weapon ?? previewWeapon ?? null)), area: "", names: targets.length ? [targets[0].name] : [] },
           triggerHtml: it.triggerText ? await enrich(esc(it.triggerText), item) : "", triggerLabel: it.reactionKind === "interrupt" ? "Interrupt" : "Trigger", flavor: it.flavor ?? "", card: cardLines,
           designer: { mithril: it.automation ? `${TWOD12.automationRanks[it.automation] ?? it.automation}` : "" } };

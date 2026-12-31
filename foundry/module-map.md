@@ -10,7 +10,7 @@ A new, renamed or deleted file: `node tools/maps.mjs` adds or drops its line (a 
 - `util.mjs`: small helpers every file may use
 - `socket.mjs`: the one router for messages between clients
 - `levels.mjs`: Foundry V14 Scene Levels: whether two things are on the same level
-- `coreui.mjs`: `game.twod12.coreUi()`: which of Foundry's names `styles/core.css` uses this Foundry has (v0.1.58)
+- `coreui.mjs`: `game.twod12.coreUi()`: which of Foundry's names `styles/core.css` uses this Foundry has (v0.1.60)
 - `theme.mjs`: the look (Modern, Classic) and the class that styles Foundry's own interface; dark or light, following Foundry's own color schemes
 - `settingsui.mjs`: the settings' groups, which the 2d12 settings window lists; grouping inside Foundry's own window is the fallback
 - `firstsignin.mjs`: the first sign in window: the automation levels and switches (GM), the Me settings, each with its example
@@ -101,6 +101,8 @@ A new, renamed or deleted file: `node tools/maps.mjs` adds or drops its line (a 
 - `states.mjs`: becoming Bloodied, Strained or Down, and the rules that answer it
 - `down.mjs`: going Down: Desperate, Dying, Shattered, and their tables
 - `downwin.mjs`: the Down window's inside
+- `breaking.mjs`: the Breaking Point (first time Bloodied or Strained) and an NPC that breaks
+- `healthboxes.mjs`: the numbers of Vigor, Resolve and Grit: what damage leaves, the states, a heal, a typed number
 - `healwin.mjs`: the Rally and Heal windows, and applying healing
 - `rally.mjs`: Rally Points and @Rally
 - `rest.mjs`: Rest and Rough Rest: what each renews, and the window that chooses Sleep or Rest
@@ -263,6 +265,7 @@ A new, renamed or deleted file: `node tools/maps.mjs` adds or drops its line (a 
 - `gridrules.mjs`: the grid's rules as pure functions for the SIM and the ruler; nothing in the system itself imports it
 - `chargepick.mjs`: aiming a Charge or a straight Advance on the map
 - `evadeafter.mjs`: an Action's own Evade, once its damage has landed
+- `stood.mjs`: where each creature stood when a card's first movement button was pressed (`into:start`, `from:start`)
 - `forcedmove.mjs`: Forced Movement: who, the order, the squares, Steadiness
 - `forcedgeo.mjs`: its geometry
 - `rulertrace.mjs`: `game.twod12.rulerTrace()`: what the ruler priced, step by step
@@ -306,8 +309,9 @@ A new, renamed or deleted file: `node tools/maps.mjs` adds or drops its line (a 
 - `hidemark.mjs`: showing on the map to whom it is hidden
 
 ## Tokens
-- `healthbar.mjs`: the token's Health bar
-- `hudhp.mjs`: the Token HUD's Vigor and Resolve boxes
+- `healthbar.mjs`: the token's Health bars (Vigor and Resolve over Grit), its state's crown and ribbon
+- `healthshape.mjs`: the one drawing of the three Health bars, for the map, the HUD, the sheets and the Turn order (`<twod12-health>`)
+- `hudhp.mjs`: the Token HUD's Vigor, Grit and Resolve boxes
 - `statuspal.mjs`: the Token HUD's condition list, grouped
 - `condstrip.mjs`: the strip that corrects a condition just put on
 - `condline.mjs`: "Show conditions": the line under each token

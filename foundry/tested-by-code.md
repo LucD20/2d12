@@ -9,6 +9,24 @@ real Foundry (a size, a drag, a sound, a second screen): `live-tests/` does it t
 
 ## Tested by code
 
+### n1056-out-of-combat-spells · v0.1.59 · The Out-of-Combat Spells, cast from the sheet
+Do: Outside an encounter, use Ember Hearth on Kaela's Spells tab as written, then its Forge heat, then another lasting spell.
+Expect: The first costs no Surge, the second 1. The spell is on Kaela, and the other lasting one ends it. Searing-Etch leaves nothing and ends nothing.
+Do: Move the clock 1 hour. Cast one that lasts until a Sleep, move the clock a day, then complete a Sleep.
+Expect: The first ends after its hour. The second stays all day and ends with Kaela's own Sleep, not another creature's.
+Do: Cast Fire Bolt outside an encounter, then Ember Hearth in one.
+Expect: Each warns and is cast.
+
+### n1055-where-they-stood · v0.1.59 · Footwork Lure's Slide, and Tempest Strike's second Push
+Do: Use Footwork Lure, press its Evade and move, then press its Slide.
+Expect: The target ends in the square you left. If they don't fit there, or are no longer next to it, they stay.
+Do: Use Tempest Strike on an orc with a goblin and an ally beside it, Push the orc, then press the second Push.
+Expect: The goblin is offered, not the ally, nor a wolf next to where the orc is now. It is Pushed away from where the orc stood.
+
+### n1054-cleave-through · v0.1.59 · Cleave Through, on your own Action
+Do: On your turn, put an enemy Down with a [Melee, Strike] Action. Do the same with an ally's Action, and off your turn.
+Expect: Cleave Through is offered for the first alone. No other Reaction answers its own user's Action.
+
 ### n1053-level-two · v0.1.57 · Level 2's Talent slots, and the level 2 PCs
 Do: Take each level 1 PC to level 2 in the class window, with the choices of their level 2 copy.
 Expect: The Combat Talent slot lists the Combat Talents, the Skill Talent slot the Skill Talents they don't have. The result is the ready-made level 2 PC, item for item, with every slot filled.
@@ -42,8 +60,8 @@ Do: Use Veil Wall with its stretch and roll a Save.
 Expect: The Save has 1 Bane (Pressure).
 
 ### n1047-cancelled-casting · v0.1.44 · A casting disrupted or cut back
-Do: Near a creature with Eclipse, cast Burning Ground twice, Stonebind Grit on two creatures (its stretch) and Flash Flood, and force Eclipse's Tiers.
-Expect: Burning Ground disrupted: its earlier Zone stays. Stretches cancelled on Stonebind Grit: its caster is asked who is no longer a target. Flash Flood's Save has Eclipse's Boon by name.
+Do: Near a creature with Eclipse, cast Burning Ground twice, Stonebind on two creatures (its stretch) and Flash Flood, and force Eclipse's Tiers.
+Expect: Burning Ground disrupted: its earlier Zone stays. Stretches cancelled on Stonebind: its caster is asked who is no longer a target. Flash Flood's Save has Eclipse's Boon by name.
 
 ### n1046-eclipse-tiers · v0.1.42 · Eclipse's Tiers, and reaching up
 Do: Have an enemy PC cast Fire Bolt, Grave Toll and Root Anchor near a creature with Eclipse, and force each Tier of Eclipse.
@@ -1504,8 +1522,8 @@ Do: When the Strained line of Mind Needle (added to her) lowered a creature's Co
 Expect: His window shows the Cover one level lower.
 
 ### n864-squares · v0.0.864 · Difficult and burning squares under a creature
-Setup: Drop **Stonebind Grit** on **Ragde (level 1)**. In combat with an **Orc Warrior**, Earth Gate active. No window asks first in any step, and the targets stay.
-Do: Cast Stonebind Grit on the orc and press its Effect's button.
+Setup: Drop **Stonebind** on **Ragde (level 1)**. In combat with an **Orc Warrior**, Earth Gate active. No window asks first in any step, and the targets stay.
+Do: Cast Stonebind on the orc and press its Effect's button.
 Expect: The orc's square becomes Difficult Terrain (2 rounds).
 Do: Use Living Stone when a Strike would hit him and press its button.
 Expect: Ragde's own square becomes Difficult Terrain.
@@ -1673,7 +1691,7 @@ Setup: A player connected with **Aveline (level 1)**, Dying, in a fight with an 
 Do: End Aveline's turn, and the player rolls the Check.
 Expect: The orc's turn begins at once. When the Check is over, Aveline's EoT effects end and her AP come back, once.
 Do: Aveline is Down and Unconscious, not Dying. Let 1 hour pass.
-Expect: The player is asked which damage goes, Vigor or Resolve, and Aveline gets up with 1 Health left.
+Expect: Nobody is asked anything. Aveline gets up with 1 Health left, in her Grit.
 
 ### n1030-init-player · v0.1.12 · The players' Initiative window
 Setup: A player connected with **Aveline (level 1)**, and an encounter with her and two **Goblin Sneak**, one hidden.

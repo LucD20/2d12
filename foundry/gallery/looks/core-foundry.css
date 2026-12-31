@@ -1,4 +1,4 @@
-/* A STAND-IN for Foundry's own stylesheet (v0.1.58), written by hand: not Foundry's code. Its layout is core-theme/core.css's; its structure is what
+/* A STAND-IN for Foundry's own stylesheet (v0.1.60), written by hand: not Foundry's code. Its layout is core-theme/core.css's; its structure is what
    build-plan.md 1.2 and 3.3 found: the variables declared low (@layer), the meaning-named ones ON the element that reads them, and some colors written
    directly. So styles/core.css is tried against the same cascade: a rule that wins here wins by its layer. Loaded in layers by core.html. */
 @layer variables {

@@ -1280,6 +1280,8 @@
    ("Rally Points to use") and its Use button inverted (system.css: a cream box with near-black ink in the dark theme, a dark box in the light).
    Every state here, tokens only: at rest the ink on nothing, hovered or pressed a faint wash, keyboard focus a gold ring (system.css's
    "all: unset" took Foundry's away), the chosen count and Use the filled bronze button with its light ink (STYLE-3), disabled faint. */
+.twod12-type .twod12-healwin .hw2-bar.g .tr .l { background: var(--ui-mute); }
+.twod12-type .twod12-healwin .hw2-row .of { white-space: nowrap; }
 .twod12-type .twod12-healwin :is(.hw2-seg button, .hw2-b) { background: transparent; color: var(--ui-ink); border-color: var(--ui-btn-secondary-border); }
 .twod12-type .twod12-healwin :is(.hw2-seg button, .hw2-b):is(:hover, :active) { background: var(--ui-hover); color: var(--ui-ink); }
 .twod12-type .twod12-healwin :is(.hw2-seg button, .hw2-b):focus-visible { outline: 1px solid var(--ui-gold); outline-offset: 1px; }

@@ -15,7 +15,7 @@ import { esc } from "./util.mjs";
 import { saveDcOf, spellMarks, rollTraits } from "./rollsource.mjs";
 import { actionSlugOf } from "./facts.mjs";
 import { cleanLabel, versionButtons } from "./cardview.mjs";
-import { spendCant, priceTail } from "./price.mjs";
+import { spendCant, priceTail, timeWord } from "./price.mjs";
 import { versionCardLines } from "./cardlines.mjs";   // Pack CARD-ONE step 3
 import { scopeOfId } from "./rolldlg.mjs";   // P1b: the scope of a modifier id
 import { mapGate, inEncounter, escalationOf } from "./escalation.mjs";   // v0.0.854: the target's side, for the willing chip
@@ -117,7 +117,7 @@ export async function rollDialogInput(c) {
     // Pack CARD-ONE step 3: the card's lines of this Version, from the card model, in its order (the dialog places its Tier rows among them)
     let card = null;
     try { card = await versionCardLines(item, v0, { actor, weapon: c.previewWeapon ?? null, fists: item.getFlag?.("twod12", "weaponUse") === "fists", setupHtml: parts.setup || null }); } catch (e) { console.warn("twod12 | the card's lines", e); }
-    versions.push({ ap: v.ap, cost: vb.cost, disabled: vb.off, why: vb.why, traits, meta: { ...meta, setup: parts.setup ?? "" }, tiers: parts.tiers, crit: parts.crit, effects: parts.effects, diceBy: parts.diceBy ?? null, effectsFrom: 1, noTiers: !!v.noTiers, hurts: /@Damage\[/.test(`${v.effects ?? ""} ${v.after ?? ""}`), areaSize: Number(v.areaSize) || 0, noArea: !!v.noArea, noFrequency: !!v.noFrequency, card });   // v0.0.872: noArea (v0.0.870 read it from here, where it wasn't), noFrequency   // v0.0.616 (Lucas: Burning Ground's Area didn't change between 2 and 3 AP): its size, for area.labels
+    versions.push({ ap: v.ap, cost: it.castingTime ? `${timeWord(it, 0)}${priceTail(v)}` : vb.cost, disabled: vb.off, why: vb.why, traits, meta: { ...meta, setup: parts.setup ?? "" }, tiers: parts.tiers, crit: parts.crit, effects: parts.effects, diceBy: parts.diceBy ?? null, effectsFrom: 1, noTiers: !!v.noTiers, hurts: /@Damage\[/.test(`${v.effects ?? ""} ${v.after ?? ""}`), areaSize: Number(v.areaSize) || 0, noArea: !!v.noArea, noFrequency: !!v.noFrequency, card });   // v0.0.872: noArea (v0.0.870 read it from here, where it wasn't), noFrequency   // v0.0.616 (Lucas: Burning Ground's Area didn't change between 2 and 3 AP): its size, for area.labels
   }
   // the creatures (several: each its own Defense; one: the target, or the DC of an Action with no target)
   let creatures;

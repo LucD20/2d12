@@ -14,14 +14,14 @@ Elf Archer 24 / 12 high on Resolve, +1 / +4, one in Resolve  Vigor 15 Resolve 30
 --- the class window's count: dpGain
 level 1: 3 | level 2: 0 | level 4: 1 | level 8: 0 | level 12: 2 | the classes: Paladin 3, Archer 1, Kineticist 2, Scoundrel 2, Sorcerer: Fire Bloodline 1, Weaponmaster 2, Witch 1
 --- the creation window (Durgan, Dwarf Paladin)
-nothing placed: AD 14 WD 12 | Vigor 33 Resolve 17 pool 50 | dp []
-point 2 in WD: AD 13 WD 13 | Vigor 33 Resolve 17 pool 50 | dp ["ad","wd","ad"]
-point 3 in Vigor: AD 12 WD 13 | Vigor 36 Resolve 18 pool 54 | dp ["ad","wd","vigor"]
-a 6th point (ignored): AD 12 WD 13 | Vigor 36 Resolve 18 pool 54 | dp ["ad","wd","vigor"]
-an unknown place (ignored): AD 12 WD 13 | Vigor 36 Resolve 18 pool 54 | dp ["ad","wd","vigor"]
+nothing placed: AD 14 WD 12 | Vigor 22 Resolve 12 pool 50 | dp []
+point 2 in WD: AD 13 WD 13 | Vigor 22 Resolve 12 pool 50 | dp ["ad","wd","ad"]
+point 3 in Vigor: AD 12 WD 13 | Vigor 24 Resolve 12 pool 54 | dp ["ad","wd","vigor"]
+a 6th point (ignored): AD 12 WD 13 | Vigor 24 Resolve 12 pool 54 | dp ["ad","wd","vigor"]
+an unknown place (ignored): AD 12 WD 13 | Vigor 24 Resolve 12 pool 54 | dp ["ad","wd","vigor"]
 the class result's defense: ["ad","wd","vigor"]
 class step shows the rows: 12 buttons | true | summary: Defenses Armor 12 Ward 13 no armor: Armor −2 Main hand Right Folk fe
-another class clears them: AD 12 WD 12 | Vigor 27 Resolve 14 pool 41 | dp []
+another class clears them: AD 12 WD 12 | Vigor 18 Resolve 10 pool 41 | dp []
 --- the wiring
 class window: rows true | resolve carries it true | applyLevel writes defensePlaces true
 data: no baseAd left true | no Power Modifier in WD true | Health gets the points true

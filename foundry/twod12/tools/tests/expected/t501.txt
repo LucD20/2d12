@@ -1,6 +1,6 @@
 --- lists
-corpus: 252 hosts and shapes, 333 rules, 78 endings, 17 row sets, 0 Reactions | 26 roll contexts | 49728 answers, 187 distinct
-shipped: 140 hosts with 213 rules; 106 ending parts on 67 hosts; 16 rows on 12 Zones
+corpus: 251 hosts and shapes, 332 rules, 91 endings, 17 row sets, 0 Reactions | 26 roll contexts | 49700 answers, 187 distinct
+shipped: 139 hosts with 212 rules; 119 ending parts on 80 hosts; 16 rows on 12 Zones
 --- parity with v0.0.744's readers (frozen)
 --   gateWhyNot: the old matcher is gone; its frozen answers are asked again in the new shapes (t504)
 --   gateClause: replaced by the words table (t506; 4.6 row 9)
@@ -32,6 +32,7 @@ ok   effectiveAp: 38 keys x 12 contexts answer as frozen
   basicLineRules: v0.1.35: one Effect for both lengths
   blockingEffect: 4.7: Armor of Faith and Blade and Bow are by hand (automationNote: no rules); an empty block was nothing, so it is no rule
   blockingEffect: v0.1.31: a new spell's Effect
+  blockingEffect: v0.1.58 (the Grit trial, Lucas, 2026-12-31): a Bloodied creature's space blocks like any other, so Milanese Harness has no rule left; its new Passive is by hand
   bonusesNotNow: 4.6 row 9 (decision 8c, v0.0.749; v0.0.750: the chip's predicate too): the n/a reasons, the predicates and the sentences are the `when`'s words (t506)
   bonusesNotNow: v0.1.31 (level 2's review): the card changed
   bonusesNotNow: v0.1.38 (Lucas, 2026-12-31: dice fit the flavor): Follow-Through adds 3 and Feed on Misery 1d8! (both were 1d4!); nothing else in the answer changed
@@ -72,6 +73,7 @@ ok   effectiveAp: 38 keys x 12 contexts answer as frozen
   offersOf: v0.1.35: one Effect for both lengths
   offersOf: v0.1.4 (the book, Chapter 8): a new Condition
   offersOf: v0.1.47: a card's own rule that asks for its Overcast stretch (action:stretch)
+  offersOf: v0.1.58 (the Grit trial, Lucas, 2026-12-31): a Bloodied creature's space blocks like any other, so Milanese Harness has no rule left; its new Passive is by hand
   saveRowMods: 4.6 row 7 (decision 5b): the Save's row reads the saver's "rolls against them" rules turned around (Vulnerable from its rule, no longer its status): the same numbers, the entry is the rule's
   saveRowMods: v0.1.4 (the book, Chapter 8): a new Condition
 all ok

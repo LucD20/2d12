@@ -7,7 +7,7 @@
 2. **Folk.** Apply your folk's Attribute changes (each folk is in the [[Folk]] document). It also gives you a **Vigor** and a **Resolve** bonus, a **Speed**, your **Reach** (1), your **Steadiness** and your **Size** (every folk so far is Medium (3)). **Choose one of its three folk features.**
 3. **Class.** Apply your class's Attribute increases. It also gives you a **high** and a **low Health value** (and the steps they grow by at each Stage), a **Rally** value, a **Speed Modifier**, an **Arms Modifier**, a **Power Modifier** and **Defense points**. Your Speed is your folk's Speed plus your class's Speed Modifier.
 4. **Choices.** When a folk or class says "or", pick one. A class's choices between two Attributes must be different from each other (see [[Distinct Choices]]). Choose which of your class's two Modifier values is your Arms Modifier and which your Power Modifier (see [[Arms, Power and Signature Modifiers]]). Place your Defense points in Armor Defense, Ward Defense or Health (see [[Defense Points]]). Choose which hand is your main hand (see [[Hands]]).
-5. **[[Health Pool]].** Assign your class's high Health value to Vigor or to Resolve and the low one to the other, then add your folk's bonuses and your Defense points in Health (neither can be under a third of the total, rounded up). Your Health Pool is the two added together.
+5. **[[Health Pool]].** Assign your class's high Health value to Vigor or to Resolve and the low one to the other, then add your folk's bonuses and your Defense points in Health (neither can be under a third of the total, rounded up). Last, move a third of each, rounded down, into **Grit**. Your Health Pool is the three added together.
 6. **[[Rally Points]]** = your class's Rally value + 1 (it grows with your [[Stages|Stage]]).
 7. **Level 1.** Take what your class's level list gives at level 1 (see [[Leveling Up]]). Weapons and armor are in the [[Gear]] document.
 8. **Skills.** Spend your skill points and write your two Knowledge subjects (see [[Skill Points]]).
@@ -113,7 +113,7 @@ Your Armor Defense starts at **11** and your Ward Defense at **12** (see [[Defen
 
 - **Armor Defense:** +1.
 - **Ward Defense:** +1.
-- **Health:** +4 to your Vigor or your Resolve, added before the floor of a third (see [[Health Pool]]).
+- **Health:** +4 to your Vigor or your Resolve, added before the floor of a third and before Grit (see [[Health Pool]]).
 
 They grow with your [[Stages|Stage]]: you gain 1 Defense point at **Stage 1** (level 4) and 2 at **Stage 3** (level 12), and place them the same way. A point in Health gives more at each Stage: 4 at Stage 0, 5 at Stage 1, 6 at Stage 2 and 8 at Stage 3. Your points already in Health grow when you reach the Stage, without moving.
 

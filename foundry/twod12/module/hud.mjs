@@ -3,11 +3,12 @@
 // it). A Version's stamp opens the roll dialog on that Version ("Skip roll dialog", a per-player setting, rolls at once; Shift does the other);
 // right-click opens the Action card (a PC's menu also pins the Version to the Quick row). The hotbar becomes a row inside it (a setting), and the
 // pick bar (pickbar.mjs) asks its question in the HUD's middle while a choice waits. Client settings: Show the HUD, Skip roll dialog, Hotbar in the HUD.
+import { healthOfSys } from "./healthshape.mjs";
 import { glanceRect } from "./hudtop.mjs";
 import { tokenPic } from "./tokenpic.mjs";   // v0.0.956: a token's picture at its size
 import { emptyHudHtml, hudPanelHtml, HUD_SAVES } from "./hudmodel.mjs";
 import { hasSurge, inEncounter } from "./escalation.mjs";
-import { spendCant, spendLine } from "./price.mjs";
+import { spendCant, spendLine, timeWord } from "./price.mjs";
 import { partyStripHtml, tokenBarHtml, rightHtml, sideView, marksHtml, escHtml, condPopHtml, surgePopHtml, HUD_TABS_PC, HUD_TABS_NPC, FREQ_ORDER, FREQ_LABEL, rxLead, poolsOf } from "./hudview.mjs";
 // v0.0.941: the Order tab reads carousel.mjs (whose combat.mjs needs Foundry's Combat at load): loaded once Foundry is there, so the tests' stubs can import this file
 let CAR = null;
@@ -130,7 +131,7 @@ async function actionsOf(actor, token = null) {
     const lock = Number(it.escalation) > 0 && escNow < Number(it.escalation);
     const btns = versionButtons(vs.map(v => effectiveAp(actor, i, v)), { reaction: costsR(it), free: costsR(it) && !it.reaction, inCombat: !!now, ap: now?.ap ?? 0, rap: now?.rap ?? 0, cant: vs.map(v => spendCant(actor, v)) });   // v0.0.428: the cost a passive lowers
     const why = lock ? `Needs Escalation ${it.escalation}` : row?.offWhy ?? "";
-    const list = vs.map((v, k) => ({ ap: v.ap, label: costsR(it) ? `${v.ap}R` : `${v.ap} AP`, off: lock || !!row?.off || !!btns[k]?.off, lock, used: /used|spent/i.test(why), why: why || btns[k]?.why || "", fav: quick.has(`${i.id}:${v.ap}`) }))
+    const list = vs.map((v, k) => ({ ap: v.ap, label: timeWord(it, v.ap, { short: true }), off: lock || !!row?.off || !!btns[k]?.off, lock, used: /used|spent/i.test(why), why: why || btns[k]?.why || "", fav: quick.has(`${i.id}:${v.ap}`) }))
       .filter(v => !onlyAps || onlyAps.includes(Number(v.ap)));
     return { id: i.id, name: i.name, freq: freq || "none", fq: FREQ_COLORS[freq] ?? FREQ_COLORS.none, roll: rollLine(actor, i), spends: spendLine(it), pools: poolsOf(changedSys(i)?.versions ?? vs), dist: hudActionDistance(actor, i, changedSys(i)), band: hudDistanceState(actor, i, changedSys(i), aimAt), dim: lock || (list.length > 0 && list.every(v => v.off)),   /* playtest 7 (Quick Shots at 1 AP wasn't faded): faded when no Version can be paid, as when it is spent */ versions: list, pc: actor.type !== "npc",
       offer: offerAsked(it) ? offerWord(offerOf(i)) : "", basic: !!i.getFlag(F, "basic"), bkey: i.getFlag(F, "basic") || "", basicAttack: !!it.basicAttack, reaction: !!it.reaction, grp: actionGroup({ basicKey: i.getFlag(F, "basic") || "", category: it.category, traits: it.traits }), escalation: Number(it.escalation) || 0, minAp: Math.min(99, ...vs.map(v => Number(v.ap) || 0)) };
@@ -151,12 +152,11 @@ async function combatOf(actor) {
   } catch (e) { return null; }
 }
 async function healthOf(actor) {
-  const s = actor.system ?? {}, d = s.damage ?? {};
+  const s = actor.system ?? {};
   const { healthTags, downState } = await import("./sheetmodel.mjs");
   // the Bestiary's rebuild (2026-11-25; book, Bestiary, Ticks): a Minion shows its ticks (one bar), to everyone who sees its HUD
   const bars = s.isMinion ? [{ name: "Ticks", cls: "t", max: nn(s.ticksMax), left: nn(s.ticksLeft), nl: 0, ticks: true }] : [
-    { name: "Vigor", cls: "v", max: nn(s.bdt), left: nn(s.bdt) - nn(s.bodyDamage), nl: nn(d.bodyNonlethal) },
-    { name: "Resolve", cls: "r", max: nn(s.mdt), left: nn(s.mdt) - nn(s.mindDamage), nl: nn(d.mindNonlethal) }
+    { shape: healthOfSys(s), key: actor.uuid }   // the trial of 2026-12-31: Vigor, Grit and Resolve in one frame (healthshape.mjs)
   ];
   const statuses = actor.statuses ?? new Set(), dn = downState(s, statuses), t = healthTags(s);
   const tag = dn.down ? { cls: "down", text: dn.state } : statuses.has?.("unconscious") ? { cls: "down", text: "Unconscious" } : t.bloodied && t.strained ? { cls: "hurt", text: "Bloodied, Strained" } : t.bloodied ? { cls: "hurt", text: "Bloodied" } : t.strained ? { cls: "hurt", text: "Strained" } : null;

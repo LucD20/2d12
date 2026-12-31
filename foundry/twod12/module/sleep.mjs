@@ -1,4 +1,5 @@
 import { openEffectSheet } from "./fxopen.mjs";
+import { boxesOf, healBoxes, BUCKET_KEYS } from "./healthboxes.mjs";
 import { esc, unset, deleteEffects } from "./util.mjs";
 import { sysLine } from "./sysmsg.mjs";   // v0.0.415
 // Sleep and Exhausted (see Resting and Exhausted in the rules), driven by the world clock (game.time.worldTime, in seconds).
@@ -56,7 +57,7 @@ export async function setExhausted(actor, n) {
         showIcon: 2,
         flags: { [F]: { counter: "exhausted", value: n, baseName: "Exhausted", rules } },
         description:
-          "<p>Speed reduced by the value (minimum 1); the value as a penalty on all Rolls; Resolve reduced by 4 times the value. Each Sleep reduces it by 2.</p>"
+          "<p>Speed reduced by the value (minimum 1); the value as a penalty on all Rolls; Resolve reduced by 3 times the value. Each Sleep reduces it by 2.</p>"
       }
     ]);
   }
@@ -64,11 +65,24 @@ export async function setExhausted(actor, n) {
   return n;
 }
 
-/** The effects of a completed Sleep (also part of a Rest): Daily Actions renewed, Exhausted - 2, the clock restarts. */
+/** v0.1.59 (the Out-of-Combat Spells): what lasts "until a Sleep" ends when its origin completes one, on whichever creature it is (one with no origin:
+ *  its bearer's). Another player's creature: the GM's client takes it off. */
+async function endAtSleep(sleeper) {
+  const actors = new Map([sleeper, ...(game.actors ?? []), ...[...(game.scenes ?? [])].flatMap(sc => [...(sc.tokens ?? [])].map(t => t.actor))].filter(Boolean).map(a => [a.uuid, a]));
+  for (const a of actors.values()) {
+    const ids = [...(a.effects ?? [])].filter(e => e.getFlag?.(F, "duration")?.until === "sleep" && (e.origin || a.uuid) === sleeper.uuid).map(e => e.id);
+    if (!ids.length) continue;
+    if (a.isOwner !== false) await deleteEffects(a, ids);
+    else for (const effectId of ids) game.socket?.emit("system.twod12", { type: "deleteEffect", actorUuid: a.uuid, effectId });
+  }
+}
+
+/** The effects of a completed Sleep (also part of a Rest): Daily Actions renewed, Exhausted - 2, what lasts until a Sleep ends, the clock restarts. */
 export async function sleepEffects(actor) {
   const before = Number(actor.system.exhausted ?? 0);
   await actor.update({ [`flags.${F}.dailyUsed`]: [], [`flags.${F}.lastSleep`]: now(), [`flags.${F}.awakeDays`]: 0, ...unset(`flags.${F}.exhaustSaveAt`) });
   const after = before ? await setExhausted(actor, before - 2) : 0;
+  await endAtSleep(actor);
   return { before, after };
 }
 
@@ -86,7 +100,7 @@ export async function completeSleep(actor, { force = false, ask = false } = {}) 
   const { before, after } = await sleepEffects(actor);
   // v0.0.582 (Lucas, 2026-11-29: magic decisions 55 and 56 written into Chapter 4): completing a Sleep removes all Nonlethal damage (the Breather is deleted)
   const dmg = actor.system.damage ?? {}, nlGone = (Number(dmg.bodyNonlethal) || 0) + (Number(dmg.mindNonlethal) || 0);
-  if (nlGone) await actor.update({ "system.damage.bodyNonlethal": 0, "system.damage.mindNonlethal": 0 });
+  if (nlGone) await actor.update({ "system.damage": healBoxes(boxesOf(actor.system), dmg, nlGone, { nonlethal: nlGone }).damage });   // healed as any other heal (Grit first)
   // v0.0.407 (book, Momentum): -1 at each Sleep, once a night for the party (a player's Sleep: the GM's client writes it)
   try { const m = await import("./escalation.mjs"); if (game.user.isGM) await m.momentumAfterSleep(); else m.momentumRequest({ sleeps: 1 }, "the party slept"); } catch (e) { /* no setting */ }
   const { sysCard } = await import("./sysmsg.mjs");
@@ -184,22 +198,16 @@ export function wrapToggleStatus(proto) {
 
 /** v0.1.21 (the rulebook audit, R1-002; book, Chapter 4, Unconscious): is it Down and Unconscious, and neither Dying nor Shattered? After 1 hour of it, it wakes up. */
 export const outCold = actor => { const st = actor?.statuses; return !!(st?.has?.("unconscious") && actor.system?.atZero && !st.has("dying") && !st.has("shattered")); };
-/** Pure: the damage once it wakes: 1 less than the Health Pool, taken off the Vigor ("B") or the Resolve ("M") damage, then off the other; Nonlethal first. */
-export function wakeDamage(sys, pick = "B") {
-  const KEYS = { B: ["bodyNonlethal", "bodyLethal"], M: ["mindNonlethal", "mindLethal"] }, order = pick === "M" ? [...KEYS.M, ...KEYS.B] : [...KEYS.B, ...KEYS.M];
-  const damage = Object.fromEntries(order.map(k => [k, Math.max(0, Number(sys?.damage?.[k]) || 0)]));
-  let left = Math.max(0, order.reduce((n, k) => n + damage[k], 0) - (Math.max(1, Number(sys?.pool) || 0) - 1));
-  const healed = left;
-  for (const k of order) { const take = Math.min(damage[k], left); damage[k] -= take; left -= take; }
-  return { damage, healed };
+/** Pure: the damage once it wakes: 1 less than the Health Pool (1 Health left, in Grit); Nonlethal goes first. */
+export function wakeDamage(sys) {
+  const box = boxesOf(sys), d = sys?.damage ?? {}, over = Math.max(0, BUCKET_KEYS.reduce((n, k) => n + (Number(d[k]) || 0), 0) - Math.max(0, box.v + box.r + box.g - 1));
+  const h = healBoxes(box, d, over, { nonlethal: over });
+  return { damage: h.damage, healed: h.healed };
 }
-/** The hour is over: its player says which damage goes (when it has both), and it wakes. */
+/** The hour is over: it wakes. */
 export async function wakeUp(actor) {
-  const s = actor.system;
-  const pick = s.bodyDamage > 0 && s.mindDamage > 0
-    ? await (await import("./ccdamage.mjs")).askOwner(actor, `<b>${esc(actor.name)}</b> wakes up with 1 Health left: remove which damage?`, [{ id: "B", label: "Vigor damage" }, { id: "M", label: "Resolve damage" }]) : s.mindDamage > 0 ? "M" : "B";
   if (!outCold(actor)) return;   // helped, or hit, while the question waited
-  const r = wakeDamage(actor.system, pick);
+  const r = wakeDamage(actor.system);
   await actor.update({ "system.damage": r.damage });
   // its damage below its Health Pool wakes it by itself (twod12.mjs registerDeadHooks): both at once, the second one finds no Effect to delete, and the line below went missing (the third live run)
   try { if (actor.statuses?.has("unconscious")) await actor.toggleStatusEffect("unconscious", { active: false }); } catch (e) { if (actor.statuses?.has("unconscious")) throw e; }

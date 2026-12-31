@@ -1,42 +1,49 @@
-// Run with: node tools/tests/run.mjs (or node tools/tests/t803.mjs)
-// v0.1.58 (Lucas, 2026-12-31: "let's build the full foundry UI, modern and classic"): Foundry's own interface, styles/core.css. It paints and never moves,
-// it is the first sheet, it stops at our windows, the GM can switch it off, and a plain message gets Foundry's own scheme back when he does.
-import fs from "node:fs";
-import * as TH from "../../module/theme.mjs";
-import { unknownNames, PARTS } from "../../module/coreui.mjs";
-const src = p => fs.readFileSync(new URL(`../../${p}`, import.meta.url), "utf8"), bare = s => s.replace(/\/\*[\s\S]*?\*\//g, "");
-const css = bare(src("styles/core.css")), classic = bare(src("styles/look-classic.css"));
-const decls = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].flatMap(([, sel, body]) => body.split(/;(?![^(]*\))/).map(d => d.trim()).filter(Boolean).map(d => ({ sel: sel.trim(), p: d.slice(0, d.indexOf(":")).trim(), v: d.slice(d.indexOf(":") + 1).trim() })));
-const none = l => (l.length ? `NO: ${l.slice(0, 6).join("; ")}` : "yes");
+// Run with: node tools/tests/run.mjs t803 (or node tools/tests/t803.mjs)
+// v0.1.58, the Grit trial (Lucas, 2026-12-31; book, Chapter 4): the three boxes, their states, healing, the Breaking Point, an NPC that breaks, and the
+// bars drawn (healthboxes.mjs, breaking.mjs, healthshape.mjs).
+const ROOTURL = new URL("../../", import.meta.url).href;
+globalThis.Hooks ??= { on() {}, once() {} }; globalThis.foundry ??= { utils: {}, applications: { api: {} } };
+const X = await import(ROOTURL + "module/healthboxes.mjs"), B = await import(ROOTURL + "module/breaking.mjs"), S = await import(ROOTURL + "module/healthshape.mjs");
+let fails = 0; const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const say = (label, got, want) => { const ok = same(got, want); if (!ok) fails++; console.log(`${ok ? "ok  " : "FAIL"} ${label}: ${JSON.stringify(got)}${ok ? "" : ` (should be ${JSON.stringify(want)})`}`); };
+const dmg = (bodyLethal = 0, mindLethal = 0, bodyNonlethal = 0, mindNonlethal = 0) => ({ bodyLethal, bodyNonlethal, mindLethal, mindNonlethal });
+const left = (b, v, r) => { const l = X.boxesLeft(b, v, r), s = X.statesOf(b, v, r); return [l.v, l.g, l.r, ["bloodied", "strained", "down"].filter(k => s[k]).join("+")]; };
 
-console.log("--- 1. The sheet");
-const VISUAL = /^(--[a-z0-9-]+|color|background(-color)?|border(-bottom)?-color|border-radius|box-shadow|font-family|accent-color)$/;
-console.log("colors, fonts and corners only:", none(decls.filter(d => !VISUAL.test(d.p)).map(d => `${d.sel.slice(-40)} { ${d.p} }`)));
-console.log("no !important, no hex:", !/!important|#[0-9a-f]{3,8}\b(?![\w-]*[\s.:{,])/i.test(css));
-console.log("it never sets one of our own tokens:", none(decls.filter(d => /^--(ui|s|look|art|cl|clr)-/.test(d.p)).map(d => d.p)));
-console.log("our token names are none of Foundry's:", none(["--ui-scale", "--ui-fade-delay", "--ui-fade-duration", "--ui-fade-opacity"].filter(k => src("styles/tokens.css").includes(`${k}:`))));
-const styles = JSON.parse(src("system.json")).styles;
-console.log("first of the sheets, a plain entry (Foundry puts it in the system layer):", styles[0] === "styles/core.css");
-const scope = css.match(/@scope \((.*?)\) to \((.*)\) \{/);
-console.log("waits for its class:", scope?.[1], "| stops at our windows, cards and bars:", [".twod12,", ".twod12-actor", '[id^="twod12-"]'].every(k => scope?.[2].includes(k)), "| nothing outside the scope:", !css.slice(0, css.indexOf("@scope")).trim());
-const paint = [...classic.matchAll(/([^{}]+)\{/g)].flatMap(m => m[1].split(/,(?![^(]*\))/)).map(s => s.trim()).filter(s => s.includes("twod12-core"));
-console.log("Classic paints Foundry's parts too:", paint.length > 0, "| never one of our framed cards:", none(paint.filter(s => /\.tw-framed/.test(s) && !/:not\([^)]*\.tw-framed/.test(s))));
+console.log("--- the boxes (the book's example: Drak, Vigor 22, Resolve 12, Grit 16)");
+const drak = { v: 22, r: 12, g: 16 };
+say("26 Vigor damage", left(drak, 26, 0), [0, 12, 12, "bloodied"]);
+say("then 14 Resolve damage", left(drak, 26, 14), [0, 10, 0, "bloodied+strained"]);
+say("Vigor and Grit gone: the rest lowers Resolve", left(drak, 40, 0), [0, 0, 10, "bloodied"]);
+say("all three at 0: Down", left(drak, 50, 0), [0, 0, 0, "bloodied+strained+down"]);
 
-console.log("--- 2. The switch");
-const el = (cls, o = {}) => { const set = new Set(cls.split(" ").filter(Boolean)); return { set, classList: { contains: c => set.has(c), add: (...c) => c.forEach(x => set.add(x)), remove: (...c) => c.forEach(x => set.delete(x)), toggle: (c, on) => (on ? set.add(c) : set.delete(c)) }, matches: s => s === ".chat-message", closest: () => (o.popped ? {} : null) }; };
-const root = el("twod12-type"); TH.applyCoreUi(true, root); const on = [...root.set].join(" "); TH.applyCoreUi(false, root); console.log("on:", on, "| off:", [...root.set].join(" "));
-const reg = src("module/twod12.mjs").match(/"styleFoundry", \{[^\n]*/)[0];
-console.log("the GM's, on unless changed, at once:", /scope: "world"/.test(reg) && /default: true/.test(reg) && /coreUiChanged\(v\)/.test(reg), "| in 2d12 Settings:", src("module/settingsui.mjs").includes('"styleFoundry"'));
-globalThis.game = { settings: { get: (n, k) => (k === "styleFoundry" ? false : "") } }; const off = TH.coreUiOn(); globalThis.game = { settings: { get() { throw new Error("not registered"); } } };
-console.log("reads the setting:", off === false, "| before it is registered:", TH.coreUiOn());
+console.log("--- healing: Grit first, then Vigor and Resolve");
+const h = X.healBoxes(drak, dmg(26, 14), 13, { toVigor: 5 }), hl = X.leftOf(drak, h.damage);
+say("13 healed, 5 of it chosen for Vigor", [hl.v, hl.g, hl.r], [5, 16, 2]);
+const past = X.healBoxes(drak, dmg(60), 11), pl = X.leftOf(drak, past.damage);
+say("damage past 0 goes first", [past.past, pl.v, pl.g, pl.r], [10, 0, 1, 0]);
 
-console.log("--- 3. A plain message: Foundry draws it light; ours is the Interface's scheme, and it goes back");
-const m = el("chat-message themed theme-light"), say = () => [...m.set].sort().join(" ");
-TH.themeCoreMessages(m, true, "dark"); console.log("dark table:", say()); TH.themeCoreMessages(m, true, "light"); console.log("light table:", say());
-TH.themeCoreMessages(m, true, "dark"); TH.themeCoreMessages(m, false); console.log("switched off:", say());
-const plain = el("chat-message"); TH.themeCoreMessages(plain, false); TH.themeCoreMessages(plain, true, "dark"); TH.themeCoreMessages(plain, false); console.log("one with no scheme gets none back:", [...plain.set].join(" "));
-const pop = el("chat-message themed theme-light", { popped: true }); TH.themeCoreMessages(pop, true, "dark"); console.log("a popped-out one stays:", [...pop.set].join(" "));
+console.log("--- every number adds up (20,000 made-up cases)");
+let seed = 7; const rnd = n => { seed = (seed * 1103515245 + 12345) % 2147483648; return Math.floor((seed / 2147483648) * n); }, bad = [];
+for (let i = 0; i < 20000; i++) {
+  const b = { v: rnd(25), r: rnd(25), g: rnd(20) }, d = dmg(rnd(25), rnd(25), rnd(9), rnd(9)), n = rnd(40), t = o => X.BUCKET_KEYS.reduce((s, k) => s + o[k], 0), pool = b.v + b.r + b.g;
+  const was = X.leftOf(b, d), r = X.healBoxes(b, d, n), now = X.leftOf(b, r.damage), ch = X.changeOf(d, r.damage);
+  if (was.v + was.g + was.r !== Math.max(0, pool - t(d))) bad.push(["left", b, d]);
+  if (t(d) - t(r.damage) !== Math.min(n, t(d)) || r.healed !== Math.min(n, t(d))) bad.push(["healed", b, d, n]);
+  if (now.v < was.v || now.g < was.g || now.r < was.r) bad.push(["a box fell", b, d, n]);
+  if (now.g < b.g && (now.v > was.v || now.r > was.r)) bad.push(["Grit wasn't first", b, d, n]);
+  if (X.BUCKET_KEYS.some(k => r.damage[k] < 0) || X.BUCKET_KEYS.some(k => ch[k] > 0) || -t(ch) !== r.healed) bad.push(["the change shown", b, d, n]);
+}
+say("cases that don't", bad.slice(0, 3), []);
 
-console.log("--- 4. game.twod12.coreUi()");
-console.log("names Foundry doesn't have:", unknownNames("a { --button-text-color: var(--ui-ink); --gone-color: red; }", "button { --button-text-color: #fff; color: var(--button-text-color); }").join(), "| parts looked for:", Object.keys(PARTS).length);
-console.log("variables core.css sets:", new Set(decls.filter(d => d.p.startsWith("--")).map(d => d.p)).size);
+console.log("--- the Breaking Point");
+say("Bloodied, then Bloodied again in the same encounter, then Strained", [B.breakingKinds(["Bloodied"], { cid: "c" }), B.breakingKinds(["Bloodied"], { cid: "c", flag: { combat: "c", kinds: ["bloodied"] } }), B.breakingKinds(["Strained"], { cid: "c", flag: { combat: "c", kinds: ["bloodied"] } })], [["bloodied"], [], ["strained"]]);
+say("Down, their own damage, a Minion: none", [{ down: true }, { own: true }, { minion: true }].map(o => B.breakingKinds(["Bloodied"], { cid: "c", ...o }).length), [0, 0, 0]);
+const npc = (o = {}) => ({ atZero: true, isMinion: false, lethal: 50, nonlethal: 0, dominant: "Mind", ...o });
+say("an NPC breaks: Resolve dominant; Vigor dominant, Nonlethal, a Minion, not Down don't", [{}, { dominant: "Body" }, { lethal: 10, nonlethal: 40 }, { isMinion: true }, { atZero: false }].map(o => B.npcBreaks(npc(o))), [true, false, false, false, false]);
+
+console.log("--- the bars");
+const svg = (size, o) => S.shapeSvg(size, 200, { v: 0, vm: 22, g: 10, gm: 16, r: 12, rm: 12, ...o }, { art: S.HEALTH_ART.modern });
+for (const size of ["t100", "t50", "sheet", "hud", "row"]) { const d = svg(size), i = d.inner; say(`${size}: drawn whole`, [d.W > 0 && d.H > 0, /NaN|undefined/.test(i), (i.match(/<g\b/g) ?? []).length === (i.match(/<\/g>/g) ?? []).length], [true, false, true]); }
+say("no Grit, no Resolve: still whole", /NaN|undefined/.test(svg("hud", { g: 0, gm: 0, r: 0, rm: 0 }).inner), false);
+say("read aloud", S.healthWords({ v: 0, vm: 22, g: 10, gm: 16, r: 12, rm: 12 }), "Vigor 0 of 22, Grit 10 of 16, Resolve 12 of 12");
+console.log(fails ? `${fails} FAILED` : "all ok"); process.exit(fails ? 1 : 0);

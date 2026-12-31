@@ -1,8 +1,10 @@
 // PACK SHEET (v0.0.289, Lucas's approved design: archive/mockups/sheet-prototype.html): the data of the character sheet's new layout.
 // pcModel(sheet, ctx) reads the actor and the context the sheet already built (_sheetModel: granted tickets, conditions, effects, gear) and returns
 // the template's `pc` object. The pure rules (sections, Defenses, Save DCs, Down state...) are in sheetmodel.mjs (tests t212).
+import { healthHtml, healthOfSys } from "./healthshape.mjs";
+import { EXHAUSTED_RESOLVE } from "./healthboxes.mjs";
 import { escUsed } from "./escalation.mjs";
-import { spendCant, spendLine } from "./price.mjs";
+import { spendCant, spendLine, timeWord } from "./price.mjs";
 import { assessLines } from "./assess.mjs";
 import { skillsModel, skillsHtml, skillEditLock, pointsSpent, skillPoints } from "./skillstab.mjs";
 const isFists = w => w?.getFlag?.("twod12", "basic") === "fists" || (w?.system?.traits?.has?.("barehanded") && String(w?.name ?? "").trim().toLowerCase() === "fists");
@@ -10,7 +12,7 @@ import { nbModel, nbFormHtml, nbAssessHtml, nbPreviewHtml } from "./npcbuilderta
 import { inventoryHtml, lootHtml } from "./inventory.mjs";   // v0.0.455 (group 4)
 import { buildOutline, buildTabHtml, byOrder } from "./outline.mjs";   // the Build tab's outline (the mockup foundry/mockups/build-choices)
 import { statSym, tabSym } from "./statsyms.mjs";   // v0.0.454 (playtest 6, D3): the NPC sheet's stat symbols
-import { TWOD12, costsR, SIZE_NAMES, effectiveFrequency, distanceText, distanceNote, areaText, vsText, isTalentAction, autoChip, stageOf, tagChoices } from "./config.mjs";
+import { TWOD12, SIZE_NAMES, effectiveFrequency, distanceText, distanceNote, areaText, vsText, isTalentAction, autoChip, stageOf, tagChoices } from "./config.mjs";
 import { combatantOf, getAP, getRAP, rapMaxOf, slowedOf, apSlowedTaken, quickenedOf, baseAP } from "./combat.mjs";
 import { defenseBonus } from "./defense.mjs";
 import { atWillUses, strikesUsed, listHidden } from "./usage.mjs";
@@ -25,7 +27,7 @@ import { weaponModel, propWord, propRef } from "./weaponprops.mjs";   // v0.0.99
 import { firstTimeThisEncounter } from "./down.mjs";
 import { hoursText } from "./sleep.mjs";
 import {
-  SHEET_FREQ, SECTION_ORDER, actionSection, actionGroup, groupRows, vsDefenses, saveDCs, strikesLine, costPill, vsShort, distanceShort, basicUnavailable, nextBanes,
+  SHEET_FREQ, SECTION_ORDER, actionSection, actionGroup, groupRows, vsDefenses, saveDCs, strikesLine, costPill, costPillOf, vsShort, distanceShort, basicUnavailable, nextBanes,
   healthTags, toDown, downState, dominantPool, barRemainingSegments, apPips, escRungs, hooksLeft, slotless, nextLevels, plainEnrichers,
   rowLines, senseChips, strikePips, actionBar, escMarks, combatLists, basicAttackLine, dmgModLines
 } from "./sheetmodel.mjs";
@@ -215,17 +217,21 @@ export async function pcModel(sheet, ctx) {
     down.keepOff = unconscious ? `Unconscious: you can't wake up while ${down.state}` : (choice === "fighting" ? "You are already fighting on" : "");
     down.collapseOff = unconscious ? "Already Unconscious" : "";
   }
-  const dom = dominantPool(s.bodyDamage, s.mindDamage);
-  // Count-down health model: starts at max Vigor/Resolve, drops to 0 (Bloodied/Strained) and negative on overflow.
-  const vLeft = (s.bdt ?? 0) - (s.bodyDamage ?? 0), rLeft = (s.mdt ?? 0) - (s.mindDamage ?? 0);
-  const barTip = (name, l, n, max, note) => `<b>${name}</b> ${max - (l + n)} / ${max} · ${note}<br>Damage taken: ${l + n} (Lethal ${l}, Nonlethal ${n})<br>Left click: −1 (take damage); Ctrl + click: −5<br>Shift + click: nonlethal<br>Right click: +1 (heal)`;
+  const dom = dominantPool(s.bodyDamage, s.mindDamage, s.dominant);
+  const vLeft = s.vigorLeft ?? 0, rLeft = s.resolveLeft ?? 0;   // what is left, never under 0: past it the damage takes Grit (healthboxes.mjs)
+  const boxTip = (name, left, max, l, n, note) => `<b>${name}</b> ${left} / ${max} \u00b7 ${note}${l + n ? `<br>${name} damage taken: ${l + n}${n ? ` (${n} Nonlethal)` : ""}` : ""}`;
+  const tips = [
+    boxTip("Vigor", vLeft, s.bdt, d.bodyLethal, d.bodyNonlethal, "Bloodied at 0"), boxTip("Resolve", rLeft, s.mdt, d.mindLethal, d.mindNonlethal, `Strained at 0${s.exhausted ? ` (Exhausted ${s.exhausted}: \u2212${EXHAUSTED_RESOLVE * s.exhausted})` : ""}`),
+    `<b>Grit</b> ${s.gritLeft ?? 0} / ${s.grit ?? 0} \u00b7 takes the damage once Vigor or Resolve is at 0`,
+    "Click Vigor or Resolve: +1 (heals Grit first); right-click: \u22121<br>With Shift: Nonlethal; with Ctrl: 5; click a number: type the damage"
+  ];
   const health = {
-    pool: s.pool, toDown: toDown(s.pool, s.totalDamage), damage: s.totalDamage, down, dominant: dom, poolLabel: s.isMinion ? "Ticks" : "Health",   // v0.0.588 (checklist bp-log: a Minion's header read "Health 3 / 3")
+    pool: s.pool, toDown: toDown(s.pool, s.totalDamage), damage: s.totalDamage, down, dominant: dom, shape: s.isMinion ? "" : healthHtml("sheet", healthOfSys(s), { key: a.uuid, edit: true, tip: tips.join("<br>") }), poolLabel: s.isMinion ? "Ticks" : "Health",   // v0.0.588 (checklist bp-log: a Minion's header read "Health 3 / 3")
     bars: [
       { name: "Vigor", pool: "body", value: vLeft, max: s.bdt, neg: vLeft < 0, tag: tags.bloodied ? "Bloodied" : "",
-        seg: barRemainingSegments(d.bodyLethal, d.bodyNonlethal, s.bdt), tip: barTip("Vigor", d.bodyLethal, d.bodyNonlethal, s.bdt, "Bloodied at 0") },
+        seg: barRemainingSegments(d.bodyLethal, d.bodyNonlethal, s.bdt) },
       { name: "Resolve", pool: "mind", value: rLeft, max: s.mdt, neg: rLeft < 0, tag: tags.strained ? "Strained" : "",
-        seg: barRemainingSegments(d.mindLethal, d.mindNonlethal, s.mdt), tip: barTip("Resolve", d.mindLethal, d.mindNonlethal, s.mdt, `Strained at 0${s.exhausted ? ` (Exhausted ${s.exhausted}: −${4 * s.exhausted})` : ""}`) }
+        seg: barRemainingSegments(d.mindLethal, d.mindNonlethal, s.mdt) }
     ]
   };
   // the Bestiary's rebuild (2026-11-25; book, Bestiary, Ticks): a Minion's one bar is its ticks (a click removes one, a right-click restores one)
@@ -319,7 +325,7 @@ export async function pcModel(sheet, ctx) {
     let handBtns = r.hands?.map(h => ({ ...h, grip: gripOf(h.hand), tip: h.off ? h.tip : `Use with ${h.name} (${handWord(h.hand)})${h.warn ? ": a Two-handed weapon in one hand, 3 Banes" : ""}` })) ?? null;
     if (!handBtns && r.solo) handBtns = [{ id: r.solo.id, name: r.solo.name, hand: r.solo.hand, grip: gripOf(r.solo.hand), tip: `Use with ${r.solo.name}${r.solo.hand ? ` (${handWord(r.solo.hand)})` : ""}` }];
     const area = areaText(it), dist = distanceText(it, r.weapon);   // v0.0.771: a Reaction's Distance line is its own (the old moment's range left with stage 7b); was: its moment's range (Opportunity Attack: 1)
-    const sec = extra.section ?? actionSection({ basic: !!i.getFlag(F, "basic"), basicKey: i.getFlag(F, "basic"), reaction, escalation: esc, frequency: effectiveFrequency(it) });
+    const sec = extra.section ?? actionSection({ basic: !!i.getFlag(F, "basic"), basicKey: i.getFlag(F, "basic"), reaction, escalation: esc, frequency: effectiveFrequency(it), castingTime: it.castingTime });
     const fists = it.weaponUse === "fists" || i.getFlag(F, "basic") === "fists";
     const subs = [];
     // v0.0.443 (group 1; Lucas: "Remove '- high...' from basic attack, just put the basic attack plus tiers"; "+1 Boon on its first attack this round": "Remove it"): its own Tier 2 / Tier 3 damage
@@ -330,7 +336,7 @@ export async function pcModel(sheet, ctx) {
     // v0.0.418 (Lucas, playtest 5, E2: a Reaction's row didn't show its Frequency): until the sheet's redesign, a row outside its Frequency's
     // section writes the Frequency word in its pill (v0.0.421: a Reaction only) ("Turn · 1R")
     const aps = (it.versions ?? []).map(v => v.ap), fq = effectiveFrequency(it), fqWord = reaction && FREQ_WORD[fq] ? FREQ_WORD[fq] : "";   // v0.0.421 (the audit): Reactions only (the Basic Actions' boxes and the granted rows read the same cost)
-    const pillTxt = [fqWord, costPill(aps, costsR(it))].filter(Boolean).join(" · ");
+    const pillTxt = [fqWord, costPillOf(it)].filter(Boolean).join(" · ");
     const spRanks = isSpellAction(i) ? formatSpellRanks(it.ranks) : "";
     const spElig = spRanks && !npc ? spellEligibility(a, it.ranks, { innate: !!it.traits?.has?.("innate"), pathOnly: Boolean(classMagicPlan(cls)?.pathOnly) }) : null;
     return {
@@ -349,7 +355,7 @@ export async function pcModel(sheet, ctx) {
       // v0.0.370 (Lucas): every row carries its Frequency line (and a dim tint of it), also inside "Once per round"
       freqLine: rowLines({ frequency: effectiveFrequency(it), strike: !!it.traits?.has?.("strike") }),
       // v0.0.441 (pack SHEETS-HUD): the bar (the stamps are the Use buttons; "Distance · Vs."; the Frequency's square and word)
-      bar: barOf(actionBar({ aps, reaction, frequency: fq, escalation: esc, dist: area ? (String(it.areaDistance ?? "").trim() ? distanceShort(dist) : "") : distanceShort(dist), vs: vsShort(vsText(it, { fists })), inCombat, ap, rap, cant: (it.versions ?? []).map(v => spendCant(a, v)) }), handBtns)
+      bar: barOf(actionBar({ castingTime: it.castingTime, aps, reaction, frequency: fq, escalation: esc, dist: area ? (String(it.areaDistance ?? "").trim() ? distanceShort(dist) : "") : distanceShort(dist), vs: vsShort(vsText(it, { fists })), inCombat, ap, rap, cant: (it.versions ?? []).map(v => spendCant(a, v)) }), handBtns)
     };
   };
   // v0.0.441: with one fitting weapon in hand the stamps use it; v0.0.444 (group 2): with two, the roll dialog has a Roll button for each (the
@@ -383,7 +389,7 @@ export async function pcModel(sheet, ctx) {
     apex: { title: `Escalation ${apexAt || TWOD12.escalation.max}`, cls: "escal" },
     round: { title: SHEET_FREQ.round.label }, turn: { title: SHEET_FREQ.turn.label },
     encounter: { title: SHEET_FREQ.encounter.label }, daily: { title: SHEET_FREQ.daily.label },
-    atwill: { title: SHEET_FREQ.atwill.label }, reaction: { title: SHEET_FREQ.reaction.label }
+    atwill: { title: SHEET_FREQ.atwill.label }, reaction: { title: SHEET_FREQ.reaction.label }, outside: { title: "Outside an Encounter" }
   };
   if (npc) { const lv = Math.max(0, ...secRows.apex.map(r => Number(a.items.get(r.id)?.system?.escalation) || 0)); SEC_META.apex = { ...SEC_META.apex, title: `Escalation ${lv || 1}` }; }
   // v0.0.303 (Lucas: "I can't edit the Escalation things from NPCs"): an NPC's Escalation Actions are always listed (out of combat too, and on a non-Elite),
@@ -480,7 +486,7 @@ export async function pcModel(sheet, ctx) {
   const badIds = new Set(bad.map(c => c.id));
   const brow = async (it, slot) => {
     const isA = it.type === "action", f = effectiveFrequency(it.system ?? {});
-    return { id: it.id, slot, name: it.name, cost: isA ? costPill((it.system.versions ?? []).map(v => v.ap), costsR(it.system)) : "", fc: (SHEET_FREQ[it.system?.reaction ? "reaction" : f] ?? SHEET_FREQ.atwill).color,
+    return { id: it.id, slot, name: it.name, cost: isA ? costPillOf(it.system) : "", fc: (SHEET_FREQ[it.system?.reaction ? "reaction" : f] ?? SHEET_FREQ.atwill).color,
       freq: isA && f ? TWOD12.frequencies[f] : "—", open: !!sheet._open?.has(it.id) };   // v0.0.290 (Lucas): the row opens its card in place (no hover card)
   };
   // The outline (outline.mjs; the mockup foundry/mockups/build-choices): a row is the card's picture, its name and its Frequency (no cost); a card
@@ -676,7 +682,7 @@ export async function npcBuilderTab(a, ck = "") {
   const list = [...(a.itemTypes?.action ?? []).filter(i => !i.getFlag?.("twod12", "basic")), ...(a.itemTypes?.feature ?? [])];
   const items = list.map(i => {
     const x = i.system ?? {}, ap = Math.max(0, ...[...(x.versions ?? [])].map(v => Number(v.ap) || 0)), f = i.type === "action" ? effectiveFrequency(x) : "";
-    return { id: i.id, name: i.name, kind: i.type === "feature" ? "feature" : x.reaction ? "reaction" : x.basicAttack ? "basic" : "action", lastGasp: [...(x.traits ?? [])].includes("lastgasp"), frequency: f, freqLabel: f ? TWOD12.frequencies?.[f] ?? "" : "", ap, cost: i.type === "feature" ? "" : x.reaction ? `${ap}R` : `${ap} AP` };
+    return { id: i.id, name: i.name, kind: i.type === "feature" ? "feature" : x.reaction ? "reaction" : x.basicAttack ? "basic" : "action", lastGasp: [...(x.traits ?? [])].includes("lastgasp"), frequency: f, freqLabel: f ? TWOD12.frequencies?.[f] ?? "" : "", ap, cost: i.type === "feature" ? "" : timeWord(x, ap, { short: true }) };
   });
   // v0.0.979: its Paths and Schools: what it has (floor: the rank its own spells write, which can't go lower), and what can be added
   const mr = actorMagicRanks(a), fl = spellFloor(a);
@@ -699,12 +705,12 @@ export function statBlockHtml(a, sysCard) {
   const s = a.system, chips = senseChips(sensesNow(a)).map(c => c.label).join(", ");
   let dl = []; try { dl = creatureDamageLines(a); } catch (e) { dl = []; }   // v0.0.333: "Immune Psychic · Resist 3 Blunt · Weak 5 Fire"
   const acts = a.itemTypes.action.filter(i => !i.getFlag(F, "basic")).map(i => {
-    const f = effectiveFrequency(i.system), cost = costPill((i.system.versions ?? []).map(v => v.ap), costsR(i.system));
+    const f = effectiveFrequency(i.system), cost = costPillOf(i.system);
     const line = plainEnrichers(hoverOf(i.system.hoverText ?? i.system.hover, i.system.description ?? i.system.versions?.[0]?.effects ?? "")).slice(0, 110);
     return `<b>${esc(i.name)}</b> (${esc(cost)}${f ? `, ${esc(TWOD12.frequencies[f])}` : ""})${line ? `: ${esc(line)}` : ""}`;
   });
   return sysCard({ title: a.name, lead: `${esc(s.roleLabel ?? "")} \u00b7 CV ${esc(s.cv ?? "")} \u00b7 Stage ${esc(s.stage ?? 0)}`,
-    text: [`${s.isMinion ? `${s.ticksMax} ticks` : `Health ${s.pool} (Vigor ${s.bdt}, Resolve ${s.mdt})`} \u00b7 AD ${s.armorDC} \u00b7 WD ${s.wardDC} \u00b7 Speed ${s.moveSpeed ?? s.speed}`, ...(dl.length ? [esc(dl.map(damageLineName).join(" \u00b7 "))] : []), `Senses: ${esc(chips)}`, ...assessLines(s), ...acts].join("<br>") });
+    text: [`${s.isMinion ? `${s.ticksMax} ticks` : `Health ${s.pool} (Vigor ${s.bdt}, Resolve ${s.mdt}, Grit ${s.grit})`} \u00b7 AD ${s.armorDC} \u00b7 WD ${s.wardDC} \u00b7 Speed ${s.moveSpeed ?? s.speed}`, ...(dl.length ? [esc(dl.map(damageLineName).join(" \u00b7 "))] : []), `Senses: ${esc(chips)}`, ...assessLines(s), ...acts].join("<br>") });
 }
 
 /** Pure (v0.0.455, group 3): the Build tab's Stage band: the Stage, its levels, when the next one comes, the ladder of the 15 levels in their four

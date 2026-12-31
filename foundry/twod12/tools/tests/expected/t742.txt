@@ -41,9 +41,9 @@ ok   given to each that fits: the Bloodied one alone
 ok   a rule that asks nothing of them: once
 ok   "one is enough" on a rule that asks nothing of a target: the check says so
 --- a Feature that goes off by itself, a Trigger at a turn's start (9, 10)
-ok   "when you down an enemy": the Feature, not a Reaction, nor a Feature that doesn't say "you"
+ok   "when you down an enemy": the Feature, and since v0.1.59 a Reaction that says "you"; not a Feature that doesn't
 ok   not when the fall is the doing of such a Feature
-ok   the check: "user:is:self" on the Feature, not on the Reaction
+ok   the check: "user:is:self" on the Feature; on a Reaction only for what your Action did to a creature's health (v0.1.59)
 ok   "An enemy adjacent to them starts their turn."
 ok   an enemy next to it starts their turn: offered; its own turn: not
   This creature deals damage.

@@ -19,11 +19,11 @@ export const PARTY1_CARDS = [
     ] }
   },
   {
-    name: "Iron Grit", category: "Weaponmaster Feature", level: 1, structure: 2, cost: "Passive",
+    name: "Iron Nerve", category: "Weaponmaster Feature", level: 1, structure: 2, cost: "Passive",
     flavor: "You grit your teeth, shrug off the burn, and keep your guard up.",
     body: [{ label: "Passive", text: "When you use [[Shake Off]], [[Break Free]] or [[Stand]], your next [Strike] Action this turn gains 1 Boon. Shake Off's Save also gains 1 Boon." }],
-    foundry: { img: "icons/svg/regen.svg", folder: "Weaponmaster (Playtest)", automation: "silver", automationNote: "after Shake Off, Break Free or Stand, the Iron Grit Effect on you: 1 Boon on your next [Strike] Action this turn. By hand: the 1 Boon on Shake Off's Save.", rules: [
-      { ruleType: "atMoment", moment: "actionUse", does: "givesEffect", effect: { uuid: "{{fx:Iron Grit (Boon)}}", name: "Iron Grit (Boon)" }, when: [{ or: ["action:name:shake-off", "action:name:break-free", "action:name:stand"] }, "user:is:self"] }
+    foundry: { img: "icons/svg/regen.svg", folder: "Weaponmaster (Playtest)", automation: "silver", automationNote: "after Shake Off, Break Free or Stand, the Iron Nerve Effect on you: 1 Boon on your next [Strike] Action this turn. By hand: the 1 Boon on Shake Off's Save.", rules: [
+      { ruleType: "atMoment", moment: "actionUse", does: "givesEffect", effect: { uuid: "{{fx:Iron Nerve (Boon)}}", name: "Iron Nerve (Boon)" }, when: [{ or: ["action:name:shake-off", "action:name:break-free", "action:name:stand"] }, "user:is:self"] }
     ] }
   },
   {
@@ -607,7 +607,7 @@ export const PARTY1_CARDS = [
     foundry: { img: "icons/svg/ruins.svg", folder: "Spells", areaCfg: { targets: "all", keep: true, rounds: 2 }, automation: "gold", automationNote: "Body Save, damage, Prone and the 2-round Difficult Terrain Line run automatically; the Line starts on a square within 4; the Stone Slab buttons place each slab in the Line (the Overcast's Surge is paid by hand)." }
   },
   {
-    name: "Stonebind Grit",
+    name: "Stonebind",
     category: "Spell",
     level: 1,
     structure: 2,
@@ -626,7 +626,7 @@ export const PARTY1_CARDS = [
       { label: "Effect", text: "One square the target occupies, chosen by you, on solid ground becomes Difficult Terrain (2 rounds)." }
     ],
     overcast: { school: ["carry", "echo"], stretches: [{ surge: 1, text: "Target a second creature adjacent to the first and within Distance." }] },
-    foundry: { img: "icons/svg/net.svg", folder: "Spells", version: { sub: [["Hindered and Steadiness −2 (2 rounds)", "@Condition[hindered|rounds:2]{Hindered} and @Effect[{{fx:Stonebind Grit}}|who:targets|value:2|rounds:2]{Steadiness −2} (2 rounds)"], ["Hindered and Steadiness −1 (1 round)", "@Condition[hindered|rounds:1]{Hindered} and @Effect[{{fx:Stonebind Grit}}|who:targets|value:1|rounds:1]{Steadiness −1} (1 round)"], ["One square the target occupies, chosen by you, on solid ground becomes Difficult Terrain (2 rounds).", "One square the target occupies, chosen by you, on solid ground becomes @Template[emanation|distance:0|at:target|one:yes|difficult:yes|rounds:2|quick:yes]{Difficult Terrain} (2 rounds)."]] }, automation: "gold", automationNote: "the Body Save, then Hindered and Steadiness −2 (2 rounds) on a Tier 1, Hindered and Steadiness −1 (1 round) on a Tier 2; v0.0.864: the button on its Effect makes the target's square Difficult Terrain (2 rounds). Its Overcast (not usable at Affinity 1); by hand: its own stretch." }
+    foundry: { img: "icons/svg/net.svg", folder: "Spells", version: { sub: [["Hindered and Steadiness −2 (2 rounds)", "@Condition[hindered|rounds:2]{Hindered} and @Effect[{{fx:Stonebind}}|who:targets|value:2|rounds:2]{Steadiness −2} (2 rounds)"], ["Hindered and Steadiness −1 (1 round)", "@Condition[hindered|rounds:1]{Hindered} and @Effect[{{fx:Stonebind}}|who:targets|value:1|rounds:1]{Steadiness −1} (1 round)"], ["One square the target occupies, chosen by you, on solid ground becomes Difficult Terrain (2 rounds).", "One square the target occupies, chosen by you, on solid ground becomes @Template[emanation|distance:0|at:target|one:yes|difficult:yes|rounds:2|quick:yes]{Difficult Terrain} (2 rounds)."]] }, automation: "gold", automationNote: "the Body Save, then Hindered and Steadiness −2 (2 rounds) on a Tier 1, Hindered and Steadiness −1 (1 round) on a Tier 2; v0.0.864: the button on its Effect makes the target's square Difficult Terrain (2 rounds). Its Overcast (not usable at Affinity 1); by hand: its own stretch." }
   },
   {
     name: "Heat Shimmer",
@@ -682,11 +682,11 @@ export function registerParty1Classes({ add, sec, OOC, U }) {
           sec("wm1attr", "Attribute increases", "attr", { pairs: [["body", ""], ["instinct", ""]] }),
           sec("wm1core", "Features", "items", { mode: "granted", items: U(["Follow-Through", "Weaponmaster's Basic Attack"]) }),
           sec("wm1train", "Weapon Training", "items", { items: U(["Master of One", "Jack of Trades"]), quick: U(["Master of One"]) }),
-          sec("wm1fund", "Fundamentals", "items", { pick: 2, items: U(["Through the Press", "Brutish Grip", "Press the Advantage", "Second Wind", "Cutting Feint", "Iron Grit"]), quick: U(["Through the Press", "Brutish Grip"]) }),
+          sec("wm1fund", "Fundamentals", "items", { pick: 2, items: U(["Through the Press", "Brutish Grip", "Press the Advantage", "Second Wind", "Cutting Feint", "Iron Nerve"]), quick: U(["Through the Press", "Brutish Grip"]) }),
           sec("wm1skill", "Skill Talent", "talent", { category: "skill" })
         ]
       },
-      { sections: [sec("wm2core", "Features", "items", { mode: "granted", items: U(["Battle Rhythm"]) }), sec("wm2talent", "Combat Talent", "talent", { category: "combat" }), sec("wm2fund", "Fundamental", "items", { items: U(["Through the Press", "Brutish Grip", "Press the Advantage", "Second Wind", "Cutting Feint", "Iron Grit"]) })] }, { sections: [] }, { sections: [] }
+      { sections: [sec("wm2core", "Features", "items", { mode: "granted", items: U(["Battle Rhythm"]) }), sec("wm2talent", "Combat Talent", "talent", { category: "combat" }), sec("wm2fund", "Fundamental", "items", { items: U(["Through the Press", "Brutish Grip", "Press the Advantage", "Second Wind", "Cutting Feint", "Iron Nerve"]) })] }, { sections: [] }, { sections: [] }
     ]
   });
 
@@ -731,7 +731,7 @@ export function registerParty1Classes({ add, sec, OOC, U }) {
           sec("kin1gates", "Gates", "groups", { pick: 2, pickTitle: "Spells", note: "Air and Water are not written yet",
             modes: [{ id: "dual", name: "Dual Gate", groups: 2, text: "two Gates." },
               { id: "single", name: "Single Gate", groups: 1, pick: 1, text: "one Gate, and with it 1 more starting Surge, 1 Affinity higher in that Path for Overcast once it is 2 or higher, and 2 uses an encounter of its Encounter Action." }],
-            groups: [{ id: "earth", name: "Earth", grants: U(["Elemental Blast (Earth)", "Living Stone"]), byMode: { single: U(["Single Gate (Earth)"]) }, items: U(["Fault Line", "Stonebind Grit"]) }, { id: "fire", name: "Fire", grants: U(["Elemental Blast (Fire)", "Heat Haze"]), byMode: { single: U(["Single Gate (Fire)"]) }, items: U(["Heat Shimmer"]) }],
+            groups: [{ id: "earth", name: "Earth", grants: U(["Elemental Blast (Earth)", "Living Stone"]), byMode: { single: U(["Single Gate (Earth)"]) }, items: U(["Fault Line", "Stonebind"]) }, { id: "fire", name: "Fire", grants: U(["Elemental Blast (Fire)", "Heat Haze"]), byMode: { single: U(["Single Gate (Fire)"]) }, items: U(["Heat Shimmer"]) }],
             quick: U(["Fault Line", "Heat Shimmer"]) }),
           sec("kin1skill", "Skill Talent", "talent", { category: "skill" })
         ]
@@ -762,7 +762,7 @@ export function registerParty1Pcs({ pc }) {
     img: "systems/twod12/art/pcs/thaugrim.webp", folk: "Dwarf", folkFeature: "Stone Blood",
     skills: { athletics: 2, craft: 1 }, knowledge: ["Mining and stonework", "Weaponcraft"],
     skillTalent: "Strong Back", cls: "Weaponmaster", attrs: ["body", "instinct"], lead: "weapon", health: "vigor",
-    level2: { wm2talent: "Cleave Through", wm2fund: "Iron Grit" },
+    level2: { wm2talent: "Cleave Through", wm2fund: "Iron Nerve" },
     picks: { 1: { wm1train: "Master of One", wm1fund: ["Through the Press", "Brutish Grip"] } },
     weapon: "Mattock", weaponMastery: 10, start: "Master of One", weaponName: 'Mattock "Matilda"', armor: "Field Harness"
   });
@@ -912,8 +912,8 @@ export function registerParty1Effects({ add, fxSys, track = () => {} }) {
   ), "Kineticist (Playtest)");
   track();
 
-  // v0.0.862: Stonebind Grit's Steadiness penalty, its value and its length on each Tier's chip (v0.1.10: one Effect for both)
-  add("effects", "effect", "Stonebind Grit", "icons/svg/net.svg", fxSys(
+  // v0.0.862: Stonebind's Steadiness penalty, its value and its length on each Tier's chip (v0.1.10: one Effect for both)
+  add("effects", "effect", "Stonebind", "icons/svg/net.svg", fxSys(
     "<p>Your Steadiness is reduced by this Effect's value.</p>",
     [{ ruleType: "stats", stat: "defense", defense: "steadiness", amount: -1, timesValue: true, countsAs: "bonus" }],
     { negative: true, ends: { duration: { until: "rounds", rounds: 1 } }, hasValue: true, maxValue: 2 }
@@ -934,7 +934,7 @@ export function registerParty1Effects({ add, fxSys, track = () => {} }) {
   // v0.0.879 (E10; Lucas, 2026-12-19: "Build both", the copy "Same as hers", the Special "Checked live", the Woven endings "Yes, that way"):
   // Borrowed Pace. On the target: its Speed can't exceed the caster's (Tier 1 also copies the caster's Prone or Hindered, with its duration); on the
   // caster: +1 Speed (Support) while the target is faster. 2 rounds, ending early when the caster goes Down or becomes Bloodied or Strained ([Woven])
-  const WOVEN = { duration: { until: "rounds", rounds: 2 }, originBecomes: ["down", "bloodied", "strained"] }, HELD = { exclusiveGroup: "woven" };   // v0.0.937 (book, Held Magic): one [Woven] spell at a time
+  const WOVEN = { duration: { until: "rounds", rounds: 2 }, originBecomes: ["down", "strained"] }, HELD = { exclusiveGroup: "woven" };   // v0.0.937 (book, Held Magic): one [Woven] spell at a time
   const CAP = { ruleType: "stats", stat: "speed", amount: "@origin.speed", countsAs: "atMost" };
   const COPY = { ruleType: "atMoment", moment: "effectGain", does: "copiesApplied", when: ["target:is:origin", { equals: ["cause:tier", 1] }, { or: ["applied:condition:prone", "applied:condition:hindered"] }] };
   add("effects", "effect", "Borrowed Pace", "icons/svg/wing.svg", fxSys(

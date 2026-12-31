@@ -5,6 +5,7 @@ import { actionSlugOf } from "./facts.mjs";   // v0.0.771 (P1, C8 + C9): the nam
 import { isBaseSource } from "./passives.mjs";
 import { matches, derivedMods, shortName } from "./effects.mjs";
 import { rollSource, rollTraits } from "./rollsource.mjs";
+import { timeWord } from "./price.mjs";
 import { TWOD12, effectiveFrequency, handsUsed, costsR } from "./config.mjs";
 import { rulesOfType, activeEntries, effectRules, effectValue, flagOf, rollFacts, ruleHolds } from "./rulequery.mjs";
 const F = "twod12";
@@ -90,6 +91,7 @@ export function unloadedWeapon(actor, item) {
 export function costText(item) {
   const aps = [...new Set((item.system.versions ?? []).map(v => Number(v.ap) || 0))].sort((a, b) => a - b);
   if (!aps.length) return "\u2014";
+  if (item.system.castingTime) return timeWord(item.system, 0, { short: true });
   if (costsR(item.system)) return `${aps.join("/")}R`;
   return aps.length > 1 ? aps.join("/") : `${aps[0]} AP`;
 }
@@ -105,6 +107,7 @@ export function frequencyText(item, usedToday = false) {
 /** Which Cost group a row is in. */
 export function costGroup(item) {
   if (item.system.reaction) return "Reactions";
+  if (item.system.castingTime) return "Outside an encounter";
   const aps = (item.system.versions ?? []).map(v => Number(v.ap) || 0);
   return aps.length && aps.every(n => n === 0) ? "0 AP" : "On your turn";
 }
@@ -129,7 +132,7 @@ export function groupRows(rows, { groupBy = "cost", sort = "custom", order = [],
   }[sort] ?? ((x, y) => idx(x.id) - idx(y.id));
   const sorted = [...rows].sort(cmp);
   if (groupBy === "none") return [{ key: "", label: "", rows: sorted }];
-  const labels = groupBy === "cost" ? ["On your turn", "Reactions", "0 AP"]
+  const labels = groupBy === "cost" ? ["On your turn", "Reactions", "0 AP", "Outside an encounter"]
     : groupBy === "frequency" ? FREQ_KEYS.map(k => (k ? TWOD12.frequencies[k] : "No limit"))
       : sourceLabels;
   const keyOf = r => (groupBy === "cost" ? r.cost : groupBy === "frequency" ? (r.freq ? TWOD12.frequencies[r.freq] : "No limit") : r.source);

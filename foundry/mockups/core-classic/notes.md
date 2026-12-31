@@ -1,4 +1,4 @@
-# Foundry's own interface in Classic (v0.1.58)
+# Foundry's own interface in Classic (v0.1.60)
 
 Paint: `styles/look-classic.css` section 37; four shadows, a seam and a whisper's ground in `look-classic-tokens.css`. Layout and Modern: `styles/core.css`. Shots: `gallery/looks/shoot-core.mjs`.
 

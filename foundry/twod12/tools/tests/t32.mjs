@@ -8,7 +8,7 @@ globalThis.Hooks = { on() {} };
 globalThis.ui = { notifications: { warn: m => order.push("WARN " + m), info() {} } };
 const cards = [];
 globalThis.ChatMessage = { getSpeaker: () => ({}), create: async d => { order.push("CARD"); const c = { content: d.content, update: async u => { c.content = u.content; order.push("CARD UPDATED"); } }; cards.push(c); return c; } };
-const mk = () => { const a = { name: "Paladin", isOwner: true, system: { rallyMax: 4, rallyUsed: 0, get rallyLeft() { return this.rallyMax - this.rallyUsed; }, rallyHeal: 9, damage: { bodyLethal: 12, mindLethal: 4, bodyNonlethal: 0, mindNonlethal: 0 } }, async update(u) { order.push("HEAL"); for (const [k, v] of Object.entries(u)) { const p = k.split("."); if (p[1] === "rallyUsed") a.system.rallyUsed = v; else a.system.damage[p[2]] = v; } } }; return a; };
+const mk = () => { const a = { name: "Paladin", isOwner: true, system: { bdt: 12, mdt: 8, grit: 10, pool: 30, rallyMax: 4, rallyUsed: 0, get rallyLeft() { return this.rallyMax - this.rallyUsed; }, rallyHeal: 9, damage: { bodyLethal: 12, mindLethal: 4, bodyNonlethal: 0, mindNonlethal: 0 } }, async update(u) { order.push("HEAL"); for (const [k, v] of Object.entries(u)) { const p = k.split("."); if (p[1] === "rallyUsed") a.system.rallyUsed = v; else a.system.damage[p[2]] = v; } } }; return a; };
 const r = await import(ROOTURL + "module/rally.mjs");
 let a = mk(); await r.useRally(a, 1, "Rally");
 console.log("button flow:", order.splice(0).join(" > "), "|", cards.at(-1).content.replace(/<[^>]+>/g, ""));

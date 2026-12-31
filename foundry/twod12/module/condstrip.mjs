@@ -25,7 +25,7 @@ export function askedFirst(sys, { add = false } = {}) {
 }
 /** Pure: a condition's state when it is put on with no choice made. */
 export const freshState = (sys, o = {}) => { const ch = condChoices(sys); return { value: 1, valued: ch.valued && !ch.optional, dur: ch.dur, rounds: ch.rounds, x: "reactions", origin: "", ...o }; };
-const UNTIL = { endOfTurn: "eot", endOfEncounter: "encounter", fading: "fading", rounds: "rounds" };
+const UNTIL = { endOfTurn: "eot", endOfEncounter: "encounter", fading: "fading", rounds: "rounds", sleep: "sleep" };
 /** Pure: the state of an applied one, from its flags. */
 export function stateOf(fx) {
   const g = k => fx?.getFlag?.(F, k), v = Number(g("value")), until = g("duration")?.until ?? "", label = g("chosenLabel");

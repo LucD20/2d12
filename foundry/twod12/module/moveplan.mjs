@@ -109,7 +109,7 @@ export function planMove(facts) {
   // Evade can't enter or pass through Difficult Terrain (the path costs more than its length, or crosses Darkness); batch 4: an ally's space is the one
   // Difficult Terrain it can cross (v0.0.589: at no extra cost)
   const evading = num(f.evadeMove) > 0;
-  // v0.0.582 (book, Chapter 3: an ally's space is the one Difficult Terrain an Evade can cross): a Bloodied or Unconscious enemy's space is refused
+  // v0.0.582 (book, Chapter 3: an ally's space is the one Difficult Terrain an Evade can cross): an Unconscious enemy's space is refused
   if (evading && !ignoring && !passing && way.unwillingDt?.length)
     return no(`Evade can't pass through ${way.unwillingDt.join(", ")}'s space: an ally's space is the one Difficult Terrain an Evade can cross. Choose another path, or use End movement to give up the Evade.`, { log: { what: way.unwillingDt.join(", "), mode: "Evade" } });
   // v0.0.793 (Cuir Bouilli): the Evade enters Difficult Terrain; its first square of it costs no extra (the flag "dt1", then "dt0")

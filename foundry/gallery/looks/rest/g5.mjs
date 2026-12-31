@@ -23,7 +23,7 @@ surface("tools", "Tools drawer, the GM's: two overlays on", `<aside id="twod12-t
     `<div id="hud" class="mk-hud"><form id="token-hud" class="placeable-hud mk-static"><div class="col left">${ctl("fa-up-down-left-right")}${ctl("fa-gear")}${ctl("fa-eye-slash")}</div>
       <div class="col middle"><div class="attribute bar2"></div><img class="mk-token" src="${IMG.orc}" alt=""><div class="attribute bar1"><input type="text" name="bar1.value" value="20"></div></div>
       <div class="col right">${ctl("fa-skull")}${ctl("fa-bolt", "active")}${ctl("fa-crosshairs")}<div class="palette status-effects active" data-palette="effects">${ids.map(id => `<img class="effect-control${on.has(id) ? " active" : ""}" data-status-id="${id}" src="${C}${id}.svg" alt="">`).join("")}</div></div></form></div>`);
-  const hud = box.querySelector("#token-hud"), actor = { type: "npc", system: { bdt: 30, mdt: 18, vigorLeft: 21, resolveLeft: 18, damage: {} }, statuses: on };
+  const hud = box.querySelector("#token-hud"), actor = { type: "npc", system: { bdt: 20, mdt: 12, grit: 16, vigorLeft: 11, gritLeft: 16, resolveLeft: 12, damage: {} }, statuses: on };
   try { HP.hpHud({ document: { actor } }, hud); SP.groupPalette({ document: { actor } }, hud); } catch (e) { console.error(e); }
 }
 

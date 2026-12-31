@@ -159,10 +159,10 @@ export function stepSentence(st, isSave = false) {
   const when = `${tiers.length === 3 ? "After the damage" : `On ${tiers.map(k => (k === "crit" ? "a Critical" : `a Tier ${k[1]}`)).join(" or ")}`}${only.map(w => `, ${w}`).join("")}`;
   let what;
   if (st.kind === "Move") {
-    const from = { target: "the target", area: "the area's center" }[low(optGet(st, "from"))] ?? "you";
+    const from = { target: "the target", area: "the area's center", start: "where the target stood" }[low(optGet(st, "from"))] ?? "you";
     const w = MOVES[low(st.head)] ?? cap(st.head), d = moveByTier(st) ? tiers.map(k => `${tierDistance(st, k)} (Tier ${k[1]})`).join(", ") : (optGet(st, "distance") || 1);
     if (["evade", "advance", "reposition"].includes(low(st.head))) what = `you can ${w} ${d}`;
-    else what = `${who} ${plural ? "are" : "is"} ${w} ${d}${["pushed", "pulled"].includes(low(st.head)) ? `, ${low(st.head) === "pulled" ? "toward" : "away from"} ${from}` : ""}`;
+    else what = `${who} ${plural ? "are" : "is"} ${w} ${d}${["pushed", "pulled"].includes(low(st.head)) ? `, ${low(st.head) === "pulled" ? "toward" : "away from"} ${from}` : ""}${low(optGet(st, "into")) === "start" ? " into the square you left" : ""}`;
   } else if (st.kind === "Condition") what = `${who} ${plural ? "are" : "is"} ${stepLabel(st, isSave).replace(/ \(EoT\)$/, " until the end of their turn").replace(/ \((\d+ rounds?)\)$/, " for $1")}`;
   else if (st.kind === "Guard") what = `${who} gain${plural || who.startsWith("you") ? "" : "s"} Guard ${formulaWords(st.head)}`;
   else if (st.kind === "Heal") what = `${who} heal${plural || who.startsWith("you") ? "" : "s"} ${formulaWords(st.head)}`;

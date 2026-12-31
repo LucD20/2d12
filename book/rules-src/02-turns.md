@@ -3,7 +3,7 @@
 
 ## Encounters
 
-An **encounter** is a fight or a similar scene: it starts when Initiative is rolled and ends when the GM says it's over. It can't end while a creature is Dying or Shattered: each one must first stabilize, have their damage brought back below their Health Pool, or die. If a creature becomes Dying or Shattered outside of an encounter, they roll on the Dying or Shattered Table (this is their roll for the encounter that follows), then Initiative is rolled and that creature goes last.
+An **encounter** is a fight or a similar scene: it starts when Initiative is rolled and ends when the GM says it's over. It can't end while a creature is Dying or Shattered: each one must first stabilize, be healed above 0, or die. If a creature becomes Dying or Shattered outside of an encounter, they roll on the Dying or Shattered Table (this is their roll for the encounter that follows), then Initiative is rolled and that creature goes last.
 
 > [!tip]
 > Sometimes, rolling Initiative when a single creature becomes Dying or Shattered and there is no obvious danger around, and an ally can easily get them back up, is just going to slow down the game. In these non-threatening situations, feel free to roll on the Dying or Shattered Table once, and then the creature stabilizes.
@@ -91,7 +91,7 @@ When something gives or takes Action Points, it says whether it happens **now** 
 
 ## Reactions
 
-A **Reaction** is an Action you use in response to something another creature does. Its card has an **Interrupt** or a **Trigger** line that says what it responds to, and which of the two it is decides when it happens. Its cost is written with an R, such as **1R**: it uses that many Action Points, but only as a response. A **0R** Reaction uses no AP; its Frequency still limits it.
+A **Reaction** is an Action you use in response to something another creature does. A few answer what your own Action did to another creature instead, and their Trigger says so ("On your turn, your [Strike] Action puts an enemy Down"). Its card has an **Interrupt** or a **Trigger** line that says what it responds to, and which of the two it is decides when it happens. Its cost is written with an R, such as **1R**: it uses that many Action Points, but only as a response. A **0R** Reaction uses no AP; its Frequency still limits it.
 
 - **Paying:** A Reaction is paid with your **AP**: on your own turn with that turn's AP, on another creature's turn with the AP you regained at the end of your last turn (see [[Action Points]]). No rule limits how many Reactions you use: each card's Frequency and its Interrupt or Trigger limit it.
 - **Only in an encounter:** Reactions are used during an encounter, and only by the creatures taking part in it. Outside an encounter, and for a creature that isn't part of it, no Reaction triggers.
@@ -130,7 +130,7 @@ Each moment has two points: an Interrupt happens at the first, before it; a Trig
 | An Action is used ("would use", "uses a [Strike] Action against") | once its AP are paid, before its roll | once it has resolved |
 | An Action's roll ("gets a Tier 1 or Tier 2") | none: a Reaction can't change that roll | once its Tier against a target is known, for each target |
 | Damage ("would damage", "damages", "deals Vigor damage") | once the roll is made and the damage is known, before it is dealt | after it is dealt |
-| A creature becomes Bloodied or Strained, or goes Down | none: an Interrupt answers the damage ("would reach their Health Pool") | after the damage that does it (a creature's own fall: [[Last Gasp]]) |
+| A creature becomes Bloodied or Strained, or goes Down | none: an Interrupt answers the damage ("would take them Down") | after the damage that does it (a creature's own fall: [[Last Gasp]]) |
 | Movement ("moves", "moves within N squares") | before a step leaves a square | after a step leaves a square (see [[Moving Within N Squares]]) |
 | Entering a square | before they enter the square (see [[Entering a Square]]) | after they enter it |
 | Forced Movement ("would be moved by Forced Movement") | before they are moved, before their Steadiness is read | after they are moved |

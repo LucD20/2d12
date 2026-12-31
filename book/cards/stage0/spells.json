@@ -553,7 +553,7 @@
     "img": "icons/svg/frozen.svg",
     "folder": "Spells",
     "automation": "silver",
-    "automationNote": "the Body Save, then the Weaknesses by Tier and by the armor the target wears, or by its Metal Tag, read as it changes; 2 rounds, ending when you become Bloodied or Strained, go Down or cast another [Woven] spell. Its Overcast (not at Affinity 1).",
+    "automationNote": "the Body Save, then the Weaknesses by Tier and by the armor the target wears, or by its Metal Tag, read as it changes; 2 rounds, ending when you become Strained, go Down or cast another [Woven] spell. Its Overcast (not at Affinity 1).",
     "version": {
      "fx": {
       "t1": [
@@ -778,7 +778,7 @@
     "img": "icons/svg/degen.svg",
     "folder": "Spells",
     "automation": "silver",
-    "automationNote": "the Body Save, then the hold on the target for 2 rounds, ending when you become Bloodied or Strained, go Down or cast another [Woven] spell; the Guard button. By hand: halving the Guard and healing they gain, and pressing the button once a round when they take Vigor damage. Its Overcast (not at Affinity 1); by hand: its own stretch.",
+    "automationNote": "the Body Save, then the hold on the target for 2 rounds, ending when you become Strained, go Down or cast another [Woven] spell; the Guard button. By hand: halving the Guard and healing they gain, and pressing the button once a round when they take Vigor damage. Its Overcast (not at Affinity 1); by hand: its own stretch.",
     "version": {
      "fx": {
       "t1": [

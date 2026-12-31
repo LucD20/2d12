@@ -2149,6 +2149,7 @@
 }
 .twod12-hud .hb-fl .nm { font-family: var(--ui-font-display); font-variant: small-caps; font-size: 14px; color: var(--ui-ink); }
 .twod12-hud .hb-fl .hb-bar { width: 120px; }
+.twod12-hud .hb-fl twod12-health { flex: 0 0 170px; width: 170px; }
 .twod12-hud .hb-fl .k { color: var(--ui-mute); font-size: 10.5px; margin-right: 3px; }
 .twod12-hud .hb-fl .m { color: var(--ui-faint); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 

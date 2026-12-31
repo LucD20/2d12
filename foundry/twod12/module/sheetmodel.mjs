@@ -1,5 +1,8 @@
 // PACK SHEET (v0.0.289, Lucas's approved design: archive/mockups/sheet-prototype.html): the pure pieces of the character sheet.
 // Everything here takes plain data (no Foundry), so the tests (t212) load it; actor-sheets.mjs gathers the data and renders the template.
+import { timeWord } from "./price.mjs";
+import { costsR } from "./config.mjs";
+import { roundsSaid } from "./fxrules.mjs";
 
 /** The frequency colors of the sheet (Round blue, Encounter red, Turn and Reactions teal, At-will green, Daily the book's purple). */
 export const SHEET_FREQ = {
@@ -11,7 +14,7 @@ export const SHEET_FREQ = {
   reaction: { color: "#1f7a72", label: "Reactions" }
 };
 /** The order of the Actions tab's sections (only the ones with rows are shown). */
-export const SECTION_ORDER = ["granted", "apex", "round", "turn", "encounter", "daily", "atwill", "reaction"];
+export const SECTION_ORDER = ["granted", "apex", "round", "turn", "encounter", "daily", "atwill", "outside", "reaction"];
 
 /**
  * The Actions tab's section of an Action. a: { granted, basic, basicKey, reaction, escalation, frequency }.
@@ -23,6 +26,7 @@ export function actionSection(a = {}) {
   if (a.granted) return "granted";
   if (a.basicKey === "basicWeaponAttack") return "atwill";
   if (a.basic) return "basic";
+  if (a.castingTime) return "outside";   // v0.1.59
   if (a.reaction) return "reaction";
   if (Number(a.escalation) > 0) return "apex";
   const f = String(a.frequency ?? "");
@@ -73,6 +77,8 @@ export function costPill(aps = [], reaction = false) {
   if (!list.length) return "";
   return `${list.join("/")}${reaction ? "R" : " AP"}`;   // v0.0.294 (Lucas): "1/2/3 AP" (a Reaction keeps "1R")
 }
+/** v0.1.59: an Action's cost in that short form: its casting time ("10 min") when it is used outside an encounter. */
+export const costPillOf = sys => (sys?.castingTime ? timeWord(sys, 0, { short: true }) : costPill((sys?.versions ?? []).map(v => v.ap), costsR(sys)));
 
 /** The Vs. column: a Defense or a Save in short form ("AD", "WD", "Body", "App Save"); nothing for DC 13 or no roll. */
 const SHORT = { Body: "Body", Mind: "Mind", Appeal: "App", Instinct: "Inst" };
@@ -127,11 +133,11 @@ export function basicUnavailable(key, c = {}) {
 // v0.0.535 (the action economy): the Basic attacks are At-will [Strike] Actions, so a repeat is Doomed (roundrules.mjs atWillRepeat)
 export const nextBanes = uses => { const n = Math.max(0, Math.trunc(Number(uses)) || 0); return n ? "next: Doomed" : ""; };
 
-/** Book, Chapter 4: Bloodied while Vigor damage >= Vigor; Strained while Resolve damage >= Resolve. s: { bodyDamage, mindDamage, bdt, mdt }. */
+/** Book, Chapter 4: Bloodied while Vigor is at 0, Strained while Resolve is. s: { bodyDamage, mindDamage, bdt, mdt, grit }. */
 export function healthTags(s = {}) {
-  const n = v => Math.max(0, Number(v) || 0);
   if (s.isMinion || s.handStates) return { bloodied: !!s.bloodied, strained: !!s.strained };   // the Bestiary's rebuild: a Minion at 1 tick (roundrules.mjs minionState)
-  return { bloodied: n(s.bdt) > 0 && n(s.bodyDamage) >= n(s.bdt), strained: n(s.mdt) > 0 && n(s.mindDamage) >= n(s.mdt) };
+  const st = statesOf(boxesOf(s), s.bodyDamage, s.mindDamage);
+  return { bloodied: st.bloodied, strained: st.strained };
 }
 
 /** The "to Down" number: the damage left before the Health Pool is reached (0 once Down). */
@@ -156,13 +162,14 @@ export function downState(s = {}, statuses = new Set()) {
   const nl = Number(s.nonlethal) || 0, body = Number(s.bodyDamage) || 0, mind = Number(s.mindDamage) || 0;
   if (nl >= pool / 2) return out("Unconscious", "", "Nonlethal damage at half your Health Pool or more.");
   if (nl > 0) return out("Desperate or Unconscious", "", "Some Nonlethal damage: fall Unconscious, or keep fighting as Desperate.");
-  if (body > mind) return out("Dying", "dying", `Keep fighting, or collapse (Unconscious). ${hit}`);
-  if (mind > body) return out("Shattered", "shattered", `Keep fighting, or give up (Unconscious). ${hit}`);
-  return out("Dying or Shattered", "", "Vigor and Resolve damage are tied: you choose.");
+  const dom = s.dominant ? { Body: 1, Mind: -1 }[s.dominant] ?? 0 : body - mind;   // which ran out first (data.mjs dominant)
+  if (dom > 0) return out("Dying", "dying", `Keep fighting, or collapse (Unconscious). ${hit}`);
+  if (dom < 0) return out("Shattered", "shattered", `Keep fighting, or give up (Unconscious). ${hit}`);
+  return out("Dying or Shattered", "", "The same damage took your Vigor and your Resolve to 0: you choose.");
 }
 
 /** The Dominant Damage's pool name: "Vigor", "Resolve" or "Tie". */
-export const dominantPool = (body, mind) => ((Number(body) || 0) > (Number(mind) || 0) ? "Vigor" : (Number(mind) || 0) > (Number(body) || 0) ? "Resolve" : "Tie");
+export const dominantPool = (body, mind, dominant = "") => (dominant ? { Body: "Vigor", Mind: "Resolve" }[dominant] ?? "Tie" : (Number(body) || 0) > (Number(mind) || 0) ? "Vigor" : (Number(mind) || 0) > (Number(body) || 0) ? "Resolve" : "Tie");
 
 /** A health bar: lethal (solid) and nonlethal (striped) as widths in % of the threshold, stacked, never past 100. */
 export function barSegments(lethal, nonlethal, max) {
@@ -195,6 +202,7 @@ export function apPips(ap, regained, slowed = 0) {
 }
 
 /** How a Reaction's cost is paid: the Reaction Point first, the rest from the AP (moved here from combat.mjs in v0.0.297; combat.mjs re-exports it). */
+import { boxesOf, statesOf } from "./healthboxes.mjs";   // the three boxes (the trial of 2026-12-31)
 import { payReaction } from "./roundrules.mjs";   // v0.0.365 (SIM-1): the rule itself is in roundrules.mjs (pure, shared with the automated playtest environment)
 export { payReaction };
 /**
@@ -449,12 +457,12 @@ export function damageLinesFrom(sources, names) {
 /** "Immune Psychic", "Resist 3 Blunt". */
 export const damageLineName = l => (l.kind === "immune" ? `Immunity ${l.subtype}` : `${KIND_WORD[l.kind]} ${l.subtype} ${l.value}`);
 /** The chip's text: "Psychic", "3 Blunt", "2 Fire · 3 rd" (a temporary line's time left: rounds, EoT, or nothing until removed). */
-export const damageLineChip = l => `${l.kind === "immune" ? l.subtype : `${l.subtype} ${l.value}`}${l.temporary && l.remaining ? ` · ${l.remaining === "eot" ? "EoT" : `${l.remaining} rd`}` : ""}`;
+export const damageLineChip = l => `${l.kind === "immune" ? l.subtype : `${l.subtype} ${l.value}`}${l.temporary && l.remaining ? ` · ${l.remaining === "eot" ? "EoT" : l.remaining >= 60 ? roundsSaid(l.remaining) : `${l.remaining} rd`}` : ""}`;
 const SRC_TYPE = { actor: "its stat block", item: "item", talent: "Talent", feature: "Feature", effect: "effect" };
 /** The tooltip: the line, its source (and time left), the rule in one sentence; and what it overrode. */
 export function damageLineTip(l) {
   const from = l.source.type === "actor" ? "its own line" : `${l.source.name} (${SRC_TYPE[l.source.type] ?? l.source.type})`;
-  const left = l.temporary ? (l.remaining === "eot" ? " · until the end of the turn" : l.remaining ? ` · ${l.remaining} round${l.remaining === 1 ? "" : "s"} left` : " · until removed") : "";
+  const left = l.temporary ? (l.remaining === "eot" ? " · until the end of the turn" : l.remaining ? ` · ${roundsSaid(l.remaining)} left` : " · until removed") : "";
   const rule = l.kind === "immune" ? `its ${l.subtype} damage is 0.` : `each Action's ${l.subtype} damage, both pools together, is ${l.kind === "weak" ? "increased" : "reduced"} by ${l.value} once.`;
   const also = (l.overridden ?? []).map(o => `${damageLineName(o)} from ${o.source.type === "actor" ? "their own line" : o.source.name}`);
   return `${damageLineName(l)}, from ${from}${left}: ${rule}${also.length ? ` Also: ${also.join("; ")} (the highest applies).` : ""}`;
@@ -489,12 +497,12 @@ const BAR_FREQ = { atwill: "At-will", round: "Round", encounter: "Encounter", tu
  * vs (the row's short Vs.), inCombat, ap, rap }. Returns { stamps: [{ ap, label, off, why }] (one per cost: Versions of one cost, an Art's
  * Modes, show one), dist, vs, fq (the Frequency key), fqWord ("Round", "Escalation 3, Encounter") }.
  */
-export function actionBar({ aps = [], reaction = false, frequency = "", escalation = 0, dist = "", vs = "", inCombat = false, ap = 0, rap = 0, cant = [] } = {}) {   // v0.1.15: cant: why each Version's price in an Effect can't be paid
+export function actionBar({ aps = [], reaction = false, frequency = "", escalation = 0, dist = "", vs = "", inCombat = false, ap = 0, rap = 0, cant = [], castingTime = "" } = {}) {   // v0.1.15: cant: why each Version's price in an Effect can't be paid
   const costs = [...new Set((aps ?? []).map(v => Math.max(0, Math.trunc(Number(v)) || 0)))];
   const stamps = costs.map(n => {
     const mine = (aps ?? []).flatMap((v, i) => ((Number(v) || 0) === n ? [cant[i] ?? ""] : []));
     const hard = mine.every(Boolean) ? mine[0] ?? "" : "", why = hard || (inCombat ? versionCant(n, ap, reaction ? rap : 0, reaction) : "");   // the one rule the card's Use buttons and the HUD read
-    return { ap: n, label: reaction ? `${n}R` : `${n} AP`, off: !!why, why, ...(hard ? { hard: true } : {}) };
+    return { ap: n, label: timeWord({ castingTime, reaction }, n, { short: true }), off: !!why, why, ...(hard ? { hard: true } : {}) };
   });
   const fq = BAR_FREQ[frequency] ? frequency : "atwill", esc = Math.max(0, Math.trunc(Number(escalation)) || 0);
   return { stamps, dist: dist && dist !== "—" ? String(dist) : "", vs: String(vs ?? ""), fq, fqWord: `${esc ? `Escalation ${esc}, ` : ""}${BAR_FREQ[fq]}` };

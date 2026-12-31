@@ -10,7 +10,7 @@ import { turnEnder, atTurnEnd, holdAtEnd } from "./turnend.mjs";   // v0.0.984: 
 import { setSeenGate } from "./escalation.mjs";
 import { dazeSplit, turnEndDamageOf, originDc, turnEndPassives, bleedPool, bleedText, hasBleed } from "./condrules.mjs";
 import { effectRules, effectEnds, itemRules, itemEnds, numberOf, shadowed, shortName } from "./rulequery.mjs";
-import { chosenOptions } from "./fxrules.mjs";
+import { chosenOptions, roundsSaid } from "./fxrules.mjs";
 import { sysLine, sysCard } from "./sysmsg.mjs";
 import { halveInPlace } from "./share.mjs";   // v0.0.797: halving each subtype on its own
 import { esc } from "./roll.mjs";
@@ -216,7 +216,7 @@ export function condChoices(sys = {}) {
 const hasV = (st, ch) => ch.valued && !(ch.optional && !st.valued);   // v0.0.957: a value that can be left out is off until it is chosen
 export function condShort(name, st, ch) {
   const typ = ch.chosen ? ` (${(chosenOptions().find(([k]) => k === st.x)?.[1]) ?? "Reactions"})` : "";
-  const dur = st.dur === "eot" ? " (EoT)" : st.dur === "encounter" ? " (EoE)" : st.dur === "fading" ? " (Fading)" : st.dur === "rounds" ? ` (${st.rounds} round${st.rounds === 1 ? "" : "s"})` : "";
+  const dur = st.dur === "eot" ? " (EoT)" : st.dur === "encounter" ? " (EoE)" : st.dur === "fading" ? " (Fading)" : st.dur === "rounds" ? ` (${roundsSaid(st.rounds)})` : st.dur === "sleep" ? " (until a Sleep)" : "";
   return `${name}${typ}${hasV(st, ch) ? ` ${st.value}` : ""}${dur}`.replace(`${name}${typ} ${st.value}`, `${name} ${st.value}${typ}`);
 }
 /** Pure: the choices as createEffect's overrides. "own": no duration (its own end, Prone's Stand). */
@@ -228,6 +228,7 @@ export function overOf(st, ch) {
   else if (st.dur === "encounter") over.duration = { until: "endOfEncounter", rounds: 1 };
   else if (st.dur === "fading") over.duration = { until: "fading", rounds: st.value };
   else if (st.dur === "rounds") over.duration = { until: "rounds", rounds: st.rounds };
+  else if (st.dur === "sleep") over.duration = { until: "sleep", rounds: 1 };
   else if (st.dur === "own") over.duration = { until: "", rounds: 1 };
   return over;
 }

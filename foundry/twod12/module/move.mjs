@@ -354,7 +354,7 @@ export function moverOf(doc, c = undefined) {
   m.dragged = c?.getFlag?.(F, "dragging") ? draggedBy(c) : []; m.drag = m.dragged.length;   // v0.1.1
   // the creatures whose space is Difficult Terrain or blocks, with their squares (read once a mover)
   m.creatures = () => (m.others ??= (canvas.tokens?.placeables ?? []).filter(t => t.document?.id !== doc?.id && t.actor && !t.document?.hidden).map(t => ({ t, way: wayKind(t, doc) })).filter(o => o.way === "dt")
-    .map(o => ({ way: "dt", unwilling: unwillingTo(o.t, doc), down: downTok(o.t), bloodied: !!o.t.actor?.system?.bloodied, at: new Set(tokenCells(o.t).map(x => `${x.i},${x.j}`)) })));
+    .map(o => ({ way: "dt", unwilling: unwillingTo(o.t, doc), down: downTok(o.t), at: new Set(tokenCells(o.t).map(x => `${x.i},${x.j}`)) })));
   return m;
 }
 /**
@@ -511,7 +511,7 @@ export const downTok = t => !deadTok(t) && !!t?.actor?.statuses?.has?.("unconsci
 /** v0.0.793 (Cuir Bouilli): "ignores Difficult Terrain" for every movement: not a rule that names an Action (read when that Action moves:
  *  grantFreeMove) nor the first-square option. */
 export const ignoresDtAlways = actor => { try { return rulesOfType(actor, "limits").some(x => x.rule.ignoresDifficultTerrain && !x.rule.firstSquareOnly && !hasEventTerms(x.rule)); } catch (e) { return false; } };
-/** v0.0.793 (the armor pass, P4; Milanese Harness): no enemy moves through this creature's space, even while it is Bloodied. */
+/** v0.0.793 (the armor pass, P4; Milanese Harness): no enemy moves through this creature's space. No enemy does since the trial of 2026-12-31, so it adds nothing now (the option stays). */
 export const blocksEnemies = actor => { try { return !!actor && rulesOfType(actor, "limits").some(x => x.rule.spaceBlocksEnemies); } catch (e) { return false; } };
 /**
  * The Bestiary's rebuild (2026-11-25; the Grave Wisp's Drifting: "its own movement can pass through creatures' spaces (it can't end in one), and a
@@ -521,9 +521,8 @@ export const canPassCreatures = actor => { try { return rulesOfType(actor, "limi
 export const ignoresCreatureDt = actor => { try { return rulesOfType(actor, "limits").some(x => x.rule.creaturesNotDifficultTerrain); } catch (e) { return false; } };
 export const isDrifting = actor => canPassCreatures(actor) || ignoresCreatureDt(actor);
 const unwillingTo = (t, doc) => (t?.document?.disposition ?? 0) !== (doc?.disposition ?? 0);   // v0.0.582: the same test wayKind makes
-export const wayKind = (t, doc) => creatureWay({ passCreatures: canPassCreatures(doc?.actor), noCreatureDt: ignoresCreatureDt(doc?.actor), unwilling: (t?.document?.disposition ?? 0) !== (doc?.disposition ?? 0), down: downTok(t), dead: deadTok(t), bloodied: !!t?.actor?.system?.bloodied && !blocksEnemies(t?.actor) });   // v0.0.535: a Bloodied creature's space
-/** A creature whose space this mover can't pass through, for the diagonal between two of them (book, Chapter 3: a Bloodied enemy's space can be passed, so it
- *  doesn't block; the audit, R2-013); none for a mover that can pass creatures. The same test as the space itself (wayKind), as the map's area makes it. */
+export const wayKind = (t, doc) => creatureWay({ passCreatures: canPassCreatures(doc?.actor), noCreatureDt: ignoresCreatureDt(doc?.actor), unwilling: (t?.document?.disposition ?? 0) !== (doc?.disposition ?? 0), down: downTok(t), dead: deadTok(t) });   // v0.0.535: a Bloodied creature's space
+/** A creature whose space this mover can't pass through, for the diagonal between two of them (book, Chapter 3; the audit, R2-013); none for a mover that can pass creatures. The same test as the space itself (wayKind), as the map's area makes it. */
 const blockerIn = (cell, doc) => { const t = creatureIn(cell, [doc.id]); return t && wayKind(t, doc) === "block" ? t : null; };
 
 /** The system setting that lets the movement buttons work when there is no combat. */
@@ -1034,6 +1033,7 @@ export async function handleMove(cfg, ctx = {}) {
   return handleMoveIn(cfg, ctx);
 }
 async function handleMoveIn(cfg, ctx = {}) {
+  await (await import("./stood.mjs")).noteStood(ctx);   // v0.1.59: where everyone stands before this card moves anybody
   if (cfg.kind === "pushed") return pushFlow(cfg, ctx);
   if (cfg.kind === "pulled") return pushFlow(cfg, ctx, "pull");
   if (cfg.kind === "slid") return pushFlow(cfg, ctx, "slid");
@@ -1136,7 +1136,7 @@ export function creaturesOnPath(doc, points, { ignoring = false } = {}) {
       let hit = false;
       for (const k of passed) if (o.cells.has(k)) { hit = true; break; }
       if (hit) out[wayKind(o.t, doc) === "block" ? "through" : "allies"].push(o.t.name);   // batch 4: an enemy blocks, an ally or a Down creature is Difficult Terrain
-      // v0.0.582: a Bloodied or Unconscious enemy's space is Difficult Terrain an Evade can't cross (only an ally's is)
+      // v0.0.582: an Unconscious enemy's space is Difficult Terrain an Evade can't cross (only an ally's is)
       if (hit && wayKind(o.t, doc) === "dt" && !evadeCanCross({ way: "dt", unwilling: unwillingTo(o.t, doc) })) out.unwillingDt.push(o.t.name);
     }
     // Darkness: the squares it enters (the one it ends in too) that its Sight sees as Darkness are Difficult Terrain for it (Dark Sight sees them as Bright).
@@ -1611,8 +1611,8 @@ export function moveRulesFor(tok, c, o) {
   };
   const costs = new Map();
   const difficult = (cell, from = null) => { try { return squareHard(m, facts(cell, from)).terrain; } catch (e) { return false; } };
-  // v0.0.582: an Evade's area doesn't cross a Bloodied or Unconscious enemy's space (only an ally's); v0.0.589: an ally's space costs an Evade
-  // nothing; v0.0.709 (book, Tumble): during a Tumble a Bloodied enemy's space counts as a normal square (moverules.mjs enterCostOf)
+  // v0.0.582: an Evade's area doesn't cross an Unconscious enemy's space (only an ally's); v0.0.589: an ally's space costs an Evade
+  // nothing (moverules.mjs enterCostOf)
   const enterCost = (cell, from = null) => {
     const k = `${cell.i},${cell.j}${diffLimits.length && from ? `<${from.i},${from.j}` : ""}`;
     if (!costs.has(k)) { let v = 0; try { v = m.drag && barredAreas([cell], m.dragged).length ? Infinity : enterCostOf(m, facts(cell, from)); } catch (e) { v = 0; } costs.set(k, v); }

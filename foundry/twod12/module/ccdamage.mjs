@@ -14,6 +14,7 @@ import { resistRulesFor, numberOf } from "./rulequery.mjs";
 import { damageLinesFrom, damageLinesMods } from "./sheetmodel.mjs";
 import { TWOD12 } from "./config.mjs";
 import { guardIgnoreN, guardSeen, guardIgnoredLabel } from "./guard.mjs";   // v0.0.852 (M4)
+import { boxesOf, statesOf } from "./healthboxes.mjs";   // the three boxes (the trial of 2026-12-31)
 import { guardIgnoredBy } from "./bonus.mjs";
 import { buildDamageAnim, diceLanded, emitDamageAnim } from "./rollanim.mjs";
 const F = "twod12", SOCKET = "system.twod12";
@@ -315,7 +316,8 @@ async function applyRow(s, i, factor = 1, { ask = true, rerun = false, msgId = "
   else if (wait) await wait(null);   // no damage: its Effects still land in the card's order
   const took = { B: buckets.B.l + buckets.B.n, M: buckets.M.l + buckets.M.n, ...(Number.isFinite(buckets.ticks) ? { ticks: buckets.ticks } : {}) };
   const bd = (Number(undo["system.damage.bodyLethal"]) || 0) + (Number(undo["system.damage.bodyNonlethal"]) || 0) + took.B, md = (Number(undo["system.damage.mindLethal"]) || 0) + (Number(undo["system.damage.mindNonlethal"]) || 0) + took.M;
-  let bl = sys.bdt > 0 && bd >= sys.bdt, st = sys.mdt > 0 && md >= sys.mdt;
+  const after = statesOf(boxesOf(sys), bd, md);
+  let bl = after.bloodied, st = after.strained;
   let down = sys.pool > 0 && (bd + md) >= sys.pool;
   // a Minion: Bloodied or Strained at 1 tick left, by the pools of that damage (roundrules.mjs minionState)
   if (sys.isMinion) { const R = await import("./roundrules.mjs"), ms = R.minionState({ max: sys.ticksMax ?? sys.pool, lost: bd + md, by: took.ticks ? `${a.B > 0 ? "B" : ""}${a.M > 0 ? "M" : ""}` : sys.tickBy }); bl = ms.bloodied; st = ms.strained; }

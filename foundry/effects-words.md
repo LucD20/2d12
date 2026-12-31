@@ -49,7 +49,7 @@ Seven sentences read badly whoever they are about:
 | Quick Study (Lowest Defense) | The Action rolls against the creature it is aimed at's lowest Defense instead of its own. | Their Action rolls against the lowest Defense of the creature it is aimed at. |
 | Gate Spells, Living Stone, Elemental Blast | while they don't have Living Stone Earth Gate | while they don't have Living Stone (Earth Gate) |
 | Gang Up | Their Rolls: flank a creature with any ally who threatens it, wherever the ally stands (you must threaten it too). | They flank a creature with any ally who threatens it, wherever the ally stands (they must threaten it too). |
-| Exhausted | Lowers Resolve by 4 times its value (ignoring the 1/3 floor and Rally baseline); at 0 Resolve, triggers the 12-hour Mind Save and Sleep loop. | Their Resolve is 4 lower (times its value), even below the floor of a third; their Rally Points don't change. At 0 Resolve they make a Mind Save, and again every 12 hours, or fall asleep. |
+| Exhausted | Lowers Resolve by 3 times its value (ignoring the 1/3 floor and Rally baseline); at 0 Resolve, triggers the 12-hour Mind Save and Sleep loop. | Their Resolve is 3 lower (times its value), even below the floor of a third; their Rally Points don't change. At 0 Resolve they make a Mind Save, and again every 12 hours, or fall asleep. |
 | Hindered | Every Speed becomes floor(speed÷2), while it has no value. | Every Speed is halved (rounded down), while it has no value. |
 
 ## List 2: what a sentence leaves out

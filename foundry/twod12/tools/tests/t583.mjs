@@ -1,6 +1,6 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t583.mjs; build the packs first)
 // v0.0.864 (Lucas, 2026-12-19, "Build E4 and E6"; foundry/party1-auto-plan.md section 2): E4, an area on a creature's own squares
-// (@Template[...|distance:0|at:self or at:target|one:yes], its [HT]'s damage htdamage:, expire:eoe) for Stonebind Grit, Living Stone and the Fire
+// (@Template[...|distance:0|at:self or at:target|one:yes], its [HT]'s damage htdamage:, expire:eoe) for Stonebind, Living Stone and the Fire
 // Gate's burning square, with an Art's Mode's own Bloodied / Strained line; E6, a `rolls` rule's lessDamage (Frays of Sleep).
 import * as K from "./t501-corpus.mjs";
 K.stubs();
@@ -35,10 +35,10 @@ check("a quick area keeps its Difficult Terrain; an area on a creature keeps the
 check("expire:eoe and timed areas end with the encounter", /eoe: true/.test(T) && /!!r\.getFlag\?\.\(F, "eoe"\) \|\| !!r\.getFlag\?\.\(F, "duration"\)/.test(A));
 
 console.log("--- 2. E4 on the cards");
-const sg = read("actions", "Stonebind Grit", "action"), ls = read("actions", "Living Stone", "action"), ebE = read("actions", "Elemental Blast (Earth)", "action"), ebF = read("actions", "Elemental Blast (Fire)", "action");
+const sg = read("actions", "Stonebind", "action"), ls = read("actions", "Living Stone", "action"), ebE = read("actions", "Elemental Blast (Earth)", "action"), ebF = read("actions", "Elemental Blast (Fire)", "action");
 const tmpl = t => [...String(t ?? "").matchAll(/@Template\[((?:[^\[\]]|\[[^\[\]]*\])*)\]/g)].map(m => m[1]);
-console.log(`  Stonebind Grit: ${tmpl(sg.system.versions[0].effects)} | Living Stone: ${tmpl(ls.system.versions[0].effects)}`);
-check("Stonebind Grit: the target's square, Difficult Terrain, 2 rounds", /at:target\|one:yes\|difficult:yes\|rounds:2/.test(tmpl(sg.system.versions[0].effects)[0] ?? ""));
+console.log(`  Stonebind: ${tmpl(sg.system.versions[0].effects)} | Living Stone: ${tmpl(ls.system.versions[0].effects)}`);
+check("Stonebind: the target's square, Difficult Terrain, 2 rounds", /at:target\|one:yes\|difficult:yes\|rounds:2/.test(tmpl(sg.system.versions[0].effects)[0] ?? ""));
 check("Living Stone: your square, Difficult Terrain, to the end of the encounter", /distance:0\|at:self\|one:yes\|difficult:yes\|expire:eoe/.test(tmpl(ls.system.versions[0].effects)[0] ?? ""));
 const fire = ebF.system.versions[0];
 console.log(`  Fire Gate's Critical: ${tmpl(fire.critical)} | its Bloodied line: ${tmpl(ebF.system.stateLines?.bloodied)} | Earth Gate's Bloodied: ${ebE.system.stateLines?.bloodied}`);

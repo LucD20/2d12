@@ -140,22 +140,16 @@ export const MINION_SQUAD = 2;
  */
 // v0.0.525 (book, Chapter 3, Creatures in your way; Lucas, 2026-11-26: "Agreed on the difficult terrain"): "none": a dead creature doesn't affect
 // movement (pass through its space and end in it), for every mover; down: an Unconscious creature (Difficult Terrain), never one Down and fighting.
-// v0.0.535 (Lucas, 2026-11-27; book, Chapter 4, Bloodied): a Bloodied creature's space can be passed by anyone, as Difficult Terrain (never ending there)
-export const creatureWay = ({ drifting = false, passCreatures = false, noCreatureDt = false, unwilling = false, down = false, dead = false, bloodied = false } = {}) => {
+export const creatureWay = ({ drifting = false, passCreatures = false, noCreatureDt = false, unwilling = false, down = false, dead = false } = {}) => {
   if (dead) return "none";
   const pass = drifting || passCreatures, noDt = drifting || noCreatureDt;
-  if (!pass && !down && unwilling && !bloodied) return "block";
+  if (!pass && !down && unwilling) return "block";
   return noDt ? "pass" : "dt";
 };
 
 /** v0.0.582 (book, Chapter 3, Creatures in your way: an ally's space "is the one Difficult Terrain an Evade can cross"): whether an Evade can cross a
- *  creature's space of this kind (creatureWay): a "dt" space only if the creature is willing (an ally); a Bloodied or Unconscious enemy's is not. */
+ *  creature's space of this kind (creatureWay): a "dt" space only if the creature is willing (an ally); an Unconscious enemy's is not. */
 export const evadeCanCross = ({ way = "", unwilling = false } = {}) => way === "none" || way === "pass" || (way === "dt" && !unwilling);
-
-/** v0.0.709 (Lucas, playtest 28, on Tumble's "costs 1 square": "Correct"; book, Tumble): during a Tumble an enemy's space counts as a normal square, so a
- *  Bloodied enemy's space (Difficult Terrain for anyone else) adds nothing; its terrain and the diagonals still count. A Down or an Unconscious
- *  creature's space keeps its own rule (Chapter 3), and an ally's stays Difficult Terrain. */
-export const tumbleNormal = ({ tumbling = false, unwilling = false, down = false, bloodied = false } = {}) => tumbling && unwilling && bloodied && !down;
 
 /* ---- Minion ticks (the Bestiary's rebuild, 2026-11-25; book, Bestiary, Ticks; book/cards/goblin-sneak-redesign.md) ---- */
 /** A Minion's ticks when its entry names no other number. */

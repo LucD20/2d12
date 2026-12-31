@@ -1,7 +1,7 @@
 /* ============================================================================
-   FOUNDRY'S OWN INTERFACE in the system's look (v0.1.58; Lucas's pick, foundry/mockups/core-theme; the variable names: its build-plan.md 3.3).
+   FOUNDRY'S OWN INTERFACE in the system's look (v0.1.60; Lucas's pick, foundry/mockups/core-theme; the variable names: its build-plan.md 3.3).
    The SOLE OWNER of everything on screen that Foundry draws: the scene controls, the scenes, the players, the hotbar, the sidebar, the chat's
-   plain messages, and Foundry's windows, menus and forms. Rules (t803):
+   plain messages, and Foundry's windows, menus and forms. Rules (t804):
    - Colors, fonts, corners and shadows only: never a size, a place or a border's width. Foundry's layout stays Foundry's.
    - Every value is a --ui-* token, so dark, light and both looks come from tokens.css. Classic's paint: look-classic.css section 37.
    - It is the FIRST stylesheet of system.json: a system's sheets all beat Foundry's own (cascade layers), and ours beat this one.

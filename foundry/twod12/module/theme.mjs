@@ -5,6 +5,7 @@
 // settled type and shapes, both themes).
 // Phase 2.5 De-Rigging Pass: universal renderApplicationV2 theme propagation + body-mounted portal theme sync.
 
+import { defineHealth, redrawHealth } from "./healthshape.mjs";
 const PORTAL_SEL = "#twod12-stack, .twod12-hud, #twod12-carousel, .twod12-dock, .twod12-toolbox, .twod12-pickbar, .twod12-timebar, #twod12-effects, .twod12-fxtip, .twod12-zonetip, #twod12-lightlevel, #twod12-lightpop, #twod12-apfloat, #twod12-movetag, .twod12-linebar, .twod12-areaside, #twod12-targeting, #twod12-movebar, .twod12-rollanim-layer, .twod12-trig-feed, .twod12-unconscious-veil, .twod12-tests, .twod12-hudcard";
 const WIN_SEL = ".twod12, .twod12-actor, .twod12-styled, .classwin, .pickwin, .ckwin, .enclog-app, .dmgreport-win, .clockwin, .twod12-height, .twod12-areaheight";
 
@@ -23,9 +24,10 @@ export function lookChanged(look) {
     const doc = a?.element?.ownerDocument;
     if (doc && doc !== globalThis.document) applyLook(look, doc.documentElement);
   }
+  redrawHealth(); Hooks.callAll("twod12LookChanged");
 }
 
-/** v0.1.58: Foundry's own interface in the player's look (styles/core.css), one class on <html>; the GM's setting "Style Foundry's interface" takes it off. */
+/** v0.1.60: Foundry's own interface in the player's look (styles/core.css), one class on <html>; the GM's setting "Style Foundry's interface" takes it off. */
 export const coreUiOn = () => { try { return game.settings.get("twod12", "styleFoundry") !== false; } catch (e) { return true; } };
 export function applyCoreUi(on = coreUiOn(), root = globalThis.document?.documentElement) { root?.classList?.toggle("twod12-core", !!on); }
 /** The setting changed: this page, every window popped out of it and the messages already drawn, at once. */
@@ -74,6 +76,7 @@ export function registerTheme() {
           applyTheme(null, el.ownerDocument.documentElement);
           applyLook(lookNow(), el.ownerDocument.documentElement);
           applyCoreUi(coreUiOn(), el.ownerDocument.documentElement);
+          defineHealth(el.ownerDocument.defaultView);
         }
         if (el?.matches?.(WIN_SEL)) {
           followScheme(el, app);

@@ -1,6 +1,6 @@
 --- a Save's Tier gives its Effects and its text's
 ok   Anoint in Ash, a Tier 1: Anointed in Ash
-ok   Stonebind Grit, a Tier 1: Hindered and its Steadiness −2, 2 rounds each
+ok   Stonebind, a Tier 1: Hindered and its Steadiness −2, 2 rounds each
 ok   a Tier 3: nothing
 ok   a Tier's Effects written after a movement wait for it
 ok   one creature's Save, everyone's and the Resolve button share it

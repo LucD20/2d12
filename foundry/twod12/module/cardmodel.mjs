@@ -5,14 +5,14 @@
 // next: the roll dialog, the chat result, the stat block), so a part added to a card is added here once and every face gets it.
 // The text is kept as written, with how it is shown (fmt): "esc" (escaped), "hl" (escaped and highlighted), "rich" (enriched: the buttons),
 // "rich-esc" (escaped, then enriched). A face enriches; the model never does (it stays pure: no Foundry, no async).
-import { TWOD12, costsR, effectiveFrequency, distanceText, distanceNote, areaText, vsText, areaButton } from "./config.mjs";
+import { TWOD12, effectiveFrequency, distanceText, distanceNote, areaText, vsText, areaButton } from "./config.mjs";
 import { rawTierLine } from "./preview.mjs";
 import { distanceShort } from "./sheetmodel.mjs";
 import { rollSource } from "./rollsource.mjs";
 import { tierLabel } from "./cardview.mjs";
 import { tierOfLabel } from "./util.mjs";
 import { overcastRows } from "./magic.mjs";
-import { priceTail } from "./price.mjs";
+import { priceTail, timeWord } from "./price.mjs";
 import { actionLineRules, lineState } from "./hooks.mjs";
 
 export const MODE_NAME = { weapon: "Weapon mode", power: "Power mode" };
@@ -87,7 +87,7 @@ export function rawCell(it, v, n) {
  */
 export function cardModel(item, { actor = null, weapon = null, fists = false } = {}) {
   const it = item.system ?? {}, versions = it.versions ?? [], save = !!it.traits?.has?.("save");
-  const costOf = v => `${costsR(it) ? `${v.ap}R` : `${v.ap} AP`}${priceTail(v, { surge: true })}`;   // v0.1.15: with its Surge and the Effect it spends, as the book writes a cost
+  const costOf = v => `${timeWord(it, v.ap)}${priceTail(v, { surge: true })}`;   // v0.1.15: with its Surge and the Effect it spends, as the book writes a cost
   const vs = vsText(it, { src: actor?.system?.attributes ? rollSource(actor.system, it) : null, fists });
   const rl = rollLine(it, vs);
   // pack TALENTS-PT (Rime Strike): a [Split] Action writes its roll in each mode's block ("Attack: Arms vs. Armor Defense" / "Power vs. Ward Defense")

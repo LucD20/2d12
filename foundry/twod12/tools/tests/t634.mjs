@@ -40,7 +40,7 @@ const led = RD.ledgerHtml(inp, state(false));
 check("the ledger draws the button, never its code", led.includes('<a class="twod12-inline">Lingering</a>') && !led.includes("@Condition"), led);
 
 console.log("--- [Magical], the ranks, the theme");
-check("no spell of the compendium writes [Magical]; Blood Bloom isn't [Ranged]", ["Blood Bloom", "Fire Bolt", "Mind Needle", "Stonebind Grit", "Heartfire"].every(n => !new Set(K.item(n, "actions").system.traits).has("magical")) && !new Set(bloom.system.traits).has("ranged"));
+check("no spell of the compendium writes [Magical]; Blood Bloom isn't [Ranged]", ["Blood Bloom", "Fire Bolt", "Mind Needle", "Stonebind", "Heartfire"].every(n => !new Set(K.item(n, "actions").system.traits).has("magical")) && !new Set(bloom.system.traits).has("ranged"));
 check("the rules still read it", CFG.effectiveActionTraits(bloom.system.traits).has("magical"));
 check("the HUD's card asks for the ranks", src("module/hud.mjs").includes("buildActionCard(item, { actor, ranks: true })"));
 const TH = await mod("theme"), get = game.settings.get;

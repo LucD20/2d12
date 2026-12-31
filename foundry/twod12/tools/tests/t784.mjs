@@ -12,10 +12,8 @@ const at = (c, r) => ({ x: c * 100, y: r * 100 });
 const diag = () => ({ drag: M.creaturesOnPath(kaela.token, [at(5, 5), at(6, 4)]).cornerBlock, charge: !!M.chargeSquareProblem(kaela.token, { i: 5, j: 5 }, { i: 4, j: 6 }), area: !!M.moveRulesFor(kaela.token.object, null, { i: 5, j: 5 }).blocked({ i: 5, j: 5 }, { i: 4, j: 6 }) });
 const all = v => JSON.stringify(diag()) === JSON.stringify({ drag: v ? 1 : 0, charge: v, area: v });
 check("both hold their space: blocked, on a drag, a Charge and the area", all(true), diag());
-await half(orc, true); check("one is Bloodied: open on all three", all(false), diag());
-orc.items.set?.("wall", { id: "wall", name: "Wall", type: "talent", system: { rules: [{ ruleType: "limits", spaceBlocksEnemies: true }] }, getFlag: () => undefined, effects: [] });
-check("one is Bloodied but no enemy passes its space: blocked", all(true), diag());
-orc.items.delete?.("wall"); await half(orc, false);
+await half(orc, true); check("one is Bloodied: still blocked (v0.1.58)", all(true), diag());
+await half(orc, false);
 
 console.log("--- stopped in another creature's square");
 const c = await K.fight(kaela, orc, wolf, durgan); K.ash.turnOf(kaela);

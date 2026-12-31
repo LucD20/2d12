@@ -7,7 +7,7 @@ const [bound, pace] = (v.fx.t1 ?? []).map(f => K.byUuid(f.uuid)), t2 = (v.fx.t2 
 check("Tiers 1 and 2: Borrowed Pace on the target and Borrowed Pace (Pace) on Tirza; Tier 3: nothing", bound?.name === "Borrowed Pace" && pace?.name === "Borrowed Pace (Pace)" && JSON.stringify(t2) === '["Borrowed Pace","Borrowed Pace (Pace)"]' && !(v.fx.t3 ?? []).length, { t1: [bound?.name, pace?.name], t2 });
 check("the target's Speed can't exceed Tirza's; on a Tier 1 it also copies her Prone and Hindered", bound.system.rules.some(r => r.stat === "speed" && r.amount === "@origin.speed" && r.countsAs === "atMost") && bound.system.rules.some(r => r.does === "copiesApplied" && JSON.stringify(r.when).includes("applied:condition:prone") && JSON.stringify(r.when).includes("applied:condition:hindered")));
 check("Pace: +1 Speed (Support) only while the target is faster than her", pace.system.rules.some(r => r.stat === "speed" && r.amount === 1 && r.when.includes("self:outpaced:aim")));
-check("all of them end when Tirza becomes Down, Bloodied or Strained", [bound, pace].every(x => ["down", "bloodied", "strained"].every(s => x.system.ends.originBecomes.includes(s))));
+check("all of them end when Tirza becomes Down or Strained", [bound, pace].every(x => ["down", "strained"].every(s => x.system.ends.originBecomes.includes(s))));
 const ws = wolf.system.moveSpeed;
 await (await K.mod("effects")).createEffect(wolf, bound, { ...(await K.mod("effects")).originInfo(t.uuid), cause: { tier: 1 } });
 const from = n => { [...wolf.effects].find(e => e.name.startsWith("Borrowed Pace")).flags.twod12.cause.tier = n; };

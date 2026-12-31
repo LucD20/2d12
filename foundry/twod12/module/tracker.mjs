@@ -2,6 +2,7 @@
 // one class on its container: its parts are replaced on every render, ours stays beside them; if ours can't be drawn, the class goes and Foundry's
 // shows. The docked tab and the popped-out window (a right-click on the tab's icon) are two applications: each has its own mount, its own opened row
 // and folded squads, and every listener is on the mount's own element.
+import { healthOfSys } from "./healthshape.mjs";
 import { trackerHtml } from "./trackerview.mjs";
 import { orderModel, onOrderDraw, tcClick, plateClick, plateOpen, plateEnter, plateLeave, setMoveLeft } from "./carousel.mjs";
 import { getAP, setAP, getRAP, setRAP, rapMaxOf, encounterScoreOf } from "./combat.mjs";
@@ -27,8 +28,8 @@ export function trackerModel() {
   for (const r of order.rows) {
     const c = combat.combatants.get(r.id), s = c?.actor?.system ?? {}, own = gm || !!c?.isOwner;
     r.ap = getAP(c); r.rap = getRAP(c); r.rapMax = rapMaxOf(c); r.canAp = own; r.canInit = own;
-    // the GM sees every creature's Vigor and Resolve; a player their own and their side's
-    r.pools = (own || r.side === 1) && Number(s.pool) > 0 ? { v: Math.max(0, s.vigorLeft ?? 0), vm: s.bdt ?? 0, r: Math.max(0, s.resolveLeft ?? 0), rm: s.mdt ?? 0 } : null;
+    // the GM sees every creature's Health; a player their own and their side's
+    r.pools = (own || r.side === 1) && Number(s.pool) > 0 ? { ...healthOfSys(s), key: c?.actor?.uuid ?? "", ticks: !!s.isMinion } : null;
     { const col = String(groupColor(c)).toLowerCase(); r.tcc = GROUPS.some(g => g.color === col) ? "" : col; }   // a "Turn order color" the player changed; else the look's own green and red
     r.fx = shownEffects(c?.actor).filter(e => e?.img).map(e => ({ name: fxName(e.name, effectNumber(e)), img: e.img }));
   }

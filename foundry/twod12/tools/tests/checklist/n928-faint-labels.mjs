@@ -16,7 +16,7 @@ await fight(K, [av, orc]);
 const hud = await W.hud(av), sheet = await W.open(av);
 const drawn = (what, ok, seen) => { if (!ok) throw new Error(`the script has nothing to measure: ${what}. Seen: ${JSON.stringify(seen)}`); note(`drawn: ${what}`); };
 drawn("Surge on the HUD's badge (.h3-surge .k)", words(hud.querySelector(".h3-surge .k")) === "Surge", words(hud).slice(0, 200));
-drawn("Vigor and Resolve on their bars (.hb-bar .hb-bw)", /^Vigor33\/33,Resolve17\/17$/.test(hud.querySelectorAll(".hb-bar .hb-bw").map(words).join()), hud.querySelectorAll(".hb-bar .hb-bw").map(words));
+drawn("Vigor, Grit and Resolve on their bars (twod12-health)", /^Vigor 22 of 22, Grit 16 of 16, Resolve 12 of 12$/.test(hud.querySelector("twod12-health")?.getAttribute("aria-label") ?? ""), hud.querySelector("twod12-health")?.getAttribute("aria-label"));
 const smite = hud.querySelector(`.hb-ln[data-item-id="${K.own(av, "Smite", "action")?.id}"]`);
 drawn("the distance and [V/R] on Smite's line (.hb-ln .h3-dist, .h3-pool)", words(smite?.querySelector(".h3-dist")) === "[V/R]1 sq." && words(smite.querySelector(".h3-pool")) === "[V/R]", smite?.outerHTML.slice(0, 300));
 drawn("the sheet's Level line (in .window-content)", /^Level 1 · Stage 0 · Human Paladin/.test(words(sheet.element.querySelector(".window-content"))), words(sheet.element).slice(0, 120));

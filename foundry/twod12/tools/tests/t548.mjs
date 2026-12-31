@@ -24,7 +24,7 @@ console.log("--- 1. the 17 armors: each rule is whole, says its words, and has n
 const NAMES = ["Buff Coat", "Arming Doublet", "Cuir Bouilli", "Gambeson", "Brigandine", "Lamellar", "Almain Rivet", "Coat of Plates", "Reiver's Jack", "Hauberk",
   "Corslet", "Field Harness", "Gothic Harness", "Milanese Harness", "Foot Combat Harness", "Lancer's Harness", "Maximilian Harness"];
 const all = K.ruleHosts().filter(h => h.type === "armor");
-check("the shipped armors are the 17, no other", all.length === 17 && NAMES.every(n => armor(n)), all.map(h => h.name));
+check("the shipped armors with a rule are the 16, no other (Milanese Harness: by hand since v0.1.58)", all.length === 16 && NAMES.filter(n => n !== "Milanese Harness").every(n => armor(n)), all.map(h => h.name));
 for (const n of NAMES) {
   const h = armor(n); if (!h) continue;
   const rules = h.system.rules.map(r => FR.normRule(r));
@@ -74,12 +74,10 @@ console.log(`Size 3 wearer: an enemy's Grab ${grab}, a Strike ${strike}, an ally
 check("an enemy's Grab counts her 1 Size Rank higher; a Strike or an ally's Grab doesn't", grab === 4 && strike === 3 && willing === 3);
 check("the Requirements read the Size Rank against the Action", src("module/actions.mjs").includes("sizeRankAgainst(") && src("module/config.mjs").includes("opts.targetSize"));
 
-console.log("--- 5. P4: Milanese's space blocks enemies even while Bloodied");
-const mil = creature("mil", [fx(armor("Milanese Harness").system.rules.map(r => FR.normRule(r)), "mil")], { bloodied: true });
-check("blocksEnemies: the Milanese wearer yes, another no", MV.blocksEnemies(mil) === true && MV.blocksEnemies(foe) === false);
+console.log("--- 5. A Bloodied creature holds its space (v0.1.58)");
+const mil = creature("mil", [], { bloodied: true });
 const way = a => MV.wayKind({ actor: a, document: { disposition: 1 } }, { actor: foe, disposition: -1 });
-console.log("a Bloodied Milanese wearer's space, for an enemy:", JSON.stringify(way(mil)), "| a Bloodied creature without it:", JSON.stringify(way(creature("b", [], { bloodied: true }))));
-check("an enemy can't pass a Bloodied Milanese wearer as it passes another Bloodied creature", JSON.stringify(way(mil)) !== JSON.stringify(way(creature("b", [], { bloodied: true }))));
+check("an enemy can't pass a Bloodied creature either", JSON.stringify(way(mil)) === JSON.stringify(way(creature("b", []))));
 
 console.log("--- 6. P4: Cuir Bouilli: only its Evade's first square of Difficult Terrain costs nothing extra");
 const cb = creature("cb", [fx(armor("Cuir Bouilli").system.rules.map(r => FR.normRule(r)), "cb")]);

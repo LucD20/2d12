@@ -1,4 +1,4 @@
-// Foundry's own interface (v0.1.58): its parts drawn by hand with Foundry's ids and classes, core-foundry.css standing in for its stylesheet, and our real
+// Foundry's own interface (v0.1.60): its parts drawn by hand with Foundry's ids and classes, core-foundry.css standing in for its stylesheet, and our real
 // styles over it. One real chat card of ours and one real window's markup stand among them. shoot-core.mjs draws it and measures it.
 import { ICONS } from "../../mockups/npc-hud-icons.mjs";
 import { SIGNIKA } from "../../mockups/npc-hud-signika.mjs";

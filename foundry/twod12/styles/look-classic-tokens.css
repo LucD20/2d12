@@ -94,12 +94,14 @@ html.look-classic, html.look-classic .theme-dark {
   --cl-plate: #3d2c18; --cl-plate-ink: #f3e7cf; --cl-lab: #e9c877; --cl-e-hi: #c9a45a; --cl-e-lo: #6a4d1c; --cl-i-hi: rgba(255,240,200,.14); --cl-i-lo: rgba(0,0,0,.5); --cl-drop: rgba(0,0,0,.7);
   --cl-well: #0d0a08; --cl-w-lo: #000; --cl-w-hi: #5a4520; --cl-w-sh: rgba(0,0,0,.7); --cl-quiet: #cdbd9f;
   --cl-glass: #0b0a09; --cl-glass-edge: #000; --cl-glass-sh: 0 1px 0 rgba(255,244,220,.2); --cl-dia: #b1a38b;
+  --hs-v: var(--cl-vig); --hs-r: var(--cl-res); --hs-track: var(--cl-glass); --hs-line: var(--cl-glass-edge);
 }
 html.look-classic .theme-light {
   --cl-strap: #d3c39c; --cl-strap-hi: rgba(255,255,255,.75); --cl-strap-line: #5a431a; --cl-strap-ink: #33200c; --cl-strap-ink-2: #33200c;
   --cl-plate: #eadcb8; --cl-plate-ink: #2a1c10; --cl-lab: #5a3a08; --cl-e-hi: #b8934a; --cl-e-lo: #6e5020; --cl-i-hi: rgba(255,255,255,.8); --cl-i-lo: rgba(110,80,32,.35); --cl-drop: rgba(60,40,10,.45);
   --cl-well: #c6b792; --cl-w-lo: #6e5a36; --cl-w-hi: #fbf3dc; --cl-w-sh: rgba(60,40,10,.3); --cl-quiet: #4a3a26;
   --cl-glass: #d8ccb0; --cl-glass-edge: #3a2a18; --cl-glass-sh: inset 1px 1px 0 rgba(58,42,24,.3); --cl-dia: #2a1c10;
+  --hs-v: var(--cl-vig); --hs-r: var(--cl-res); --hs-track: var(--cl-glass); --hs-line: var(--cl-glass-edge);
 }
 html.look-classic, html.look-classic .theme-dark, html.look-classic .theme-light {
   --art-dmg-ac: url("../icons/damage/ac.svg");
@@ -160,7 +162,7 @@ html.look-classic, html.look-classic .theme-dark { --clr-fx-t1: #f2a394; --clr-f
 html.look-classic .theme-light { --clr-fx-t1: #8c1f17; --clr-fx-t2: #1f5a2b; --clr-fx-t3: #1c3a93; --clr-fx-rx: #523466; --clr-fx-gold: #5a3a08; --clr-fx-num-sh: 0 1px 0 #fff; }
 html.look-classic { --clr-fx-ping: #e2402f; --clr-fx-half: conic-gradient(#000 25%, transparent 0 50%, #000 0 75%, transparent 0) 0 0 / 4px 4px; --clr-fx-quarter: conic-gradient(#000 25%, transparent 0) 0 0 / 4px 4px;
   --clr-fx-rim: 0 0 0 1px var(--cl-edge), 0 0 0 3px var(--cl-brz), 0 0 0 4px var(--cl-edge), 3px 5px 0 4px var(--cl-drop); }
-/* v0.1.58: Foundry's own interface (look-classic.css, 37). On every themed element: a shadow made of --cl-* colors is worked out where it is written */
+/* v0.1.60: Foundry's own interface (look-classic.css, 37). On every themed element: a shadow made of --cl-* colors is worked out where it is written */
 html.look-classic, html.look-classic .theme-dark, html.look-classic .theme-light {
   --clr-core-up: inset 1px 1px 0 var(--cl-i-hi), inset -1px -1px 0 var(--cl-i-lo), 0 1px 0 var(--cl-drop);   /* a raised plate in a window */
   --clr-core-ctl: inset 1px 1px 0 var(--cl-i-hi), inset -1px -1px 0 var(--cl-i-lo), 0 0 0 1px var(--cl-edge), 0 2px 4px 1px rgba(0,0,0,.45);   /* the same over the map */

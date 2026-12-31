@@ -33,7 +33,14 @@
      "label": "Abjuration 3",
      "text": "Casting time becomes 10 minutes."
     }
-   ]
+   ],
+   "foundry": {
+    "more": [
+     {
+      "name": "Allies hear it too"
+     }
+    ]
+   }
   },
   {
    "name": "Ember Hearth",
@@ -62,7 +69,14 @@
      "label": "Fire 3",
      "text": "You can shrink the fire into a lantern or onto a torch and carry it with you while it lasts."
     }
-   ]
+   ],
+   "foundry": {
+    "more": [
+     {
+      "name": "Forge heat"
+     }
+    ]
+   }
   },
   {
    "name": "Tide's Breath",
@@ -91,7 +105,20 @@
      "label": "Water 3",
      "text": "Casting time becomes 1 minute."
     }
-   ]
+   ],
+   "foundry": {
+    "more": [
+     {
+      "name": "Until a Sleep",
+      "text": "Duration becomes until you complete a Sleep.",
+      "lasts": "sleep"
+     },
+     {
+      "name": "Six creatures",
+      "text": "Affect up to 6 willing creatures you touch."
+     }
+    ]
+   }
   },
   {
    "name": "Thistledown",
@@ -120,7 +147,14 @@
      "label": "Air 3",
      "text": "Casting time becomes 1 minute."
     }
-   ]
+   ],
+   "foundry": {
+    "more": [
+     {
+      "name": "More to carry"
+     }
+    ]
+   }
   },
   {
    "name": "Lodestone Anchor",
@@ -149,7 +183,15 @@
      "label": "Earth 3",
      "text": "Base duration becomes until you complete a Sleep (a midair pin still lasts 10 minutes)."
     }
-   ]
+   ],
+   "foundry": {
+    "more": [
+     {
+      "name": "Stronger pin"
+     }
+    ],
+    "higher": "with Earth 3 it still ends after 1 hour here: put it on again"
+   }
   },
   {
    "name": "Briar-Weave",
@@ -178,7 +220,15 @@
      "label": "Nature 3",
      "text": "The woven growth stays permanently until cut, burned, or rotted, and no longer counts as your lasting spell."
     }
-   ]
+   ],
+   "foundry": {
+    "more": [
+     {
+      "name": "Twice the size"
+     }
+    ],
+    "higher": "what Nature 3 keeps for good still ends here with your next lasting spell"
+   }
   },
   {
    "name": "Waymark",
@@ -207,7 +257,14 @@
      "label": "Astral 3",
      "text": "Range becomes 10 miles, and you feel a faint tug if a waymark snaps (and know which one)."
     }
-   ]
+   ],
+   "foundry": {
+    "more": [
+     {
+      "name": "More marks"
+     }
+    ]
+   }
   },
   {
    "name": "Shadow-Curtain",
@@ -236,7 +293,14 @@
      "label": "Death 3",
      "text": "Expand the shrouded space to 4 by 4 squares."
     }
-   ]
+   ],
+   "foundry": {
+    "more": [
+     {
+      "name": "Snuff the flames"
+     }
+    ]
+   }
   },
   {
    "name": "Phantom Prop",
@@ -266,7 +330,14 @@
      "label": "Veil 3",
      "text": "Add simple looping motion (such as swaying curtains or a waving banner); it still ends on touch."
     }
-   ]
+   ],
+   "foundry": {
+    "more": [
+     {
+      "name": "Bigger, or with sound"
+     }
+    ]
+   }
   },
   {
    "name": "Makeshift Gear",
@@ -295,7 +366,15 @@
      "label": "Conjuration 3",
      "text": "Duration becomes until you complete a Sleep."
     }
-   ]
+   ],
+   "foundry": {
+    "more": [
+     {
+      "name": "A larger structure"
+     }
+    ],
+    "higher": "with Conjuration 3 it still ends after 1 hour here: put it on again"
+   }
   },
   {
    "name": "Light-Stone",
@@ -324,7 +403,14 @@
      "label": "Enchantment 3",
      "text": "Choose the light's color, and increase its glow to Bright light 6 (Dim light 12)."
     }
-   ]
+   ],
+   "foundry": {
+    "more": [
+     {
+      "name": "Three objects, or a signal"
+     }
+    ]
+   }
   },
   {
    "name": "Searing-Etch",
@@ -353,7 +439,14 @@
      "label": "Evocation 3",
      "text": "Cut through one finger-thick mundane iron chain link or rivet over the full 10 minutes; the bright glare and loud hiss of sparks can be seen and heard nearby."
     }
-   ]
+   ],
+   "foundry": {
+    "more": [
+     {
+      "name": "Weld"
+     }
+    ]
+   }
   },
   {
    "name": "Resin & Slick",
@@ -382,7 +475,15 @@
      "label": "Alteration 3",
      "text": "Duration becomes until you complete a Sleep. A tacky hold bears a person's weight (such as sticking a plank to a wall as a makeshift step) and takes a DC 16 Athletics Check to pull loose."
     }
-   ]
+   ],
+   "foundry": {
+    "more": [
+     {
+      "name": "A longer strip"
+     }
+    ],
+    "higher": "with Alteration 3 it still ends after 1 hour here: put it on again"
+   }
   },
   {
    "name": "Mind-Slate",
@@ -411,7 +512,15 @@
      "label": "Thaumaturgy 3",
      "text": "Keep up to 3 snapshots active at once (counting together as your one lasting spell), and keep 1 snapshot permanently (it no longer counts as your lasting spell; keeping another replaces it)."
     }
-   ]
+   ],
+   "foundry": {
+    "more": [
+     {
+      "name": "Share it"
+     }
+    ],
+    "higher": "the snapshot Thaumaturgy 3 keeps for good still ends here with your next lasting spell"
+   }
   }
  ]
 }

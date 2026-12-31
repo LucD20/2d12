@@ -10,7 +10,7 @@ wired: endHeldBy holds its ids: true
 --- (3) an Evade crosses only an ally's space
 an ally: dt, an Evade crosses it: true
 an Unconscious ally: dt, an Evade crosses it: true
-a Bloodied enemy: dt, an Evade crosses it: false
+a Bloodied enemy: block, an Evade crosses it: false
 an Unconscious enemy: dt, an Evade crosses it: false
 an enemy: block, an Evade crosses it: false
 a dead enemy: none, an Evade crosses it: true

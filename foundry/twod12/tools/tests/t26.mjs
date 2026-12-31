@@ -11,18 +11,14 @@ globalThis.foundry = { applications: { api: { DialogV2: { prompt: async () => pr
 globalThis.CONST = { TOKEN_DISPOSITIONS: { FRIENDLY: 1 } };
 globalThis.document = { createElement: () => ({ classList: { add() {} }, dataset: {}, append() {}, set innerHTML(v) { this.html = v; } }) };
 const r = await import(ROOTURL + "module/rally.mjs");
-console.log("default plan:", JSON.stringify(r.defaultHealing({ bodyLethal: 5, mindLethal: 0, bodyNonlethal: 6, mindNonlethal: 2 }, 9)));
-console.log("plan from form (caps):", JSON.stringify(r.planHealing({ bodyLethal: 9, mindLethal: 3, bodyNonlethal: 1 }, { bodyLethal: 5, mindLethal: 2, bodyNonlethal: 6, mindNonlethal: 0 }, 6)));
-const mkActor = (used, dmg) => { const a = { name: "Paladin", isOwner: true, system: { rallyMax: 4, rallyUsed: used, get rallyLeft() { return this.rallyMax - this.rallyUsed; }, rallyHeal: 9, damage: dmg }, async update(u) { for (const [k, v] of Object.entries(u)) { const p = k.split("."); if (p[1] === "rallyUsed") a.system.rallyUsed = v; else a.system.damage[p[2]] = v; } } }; return a; };
+const mkActor = (used, dmg) => { const a = { name: "Paladin", isOwner: true, system: { bdt: 12, mdt: 8, grit: 10, pool: 30, rallyMax: 4, rallyUsed: used, get rallyLeft() { return this.rallyMax - this.rallyUsed; }, rallyHeal: 9, damage: dmg }, async update(u) { for (const [k, v] of Object.entries(u)) { const p = k.split("."); if (p[1] === "rallyUsed") a.system.rallyUsed = v; else if (p[2]) a.system.damage[p[2]] = v; else a.system.damage = { ...v }; } } }; return a; };
 let a = mkActor(0, { bodyLethal: 5, mindLethal: 0, bodyNonlethal: 0, mindNonlethal: 0 });
 console.log("use 1 (damage 5 < 9):", await r.useRally(a, 1, "Rally"), JSON.stringify(a.system.damage), "used", a.system.rallyUsed, "|", msgs.splice(0).join(""));
 a = mkActor(3, { bodyLethal: 12, mindLethal: 4, bodyNonlethal: 0, mindNonlethal: 0 });
 console.log("needs 2, has 1:", await r.useRally(a, 2), "|", warns.splice(0).join(""));
 a = mkActor(0, { bodyLethal: 12, mindLethal: 4, bodyNonlethal: 0, mindNonlethal: 0 });
-prompt = { bodyLethal: "3", mindLethal: "4" };
-console.log("choose 3 body + 4 mind of 9:", await r.useRally(a, 1), JSON.stringify(a.system.damage), "|", msgs.splice(0).join(""));
+console.log("9 of 16 damage, Grit first:", await r.useRally(a, 1), JSON.stringify(a.system.damage), "|", msgs.splice(0).join(""));
 prompt = null; a = mkActor(0, { bodyLethal: 12, mindLethal: 4, bodyNonlethal: 0, mindNonlethal: 0 });
-await r.useRally(a, 1); console.log("dialog closed -> default (lethal first):", JSON.stringify(a.system.damage));
 // inline parse + generator
 const inl = await import(ROOTURL + "module/inline.mjs"); inl.registerInline();
 const enr = CONFIG.TextEditor.enrichers[0];

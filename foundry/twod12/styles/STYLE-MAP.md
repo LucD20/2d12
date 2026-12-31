@@ -10,7 +10,7 @@ Every active UI surface has **one modular CSS owner** loaded after legacy `syste
 
 | Order | File | Role & Ownership | Hard Rules |
 |---:|---|---|---|
-| 0 | `styles/core.css` | **Sole owner** of Foundry's own interface (v0.1.58): scene controls, scenes, players, hotbar, sidebar, plain chat messages, Foundry's windows, forms, menus, tooltip. Section 8 | First in the list, so every sheet of ours beats it. Only colors, fonts, corners, shadows (t803) |
+| 0 | `styles/core.css` | **Sole owner** of Foundry's own interface (v0.1.60): scene controls, scenes, players, hotbar, sidebar, plain chat messages, Foundry's windows, forms, menus, tooltip. Section 8 | First in the list, so every sheet of ours beats it. Only colors, fonts, corners, shadows (t804) |
 | 1 | `styles/system.css` | Legacy structural base (unmigrated Item Sheet editor grids, NPC Builder table layout, Checklist bar) | **Frozen.** Never add new styles here. Retired Phase 2–6 blocks are permanently stripped and guarded by `t337.mjs`. |
 | 2 | `styles/theme.css` | Generated from `tools/build-theme.mjs` for remaining `system.css` rules | **Never edit by hand.** Run `node foundry/twod12/tools/build-theme.mjs` only if retiring another legacy block. |
 | 3 | `styles/tokens.css` | **Single source of truth** for all `--ui-*` CSS tokens (`.theme-dark` & `.theme-light`) + `--s-*` legacy bridge | **Only CSS file allowed to contain `#hex` values.** |
@@ -182,7 +182,7 @@ Lucas, 2026-12-22: "Is there a way for we to make sure both are affect on future
 
 ---
 
-## 8. Foundry's Own Interface (`styles/core.css`, v0.1.58)
+## 8. Foundry's Own Interface (`styles/core.css`, v0.1.60)
 
 - **How it works:** Foundry's stylesheet sits in lower cascade layers than a system's, so `core.css` sets Foundry's own CSS variables on the elements that read them (a variable set only on `<html>` would not reach a window of another scheme), and paints by selector only what no variable carries. Names and reasons: `foundry/mockups/core-theme/build-plan.md`.
 - **The edge:** its `@scope` stops at every 2d12 window, bar and card (`.twod12`, an id or class starting `twod12-`). A new window needs the class `twod12`, as all have.
