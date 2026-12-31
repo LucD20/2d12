@@ -20,6 +20,7 @@ import { handSlots, oneHandedTwoHander, weaponWhere, weaponMove } from "./loadou
 import { magicKind, masteryRows, masteryValue, groupOf, weaponGroupOf, TECHNIQUE_AT } from "./mastery.mjs";
 import { hoverOf, fxTipHtml, tipAttrs, esc, wash, vsKind, condPic } from "./util.mjs";
 import { durationText } from "./sheet-common.mjs";
+import { actOf } from "./effects.mjs";
 import { weaponModel, propWord, propRef } from "./weaponprops.mjs";   // v0.0.991: the hand menu names the properties
 import { firstTimeThisEncounter } from "./down.mjs";
 import { hoursText } from "./sleep.mjs";
@@ -427,6 +428,8 @@ export async function pcModel(sheet, ctx) {
   // ---- Effects tab (strict 2-block Conditions / Effects layout; Pack 4: unified -/+ on all valued conditions, rule-driven tone & live text fallback)
   const conditions = [], ctexts = await conditionTexts(), offFx = shadowed(a);   // v0.0.779 (the new Stacking, Q6): an instance that doesn't apply is drawn off, with why
   const offNote = id => (offFx.has(id) ? ` <span class="ps-mut">Off: ${esc(offFx.get(id))}.</span>` : "");
+  // v0.1.41 (Lucas: "so we also know its origin"): who and what gave it, on its line: two of the same condition are told apart
+  const fromNote = e => { const by = !e?.origin ? "" : e.origin === a.uuid ? "yourself" : (fromUuidSync(e.origin)?.name ?? ""), act = e ? actOf(e) : ""; return by && (by !== "yourself" || act) ? ` <span class="ps-mut">From ${esc(by)}${act ? ` · ${esc(act)}` : ""}.</span>` : ""; };
   for (const c of ctx.conditions ?? []) {
     const e = c.id ? a.effects.get(c.id) : null;
     if (e?.getFlag?.(F, "wound")) continue;
@@ -434,7 +437,7 @@ export async function pcModel(sheet, ctx) {
     const raw = e ? (e.getFlag?.(F, "description") || e.description || e.getFlag?.(F, "hover") || effectWhat(e) || ctexts[base] || "") : "";
     const text = e ? (await enrich(raw, a)) || esc(plainEnrichers(hoverOf(e.getFlag?.(F, "hover"), ""))) : esc(c.name === "Bloodied" ? "Your Vigor damage is at or past your Vigor. Your Steadiness is lowered by 1, and any creature can pass through your space (it is Difficult Terrain for them, and they can't end their movement there)." : c.name === "Strained" ? "Your Resolve damage is at or past your Resolve. Your Speed is lowered by 1 (to a minimum of 1)." : "");
     const tone = e ? (effectPolarity(e) === "buff" ? "good" : "harm") : "harm";
-    conditions.push({ id: c.id ?? "", name: c.name, img: condPic(c.img), initial: c.name[0], text: text + offNote(c.id), off: offFx.has(c.id), pill: c.dur || "until removed", tone, counter: !!c.counter, valued: !!(c.valued || c.counter) });
+    conditions.push({ id: c.id ?? "", name: c.name, img: condPic(c.img), initial: c.name[0], text: text + fromNote(e) + offNote(c.id), off: offFx.has(c.id), pill: c.dur || "until removed", tone, counter: !!c.counter, valued: !!(c.valued || c.counter) });
   }
   for (const w of wounds) for (const n of w.named) {
     const e = a.effects.get(n.id);

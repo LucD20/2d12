@@ -9,6 +9,7 @@ import { playHitSlash, playSlashHit, playHealSwell } from "./impactfx.mjs";
 import { motionOn, Z, addOnTop } from "./mapmark.mjs";
 import { playRollCue } from "./rollaudio.mjs";
 import { condPic } from "./util.mjs";
+import { appliesOf, sameKey } from "./rulequery.mjs";
 import { classicOn, heldFrame, paintedNumber, preloadNumberIcons } from "./classicfx.mjs";   // v0.0.934: Classic's painted number
 
 const F = "twod12";
@@ -268,5 +269,11 @@ export function registerFloatText() {
     if (t) floatOver(fx.parent, [{ ...t, img: condPic(fx.img) }]);
   });
   Hooks.on("createActiveEffect", fx => { if (fx.parent?.getActiveTokens && !fx.disabled && clean(fx.name)) floatOver(fx.parent, [{ text: `+ ${clean(fx.name)}`, color: COLORS.fx, kind: "fx", img: condPic(fx.img) }]); });
-  Hooks.on("deleteActiveEffect", fx => { if (fx.parent?.getActiveTokens && clean(fx.name)) floatOver(fx.parent, [{ text: `\u2212 ${noNumber(fx.name)}`, color: COLORS.fx, kind: "fx", down: true, img: condPic(fx.img) }]); });
+  Hooks.on("deleteActiveEffect", fx => {
+    if (!fx.parent?.getActiveTokens || !clean(fx.name)) return;
+    // v0.1.41: another copy of it stays (from someone else): nothing ends; only a number that goes down is shown
+    const rest = appliesOf([...(fx.parent.effects ?? [])].filter(e => e.id !== fx.id && !e.disabled && sameKey(e) === sameKey(fx)), fx.parent);
+    if (rest) { const t = appliesOf([rest, fx], fx.parent) === fx ? renameText(fx.name, rest.name) : null; if (t) floatOver(fx.parent, [{ ...t, img: condPic(fx.img) }]); return; }
+    floatOver(fx.parent, [{ text: `\u2212 ${noNumber(fx.name)}`, color: COLORS.fx, kind: "fx", down: true, img: condPic(fx.img) }]);
+  });
 }

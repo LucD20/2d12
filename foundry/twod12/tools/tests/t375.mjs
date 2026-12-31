@@ -100,7 +100,7 @@ console.log("the row: own [Fire, Spell] (6 Fi + 2 Pi)", JSON.stringify(CCD.rowPr
 console.log("wired: the card's state carries the source and its traits:", src("module/ccdamage.mjs").includes("modsOf(actor, damageSrc({ ...s, tier: r.tier }, comps))"),
   "| the effects it gives keep them:", src("module/ccdamage.mjs").includes("traits: [...(s.traits ?? [])] }") && src("module/effects.mjs").includes("cause: causeFrom(origin)"),
   "| a Lingering's own damage reads them:", src("module/conditions.mjs").includes('traits: e.getFlag?.("twod12", "cause")?.traits ?? []'),
-  "| a Zone's Hazardous Terrain reads the placing Action's:", src("module/areafx.mjs").includes("traits: area.zone?.cause?.traits ?? []") && src("module/template.mjs").includes("traits: [...(srcItem?.system?.traits ?? []), ...spellMarks(ctx?.ranks ?? srcItem?.system?.ranks)] }"));
+  "| a Zone's Hazardous Terrain reads the placing Action's:", src("module/areafx.mjs").includes("traits: area.zone?.cause?.traits ?? []") && src("module/template.mjs").includes("traits: ctx?.traits ? [...ctx.traits] : [...(srcItem?.system?.traits ?? []), ...spellMarks(ctx?.ranks ?? srcItem?.system?.ranks)] }"));
 
 console.log("--- 6. the editor: fxsheet.mjs renders and saves both");
 const tab = (rules, line = "") => FS.fxTabHtml({ host: "feature", name: "Kindling", rules, ends: {}, sel: rules[0].id, line, names: {}, items: { "Item.heat": { name: "Heat", type: "effect" } } });

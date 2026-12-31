@@ -40,9 +40,11 @@ The book is done (`book/rules-backlog.md`, LEVEL 2). The source list: `book/leve
 - [ ] **Opportunity Attack's "[Melee]"** isn't enforced: its button also offers a [Ranged] Basic Attack.
 - [x] **(v0.1.36)** **5. "Damaged since the start of your most recent turn":** Thrill of the Kill.
 - [x] **(v0.1.40: `X:negative-effect:<trait>`)** **A negative effect from one of your own Actions with a trait:** Feed on Misery.
-- [ ] **Feed on Misery on a spell with a Save** (found in v0.1.40): the Save's damage never offers a bonus from a Feature (`inline.mjs dealSaveDamage`), so Frays of Sleep, Fault Line and the like are by hand.
-- [ ] **The same condition from two creatures:** a new one that is as strong and as long, or more, replaces the old one and its giver; the book gives each its own duration. So an ally's Riled 1 over the Witch's equal Riled 1 stops being hers (Feed on Misery, Hold the Hex).
-- [ ] **An Effect with no cause** (found in v0.1.40): a Zone spell after Lay a Hex loses the [Witch] it gained (`template.mjs`), a Condition raised by `add:` and an `@Boon` button's Banes keep none.
+- [x] **(v0.1.41: `inline.mjs saveExtras`)** **Feed on Misery on a spell with a Save:** Damage asks which creature takes it.
+- [ ] **A once-a-round extra for one target only** (Feed on Misery; found in v0.1.41): an attack against several creatures adds it to each one it fits (`bonus.mjs withChosen`); the card says one of your choice. It needs a word on the rule (one target), so Lucas first.
+- [ ] **Extra damage on a Save's Tier that deals none** (found in v0.1.41): the book adds it on every Tier; the Save card has no Damage button there. No card needs it yet. For Lucas: an extra marked "Tiers 2 and 3" on a Save, where a high Tier is the target's success.
+- [x] **(v0.1.41: `effects.mjs sameGiver`)** **The same condition from two creatures:** both are kept, the one that doesn't apply faint, each with its giver and time (Lucas, 2026-12-31: "foundry shouldn't delete old conditions, but keep them in there by faded").
+- [x] **(v0.1.41)** **An Effect with no cause:** a Zone spell after Lay a Hex keeps its [Witch]; a Condition raised by `add:` and an `@Boon` button's Banes keep what gave them.
 - [x] **(v0.1.37: `chooseX`, `action:circle`, `savesAgainstThem`; n1043)** **6. X Surge** chosen on use, with the Circle it covers: Veiled Cast.
 - [ ] **7. Walls:** placing, breaking, Passable (Rime Barrier, Veil Wall, Sundering Blow).
 - [ ] **8. Smaller ones:** a stretch bought more than once (`each`), a [Chain] of Attacks (Arc Lightning), Eclipse's Tier results (proposal: `extensions-review.md` section 8), Hoarfrost's two damages, the Overreach switch, halved Guard and healing (Hollow Siphon). Built in v0.1.39: Heighten (n1044). Built in v0.1.37: Eclipse's DC and its Counter test. Built in v0.1.36: the Metal Tag, Weapon Infusion's [Ranged], Heat Shimmer on Stand.

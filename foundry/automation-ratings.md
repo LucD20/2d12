@@ -177,7 +177,7 @@ A Skill Talent changes what a Check can do outside a fight; the GM rules the out
 | Hexing Stare (Witch; Evil Eye until v0.0.883) | Gold | |
 | Lay a Hex (Witch) | Gold | v0.0.883: the next [Spell] Action gains [Witch] (`changesAction` traits), so Hold the Hex can extend it |
 | Hold the Hex (Witch) | Gold | v0.0.940: each hex once; v0.0.936: everything one Action gave, together; v0.0.867: `@Extend[witch|rounds:1|loe:yes|once:yes]`; the extra round comes off when the Witch loses Line of Effect (E8) |
-| Feed on Misery (Witch) | Silver | v0.1.38: its 1d8!, once a round, offered against a negative effect one of your [Witch] Actions gave (v0.1.40); by hand: a spell with a Save |
+| Feed on Misery (Witch) | Silver | v0.1.38: its 1d8!, once a round, offered against a negative effect one of your [Witch] Actions gave (v0.1.40); a spell with a Save asks which creature takes it (v0.1.41); by hand: an attack against several creatures adds it to each one it fits |
 | Mind Needle | Gold | its Overcast (not usable at rank 1); v0.0.863: the Strained line runs (E3) |
 | Crooked Step | Bronze | the movement curse (E9) |
 | Borrowed Pace | Bronze | the Speed cap, the copied Conditions, the +1 Speed (E10); v0.0.937: another [Woven] spell ends it; v0.0.974: a seal on its caster, End it in the HUD |

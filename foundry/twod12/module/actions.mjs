@@ -845,7 +845,7 @@ export async function useAction(actor, item, opts = {}) {
     const damaging = versions.some(v => ["t1", "t2", "t3"].some(t => (v[t] ?? []).length));
     // v0.0.744 (Burning Ground's 3 AP Difficult Terrain): the Version's AP goes on the placed Zone's context (no card yet); a choice still open: none
     const placeAp = versions.length === 1 ? versions[0].ap : versions.find(v => v.ap === Number(opts.rdState?.ap))?.ap ?? null;
-    await startTemplate({ ...areaSet, self: areaSet.self && !damaging, quick: true, within, htSave: saveAct }, { token: selfToken, outcome, act: item.name, actUuid: item.uuid, ranks: it.ranks ?? "", ap: placeAp, byItself: !!opts.byItself,
+    await startTemplate({ ...areaSet, self: areaSet.self && !damaging, quick: true, within, htSave: saveAct }, { token: selfToken, outcome, act: item.name, actUuid: item.uuid, ranks: it.ranks ?? "", traits: [...it.traits, ...(opts.gainsTrait ? [opts.gainsTrait] : []), ...spellMarks(it.ranks)], ap: placeAp, byItself: !!opts.byItself,
       bane: versions.some(v => (placeAp === null || v.ap === placeAp) && !v.noTiers) });   // v0.0.593 (G4): the bar's title; v0.0.961: does it roll (or ask a Save), to take the Bane of over heads, under feet and empty air
     // v0.0.399 (Lucas: "Placing a burst is unselecting the token"): back on the token layer with the creature's token selected (the HUD follows it)
     try { if (selfToken && !selfToken.controlled && !opts.byItself) { if (canvas.tokens && canvas.tokens.active === false) canvas.tokens.activate?.(); selfToken.control?.({ releaseOthers: true }); } } catch (e) { console.warn("twod12 | reselect", e); }

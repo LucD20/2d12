@@ -1,0 +1,25 @@
+--- the same Condition from two givers
+ok   an ally's equal Riled 1 leaves the Witch's: two, one faint
+ok   each knows who gave it
+ok   the same Action of the same creature renews its own, no pile
+ok   another Action of the same creature is another one
+ok   a stronger one applies, the others wait
+ok   it ends: one of the others applies
+ok   a Grab brings its own Vulnerable beside another creature's
+ok   a Condition with a source: the new one replaces it (Chapter 8)
+ok   a second Action of the same holder: one hold, so letting go frees them
+ok   Prone twice; standing up ends both
+ok   Dazed takes its AP at once: a weaker one from someone else takes nothing more
+--- Feed on Misery on a spell with a Save
+[["2d6!MPs","Feed on Misery1d8!MPs"],["2d6!MPs"]]
+ok   the hexed one takes 1d8! more, in the spell's pool and subtype; the other doesn't
+ok   both hexed: one of them, not both
+ok   no hex: nobody
+[[["2d6!MPs","Feed on Misery1d8!MPs"],["2d6!MPs"]],[["2d6!MPs"],["2d6!MPs"]]]
+ok   a second cast in the round: not again
+ok   a rule that names the Action, with its Modifier
+ok   a Save Action only, and only where it deals damage
+--- what gave it, kept
+ok   a raised Condition is still the hex it was
+ok   an @Boon button's Banes say what gave them
+VERDICT auto-pass (19 ok, 0 failed, 0 for Lucas's eyes)

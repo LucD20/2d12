@@ -1,13 +1,13 @@
 // Inline rolls for chat, descriptions and card text:
 import { tokenPic } from "./tokenpic.mjs";   // v0.0.956: a token's picture at its size
-import { expireOnUse } from "./bonus.mjs";   // v0.0.458
+import { expireOnUse, collectBonuses, extraChoices } from "./bonus.mjs";   // v0.0.458
 import { slugOf, actionSlugOf } from "./facts.mjs";   // v0.0.771 (P1): a chip's Action
 import { BASIC_ACTIONS } from "./basic-data.mjs";
 // @Check[body|dc:14|adj:2|boon:1|bane:2|traits:divine]   @Damage[(1d4+1)[body,slash],1d6[mind,holy]]
 // @Save[appeal|dc:13|t1:1d6[mind,holy]|t2:"text"|t3:0]   @Template[emanation|distance:2|targets:enemies|self:no|places:yes]
 import { releaseOptions, regripPrompt } from "./hands.mjs";
 import { repositionOpts } from "./moveops.mjs";
-import { saveDcOf, chipTraits, spellMarks } from "./rollsource.mjs";
+import { saveDcOf, chipTraits, spellMarks, rollTraits } from "./rollsource.mjs";
 import { rollSourceFor } from "./hooks.mjs";   // v0.0.874: the DC and Modifier of an always-Signature Action (Combat Hallmark)
 import { coverFromPoint, coverBetween } from "./cover.mjs";
 import { senseModsVs } from "./sensemods.mjs";   // the audit, R2-016: a chip's roll against a creature
@@ -20,7 +20,7 @@ import { traitChevrons } from "./config.mjs";
 import { askRoll, enrich, adjLabelOf, ccRowOf, stateSources, modifiersForTarget } from "./actions.mjs";
 import * as CC from "./chatcards.mjs";   // v0.0.283 (pack chat-cards): the one-target Save card
 import { bookRoll, diceOfRoll, empoweredNow, markEmpoweredUsed, empoweredComponent, chooseEmpowered } from "./explode.mjs";   // v0.0.407: exploding dice, the Empowered die
-import { saveTurnAround, modifierList, useOnceModifiers, resolveModifiers, applyEffects, applyCondition, originInfo, echoRounds, safeOnly, applyBoonEffect, damageSteps, conditionItem } from "./effects.mjs";
+import { saveTurnAround, modifierList, useOnceModifiers, resolveModifiers, applyEffects, applyCondition, originInfo, echoRounds, safeOnly, applyBoonEffect, damageSteps, conditionItem, safeSpares } from "./effects.mjs";
 import { parseAttrs, needsOrigin } from "./condrules.mjs";   // v0.0.314 (pack AU): Bleed's Attributes
 import { dealDamageEx } from "./damage.mjs";
 import { postDamageCard } from "./dmgcard.mjs";
@@ -1497,7 +1497,7 @@ async function handleCondition(cfg, ctx = {}) {
       src = await fromUuid(u);
     }
   }
-  if (cfg.add) { const up = await raiseCondition(cfg, actors, src); if (up.length) wentTo(ctx, up); return; }
+  if (cfg.add) { const up = await raiseCondition(cfg, actors, src, chipCause(ctx, src)); if (up.length) wentTo(ctx, up); return; }
   const dur = chipDuration(cfg);
   const extra = { ...(cfg.bleed ? { bleed: cfg.bleed } : {}), ...(cfg.threaten ? { endWhenUnthreatened: true } : {}), ...(cfg.x ? { x: cfg.x } : {}) };
   const found = await applyCondition(cfg.cond, actors, dur, { ...originInfo(src?.uuid ?? ""), ...echoRounds(chipEcho(ctx)), ...safeOnly(chipSafe(ctx)), ...(Number.isFinite(ctx.attrVal) ? { mod: ctx.attrVal } : Number.isFinite(f?.attrVal ?? f?.originMod) ? { mod: f.attrVal ?? f.originMod } : {}), cause: chipCause(ctx, src) }, cfg.value ?? null, extra);
@@ -1509,7 +1509,7 @@ async function handleCondition(cfg, ctx = {}) {
 export const raisedValue = (cur, add, max = 0) => { const c = Math.max(0, Math.trunc(Number(cur)) || 0); if (!c) return 0; const n = c + Math.max(0, Number(add) || 0); return max > 0 ? Math.max(c, Math.min(max, n)) : n; };
 /** v0.0.685: @Condition[provoked|add:1|max:3]: the condition each creature has from src (or from anyone, for one that needs no origin) gets a higher
  *  value, its duration kept (applied again, v0.0.779: each instance keeps its own duration, the highest applies (effects.mjs covers); a Fading one's value is its time). */
-async function raiseCondition(cfg, actors, src) {
+async function raiseCondition(cfg, actors, src, cause = {}) {
   const done = [], up = [];
   for (const a of actors) {
     const mine = [...(a?.effects ?? [])].filter(e => !e.disabled && e.statuses?.has?.(cfg.cond) && (!e.origin || !src?.uuid || String(e.origin) === String(src.uuid)));
@@ -1518,7 +1518,7 @@ async function raiseCondition(cfg, actors, src) {
     if (!next || next === cur) continue;
     const d0 = e.getFlag?.("twod12", "duration") ?? {}, rem = Number(e.getFlag?.("twod12", "remaining")) || Number(d0.rounds) || 1;
     const dur = d0.until === "fading" ? { until: "fading", rounds: next } : d0.until === "rounds" ? { until: "rounds", rounds: rem } : d0.until ? { until: d0.until } : null;
-    await applyCondition(cfg.cond, [a], dur, originInfo(src?.uuid ?? ""), next);
+    await applyCondition(cfg.cond, [a], dur, { ...originInfo(src?.uuid ?? ""), cause: e.getFlag?.("twod12", "cause") ?? cause }, next);   // v0.1.41: still the Action's that gave it (else this chip's)
     done.push(`${a.name} ${cur} → ${next}`); up.push(a);
   }
   if (done.length) ui.notifications.info(`${cfg.cond.charAt(0).toUpperCase() + cfg.cond.slice(1)} raised: ${done.join(", ")}.`);
@@ -1584,7 +1584,7 @@ export function saveActionCfg(actor, item, version, src) {
     if (x && !/^no effect\.?$/i.test(x)) parts.push(`"${x.replace(/"/g, "'")}"`);
     return parts.join(", ") || "0";
   };
-  return { attr: it.vs && it.vs !== "roll" ? it.vs : "body", dc: saveDcOf(src, actor.system?.attributes), adj: 0, boon: 0, bane: 0, traits: [], tiers: { t1: tier(1), t2: tier(2), t3: tier(3) }, saveAction: true, source: item.name, ap: version.ap ?? null, actorUuid: actor.uuid, diceRule: version.diceRule ?? "", actionTraits: [...(it.traits ?? []), ...spellMarks(it.ranks)],   /* v0.0.428: Word of Radiance's d8s (saveDamage) */
+  return { attr: it.vs && it.vs !== "roll" ? it.vs : "body", dc: saveDcOf(src, actor.system?.attributes), adj: 0, boon: 0, bane: 0, traits: [], tiers: { t1: tier(1), t2: tier(2), t3: tier(3) }, saveAction: true, source: item.name, mod, ap: version.ap ?? null, actorUuid: actor.uuid, diceRule: version.diceRule ?? "", actionTraits: [...(it.traits ?? []), ...spellMarks(it.ranks)],   /* v0.0.428: Word of Radiance's d8s (saveDamage) */
     // v0.0.334 (Lucas, Rebuke): the Version's Effects by Tier (applied when the damage is applied and lands) and its "After the damage" chain
     fx: Object.fromEntries([1, 2, 3].map(n => [`t${n}`, [...(version.fx?.all ?? []), ...(version.fx?.[`t${n}`] ?? [])].filter(x => x?.uuid && (x.mode ?? "auto") === "auto").map(x => x.uuid)])), after: String(version.after ?? "").trim() };
 }
@@ -1745,6 +1745,31 @@ async function saveDamageIn(msg) {
   await markDone(true);
   try { await dealSaveDamage(msg, st, ready); } catch (e) { try { await markDone(false); } catch (x) { console.warn("twod12 | the Save card's damage", x); } throw e; }
 }
+/**
+ * v0.1.41 (Feed on Misery on a Save spell): the extra damage the user's own rules add to a Save Action's damage, as an attack's does (bonus.mjs
+ * collectBonuses). rows: [{ uuid, name, tier, comps }] (the Tier's own damage: asAction takes its pool and subtype; a creature that takes none gets no
+ * extra). Left out: a target's rules and "your next roll" (a Save Action makes no Roll), what counts a weapon's die or the roll's Boons, and
+ * a Tier that deals no damage (no Damage button there yet: foundry-backlog.md).
+ */
+export function saveExtras(user, cfg, rows, docOf) {
+  if (!user || !cfg?.saveAction) return rows.map(() => []);
+  const traits = rollTraits(cfg.actionTraits ?? [], null, cfg.source ?? "");   // as an attack's: its name and its Circle too
+  return rows.map(r => {
+    const target = docOf(r.uuid);
+    if (!target || !r.comps?.length || (cfg.safe && safeSpares(cfg.actorUuid, r.uuid))) return [];
+    const version = { [`t${r.tier}`]: r.comps.map(c => ({ pool: c.pool, subtype: c.sub, dice: c.formula || "1" })) };
+    return collectBonuses(user, traits, r.tier, { mod: cfg.mod ?? 0, target, targets: rows.map(x => docOf(x.uuid)).filter(Boolean), version, ap: cfg.ap ?? null, weapon: null, boons: 0 }).filter(b => b.dmg && !b.against && !b.spend);
+  });
+}
+/** v0.1.41: which creature takes a once-a-round extra on a Save card (null: none, it is kept for later this round). choice: extraChoices' entry. */
+async function chooseExtra(cfg, choice, rows) {
+  const can = rows.filter(r => choice.per[r.uuid]);
+  if (typeof document === "undefined") return can[0]?.uuid ?? null;
+  const { pickBar } = await import("./pickbar.mjs"), tokOf = u => { try { const d = fromUuidSync(u); return d?.object ?? d?.getActiveTokens?.()[0] ?? null; } catch (e) { return null; } };
+  const pick = await pickBar({ icon: "fa-sparkle", cancel: "Not now", text: `<b>${esc(choice.bonus.effect)}</b> (once a round): which creature takes ${esc(choice.bonus.dmg)} more from ${esc(cfg.source || "the Action")}?`,
+    options: can.map((r, k) => { const tk = tokOf(r.uuid); return { id: String(k), label: r.name ?? tk?.name ?? "?", token: tk ?? undefined, img: tokenPic(tk) }; }) });
+  return pick === null || pick === undefined ? null : can[Number(pick)]?.uuid ?? null;
+}
 async function dealSaveDamage(msg, st, ready) {
   const cfg = st.cfg, m = msg.getFlag("twod12", "cc");
   const tiers = [...new Set(ready.map(x => x.r.result.tier))].sort((a, b) => a - b);
@@ -1810,6 +1835,31 @@ async function dealSaveDamage(msg, st, ready) {
       st.releaseDone = true;
     }
   }
+  // v0.1.41: the user's own extra damage: what always applies to every creature it fits, a once-a-round one to the creature chosen now
+  const usedOnce = {};
+  try {
+    const user = actor?.documentName === "Actor" ? actor : actor?.actor ?? null, docOf = u => { const d = fromUuidSync(u); return d?.documentName === "Actor" ? d : d?.actor ?? null; };
+    const rows = ready.map(({ r }, k) => ({ uuid: r.uuid, name: r.name, tier: r.result.tier, comps: (groups[gOf[k]]?.comps ?? []).filter(c => c.kind !== "E") })), found = saveExtras(user, cfg, rows, docOf);
+    const mine = found.map(l => l.filter(b => !b.once));
+    for (const x of extraChoices(rows.map((r, k) => ({ uuid: r.uuid, held: found[k].filter(b => b.once) })))) {
+      const to = await chooseExtra(cfg, x, rows), k = rows.findIndex(r => r.uuid === to);
+      if (k >= 0) { mine[k].push(found[k].find(b => b.once === x.once)); usedOnce[x.once] = [to]; }
+    }
+    const rolled = new Map(), made = new Map();
+    for (let k = 0; k < rows.length; k++) {
+      if (!mine[k].length) continue;
+      const add = [], at = gOf[k];
+      for (const b of mine[k]) {
+        const key = JSON.stringify([rows[k].tier, b.effect, b.dmg, b.pool, b.sub]);
+        if (!rolled.has(key)) { const { comps, rolls } = await rollParts([{ formula: b.dmg, pool: b.pool, sub: b.sub }], cfg.nonlethal); dmgRolls.push(...rolls); rolled.set(key, comps.map(c => ({ ...c, src: b.effect, srcUuid: b.srcUuid ?? "", label: b.effect, name: b.effect }))); }
+        add.push(...rolled.get(key));
+      }
+      const gk = JSON.stringify([at, mine[k].map(b => [b.effect, b.dmg, b.pool, b.sub])]);
+      if (!made.has(gk)) { made.set(gk, groups.length); groups.push({ ...groups[at], comps: [...groups[at].comps, ...add] }); }
+      gOf[k] = made.get(gk);
+    }
+    if (user && Object.keys(usedOnce).length) await (await import("./once.mjs")).markOnce(user, Object.keys(usedOnce), usedOnce);
+  } catch (e) { console.warn("twod12 | a Save's extra damage", e); }
   // v0.0.463 (Lucas, checklist v0.0.462, consecrated: "it shows both 1d6 and 1d8, but apply only applies the 1d8"): a Tier's group left with no
   // creature (its only one took its own d8 roll above) is not shown
   { const used = [...new Set(gOf)].sort((x, y) => x - y), map = new Map(used.map((g, n) => [g, n])); if (used.length < groups.length) { const kept = used.map(g => groups[g]); groups.length = 0; groups.push(...kept); for (let j = 0; j < gOf.length; j++) gOf[j] = map.get(gOf[j]); } }
@@ -2072,7 +2122,7 @@ async function boonFlow(cfg, ctx = {}) {
   }
   wentTo(ctx, actors);
   if (!actors.length) return ui.notifications.warn(cfg.self ? "Select your token first." : "Target a creature first.");
-  const origin = { ...originInfo(src?.uuid ?? null), ...echoRounds(chipEcho(ctx)), ...safeOnly(chipSafe(ctx)) };
+  const origin = { ...originInfo(src?.uuid ?? null), ...echoRounds(chipEcho(ctx)), ...safeOnly(chipSafe(ctx)), cause: chipCause(ctx, src) };
   // v0.0.781 (the new Stacking): the Boon is its card's effect (its Rules name), so two different cards' Boons both count, one card's once
   let card = null;
   try { card = f?.itemId ? (src?.items?.get?.(f.itemId) ?? null) : (ctx.item ?? null); } catch (e) { card = null; }

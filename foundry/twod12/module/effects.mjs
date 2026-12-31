@@ -43,6 +43,13 @@ export function covers(a, b) {
   return (fades(a) && !fades(b) ? val(a) - (Math.ceil(rank(b)) - 1) : val(a)) >= val(b);
 }
 
+/**
+ * Pure (v0.1.41; Lucas, 2026-12-31: "foundry shouldn't delete old conditions, but keep them in there by faded [...] so we also know its origin"): did the
+ * same creature's same Action give both ({ origin, action })? Then the new one renews the old. A Condition from anyone or anything else is kept beside
+ * it, each with its own giver and time; the one that doesn't apply is drawn faint (rulequery.mjs shadowed).
+ */
+export const sameGiver = (a, b) => String(a?.origin ?? "") === String(b?.origin ?? "") && String(a?.action ?? "") === String(b?.action ?? "");
+
 /** Pure (v0.0.621): the name of what gave an Effect, from a card's title ("Smite: Critical" -> "Smite"; "Burning Ground [HT: Turn]" -> "Burning Ground"). */
 export const srcNameOf = n => String(n ?? "").replace(/:\s*Critical$/i, "").replace(/\s*\[HT:[^\]]*\]\s*$/, "").trim();
 /** Who applied the effect and when (used for Rounds expiry). */
@@ -146,7 +153,7 @@ export async function applyBoonEffect(actor, cfg, origin) {
     name, img: n < 0 ? "icons/svg/downgrade.svg" : "icons/svg/upgrade.svg", origin: origin?.actorUuid ?? null, showIcon: 2,
     flags: { [F]: {
       duration: d, remaining: d.rounds, slotInit: slotOf(own), originSlot: origin?.slot ?? null,
-      originCombatantId: origin?.combatantId ?? "", anchorSlot: origin?.anchorSlot ?? null, anchorCombatantId: origin?.anchorCombatantId ?? "", appliedRound: origin?.round ?? null, appliedTurn: origin?.turn ?? null,
+      originCombatantId: origin?.combatantId ?? "", anchorSlot: origin?.anchorSlot ?? null, anchorCombatantId: origin?.anchorCombatantId ?? "", appliedRound: origin?.round ?? null, appliedTurn: origin?.turn ?? null, cause: causeFrom(origin),   // v0.1.41: its cause, as any Effect's
       description: "", rules, ends, ifAppliedAgain: {}, spent: [], ...(cfg.slug ? { slug: `boon-${cfg.slug}` } : {})   // v0.0.781: its card's
     } }
   }]);
@@ -616,7 +623,15 @@ export async function createEffect(actor, item, origin, over = null, extra = {})
     // (a value at least as high, ending no sooner): nothing is made; the ones the new one covers go; the others stay, each with its own clock. A
     // condition with a source from another source, or "Always replace": the new one replaces them.
     const from = origin?.actorUuid ? effectOriginActor({ origin: origin.actorUuid }) : null;
-    const now = { regain: regain(d.until, rules), value: value ?? 1, until: d.until, rounds: d.rounds, nums: effectNumbers(rules, { actor, origin: from, value: value ?? 1, cause: causeFrom(origin) }), ...(over?.duration?.lasts ?? {}) }, same = olds.filter(keeps);
+    const now = { regain: regain(d.until, rules), value: value ?? 1, until: d.until, rounds: d.rounds, nums: effectNumbers(rules, { actor, origin: from, value: value ?? 1, cause: causeFrom(origin) }), ...(over?.duration?.lasts ?? {}) };
+    // v0.1.41: a Condition from another giver or Action neither covers nor is covered: both stay. One that takes its AP the moment it is gained (Dazed) is
+    // compared with all of them: a weaker one takes nothing more
+    const atOnce = rules.some(r => r.ruleType === "actionPoints" && r.how === "losesNow"), me = { origin: origin?.actorUuid, action: causeFrom(origin).actionName };
+    // a hold is one a holder (held.mjs, hands.mjs let go of one): a second Action of theirs renews it
+    const hold = rules.some(r => r.ruleType === "coreBehavior" && r.behavior === "heldInReach");
+    const beside = e => s.isCondition && !atOnce && !hold && keeps(e) && !sameGiver({ origin: e.origin, action: e.getFlag(F, "cause")?.actionName }, me);
+    olds = olds.filter(e => !beside(e));
+    const same = olds.filter(keeps);
     // v0.0.781: a tie renews (the new one replaces it, Guard and all), except a new linked one: an own instance as strong keeps it (t84)
     if (same.some(e => covers(instOf(e), now) && (extra.linkedTo || !covers(now, instOf(e))))) return;
     old = olds.filter(e => !keeps(e) || covers(now, instOf(e))).map(e => e.id);

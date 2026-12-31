@@ -20,7 +20,7 @@ import { cardLink, installNameLinks } from "./sitnames.mjs";   // v0.0.592 (R8)
 import { shownAsk, nextLineHtml } from "./sitframe.mjs";   // v0.0.593 (G9 / P27 B): one question at a time
 import { UI_HEX, costsR, TWOD12 as TWOD12_CFG } from "./config.mjs";
 const TWOD12_SUBS = TWOD12_CFG?.subtypes ?? {};   // v0.0.880: a granted use's damage subtype by its name
-import { effectPolarity as rulePolarity, isNegative, hasCore, effectRules, offersOf } from "./rulequery.mjs";
+import { effectPolarity as rulePolarity, shadowed, isNegative, hasCore, effectRules, offersOf } from "./rulequery.mjs";
 import { weaponCandidates as hudWeaponsFor, heldFirst } from "./fists.mjs";   // v0.0.880: a Weapon Action's Distance on its line reads the weapon the sheet reads; v0.0.944: every weapon that fits
 import { mainHandFirst } from "./loadout.mjs";
 import { reachWith } from "./hands.mjs";
@@ -178,7 +178,8 @@ const num = e => {
   return m ? Number(m[1]) : 0;
 };
 function condsOf(actor, durationText) {
-  return [...(actor.effects ?? [])].filter(e => !e.disabled && !e.getFlag?.(F, "wound") && !e.getFlag?.(F, "grants")?.length).map(e => {
+  const off = shadowed(actor);   // v0.1.41: one line an effect, as on the token: the faint ones are in the dock and on the sheet
+  return [...(actor.effects ?? [])].filter(e => !e.disabled && !off.has(e.id) && !e.getFlag?.(F, "wound") && !e.getFlag?.(F, "grants")?.length).map(e => {
     const name = String(e.name ?? "").replace(/\s*\([^)]*\)\s*$/, "");
     return { id: e.id, name: num(e) && !/\s\d+$/.test(name) ? `${name} ${num(e)}` : name, dur: durationText(e), img: e.img ?? e.icon ?? "", pol: effectPolarity(e) };   // v0.0.441: its picture (D4)
   });

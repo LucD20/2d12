@@ -1,0 +1,3 @@
+ok   without Lay a Hex the ground is no hex
+ok   after it, the ground keeps [Witch] with its own traits
+VERDICT auto-pass (2 ok, 0 failed, 0 for Lucas's eyes)

@@ -7,8 +7,8 @@ ok   two instances, the 2 applies, the 1 shows off
 a round later (the 2 ended): Stone Skin 1 (rounds 9) | counts: Stone Skin 1: 1
 ok   the 1 applies, with 9 rounds left
 --- Vulnerable
-Vulnerable 1 twice, until the end of the same turn: Vulnerable 1 (endOfTurn)
-ok   one instance
+Vulnerable 1 twice, until the end of the same turn: Vulnerable 1 (endOfTurn), Vulnerable 1 (endOfTurn)
+ok   one for each creature that gave it, one of them faint
 then Vulnerable 1 for the encounter (it covers the end-of-turn one) and Vulnerable 2 for 1 round: Vulnerable 1 (endOfEncounter), Vulnerable 2 (rounds 1) | off: ["Vulnerable 2 applies"] | applies: Vulnerable 2
 ok   Vulnerable 1 (encounter) and 2 (1 round); 2 applies
 Vulnerable 2 for 2 rounds, twice (v0.0.781: a tie renews): Vulnerable 1 (endOfEncounter), Vulnerable 2 (rounds 2) | remaining 2
