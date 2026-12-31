@@ -3,7 +3,7 @@
 //     turned into a texture once for each set of numbers and shared by every token that shows them; a hit's ghost fades over it.
 //   - Guard: a flat crown bar above it. A Minion: its ticks.
 //   - the state: a rim and a ribbon for Bloodied, Strained, both, Down (Dying / Shattered / Unconscious / Desperate); a faded Dead one.
-import { mapSvg, shapeSlots, shapeHeight, healthOfSys, HEALTH_ART, ghostShare } from "./healthshape.mjs";
+import { mapSvg, shapeSlots, shapeHeight, healthOfSys, ghostShare } from "./healthshape.mjs";
 import { boxesOf, statesOf } from "./healthboxes.mjs";
 import { lookNow } from "./theme.mjs";
 
@@ -49,7 +49,7 @@ export function planHealthBar(sys = {}, statuses = new Set(), w = 100) {
     else if (has("shattered")) downState = "Shattered";
     else if (has("desperate")) downState = "Desperate";
     else if (has("unconscious")) downState = "Unconscious";
-    else if (nl >= pool / 2) downState = "Unconscious";
+    else if (nl * 2 > vTot + rTot) downState = "Unconscious";   // until the choice is made, or the GM marks an NPC
     else downState = sys?.dominant === "Mind" ? "Shattered" : sys?.dominant === "Body" || vTot >= rTot ? "Dying" : "Shattered";
   }
   const guardW = !dead && guard > 0 ? Math.max(3, Math.min(w, (guard / pool) * w)) : 0;
@@ -96,16 +96,6 @@ function circleStroke(g, cx, cy, r, width, color, alpha = 1) {
 
 /* ------------------------------------------------------------------ the bar's picture */
 const PICS = new Map(), WAIT = new Map(), KEEP = 240, SHARP = 3;   // SHARP: pixels of the picture for one of the drawing, so it holds when zoomed in
-const DATA_ART = {};
-/** The symbols as data addresses, once a look: a picture can't load files of its own. Over the map they are the dark ones. */
-function artOf(classic) {
-  const k = classic ? "classic" : "modern";
-  return DATA_ART[k] ??= Promise.all(["v", "r", "g"].map(async c => {
-    const src = HEALTH_ART[k][c], url = typeof src === "string" ? src : src.dark, r = await fetch(globalThis.foundry?.utils?.getRoute?.(url) ?? url);
-    if (!r.ok) throw new Error(`${url}: ${r.status}`);
-    return [c, `data:image/svg+xml,${encodeURIComponent(await r.text())}`];
-  })).then(l => Object.fromEntries(l)).catch(e => { delete DATA_ART[k]; throw e; });
-}
 /** The texture for these numbers, or null while it is made (then `done` runs). The oldest go when there are too many. */
 function pictureOf(size, W, h, classic, done) {
   const key = `${classic ? "c" : "m"}|${size}|${W}|${Object.values(h).join(",")}`, had = PICS.get(key);
@@ -114,7 +104,7 @@ function pictureOf(size, W, h, classic, done) {
   else {
     WAIT.set(key, [done]);
     (async () => {
-      const art = await artOf(classic), d = mapSvg(size, W, h, { classic, art, scale: SHARP }), img = new Image();
+      const d = mapSvg(size, W, h, { classic, scale: SHARP }), img = new Image();
       img.src = `data:image/svg+xml,${encodeURIComponent(d.svg)}`;
       await img.decode();
       const cv = document.createElement("canvas"); cv.width = Math.ceil(d.w * SHARP); cv.height = Math.ceil(d.h * SHARP);
@@ -163,7 +153,7 @@ function draw(token, number, bar) {
     return;
   }
   const at = barPlace(w, token.document.height, grid), h = healthOfSys(s), classic = lookNow() === "classic", mine = SEEN.get(token) ?? {};
-  if (p.dead) h.v = h.g = h.r = 0;
+  if (p.dead) h.v = h.g = h.r = h.nl = 0;
   const pic = pictureOf(at.size, at.W, h, classic, () => { if (!token.destroyed) token.renderFlags?.set?.({ refreshBars: true }); });
   const sp = pic ? setPicture(bar, pic) : bar.twod12Pic;   // while it is made, the one before stays
   if (sp && !sp.destroyed) { const q = sp.twod12Of; sp.scale.set(at.scale / SHARP); sp.position.set(at.x - q.pad * at.scale, -q.pad * at.scale); sp.alpha = p.dead ? 0.6 : 1; }

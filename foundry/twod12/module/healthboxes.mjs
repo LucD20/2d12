@@ -110,3 +110,6 @@ export function boxTyped(text, box, damage, pool, { nonlethal = false } = {}) {
   next[k] += hurt;
   return next;
 }
+
+/** Pure (book, Going Down): is the Nonlethal damage equal to or higher than the full Grit (never the Grit left)? nonlethal, grit: the creature's numbers. */
+export const nonlethalFull = s => nn(s?.nonlethal) > 0 && nn(s?.nonlethal) >= nn(s?.grit);

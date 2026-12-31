@@ -26,13 +26,13 @@ Living Stone:
     Foundry Interrupt | Effect
     book    Passive | Special
 Lodestone Anchor:
-    Foundry Duration | Effect | Earth 3 | # As written | # Stronger pin · 1 Surge | +1 Surge
+    Foundry Duration | Effect | Earth 3 | # As written | # Stronger pin · 1 Surge | +1 Surge | # Pin in midair · 1 Surge | +1 Surge
     book    Duration | Effect | +1 Surge | Earth 3
 Makeshift Gear:
     Foundry Duration | Effect | Conjuration 3 | # As written | # A larger structure · 1 Surge | +1 Surge
     book    Duration | Effect | +1 Surge | Conjuration 3
 Mind-Slate:
-    Foundry Duration | Effect | Thaumaturgy 3 | # As written | # Share it · 1 Surge | +1 Surge
+    Foundry Duration | Effect | Thaumaturgy 3 | # As written | # Share it · 1 Surge | +1 Surge | # Keep it | Requirement | Effect | # Share and keep it · 1 Surge | Requirement | +1 Surge
     book    Duration | Effect | +1 Surge | Thaumaturgy 3
 Phantom Prop:
     Foundry Duration | Effect | Veil 3 | # As written | # Bigger, or with sound · 1 Surge | +1 Surge
@@ -53,7 +53,7 @@ Thistledown:
     Foundry Duration | Effect | Air 3 | # As written | # More to carry · 1 Surge | +1 Surge
     book    Duration | Effect | +1 Surge | Air 3
 Tide's Breath:
-    Foundry Duration | Effect | Water 3 | # As written | # Until a Sleep · 1 Surge | Effect | +1 Surge | # Six creatures · 1 Surge | +1 Surge
+    Foundry Duration | Effect | Water 3 | # As written | # Until a Sleep · 1 Surge | +1 Surge | # Six creatures · 1 Surge | +1 Surge
     book    Duration | Effect | +1 Surge | Water 3
 Waymark:
     Foundry Duration | Effect | Astral 3 | # As written | # More marks · 1 Surge | +1 Surge

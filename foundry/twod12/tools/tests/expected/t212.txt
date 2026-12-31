@@ -27,7 +27,7 @@ Vigor 23 Resolve 12, damage 9 / 5: {"bloodied":false,"strained":false} | 23 / 12
 to Down (pool 35): 21 0 0
 34 damage: not Down
 Vigor dominant, no Nonlethal: Dying (dying, Body Check) | Resolve dominant: Shattered (shattered, Mind Check) | a tie: Dying or Shattered
-Nonlethal half or more: Unconscious | some Nonlethal: Desperate or Unconscious
+Nonlethal at the full Grit or more: Desperate or Unconscious | some Nonlethal: Desperate or Unconscious
 the condition decides once taken: Shattered: Shattered (shattered, Mind Check) | Desperate: Desperate
 collapsed note: Collapsed (Unconscious). End of turn: a Body Check.
 Dominant: Vigor Resolve Tie

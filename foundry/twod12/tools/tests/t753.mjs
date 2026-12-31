@@ -45,14 +45,14 @@ check("with another Bane", two.join() === "\u2212 3 Vulnerable 2, Off hand", two
 
 console.log("--- 4. the Down window");
 const slowedFx = (v, rider) => ({ disabled: false, statuses: new Set(["slowed"]), getFlag: (f, k) => (k === "value" ? v : k === "rider" ? rider : undefined) });
-const actor = (x = {}, effects = []) => ({ name: "Durgan", img: "d.png", effects, system: { pool: 46, bodyDamage: 34, mindDamage: 15, totalDamage: 49, nonlethal: 0, attributes: { body: 3, mind: -1 }, ...x } });
+const actor = (x = {}, effects = []) => ({ name: "Durgan", img: "d.png", effects, system: { pool: 46, grit: 15, dominant: "Body", bodyDamage: 34, mindDamage: 15, totalDamage: 49, nonlethal: 0, attributes: { body: 3, mind: -1 }, ...x } });
 check("the Slowed it gives: 1; 1 more than another, at most 3; its own rider doesn't count", [[], [slowedFx(1)], [slowedFx(3)], [slowedFx(2, "down")]].map(l => DN.downSlowed(actor({}, l))).join() === "1,2,3,1");
 const text = h => h.replace(/<br>/g, " / ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 const p = W.downFacts(actor(), 2), html = W.downWindowHtml(p, W.fightQuestion(p, "dying", "You rolled 14 on the Dying Table: Moderate."));
 console.log(text(html));
 check("the bar: Vigor, Resolve, a mark at the Health Pool", /class="v" style="width:69\.39%"/.test(html) && /class="r" style="width:30\.61%"/.test(html) && /left:calc\(93\.88% - 2px\)/.test(html), html);
 check("two buttons, fight and collapse", [...html.matchAll(/data-k="([^"]+)"/g)].map(x => x[1]).join() === "fight,collapse");
-for (const q of [W.fightQuestion(p, "shattered", ""), W.nonlethalQuestion(W.downFacts(actor({ nonlethal: 18 }), 1)), W.tieQuestion(p), W.checkQuestion(p, "dying", 5)]) console.log(text(W.downWindowHtml(p, q)));
+for (const q of [W.fightQuestion(p, "shattered", ""), W.nonlethalQuestion(W.downFacts(actor({ nonlethal: 9 }), 1)), W.nonlethalQuestion(W.downFacts(actor({ nonlethal: 18 }), 1)), W.tieQuestion(p), W.checkQuestion(p, "dying", 5)]) console.log(text(W.downWindowHtml(p, q)));
 check("a name is escaped", W.downWindowHtml({ ...p, name: "<b>x" }, W.tieQuestion(p)).includes("&lt;b&gt;x") || globalThis.foundry.utils.escapeHTML("<") === "<");
 console.log(DN.tableLead({ total: 14, band: "Moderate" }, "dying"), "|", DN.checkLead("End of your turn", "Body Check", { total: 17, tier: 2 }), "|", DN.checkLead("New damage", "Mind Check", { total: 9, tier: 1 }, DN.tableLead({ total: 9, band: "Minor" }, "shattered")));
 

@@ -19,5 +19,15 @@ ok   sheet: drawn whole: [true,false,true]
 ok   hud: drawn whole: [true,false,true]
 ok   row: drawn whole: [true,false,true]
 ok   no Grit, no Resolve: still whole: false
+ok   Nonlethal: none, 5 and 15 of 16, 16, 18: striped / the line round it: [[false,false],[true,false],[true,false],[true,true],[true,true]]
+ok   no word for it in the bar: false
+ok   no full Grit: no stripes: false
+ok   symbols: on the sheet, the HUD, the Turn order; none over a token: [true,true,true,false,false]
+--- a box at 0 breaks beside its word and its numbers
+ok   cracks on a word or a number (30 bars): []
+--- Nonlethal damage at the full Grit (book, Going Down and Desperate: Drak, Grit 16)
+ok   10, 15, 16, 18 of 16; none, with no Grit: [false,false,true,true,false]
+ok   the Check at the end of a turn: ["","desperate","","dying","shattered",""]
+ok   whose Check: by the Dominant Damage; a tie, the better: ["body","mind","mind","body"]
 ok   read aloud: "Vigor 0 of 22, Grit 10 of 16, Resolve 12 of 12"
 all ok

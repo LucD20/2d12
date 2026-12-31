@@ -157,10 +157,9 @@ export function downState(s = {}, statuses = new Set()) {
   const hit = "Damage while fighting: a Body Check (Vigor damage) or a Mind Check (Resolve damage).";
   if (has("dying")) return out("Dying", "dying", has("unconscious") ? "Collapsed (Unconscious). End of turn: a Body Check." : `Keep fighting, or collapse (Unconscious). ${hit}`);
   if (has("shattered")) return out("Shattered", "shattered", has("unconscious") ? "Gave up (Unconscious). End of turn: a Mind Check." : `Keep fighting, or give up (Unconscious). ${hit}`);
-  if (has("desperate")) return out("Desperate", "", "Fighting on. Nonlethal damage at half your Health Pool: Unconscious. Any Lethal damage: Dying or Shattered.");
+  if (has("desperate")) return out("Desperate", "", nonlethalFull(s) ? "Fighting on, with your Nonlethal damage at your full Grit or higher: a Check at the end of your turn and when you take more. Tier 1: Unconscious. Any Lethal damage: Dying or Shattered." : `Fighting on. Nonlethal damage at ${Number(s.grit) || 0}, your full Grit: you make Checks to stay up. Any Lethal damage: Dying or Shattered.`);
   if (has("unconscious")) return out("Unconscious", "", "Down and Unconscious.");
   const nl = Number(s.nonlethal) || 0, body = Number(s.bodyDamage) || 0, mind = Number(s.mindDamage) || 0;
-  if (nl >= pool / 2) return out("Unconscious", "", "Nonlethal damage at half your Health Pool or more.");
   if (nl > 0) return out("Desperate or Unconscious", "", "Some Nonlethal damage: fall Unconscious, or keep fighting as Desperate.");
   const dom = s.dominant ? { Body: 1, Mind: -1 }[s.dominant] ?? 0 : body - mind;   // which ran out first (data.mjs dominant)
   if (dom > 0) return out("Dying", "dying", `Keep fighting, or collapse (Unconscious). ${hit}`);
@@ -202,7 +201,7 @@ export function apPips(ap, regained, slowed = 0) {
 }
 
 /** How a Reaction's cost is paid: the Reaction Point first, the rest from the AP (moved here from combat.mjs in v0.0.297; combat.mjs re-exports it). */
-import { boxesOf, statesOf } from "./healthboxes.mjs";   // the three boxes (the trial of 2026-12-31)
+import { boxesOf, statesOf, nonlethalFull } from "./healthboxes.mjs";   // the three boxes (the trial of 2026-12-31)
 import { payReaction } from "./roundrules.mjs";   // v0.0.365 (SIM-1): the rule itself is in roundrules.mjs (pure, shared with the automated playtest environment)
 export { payReaction };
 /**
