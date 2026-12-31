@@ -15,17 +15,17 @@ let fails = 0;
 const check = (label, ok, extra) => { if (!ok) fails++; console.log(`${ok ? "ok  " : "FAIL"} ${label}${!ok && extra !== undefined ? ` ${JSON.stringify(extra).slice(0, 500)}` : ""}`); };
 const src = f => fs.readFileSync(new URL(f, ROOTURL), "utf8");
 const fx = n => JSON.parse(src(`packs/_source/effects/${n}.effect.json`)).system;
-const BOUND = fx("borrowed-pace-bound"), PLAIN = fx("borrowed-pace"), PACE = fx("borrowed-pace-pace");
+const PLAIN = fx("borrowed-pace"), PACE = fx("borrowed-pace-pace");
 
 console.log("--- 1. The rules");
-const cap = FR.normRule(PLAIN.rules[0]), copy = FR.normRule(BOUND.rules[1]), pace = FR.normRule(PACE.rules[0]);
+const cap = FR.normRule(PLAIN.rules[0]), copy = FR.normRule(PLAIN.rules[1]), pace = FR.normRule(PACE.rules[0]);
 check("a Speed cap keeps atMost; a Defense can't", cap.countsAs === "atMost" && FR.normRule({ ruleType: "stats", stat: "defense", amount: 1, countsAs: "atMost" }).countsAs === "bonus");
 check("effectGain and copiesApplied are kept", copy.moment === "effectGain" && copy.does === "copiesApplied");
 check("no issues", [cap, copy, pace].every(r => !FR.ruleIssues(r).length), [cap, copy, pace].map(FR.ruleIssues));
 const S = r => FR.plainText(FR.sentence(r));
 console.log(`  "${S(cap)}" | "${S(copy)}" | "${S(pace)}"`);
 check("the cap's sentence", S(cap) === "Every Speed can't exceed the origin's Speed.", S(cap));
-check("the copy's sentence and label", S(copy) === "When the origin gains Prone or Hindered: they gain the same, for as long." && FR.ruleLabel(copy) === "Origin gains Prone/Hindered: the same", [S(copy), FR.ruleLabel(copy)]);
+check("the copy's sentence and label", S(copy) === "When the origin gains Prone or Hindered, given on a Tier 1: they gain the same, for as long." && FR.ruleLabel(copy).startsWith("Origin gains Prone/Hindered: the same"), [S(copy), FR.ruleLabel(copy)]);
 check("the Special's sentence", S(pace) === "+1 bonus to every Speed (Support), while the creature it is aimed at is faster than them.", S(pace));
 check("a cap is a debuff", FR.TYPE_INFO?.stats?.polarity ? FR.TYPE_INFO.stats.polarity(cap).debuff === 1 : /r\.countsAs === "atMost" && r\.stat === "speed"\) debuff\+\+/.test(src("module/fxrules.mjs")));
 
@@ -50,7 +50,9 @@ T.system.speed = 7;
 
 console.log("--- 3. The copy");
 const applied = c => ({ name: c, condition: x => (x === c ? true : false), effect: x => x === c, rounds: 1 });
-T.effects.push(eff("Borrowed Pace (Bound)", BOUND.rules, "Actor.Z"));
+const onTier = n => { T.effects.splice(0, T.effects.length, eff("Borrowed Pace", PLAIN.rules, "Actor.Z")); T.effects[0].flags.twod12.cause = { tier: n }; };
+onTier(2); check("a Tier 2: nothing is copied", EC.copiesFor([T, Z], Z, applied("prone")).length === 0);
+onTier(1);
 const W = mk("W", 6);
 check("the caster gains Prone: the target copies it", EC.copiesFor([T, Z], Z, applied("prone")).map(c => c.holder.id).join() === "T", EC.copiesFor([T, Z], Z, applied("prone")));
 check("Hindered too; Dazed not", EC.copiesFor([T], Z, applied("hindered")).length === 1 && EC.copiesFor([T], Z, applied("dazed")).length === 0);
@@ -60,10 +62,10 @@ check("a copy keeps the duration and isn't copied again; createEffect calls it",
 
 console.log("--- 4. The data");
 const WOVEN = { duration: { until: "rounds", rounds: 2 }, originBecomes: ["down", "bloodied", "strained"] };
-check("2 rounds, ending when the caster goes Down or becomes Bloodied or Strained", [BOUND, PLAIN, PACE].every(s => JSON.stringify(s.ends) === JSON.stringify(WOVEN)) && PACE.appliedToUser === true);
+check("2 rounds, ending when the caster goes Down or becomes Bloodied or Strained", [PLAIN, PACE].every(s => JSON.stringify(s.ends) === JSON.stringify(WOVEN)) && PACE.appliedToUser === true);
 const bp = JSON.parse(src("packs/_source/actions/borrowed-pace.action.json")).system, ver = bp.versions[0];
 const ids = l => (l ?? []).map(x => x.uuid ?? x).join(" ");
-check("Tier 1: Bound and Pace; Tier 2: the cap and Pace; Tier 3: none", /effects\.Item\./.test(ids(ver.fx.t1)) && ver.fx.t1.length === 2 && ver.fx.t2.length === 2 && !(ver.fx.t3 ?? []).length && bp.automation === "silver", ver.fx);
+check("Tiers 1 and 2: Borrowed Pace and Pace; Tier 3: none", /effects\.Item\./.test(ids(ver.fx.t1)) && ver.fx.t1.length === 2 && ver.fx.t2.length === 2 && !(ver.fx.t3 ?? []).length && bp.automation === "silver", ver.fx);
 
 console.log(fails ? `${fails} FAILED` : "all ok");
 if (fails) process.exitCode = 1;

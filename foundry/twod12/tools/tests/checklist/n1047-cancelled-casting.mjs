@@ -48,7 +48,7 @@ r = await go("Stonebind Grit", 2, { over: ["path:0"], two: true, out: /Durgan/ }
 r = await go("Stonebind Grit", 2, { over: ["path:0"], two: true, out: /Keep them all/ }); check("or they all stay (something else let it have them)", /Tirza/.test(names(r.saveMsg)) && /Durgan/.test(names(r.saveMsg)), [names(r.saveMsg), ...show(r)]);
 r = await go("Stonebind Grit", 1, { over: ["path:0"], two: true, out: /Durgan/ }); check("Tier 1 cancels nothing: nobody is asked", !r.asked && /Durgan/.test(names(r.saveMsg)), [names(r.saveMsg), ...show(r)]);
 r = await go("Stonebind Grit", 2, { over: ["path:0"] }); check("one target: nobody is asked", !r.asked && /Tirza/.test(names(r.saveMsg)), [names(r.saveMsg), ...show(r)]);
-const TN = MG.targetsNamed, want = { "One creature": 1, "One creature or object": 1, "You or one ally": 1, "Up to two creatures": 2, "Three creatures": 3, "You": 0, "All creatures in the Area": 0, "You and each ally within your Reach": 0, "The triggering creature": 0, "One or two creatures": 0 };
+const TN = MG.targetsNamed, want = { "One creature": 1, "One creature or object": 1, "You or one ally": 1, "Up to two creatures": 2, "Three creatures": 3, "You": 0, "All creatures in the Area": 0, "You and each ally within your Reach": 0, "The triggering creature": 1, "One or two creatures": 0 };
 check("how many creatures a Target line names", Object.entries(want).every(([k, n]) => TN(k) === n), Object.keys(want).map(k => [k, TN(k)]));
 
 console.log("--- 3. A Save its text asks for");

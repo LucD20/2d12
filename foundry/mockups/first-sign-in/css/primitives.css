@@ -1,0 +1,558 @@
+/* ============================================================================
+   2d12 UI/UX OVERHAUL — PHASE 1 FOUNDATION: REUSABLE COMPONENT PRIMITIVES
+   Direction 3: Rich Illuminated Fantasy (Flat Buttons, Option F Strike Pips)
+   ============================================================================ */
+
+/* Surfaces & Illuminated Frames */
+.twod12 .ui-frame,
+.twod12-ui.ui-frame {
+  position: relative;
+  background: var(--ui-panel);
+  color: var(--ui-ink);
+  font-family: var(--ui-font-body);
+  border: 1px solid var(--ui-rule-gold);
+  box-shadow: inset 0 0 0 2px var(--ui-panel), inset 0 0 0 3px var(--ui-rule-inner);
+  border-radius: var(--ui-radius-md);
+}
+
+.twod12 .ui-frame.ornate::before,
+.twod12 .ui-frame.ornate::after,
+.twod12-ui.ui-frame.ornate::before,
+.twod12-ui.ui-frame.ornate::after {
+  content: "\25C6";
+  position: absolute;
+  font-size: 8px;
+  color: var(--ui-rule-gold);
+  line-height: 1;
+  background: var(--ui-bg);
+  padding: 0 5px;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.twod12 .ui-frame.ornate::before,
+.twod12-ui.ui-frame.ornate::before { top: -5px; }
+.twod12 .ui-frame.ornate::after,
+.twod12-ui.ui-frame.ornate::after { bottom: -5px; }
+
+.twod12 .ui-subframe,
+.twod12-ui .ui-subframe {
+  background: var(--ui-panel-2);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+}
+
+.twod12 .ui-band,
+.twod12-ui .ui-band {
+  background: var(--ui-band);
+  color: var(--ui-ink);
+  border-top: 1px solid var(--ui-rule-gold);
+  border-bottom: 1px solid var(--ui-border);
+  font-family: var(--ui-font-display);
+  font-variant: small-caps;
+  letter-spacing: 0.05em;
+}
+
+.twod12 .ui-sc,
+.twod12-ui .ui-sc {
+  font-family: var(--ui-font-display);
+  font-variant: small-caps;
+  letter-spacing: 0.04em;
+}
+
+.twod12 .ui-tabular,
+.twod12-ui .ui-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Flat Colored Buttons — Zero Bevel, Zero Gradient */
+.twod12 .ui-btn,
+.twod12-ui .ui-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 5px 11px;
+  font-family: var(--ui-font-body);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.25;
+  border-radius: var(--ui-radius-sm);
+  border: 1px solid transparent;
+  box-shadow: none;
+  background-image: none;
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.twod12 .ui-btn-primary,
+.twod12-ui .ui-btn-primary {
+  background: var(--ui-btn-primary-bg);
+  color: var(--ui-btn-primary-ink);
+}
+.twod12 .ui-btn-primary:hover:not(:disabled),
+.twod12-ui .ui-btn-primary:hover:not(:disabled) {
+  background: var(--ui-btn-primary-hover);
+}
+
+.twod12 .ui-btn-rx,
+.twod12-ui .ui-btn-rx {
+  background: var(--ui-btn-rx-bg);
+  color: var(--ui-btn-ink-light);
+}
+.twod12 .ui-btn-rx:hover:not(:disabled),
+.twod12-ui .ui-btn-rx:hover:not(:disabled) {
+  background: var(--ui-btn-rx-hover);
+}
+
+.twod12 .ui-btn-ok,
+.twod12-ui .ui-btn-ok {
+  background: var(--ui-btn-ok-bg);
+  color: var(--ui-btn-ink-light);
+}
+.twod12 .ui-btn-ok:hover:not(:disabled),
+.twod12-ui .ui-btn-ok:hover:not(:disabled) {
+  background: var(--ui-btn-ok-hover);
+}
+
+.twod12 .ui-btn-danger,
+.twod12-ui .ui-btn-danger {
+  background: var(--ui-btn-danger-bg);
+  color: var(--ui-btn-ink-light);
+}
+.twod12 .ui-btn-danger:hover:not(:disabled),
+.twod12-ui .ui-btn-danger:hover:not(:disabled) {
+  background: var(--ui-btn-danger-hover);
+}
+
+.twod12 .ui-btn-secondary,
+.twod12-ui .ui-btn-secondary {
+  background: var(--ui-btn-secondary-bg);
+  color: var(--ui-ink);
+  border-color: var(--ui-btn-secondary-border);
+}
+.twod12 .ui-btn-secondary:hover:not(:disabled),
+.twod12-ui .ui-btn-secondary:hover:not(:disabled) {
+  background: var(--ui-btn-secondary-hover);
+  border-color: var(--ui-rule-gold);
+}
+
+.twod12 .ui-btn-outline,
+.twod12-ui .ui-btn-outline {
+  background: transparent;
+  color: var(--ui-ink);
+  border-color: var(--ui-border);
+}
+.twod12 .ui-btn-outline:hover:not(:disabled),
+.twod12-ui .ui-btn-outline:hover:not(:disabled) {
+  background: var(--ui-panel-2);
+  border-color: var(--ui-rule-gold);
+}
+
+.twod12 .ui-btn:disabled,
+.twod12-ui .ui-btn:disabled {
+  background: transparent;
+  color: var(--ui-faint);
+  border: 1px dashed var(--ui-border);
+  cursor: not-allowed;
+  opacity: 0.85;
+}
+
+/* Tier Badges (Palette A — Solid Muted Fills + Consistent Light Ink) */
+.twod12 .ui-tier,
+.twod12-ui .ui-tier {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  border-radius: var(--ui-radius-sm);
+}
+.twod12 .ui-tier-1, .twod12-ui .ui-tier-1 { background: var(--ui-t1-bg); color: var(--ui-t1-ink); }
+.twod12 .ui-tier-2, .twod12-ui .ui-tier-2 { background: var(--ui-t2-bg); color: var(--ui-t2-ink); }
+.twod12 .ui-tier-3, .twod12-ui .ui-tier-3 { background: var(--ui-t3-bg); color: var(--ui-t3-ink); }
+.twod12 .ui-tier-c, .twod12-ui .ui-tier-c {
+  background: var(--ui-crit-bg);
+  color: var(--ui-crit-ink);
+  border: 1px solid var(--ui-crit-border);
+}
+
+/* High-Legibility Guard Badge */
+.twod12 .ui-guard,
+.twod12-ui .ui-guard {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--ui-guard-bg);
+  color: var(--ui-guard-ink);
+  border: 1px solid var(--ui-guard-border);
+  border-radius: var(--ui-radius-sm);
+}
+
+/* Combat Marks: AP Diamonds & Option F Upright Crimson Tally Strike Pips */
+.twod12 .ui-ap-pip,
+.twod12-ui .ui-ap-pip {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  transform: rotate(45deg);
+  background: var(--ui-pip-empty-bg);
+  border: 1.5px solid var(--ui-pip-empty-border);
+}
+.twod12 .ui-ap-pip.on,
+.twod12-ui .ui-ap-pip.on {
+  background: var(--ui-ap);
+  border-color: var(--ui-ap-ink);
+}
+
+.twod12 .ui-strike-pip,
+.twod12-ui .ui-strike-pip {
+  display: inline-block;
+  width: 6px;
+  height: 14px;
+  border-radius: 1px;
+  background: var(--ui-pip-empty-bg);
+  border: 1.5px solid var(--ui-pip-empty-border);
+}
+.twod12 .ui-strike-pip.on,
+.twod12-ui .ui-strike-pip.on {
+  background: var(--ui-strike-bg);
+  border-color: var(--ui-strike-border);
+}
+
+/* Inputs & Tabs */
+.twod12 .ui-input,
+.twod12-ui .ui-input {
+  background: var(--ui-bg);
+  color: var(--ui-ink);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  padding: 5px 8px;
+  font-family: var(--ui-font-body);
+  font-size: 12px;
+}
+.twod12 .ui-input:focus,
+.twod12-ui .ui-input:focus {
+  outline: none;
+  border-color: var(--ui-rule-gold);
+}
+
+.twod12 .ui-tab,
+.twod12-ui .ui-tab {
+  padding: 6px 12px;
+  font-family: var(--ui-font-display);
+  font-variant: small-caps;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--ui-mute);
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+}
+.twod12 .ui-tab.active,
+.twod12-ui .ui-tab.active {
+  color: var(--ui-gold);
+  border-bottom-color: var(--ui-rule-gold);
+  background: var(--ui-panel-2);
+}
+
+/* v0.0.623: a condition's line icon drawn as a mask filled with the text color (util.mjs condGlyphHtml; tools/gen-condition-icons.mjs), so it
+   takes each surface's ink in dark and light */
+.ui-glyph {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background-color: currentColor;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+}
+
+/* ============================================================================
+   The outline (module/outline.mjs; the mockup foundry/mockups/build-choices): the Build tab, the creation and Choices windows, the class window.
+   Four steps of ground: a level's band, a section's band (Folk, Class, Gates, Skill Talent), a sub-section's (Earth, Fire), then the rows on the
+   panel. A hairline between two rows and under the stats (v0.0.919; the mockup build-dividers, A): always the border-top of the lower block, so two
+   never meet, and none beside a band. A ground on hover and on the open or selected row. Gold is left to a button and a chosen option.
+   ============================================================================ */
+.twod12-type .ol, .twod12-type .application.crwin, .twod12-type .application.classwin {
+  --ol-b1: var(--ui-band);
+  --ol-b2: color-mix(in srgb, var(--ui-band) 68%, var(--ui-panel));
+  --ol-b3: color-mix(in srgb, var(--ui-band) 36%, var(--ui-panel));
+}
+.twod12-type .ol { font: 13.5px/1.4 var(--ui-font-body); color: var(--ui-ink); font-variant-numeric: lining-nums tabular-nums; }
+.twod12-type .ol-g[hidden] { display: none; }
+.twod12-type .lv-h { display: flex; align-items: center; gap: 8px; margin-top: 10px; padding: 4px 6px 4px 8px; background: var(--ol-b1); }
+.twod12-type .lv-h .lv-t { display: inline-flex; align-items: center; gap: 8px; width: auto; height: auto; min-height: 0; margin: 0; padding: 1px 6px 1px 0; background: none; border: 0; border-radius: 0; box-shadow: none; cursor: pointer; font: 700 17px/1.3 var(--ui-font-body); font-variant: small-caps; letter-spacing: 0.02em; color: var(--ui-ink); }
+.twod12-type .lv-h .note { margin-left: auto; color: var(--ui-ink); font-size: 12.5px; white-space: nowrap; }
+.twod12-type .lv-h .lv-b { margin-left: auto; display: inline-flex; gap: 6px; }
+.twod12-type .lv-h .note + .lv-b { margin-left: 0; }
+.twod12-type .ol-chev { flex: none; width: 10px; height: 10px; color: var(--ui-mute); transition: transform var(--ui-dur-fast); }
+.twod12-type [aria-expanded="false"] > .ol-chev { transform: rotate(-90deg); }
+.twod12-type .ol-h { box-sizing: border-box; display: flex; align-items: baseline; gap: 8px; width: 100%; height: auto; min-height: 0; margin: 4px 0 0; padding: 5px 8px; background: var(--ol-b2); border: 0; border-radius: 0; box-shadow: none; color: var(--ui-ink); font: 400 13.5px/1.4 var(--ui-font-body); text-align: left; cursor: pointer; }
+.twod12-type .ol-h .ol-chev { align-self: center; }
+.twod12-type button.ol-h:hover, .twod12-type .lv-h .lv-t:hover { box-shadow: inset 0 0 0 99px var(--ui-hover); }
+.twod12-type .ol-h .k { color: var(--ui-mute); font-size: 12.5px; font-weight: 400; }
+.twod12-type .ol-h .n { font-weight: 700; font-size: 15px; color: var(--ui-ink); }
+.twod12-type .ol-h .at { font-size: 13px; color: var(--ui-ink); white-space: nowrap; }
+.twod12-type .ol-h .as { margin-left: auto; color: var(--ui-mute); font-size: 12.5px; white-space: nowrap; }
+.twod12-type .ol-h .as b { color: var(--ui-ink); }
+.twod12-type .ol-h.flat { cursor: default; }
+.twod12-type .ol-g.in { position: relative; padding-left: 20px; }
+.twod12-type .ol-g.in .ol-h { background: var(--ol-b3); }
+.twod12-type .ol-g.in .ol-h .n { font-size: 14px; font-weight: 600; }
+.twod12-type .ol-g.in > .ol-arw { position: absolute; left: 5px; top: 13px; width: 11px; height: 11px; color: var(--ui-faint); opacity: .6; }
+.twod12-type .ol-g.in > .ol-arw:has(+ :is(.ol-rows, .ol-rw, .ol-slot)) { top: 10px; }
+/* what a folk or a class gives: one row of columns, the label above its value; the two rows' columns line up */
+.twod12-type .ol-st { display: grid; grid-template-columns: repeat(var(--n, 6), minmax(0, 1fr)); gap: 0 6px; margin: 0; padding: 5px 8px 4px 26px; }
+.twod12-type .ol-st div { min-width: 0; white-space: nowrap; }
+.twod12-type .ol-st dt { margin: 0; padding: 0; font-size: 12.5px; font-weight: 400; line-height: 1.3; color: var(--ui-mute); }
+.twod12-type .ol-st dd { margin: 0; padding: 0; font-size: 14px; font-weight: 600; line-height: 1.3; color: var(--ui-ink); }
+.twod12-type .ol-st dd.v { color: var(--ui-vig-ink); }
+.twod12-type .ol-st dd.r { color: var(--ui-res-ink); }
+/* a row: its picture, its name, its Frequency */
+.twod12-type .ol-rw { --fq: var(--ui-faint); }
+.twod12-type :is(.ol-rw + .ol-rw, .ol-rows + .ol-g.in, .ol-st + .ol-rows, .ol-st + .ol-g, .ol-rw + .ol-slot, .ol-rows + .ol-slot, .ol-slot + .ol-slot) { border-top: 1px solid var(--ui-hairline); }
+.twod12-type .ol-rw.oq-atwill { --fq: var(--ui-fq-atwill); }
+.twod12-type .ol-rw.oq-round { --fq: var(--ui-fq-round); }
+.twod12-type .ol-rw.oq-turn { --fq: var(--ui-fq-turn); }
+.twod12-type .ol-rw.oq-encounter { --fq: var(--ui-fq-encounter); }
+.twod12-type .ol-rw.oq-daily { --fq: var(--ui-fq-daily); }
+.twod12-type .ol-ln { display: flex; align-items: center; }
+.twod12-type .ol-ln:hover { background: var(--ui-hover); }
+.twod12-type .ol-rw.sel > .ol-ln, .twod12-type .ol-rw.open > .ol-ln { background: var(--ui-panel-2); }
+.twod12-type .ol-r { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; width: auto; height: auto; min-height: 0; margin: 0; padding: 3px 8px 3px 2px; background: none; border: 0; border-radius: 0; box-shadow: none; color: var(--ui-ink); font: 400 13.5px/1.4 var(--ui-font-body); text-align: left; cursor: pointer; }
+.twod12-type .ol-pic { flex: none; width: 24px; height: 24px; border: 0; border-radius: 0; object-fit: cover; }
+.twod12-type .ol-pic.none { background: var(--ol-b3); }
+.twod12-type .ol-r .nm { flex: 1; min-width: 0; font-weight: 700; font-size: 14.5px; line-height: 1.2; color: var(--ui-ink); }
+.twod12-type .ol-r .fq { flex: none; display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--ui-mute); white-space: nowrap; }
+.twod12-type .ol-r .fq i { width: 8px; height: 8px; background: var(--fq); display: inline-block; }
+/* a chosen option's diamond stands before the picture: gold when chosen, an outline when it can be */
+.twod12-type .ol-dm { flex: none; width: 9px; height: 9px; margin: 0 -1px 0 4px; transform: rotate(45deg); border: 1px solid transparent; }
+.twod12-type .ol-dm.off { border-color: var(--ui-mute); }
+.twod12-type .ol-dm.on { background: var(--ui-gold); border-color: var(--ui-gold); }
+.twod12-type .ol-r:hover .ol-dm.off { border-color: var(--ui-gold); }
+.twod12-type .ol-mk { flex: none; align-self: stretch; width: 24px; height: auto; min-height: 0; margin: 0; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; cursor: pointer; display: grid; place-items: center; }
+.twod12-type .ol-mk i { width: 9px; height: 9px; transform: rotate(45deg); border: 1px solid var(--ui-mute); }
+.twod12-type .ol-mk[aria-pressed="true"] i { background: var(--ui-gold); border-color: var(--ui-gold); }
+.twod12-type .ol-mk:hover i { border-color: var(--ui-gold); }
+.twod12-type .ol-slot { padding: 7px 8px; color: var(--ui-mute); font-size: 12.5px; }
+/* a choice's own controls under its heading (a window): a line of buttons, a sentence */
+.twod12-type .ol-c { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 7px 0 2px; font-size: 12.5px; }
+.twod12-type .ol-c .why { color: var(--ui-mute); }
+.twod12-type .ol-t { margin: 0; padding: 4px 0 0; font-size: 12.5px; line-height: 1.35; color: var(--ui-mute); }
+.twod12-type .ol-t b { color: var(--ui-ink); font-weight: 600; }
+.twod12-type .ol-t.on { color: var(--ui-ink); }
+/* a card opened beside or under its row keeps the system's look; its frame is a ground, in the place of the card's two outer rules */
+.twod12-type .ol-card { background: var(--ui-panel-2); padding: 0 2px 2px; }
+.twod12-type .ol-card .twod12.acard.d2.st { margin: 0; border-top: 0; border-bottom: 0; background: transparent; }
+
+/* ---------- Washes (v0.0.911; Lucas's pick, foundry/mockups/color-headings) ----------
+   A heading fades from the color of what it says (its Frequency, Attribute, pool or Path) into its surface; the word or its mark always stands
+   on it. The class only names the hue (util.mjs wash()); the surface's own file draws it, with the strengths in tokens.css (--ui-wash-*). One
+   kind of colored heading a window; tables, Boon and Bane rows and plain section headings stay plain. */
+.twod12-type .wh-atwill { --wh: var(--ui-fq-atwill); }
+.twod12-type .wh-turn { --wh: var(--ui-fq-turn); }
+.twod12-type .wh-round { --wh: var(--ui-fq-round); }
+.twod12-type .wh-encounter { --wh: var(--ui-fq-encounter); }
+.twod12-type .wh-daily { --wh: var(--ui-fq-daily); }
+.twod12-type .wh-reaction { --wh: var(--ui-btn-rx-border); }
+.twod12-type .wh-body { --wh: var(--ui-vig); }
+.twod12-type .wh-mind { --wh: var(--ui-res); }
+.twod12-type .wh-appeal { --wh: var(--ui-at-appeal); --wa: var(--ui-wash-appeal); }
+.twod12-type .wh-instinct { --wh: var(--ui-at-instinct); }
+.twod12-type .wh-vigor { --wh: var(--ui-vig); }
+.twod12-type .wh-resolve { --wh: var(--ui-res); }
+.twod12-type .wh-cond { --wh: var(--ui-vig); }
+.twod12-type .wh-fx { --wh: var(--ui-ap); }
+.twod12-type .wh-air { --wh: var(--ui-path-air); }
+.twod12-type .wh-astral { --wh: var(--ui-path-astral); }
+.twod12-type .wh-death { --wh: var(--ui-path-death); }
+.twod12-type .wh-earth { --wh: var(--ui-path-earth); }
+.twod12-type .wh-fire { --wh: var(--ui-path-fire); }
+.twod12-type .wh-veil { --wh: var(--ui-path-veil); }
+.twod12-type .wh-nature { --wh: var(--ui-path-nature); }
+.twod12-type .wh-water { --wh: var(--ui-path-water); }
+.twod12-type :is(.wh-encounter, .wh-body, .wh-vigor, .wh-cond) { --wb: var(--ui-wash-base-red); --wbc: var(--ui-wash-base-red-card); --ws: var(--ui-wash-soft-red); }
+/* over a band that has its own ground: a Gate's heading, a chosen Path */
+.twod12-type.twod12-type.twod12-type :is(.ol-h, .mg-rcell.on)[class*="wh-"] {
+  background-image: linear-gradient(90deg, color-mix(in oklab, var(--wh) var(--ui-wash), transparent), transparent 70%);
+}
+
+/* ============================================================================
+   THE BUTTON IN A TEXT (@Condition, @Save, @Damage...; module/inline.mjs mkEl): one look everywhere (v0.0.920, the mockup typed-chat-cards; Lucas:
+   "on the sheet, roll dialog etc is still the old buttons"). Its size follows the text around it. The class is repeated to win over system.css and
+   theme.css, whose old colors wait for their removal. A calculated number (.calc) keeps its blue.
+   ============================================================================ */
+.twod12-type a.twod12-inline.twod12-inline.twod12-inline {
+  display: inline-flex;
+  align-items: stretch;
+  box-sizing: border-box;
+  min-height: 1.6em;
+  margin: 1px 0;
+  padding: 0;
+  gap: 0;
+  border: 1px solid var(--ui-btn-secondary-border);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-btn-secondary-bg);
+  font-family: var(--ui-font-body);
+  font-size: .96em;
+  font-weight: 600;
+  line-height: 1.45;
+  vertical-align: baseline;
+}
+.twod12-type a.twod12-inline.twod12-inline.twod12-inline:not(.calc) { color: var(--ui-ink); }
+.twod12-type a.twod12-inline.twod12-inline.twod12-inline > :is(i, img, svg):first-child {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  align-self: stretch;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 1.65em;
+  margin: 0;
+  padding: 0;
+  border-right: 1px solid var(--ui-hairline);
+  color: var(--ui-gold);
+  font-size: inherit;
+}
+.twod12-type a.twod12-inline.twod12-inline.twod12-inline > i:first-child::before { font-size: .85em; }
+.twod12-type a.twod12-inline.twod12-inline.twod12-inline > i.areaic:first-child { align-self: center; width: 1em; margin: 0 .3em; border-right: 0; color: inherit; }
+.twod12-type a.twod12-inline.twod12-inline.twod12-inline > i.areaic.line:first-child { width: 1.9em; }
+.twod12-type a.twod12-inline.twod12-inline.twod12-inline .ti-name { align-self: baseline; padding: 0 .55em; }
+.twod12-type a.twod12-inline.twod12-inline.twod12-inline:not(.calc) .ti-name { color: inherit; }
+.twod12-type a.twod12-inline.twod12-inline.twod12-inline > i.calc { align-self: center; margin: 0 .5em 0 -.15em; }
+.twod12-type a.twod12-inline.twod12-inline.twod12-inline.book { border-style: dashed; border-color: var(--ui-btn-secondary-border); background: transparent; }
+.twod12-type a.twod12-inline.twod12-inline.twod12-inline:hover { border-color: var(--ui-rule-gold); background: var(--ui-btn-secondary-hover); }
+.twod12-type a.twod12-inline.twod12-inline.twod12-inline:not(.calc):hover { color: var(--ui-gold); }
+/* a Save's second half: its Save card for the targets */
+.twod12-type .twod12-inline-group.twod12-inline-group a.twod12-inline.twod12-inline:first-child { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.twod12-type .twod12-inline-group.twod12-inline-group a.twod12-inline.twod12-inline.chatbtn { margin-left: -1px; border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.twod12-type .twod12-inline-group.twod12-inline-group a.twod12-inline.twod12-inline.chatbtn > i:first-child { border-right: 0; }
+.twod12-type .twod12-inline-group.twod12-inline-group a.twod12-inline.twod12-inline.chatbtn > .ti-name { display: none; }
+
+/* ---- The painted damage icons (v0.0.924): the 12 damage types, the heart (.dti-v, Vigor) and the brain (.dti-r, Resolve). `<i class="dti dti-fi">`:
+   a picture with its own colors, drawn for 18px and never smaller; it follows a larger text. No `background`
+   shorthand here: it would clear the picture. Source: tools/damage-icon-art.mjs. ---- */
+i.dti.dti.dti {
+  display: inline-block;
+  flex: none;
+  width: max(18px, 1.35em);
+  height: max(18px, 1.35em);
+  line-height: max(18px, 1.35em);
+  vertical-align: baseline;
+  overflow: visible;
+  background-color: transparent;
+  background-position: center;
+  background-size: contain;
+  background-repeat: no-repeat;
+}
+/* v0.0.925: an empty character gives the picture a text baseline, so an icon that starts a flex line keeps its words level with the rest */
+i.dti.dti.dti::before { content: "\200b"; line-height: inherit; }
+i.dti.dti.dti-ac { background-image: var(--art-dmg-ac); }
+i.dti.dti.dti-bl { background-image: var(--art-dmg-bl); }
+i.dti.dti.dti-co { background-image: var(--art-dmg-co); }
+i.dti.dti.dti-el { background-image: var(--art-dmg-el); }
+i.dti.dti.dti-fi { background-image: var(--art-dmg-fi); }
+i.dti.dti.dti-fo { background-image: var(--art-dmg-fo); }
+i.dti.dti.dti-ho { background-image: var(--art-dmg-ho); }
+i.dti.dti.dti-pi { background-image: var(--art-dmg-pi); }
+i.dti.dti.dti-ps { background-image: var(--art-dmg-ps); }
+i.dti.dti.dti-sl { background-image: var(--art-dmg-sl); }
+i.dti.dti.dti-th { background-image: var(--art-dmg-th); }
+i.dti.dti.dti-un { background-image: var(--art-dmg-un); }
+i.dti.dti.dti-v { background-image: var(--art-dmg-v); }
+i.dti.dti.dti-r { background-image: var(--art-dmg-r); }
+
+/* The cost chip (v0.0.927, Lucas: "The AP chips should all be the same, sheet, chat, strip etc"): a cost standing alone ("1 AP", "2/3 AP", "1R") is the
+   sheet's bronze cost button wherever it is drawn: a system card's head, a pick window's row, a Class or Folk sheet's rows. A Reaction's is purple. */
+.twod12-type .twod12 .apmark.apmark.apmark:not(.dmgtag),
+.twod12-type .twod12.chat .ahead .apmark.apmark:not(.dmgtag),
+.twod12-type .application.pickwin :is(.pw-opt, .pa-opt) .pw-otag.ap,
+.twod12-type .is-sheet .is-cost.is-cost:not(.none) {
+  background: var(--ui-btn-primary-bg);
+  color: var(--ui-btn-primary-ink);
+  border: 1px solid transparent;
+  border-radius: var(--ui-radius-sm);
+}
+.twod12-type .twod12 .rmark.rmark.rmark,
+.twod12-type .twod12.chat .ahead .rmark.rmark,
+.twod12-type .application.pickwin :is(.pw-opt, .pa-opt) .pw-otag.ap.rx,
+.twod12-type .is-sheet .is-cost.is-cost.rx {
+  background: var(--ui-btn-rx-bg);
+  color: var(--ui-btn-ink-light);
+  border: 1px solid transparent;
+  border-radius: var(--ui-radius-sm);
+}
+
+/* A token's picture (v0.0.956, tokenpic.mjs picHtml): drawn at the token's own scale, --tk. .tkp alone sits in a frame (its parent); .tkf holds an
+   empty frame (an <img> with its border) and the picture over it (.over). Above 1 (.big) it stands out of the frame and fades in a circle: whole up to
+   the frame's edge, gone at 1.28 of its radius (tokenpic.mjs PIC_OUT) or where the picture ends. The !important: the frame's border, ring and
+   background are written for every <img> inside it. */
+img.tkp {
+  transform: scale(var(--tk, 1)) !important;
+  transform-origin: 50% 50%;
+  border-color: transparent !important;
+  background: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+  pointer-events: none;
+}
+img.tkp.big {
+  --tk-in: calc(100% / var(--tk, 1));
+  --tk-out: min(calc(128% / var(--tk, 1)), 100%);
+  border-radius: 0 !important;
+  -webkit-mask-image: radial-gradient(circle closest-side, black var(--tk-in), transparent var(--tk-out));
+  mask-image: radial-gradient(circle closest-side, black var(--tk-in), transparent var(--tk-out));
+}
+.tkf { position: relative; display: inline-flex; flex: none; vertical-align: middle; }
+img.tkp.over { position: absolute !important; inset: 0; width: 100% !important; height: 100% !important; margin: 0 !important; object-fit: cover; }
+:is(.it-por, .tp-por) > .tkf { width: 100%; height: 100%; }
+:is(.rx-av, .st-face, .chn-av, .pw-ord-av, .tg-port, .hb-por):has(> img.tkp.big) { overflow: visible !important; }
+.lb-cr:has(img.tkp.big) { overflow: visible !important; }
+#twod12-carousel .tp-list:has(img.tkp.big) { padding-top: 10px; }
+.iw-sqpics > .tkf:not(:first-child) .iw-pic { margin-left: 0; }
+.iw-sqpics > .tkf:not(:first-child) { margin-left: -10px; }
+
+/* ---- v0.0.992: a small panel of choices (design C of foundry/mockups/apply-condition): a row for each choice, every choice a button. The strip beside
+   the token (condstrip.mjs), Lingering's window (conditions.mjs bleedModel) and the panel of a Reaction's offers (offer.mjs) use it. ---- */
+.twod12-ac { display: flex; flex-direction: column; gap: 5px; margin: 0; box-sizing: border-box; color: var(--ui-ink); font: 400 12.5px/1.3 var(--ui-font-body); text-align: left; outline: none; }
+.twod12-ac[hidden] { display: none; }
+.twod12-ac .ac-row { display: grid; grid-template-columns: 48px minmax(0, 1fr); column-gap: 6px; align-items: start; margin: 0; }
+.twod12-ac .ac-l { padding-top: 5px; font-size: 11.5px; line-height: 1.2; color: var(--ui-mute); }
+.twod12-ac .ac-row.need .ac-l { color: var(--ui-ink); font-weight: 700; }
+.twod12-ac .ac-opts { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; min-width: 0; max-height: 159px; overflow-y: auto; scrollbar-width: thin; }
+.twod12-ac button.ac-b { display: inline-flex; align-items: center; justify-content: center; gap: 4px; box-sizing: border-box; width: auto; min-width: 26px; height: 24px; min-height: 0; margin: 0; padding: 0 7px; border: 1px solid var(--ui-btn-secondary-border); border-radius: var(--ui-radius-sm); background: transparent; box-shadow: none; color: var(--ui-ink); font: 600 12px/1 var(--ui-font-body); white-space: nowrap; cursor: pointer; }
+.twod12-ac button.ac-b:is(:hover, :focus-visible, .hover):not(:disabled) { background: var(--ui-hover); border-color: var(--ui-rule-gold); outline: none; }
+.twod12-ac button.ac-b[aria-pressed="true"]:not(:disabled) { background: var(--ui-btn-primary-bg); border-color: var(--ui-btn-primary-bg); color: var(--ui-btn-primary-ink); }
+.twod12-ac button.ac-b[aria-pressed="true"]:is(:hover, :focus-visible, .hover):not(:disabled) { background: var(--ui-btn-primary-hover); border-color: var(--ui-btn-primary-hover); }
+.twod12-ac button.ac-b:disabled { color: var(--ui-faint); border-color: var(--ui-hairline); cursor: default; }
+.twod12-ac button.ac-b img:not(.tkp) { flex: none; display: block; width: 18px; height: 18px; margin: 0; border: 0; border-radius: 50%; object-fit: cover; }
+.twod12-ac button.ac-b > :is(img, .tkf) { margin-left: -3px; }
+.twod12-ac button.ac-b .n { font-weight: 700; color: var(--ui-mute); }
+.twod12-ac button.ac-b[aria-pressed="true"] .n { color: inherit; }
+.twod12-ac button.ac-b i.dti { margin-left: -2px; }
+.twod12-ac input.ac-in { box-sizing: border-box; width: 56px; height: 24px; min-height: 0; margin: 0; padding: 0 5px; border: 1px solid var(--ui-btn-secondary-border); border-radius: var(--ui-radius-sm); background: var(--ui-bg); color: var(--ui-ink); font: 600 12px/1 var(--ui-font-body); }
+.twod12-ac input.ac-in::placeholder { color: var(--ui-mute); font-weight: 400; opacity: 1; }
+.twod12-ac input.ac-in:focus { border-color: var(--ui-rule-gold); outline: none; }
+.twod12-ac .ac-fx { margin: 1px 0 0; max-height: 94px; overflow-y: auto; scrollbar-width: thin; font-size: 12px; color: var(--ui-mute); }
+.twod12-ac .ac-head { display: flex; align-items: baseline; gap: 8px; margin: 0; font-size: 13px; font-weight: 600; }
+.twod12-ac .ac-foot { display: flex; justify-content: flex-end; gap: 4px; }
+/* When a Reaction is offered (v0.0.993, module/offer.mjs) */
+.twod12-ac .ac-name { justify-content: space-between; padding-bottom: 4px; border-bottom: 1px solid var(--ui-hairline); }
+.twod12-ac .ac-name b { font: 700 13px/1.3 var(--ui-font-display); font-variant: small-caps; color: var(--ui-gold); }
+.twod12-ac .ac-name small { font-size: 11px; font-weight: 400; color: var(--ui-mute); }
+.twod12-ac .ac-modes { display: grid; grid-template-columns: 1fr 1fr 1.35fr; }
+.twod12-ac .ac-sum { margin: 2px 0 0; font-size: 12px; font-weight: 600; }
+.twod12-ac .ac-rk { flex: none; width: 7px; height: 7px; border: 1px solid var(--ui-btn-secondary-border); background: var(--ui-rk-standard); }
+.twod12-ac .ac-rk.rk-minion { background: var(--ui-rk-minion); }
+.twod12-ac .ac-rk.rk-grunt { background: var(--ui-rk-grunt); }
+.twod12-ac .ac-rk.rk-elite { background: var(--ui-rk-elite); }
+.pa-q + .twod12-ac { margin-top: 9px; }
+.twod12-ac.ac-after { position: fixed; z-index: 97; width: 336px; max-width: calc(100vw - 16px); padding: 7px 9px 8px; border: 1px solid var(--ui-border); border-top: 2px solid var(--ui-rule-gold); border-radius: var(--ui-radius-md); background: var(--ui-panel); box-shadow: 0 8px 22px color-mix(in srgb, var(--ui-bg) 70%, transparent); }

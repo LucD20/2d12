@@ -353,14 +353,10 @@ add("effects", "effect", "Ash Catches", "icons/svg/fire.svg", fxSys(
   { negative: true, ends: { save: { attribute: "betterOfBodyInstinct", dc: 13, rolled: "withShakeOff", onTier2: "halvedAndEnds" } }, ifAppliedAgain: { stacking: "onePerSubtype" } }
 ), "Bestiary");
 add("effects", "effect", "Anointed in Ash", "icons/svg/fire.svg", fxSys(
-  "<p>Weakness (Fire) 3 (EoT). The first time you take Fire damage while you have this Weakness, the ash catches: you also gain Lingering [V] 1d4 Fi (Bo/In).</p>",
-  [{ ruleType: "stats", stat: "weakness", subtype: "Fi", amount: 3 },
-   { ruleType: "atMoment", moment: "damage", when: ["target:is:self", "damage:subtype:fire"], does: "givesEffect", effect: { uuid: uuidOf("effects", "Ash Catches"), name: "Ash Catches" } }],
-  { negative: true, ends: { duration: { until: "endOfTurn" } } }
-), "Bestiary");
-add("effects", "effect", "Anointed in Ash (Tier 2)", "icons/svg/fire.svg", fxSys(
-  "<p>Weakness (Fire) 2 (EoT).</p>",
-  [{ ruleType: "stats", stat: "weakness", subtype: "Fi", amount: 2 }],
+  "<p>Weakness (Fire) 2 (EoT). If it came from a Tier 1, it is Weakness (Fire) 3, and the first time you take Fire damage while you have it, the ash catches: you also gain Lingering [V] 1d4 Fi (Bo/In).</p>",
+  [{ ruleType: "stats", stat: "weakness", subtype: "Fi", amount: 2 },
+   { ruleType: "stats", stat: "weakness", subtype: "Fi", amount: 3, when: [{ equals: ["cause:tier", 1] }] },   // the highest applies (v0.1.49: one Effect for both Tiers)
+   { ruleType: "atMoment", moment: "damage", when: ["target:is:self", "damage:subtype:fire", { equals: ["cause:tier", 1] }], does: "givesEffect", effect: { uuid: uuidOf("effects", "Ash Catches"), name: "Ash Catches" } }],
   { negative: true, ends: { duration: { until: "endOfTurn" } } }
 ), "Bestiary");
 // the Bestiary's rebuild (2026-11-25): Crack the Ground's broken floor (the Ogre Chieftain's Encounter Action)
@@ -779,6 +775,8 @@ add("effects", "effect", "Cinder Mantle (Guard)", "icons/svg/fire-shield.svg", f
   const zone = (name, img, text, shape, size, inside, ends, color) => add("effects", "effect", name, `icons/svg/${img}.svg`, { description: `<p>${text}</p>`, where: "onMap", zone: { area: "fromAction", shape, size, inside, outlineColor: color, fillColor: color }, ends }, "Spells");
   fx("Brittle Frost (Tier 1)", "frozen", "Weakness Cold 2, and Weakness Blunt 2 while you wear Mail, Scale or Plate or have the Metal Tag (2 rounds, while the caster holds the spell).", [weak("Co", 2), weak("Bl", 2, [METAL])], { negative: true, automation: "silver", automationNote: "the Weaknesses, by the armor the target wears or its Metal Tag.", ends: HELD, ifAppliedAgain: WOVEN });
   fx("Brittle Frost (Tier 2)", "frozen", "Weakness Blunt 2 while you wear Mail, Scale or Plate or have the Metal Tag; otherwise Weakness Cold 1 (2 rounds, while the caster holds the spell).", [weak("Bl", 2, [METAL]), weak("Co", 1, [{ not: METAL }])], { negative: true, automation: "silver", automationNote: "the Weaknesses, by the armor the target wears or its Metal Tag.", ends: HELD, ifAppliedAgain: WOVEN });
+  // v0.1.49 (False Omen's Overcast)
+  fx("False Omen (Bane)", "terror", "Your next Save takes 1 Bane (Pressure) (EoT).", [{ ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { banes: 1, named: "pressure" }, when: ["roll:save"] }], { negative: true, ends: { duration: { until: "endOfTurn" }, theyRoll: { when: ["roll:save"] } } });
   fx("Hollow Siphon", "degen", "Whenever you would gain Guard, heal or use a Rally Point, halve the amount (rounded down). Once a round when you take Vigor damage, the caster gains Guard (3 on a Tier 1, 2 on a Tier 2). 2 rounds, while the caster holds the spell.", [], { negative: true, automation: "bronze", automationNote: "how long it lasts. By hand: the halving and the caster's Guard.", ends: HELD, ifAppliedAgain: WOVEN });
   const NEXT = (when, until = { until: "endOfTurn" }) => ({ ends: { duration: until, theyUseAction: { when } } });
   const UPTO = { atMost: ["action:circle", "@value"] };   // v0.1.37

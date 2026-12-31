@@ -1,0 +1,111 @@
+/* The mockup's page: Foundry's own reset and window frame (stand-ins, not in the repository), the strip outside the window, and the new
+   window's rules (.fs-*), which would go in styles/chrome.css under the settings window's own (.sw-*). */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; height: auto; min-height: 100%; overflow: auto; }
+body { background: #2b2f2a; color: #ddd; font: 14px/1.45 "Source Sans 3", sans-serif; }
+body.theme-dark { color-scheme: dark; }
+body.theme-light { background: #a3a99b; color: #1c1c1c; }
+.pg-strip { display: flex; flex-wrap: wrap; gap: 4px 26px; padding: 6px 16px; min-height: 36px; background: rgba(0, 0, 0, .35); color: #ddd; }
+.pg-strip fieldset { display: flex; align-items: center; gap: 10px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.pg-strip fieldset[disabled] { opacity: .5; }
+.pg-strip legend { float: left; padding: 0; margin: 0; font-weight: 600; color: #fff; font-size: 13px; }
+.theme-light .pg-strip { background: #3a3f37; }
+.pg-strip label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; font-size: 13px; }
+.pg-strip input { margin: 0; accent-color: #d1ad62; }
+.pg-main { padding: 10px 16px 40px; display: flex; flex-direction: column; align-items: center; }
+.pg-say { min-height: 20px; margin: 8px 0 0; }
+.pg-closed { height: 260px; display: grid; place-items: center; }
+.pg-btn { padding: 7px 16px; border: 1px solid currentColor; border-radius: 3px; background: none; color: inherit; font: inherit; cursor: pointer; }
+.pg-note { width: min(980px, 100%); margin-top: 6px; }
+.pg-note h2 { margin: 0 0 4px; font: 600 16px/1.3 "Source Sans 3", sans-serif; border: 0; color: inherit; }
+.pg-note p { margin: 0 0 8px; max-width: 86ch; }
+.pg-note code { font: 13px/1 ui-monospace, monospace; background: none; border: 0; color: inherit; padding: 0; }
+#win { width: 100%; display: flex; justify-content: center; }
+.application { position: relative; display: flex; flex-direction: column; border: 1px solid #000; border-radius: 6px; background: var(--ui-bg); color: var(--ui-ink); overflow: hidden; box-shadow: 0 0 14px rgba(0, 0, 0, .55); }
+.application > .window-header { display: flex; align-items: center; gap: 8px; flex: 0 0 34px; padding: 0 10px; background: rgba(0, 0, 0, .6); color: #f5f5ea; font-size: 14px; }
+.application > .window-header .window-title { flex: 1; margin: 0; font: 400 14px/1 "Source Sans 3", sans-serif; border: 0; color: inherit; }
+.application > .window-header .mk-x { all: unset; cursor: pointer; font-size: 17px; padding: 0 6px; }
+.application > .window-header .mk-x:focus-visible { outline: 1px solid currentColor; }
+.application > .window-content { flex: 1; min-height: 0; }
+
+/* ---------- the window ---------- */
+.fs-win { width: min(980px, 100%); height: clamp(520px, calc(100vh - 62px), 720px); }
+.fs-win :is(button, input, label):focus-visible { outline: 2px solid var(--ui-gold); outline-offset: 2px; }
+.t12-setwin .sw .sw-tabs .sw-tab { padding: 10px 0 8px; }
+.t12-setwin .sw .sw-tabs .sw-who { padding-bottom: 9px; }
+.t12-setwin .sw input[type=radio] { flex: none; width: 15px; height: 15px; margin: 0; accent-color: var(--ui-gold); position: static; }
+.fs-lead { max-width: 100ch !important; margin: 0 0 12px !important; }
+/* system.css's own h3 and label rules (.twod12 h3, .twod12 label) are taken back here */
+.t12-setwin .sw .fs-h3 { margin: 14px 0 2px; padding: 0; border: 0; font: 600 14px/1.3 var(--ui-font-body); color: var(--ui-mute); }
+.fs-pic { display: block; width: 100%; height: auto; border: 0; background: #1d1c19; }
+.fs-cap { margin: 0; color: var(--ui-mute); font-size: 13px; line-height: 1.4; }
+.t12-setwin .sw .fs-lt { display: flex; align-items: center; gap: 8px; }
+.fs-lt b { font-weight: 600; font-size: 14.5px; }
+.fs-status { display: flex; align-items: baseline; gap: 10px; min-height: 22px; }
+.fs-status > b { font-weight: 600; }
+.fs-later { margin-right: 6px; }
+.t12-setwin .sw .fs-name { all: unset; cursor: pointer; font-weight: 600; font-size: 14.5px; }
+.t12-setwin .sw .fs-name:focus-visible { outline: 2px solid var(--ui-gold); outline-offset: 2px; }
+.t12-setwin .sw .grey :is(.fs-name, .sw-tog) { color: var(--ui-faint); }
+.t12-setwin .sw .grey .sw-tog { cursor: default; opacity: .55; }
+
+/* layout A */
+.fs-pane { position: relative; }
+.fs-levels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.fs-level { display: flex; flex-direction: column; gap: 6px; padding-bottom: 8px; cursor: pointer; border-bottom: 2px solid transparent; }
+.fs-level.on { border-bottom-color: var(--ui-gold); }
+.fs-level .fs-lt { margin-top: 3px; }
+.fs-split { display: grid; grid-template-columns: minmax(0, 1fr) 440px; gap: 26px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--ui-hairline); }
+.t12-setwin .sw .fs-list > .fs-h3:first-of-type { margin-top: 8px; }
+.t12-setwin .sw label { flex-direction: row; } .t12-setwin .sw .fs-level { flex-direction: column; }
+.t12-setwin .sw .fs-row { column-gap: 16px; padding: 9px 10px; margin: 0 0 0 -10px; cursor: pointer; }
+.t12-setwin .sw .fs-row.on, .t12-setwin .sw .fs-line.on { background: var(--ui-band); box-shadow: inset 2px 0 0 var(--ui-gold); }
+.t12-setwin .sw .fs-row:has(+ .fs-h3) { border-bottom: 0; }
+.fs-ex { position: sticky; top: 0; }
+.t12-setwin .sw .fs-ex .fs-h3 { margin: 0; color: var(--ui-ink); font-size: 15px; }
+.fs-tabs { display: flex; gap: 18px; margin-bottom: 8px; border-bottom: 1px solid var(--ui-hairline); }
+.t12-setwin .sw .fs-tab { flex: none; width: auto; height: auto; padding: 5px 2px; margin: 0 0 -1px; background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0; box-shadow: none; font-size: 14px; font-weight: 600; color: var(--ui-mute); cursor: pointer; }
+.t12-setwin .sw .fs-tab.on { color: var(--ui-ink); border-bottom-color: var(--ui-gold); }
+.fs-ex .fs-cap { margin-top: 7px; }
+
+/* layout B and the Me step: a list and a stage */
+.fs-body { flex: 1; min-height: 0; display: flex; }
+.t12-setwin .sw .fs-left { flex: 0 0 340px; padding: 10px 0 14px; }
+.t12-setwin .sw .fs-left > .fs-h3 { padding: 0 14px; margin-top: 10px; }
+.t12-setwin .sw .fs-pick { display: flex; align-items: center; gap: 9px; padding: 6px 14px; cursor: pointer; }
+.fs-pick b { font-weight: 600; }
+.fs-pick.on { background: var(--ui-band); box-shadow: inset 2px 0 0 var(--ui-gold); }
+.fs-pick:hover, .fs-line:hover { background: var(--ui-hover); }
+.fs-line { display: flex; align-items: center; gap: 10px; min-height: 31px; padding: 3px 14px; cursor: pointer; }
+.t12-setwin .sw .fs-line .fs-name { font-weight: 400; font-size: 14px; flex: 1; }
+.t12-setwin .sw .fs-line.on .fs-name { font-weight: 600; }
+.t12-setwin .sw .fs-stage { padding: 14px 24px 16px; }
+.fs-two { display: grid; gap: 14px; }
+.fs-four { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.fs-fig { margin: 0; }
+.t12-setwin .sw :is(.fs-fig label, .fs-look) { cursor: pointer; display: block; }
+.t12-setwin .sw .fs-two .fs-fig label { display: grid; grid-template-columns: 440px minmax(0, 1fr); gap: 0 14px; align-items: start; }
+.t12-setwin .sw .fs-two .fs-lt { display: grid; grid-template-columns: auto 1fr; gap: 4px 8px; padding: 0 0 6px; border-bottom: 2px solid transparent; }
+.fs-two .fs-lt b { line-height: 1.25; } .fs-two .fs-lt .fs-cap { grid-column: 1 / -1; }
+.fs-four .fs-lt { padding: 5px 0 4px; border-bottom: 2px solid transparent; }
+.fs-fig.on .fs-lt { border-bottom-color: var(--ui-gold); }
+.fs-looks { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.fs-look img { display: block; width: 100%; height: auto; margin-top: 12px; }
+.fs-look .fs-sheet { margin-bottom: 4px; -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent), linear-gradient(#000 88%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, #000 88%, transparent), linear-gradient(#000 88%, transparent); mask-composite: intersect; }
+.fs-look .fs-lt { padding-bottom: 4px; border-bottom: 2px solid transparent; }
+.fs-look.on .fs-lt { border-bottom-color: var(--ui-gold); }
+.t12-setwin .sw .fs-merow { padding: 5px 14px 5px 12px; }
+.fs-mark { margin: -6px 0 10px; }
+.fs-sound { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; border-bottom: 1px solid var(--ui-hairline); }
+.fs-sounds { max-width: 460px; margin-bottom: 10px; }
+.fs-plays { display: flex; gap: 8px; }
+.sw-btn.playing { border-color: var(--ui-gold) !important; }
+@media (max-width: 860px) {
+  .fs-body, .fs-split { display: block; } .t12-setwin .sw .sw-body { overflow: auto; } .fs-body { overflow-y: auto; }
+  .t12-setwin .sw .fs-stage, .t12-setwin .sw .fs-left { overflow: visible; }
+  .t12-setwin .sw .fs-two .fs-fig label { grid-template-columns: 1fr; gap: 6px; }
+  .fs-levels, .fs-looks, .fs-four { grid-template-columns: 1fr; } .fs-ex { position: static; margin-top: 16px; }
+  .t12-setwin .sw .sw-foot { flex-wrap: wrap; } .t12-setwin .sw .sw-who { display: none; }
+}
+.fs-chg { padding: 0 14px 4px 38px; }
+.fs-stage > .fs-cap { margin: 8px 0 14px; }

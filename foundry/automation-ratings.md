@@ -5,6 +5,8 @@ mithril nor diamond, only from bronze to gold." This is Claude's reading of what
 automationNote and the code. Since v0.0.418 (Lucas, playtest 5: Mithril and Diamond retired) **this rating is the card's `automation` field** (the diamond
 on the card shows it; editable on the item). Not checked in Foundry itself: Lucas's tests stay the source of truth.
 
+**Not kept up since v0.0.871:** the rating in force is the card's own `automation` field, and what is by hand its `automationNote`; where a row here differs, the card is right.
+
 **The scale**
 - **Gold:** the whole card runs: its roll, damage, conditions, movement (a button counts), and every limit it states is checked.
 - **Silver:** it runs, but one limit or a minor part is left to the player (named).

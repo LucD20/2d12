@@ -853,6 +853,17 @@ export async function useAction(actor, item, opts = {}) {
     if (!outcome.ok) return;
     if (!outcome.count) ui.notifications.info("No creature is in the area.");
   }
+  // v0.1.49: the area this use has placed, off the map again, and the earlier Zone it ended back: the use is dropped, stopped, or read again (its area is placed anew)
+  const takeAreaBack = async () => {
+    const placed = areaOutcome; if (!placed?.region && !placed?.earlier?.length) return;
+    areaOutcome = null;
+    try {
+      const AF = await import("./areafx.mjs");
+      if (placed.region && !(await AF.endZoneRegion(placed.region))) return ui.notifications.warn(`${item.name}: its area is still on the map: only the GM can remove it (ask the GM).`);
+      await AF.putZonesBack(placed.earlier);
+    } catch (e) { console.warn("twod12 | the Area of a use that stopped", e); }
+  };
+  const drop = async (out = undefined) => { await takeAreaBack(); return out; };   // the use stops before it is paid
   const rollsAtOthers = !isSelf || !!String(it.area ?? "").trim();
   // v0.0.513 (the Hide package) / v0.0.514 (Lucas on v0.0.513: "Targeting through walls is not great, likely make it auto-target all qualifying targets";
   // the crash: the Version isn't chosen yet here): Seek targets by itself the creatures Hidden or Unsensed to you from Hide within 5 (1 AP) or 10
@@ -1013,6 +1024,7 @@ export async function useAction(actor, item, opts = {}) {
   // v0.0.938 (book, Chapter 3, Climbing): while you climb your Actions are Doomed, but the Climb Action; not for a creature native to it (the Climb Feature)
   if (basicKey !== "climb" && climbDoom(actor)) extraMods.push({ id: "syn:climbing", name: "Climbing (Doomed)", boons: 0, banes: 0, doomed: true, match: true, predicate: "Your Actions are Doomed while you climb, except the Climb Action" });
   if (basicKey === "breakFree") { const n = (await import("./move.mjs")).holderBanes(freed ?? actor); if (n) extraMods.push({ id: "syn:holders", name: `Held by ${n / 2 + 1} creatures`, boons: 0, banes: n, match: true, predicate: "2 Banes for each holder beyond the first" }); }   // v0.1.45
+  const tierCap = reachUp ? 2 : 0;   // v0.1.49: the highest Tier this roll can get (0: any)
   if (reachUp) extraMods.push({ id: "syn:reachup", name: "A Circle above yours (Doomed)", boons: 0, banes: 0, doomed: true, match: true, predicate: "The spell's Circle is 1 higher than yours: the roll is Doomed, and a Tier 3 counts as a Tier 2" });
   if (rep.doomed) extraMods.push({ id: "syn:atwill", name: `${atWill + 1}x At-will Strike (Doomed)`, boons: 0, banes: 0, doomed: true, match: true, predicate: "An At-will [Strike] Action used again in the same turn is Doomed (At-will [Strike] Actions share one count)" });
   else if (rep.banes > 0) extraMods.push({ id: "syn:atwill", name: `${atWill + 1}x At-will use`, boons: 0, banes: rep.banes, match: true, predicate: "Each use of an At-will Action after the first in a turn adds 1 bane" });
@@ -1053,6 +1065,12 @@ export async function useAction(actor, item, opts = {}) {
         : { id: many ? `syn:cover|${ta.uuid}` : "syn:cover", name: `${cov.label}${many ? ` (${tk.name})` : ""}`, boons: 0, banes: cov.banes, bb: "field", match: true, predicate: `${many ? `Against ${tk.name}: ` : ""}${coverWhy(cov)}${up}` };
     return { cov0, cov, covLow, covHi, covIgn, high, mod };
   };
+  /** v0.1.49: the Range Banes against one creature, with what lowers them: { band, mod }. from: what the Distance belongs to ("Longbow: Range 8 / 16"). */
+  const rangeOn = (tk, bands, from, many, less = ignoredBy(actor, "rangeBane", rollSet, tk.actor)) => {
+    const band = rangeBand(squaresBetween(selfToken, tk), bands), rb = rangeBanesLeft(band, less);
+    return { band, mod: rb ? { id: many ? `syn:range|${tk.actor.uuid}` : "syn:range", name: `${band.label}${many ? ` (${tk.name})` : ""}${rb < band.banes ? `, ${less[0]}` : ""}`, boons: 0, banes: rb, match: true, predicate: from } : null };
+  };
+  const distanceFrom = bands => `${item.name ?? "This Action"}: Distance ${String(bands).split("/").join(" / ")} sq.`;
   const perT = [];
   if (multi) {
     const skipped = [];
@@ -1084,15 +1102,13 @@ export async function useAction(actor, item, opts = {}) {
         if (gain === "favored") { row.favored = true; row.note.push({ text: `${mineT === "hidden" ? "Hidden" : "Unsensed"} to it`, cls: "boon" }); if (saveAct) extraMods.push(saveSenseYou(mineT, tk.name, pm.why, a.uuid)); }
       }
       if (bandRange && selfToken && !isAreaAction) {   // v0.0.894: a banded Distance with no weapon (out of range: the warning, not a skip)
-        const band = rangeBand(squaresBetween(selfToken, tk), bandsAt(stretchCount(ovPre, "carry")));
-        const rb = rangeBanesLeft(band, lessRange);
-        if (rb) extraMods.push({ id: `syn:range|${a.uuid}`, name: `${band.label} (${tk.name})${rb < band.banes ? `, ${lessRange[0]}` : ""}`, boons: 0, banes: rb, match: true, predicate: `${item.name ?? "This Action"}: Distance ${bandRange.split("/").join(" / ")} sq.` });
+        const bands = bandsAt(stretchCount(ovPre, "carry")), { mod } = rangeOn(tk, bands, distanceFrom(bands), true, lessRange);
+        if (mod) extraMods.push(mod);
       }
       if (wUse?.range && selfToken && !isAreaAction) {
-        const band = rangeBand(squaresBetween(selfToken, tk), wUse.range);
+        const { band, mod } = rangeOn(tk, wUse.range, `${previewWeapon.name}: Range ${wUse.range}`, true, lessRange);   // "Ignore a Bane: one range Bane less" (Long Draw): far range 0, maximum range 1
         if (band?.out && !withSetup) { skipped.push(`${tk.name}: out of range (${band.squares} squares, maximum ${band.max})`); continue; }
-        const rb = rangeBanesLeft(band, lessRange);   // "Ignore a Bane: one range Bane less" (Long Draw): far range 0, maximum range 1
-        if (rb) extraMods.push({ id: `syn:range|${a.uuid}`, name: `${band.label} (${tk.name})${rb < band.banes ? `, ${lessRange[0]}` : ""}`, boons: 0, banes: rb, match: true, predicate: `${previewWeapon.name}: Range ${wUse.range}` });
+        if (mod) extraMods.push(mod);
         if (wUse.long && band?.squares <= 1) extraMods.push({ id: `syn:long|${a.uuid}`, name: `Long weapon, adjacent (${tk.name})`, boons: 0, banes: 1, bb: "field", match: true, predicate: `${previewWeapon.name} is Long: 1 Bane (Field) against adjacent creatures` });
       }
       if (useTraits.has("melee") && selfToken) { const fm = flankingMod(selfToken, tk, { tag: a.uuid, na: true, drawn: setupDraw, traits: rollSet }); if (fm) extraMods.push(fm); }   // v0.0.302: no Flanking shows why (n/a)
@@ -1160,10 +1176,8 @@ export async function useAction(actor, item, opts = {}) {
     if (dn && Number.isFinite(sq) && sq > Math.max(...dn)) { const w = `${targetToken.name} is out of range: ${sq} squares away, the Distance is ${dn.join(" / ")} sq.`; dlgWarns.push(w); if (opts.skipDialog) ui.notifications.warn(w); }
   }
   if (bandRange && selfToken && targetToken && targetToken !== selfToken && !multi && rollsAtOthers && !isAreaAction) {   // v0.0.894: a banded Distance with no weapon
-    const effBand = bandsAt(stretchCount(ovPre, "carry"));
-    const band = rangeBand(squaresBetween(selfToken, targetToken), effBand);
-    const less = ignoredBy(actor, "rangeBane", rollSet, targetToken.actor), rb = rangeBanesLeft(band, less);
-    if (rb) extraMods.push({ id: "syn:range", name: `${band.label}${rb < band.banes ? `, ${less[0]}` : ""}`, boons: 0, banes: rb, match: true, predicate: `${item.name ?? "This Action"}: Distance ${effBand.split("/").join(" / ")} sq.` });
+    const effBand = bandsAt(stretchCount(ovPre, "carry")), { mod } = rangeOn(targetToken, effBand, distanceFrom(effBand), false);
+    if (mod) extraMods.push(mod);
   }
   if (wUse?.range && selfToken && targetToken && !multi && rollsAtOthers && !isAreaAction) {
     const band = rangeBand(squaresBetween(selfToken, targetToken), wUse.range);
@@ -1176,8 +1190,8 @@ export async function useAction(actor, item, opts = {}) {
     const out = [], one = !multi && rollsAtOthers && !!selfToken && !!targetToken;
     const set = rollSetOf(w, tr), against = multi ? perT.map(p => p.actor) : targetToken?.actor ?? null;   // v0.1.3 (R10): whom an "ignore" rule is asked about
     if (u?.range && one && !isAreaAction) {
-      const band = rangeBand(squaresBetween(selfToken, targetToken), u.range), less = ignoredBy(actor, "rangeBane", set, against);
-      if (band?.banes && !band.out) { const rb = rangeBanesLeft(band, less); if (rb) out.push({ id: "syn:range", name: `${band.label}${rb < band.banes ? `, ${less[0]}` : ""}`, boons: 0, banes: rb, match: true, predicate: `${w.name}: Range ${u.range}` }); }
+      const { band, mod } = rangeOn(targetToken, u.range, `${w.name}: Range ${u.range}`, false, ignoredBy(actor, "rangeBane", set, against));
+      if (mod && !band.out) out.push(mod);
       if (u.long && band && band.squares <= 1) out.push({ id: "syn:long", name: "Long weapon, adjacent", boons: 0, banes: 1, bb: "field", match: true, predicate: `${w.name} is Long: 1 Bane (Field) against adjacent creatures` });
     }
     // Ranged Combat While Engaged: a [Ranged] Action (a ranged Weapon Action, or any Action with the Ranged trait) while you are Engaged has 2 banes; against an Engaged creature, 1 bane (v0.0.169).
@@ -1303,7 +1317,7 @@ export async function useAction(actor, item, opts = {}) {
     const preSurge = preEffSurge(actor, item, versions[0], { basicKey: basicKey ?? "" }).cost;
     let inp = await rollDialogInput({ actor, item, versions, src, useTraits, dlgTraits, previewWeapon, multi, perT, aimed, targetToken, helped, rollsAtOthers, isSelf, areaSet, areaOutcome, extraMods, forVersion: ap => ({ steps: stepsAt(ap), bonusSeen: bonusSeenAt(ap) }), newAction, usesReload,
       saveAct, setupPending: setupLater && hasSetupMove, notices: [...extraNotices], warns: dlgWarns, opts, dcInfo, seen, seenWhy, mine, unseenYou, outOfRange, talentMods: talentModsFor(actor, item), partsFor, surgeCost: preSurge });
-    if (reachUp) inp.tierCap = 2;
+    if (tierCap) inp.tierCap = tierCap;
     // v0.0.444 (group 2; Lucas: "it shows buttons for each weapon to use"): two held weapons fit: a column for each (its Distance, its Tiers, its
     // hand's Banes) and a Roll button for each; the dialog is the main hand's, the other's Roll runs the Action again with that weapon at once
     // v0.0.520 (the cleanup audit, B2-046; book, Chapter 1: an Action with more than one Attribute trait: you choose which to roll): a Roll button for each
@@ -1375,9 +1389,10 @@ export async function useAction(actor, item, opts = {}) {
     }
     // v0.0.398 (Lucas): live: false: the targets change only with the dialog's Target button
     rdData = await askAction({ inp, state: opts.rdState ?? null, live: false, card: () => item.sheet?.render(true), skip: (!!opts.skipDialog && !opts.restart) || !!opts.rollAfterPlace });   // v0.0.376: the HUD's Skip roll dialog; v0.0.397: Roll placed the area: roll at once
+    if (!rdData || rdData.restart) await takeAreaBack();
     if (!rdData) return;
     // v0.0.870: the dialog chose a Version that places no Area: run again as it (noAreaView), with the dialog's choices, rolled at once
-    if (areaSet && item.noAreaAp === undefined && noAreaView(item, rdData.ap ?? rdData.state?.ap)) return useAction(actor, item, { ...opts, rdState: { ...(rdData.state ?? {}), ap: Number(rdData.ap ?? rdData.state?.ap) }, restart: true, noHandle: true, weaponId: rdData.weaponId ?? wKey ?? opts.weaponId, attrKey: rdData.attrKey ?? opts.attrKey, rollAfterPlace: true });
+    if (areaSet && item.noAreaAp === undefined && noAreaView(item, rdData.ap ?? rdData.state?.ap)) { await takeAreaBack(); return useAction(actor, item, { ...opts, rdState: { ...(rdData.state ?? {}), ap: Number(rdData.ap ?? rdData.state?.ap) }, restart: true, noHandle: true, weaponId: rdData.weaponId ?? wKey ?? opts.weaponId, attrKey: rdData.attrKey ?? opts.attrKey, rollAfterPlace: true }); }
     // v0.0.532 (Lucas, playtest 11, Judge: "if I just target while the dialog is opened, without clicking on 'Target' on the roll dialog, it targets
     // correctly but the chat card still says Grave Wisp"): the dialog keeps the creatures it opened on (v0.0.398, live: false), but the Action is
     // resolved on the creatures targeted when Roll is pressed (Judge's mark went there): targets changed on the map run it again on them, at once,
@@ -1386,9 +1401,9 @@ export async function useAction(actor, item, opts = {}) {
     // v0.0.440: Roll was pressed (or Roll placing the area): the Setup now; after its movement the Action runs again from the new square
     if (setupLater && (!rdData.restart || rdData.rollAfter)) {
       const st = await runSetups();
-      if (!st.ok && !st.disrupted) return;
+      if (!st.ok && !st.disrupted) return drop();
       disrupted = !!st.disrupted;
-      if (st.done && !disrupted) return useAction(actor, item, { ...opts, rdState: rdData.state, restart: true, noSetup: true, setupRan: true, setupDone: true, stanceRan: st.stance, noHandle: true, weaponId: rdData.weaponId ?? wKey ?? opts.weaponId, attrKey: rdData.attrKey ?? opts.attrKey, rollAfterPlace: true });
+      if (st.done && !disrupted) { await takeAreaBack(); return useAction(actor, item, { ...opts, rdState: rdData.state, restart: true, noSetup: true, setupRan: true, setupDone: true, stanceRan: st.stance, noHandle: true, weaponId: rdData.weaponId ?? wKey ?? opts.weaponId, attrKey: rdData.attrKey ?? opts.attrKey, rollAfterPlace: true }); }
     }
     // the targets changed on the map, or the area is placed again: the Action runs again with the same choices (no hands or turn question again;
     // v0.0.440: a Setup not made yet still comes when Roll is pressed)
@@ -1428,7 +1443,7 @@ export async function useAction(actor, item, opts = {}) {
     bonusChips: bonusChipsAt(versions.length === 1 ? versions[0].ap : null)
   });
   const bonusKey = b => `${b.effect}|${b.dmgKey ?? b.dmg}|${b.sub}|${b.text}`;   // v0.0.678 (E3): a [Boons] damage keyed by its written dice
-  if (!data) return;
+  if (!data) return drop();
   if (disrupted) data.ap ??= data.state?.ap;
   steps = stepsAt(Number(data.ap));   // v0.1.3: what the Version chosen gives
   const bonusOff = new Set(bonusChipsAt(Number(data.ap)).map(c => c.key).filter(k => !(data.bonusOn ?? []).includes(k)));
@@ -1437,7 +1452,8 @@ export async function useAction(actor, item, opts = {}) {
     const gone = new Set(data.removed);
     for (const p of perT.filter(x => gone.has(x.actorUuid))) { try { p.token.setTarget(false, { releaseOthers: false, groupSelection: true }); } catch (e) { /* gone */ } }
     perT.splice(0, perT.length, ...perT.filter(x => !gone.has(x.actorUuid)));
-    if (!perT.length) return ui.notifications.warn(`${item.name} has no target left.`);
+    aimed = aimed.filter(t => !gone.has(t.actor?.uuid));   // v0.1.49: a cancelled stretch asks who is left out of those still aimed at
+    if (!perT.length) return drop(ui.notifications.warn(`${item.name} has no target left.`));
   }
   // The step the damage uses: the two chips (Empowered and Enfeebled; the player can change them, they start at the highest value that effects and conditions give).
   const reloadShot = data.reloadshot === "on";
@@ -1451,11 +1467,11 @@ export async function useAction(actor, item, opts = {}) {
   if (opts.grant?.grant) { version = withGrantLine(version, opts.grant.grant); plain = withGrantLine(plain, opts.grant.grant); }
   if (basicKey === "crawl" && version.ap >= 2 && (await import("./speedmods.mjs")).basicSpeed(actor, "crawl") < 5) ui.notifications.warn(`${actor.name}'s Speed is under 5: Crawl moves 3 squares only with Speed 5 or higher (use the 1 AP version).`);
   // v0.1.3 (C5): a block by the AP ("They can't use Actions of 3 AP or more") knows it once the Version is chosen
-  if (!blockSaid) { const why = blockedNow(version) || (basicKey === "safeMovement" ? await (await import("./move.mjs")).evadeTooShort(actor, item, version.effects) : ""); if (why && refuse(`${actor.name} can't use ${item.name}. ${why}.`)) return; }
+  if (!blockSaid) { const why = blockedNow(version) || (basicKey === "safeMovement" ? await (await import("./move.mjs")).evadeTooShort(actor, item, version.effects) : ""); if (why && refuse(`${actor.name} can't use ${item.name}. ${why}.`)) return drop(); }
   const apCost = opts.free ? (opts.ap ?? 0) : opts.useOption === "apLess" ? apLessOf(effectiveAp(actor, item, version), !!(it.reaction || opts.asReaction)) : effectiveAp(actor, item, version);   // v0.0.874: Combat Hallmark's 1 AP less   // Pack 3: canonical modact apCost rule
   // An Escalation Action (the Apex): its Escalation is a requirement, checked before the AP is spent; nothing is spent (pack R, v0.0.243).
   const escCost = opts.free ? 0 : Math.max(0, Number(it.escalation) || 0);
-  if (escCost) { const pay = canPayEscalation(actor, escCost); if (!pay.ok) return ui.notifications.warn(pay.why); }
+  if (escCost) { const pay = canPayEscalation(actor, escCost); if (!pay.ok) return drop(ui.notifications.warn(pay.why)); }
   // v0.0.197: a movement-only Action in combat says its AP in its own chat line (the movement tag's), not in an AP line.
   const moveQuiet = !!pureMove(it, version, basicKey) && !!game.combat?.started && !!canvas?.ready;
   // v0.0.225 (Lucas): a fourth Strike in a turn asks first, as too few AP does (Linked uses don't count).
@@ -1464,13 +1480,13 @@ export async function useAction(actor, item, opts = {}) {
     if (strikesUsed(actor) >= 3) {
       const { pickConfirm } = await import("./pickwindow.mjs");   // v0.0.415 (pack CL): was a DialogV2
       const ok = await pickConfirm({ title: `${item.name}: 3 Strikes made`, tone: "warn", confirm: "Use it anyway", text: `<b>${esc(actor.name)}</b> already made 3 Strikes this turn.` });
-      if (!ok) return;
+      if (!ok) return drop();
     }
   }
   if (item.system?.bloodRelease && game.combat?.started && !(bloodStacks(actor) > 0)) {
-    return ui.notifications.warn(`${actor.name} has no stacks to release.`);
+    return drop(ui.notifications.warn(`${actor.name} has no stacks to release.`));
   }
-  if (it.traits.has("lastgasp") && Number(version?.ap) > 0 && (await zeroTurn())) return;   // the Version picked in the window isn't its 0R one
+  if (it.traits.has("lastgasp") && Number(version?.ap) > 0 && (await zeroTurn())) return drop();   // the Version picked in the window isn't its 0R one
   // v0.0.772 (P2, X3): the cost after the `changesAction` surgeCost rules (Heavy armor's Draining: the first spell on each of the caster's own turns,
   // +1; a refused use spends no "first"); the once-a-turn rules are stamped (once.mjs) once it is paid
   const { effectiveSurge } = await import("./hooks.mjs");
@@ -1479,21 +1495,21 @@ export async function useAction(actor, item, opts = {}) {
   const ovSurge = Math.max(0, Math.trunc(Number(ovData?.extraSurge)) || 0);
   // v0.1.37 (Veiled Cast: "Choose X (at least 1) and spend that much Surge"): X is asked before anything is paid; it is the value of what the Version gives
   version = await chooseX(actor, item, version, { ask: !disrupted && !opts.byItself, surgeLeft: hasSurge(actor) ? (Number(actor.system?.surge) || 0) - effectiveSurge(actor, item, version, { basicKey: basicKey ?? "" }).cost - ovSurge : null });
-  if (!version) return;
+  if (!version) return drop();
   const sc = effectiveSurge(actor, item, version, { basicKey: basicKey ?? "" });
   let ownCut = stretchCut(item, (ovData?.path ?? []).map(p => p.id));   // v0.1.34 (Stone Aegis: "by 8 instead of 5")
   const surgeCost = sc.cost + ovSurge, surgeWhy = [...sc.changes.map(x => `${x.n < 0 ? "\u2212" : "+"}${Math.abs(x.n)} ${x.name}`), ...(ovSurge > 0 ? [`+${ovSurge} Overcast`] : [])].join(", ");
   const paysSurge = surgeCost > 0 && hasSurge(actor);   // v0.0.937: outside an encounter too (its Surge is the party's Momentum)
   const leftSurge = paysSurge ? surgeSpend(actor.system?.surge, surgeCost) : 0;
-  if (leftSurge === null) return ui.notifications.warn(`${actor.name} needs ${surgeCost} Surge${surgeWhy ? ` (${surgeWhy})` : ""} (has ${Number(actor.system?.surge) || 0}).`);
-  { const why = spendCant(actor, version); if (why) return ui.notifications.warn(`${actor.name} can't use ${item.name}. ${why}.`); }   // v0.1.15: the Effect it spends
+  if (leftSurge === null) return drop(ui.notifications.warn(`${actor.name} needs ${surgeCost} Surge${surgeWhy ? ` (${surgeWhy})` : ""} (has ${Number(actor.system?.surge) || 0}).`));
+  { const why = spendCant(actor, version); if (why) return drop(ui.notifications.warn(`${actor.name} can't use ${item.name}. ${why}.`)); }   // v0.1.15: the Effect it spends
   // v0.1.15: every part of the cost is checked first, then the AP is paid (its question can still say no), then the Surge and the Effect
-  if (apCost > 0 && !(await spendAP(actor, apCost, item.name, { quiet: moveQuiet, reaction: !!(it.reaction || opts.asReaction), force: !!rdData, kind: basicKey ?? "" }))) return;   // v0.0.293: the roll dialog already warned about the AP
+  if (apCost > 0 && !(await spendAP(actor, apCost, item.name, { quiet: moveQuiet, reaction: !!(it.reaction || opts.asReaction), force: !!rdData, kind: basicKey ?? "" }))) return drop();   // v0.0.293: the roll dialog already warned about the AP
   if (paysSurge) {
     const once = Object.keys(sc.stamps).length ? { "flags.twod12.once": { ...onceOf(actor), ...sc.stamps } } : {};
     await actor.update({ "system.surge": leftSurge, ...once });
   }
-  if (!(await paySpend(actor, version))) return ui.notifications.warn(`${actor.name} can't use ${item.name}. ${spendCant(actor, version)}.`);
+  if (!(await paySpend(actor, version))) return drop(ui.notifications.warn(`${actor.name} can't use ${item.name}. ${spendCant(actor, version)}.`));
   // v0.0.874 (E13): the daily choice is spent with the use (once.mjs, until the next Rest)
   if (opts.useOption && opts.useOptionKey) { try { await writeOnce(actor, { [opts.useOptionKey]: { at: onceNow("day", game.combat, actor) } }); } catch (e) { console.warn("twod12 | daily choice", e); } }
   // v0.0.736 (Lucas, Never the Same Way Twice: an Action is over once its user starts another): a new Action (not a use its card grants) ends the
@@ -1509,6 +1525,7 @@ export async function useAction(actor, item, opts = {}) {
     return "disrupted";   // not true: nothing of it happened
   };
   if (disrupted) {
+    await takeAreaBack();
     return endDisrupted("The movement it must make first was stopped.");
   }
   // v0.0.684 (E7, the Scoundrel's Heckle; book, Chapter 2, Interrupts: "The target would use a Round or Encounter Action"): in a started combat, an
@@ -1623,9 +1640,9 @@ export async function useAction(actor, item, opts = {}) {
       } else if (bandRange) for (const t of at) {   // its Range Banes, read again
         const id = multi ? `syn:range|${t.actor?.uuid}` : "syn:range", k = extraMods.findIndex(m => m.id === id), on = k < 0 || (data.fx ?? []).includes(id);
         if (k >= 0) extraMods.splice(k, 1);
-        const band = rangeBand(squaresBetween(selfToken, t), bandRange), rb = rangeBanesLeft(band, ignoredBy(actor, "rangeBane", rollSet, t.actor));
-        if (rb) extraMods.push({ id, name: `${band.label}${multi ? ` (${t.name})` : ""}`, boons: 0, banes: rb, match: true, predicate: `${item.name ?? "This Action"}: Distance ${bandRange.split("/").join(" / ")} sq.` });
-        data.fx = [...(data.fx ?? []).filter(x => x !== id), ...(rb && on ? [id] : [])];
+        const { mod } = rangeOn(t, bandRange, distanceFrom(bandRange), multi);
+        if (mod) extraMods.push(mod);
+        data.fx = [...(data.fx ?? []).filter(x => x !== id), ...(mod && on ? [id] : [])];
       }
     }
     if (heldEnd !== "disrupt") {
@@ -1638,8 +1655,7 @@ export async function useAction(actor, item, opts = {}) {
     }
   }
   if (["never", "disrupt"].includes(heldEnd)) {
-    try { if (areaOutcome?.region) await (await import("./areafx.mjs")).endZoneRegion(areaOutcome.region); } catch (e) { console.warn("twod12 | the Area of a disrupted Action", e); }
-    try { if (areaOutcome?.earlier?.length) await (await import("./areafx.mjs")).putZonesBack(areaOutcome.earlier); } catch (e) { console.warn("twod12 | the earlier Zone of a disrupted Action", e); }
+    await takeAreaBack();
     // what waited for this use ends with it (Veiled Cast's Effect): it was used
     try { await expireOnUse(actor, rollTraits(rollUse, src, actionSlugOf(item)), new Set(), { rolled: false, targetUuids: (aimed ?? []).map(t => t.actor?.uuid).filter(Boolean), use: true, item, version, paid: apCost, overcast: wasOvercast }); } catch (e) { console.warn("twod12 | what ends with a disrupted Action", e); }
     return heldEnd === "never" ? endDisrupted(`${esc(actor.name)} went Down first.`, `${esc(item.name)} doesn't happen`) : endDisrupted(endWhy || "A Reaction stopped it.");
@@ -1718,7 +1734,7 @@ export async function useAction(actor, item, opts = {}) {
         sources: [...fxm.sources, ...situational(manB + ownB, manN + ownN), ...stateSrc(fxm, rdOwn(p.actorUuid), { fav: globalFavored || (pt ? !!pt.favored : p.favored) || fxm.favored, doom: globalDoomed || (pt ? !!pt.doomed : p.doomed) || fxm.doomed })],
         manualBoons: manB + ownB,
         manualBanes: manN + ownN,
-        tierCap: reachUp ? 2 : 0
+        tierCap
       };
     });
     multiRoll = await performMultiCheck(specs);
@@ -1740,7 +1756,7 @@ export async function useAction(actor, item, opts = {}) {
       sources: [...fxm.sources, ...situational(manB, manN), ...stateSrc(fxm, (data.rd?.creatures ?? [])[0] ?? null, { fav: data.favored === "on" || data.reloadshot === "on" || fxm.favored, doom: data.doomed === "on" || fxm.doomed })],
       manualBoons: manB,
       manualBanes: manN,
-      tierCap: reachUp ? 2 : 0
+      tierCap
     });
   // For testing: a Tier picked in the dialog replaces the result of the roll.
   const forcedTier = Number(data.forceTier) || 0;
@@ -1748,7 +1764,7 @@ export async function useAction(actor, item, opts = {}) {
   const ft = forcedTier === 4 ? 3 : forcedTier, fcrit = forcedTier === 4;
   if (chk && ft >= 1 && ft <= 3) { chk.base = ft; chk.tier = ft; chk.doubles = fcrit; chk.crit = fcrit; chk.forced = true; }
   if (mres && ft >= 1 && ft <= 3) for (const r of mres) { r.chk.base = ft; r.chk.tier = ft; r.chk.doubles = fcrit; r.chk.crit = fcrit; r.chk.forced = true; }
-  if (reachUp && ft === 3) for (const k of [chk, ...(mres ?? []).map(r => r.chk)].filter(Boolean)) Object.assign(k, capTier(k, 2));   // v0.1.42: a forced one too
+  if (tierCap && ft > tierCap) for (const k of [chk, ...(mres ?? []).map(r => r.chk)].filter(Boolean)) Object.assign(k, capTier(k, tierCap));   // v0.1.42: a forced one too
   // The shield shows the Defense it rolled against: "AD 13", "WD 12" (v0.0.164) or a Vs. Attribute in two letters, "Bo 14" (Bo, Mi, Ap, In; v0.0.165);
   // "DC" when there is no target or the DC was typed in the dialog.
   const VS2 = { body: "Bo", mind: "Mi", appeal: "Ap", instinct: "In" };
@@ -1910,7 +1926,7 @@ export async function useAction(actor, item, opts = {}) {
     const lowOn = (multi ? perT : [{ uuid: targetToken?.document?.uuid ?? "", dcInfo }]).filter(p => p.dcInfo?.lowest).map(p => p.uuid);   // v0.0.976: a retarget keeps the lowest Defense on the creature it was for
     ccRoll = { dice: { d: dice.d.map(x => ({ faces: x.faces, total: x.total ?? CC.dieValue(x.faces), first: x.first ?? x.faces[0] })), boonFaces: dice.boonFaces ?? [], baneFaces: dice.baneFaces ?? [] },
       mod, adj: Number(data.mod) || 0, adjLabel: adjLabelOf(data), manualBoons: manB, manualBanes: manN, favored: data.favored === "on" || data.reloadshot === "on", doomed: data.doomed === "on",
-      general: resolveModifiers(actor, (data.fx ?? []).filter(id => CC_GENERAL(String(id))), extraMods).sources, attrKey, srcKind: src.kind, forced: forcedTier || 0, ...(reachUp ? { tierCap: 2 } : {}), chip: src.chip, ...(src.vsKey ? { vsKey: src.vsKey } : {}), ...(src.against ? { against: src.against } : {}), ...(lowOn.length ? { lowest: lowOn } : {}) };
+      general: resolveModifiers(actor, (data.fx ?? []).filter(id => CC_GENERAL(String(id))), extraMods).sources, attrKey, srcKind: src.kind, forced: forcedTier || 0, ...(tierCap ? { tierCap } : {}), chip: src.chip, ...(src.vsKey ? { vsKey: src.vsKey } : {}), ...(src.against ? { against: src.against } : {}), ...(lowOn.length ? { lowest: lowOn } : {}) };
   }
   // v0.0.294 (chat cards addendum, brief section 13): an Action that makes no roll gets the new card too: no category line, no Effects box,
   // the Trigger under the meta lines, the granted Action's row, the numbered steps of its chain, the Flavor at the foot

@@ -18,15 +18,15 @@ import { spendCant, priceTail } from "./price.mjs";
 import { versionCardLines } from "./cardlines.mjs";   // Pack CARD-ONE step 3
 import { scopeOfId } from "./rolldlg.mjs";   // P1b: the scope of a modifier id
 import { mapGate, inEncounter, escalationOf } from "./escalation.mjs";   // v0.0.854: the target's side, for the willing chip
-import { actorMagicRanks, formatSpellRanks, isSpellAction, overcastOfAction, parseSpellRanksFull, spellEligibility, stretchMarks, classMagicPlan } from "./magic.mjs";
+import { givesOn, actorMagicRanks, formatSpellRanks, isSpellAction, overcastOfAction, parseSpellRanksFull, spellEligibility, stretchMarks, classMagicPlan } from "./magic.mjs";
 import { plainEnrichers } from "./sheetmodel.mjs";
 import { stretchCap } from "./roundrules.mjs";
 import { overcastRanks, itemIdMarks, stretchesAsked } from "./rulequery.mjs";   // v0.0.939
-/** v0.0.945 (Lucas: Blood Bloom's stretch showed "@Condition[bleed"): a spell's Overcast with each text's buttons drawn (html), and what it gives its Tiers drawn (givesHtml). */
+/** v0.0.945 (Lucas: Blood Bloom's stretch showed "@Condition[bleed"): a spell's Overcast with each text's buttons drawn (html), and what it gives each of its Tiers drawn (givesHtml: { tier: html }). */
 async function drawnOvercast(item) {
   const ov = overcastOfAction(item), TE = foundry.applications?.ux?.TextEditor?.implementation;
   const draw = async t => { try { return highlightText(await TE.enrichHTML(t, { relativeTo: item })); } catch (e) { return esc(plainEnrichers(t)); } };
-  return { ...ov, path: await Promise.all(ov.path.map(async p => ({ ...p, html: await draw(p.text), givesHtml: p.gives ? await draw(p.gives) : "" }))) };
+  return { ...ov, path: await Promise.all(ov.path.map(async p => ({ ...p, html: await draw(p.text), givesHtml: p.gives ? Object.fromEntries(await Promise.all((p.tiers ?? []).map(async n => [n, await draw(givesOn(p.gives, n))]))) : {} }))) };
 }
 /** Pure but for the map's side (v0.0.854): the "Willing target (Favored)" chip of each target that is the roller, its ally, or Unconscious. */
 export function willingChips(actor, creatures, c = {}) {

@@ -293,7 +293,7 @@
   background: var(--ui-bg);
   border: 1px solid var(--ui-border);
   border-radius: var(--ui-radius-sm);
-  overflow: hidden;
+  overflow: var(--look-hud-pool-clip);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -301,6 +301,7 @@
   font-size: 10px;
   font-weight: 700;
 }
+.twod12-hud :is(.hb-bar.v, .hb-bar.r) { margin-left: var(--look-hud-pool-out); }   /* v0.1.48: Classic's heart and brain stand beside the bar, as on the sheet */
 .twod12-hud .hb-bar > i {
   position: absolute;
   inset: 0 auto 0 0;

@@ -5,6 +5,7 @@
 //   - paying: each instance goes down to what is left; at 0 it ends. Never by half: too little refuses the use.
 import { flagOf, effectValue, shortName, effectRules } from "./rulequery.mjs";
 import { slugOf } from "./facts.mjs";
+import { TOP_CIRCLE } from "./magic.mjs";
 
 const whole = n => Math.max(0, Math.trunc(Number(n)) || 0);
 /** Pure: a Version's price in an Effect: { uuid, name, amount }, or null. */
@@ -48,7 +49,6 @@ export function spendCant(actor, v) {
 export const spendMatters = (actor, v) => spentFrom(actor, spendOf(v)).some(e => effectRules(e).length > 0);
 /** Pure: the numbers X can be: from the least written to the most its user can pay; the least alone when they can't pay it (the use is refused after).
  *  surgeLeft: their Surge after the least is paid; null: theirs isn't counted (an NPC without spells): up to the highest Circle. */
-const TOP_CIRCLE = 6;
 export function xChoices(v, { surgeLeft = 0, held = 0 } = {}) {
   const what = xOf(v), least = what === "surge" ? whole(v.surge) : what ? spendOf(v).amount : 0;
   const most = what === "surge" ? (surgeLeft === null ? TOP_CIRCLE : least + surgeLeft) : held;
