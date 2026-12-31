@@ -161,7 +161,7 @@ A Skill Talent changes what a Check can do outside a fight; the GM rules the out
 | Cheap Distraction | Gold | |
 | Take the Opening | Gold | (v0.0.683: offered when an ally's [Strike] makes a creature you threaten Bloodied or Strained, this blow and not before; its 1 Boon on the roll) |
 | Heckle | Gold | v0.0.687: 2R. v0.0.684 (E7): offered as an Interrupt when an enemy within 5 squares that can hear you would use a Round or Encounter Action (held before its roll); you pick one of its targets: the Action is Doomed against it (Heckle (Doomed)), and Riled 1. Riled counts from the creature's next roll (the held Action's Modifier is already set) |
-| Swing and a Miss (Feature, level 2) | Silver | v0.1.68: the damage, [R] 1dE Ps to the creature that missed (`foundry-backlog.md`, ESCALATION ON THE CARDS) |
+| Swing and a Miss (Feature, level 2) | Gold | v0.1.70: the raise, then [R] 1dE Ps to the enemy that missed |
 
 ## Party 1's draft classes (v0.0.862; `tools/party1-playtest.mjs`, `book/playtests/playtest-drafts/party-1.md`; what waits: `foundry/party1-auto-plan.md`)
 | Card | Rating | What is by hand |

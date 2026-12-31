@@ -16,7 +16,7 @@ console.log("--- 1. a moment and what it does (M7): each pair nothing runs, and 
 isn("turnEnd gives an Effect", at("turnEnd", "givesEffect", { ...fx, ...own }));
 isn("turnStart deals damage", at("turnStart", "damage", { dice: "1d6", pool: "B", ...own }));
 const EXTRA = { givesEffect: { ...fx }, damage: { dice: "1d6", pool: "B" }, postsMessage: { message: { text: "Up" } }, raisesEscalation: {}, copiesApplied: {}, offersAction: { action: { name: "Leap" } } };
-const WHEN = { "stateChange postsMessage": marked, effectGain: { when: ["target:is:origin", "applied:condition:prone"] }, encounterStart: {}, stateChange: { when: ["target:becomes:down"] }, "actionRoll raisesEscalation": { when: ["user:enemy"] } };
+const WHEN = { "stateChange postsMessage": marked, effectGain: { when: ["target:is:origin", "applied:condition:prone"] }, encounterStart: {}, stateChange: { when: ["target:becomes:down"] }, "actionRoll raisesEscalation": { when: ["user:enemy"] }, "actionRoll damage": { when: ["user:enemy", "target:is:self"] } };
 for (const [m, list] of Object.entries(R.MOMENT_PAIRS)) for (const d of list) ok(`${m}, ${d}`, at(m, d, { ...EXTRA[d], ...(WHEN[`${m} ${d}`] ?? WHEN[m] ?? own) }));
 
 console.log("--- 2. a grant has no moment (v0.1.8: \"atMoment\" gives, offers and posts)");

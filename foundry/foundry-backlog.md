@@ -8,9 +8,9 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 
 ## ESCALATION ON THE CARDS (2026-12-31, `pack-level2-review`; the log: `book/rules-backlog.md`)
 
-- [ ] **Swing and a Miss' damage** ([R] 1dE Ps to the creature that missed) is by hand. Needs an Effects extension, proposed to Lucas first: `damage` at the moment `actionRoll`, dealt to the Action's user, and dE read in a rule's dice.
-- [ ] **Follow-Through still adds 3; the book says 1 + [E].** No rule's dice can read Escalation. Needs one name more in `formula.mjs REFERENCES` (`@self.escalation`), proposed to Lucas first. Then the card, its line and its Effect change (`tools/party1-playtest.mjs`).
-- [ ] **[E] typed in a damage text** isn't read (nor is it on any Action today): the same extension.
+- [x] **(v0.1.70: `atMoment` damage at `actionRoll`, `givesTo: "user"`, `1dE` in a rule's dice; `automation.mjs answerRoll`; n1059)** **Swing and a Miss' damage** ([R] 1dE Ps to the enemy that missed) by itself, after the Escalation's raise. A new target chosen on the attack's card takes neither back.
+- [x] **(v0.1.70: `@self.escalation`)** **Follow-Through** adds 1 + the Escalation.
+- [ ] **[E] typed in a damage text** isn't read: no Action has one today. A rule writes `@self.escalation`.
 - [x] **(v0.1.68)** The Overcast limit is gone (`stretchCap`), Counter's reach included: the Surge left after the spell's cost.
 
 ## FOUNDRY'S OWN INTERFACE (2026-12-31, `pack-core-theme`; how: `twod12/styles/STYLE-MAP.md` section 8)

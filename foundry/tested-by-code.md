@@ -9,6 +9,14 @@ real Foundry (a size, a drag, a sound, a second screen): `live-tests/` does it t
 
 ## Tested by code
 
+### n1059-roll-answered · v0.1.70 · Swing and a Miss deals its damage; Follow-Through reads the Escalation
+Do: Give **Tobin (level 1)** Swing and a Miss. Have an **Orc Warrior** hit him with a Basic Attack's Tier 1, twice.
+Expect: On the first, Tobin's Escalation goes up by 1, then a damage card rolls [R] 1dE Ps on the orc with the new Escalation. On the second, nothing.
+Do: The same with Tobin at Escalation 6.
+Expect: The orc still takes 1d12, once in the fight.
+Do: Trip an orc with **Thaugrim (level 1)**, then hit it with a Basic Attack's Tier 2 at Escalation 3.
+Expect: The damage has 4 more from Follow-Through.
+
 ### n1058-tier-effects · v0.1.65 · Effects given by a Tier, as links
 Do: In a fight, cast Brittle Frost, Hollow Siphon, Borrowed Pace and Crooked Step with Tirza, and Anoint in Ash with an Ash Acolyte, on an Orc Warrior.
 Expect: On a Tier 1 the orc gains each spell's Effect once, for 2 rounds (Anoint in Ash: EoT). Borrowed Pace also gives Tirza her own. On a Tier 3 only Crooked Step gives one, the Stumble.
@@ -834,7 +842,7 @@ Setup: Import a new **Thaugrim (level 1)**, in combat with an **Orc Warrior** an
 Do: Trip the orc and get a Tier 2 or 3.
 Expect: Thaugrim gets Follow-Through (Boon) by himself, against the orc.
 Do: Use Basic Attack on the orc.
-Expect: Follow-Through gives 1 Boon (Prone gives its own), and 3 more damage on a Tier 2 or 3. The Effect goes when his next Action starts or his turn ends, and the next window doesn't show it.
+Expect: Follow-Through gives 1 Boon (Prone gives its own), and 1 + his Escalation more damage on a Tier 2 or 3. The Effect goes when his next Action starts or his turn ends, and the next window doesn't show it.
 Do: Trip the orc again, but hit the goblin.
 Expect: There is no Boon from it, and the Effect ends in the same way.
 Rev: 3
@@ -968,7 +976,7 @@ Expect: It ends when it would have ended with Tirza standing.
 Do: Put Cinder Mantle on a creature from two casters, with Power 1 and Power 4, in both orders.
 Expect: Resist Fire 6 each time, from the higher Power.
 Do: Thaugrim has Follow-Through about one orc and hits both with one Action, both on Tier 2.
-Expect: Its 3 more damage is on that orc's damage alone.
+Expect: Its 1 + Escalation more damage is on that orc's damage alone.
 
 ### n1010-ogre-line · v0.1.6 · A Large creature picks where its Line starts
 Setup: The **Ogre Chieftain**, with **Tobin (level 1)** beside its upper row and **Sylwen (level 1)** 3 squares away in its lower row.
@@ -1787,7 +1795,7 @@ Expect: Riled appears on it only after the Save's dice have landed.
 ### fx10-players · v0.1.3 · What a player's screen asks the GM's to do
 Setup: Drop **Swing and a Miss** (Features compendium) on an **Orc Warrior** and switch its Escalation on in its sheet. Drop **Cinder Stride** on **Kaela (level 1)**. One player has **Thaugrim (level 1)**, another has Kaela.
 Do: Attack the orc with Thaugrim, from the player's screen, until a Tier 1.
-Expect: The orc's Escalation goes up by 1, once in the fight.
+Expect: The orc's Escalation goes up by 1, once in the fight, and Thaugrim takes [R] 1dE Ps.
 Do: Use Cinder Stride from the other player's screen.
 Expect: The Trail is on the map for everyone.
 

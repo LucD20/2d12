@@ -48,7 +48,7 @@ A counter is an Effect with a value. Under **Advanced**, switch on **It has a va
 The kind **At a moment** waits for something to happen, then does one thing. Choose the moment, then what it **does**. The choices change with the moment: after an Action it can give an Effect or deal damage, at the start of a turn it can offer an Action.
 
 - **Whose moment?** The line "from their own Action" keeps the rule to what the creature itself does. Leave it there.
-- **The target gains it** gives the Effect to the target. Without it, the creature with the rule gains it.
+- **The other creature gets it** gives the Effect to the target. Without it, the creature with the rule gains it.
 - **Sets or raises its value** makes a counter go up. **Set to** gives that value; **Raised by** adds to what it has.
 - **Once a turn or an encounter** limits it.
 

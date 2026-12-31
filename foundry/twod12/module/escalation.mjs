@@ -9,7 +9,7 @@
 //   the encounter ends), -1 when a PC goes Down, -1 at each Sleep (once a night, whoever sleeps), 0 on a retreat and after a Rest; the GM can set it.
 import { escalationAuto } from "./autolevel.mjs";   // v0.1.54
 import { TWOD12 } from "./config.mjs";
-import { escalationStartAt, escalationRaisedTo, momentumAfter, momentumValue, MOMENTUM_MAX, surgeStart, surgeAfterRound, surgeOnRaise, surgeOutside, NPC_SURGE_START } from "./roundrules.mjs";
+import { escalationOf, escalationStartAt, escalationRaisedTo, momentumAfter, momentumValue, MOMENTUM_MAX, surgeStart, surgeAfterRound, surgeOnRaise, surgeOutside, NPC_SURGE_START } from "./roundrules.mjs";
 const hasSpell = i => { const t = i?.type === "action" ? i.system?.traits : null; return !!(t?.has?.("spell") || (Array.isArray(t) && t.includes("spell"))); };
 /** v0.0.604: does this creature have Surge (the book, Chapter 10)? Every PC; v0.0.937: an NPC with a [Spell] Action. */
 export const hasSurge = actor => actor?.type === "character" || (actor?.type === "npc" && [...(actor.items ?? [])].some(hasSpell));
@@ -24,7 +24,7 @@ const F = "twod12";
 export const ESC_MAX = TWOD12.escalation.max, ESC_MIN = TWOD12.escalation.min;
 
 /** A creature's Escalation (null: it has none, as NPCs). */
-export const escalationOf = actor => (actor?.type === "character" || (actor?.type === "npc" && actor.system?.useEscalation) ? Math.max(0, Math.min(ESC_MAX, Number(actor.system?.escalation) || 0)) : null);   // NPCs: only with Escalation switched on
+export { escalationOf };   // v0.1.70: roundrules.mjs has it, so a formula can read it (formula.mjs)
 
 /** Is this applied effect off because its owner's Escalation is under the effect's minimum (or it is disabled)? */
 // v0.0.314 (pack AU): a rule with "While they see the origin" (its gate's `sees`: Frightened) is off while its creature doesn't see the effect's
@@ -192,8 +192,7 @@ export async function raiseEscalation(actor, why = "gm", { combat = globalThis.g
   const once = why === "crit" || why === "hook" || why === "bloodied" || why === "strained";
   if (once && escUsed(actor, why, combat)) return null;   // already this encounter
   if (now >= ESC_MAX) return null;   // does nothing and isn't used up
-  // v0.1.3 (R16): a player's roll against a creature whose own rule answers it: the GM writes it (damage.mjs), as markOnce
-  if (actor.isOwner === false) { globalThis.game?.socket?.emit("system.twod12", { type: "raiseEscalation", actorUuid: actor.uuid, why, label }); return null; }
+  if (actor.isOwner === false) return null;   // a player's roll against a creature whose own rule answers it: the GM does it (automation.mjs answerRoll)
   const to = raised(now, 1);
   const upd = { "system.escalation": to };
   if (actor.type === "character") {   // an NPC caster's Surge has no Escalation behind it

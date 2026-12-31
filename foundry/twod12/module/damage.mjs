@@ -244,7 +244,11 @@ export function registerSocket() {
     if (data?.type === "applyCondition") { const a = await fromUuid(data.actorUuid); if (a) await applyCondition(data.cond, [a], data.dur, data.origin); return; }
     if (data?.type === "markSpent") { const a = await fromUuid(data.actorUuid); const act = a?.documentName === "Actor" ? a : a?.actor; if (act) await (await import("./automation.mjs")).markSpent(act, data.keys); return; }   // v0.0.323
     if (data?.type === "writeOnce") { const a = await fromUuid(data.actorUuid); const act = a?.documentName === "Actor" ? a : a?.actor; if (act) await (await import("./once.mjs")).writeOnce(act, data.entries); return; }   // v0.0.186
-    if (data?.type === "raiseEscalation") { const a = await fromUuid(data.actorUuid), act = a?.documentName === "Actor" ? a : a?.actor; if (act && data.why === "hook") await (await import("./escalation.mjs")).raiseEscalation(act, "hook", { label: String(data.label ?? "") }); return; }   // v0.1.3: only a roll's own (actions.mjs), once an encounter: a typed message can't raise it at will
+    if (data?.type === "answerRoll") {   // v0.1.70: a player's roll against a creature whose own rule answers it (Swing and a Miss)
+      const of = async uuid => { const d = await fromUuid(uuid); return d?.documentName === "Actor" ? d : d?.actor ?? null; }, act = await of(data.actorUuid), user = await of(data.userUuid);
+      if (act && user && game.combat?.started) await (await import("./automation.mjs")).answerNow(act, user, { label: String(data.label ?? ""), keys: Array.isArray(data.keys) ? data.keys : [] });
+      return;
+    }
     if (data?.type === "applyGuard") {
       const a = await fromUuid(data.actorUuid);
       if (a) {

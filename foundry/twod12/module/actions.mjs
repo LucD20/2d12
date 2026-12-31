@@ -9,8 +9,8 @@ import { actorMagicRanks, areaStretches, heightenedRanks, heightenLabel, isHeigh
 import { plainEnrichers } from "./sheetmodel.mjs";
 import { climbDoom } from "./move.mjs";
 import { setQuarry, markWords, markedWord, clearMarkNudge } from "./mark.mjs";
-import { ignoredBy, rangeBanesLeft, coverLoweredOn, markOnce, markSpent, coverIgnored, adjustCover, onceTargets, onceBlocked, againAllowed, stateMet, momentRules } from "./automation.mjs";
-import { onceOk, stampOnce, writeOnce, onceNow, onceUsed, onceOf } from "./once.mjs";   // v0.1.8
+import { ignoredBy, rangeBanesLeft, coverLoweredOn, markOnce, markSpent, coverIgnored, adjustCover, onceTargets, onceBlocked, againAllowed, stateMet } from "./automation.mjs";
+import { writeOnce, onceNow, onceUsed, onceOf } from "./once.mjs";   // v0.1.8
 import { splitModes, splitView, SPLIT_LABEL, artModes, modeView, noAreaView, changedView, changeChoice, distanceNums, viaView, noModView, noModVersion, heightenView } from "./split.mjs";
 import { ruledDice, isProfaneFor, isJudgedBy } from "./judge.mjs";   // v0.0.409 (pack F2): Smite's dice, Profane
 import { rollAgainstW, eotWord } from "./fxrules.mjs";   // v0.0.939
@@ -46,16 +46,6 @@ import { tierProbs, topStep, bbCount } from "./calc.mjs";
 import { ENGAGED_RANGED_DOOMED, ENGAGED_RANGED_BANES, THROWN_LESS, escalationDie, atWillRepeat, surgeSpend } from "./roundrules.mjs";
 import { bloodOnUse, bloodSpend, bloodPreview, bloodStacks, releaseDice, heatDice, bloodTiers, tierSubtype } from "./blood.mjs";   // v0.0.604 (the Sorcerer: Fire Bloodline): Fireblood stacks, Stoke, Heartfire's heat dice   // v0.0.407: the Doomed shot while Engaged; v0.0.510: escalationDie (Steady Draw's dE)
 import { turnAt } from "./places.mjs";   // v0.1.21: the turn, whatever its index in the order now
-/**
- * Pure (v0.0.703): the `atMoment` rules of the target that raise the Escalation at this roll, not yet used this combat. v0.0.771 (stage 7b): the
- * moment actionRoll, each rule's `when` over the roll's facts (Swing and a Miss: an enemy's [Strike] gets a Tier 1 against it). roll: { user (the
- * Action's user), side, distance (the user seen from the target: states.mjs seenBy), tier, crit, use (the Action: rulequery.mjs useFactsOf's) }.
- */
-export function escalationAtRoll(targetActor, combat, { user = null, side = null, distance = null, tier = 0, crit, use = {} } = {}) {
-  if (!targetActor) return [];
-  const mf = momentFacts("actionRoll", { self: targetActor, user: user ? { actor: user, side, distance } : null, targets: [{ actor: targetActor, tier: Number(tier) || null, crit }], action: use, weapon: use.weapon });
-  return momentRules(targetActor, "actionRoll", "raisesEscalation", mf).map(x => ({ ...x, key: `missEsc:${x.effect?.id ?? x.rule?.id ?? "hook"}` })).filter(x => onceOk(x.rule, targetActor, x.key, { combat }));
-}
 import { weaponDiceFormula, weaponDieOnlyFormula, bookRoll, diceOfRoll, empoweredNow, markEmpoweredUsed, empoweredComponent, chooseEmpowered } from "./explode.mjs";   // v0.0.407: exploding dice, the Empowered die; core rework batch 3: [D]
 import { areaWords } from "./linearea.mjs";
 import { squaresBetween, rangeBand } from "./distance.mjs";
@@ -64,7 +54,7 @@ import { coverBetween, coverWhy } from "./cover.mjs";
 import { whoKnows } from "./spellknow.mjs";   // v0.0.979: who knows the spell (the GM's fold on its card)
 import { reactionsOffWhy, useBlockedWhy } from "./condrules.mjs";   // v0.0.314 (pack AU): Staggered
 import { seenBy } from "./states.mjs";
-import { hasCore, overcastRanks, rulesOfType, shortName, useFactsOf, ruleHolds, momentFacts, itemIdMarks, weaponMarks, asksSave, fxNow, fxGift } from "./rulequery.mjs";
+import { hasCore, overcastRanks, rulesOfType, shortName, useFactsOf, ruleHolds, itemIdMarks, weaponMarks, asksSave, fxNow, fxGift } from "./rulequery.mjs";
 import { consumeGrant, attachGrantCard, withGrantLine } from "./freeuse.mjs";
 import { zoneOf, withOvercast } from "./zone.mjs";   // v0.0.261 (Consecrated Ground): the zone a Version's effects describe goes on the placed area
 import { updateOdds, applyTalentMods, tierLines, liveAvg } from "./preview.mjs";
@@ -2110,22 +2100,6 @@ export async function useAction(actor, item, opts = {}) {
       }
     }
   });
-  // v0.0.703: a creature's own rules that raise its Escalation when an Action rolls against it (the Scoundrel's Swing and a Miss: an enemy's [Strike] gets
-  // a Tier 1). v0.1.3 (R16): any Action's roll, each target with its own Tier; only a [Strike]'s Tier 1 was asked
-  if (rollsAtOthers && !saveAct && !version.noTiers && (mres || chk) && game.combat?.started) {
-    try {
-      const { raiseEscalation } = await import("./escalation.mjs");
-      for (const t of mres ? mres.map(r => ({ uuid: r.uuid, chk: r.chk })) : targets.map(t => ({ uuid: t.uuid, chk }))) {
-        const doc = await fromUuid(t.uuid).catch(() => null), tActor = doc?.documentName === "Actor" ? doc : doc?.actor;
-        if (!tActor || tActor.uuid === actor.uuid) continue;
-        for (const h of escalationAtRoll(tActor, game.combat, { user: actor, ...(seenBy(tActor, actor) ?? {}), tier: t.chk?.tier, crit: !!t.chk?.crit, use: { item, ...used } })) {
-          const kept = {}; stampOnce(h.rule, tActor, kept, h.key);
-          await writeOnce(tActor, kept);
-          await raiseEscalation(tActor, "hook", { combat: game.combat, label: `${tActor.name}: ${h.effect?.name ?? "a roll against it"}` });
-        }
-      }
-    } catch (e) { console.warn("twod12 | Escalation at a roll", e); }
-  }
   // v0.1.35 (Battle Rhythm): and the roller's own rules, at its own roll, each target with its own Tier
   if (rollsAtOthers && !saveAct && !version.noTiers && (mres || chk) && game.combat?.started) {
     try {
@@ -2512,6 +2486,19 @@ export async function useAction(actor, item, opts = {}) {
   // v0.0.748 (Lucas: Release "automatically", "Regrip isnt automated"): what the creature lets go of or how it regrips is asked at once
   if (basicKey === "release" || basicKey === "regrip") { try { await (await import("./inline.mjs")).runHandAction(basicKey, { message: cmsg }); } catch (e) { console.warn("twod12 | Release / Regrip", e); } }
   opts.onUsed?.({ targets });
+  // v0.0.703: the rules of a creature an Action rolls against, for that roll (Swing and a Miss: an enemy's [Strike] gets a Tier 1): its Escalation, then
+  // its damage (v0.1.70). v0.1.3 (R16): any Action's roll, each target with its own Tier; only a [Strike]'s Tier 1 was asked.
+  // After the Encounter Log has the Action (above), so its damage comes under it
+  if (rollsAtOthers && !saveAct && !version.noTiers && (mres || chk) && game.combat?.started) {
+    try {
+      const { answerRoll } = await import("./automation.mjs");
+      for (const t of mres ? mres.map(r => ({ uuid: r.uuid, chk: r.chk })) : targets.map(t => ({ uuid: t.uuid, chk }))) {
+        const doc = await fromUuid(t.uuid).catch(() => null), tActor = doc?.documentName === "Actor" ? doc : doc?.actor;
+        if (!tActor || tActor.uuid === actor.uuid) continue;
+        await answerRoll(tActor, actor, { ...(seenBy(tActor, actor) ?? {}), tier: t.chk?.tier, crit: !!t.chk?.crit, use: { item, ...used } });
+      }
+    } catch (e) { console.warn("twod12 | a roll's answer", e); }
+  }
   // v0.0.788 (Heat Shimmer): the actionUse moment's damage, once the Action's card is out (automation.mjs applyAfterActionDamage)
   try { await (await import("./automation.mjs")).applyAfterActionDamage(actor, item, apCost, used); } catch (e) { console.warn("twod12 | damage after an Action", e); }
   if (blood?.spend) { try { await bloodSpend(actor, blood); } catch (e) { console.warn("twod12 | blood release", e); } }   // v0.0.938 (book, Stoke): the stacks go once the Action resolves

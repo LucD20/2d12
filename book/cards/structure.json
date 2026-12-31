@@ -7358,7 +7358,7 @@
   "body": [
    {
     "label": "Passive",
-    "text": "Once an encounter, when a creature's [Strike] Action gets a Tier 1 against you, your Escalation increases by 1, and that creature takes [R] 1dE Ps."
+    "text": "Once an encounter, when an enemy's [Strike] Action gets a Tier 1 against you, your Escalation increases by 1, and that enemy takes [R] 1dE Ps. If your Escalation is already 6, it still takes the damage."
    }
   ],
   "blocks": [],
