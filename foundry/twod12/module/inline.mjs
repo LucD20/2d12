@@ -1463,7 +1463,7 @@ export async function runTierMove(text, ctx = {}) {
   return true;
 }
 export async function applyConditionChip(chip, ctx = {}) {
-  if (!ctx.zone && !conditionsAuto()) {   // v0.1.52 (zone: an area's own, given with the square)
+  if (ctx.zone === undefined ? !conditionsAuto() : !ctx.zone) {   // v0.1.52 (zone: an area's own: true when it is given with the square, by "Auras and Zones")
     const h = String(chip).match(/^@(Condition|Effect|Boon)\[([^\]]*)\]/);
     if (h) { const cfg = parseInline(h[1], h[2]); return holdChip(h[1], h[2], { ...ctx, message: ctx.held ?? ctx.message ?? null }, cfg); }
   }

@@ -16,7 +16,7 @@ import { endUpdate, endMoveState } from "./movestate.mjs";   // v0.0.831: how a 
 import { payReaction } from "./sheetmodel.mjs";
 import { rulesOfType, effectRules, numberOf } from "./rulequery.mjs";
 import { trace } from "./trace.mjs";
-import { apAuto } from "./autolevel.mjs";   // v0.1.50: AP paid by hand
+import { apAuto, turnsAuto } from "./autolevel.mjs";   // v0.1.50: AP paid by hand
 import { placeOf, slotOf, turnAt, sideOfPlace, layOut, justBefore, placeByRoll } from "./places.mjs";   // v0.1.21: the places in the turn order
 const F = "twod12";
 const warn = m => ui.notifications.warn(m);
@@ -497,7 +497,7 @@ async function startTurn(combat) {
     try { const { postMessages } = await import("./automation.mjs"); await postMessages(c.actor, "turn"); } catch (e) { console.warn("twod12 | turn messages", e); }
     import("./moment.mjs").then(M => M.startTurnMoment(c.actor)).catch(e => console.warn("twod12 | starts its turn", e));   // v0.1.8 (book, Chapter 2, What a Reaction Responds To): nothing waits on it
     // v0.0.261 (Consecrated Ground): the heals of the Zones it stands in
-    try { const { healAtTurnStart } = await import("./areafx.mjs"); await healAtTurnStart(c); } catch (e) { console.warn("twod12 | area heals", e); }   // v0.0.327 (PACK ZONE): Zones and Auras, each row's Who
+    try { const { healAtTurnStart } = await import("./areafx.mjs"); if (turnsAuto()) await healAtTurnStart(c); else await (await import("./byhand.mjs")).holdHeals(c); } catch (e) { console.warn("twod12 | area heals", e); }   // v0.0.327 (PACK ZONE): Zones and Auras, each row's Who
   }
   await takeSnapshot(combat);
 }

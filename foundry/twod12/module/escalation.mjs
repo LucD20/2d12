@@ -7,6 +7,7 @@
 //   becomes Bloodied and when it becomes Strained, once each; no Critical hook; its ladder's three steps at 2, 4 and 6).
 // Momentum (v0.0.407; book, Chapter 2, Momentum): the party's number from 0 to 4, a world setting: +1 for each encounter overcome (the GM says so when
 //   the encounter ends), -1 when a PC goes Down, -1 at each Sleep (once a night, whoever sleeps), 0 on a retreat and after a Rest; the GM can set it.
+import { escalationAuto } from "./autolevel.mjs";   // v0.1.54
 import { TWOD12 } from "./config.mjs";
 import { escalationStartAt, escalationRaisedTo, momentumAfter, momentumValue, MOMENTUM_MAX, surgeStart, surgeAfterRound, surgeOnRaise, surgeOutside, NPC_SURGE_START } from "./roundrules.mjs";
 const hasSpell = i => { const t = i?.type === "action" ? i.system?.traits : null; return !!(t?.has?.("spell") || (Array.isArray(t) && t.includes("spell"))); };
@@ -149,6 +150,11 @@ export async function gainForRound(combat) {
   if (!game.user.isActiveGM || !combat?.started || (combat.round ?? 0) < 2) return;
   if ((combat.getFlag?.(F, "escRound") ?? 0) >= combat.round) return;
   await combat.setFlag?.(F, "escRound", combat.round);
+  if (!escalationAuto()) return (await import("./byhand.mjs")).holdRound(combat);   // v0.1.54: a line asks, and its click raises it (raiseForRound)
+  await raiseForRound(combat);
+}
+/** Everyone with Escalation gains the round's 1. */
+export async function raiseForRound(combat) {
   for (const c of combat.combatants ?? []) {
     const a = c.actor;
     if (!a || a.statuses?.has?.("unconscious") || c.defeated) continue;

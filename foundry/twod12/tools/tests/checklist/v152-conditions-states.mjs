@@ -47,7 +47,7 @@ for (const a of [ave, K.actor("Kaela (level 1)"), K.actor("Durgan (level 1)"), K
 const [ua, ui_, uv, ufx] = seen.find(x => x[0] === ave) ?? seen[0];
 if (!ua.token) { K.place(ua, 9, 9); await game.combat.createEmbeddedDocuments?.("Combatant", [{ actorId: ua.id, tokenId: ua.token.id }]); }
 aim(ua, orc); const r1 = await use(K, ua, ui_, { opts: { quickAp: uv.ap } }), card = r1.msgs.find(x => jobs(x).length);
-check("an Action with no roll: its Effect waits, for its user", !names(ua).includes(ufx.name) && jobs(card).some(j => j.includes(ufx.name) && j.startsWith(ua.name)), [ui_.name, ufx.name, names(ua), r1.msgs.map(jobs)]);
+check("an Action with no roll: its Effect waits, for its user", !names(ua).includes(ufx.name) && jobs(card).some(j => j.includes(ufx.name) && j.startsWith(ua.name.split(" ")[0])), [ui_.name, ufx.name, names(ua), r1.msgs.map(jobs)]);
 if (card) await BH.giveJob(card, BH.jobsOf(card).find(j => j.name.includes(ufx.name)).id);
 check("and a click gives it", names(ua).includes(ufx.name), names(ua));
 // ---- a rule's Effect

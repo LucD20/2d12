@@ -2,6 +2,7 @@
 // pickwindow.mjs), never a DialogV2. It keeps the state, redraws from rolldlg.mjs on every click, and answers:
 //   the roll's data (result()), null (closed), or { restart: true, state, place } when the targets changed on the map or the area is placed again
 //   (actions.mjs then runs the Action again with the same choices).
+import { boonsAuto } from "./autolevel.mjs";   // v0.1.54
 import * as RD from "./rolldlg.mjs";
 import { isHeighten, stretchMarks } from "./magic.mjs";
 const { ApplicationV2 } = foundry.applications?.api ?? {};
@@ -145,10 +146,13 @@ const keyOf = el => {
   return at;
 };
 
+/** Pure: has this roll a Boon, a Bane, Favored or Doomed that applies and waits for its tick (none of those the user only offers itself)? */
+export const linesToTick = inp => (inp?.chips ?? []).some(c => c.start === "off" && !c.special && (c.fx || /^syn:(doom|tdoom|tfav|pnote)/.test(c.id)));
 /** Open the roll dialog and wait for its answer. The tests answer it without a window: globalThis.__twod12RollDialog(inp, RD, o). */
 export const askAction = o => {
   if (typeof globalThis.__twod12RollDialog === "function") return Promise.resolve(globalThis.__twod12RollDialog(o.inp, RD, o));
   // v0.0.376 (PACK STYLE-2, the HUD's "Skip roll dialog"): roll at once with the dialog's defaults, unless something stops the roll (then the dialog shows why)
-  if (o.skip) { try { const st = RD.newState(o.inp, o.state); if (!RD.blockedReason(o.inp, st)) return Promise.resolve(RD.result(o.inp, st)); } catch (e) { console.warn("twod12 | Skip roll dialog", e); } }
+  // v0.1.54: with "Boons and Banes" off, a roll that has lines to tick opens its window all the same (not again once it has been answered: o.state)
+  if (o.skip && (o.state || boonsAuto() || !linesToTick(o.inp))) { try { const st = RD.newState(o.inp, o.state); if (!RD.blockedReason(o.inp, st)) return Promise.resolve(RD.result(o.inp, st)); } catch (e) { console.warn("twod12 | Skip roll dialog", e); } }
   return new Promise(resolve => new RollWindow({ ...o, resolve }).render({ force: true }));
 };

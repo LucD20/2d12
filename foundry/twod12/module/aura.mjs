@@ -2,13 +2,15 @@
 // (the footprint of an Emanation around that creature) and moves with it. A creature inside gains the Aura's Effect as soon as it enters and
 // loses it when it leaves. The origin decides whether it is affected itself. The GM's client keeps the scene's Auras up to date.
 // An Aura is a setting of an Effect or of a passive (Feature or Talent): "Aura N around the creature: [who] inside gain [an Effect]".
+import { zonesAuto } from "./autolevel.mjs";   // v0.1.54
+import { offersIn } from "./zone.mjs";
 import { insideFor, givesFor, rowTargetTerms } from "./fxrules.mjs";
 import { homePos } from "./lean.mjs";
 import { TWOD12 } from "./config.mjs";
 import { perFrame, logOnlyChange, deleteEffects, givesInTurn, outOfReach } from "./util.mjs";
 import { tokenDistance } from "./light.mjs";
 import { sameLevel } from "./levels.mjs";
-import { rulesOfType, flagOf, numberOf, areaTargetFits } from "./rulequery.mjs";
+import { rulesOfType, flagOf, numberOf, areaTargetFits, shortName } from "./rulequery.mjs";
 import { addOnTop, Z } from "./mapmark.mjs";
 const F = "twod12";
 
@@ -46,7 +48,7 @@ export function sourcesOf(tokens) {
       const size = Math.max(1, numberOf(r.size || "1", { actor: t.actor, effect: e, origin: oa, fallback: 1 }));
       const rows = insideFor(r.inside, cause, t.actor.uuid);   // v0.0.744: a row's `when` against its Effect's cause
       const carries = givesFor(r.inside, cause, t.actor.uuid).filter(c => c.row.effect?.uuid);
-      const base = { size, formula: String(r.size || "1"), show: r.drawn !== false, outline: r.outlineColor || "", fill: r.fillColor || "", rows };
+      const base = { name: shortName(e.name), size, formula: String(r.size || "1"), show: r.drawn !== false, outline: r.outlineColor || "", fill: r.fillColor || "", rows };
       const WHO = { everyone: "all", allies: "allies", enemies: "enemies" };   // the runtime's sides (TWOD12.auraColors)
       if (carries.length) {
         carries.forEach(({ row: c, n }) => {
@@ -89,7 +91,7 @@ export async function refreshAuras() {
     const inside = auraPlan(srcs, tokens, dist, side), want = auraPlan(srcs, tokens, dist, side, (src, t) => areaTargetFits(src.aura.when, t.actor, src.aura.cause ?? null, src.token.actor.uuid));
     const items = new Map();
     const itemOf = async uuid => { if (!items.has(uuid)) items.set(uuid, await fromUuid(uuid)); return items.get(uuid); };
-    const done = new Set();
+    const done = new Set(), held = [], offer = offersIn("aura", canvas.scene.id, tokens.map(t => [t.actor.uuid, inside.get(t.id)]));
     for (const t of tokens) {
       const actor = t.actor;
       if (done.has(actor.uuid)) continue;
@@ -97,15 +99,17 @@ export async function refreshAuras() {
       const mine = want.get(t.id) ?? new Map(), still = inside.get(t.id) ?? new Map();
       const have = actor.effects.filter(e => e.getFlag(F, "auraFrom"));
       const stale = have.filter(e => !still.has(e.getFlag(F, "auraFrom"))).map(e => e.id);
-      if (stale.length) await deleteEffects(actor, stale);
+      if (stale.length && zonesAuto()) await deleteEffects(actor, stale);
       outOfReach(actor.uuid, still);
       for (const [key, src] of mine) {
         if (have.some(e => e.getFlag(F, "auraFrom") === key)) continue;
         const item = await itemOf(src.aura.fxUuid);
+        if (item && !zonesAuto()) { if (offer(key, actor)) held.push({ source: src.aura.name ?? "", hidden: !!t.document?.hidden, job: [actor, item, { ...originInfo(src.token.actor.uuid), ...(src.aura.cause ? { cause: src.aura.cause } : {}) }, null, { auraFrom: key }] }); continue; }   // v0.1.54
         if (item && givesInTurn(actor.uuid, key, item.name, [t, src.token].map(x => `${x.document?.x},${x.document?.y}`).join("|"))) continue;
         if (item) await createEffect(actor, item, { ...originInfo(src.token.actor.uuid), ...(src.aura.cause ? { cause: src.aura.cause } : {}) }, null, { auraFrom: key });   // v0.1.3: with what gave the Aura, as a Zone's
       }
     }
+    if (held.length) await (await import("./byhand.mjs")).holdAreas(held);
   } catch (e) { console.warn("twod12 | auras", e); }
   finally { running = false; if (again) { again = false; scheduleAuraRefresh(); } }
 }

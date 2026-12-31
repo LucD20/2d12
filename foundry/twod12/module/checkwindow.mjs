@@ -5,6 +5,7 @@
 // A Check is the roll dialog's own input (rolldlg.mjs): one creature "none" holding the DC, the sources as chips, so the sums, the limits of the
 // names and the Tier bar are the roll dialog's code. It answers askRoll's result as before ({ dc, mod, boons, banes, favored, doomed, fx }) and the
 // roll mode, the creatures it was against (vs) and the extra sources (extraMods) now.
+import { boonsAuto } from "./autolevel.mjs";   // v0.1.54
 import { esc, wash } from "./util.mjs";
 import { TWOD12, highlightText } from "./config.mjs";
 import * as RD from "./rolldlg.mjs";
@@ -81,7 +82,7 @@ export function checkInput(st) {
   for (const m of st.mods ?? []) {
     if (m.info || !(m.boons || m.banes || m.favored || m.doomed)) continue;
     const [kind, n] = kindOf(m);
-    chips.push({ id: m.id, fx: m.id, scope: split ? RD.scopeOfId(m.id, creatures) : "shared", row: kind === "boon" || kind === "fav" ? "boons" : "banes", kind, n, bb: m.bb ?? "", label: m.name, start: m.match === false ? "na" : "on",
+    chips.push({ id: m.id, fx: m.id, scope: split ? RD.scopeOfId(m.id, creatures) : "shared", row: kind === "boon" || kind === "fav" ? "boons" : "banes", kind, n, bb: m.bb ?? "", label: m.name, start: m.match === false ? "na" : boonsAuto() ? "on" : "off",
       force: m.match === false, why: m.naWhy || m.predicate || "", text: m.text ?? "", where: m.where ?? "", lasts: m.lasts ?? "" });
   }
   // v0.0.854 (book, Chapter 2, Willing and Unwilling: "a Save or a Check that you want to fail is Doomed", chosen before the dice): off until ticked

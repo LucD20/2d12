@@ -70,4 +70,11 @@ console.log("--- 6. A chip's when: after the damage");
 const after = async (when, down) => { await fresh(); await IN.runAfter(`@Condition[winded|value:1|rounds:1|when:${when}]`, { actor: tob, targets: [{ uuid: orc.uuid, down }] }); await pause(40); return /Winded/.test(names(orc)); };
 check("target:becomes:down: only those that went Down; not: only the others", await after("target:becomes:down", true) && !(await after("target:becomes:down", false)) && await after("not target:becomes:down", false) && !(await after("not target:becomes:down", true)));
 check("nothing broke on the way", !T.errors.length, T.errors);
+console.log("--- 5. With the switch \"Conditions and Effects\" off, a Boon waits on the card");
+const BH = await K.mod("byhand"), AL = await K.mod("autolevel"); for (const k of AL.SWITCH_KEYS) { (game.settings.settings ??= new Map()).set(`${F}.${k}`, { default: true }); if (k !== "enforceHands") K.setting(k, true); } K.setting("autoConditions", false); await mine(tob); await fresh(); T.aim(tob, orc);
+const fr = await T.use(tob, "Feint", w => T.roll(w, 2)); await pause(120);
+const card = [...K.messages].reverse().find(m => BH.jobsOf(m).length), job = card && BH.jobsOf(card)[0], before = names(tob);
+if (job) { await BH.giveJob(card, job.id); await BH.giveJob(card, job.id); await pause(60); }
+check("Feint's Boon waits under Tobin's name; a click gives it once, against the orc", !before && /Tobin/.test(job?.to ?? "") && job?.name === "1 Boon" && names(tob) === "Feint (Boon) 1" && boons(tob, orc, ["strike", "melee"]) === 1 && !boons(tob, gob, ["strike", "melee"]), [before, job, names(tob), fr?.msgs?.length]);
+K.setting("autoConditions", true);
 done();

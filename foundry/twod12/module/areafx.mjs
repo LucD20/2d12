@@ -4,6 +4,7 @@
 // Each row has its own Who, judged from the origin's side (a neutral counts as an enemy) and "self" (the origin, or the Aura's creature).
 // The rules: Chapter 3 (Areas, Aura, Hazardous Terrain: one hit per turn-cycle, whatever the patterns (v0.0.431; Movement was once per Movement); Difficult Terrain),
 // Chapter 4 (Heal: the creature chooses which damage, the Heal window), Chapter 2 (a duration in rounds counts down at its slot).
+import { zonesAuto } from "./autolevel.mjs";   // v0.1.54
 import { turnEnder, atTurnEnd } from "./turnend.mjs";   // v0.0.984: whose turn ended
 import { rowTargetTerms, insideFor, rowReaches, htPatterns, otDirections, evalFormula, refValues, zoneSentence, zoneEndsSentence, plainText, normEnds, zoneRows, htMayHit, entered, replaceWhole } from "./fxrules.mjs";
 import { turnAt } from "./places.mjs";   // v0.1.21: the turn, whatever its index in the order now
@@ -172,6 +173,8 @@ export function obscuringBetween(observer, target, scene = observer?.scene ?? ta
 }
 
 /* ------------------------------------------------------------------ Heals & Guard (the start of each of their turns inside) */
+/** v0.1.54: the areas that would heal or guard it at the start of its turn: their names. */
+export const healsAtStart = td => (td?.actor ? [...new Set(areasNow(td.parent, { fresh: true }).filter(a => isIn(a, tokenCells(td)) && [...rowsOf(a, "heals"), ...rowsOf(a, "gainsGuard")].some(r => reaches(a, r, td))).map(a => a.name))] : []);
 /** The start of a creature's turn: each area it is in heals it or grants Guard (rolled for it, said in the chat). */
 export async function healAtTurnStart(combatant) {
   const td = combatant?.token, actor = td?.actor;
@@ -279,13 +282,15 @@ async function htHitMany(area, docs, pattern) {
   if (ht.effect?.uuid) {   // the Effect it gives keeps its own Ends
     try {
       const { createEffect, originInfo, echoRounds } = await import("./effects.mjs"), { hasBleed } = await import("./condrules.mjs"); const item = await fromUuid(ht.effect.uuid);
-      if (item?.type === "effect") for (const td of hasBleed(item.system) ? hurt : hit) await createEffect(td.actor, item, { ...originInfo(area.originUuid), ...echoRounds(area.zone?.echo), srcName: area.name ?? "", ...(area.zone?.cause ? { cause: area.zone.cause } : {}) });
+      const put = td => [td.actor, item, { ...originInfo(area.originUuid), ...echoRounds(area.zone?.echo), srcName: area.name ?? "", ...(area.zone?.cause ? { cause: area.zone.cause } : {}) }], to = item?.type !== "effect" ? [] : hasBleed(item.system) ? hurt : hit;
+      if (zonesAuto()) for (const td of to) await createEffect(...put(td));
+      else if (to.length) await (await import("./byhand.mjs")).holdAreas(to.map(td => ({ source: area.name ?? "", hidden: !!td.hidden, job: put(td) })));   // v0.1.54
     } catch (e) { console.warn("twod12 | HT effect", e); }
   }
   // what a stretch of its spell adds (Burning Ground: a Lingering), with the spell as its cause; Safe is read where a Lingering is put on
   for (const text of area.zone?.gives ?? []) {
     const { saveTierChips, applyConditionChip } = await import("./inline.mjs");
-    for (const chip of saveTierChips(text)) try { await applyConditionChip(chip, { targets, actor: origin, cause: area.zone?.cause ?? null, echo: area.zone?.echo ?? 0, safe: !!area.zone?.safeDamage, zone: true }); } catch (e) { console.warn("twod12 | what a stretch gives", chip, e); }
+    for (const chip of saveTierChips(text)) try { await applyConditionChip(chip, { targets, actor: origin, cause: area.zone?.cause ?? null, echo: area.zone?.echo ?? 0, safe: !!area.zone?.safeDamage, zone: zonesAuto() }); } catch (e) { console.warn("twod12 | what a stretch gives", chip, e); }
   }
   return hit;
 }

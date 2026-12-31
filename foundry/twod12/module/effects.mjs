@@ -1,4 +1,5 @@
-import { turnEnder, atTurnEnd, turnEnding, markEnding } from "./turnend.mjs";   // v0.0.984: whose turn ended
+import { turnsAuto } from "./autolevel.mjs";   // v0.1.54
+import { turnEnder, atTurnEnd, turnEnding, markEnding, holdAtEnd, heldAtEnd } from "./turnend.mjs";   // v0.0.984: whose turn ended
 import { placeOf, slotOf, turnAt } from "./places.mjs";   // v0.1.21: a slot is a place in the turn order
 import { allEffects } from "./passives.mjs";
 import { effectOff } from "./escalation.mjs";
@@ -1023,14 +1024,18 @@ export function registerEffectHooks() {
     };
     // v0.1.21 (the audit, R1-006; Chapter 2, The End of Your Turn): found now, so what is gained in these steps isn't among them; the EoT ones go after the turn's
     // Check and damage, the counts of rounds after its AP (turnend.mjs)
+    const due1 = async x => {   // v0.1.54: "Turn start and end" off: what ends now waits on the End of Turn card; the counts go on
+      if (x.step !== "end" || turnsAuto()) return apply(x);
+      if (!gone(x.doc) && !endedIds.has(x.doc.getFlag?.(F, "linkedTo"))) holdAtEnd(prior, (await import("./byhand.mjs")).endJob(x));
+    };
     const counts = x => { const d = x.doc?.getFlag?.(F, "duration"); return ["rounds", "fading"].includes(d?.until ?? (d?.type && d.expire !== "eot" ? "rounds" : "")); };
     markEnding(ended?.id, true);
-    const parts = [atTurnEnd(prior, "effects", async () => { await ready; for (const x of steps) if (!counts(x)) await apply(x); }).finally(() => markEnding(ended?.id, false)),
-      atTurnEnd(prior, "rounds", async () => { await ready; for (const x of steps) if (counts(x)) await apply(x); })];
+    const parts = [atTurnEnd(prior, "effects", async () => { await ready; for (const x of steps) if (!counts(x)) await due1(x); }).finally(() => markEnding(ended?.id, false)),
+      atTurnEnd(prior, "rounds", async () => { await ready; for (const x of steps) if (counts(x)) await due1(x); })];
     await Promise.all(parts);
     // v0.0.362 (Lucas: the Turn Breakdown): one line "End of X's Turn" in the chat, unfolding into that turn's breakdown with what ticked and ended
     // v0.0.595 (playtest 19): after the regain of the AP (combat.mjs endOfTurn), which keeps the turn's log for this line (it wiped it before)
-    try { if (ended) { await (await import("./combat.mjs")).turnEndSettled(combat); const { postTurnEnd } = await import("./turndock.mjs"); await postTurnEnd(combat, ended, done.map(x => ({ name: x.name, on: x.on, step: x.step, rem: x.rem, ...(x.fading ? { fading: true } : {}) })), when); } } catch (err) { console.warn("twod12 | End of turn", err); }
+    try { if (ended) { await (await import("./combat.mjs")).turnEndSettled(combat); const { postTurnEnd } = await import("./turndock.mjs"); const card = await postTurnEnd(combat, ended, done.map(x => ({ name: x.name, on: x.on, step: x.step, rem: x.rem, ...(x.fading ? { fading: true } : {}) })), when); await (await import("./byhand.mjs")).postHeld(card, heldAtEnd(prior)); } else await (await import("./byhand.mjs")).postHeld(null, heldAtEnd(prior)); } catch (err) { console.warn("twod12 | End of turn", err); }
     if (due.length) try { await (await import("./combat.mjs")).turnEndSettled(combat); await (await import("./sustain.mjs")).askSustain(ended, due, all.filter(x => waits.has(x.doc)), when, apply); } catch (err) { console.warn("twod12 | Sustained", err); }   // v0.0.939
   });
 }

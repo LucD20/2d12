@@ -21,12 +21,16 @@ export const SETTINGS_GROUPS = [
     desc: "",
     defaultOpen: true,
     keys: [
+      "autoBoons",
       "autoApplyDamage",
       "autoConditions",
       "autoStates",
       "enforceHands",
       "autoAp",
-      "autoMovement"
+      "autoMovement",
+      "autoTurns",
+      "autoEscalation",
+      "autoZones"
     ]
   },
   {

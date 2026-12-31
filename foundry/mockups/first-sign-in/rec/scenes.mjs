@@ -1,5 +1,5 @@
 // The scenes: one for each setting, each with its variants (v). A scene lays its pieces, then returns the function that plays it.
-import { followHtml } from "../../../twod12/module/followup.mjs"; import { jobsLine } from "../../../twod12/module/byhand.mjs";
+import { followHtml } from "../../../twod12/module/followup.mjs"; import { jobsLine } from "../../../twod12/module/byhand.mjs"; import { sysLine } from "../../../twod12/module/sysmsg.mjs";
 import * as K from "./kit.mjs";
 const { wait, pointer: P, IMG, A, SETTINGS } = K;
 const C = await import("../../../gallery/looks/rest/cards.mjs");
@@ -52,10 +52,13 @@ const line = (name, freq, stamps, o = {}) => ({ id: name.toLowerCase().replace(/
 const hudBox = (inner, { x, y, w, scale = 1, z = 6 }) => K.box(`<div class="twod12-hud floating is-bar k-hud" style="position:static;transform:none;width:${w}px;max-width:none"><div class="hud-main k-panel" style="position:static;transform:none;width:100%">${inner}</div></div>`, { x, y, w, scale, z });
 
 /* ---------- 2. Conditions and Effects ---------- */
-/** The card with what waits on it (v0.1.52), as the system writes it; done: given. */
+/** What waits by hand (v0.1.52, v0.1.54), as the system writes it: a card's own line, or one alone (waitLine); given: the jobs already clicked. */
 const JOB = { id: "j1", name: "Pressed 2", to: "Orc Warrior" };
-const waiting = (card, given = false) => `${card}${followHtml([{ icon: "fa-hand-pointer", html: given ? jobsLine([JOB]).replace(/<a [^>]*>([\s\S]*?)<\/a>/, '<span>$1 <i class="fa-solid fa-check"></i></span>') : jobsLine([JOB]) }])}`;
-const giveIt = async (li, card, orc) => { const chip = $('[data-twod12="byHand"]'); if (!chip) throw new Error("no chip"); await P.to(chip, 650); await wait(180); await P.click(chip); K.repost(li, waiting(card, true)); await K.give(orc, "Pressed", { value: 2 }); };
+const ticked = (html, given) => html.replace(/<a [^>]*data-job="(\w+)"[^>]*>([\s\S]*?)<\/a>/g, (a, id, t) => (given.includes(id) ? `<span>${t} <i class="fa-solid fa-check"></i></span>` : a));
+const waiting = (card, given = [], jobs = [JOB]) => `${card}${followHtml([{ icon: "fa-hand-pointer", html: ticked(jobsLine(jobs), given) }])}`;
+const waitLine = (jobs, lead, given = []) => sysLine("fa-hand-pointer", ticked(jobsLine(jobs, lead), given));
+const clickJob = async (id = "j1") => { const chip = $(`[data-job="${id}"]`); if (!chip) throw new Error("no chip"); await P.to(chip, 650); await wait(180); await P.click(chip); };
+const giveIt = async (li, card, orc) => { await clickJob(); K.repost(li, waiting(card, ["j1"])); await K.give(orc, "Pressed", { value: 2 }); };
 SCENES.conditions = { ms: 5000, async make(v) {
   await K.makeMap({ x: 0, w: 186, cx: 1400, cy: 600, scale: 1.0 }); const orc = await K.token("orc", { ...ORC, x: 1350, y: 550 });
   K.makeChat({ x: 186, w: 294 }); const a = await smite({ name: "Thwart Cut" }), b = await smite({ name: "Thwart Cut", dmg: true, took: TOOK7 });
@@ -201,19 +204,18 @@ SCENES.zones = { ms: 6400, async make(v) {
   await K.makeMap({ x: 0, w: 232, cx: 1335, cy: 640, scale: .62 }); await K.token("to", { name: "Tobin", img: `${A}pcs/tobin.png`, pc: true, x: 1200, y: 600 }); const ka = await K.token("ka", { name: "Kaela", img: IMG.kaela, pc: true, x: 1400, y: 700 });
   AV.syncAreaVisual("h", { cells: cells(5, 7, 11, 13), traits: ["fire"], name: "Hearthward" });
   K.makeChat({ x: 232, w: 248 }); const it = C.item("Hearthward"), p = await C.parts(it);
-  const chip = await C.enrichCard("@Effect[Compendium.twod12.effects.Item.n6Rnad5U6qx7snvK|who:targets]{1 Boon}", it);
-  const li = K.post(CC.cardContent({ kind: "noroll", name: "Hearthward", freq: p.freq, cost: p.cost, traitsHtml: "", tline: { targets: "", dist: "", names: [] }, flavor: "", card: p.card, hasDamage: false, outcomes: {}, effectHtml: v === "off" ? p.mk.effectsHtml.replace(/<(\w+)[^>]*>1(?:\s|&nbsp;)Boon<\/\1>|1(?:\s|&nbsp;)Boon/, chip) : p.mk.effectsHtml, effectsFrom: 1, critHtml: "", rows: [] }), { still: true });
-  const img = "systems/twod12/icons/conditions/empowered.svg"; void li;
+  K.post(CC.cardContent({ kind: "noroll", name: "Hearthward", freq: p.freq, cost: p.cost, traitsHtml: "", tline: { targets: "", dist: "", names: [] }, flavor: "", card: p.card, hasDamage: false, outcomes: {}, effectHtml: p.mk.effectsHtml, effectsFrom: 1, critHtml: "", rows: [] }), { still: true });
+  const img = "systems/twod12/icons/conditions/empowered.svg";
   return async () => {
     if (v === "off") P.show({ x: 330, y: 40 });
     await wait(500); await K.walk(ka, [{ x: 1300, y: 600 }], 500); let e = null;
-    if (v === "on") e = await K.give(ka, "Hearthward (Boon)", { img }); else { await wait(300); const c = $("a.twod12-inline"); await P.to(c, 700); await wait(150); await P.click(c); e = await K.give(ka, "Hearthward (Boon)", { img }); }
+    if (v === "on") e = await K.give(ka, "Hearthward (Boon)", { img }); else { const jobs = [{ id: "j1", name: "Hearthward", to: "Kaela" }], w = K.post(waitLine(jobs, "")); await wait(500); await clickJob(); K.repost(w, waitLine(jobs, "", ["j1"])); e = await K.give(ka, "Hearthward (Boon)", { img }); }
     await wait(v === "on" ? 1700 : 1000); await K.walk(ka, [{ x: 1400, y: 700 }], 500); if (v === "on") await K.drop(ka, e); await wait(1300);
   };
 } };
 
 /* ---------- 9. Turn start and end ---------- */
-const HP = await K.mod("hudhp"), DK = await K.mod("turndock");
+const DK = await K.mod("turndock");
 SCENES.turn = { ms: 7000, async make(v) {
   await K.makeMap({ x: 0, w: 214, cx: 1400, cy: 600, scale: .95 }); const sy = await K.token("sy", { name: "Sylwen", img: IMG.sylwen, pc: true, x: 1350, y: 540, sys: { bdt: 22, mdt: 22, pool: 44, damage: { bodyLethal: 5 } } });
   const lg = await K.give(sy, "Lingering", { float: false }), pr = await K.give(sy, "Pressed", { value: 2, float: false }); void lg;
@@ -222,15 +224,11 @@ SCENES.turn = { ms: 7000, async make(v) {
   const L = (k, n, f, t, o = {}) => ({ k, n, b: f, a: t, s: k === "act" ? f - t : 0, ...o });
   const endM = DK.dockModel({ who: "Sylwen", round: 2, lines: [L("regain", "AP regained", 0, 4, { rd: 1, full: 4, t: 10 }), L("start", "Turn start", 4, 4, { q: 0, full: 4, t: 30 }), L("act", "Steady Draw", 4, 2, { t: 40 }), L("act", "Basic Attack", 2, 0, { t: 50 })], ticks: [{ name: "Pressed 2", on: "Sylwen", step: "end", rem: 0 }], on: [], ap: 0, regain: L("regain", "AP regained", 0, 4, { rd: 2 }) });
   return async () => {
-    P.show({ x: 420, y: 190 }); await wait(400); const nx = $('.k-strip .tc-next, .k-strip [data-tc="next"]'); await P.to(nx, 650); await wait(150); await P.click(nx); a.f.ap = 4; a.f.acted = false; cmb.turn = 1; await strip(cmb, at); K.post(DK.endCardHtml(endM));
+    P.show({ x: 420, y: 190 }); await wait(400); const nx = $('.k-strip .tc-next, .k-strip [data-tc="next"]'); await P.to(nx, 650); await wait(150); await P.click(nx); a.f.ap = 4; a.f.acted = false; cmb.turn = 1; await strip(cmb, at); const jobs = [{ id: "j1", name: "Lingering", to: "Sylwen" }, { id: "j2", name: "Pressed 2 ends", to: "Sylwen" }], end = DK.endCardHtml(v === "on" ? endM : { ...endM, ticks: [] }), li = K.post(v === "on" ? end : waiting(end, [], jobs));
     if (v === "on") { await wait(250); await K.hurt(sy, { bodyLethal: 4 }); await wait(700); await K.drop(sy, pr); await P.to({ x: 440, y: 160 }, 600); }
     else {
-      await wait(400); const c = K.map.toStage(sy.center); await P.to(c, 500, 0, 0); await P.click();
-      const hb = K.box(`<div id="token-hud" class="mk-static"><div class="attribute">${HP.hudHpHtml({ bdt: 22, mdt: 22, vigorLeft: 17, resolveLeft: 22 })}</div></div>`, { x: c.x - 48, y: c.y + 52, w: 96, z: 20 });
-      const inp = hb.querySelector("input"); await P.to(inp, 350); await P.click(inp); await wait(150); inp.value = "-"; await wait(150); inp.value = "-4"; await wait(350); hb.remove(); await K.hurt(sy, { bodyLethal: 4 });
-      await wait(250); CONFIG.statusEffects = ["exhausted", "lingering", "pressed", "vulnerable"].map(id => ({ id, name: id[0].toUpperCase() + id.slice(1), img: `${K.COND}${id}.svg` }));
-      const pal = K.box(`<form id="token-hud" class="placeable-hud mk-static"><div class="palette status-effects active" data-palette="effects" style="position:static">${CONFIG.statusEffects.map(s => `<img class="effect-control${["lingering", "pressed"].includes(s.id) ? " active" : ""}" data-status-id="${s.id}" src="${s.img}" alt="">`).join("")}</div></form>`, { x: 122, y: 100, z: 30, scale: .92 });
-      PAL.groupPalette({ document: { actor: sy.actor } }, pal.querySelector("#token-hud")); pal.innerHTML = K.html(pal.innerHTML); const r = pal.querySelector('[data-status-row="pressed"]'); await P.to(r, 500); await P.click(r); await wait(100); pal.remove(); await K.drop(sy, pr);
+      await wait(500); await clickJob("j1"); K.repost(li, waiting(end, ["j1"], jobs)); await K.hurt(sy, { bodyLethal: 4 }); await wait(700);
+      await clickJob("j2"); K.repost(li, waiting(end, ["j1", "j2"], jobs)); await K.drop(sy, pr);
     }
     await wait(1200);
   };
@@ -241,10 +239,10 @@ const escCell = n => `<div class="application sheet twod12 twod12-actor themed t
 SCENES.escalation = { ms: 5000, async make(v) {
   await K.makeMap({ x: 0, w: 480, cx: 1300, cy: 600, scale: .8 });
   const du = fighter("du", "Durgan", IMG.durgan, { pc: true, i: 9, ap: 0 }), av = fighter("av", "Aveline", IMG.aveline, { pc: true, i: 19 }), orc = fighter("or", "Orc Warrior", IMG.orc, { i: 17 }), cmb = fight([av, orc, du], { round: 2, turn: 2 }), at = { x: 8, y: 2, scale: .94 };
-  await strip(cmb, at); const sh = K.box(escCell(1), { x: 236, y: 182, w: 236, z: 8 });
+  await strip(cmb, at); const sh = K.box(escCell(1), { x: 236, y: 182, w: 236, z: 8 }); if (v === "off") K.makeChat({ x: 236, y: 116, w: 240, h: 60 });
   return async () => {
     P.show({ x: 200, y: 180 }); await wait(500); const nx = $('.k-strip .tc-next, .k-strip [data-tc="next"]'); await P.to(nx, 650); await wait(150); await P.click(nx); cmb.turn = 0; cmb.round = 3; await strip(cmb, at);
-    if (v === "on") { await wait(350); sh.innerHTML = K.html(escCell(2)); await P.to({ x: 420, y: 120 }, 600); } else { await wait(700); const t = sh.querySelector('[data-n="2"]'); await P.to(t, 800); await wait(200); await P.click(t); sh.innerHTML = K.html(escCell(2)); }
+    if (v === "on") { await wait(350); sh.innerHTML = K.html(escCell(2)); await P.to({ x: 420, y: 120 }, 600); } else { const jobs = [{ id: "j1", name: "Escalation +1" }], li = K.post(waitLine(jobs, "<b>Round 3</b>:")); await wait(500); await clickJob(); K.repost(li, waitLine(jobs, "<b>Round 3</b>:", ["j1"])); sh.innerHTML = K.html(escCell(2)); await wait(200); await P.to({ x: 420, y: 60 }, 500); }
     await wait(1200);
   };
 } };

@@ -2,6 +2,7 @@
 // lasts: an Effect's "Zone" settings (who: allies, enemies or everyone; an Effect they carry while inside; a heal at the start of each of their
 // turns). The settings go on the region the Action keeps on the map (flags.twod12.zone: name, rules, cells, originUuid, originDisposition);
 // the creatures inside get the Effect (flag zoneFrom), lose it when they leave or the area ends; the region's rounds count down like an effect's.
+import { zonesAuto } from "./autolevel.mjs";   // v0.1.54
 import { tokenCells } from "./template.mjs";
 import { TWOD12, costsR } from "./config.mjs";
 import { logOnlyChange, deleteEffects, givesInTurn, outOfReach } from "./util.mjs";
@@ -116,6 +117,19 @@ export function zonePlan(regions, tokens, fits = null) {
   }
   return want;
 }
+/**
+ * v0.1.54 ("Auras and Zones" off): who was already told of. A creature is asked about once for each time it enters: leaving forgets it. What is found the
+ * first time a scene is read (a reload, the setting just switched off) was there before, so nobody is asked about it.
+ * offersIn(kind, scene, inside: [[actor uuid, Map(key)]]) -> (key, actor) => is it to be asked now?
+ */
+const told = new Map();
+export function offersIn(kind, scene, inside) {
+  if (zonesAuto()) { told.delete(kind); return () => false; }
+  const at = new Set(inside.flatMap(([u, m]) => [...(m?.keys() ?? [])].map(k => `${u}|${k}`))), was = told.get(kind), known = was?.scene === scene ? was.at : null;
+  told.set(kind, { scene, at: known ? new Set([...known].filter(x => at.has(x))) : new Set(at) });
+  const now = told.get(kind).at;
+  return (k, actor) => { const id = `${actor.uuid}|${k}`; if (now.has(id)) return false; now.add(id); return true; };
+}
 export async function refreshZones() {
   if (!game.user?.isActiveGM || !canvas?.scene) return;
   if (running) { again = true; return; }
@@ -136,7 +150,7 @@ export async function refreshZones() {
         if (td && reg && !sameLevel(td, reg)) map.delete(k);
       }
     }
-    const done = new Set();
+    const done = new Set(), held = [], offer = offersIn("zone", canvas.scene.id, toks.map(t => [t.doc.actor.uuid, inside.get(t.id)]));
     for (const t of toks) {
       const actor = t.doc.actor;
       if (done.has(actor.uuid)) continue;
@@ -144,15 +158,17 @@ export async function refreshZones() {
       const mine = want.get(t.id) ?? new Map(), still = inside.get(t.id) ?? new Map();
       const have = actor.effects.filter(e => e.getFlag(F, "zoneFrom"));
       const stale = have.filter(e => !still.has(e.getFlag(F, "zoneFrom"))).map(e => e.id);
-      if (stale.length) { console.log(`twod12 | zones: ${actor.name} leaves ${stale.length} zone effect(s)`); await deleteEffects(actor, stale); }
+      if (stale.length && zonesAuto()) { console.log(`twod12 | zones: ${actor.name} leaves ${stale.length} zone effect(s)`); await deleteEffects(actor, stale); }
       outOfReach(actor.uuid, still);
       for (const [k, w] of mine) {
         if (have.some(e => e.getFlag(F, "zoneFrom") === k)) continue;
         let item = null; try { item = await fromUuid(w.rule.fxUuid); } catch (e) { item = null; }
+        if (item && !zonesAuto()) { if (offer(k, actor)) held.push({ source: w.zone.name ?? "", hidden: !!t.doc.hidden, job: [actor, item, { ...originInfo(w.zone.originUuid || actor.uuid), ...(w.zone.cause ? { cause: w.zone.cause } : {}) }, null, { zoneFrom: k }] }); continue; }   // v0.1.54
         if (item && givesInTurn(actor.uuid, k, item.name, `${t.doc.x},${t.doc.y}`)) continue;
         if (item) { console.log(`twod12 | zones: ${actor.name} gains ${item.name} (${w.zone.name})`); await createEffect(actor, item, { ...originInfo(w.zone.originUuid || actor.uuid), ...(w.zone.cause ? { cause: w.zone.cause } : {}) }, null, { zoneFrom: k }); }   // v0.0.742: the placing Action's cause
       }
     }
+    if (held.length) await (await import("./byhand.mjs")).holdAreas(held);
   } catch (e) { console.warn("twod12 | zones", e); }
   finally { running = false; if (again) { again = false; scheduleZoneRefresh(); } }
 }

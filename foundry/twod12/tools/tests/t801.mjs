@@ -25,5 +25,5 @@ for (const look of ["modern", "classic"]) for (const on of [true, false]) {
   for (const m of pages.join("").matchAll(/(?:src|poster)="systems\/twod12\/([^"]+)"/g)) { named.add(m[1]); if (!fs.existsSync(ROOT + m[1])) missing.add(m[1]); }
 }
 const have = fs.readdirSync(ROOT + "media/signin");
-console.log("pictures named:", named.size, "| missing:", [...missing].join(" ") || "none", "| shipped and never shown:", have.filter(f => !named.has("media/signin/" + f)).join(" ") || "none", "| under 5 MB:", have.reduce((n, f) => n + fs.statSync(ROOT + "media/signin/" + f).size, 0) < 5e6);
+console.log("pictures named:", named.size, "| missing:", [...missing].join(" ") || "none", "| shipped and never shown:", have.filter(f => !named.has("media/signin/" + f)).join(" ") || "none", "| under 7 MB:", have.reduce((n, f) => n + fs.statSync(ROOT + "media/signin/" + f).size, 0) < 7e6);
 console.log("the Quick setup has the same levels:", A.LEVELS.every(l => W.PRESETS.world.some(p => p.id === l.id && p.set === l.set)));

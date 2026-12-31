@@ -1,6 +1,7 @@
 // v0.0.292 (PACK ROLL-DIALOG): what the roll dialog shows, built from what useAction (actions.mjs) already computed: the Versions (traits, meta line,
 // Tier table), the Modifier chips (each source by name, its scope: shared, or one creature's), the creatures and their Defenses, the blocked states.
 // The dialog itself is rolldlg.mjs (pure) and rollwindow.mjs (the window).
+import { boonsAuto } from "./autolevel.mjs";   // v0.1.54
 import { tokenPic } from "./tokenpic.mjs";   // v0.0.956: a token's picture at its size
 import { apLessOf } from "./hooks.mjs";
 import { areaWords } from "./linearea.mjs";
@@ -28,6 +29,8 @@ async function drawnOvercast(item) {
   const draw = async t => { try { return highlightText(await TE.enrichHTML(t, { relativeTo: item })); } catch (e) { return esc(plainEnrichers(t)); } };
   return { ...ov, path: await Promise.all(ov.path.map(async p => ({ ...p, html: await draw(p.text), givesHtml: p.gives ? Object.fromEntries(await Promise.all((p.tiers ?? []).map(async n => [n, await draw(givesOn(p.gives, n))]))) : {} }))) };
 }
+/** v0.1.54: a Boons and Banes line that applies starts ticked, or, with "Boons and Banes" off, waits for its tick. */
+const begins = () => (boonsAuto() ? "on" : "off");
 /** Pure but for the map's side (v0.0.854): the "Willing target (Favored)" chip of each target that is the roller, its ally, or Unconscious. */
 export function willingChips(actor, creatures, c = {}) {
   const actorOf = u => (c.perT ?? []).find(p => p.actorUuid === u)?.actor ?? (c.targetToken?.actor?.uuid === u ? c.targetToken.actor : null) ?? (c.aimed ?? []).find(tk => tk.actor?.uuid === u)?.actor ?? null;
@@ -37,7 +40,7 @@ export function willingChips(actor, creatures, c = {}) {
     if (!t) continue;
     const out1 = !!t.statuses?.has?.("unconscious"), mine = t === actor || t.uuid === actor?.uuid || mapGate("side", actor, t) === "ally";
     if (!out1 && !mine) continue;
-    out.push({ id: `syn:willing|${cr.uuid}`, scope: cr.uuid, row: "boons", kind: "fav", n: 1, label: "Willing target", start: out1 ? "on" : "off", tip: "" });
+    out.push({ id: `syn:willing|${cr.uuid}`, scope: cr.uuid, row: "boons", kind: "fav", n: 1, label: "Willing target", start: out1 ? begins() : "off", tip: "" });
   }
   return out;
 }
@@ -80,14 +83,14 @@ export function modChips(mods, creatures = [], multi = false) {
     // v0.0.301 (PACK BB): a source that makes the roll Doomed or Favored (High cover: Doomed, and no Field Banes)
     if (!m.info && (m.doomed || m.favored) && !(m.boons || m.banes)) {
       const scope = scopeOf(m.id), label = cleanLabel(m.name, scope !== "shared" ? tgtName(scope) : "");
-      chips.push({ id: m.id, fx: m.id, scope, row: m.doomed ? "banes" : "boons", kind: m.doomed ? "doom" : "fav", n: 1, label, start: m.match ? "on" : "na", force: !m.match, why: m.naWhy || m.predicate || "", tip: m.predicate ?? "", text: m.text ?? "", where: m.where ?? "", lasts: m.lasts ?? "", rule: m.rule ?? null });
+      chips.push({ id: m.id, fx: m.id, scope, row: m.doomed ? "banes" : "boons", kind: m.doomed ? "doom" : "fav", n: 1, label, start: m.match ? begins() : "na", force: !m.match, why: m.naWhy || m.predicate || "", tip: m.predicate ?? "", text: m.text ?? "", where: m.where ?? "", lasts: m.lasts ?? "", rule: m.rule ?? null });
       continue;
     }
     if (m.info || !(m.boons || m.banes)) continue;
     const scope = scopeOf(m.id), boon = (m.boons ?? 0) >= (m.banes ?? 0) && m.boons > 0, n = boon ? m.boons : m.banes;
     const label0 = cleanLabel(m.name, scope !== "shared" ? tgtName(scope) : "");
     const label = n > 1 && !/\d/.test(label0) ? `${label0} ×${n}` : label0;
-    chips.push({ id: m.id, fx: m.id, scope, row: boon ? "boons" : "banes", kind: boon ? "boon" : "bane", n, bb: m.bb ?? "", label, start: m.match ? "on" : "na", force: !m.match, why: m.naWhy || m.predicate || "", tip: m.predicate ?? "", text: m.text ?? "", where: m.where ?? "", lasts: m.lasts ?? "", rule: m.rule ?? null });
+    chips.push({ id: m.id, fx: m.id, scope, row: boon ? "boons" : "banes", kind: boon ? "boon" : "bane", n, bb: m.bb ?? "", label, start: m.match ? begins() : "na", force: !m.match, why: m.naWhy || m.predicate || "", tip: m.predicate ?? "", text: m.text ?? "", where: m.where ?? "", lasts: m.lasts ?? "", rule: m.rule ?? null });
   }
   return chips;
 }
@@ -140,13 +143,13 @@ export async function rollDialogInput(c) {
     if (c.saveAct) markTheirs(actor, chips);
     // Favored and Doomed the roll already knows: your own (Unconscious) and the target's (Hidden, Hidden to it)
     const doom = doomStatus(actor);
-    if (doom) chips.push({ id: "syn:doom", scope: "shared", row: "banes", kind: "doom", n: 1, label: doom, start: "on", tip: "" });
+    if (doom) chips.push({ id: "syn:doom", scope: "shared", row: "banes", kind: "doom", n: 1, label: doom, start: begins(), tip: "" });
     if (!c.multi && single && c.rollsAtOthers && !c.saveAct) {
       const hidden = c.seen === "hidden" || c.seen === "unsensed";
-      if (hidden) chips.push({ id: "syn:tdoom", scope: single, row: "banes", kind: "doom", n: 1, label: c.seen === "hidden" ? "Hidden" : "Unsensed", start: "on", tip: c.seen === "hidden" ? `By ${c.seenWhy} only` : "" });
-      if (c.unseenYou) chips.push({ id: "syn:tfav", scope: single, row: "boons", kind: "fav", n: 1, label: c.mine === "hidden" ? "Hidden to it" : "Unsensed to it", start: "on", tip: "" });
+      if (hidden) chips.push({ id: "syn:tdoom", scope: single, row: "banes", kind: "doom", n: 1, label: c.seen === "hidden" ? "Hidden" : "Unsensed", start: begins(), tip: c.seen === "hidden" ? `By ${c.seenWhy} only` : "" });
+      if (c.unseenYou) chips.push({ id: "syn:tfav", scope: single, row: "boons", kind: "fav", n: 1, label: c.mine === "hidden" ? "Hidden to it" : "Unsensed to it", start: begins(), tip: "" });
     }
-    if (c.multi && !c.saveAct) for (const p of c.perT) (p.note ?? []).forEach((nt, k) => chips.push({ id: `syn:pnote|${p.actorUuid}|${k}`, scope: p.actorUuid, row: nt.cls === "boon" ? "boons" : "banes", kind: nt.cls === "boon" ? "fav" : "doom", n: 1, label: nt.text, start: "on",
+    if (c.multi && !c.saveAct) for (const p of c.perT) (p.note ?? []).forEach((nt, k) => chips.push({ id: `syn:pnote|${p.actorUuid}|${k}`, scope: p.actorUuid, row: nt.cls === "boon" ? "boons" : "banes", kind: nt.cls === "boon" ? "fav" : "doom", n: 1, label: nt.text, start: begins(),
       tip: "" }));
     // v0.0.854 (book, Chapter 2, Willing and Unwilling: "An Action that rolls against a willing creature is Favored", chosen before the dice): a
     // target on the roller's side (or the roller) offers "Willing target", off; an Unconscious target counts as willing, so it starts on

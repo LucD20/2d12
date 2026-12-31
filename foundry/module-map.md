@@ -13,8 +13,8 @@ A new, renamed or deleted file: `node tools/maps.mjs` adds or drops its line (a 
 - `theme.mjs`: dark or light, following Foundry's own color schemes
 - `settingsui.mjs`: the settings' groups, which the 2d12 settings window lists; grouping inside Foundry's own window is the fallback
 - `firstsignin.mjs`: the first sign in window: the automation levels and switches (GM), the Me settings, each with its example
-- `autolevel.mjs`: the levels of automation, and whether AP, movement, Reactions, conditions and Bloodied / Strained / Down are done by the system or by hand
-- `byhand.mjs`: "Conditions and Effects" off: what would land by itself waits on its card, and a click gives it
+- `autolevel.mjs`: the levels of automation, and for each of the twelve switches whether the system does it or a hand
+- `byhand.mjs`: the switches off: what a card, a turn, a round or an area would do by itself waits as a line, and a click does it
 - `settingswin.mjs`: the 2d12 settings window: Table and Me tabs, Quick setup presets
 - `toolbox.mjs`: the 2d12 Tools drawer: the system's Token Controls buttons behind one button
 - `hotbar.mjs`: dragging an Action to the hotbar makes a macro; the public helpers for macros
