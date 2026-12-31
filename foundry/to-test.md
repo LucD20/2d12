@@ -36,8 +36,3 @@ differ):
   Thaugrim, Weaponmaster (was the Fighter until v0.0.936); Tirza, Witch; Ragde, Kineticist); the NPCs Goblin Sneak, Orc Warrior, Grave Wisp, Ogre Chieftain, and since v0.0.836 the Ash Cult (Ash Acolyte, Ash Priest, Pyre Guard, Ash Templar) and the Wolf.
 
 ## With players
-
-### chat-button-cursor · v0.1.30 · The cursor over a chat button
-Setup: Any world, with a card in the chat that has a button like "Pressed 1" (**Aveline**'s Smite on a hit).
-Do: Put the mouse on the button.
-Expect: The hand that points, not the one that grabs. Dragged onto a token, it still applies there.

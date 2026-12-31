@@ -1,24 +1,3 @@
 {
- "groups": [
-  {
-   "name": "With players",
-   "items": [
-    {
-     "id": "chat-button-cursor",
-     "v": "v0.1.30",
-     "title": "The cursor over a chat button",
-     "setup": "Any world, with a card in the chat that has a button like \"Pressed 1\" (**Aveline**'s Smite on a hit).",
-     "steps": [
-      {
-       "do": "Put the mouse on the button.",
-       "expect": "The hand that points, not the one that grabs. Dragged onto a token, it still applies there."
-      }
-     ],
-     "do": "Any world, with a card in the chat that has a button like \"Pressed 1\" (**Aveline**'s Smite on a hit). Put the mouse on the button.",
-     "expect": "The hand that points, not the one that grabs. Dragged onto a token, it still applies there.",
-     "rev": 1
-    }
-   ]
-  }
- ]
+ "groups": []
 }
