@@ -43,8 +43,8 @@ console.log("the Ice Pillar actor:", JSON.stringify(pil.flags.twod12.object), "|
 console.log("its chip:", JSON.stringify(parseInline("Place", "Compendium.twod12.npcs.Actor.x|adjacent:yes|one:yes|eoe:yes|defense:action")));
 console.log("the squares around a token:", OB.ringCells([{ i: 5, j: 5 }]).length, "| around a Large one:", OB.ringCells([{ i: 5, j: 5 }, { i: 5, j: 6 }, { i: 6, j: 5 }, { i: 6, j: 6 }]).length, "| its walls:", JSON.stringify(OB.squareWalls(100, 200, 100)));
 console.log("its Defense (the Action DC): Mod 3 ->", OB.actionDcOf(3), "| unknown ->", OB.actionDcOf(null), "| a hit of 5:", OB.hitOutcome(5, 5), "| of 4:", OB.hitOutcome(4, 5));
-console.log("an object takes no damage, it breaks or holds (damage.mjs):", src("module/damage.mjs").includes('objectHit(actor, a.B.l + a.B.n + a.M.l + a.M.n)'), "| melts at the end of the encounter (mark.mjs):", src("module/mark.mjs").includes("endEncounterObjects(combat)"), "| its walls go with it:", src("module/objects.mjs").includes("solidOf === doc.id"));
-console.log("its square blocks Line of Effect, its walls only movement; a line to it isn't blocked (cover.mjs):", src("module/cover.mjs").includes("if (inRect(a, r) || inRect(b, r)) continue;") && src("module/objects.mjs").includes("sight: W.NONE ?? 0"));
+console.log("an object takes no damage, it breaks or holds (damage.mjs):", src("module/damage.mjs").includes('O.objectHit(actor, O.objectDamage(a, from?.traits))'), "| melts at the end of the encounter (mark.mjs):", src("module/mark.mjs").includes("endEncounterObjects(combat)"), "| its walls go with it:", src("module/objects.mjs").includes("solidOf === doc.id"));
+console.log("its square blocks Line of Effect, its walls only movement; a line to it isn't blocked (cover.mjs):", src("module/cover.mjs").includes("if (inA && inB) continue;") && src("module/objects.mjs").includes("sight: W.NONE ?? 0"));
 
 console.log("--- Shared Burden");
 const ob = doc("action", "Oath of Burden").system, bb = doc("action", "Bear the Blow").system;

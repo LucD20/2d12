@@ -1,6 +1,6 @@
 classes: Archer, Kineticist, Paladin, Scoundrel, Sorcerer: Fire Bloodline, Weaponmaster, Witch
 --- Archer
-glance: Attributes Body or Instinct +1, Mind or Appeal +1 Health high 24, low 12 Rally 5 Speed Modifier +1 Modifiers +2 and +1 chosen Escalation hook An enemy you damaged goes Down
+glance: Attributes Body or Instinct +1, Mind or Appeal +1 Health high 24, low 12 Rally 5 Speed Modifier +1 Modifiers +2 and +1 chosen Escalation hook An enemy you damaged since the start of your most recent turn goes Down
 by Stage:
   Modifiers: +2 and +1 | +1 to Arms or Power | — | +1 to Arms and Power
   Health, high: 24 | not written | not written | not written

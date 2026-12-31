@@ -80,12 +80,11 @@ export function useOptionFor(actor, item) {
   }
   return null;
 }
-/** v0.0.875 (E7): the `changesAction` distance and traits rules a use of this item answers: { distance: [rules], gains, loses } (split.mjs changedView). opts.newAction (v0.0.951):
+/** v0.0.875 (E7): the `changesAction` distance and traits rules a use of this item answers: { distance: [rules], traits: [rules] } (split.mjs changedView). opts.newAction (v0.0.951):
  *  a use about to start, without the Effects that end when it does (Weapon Infusion (Thrown) already used). */
 export function actionChangesFor(actor, item, opts = {}) {
   try {
-    const t = useRules(actor, item, "traits", opts).map(x => x.rule);
-    return { distance: useRules(actor, item, "distance", opts).map(x => x.rule), gains: [...new Set(t.flatMap(r => r.gains ?? []))], loses: [...new Set(t.flatMap(r => r.loses ?? []))] };
+    return { distance: useRules(actor, item, "distance", opts).map(x => x.rule), traits: useRules(actor, item, "traits", opts).map(x => x.rule) };
   } catch (e) { console.warn("twod12 | distance and traits rules", e); return null; }
 }
 /** Pure (v0.0.874): a Version's AP after "1 AP less": a Version of 2 AP or more, or a Reaction's (1R to 0R); else unchanged. */
@@ -156,7 +155,7 @@ export function evadeBonus(actor) {
   let f = null;
   return rulesOfType(actor, "changesAction")
     .filter(({ rule: r, effect: e }) => r.what === "evadeSquares" && (!r.when?.length || ruleHolds(r, f ??= useFactsOf(actor, basicActionOf(actor, "safeMovement")), e, ["roll", "target"])))
-    .reduce((t, { rule: r }) => t + Math.max(1, Number(r.squares) || 1), 0);
+    .reduce((t, { rule: r }) => t + (Number(r.squares) || 1), 0);
 }
 
 /* ---- turn movement & Strike state tracking (actor flags moveState / strikeState), read by the roll dialog's chips ---- */

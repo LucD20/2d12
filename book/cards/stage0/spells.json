@@ -543,7 +543,9 @@
     "stretches": [
      {
       "surge": 1,
-      "text": "on a Tier 2, apply Tier 1's Weaknesses instead."
+      "text": "on a Tier 2, apply Tier 1's Weaknesses instead.",
+      "tiers": [2],
+      "gives": "@Effect[{{fx:Brittle Frost (Tier 1)}}|who:targets]{Tier 1's Weaknesses}"
      }
     ]
    },
@@ -551,7 +553,7 @@
     "img": "icons/svg/frozen.svg",
     "folder": "Spells",
     "automation": "silver",
-    "automationNote": "the Body Save, then the Weaknesses by Tier and by the armor the target wears, read as it changes (the Metal Tag by hand); 2 rounds, ending when you become Bloodied or Strained, go Down or cast another [Woven] spell. Its Overcast (not at Affinity 1).",
+    "automationNote": "the Body Save, then the Weaknesses by Tier and by the armor the target wears, or by its Metal Tag, read as it changes; 2 rounds, ending when you become Bloodied or Strained, go Down or cast another [Woven] spell. Its Overcast (not at Affinity 1).",
     "version": {
      "fx": {
       "t1": [

@@ -32,6 +32,7 @@ const endRank = x => (x?.over ? 0 : eotWord(x?.until) ? 0.5 : x?.regain ? 0.9 : 
 /**
  * Pure (v0.0.779, C10): does instance a cover b ({ value, until, rounds, nums })? Its value is at least b's and it ends no sooner: b would never apply.
  * v0.1.3: nor does it where one of b's numbers is higher (nums: rulequery.mjs effectNumbers; "2 + @origin.pow" by a stronger caster).
+ * v0.1.36: a rule only one copy's Tier has counts too (effectNumbers: 0 where its cause fails it).
  * v0.0.938 (book, Chapter 2, Fading: "each keeps its own countdown and only the higher value applies at any moment"): a Fading one lasts as many
  * rounds as its value and loses 1 a round, so it covers a steady one only if it is still as high in that one's last round.
  */

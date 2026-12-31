@@ -11,7 +11,7 @@ import { fight, pause } from "./checklist/_b-table.mjs";
 import { check, done } from "./checklist/_kit.mjs";
 
 const VALUES = { trait: ["spell"], path: ["fire"], school: ["evocation"], mark: ["marked"], frequency: ["round"], property: ["light"], pool: ["vitality"], subtype: ["fire"], attribute: ["body"], skill: ["stealth"], armor: ["heavy"], material: ["mail"], condition: ["prone", "any"] };
-const OPEN = { "action:name": "hb-act", "action:via": "hb-card", "target:tag": "undead", "user:tag": "undead" };
+const OPEN = { "action:name": "hb-act", "action:via": "hb-card", "self:tag": "undead", "target:tag": "undead", "user:tag": "undead" };
 function terms(X) {
   const out = [];
   for (const f of X.REGISTRY.values()) {
@@ -61,7 +61,7 @@ async function sweeper() {
     for (const a of [me, foe]) await state(a, w.n);
     await state(third, all ? w.n : 0);
     if (w.n) for (const [a, b] of [[me, foe], [foe, me]]) (a.flags[F] ??= {}).quarry = { uuid: b.token.uuid, name: b.name, kind: "" };   // as written: no ring drawn
-    if (w.n) for (const a of [me, foe, third]) (a.flags[F] ??= {}).hurtBy = { by: [me, foe, third].map(x => x.uuid) };
+    if (w.n) for (const a of [me, foe, third]) (a.flags[F] ??= {}).hurtBy = { by: [me, foe, third].map(x => ({ uuid: x.uuid, at: `${s.c.id}:${s.c.round}:${s.c.turn}` })) };
     for (const x of s.c.combatants) await x.setFlag(F, "ap", 9);
     s.from = !w.n ? third : w.n === 3 && !w.far ? s.bearer : s.other;
     return s;
@@ -85,7 +85,7 @@ async function sweeper() {
 
 const S = await sweeper(), { H, K, R, X, Q, A, oneByOne } = S, J = JSON.stringify, nums = S.nums;
 const T = terms(X), only = process.argv[2] ? new RegExp(process.argv[2]) : null;
-const mod = K.mod, [I, RS, AU, B, HK, D, SP, US, CR, ST, EC, TR, CD, BL] = await Promise.all(["inline", "rollsource", "automation", "bonus", "hooks", "defense", "speedmods", "usage", "condrules", "states", "effectcopy", "triggers", "ccdamage", "flanking"].map(mod)), E = S.E, SV = await mod("split");
+const mod = K.mod, [I, RS, AU, B, HK, D, SP, US, CR, ST, EC, TR, CD, BL] = await Promise.all(["inline", "rollsource", "automation", "bonus", "hooks", "defense", "speedmods", "usage", "condrules", "states", "effectcopy", "triggers", "ccdamage", "flanking"].map(mod)), E = S.E, SV = await mod("split"), ON = await mod("once");
 const dmg = (dice, subtype) => [{ pool: "B", useW: false, wCount: 1, useD: false, dCount: 1, dice, useAt: false, subtype }], V = (ap, d) => [{ ap, t1: d, t2: d, t3: d }];
 const base = { targets: "One creature", vs: "armor", distance: "6" };
 /** The Actions of the user: a Fire spell (2 AP, or 3), a Light weapon's Strike with Body (1 AP). */
@@ -160,9 +160,9 @@ cell("changesAction: rollChoice", change({ what: "rollChoice", modifier: "signat
 cell("changesAction: rollChoice of a Defense", change({ what: "rollChoice", defense: "instinct" }), W3((s, n) => both(s, n, it => HK.rollAgainstFor(s.me, it, [s.own ? s.me : s.foe]).length)));
 cell("changesAction: useOption", change({ what: "useOption", options: ["unfailing"], oncePer: "rest" }), W3((s, n) => both(s, n, it => !!HK.useOptionFor(s.me, it))));
 cell("changesAction: distance", change({ what: "distance", plus: 1 }), W3((s, n) => both(s, n, it => HK.actionChangesFor(s.me, it).distance.length)));
-cell("changesAction: traits", change({ what: "traits", gains: ["fear"] }), W3((s, n) => both(s, n, it => HK.actionChangesFor(s.me, it).gains.length)));
+cell("changesAction: traits", change({ what: "traits", gains: ["fear"] }), W3((s, n) => both(s, n, it => HK.actionChangesFor(s.me, it).traits.length)));
 cell("changesAction: chargeLine", change({ what: "chargeLine", minSquares: 2 }), W3((s, n) => both(s, n, it => HK.chargeLineFor(s.me, it).min)));
-cell("changesAction: toll", change({ what: "toll", ap: 1, orSquares: 1 }), W3((s, n) => Promise.all(["advance", "charge"].map(k => each(s, n, () => !!HK.tollFor(s.me, { traits: ["move"], basicKey: k }))))));
+cell("changesAction: toll", change({ what: "toll", ap: 1, orSquares: 1 }), W3((s, n) => Promise.all(["advance", "charge", "safeMovement"].map(k => each(s, n, () => !!HK.tollFor(s.me, { traits: k === "safeMovement" ? [] : ["move"], basicKey: k }))))));
 cell("changesAction: evadeSquares", change({ what: "evadeSquares", squares: 1 }), W3((s, n) => [each(s, n, () => HK.evadeBonus(s.me) > 0)]));
 cell("changesAction: actionText", change({ what: "actionText", effectsText: "x" }), W3((s, n) => { const a = acts(s, n); return [a.via, a.cut, a.step, a.parry].map(it => nums(A.talentModsFor(s.me, it).map(x => x.talent))); }));
 cell("changesAction: actionLine", change({ what: "actionLine", cardLine: "strainedBefore", extraDice: 1, extraDiceTier: 2 }), W3((s, n) => { const a = acts(s, n); return [[a.via, null], [a.cut, a.dirk], [a.step, null], [a.parry, null]].map(([it, w]) => nums(HK.actionLineRules(s.me, it, w).map(x => x.item.name))); }));
@@ -196,7 +196,7 @@ cell("atMoment: damage givesEffect (it takes)", gives("damage"), W3((s, n) => [.
 const become = n => new Set(n ? ["bloodied", "strained", "down"] : []);
 // v0.1.8: the one reader of a state change: each creature's, the bearer's own too; hurt: who damaged it
 const states = does => W3((s, n) => [s.foe, s.third, s.me].flatMap(a => (n === 3 ? [["Down"]] : n ? [["Bloodied", "Strained"], ["Down"]] : [["Strained"], ["Bloodied"]]).map(words => {
-  (a.flags.twod12 ??= {}).hurtBy = n ? { combat: s.c.id, by: [s.me.uuid] } : { combat: s.c.id, by: [] };
+  (a.flags.twod12 ??= {}).hurtBy = { by: n ? [{ uuid: s.me.uuid, at: ON.onceNow("round", s.c) }] : [] };
   const out = nums(ST.stateHits(a, words, s.c).filter(x => x.bearer === s.me && x.does === does).map(x => x.effect.name)); delete a.flags.twod12.hurtBy; return out; })), { all: true });
 for (const [does, x] of Object.entries({ raisesEscalation: {}, givesEffect: { effect: GOT }, postsMessage: { message: { text: "x" } }, offersAction: { action: { uuid: "HB.act", name: "HB Act" } } })) cell(`atMoment: stateChange ${does}`, mom({ moment: "stateChange", does, ...x }), states(does), does === "raisesEscalation" ? {} : M0);
 for (const [m, w, b] of [["turnStart", "turn", ["user:is:self"]], ["encounterStart", "encounter", []]]) cell(`atMoment: ${m} offersAction`, mom({ moment: m, does: "offersAction", action: { uuid: "HB.act", name: "HB Act" } }), W3(s => [nums(AU.messagesFor(s.me, w).map(x => x.source))]), { base: b });

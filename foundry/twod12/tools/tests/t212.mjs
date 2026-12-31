@@ -8,7 +8,7 @@ console.log("--- the section of an Action (frequency, Reaction, Apex, Granted, B
 const S = a => M.actionSection(a);
 console.log("Smite (Round):", S({ frequency: "round" }), "| Holy Wrath (Encounter):", S({ frequency: "encounter" }), "| a Daily Pick:", S({ frequency: "daily" }), "| a Turn Action:", S({ frequency: "turn" }));
 console.log("Rebuke (Reaction, Turn):", S({ reaction: true, frequency: "turn" }), "| Final Verdict (Escalation 3, Encounter):", S({ escalation: 3, frequency: "encounter" }), "| a Technique (At-will):", S({ frequency: "atwill" }), "| no Frequency:", S({}));
-console.log("Opportunity Attack (a Basic Action):", S({ basic: true, basicKey: "opportunityAttack" }), "| Weapon Attack:", S({ basic: true, basicKey: "basicWeaponAttack", frequency: "atwill" }), "| a granted use:", S({ granted: true, reaction: true }));
+console.log("Weapon Attack:", S({ basic: true, basicKey: "basicWeaponAttack", frequency: "atwill" }), "| a granted use:", S({ granted: true, reaction: true }));
 console.log("the order:", M.SECTION_ORDER.join(" > "), "| Daily color:", M.SHEET_FREQ.daily.color);
 
 console.log("--- Vs. an Attribute (13 + half, rounded up) and Save DCs (11 + the Modifier)");

@@ -49,6 +49,11 @@ export function modeView(item, mode) {
  *  action:via (rulequery.mjs itemIdMarks), and its card's flag keeps it (the damage's lines). via: the other Action's name. */
 export const viaView = (item, via) => (via && item && !item.viaAction ? over(item, { viaAction: String(via) }) : item);
 
+/** v0.1.36 (Opportunity Attack, "without adding [Mod] to its damage"): the Action with no [Mod] written on its Tiers; what is added by itself on Tiers 2 and
+ *  3 is the roll source's attrMode ("none": actions.mjs). A damage that was [Mod] alone goes. */
+export const noModVersion = v => over(v, Object.fromEntries(["t1", "t2", "t3"].map(k => [k, (v?.[k] ?? []).filter(i => !i.useAt || i.dice || i.useW || i.useD).map(i => (i.useAt ? { ...i, useAt: false } : i))])));
+export const noModView = item => over(item, { system: over(item.system, { versions: (item.system.versions ?? []).map(noModVersion) }), noModView: true });
+
 /* ---- v0.0.875 (E7, Reach Spell and Weapon Infusion; Lucas, 2026-12-19: "Build with the warning") ---- */
 /** Pure: the numbers of a Distance in squares ("6", "4 / 8 / 12 sq."), or null (Self, Reach, Weapon, a text). */
 export const distanceNums = text => { const t = String(text ?? "").trim(); return /^\d+(\s*\/\s*\d+)*\s*(sq\.?|squares?)?$/i.test(t) ? t.match(/\d+/g).map(Number) : null; };
@@ -66,27 +71,30 @@ export function changedDistance(text, rules = []) {
   }
   return n.join("/");
 }
-/** v0.1.22. Pure: the Distances to choose from when a rule that changes this Action's is optional: { own, other }; null: nothing to choose. */
-export function distanceChoice(sys, rules = []) {
-  if (!rules.some(r => r.optional)) return null;
-  const own = changedDistance(sys?.distance, rules.filter(r => !r.optional)), other = changedDistance(sys?.distance, rules);
-  return own === other || !distanceNums(own) ? null : { own, other };
+/** v0.1.22. Pure: what the user chooses between when a rule that changes this Action's Distance or traits is optional (ch: actionChangesFor's): { own, other,
+ *  gains, loses } (v0.1.36: the traits the change brings and takes); null: nothing to choose (or a Distance that isn't in squares, which no rule changes). */
+export function changeChoice(item, ch) {
+  const sys = item?.system, list = [...(ch?.distance ?? []), ...(ch?.traits ?? [])];
+  if (!sys || !list.some(r => r.optional)) return null;
+  const a = changedView(item, ch)?.system ?? sys, b = changedView(item, { ...ch, optional: true })?.system ?? sys, ta = [...(a.traits ?? [])], tb = [...(b.traits ?? [])];
+  const gains = tb.filter(t => !ta.includes(t)), loses = ta.filter(t => !tb.includes(t));
+  return !distanceNums(a.distance) || (a.distance === b.distance && !gains.length && !loses.length) ? null : { own: a.distance, other: b.distance, gains, loses };
 }
-/** The Action as its `changesAction` distance and traits rules change it while it is used (ch: { distance: [rules], gains, loses; optional: its optional
- *  distance rules count too, the user chose them }): its Distance
- *  (and an Area's placement range, a plus only) and its traits. null: nothing changes. */
+/** The Action as its `changesAction` distance and traits rules change it while it is used (ch: { distance: [rules], traits: [rules]; optional: the
+ *  optional ones count too, the user chose them }): its Distance (and an Area's placement range, a plus only) and its traits. null: nothing changes. */
 export function changedView(item, ch) {
-  const sys = item?.system;
-  if (ch?.distance?.some(r => r.optional) && !ch.optional) ch = { ...ch, distance: ch.distance.filter(r => !r.optional) };
-  if (!sys || (!ch?.distance?.length && !ch?.gains?.length && !ch?.loses?.length)) return null;
+  const sys = item?.system, now = l => (l ?? []).filter(r => !r.optional || ch.optional);
+  ch = ch ? { ...ch, distance: now(ch.distance), traits: now(ch.traits) } : null;
+  const loses = ch?.traits.flatMap(r => r.loses ?? []) ?? [], gains = ch?.traits.flatMap(r => r.gains ?? []) ?? [];
+  if (!sys || (!ch?.distance.length && !gains.length && !loses.length)) return null;
   const extra = {};
-  if (ch.distance?.length) {
+  if (ch.distance.length) {
     const d = changedDistance(sys.distance, ch.distance);
     if (d !== sys.distance) extra.distance = d;
     const w = Number(sys.areaCfg?.within) || 0;
     if (w > 0) { const nw = ch.distance.reduce((t, r) => (r.setTo ? t : r.times > 1 ? t * r.times : t + (Number(r.plus ?? r.bandsPlus) || 0)), w); if (nw !== w) extra.areaCfg = { ...sys.areaCfg, within: nw }; }
   }
-  if (ch.gains?.length || ch.loses?.length) extra.traits = new Set([...[...(sys.traits ?? [])].filter(t => !(ch.loses ?? []).includes(t)), ...(ch.gains ?? [])]);
+  if (gains.length || loses.length) extra.traits = new Set([...[...(sys.traits ?? [])].filter(t => !loses.includes(t)), ...gains]);
   if (!Object.keys(extra).length) return null;
   return over(item, { system: over(sys, extra), changedView: true });
 }

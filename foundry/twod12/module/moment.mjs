@@ -21,12 +21,13 @@ import { isFaded } from "./usage.mjs";
 import { answererFor } from "./healwin.mjs";
 import { sysLine } from "./sysmsg.mjs";
 import { UI_HEX, autoFeatureSys } from "./config.mjs";
-import { esc } from "./util.mjs";
+import { esc, isDown } from "./util.mjs";
 import { absorbGuard, absorbGuardIgnoring } from "./guard.mjs";
 import { choicesOf, waitText, listNames, landedWords, keyParts, fightNumbers } from "./together.mjs";   // v0.0.995: one Action's damage on several creatures
 import { tokenNameShown } from "./sitnames.mjs";
 import { scaleUp, halveSubs } from "./share.mjs";   // v0.0.797-798: halving each subtype once
 import { moveActionOf } from "./moveseq.mjs";   // v0.0.274: once per Move Action
+import { damagedLately } from "./once.mjs";
 import * as O from "./rxoverlay.mjs";   // v0.0.275 (pack RX-2): the map overlay
 import { syncStackPanel, dropStackMoment, registerStackPanel, runningRowOf, liveKeyed } from "./stackpanel.mjs";
 import { kindRank as KR, stackOrder as SO } from "./stackorder.mjs";   // v0.0.638: the trigger stack in the turn order   // UI Overhaul Phase 2: Option A LIFO Stack Panel
@@ -309,7 +310,6 @@ export const faceOf = p => {
   const t = p.token, d = t?.document, name = fightName(p);
   return { name, ini: initials(name), img: tokenPic(d) || (p.actor?.img ?? ""), disp: Number(d?.disposition ?? 0), uuid: d?.uuid ?? p.actor?.uuid ?? "", actorUuid: p.actor?.uuid ?? "" };
 };
-const isDown = actor => !!(actor?.system?.atZero || actor?.statuses?.has?.("unconscious") || actor?.statuses?.has?.("dead"));
 /** v0.0.775 (Lucas, 2026-12-14; book, Chapter 7, Last Gasp): pure: a Reaction with the Last Gasp trait answers its user's own fall: used while Down
  *  (dying, Unconscious, dead), and its user needn't perceive the creature that took it Down. */
 /** v0.0.887: pure: an Action with a trigger that is no Reaction and has no Reaction use: a Feature that goes off by itself (Kindling, Dying Flare). */
@@ -468,7 +468,7 @@ export async function collectTriggered(ev) {
         const userTok = e.user?.token ?? null;
         const rel = { "user:hears:self": () => (userTok && SN?.hears ? !!SN.hears(userTok, tk) : null) };
         const mf = RQ.momentFacts(e.moment, { self: actor, user, targets, action: e.action, weapon: e.weapon, source: e.source, damage: e.damage, applied: e.applied, rel, formula: raw => RQ.numberOf(raw, { actor }) });
-        const hurt = t => ({ "self:damaged:target": () => { const h = t.actor?.getFlag?.("twod12", "hurtBy"); return !!h && (h.by ?? []).includes(actor.uuid); } });
+        const hurt = t => ({ "self:damaged:target": () => damagedLately(actor, t.actor) });
         const res = RQ.triggerTest(when, mf, { rel: hurt });
         if (res.answer !== "holds") { misses.push({ actor, item, why: res.miss?.words ?? res.answer }); continue; }
         if (item.system.takesTarget && targets.some(t => t.actor.uuid === actor.uuid)) { misses.push({ actor, item, why: "the Action targets them already" }); continue; }   // v0.1.34 (Interpose: "and not you")

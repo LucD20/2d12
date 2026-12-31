@@ -148,6 +148,19 @@ export async function postCcDamage({ actor = null, title, groups, targets = [], 
 }
 
 /**
+ * v0.1.36: the damage a rule deals to its bearer (Lingering at the end of a turn, an atMoment `damage`, a toll's price): rolled and posted on a damage
+ * card of its own, whose target is that creature. dice: what the rule says, its names already numbers (rulequery.mjs diceOf); by: who dealt it;
+ * change(comps): a last change (Lingering halved by a Shake Off). Awaited, the damage is applied too when "Apply damage by itself" is on. Null: nothing rolled.
+ */
+export async function postRuleDamage(actor, { dice, pool = "B", subtype = "", by = null, title = "", originUuid = "", note = "", traits = [], logAt = null, change = null }) {
+  const { parseParts, rollParts } = await import("./inline.mjs"), parts = parseParts(`[${pool === "M" ? "R" : "V"}] ${dice}${subtype ? ` ${subtype}` : ""}`);
+  if (!parts.damage.length) return null;
+  const { comps, rolls } = await rollParts(parts.damage, false), tok = actor.token?.object ?? actor.getActiveTokens?.()[0] ?? null;
+  change?.(comps);
+  return postCcDamage({ indirect: true, actor: by ?? actor, title, groups: [{ tier: 0, comps, fx: [], riders: [] }], targets: tok ? [{ uuid: tok.document.uuid, name: tok.name, tier: 0, g: 0 }] : [], rolls, originUuid, note, noNl: true, traits, logAt });
+}
+
+/**
  * v0.0.388 (pack ONE, Lucas: "C"): one message per Action. The damage is written into the attack or Save card it was rolled from: the card's model
  * keeps it (flags.cc.dmg, drawn by chatcards.mjs damageInHtml) and the damage's state stays flags.ccDmg, so Apply, Undo, Full / Half / Double and the
  * chain work on that message as they did on a damage message. A Save card's later damage (creatures that rolled later) is added to it; replace

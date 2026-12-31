@@ -9,6 +9,16 @@ real Foundry (a size, a drag, a sound, a second screen): `live-tests/` does it t
 
 ## Tested by code
 
+### n1042-toll-tier-object · v0.1.36 · Crooked Step's price, and the level 2 cards of group 1
+Do: Give an orc Crooked Step. On its turn, Advance or Evade with it, and refuse the price in the bar. On its next turn, take the price.
+Expect: Refused: 1 square, then Prone. Paid: a [R] Psychic damage card, then its whole movement. The bar comes once a turn.
+Do: Take an Opportunity Attack with a Basic Attack.
+Expect: Its damage has no [Mod], as it is rolled and as the damage window shows it.
+Do: Give **Thaugrim (level 1)** Thrill of the Kill. Damage an orc, let Thaugrim's next turn start, then have an ally put it Down.
+Expect: Nothing. Damaged since that turn started: Thaugrim's Escalation goes up by 1.
+Do: Hit an Ice Pillar with 10 [R] damage, then target it from 5 squares away.
+Expect: It holds, and the attack reaches it.
+
 ### n1041-escalation-hooks · v0.1.35 · Four Features raise your Escalation by themselves
 Do: Give **Thaugrim (level 1)** Battle Rhythm. Trip an orc to a Tier 2 or 3, then hit it with a Basic Attack's Tier 2 or 3.
 Expect: Thaugrim's Escalation goes up by 1, once in the fight. Against another creature: nothing.

@@ -323,7 +323,6 @@ export async function pcModel(sheet, ctx) {
     const subs = [];
     // v0.0.443 (group 1; Lucas: "Remove '- high...' from basic attack, just put the basic attack plus tiers"; "+1 Boon on its first attack this round": "Remove it"): its own Tier 2 / Tier 3 damage
     if (npc && it.basicAttack) subs.push(basicAttackLine((it.versions ?? [])[0]));
-    if (npc && i.getFlag(F, "basic") === "opportunityAttack" && basicAtk) subs.push(`with ${basicAtk.name}`);
     // v0.0.303 (Lucas): no "back once at Escalation 3" on the row (the Elite Escalation strip says it)
     if (area) subs.push(`Area: ${area}`);
     if (spendLine(it)) subs.push(`Spends ${spendLine(it)}`);   // v0.1.15: an Effect as a cost
@@ -334,7 +333,7 @@ export async function pcModel(sheet, ctx) {
     const spRanks = isSpellAction(i) ? formatSpellRanks(it.ranks) : "";
     const spElig = spRanks && !npc ? spellEligibility(a, it.ranks, { innate: !!it.traits?.has?.("innate"), pathOnly: Boolean(classMagicPlan(cls)?.pathOnly) }) : null;
     return {
-      id: i.id, name: i.name, sub: subs.join(" \u00b7 "), fav: favs.includes(i.id), section: sec, lines: rowLines({ frequency: effectiveFrequency(it), reaction, strike: !!it.traits?.has?.("strike") || i.getFlag(F, "basic") === "opportunityAttack" }),   // Opportunity Attack makes a Weapon Attack: a Strike
+      id: i.id, name: i.name, sub: subs.join(" \u00b7 "), fav: favs.includes(i.id), section: sec, lines: rowLines({ frequency: effectiveFrequency(it), reaction, strike: !!it.traits?.has?.("strike") }),
       spellRanks: spRanks, circleTip: circleTip(it.ranks), spellUnmet: Boolean(spElig && !spElig.ok),
       aps,   // v0.1.24: each cost stamp opens the window at its own cost
       cost: pillTxt,   // v0.0.298: costPill already writes "AP" (an NPC's read "2 AP AP")
@@ -347,7 +346,7 @@ export async function pcModel(sheet, ctx) {
       basicAtk: !!(npc && it.basicAttack),
       auto: designerOn() ? autoChip(it.automation, it.automationNote) : "",   // v0.0.303 (Lucas): the automation diamond beside the name; v0.0.954: only in Designer mode
       // v0.0.370 (Lucas): every row carries its Frequency line (and a dim tint of it), also inside "Once per round"
-      freqLine: rowLines({ frequency: effectiveFrequency(it), strike: !!it.traits?.has?.("strike") || i.getFlag(F, "basic") === "opportunityAttack" }),
+      freqLine: rowLines({ frequency: effectiveFrequency(it), strike: !!it.traits?.has?.("strike") }),
       // v0.0.441 (pack SHEETS-HUD): the bar (the stamps are the Use buttons; "Distance · Vs."; the Frequency's square and word)
       bar: barOf(actionBar({ aps, reaction, frequency: fq, escalation: esc, dist: area ? (String(it.areaDistance ?? "").trim() ? distanceShort(dist) : "") : distanceShort(dist), vs: vsShort(vsText(it, { fists })), inCombat, ap, rap, cant: (it.versions ?? []).map(v => spendCant(a, v)) }), handBtns)
     };
@@ -362,7 +361,7 @@ export async function pcModel(sheet, ctx) {
   const secRows = Object.fromEntries(SECTION_ORDER.map(k => [k, []]));
   for (const i of actions) {
     if (i.getFlag(F, "inlineOf")) continue;   // in the Granted section
-    if (i.getFlag(F, "basic") && !["opportunityAttack", "basicWeaponAttack"].includes(i.getFlag(F, "basic"))) continue;
+    if (i.getFlag(F, "basic") && i.getFlag(F, "basic") !== "basicWeaponAttack") continue;
     if (!npc && isSpellAction(i) && !i.system?.reaction) continue;   // v0.0.946 (Lucas): a PC's spells are on the Spells tab only; a Reaction stays with the Reactions
     const row = rowOf(i);
     secRows[row.section]?.push(row);
@@ -404,7 +403,7 @@ export async function pcModel(sheet, ctx) {
     speed: speedNow, reach: s.reach ?? 1, down: down.down || unconscious, rallyLeft: s.rallyLeft, npc,
     shield: held.some(w => w.system?.traits?.has?.("shield")), hidden: Object.values(a.getFlag(F, "hide") ?? {}).some(v => v === "hidden" || v === "unsensed")   // v0.0.726
   };
-  const basics = actions.filter(i => i.getFlag(F, "basic") && !["opportunityAttack", "basicWeaponAttack"].includes(i.getFlag(F, "basic")));
+  const basics = actions.filter(i => i.getFlag(F, "basic") && i.getFlag(F, "basic") !== "basicWeaponAttack");
   const bRow = i => {
     const r = sheet._actionRow(i), key = i.getFlag(F, "basic"), f = effectiveFrequency(i.system);
     const why = basicUnavailable(key, bctx) || (unconscious ? "Unconscious" : "") || r.fadedWhy || (r.strikeCap ? "Three Strikes this turn" : "");   // v0.0.726 (Lucas): no "Not enough AP" reason
@@ -696,7 +695,7 @@ export function lootRows(a) {
 export function statBlockHtml(a, sysCard) {
   const s = a.system, chips = senseChips(sensesNow(a)).map(c => c.label).join(", ");
   let dl = []; try { dl = creatureDamageLines(a); } catch (e) { dl = []; }   // v0.0.333: "Immune Psychic · Resist 3 Blunt · Weak 5 Fire"
-  const acts = a.itemTypes.action.filter(i => !i.getFlag(F, "basic") || i.getFlag(F, "basic") === "opportunityAttack").map(i => {
+  const acts = a.itemTypes.action.filter(i => !i.getFlag(F, "basic")).map(i => {
     const f = effectiveFrequency(i.system), cost = costPill((i.system.versions ?? []).map(v => v.ap), costsR(i.system));
     const line = plainEnrichers(hoverOf(i.system.hoverText ?? i.system.hover, i.system.description ?? i.system.versions?.[0]?.effects ?? "")).slice(0, 110);
     return `<b>${esc(i.name)}</b> (${esc(cost)}${f ? `, ${esc(TWOD12.frequencies[f])}` : ""})${line ? `: ${esc(line)}` : ""}`;

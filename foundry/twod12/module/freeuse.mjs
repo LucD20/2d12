@@ -10,11 +10,13 @@ import { grantMatches, activeGrants } from "./usage.mjs";
 import { deleteEffects } from "./util.mjs";   // v0.0.614: only the effects still there
 const F = "twod12";
 
+/** Pure: does an @Use name the Basic Attack? (its old name too) */
+export const asksBasicAttack = spec => /^(?:weapon|basic) attack$/i.test(String(spec ?? "").trim());
 /** The Actions of a creature that a spec names. */
 export function actionsFor(actor, spec) {
   const list = actor.itemTypes.action.filter(i => grantMatches(spec, i));
   // v0.0.984 (book, Chapter 14): an NPC asked for a Basic Attack uses its own Basic attacks, not the Basic Attack card every NPC has (its Fists)
-  if (actor.type !== "npc" || !/^(?:weapon|basic) attack$/i.test(String(spec ?? "").trim())) return list;
+  if (actor.type !== "npc" || !asksBasicAttack(spec)) return list;
   const own = npcBasics(actor);
   return own.length ? own : list.filter(i => !i.system?.basicAttack);
 }
@@ -69,7 +71,7 @@ export async function handleUse(cfg, ctx = {}) {
   if (left <= 0) return ui.notifications.warn("No uses left.");
   let list = actionsFor(actor, cfg.target);
   // v0.0.214 / core rework batch 3: an NPC's own Basic attacks are found by actionsFor (v0.0.984); legacy @Use[Weapon Attack] on a PC maps to Basic Attack.
-  if (!list.length && /^(?:weapon|basic) attack$/i.test(String(cfg.target ?? "").trim())) {
+  if (!list.length && asksBasicAttack(cfg.target)) {
     if (actor.type === "npc") {
       list = actionsFor(actor, "category:Basic attack");
     } else {
@@ -94,6 +96,7 @@ export async function handleUse(cfg, ctx = {}) {
     empowered: cfg.empowered ? (["yes", "true"].includes(cfg.empowered) ? 1 : Math.max(0, Math.trunc(evalExpr(cfg.empowered, actor) ?? 0))) : 0,   // Empowered N: yes is 1, or an expression
     excludeTargets: cfg.distinct ? (used[key] ?? []) : [],
     countAtWill: !!cfg.countAtWill,
+    noMod: !!cfg.noMod,   // v0.1.36 (Opportunity Attack)
     asReaction: !!cfg.asReaction,   // v0.0.525 (B3-022)
     via: (f?.itemId ? actor.items?.get?.(f.itemId)?.name : "") || "",   // v0.0.877 (E11): used from this Action's card (action:via: the Charge's Basic Attack)
     encStart: !!cfg.encStart,   // v0.0.613 (B14): a use at the start of the encounter (the start stack) is logged before the first turn

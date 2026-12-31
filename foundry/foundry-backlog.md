@@ -35,15 +35,17 @@ The book is done (`book/rules-backlog.md`, LEVEL 2). The source list: `book/leve
 - [x] **(v0.1.33)** Death's Reprieve before the Guard; Interpose's swap a button.
 - [x] **(v0.1.34: five settings, `EFFECTS-PROTOCOL.md`)** **Left from 1:** the Overcast's 8 and 12; Winded after Death's Reprieve; Interpose changes the Action's target (Interposed Blow is gone); Stone Aegis's Steadiness and solid ground.
 - [x] **(v0.1.35: `affected.mjs`; n1041)** **2. The Escalation hook on your own roll, or on a Save against your Action:** Unchecked Power, Coven's Due, Gates Thrown Wide, Battle Rhythm. By hand: a spell you Overreached (8).
-- [ ] **3. A toll paid in damage:** Crooked Step ([R] 1d10!, or Prone).
-- [ ] **4. A Basic Attack without [Mod]** from a button: Opportunity Attack.
-- [ ] **5. "Damaged since the start of your most recent turn":** Thrill of the Kill.
+- [x] **(v0.1.36: `toll.mjs`; n1042)** **3. A toll paid in damage:** Crooked Step ([R] 1d10!, or Prone); an Evade owes it too.
+- [x] **(v0.1.36: `@Use[...|mod:no]`)** **4. A Basic Attack without [Mod]** from a button: Opportunity Attack.
+- [ ] **Opportunity Attack's "[Melee]"** isn't enforced: its button also offers a [Ranged] Basic Attack.
+- [x] **(v0.1.36)** **5. "Damaged since the start of your most recent turn":** Thrill of the Kill.
 - [ ] **6. X Surge** chosen on use, with the Circle it covers: Veiled Cast.
 - [ ] **7. Walls:** placing, breaking, Passable (Rime Barrier, Veil Wall, Sundering Blow).
-- [ ] **8. Smaller ones:** a stretch bought more than once (`each`), a [Chain] of Attacks (Arc Lightning), Eclipse's roll against the held Action's DC, Hoarfrost's two damages, the Metal Tag as a fact, the Overreach switch, halved Guard and healing (Hollow Siphon), Weapon Infusion's [Ranged], a square left by Stand (Heat Shimmer).
+- [ ] **8. Smaller ones:** a stretch bought more than once (`each`), a [Chain] of Attacks (Arc Lightning), Eclipse's roll against the held Action's DC, Hoarfrost's two damages, the Overreach switch, halved Guard and healing (Hollow Siphon). Built in v0.1.36: the Metal Tag, Weapon Infusion's [Ranged], Heat Shimmer on Stand.
+- [ ] **Weapon Infusion (Thrown) on an Action whose Distance is Reach:** nothing is asked, so it keeps Reach and [Melee] (by hand). Only a Distance in squares is offered the other one.
 - [ ] **Smite's dice** (the audit of the Effects options, 2026-12-30): the most it can have (4) and how they grow are written in the code (`judge.mjs smiteDice`, `diceRule`), not on the card.
-- [ ] **A Tier 2 copy over a Tier 1 copy** (older than v0.1.35): when both would end at the same time, the newer one stays, so Frays of Sleep loses its Bane. The stronger one should stay (Anointed in Ash is fine: checked).
-- [ ] **Brittle Frost's Overcast** ("on a Tier 2, apply Tier 1's Weaknesses instead") is by hand: it can be the stretch's own `gives` with `tiers: [2]`, from the Tier 1 Effect.
+- [x] **(v0.1.36)** **A Tier 2 copy over a Tier 1 copy** (older than v0.1.35): when both would end at the same time, the newer one stays, so Frays of Sleep loses its Bane. The stronger one should stay (Anointed in Ash is fine: checked).
+- [x] **(v0.1.36)** **Brittle Frost's Overcast** ("on a Tier 2, apply Tier 1's Weaknesses instead") is by hand: it can be the stretch's own `gives` with `tiers: [2]`, from the Tier 1 Effect.
 
 ## FOUND BY THE TEST RESET (2026-12-28, on v0.1.23; the 14 bugs fixed in v0.1.24, `pack-test-reset`; not tried in Foundry)
 

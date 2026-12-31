@@ -514,7 +514,7 @@
             "does": "raisesEscalation"
           }
         ],
-        "automationNote": "raises Escalation +1 (once per encounter) when an enemy you have damaged since the start of your most recent turn goes Down (by hand: narrow from whole-encounter self:damaged:target).",
+        "automationNote": "raises Escalation +1 (once per encounter) when an enemy you have damaged since the start of your most recent turn goes Down.",
         "automation": "gold"
       }
     },

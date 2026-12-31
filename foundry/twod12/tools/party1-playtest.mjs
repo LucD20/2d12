@@ -206,7 +206,7 @@ export const PARTY1_CARDS = [
       { label: "Interrupt", text: "An enemy you threaten would leave a square during a [Move] Action." },
       { label: "Effect", text: "Make a [Melee] Basic Attack against the target (without adding [Mod] to its damage)." }
     ],
-    foundry: { img: "icons/svg/sword.svg", folder: "Weaponmaster (Playtest)", trigger: { moment: "movement", when: ["user:enemy"] }, reactsTo: "user", version: { sub: [["Make a [Melee] Basic Attack", "Make a [Melee] @Use[Basic Attack|ap:0|label:Basic Attack]"]] }, automation: "gold", automationNote: "v0.0.868 (E14): offered by itself in the Reactions message when an enemy you threaten would leave a square with their own Move Action; Use: the Basic Attack against them (no AP, without adding [Mod] to its damage)." }
+    foundry: { img: "icons/svg/sword.svg", folder: "Weaponmaster (Playtest)", trigger: { moment: "movement", when: ["user:enemy"] }, reactsTo: "user", version: { sub: [["Make a [Melee] Basic Attack", "Make a [Melee] @Use[Basic Attack|ap:0|mod:no|label:Basic Attack]"]] }, automation: "gold", automationNote: "v0.0.868 (E14): offered by itself in the Reactions message when an enemy you threaten would leave a square with their own Move Action; Use: the Basic Attack against them (no AP, without adding [Mod] to its damage)." }
   },
   {
     name: "Vicious Swing",
@@ -345,8 +345,8 @@ export const PARTY1_CARDS = [
       { label: "Tier 3", text: "The target's next movement with an Action costs 1 extra square to start (EoT)." }
     ],
     overcast: { school: ["carry", "echo"], stretches: [{ surge: 1, text: "Before the target falls Prone from this spell, you can Slide them 1." }] },
-    // v0.0.876 (E9; updated 2026-12-28: non-AP dilemma [R] 1d6! Ps or fall Prone)
-    foundry: { img: "icons/svg/falling.svg", folder: "Spells", version: { sub: [["For 2 rounds, the first time", "For @Effect[{{fx:Crooked Step}}|who:targets|rounds:2]{2 rounds}, the first time"], ["As Tier 1, for 1 round.", "As Tier 1, for @Effect[{{fx:Crooked Step}}|who:targets|rounds:1]{1 round}."]], fx: { t3: ["{{fx:Crooked Step (Stumble)}}"] } }, automation: "silver", automationNote: "the Instinct Save; the curse on the target by Tier; Tier 3: their next movement with an Action this turn has 1 less Speed. By hand: the Overcast Slide." }
+    // v0.0.876 (E9); v0.1.36: the toll is the card's own damage, and an Evade sets it off
+    foundry: { img: "icons/svg/falling.svg", folder: "Spells", version: { sub: [["For 2 rounds, the first time", "For @Effect[{{fx:Crooked Step}}|who:targets|rounds:2]{2 rounds}, the first time"], ["As Tier 1, for 1 round.", "As Tier 1, for @Effect[{{fx:Crooked Step}}|who:targets|rounds:1]{1 round}."]], fx: { t3: ["{{fx:Crooked Step (Stumble)}}"] } }, automation: "silver", automationNote: "the Instinct Save; the curse on the target by Tier; the first time each of their turns they move with an Action (an Evade too), a bar asks them: the damage, or 1 square and then Prone; Tier 3: their next movement with an Action this turn goes 1 square less. By hand: the Overcast Slide." }
   },
   {
     name: "Borrowed Pace",
@@ -663,7 +663,7 @@ export const PARTY1_CARDS = [
       { heading: "Reach", body: [{ label: "Effect", text: "Your next [Power, Strike] Action this turn has a Distance of 2 sq., loses [Ranged] and gains [Melee]." }], foundry: { fx: { all: ["{{fx:Weapon Infusion (Reach)}}"] } } },
       { heading: "Thrown", body: [{ label: "Effect", text: "On your next [Power, Strike] Action this turn, you can use a Distance of 4 / 8 / 12 sq. instead of its own; if you do, it loses [Melee] and gains [Ranged]. On a Tier 3, the target is Pushed 1." }], foundry: { fx: { all: ["{{fx:Weapon Infusion (Thrown)}}"] }, sub: [["@Move[pushed|distance:1]", "Pushed 1"]] /* no button here: the Push is on the next Action's card */ } }
     ],
-    foundry: { img: "icons/svg/sword.svg", folder: "Kineticist (Playtest)", automation: "silver", automationNote: "the form's pick (a Version); its Effect on you until your next [Power, Strike] Action this turn ends: Reach sets the Distance to 2 sq. and swaps [Ranged] for [Melee]; Thrown asks whether the Action has a Distance of 4 / 8 / 12 sq. or its own, and adds a Push 1 button to the card. By hand: press the Push only on Tier 3." }
+    foundry: { img: "icons/svg/sword.svg", folder: "Kineticist (Playtest)", automation: "silver", automationNote: "the form's pick (a Version); its Effect on you until your next [Power, Strike] Action this turn ends: Reach sets the Distance to 2 sq. and swaps [Ranged] for [Melee]; Thrown asks whether the Action is thrown (a Distance of 4 / 8 / 12 sq., [Ranged] instead of [Melee]) or stays as it is, and adds a Push 1 button to the card. By hand: press the Push only on Tier 3." }
   }
 ];
 
@@ -840,9 +840,10 @@ export function registerParty1Effects({ add, fxSys, track = () => {} }) {
     NEXT(PS)), "Kineticist (Playtest)");
   track();
   add("effects", "effect", "Weapon Infusion (Thrown)", "icons/svg/sword.svg", fxSys(
-    "<p>Your next [Power, Strike] Action this turn can have a Distance of 4 / 8 / 12 sq. instead of its own; on Tier 3 the target is Pushed 1.</p>",
+    "<p>Your next [Power, Strike] Action this turn can have a Distance of 4 / 8 / 12 sq. instead of its own; if it does, it loses [Melee] and gains [Ranged]. On Tier 3 the target is Pushed 1.</p>",
     [{ ruleType: "changesAction", what: "distance", setTo: "4/8/12", optional: true, when: PS },
-     { ruleType: "changesAction", what: "actionLine", line: "Weapon Infusion (Thrown): it can have a Distance of 4 / 8 / 12 sq.; on Tier 3, the target is @Move[pushed|distance:1]{Pushed 1}.", when: PS }],
+     { ruleType: "changesAction", what: "traits", gains: ["ranged"], loses: ["melee"], optional: true, when: PS },
+     { ruleType: "changesAction", what: "actionLine", line: "Weapon Infusion (Thrown): it can have a Distance of 4 / 8 / 12 sq., [Ranged] instead of [Melee]; on Tier 3, the target is @Move[pushed|distance:1]{Pushed 1}.", when: PS }],
     NEXT(PS, true)), "Kineticist (Playtest)");
   track();
 
@@ -914,16 +915,17 @@ export function registerParty1Effects({ add, fxSys, track = () => {} }) {
     { negative: true, ends: { duration: { until: "rounds", rounds: 1 } }, hasValue: true, maxValue: 2 }
   ), "Spells");
   track();
-  // v0.0.876 (E9): Crooked Step's curse (its length is on the chip: Tier 1, 2 rounds; Tier 2, 1 round; one Effect since v0.1.35) and its Tier 3 ("costs 1 extra square to start": 1 less Speed for it)
-  const TOLL = { ruleType: "changesAction", what: "toll", ap: 1, orSquares: 1, orEffect: { uuid: uuidOf("conditions", "Prone"), name: "Prone" }, oncePer: "turn", when: ["action:trait:move", "self:own-turn"] };
+  // v0.0.876 (E9), v0.1.36 (its price is damage): Crooked Step's curse (its length is on the chip: Tier 1, 2 rounds; Tier 2, 1 round; one Effect since v0.1.35) and its Tier 3 ("costs 1 extra square to start": 1 less Speed for it)
+  const TOLL = { ruleType: "changesAction", what: "toll", dice: "1d10!", pool: "M", subtype: "Ps", orSquares: 1, orEffect: { uuid: uuidOf("conditions", "Prone"), name: "Prone" }, oncePer: "turn", when: ["self:own-turn"] };
   add("effects", "effect", "Crooked Step", "icons/svg/falling.svg", fxSys(
-    "<p>The first [Move] Action you use on your turn costs 1 extra AP, or you fall Prone after its first square and the Action ends.</p>",
+    "<p>The first time on each of your turns you move with an Action, choose one: take [R] 1d10! Ps, or fall Prone after your first square and the Action ends.</p>",
     [TOLL], { negative: true, ends: { duration: { until: "rounds", rounds: 2 } } }), "Spells");
   track();
   add("effects", "effect", "Crooked Step (Stumble)", "icons/svg/falling.svg", fxSys(
-    "<p>Your next [Move] Action costs 1 extra square to start (EoT): 1 less Speed for it.</p>",
-    [{ ruleType: "stats", stat: "speed", amount: -1, countsAs: "bonus", when: ["action:trait:move"] }],
-    { negative: true, ends: { duration: { until: "endOfTurn" }, theyUseAction: { when: ["action:trait:move"], lastsThroughIt: true } } }), "Spells");
+    "<p>Your next movement with an Action costs 1 extra square to start (EoT): it goes 1 square less.</p>",
+    [{ ruleType: "stats", stat: "speed", amount: -1, countsAs: "bonus", when: ["action:trait:move"] },
+     { ruleType: "changesAction", what: "evadeSquares", squares: -1 }],   // v0.1.36: an Evade too
+    { negative: true, ends: { duration: { until: "endOfTurn" }, theyUseAction: { when: [{ or: ["action:trait:move", "action:name:evade"] }], lastsThroughIt: true } } }), "Spells");
   track();
   // v0.0.879 (E10; Lucas, 2026-12-19: "Build both", the copy "Same as hers", the Special "Checked live", the Woven endings "Yes, that way"):
   // Borrowed Pace. On the target: its Speed can't exceed the caster's (Tier 1 also copies the caster's Prone or Hindered, with its duration); on the

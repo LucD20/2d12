@@ -23,7 +23,7 @@ for (const f of files) {
 }
 const tags = new Set();
 for (const f of files) { const d = JSON.parse(fs.readFileSync(f, "utf8")); for (const t of d.system?.tags ?? []) tags.add(FA.toSlug("tag", t)); }
-for (const t of Object.keys(globalThis.CONFIG.TWOD12?.creatureTags ?? {})) tags.add(FA.toSlug("tag", t));
+for (const t of (await import(new URL("../../module/config.mjs", import.meta.url).href)).TWOD12.defaultTags) tags.add(FA.toSlug("tag", t));
 const known = {
   name: new Set(items.filter(x => x.it.type === "action").map(x => FA.toSlug("name", x.it.name))),
   effect: new Set([...items.filter(x => x.it.type === "effect").map(x => FA.toSlug("effect", x.it.name)), ...(globalThis.CONFIG.statusEffects ?? []).map(s => FA.toSlug("effect", s.name ?? s.id))]),

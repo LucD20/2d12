@@ -8,7 +8,7 @@ import { climbDoom } from "./move.mjs";
 import { setQuarry, markWords, markedWord, clearMarkNudge } from "./mark.mjs";
 import { ignoredBy, rangeBanesLeft, coverLoweredOn, markOnce, markSpent, coverIgnored, adjustCover, onceTargets, onceBlocked, againAllowed, stateMet, momentRules } from "./automation.mjs";
 import { onceOk, stampOnce, writeOnce, onceNow, onceUsed, onceOf } from "./once.mjs";   // v0.1.8
-import { splitModes, splitView, SPLIT_LABEL, artModes, modeView, noAreaView, changedView, distanceChoice, distanceNums, viaView } from "./split.mjs";
+import { splitModes, splitView, SPLIT_LABEL, artModes, modeView, noAreaView, changedView, changeChoice, distanceNums, viaView, noModView, noModVersion } from "./split.mjs";
 import { ruledDice, isProfaneFor, isJudgedBy } from "./judge.mjs";   // v0.0.409 (pack F2): Smite's dice, Profane
 import { rollAgainstW, eotWord } from "./fxrules.mjs";   // v0.0.939
 import { actionLineRules, lineState, spendDeCount, effectiveAp, rollChoicesFor, rollAgainstFor, rollsLowest, againstKey, rollSourceFor, useOptionFor, apLessOf, actionChangesFor } from "./hooks.mjs";   // Pack 3: canonical rules queries
@@ -217,13 +217,14 @@ export function pureMove(it, version, basicKey = "") {
 }
 /**
  * Pure (v0.0.788; Lucas, "Approve all"; the fact action:moved-user, Heat Shimmer's "an Action that doesn't move it"): does this use move its user?
- * A [Move] trait (or Evade, the Basic safeMovement), or a Move chip of the Version's text or Tier lines that its user makes: Advance (walk, move),
+ * A [Move] trait (but not Stand or Break Free; or Evade, the Basic safeMovement), or a Move chip of the Version's text or Tier lines that its user makes: Advance (walk, move),
  * Evade, Charge, Crawl, Shift, Climb, Jump or one written |who:self (Pushed, Pulled, Slid and Reposition move others). The movements an Action
  * starts by itself (pureMove, autoMoveChain, a Charge, a Trail, an auto-Evade) are such chips. A chip on its card counts, clicked or not.
  */
 const SELF_MOVES = new Set(["advance", "walk", "move", "evade", "charge", "crawl", "shift", "climb", "jump"]);
 export function movesUser(traits, version, basicKey = "") {
   const has = k => (traits instanceof Set ? traits.has(k) : Array.isArray(traits) && traits.includes(k));
+  if (["stand", "breakFree"].includes(basicKey)) return false;   // v0.1.36: [Move] Basic Actions that never leave the square
   if (has("move") || basicKey === "safeMovement") return true;
   const txt = ["effects", "x1", "x2", "x3"].map(k => String(version?.[k] ?? "")).join(" ");
   return [...txt.matchAll(/@Move\[([^\]]+)\]/g)].some(m => { const segs = m[1].split("|").map(x => x.trim().toLowerCase()); return SELF_MOVES.has(segs[0].split(/\s+/)[0]) || segs.includes("who:self"); });
@@ -636,11 +637,13 @@ export async function useAction(actor, item, opts = {}) {
   // v0.0.875 (E7, Reach Spell, Weapon Infusion): the Action as its `changesAction` distance and traits rules change it while it is used (its card, the
   // dialog, an Area's placement range, its traits for every rule)
   if (opts.via && !item.viaAction) return useAction(actor, viaView(item, opts.via), opts);   // v0.0.877 (E11): used from another Action's card (action:via)
+  if (opts.noMod && !item.noModView) return useAction(actor, noModView(item), opts);   // v0.1.36: @Use[...|mod:no]
   if (!item.changedView) {
-    const ch = actionChangesFor(actor, item, { newAction: !(opts.grant || opts.free || (!opts.noGrant && activeGrants(actor, item).length)) }), two = distanceChoice(item.system, ch?.distance);
-    if (two && opts.otherDistance === undefined) {   // v0.1.22 (the audit, C1-011): the user chooses which Distance this use has
+    const ch = actionChangesFor(actor, item, { newAction: !(opts.grant || opts.free || (!opts.noGrant && activeGrants(actor, item).length)) }), two = changeChoice(item, ch);
+    if (two && opts.otherDistance === undefined) {   // v0.1.22 (the audit, C1-011): the user chooses which Distance this use has (v0.1.36: and its traits)
       const { pickOne } = await import("./pickwindow.mjs"), sq = d => `${String(d).replace(/\s*sq\.?$/i, "").replace(/\s*\/\s*/g, " / ")} sq.`;
-      const k = await pickOne({ title: `${item.name}: its Distance`, text: `Which Distance does ${item.name} have?`, options: [{ k: "other", l: sq(two.other) }, { k: "own", l: sq(two.own), sub: "Its own" }] });
+      const tr = l => l.map(t => `[${TWOD12.actionTraits[t] ?? t}]`).join(" "), said = [two.gains.length ? `gains ${tr(two.gains)}` : "", two.loses.length ? `loses ${tr(two.loses)}` : ""].filter(Boolean).join(", ");
+      const same = two.own === two.other, k = await pickOne(same ? { title: `${item.name}: its traits`, text: `Does ${item.name} change its traits?`, options: [{ k: "other", l: "Change them", sub: `It ${said}` }, { k: "own", l: "Keep its own" }] } : { title: `${item.name}: its Distance`, text: `Which Distance does ${item.name} have?`, options: [{ k: "other", l: sq(two.other), ...(said ? { sub: `It ${said}` } : {}) }, { k: "own", l: sq(two.own), sub: "Its own" }] });
       if (!k) return;
       opts = { ...opts, otherDistance: k === "other" };
     }
@@ -685,6 +688,7 @@ export async function useAction(actor, item, opts = {}) {
   try { rollChoices = rollChoicesFor(actor, item); } catch (e) { console.warn("twod12 | roll choices", e); }
   const aimedNow = [...(game.user?.targets ?? [])].map(t => t.actor).filter(Boolean);   // v0.0.939: a choice of another Defense asks the creatures aimed at
   const src = rollSourceFor(actor, item, opts.attrKey ?? "", aimedNow);   // v0.0.874: and an always rule (Combat Hallmark: its rolls and DCs)   // v0.0.520 (B2-046): the Attribute chosen with the roll dialog's other Roll button
+  if (item.noModView) src.attrMode = "none";   // v0.1.36: no [Mod] on its damage
   const preAttr = src.attrKey;
   // A granted use (from an Effect such as Double Shot) is free and does not count. v0.0.182: it is used without asking (the roll dialog says so
   // at the top); a normal use with one waiting: Shift-click the use button (opts.noGrant).
@@ -1427,7 +1431,7 @@ export async function useAction(actor, item, opts = {}) {
   if (opts.grant?.grant) version = withGrantLine(version, opts.grant.grant);
   if (basicKey === "crawl" && version.ap >= 2 && (await import("./speedmods.mjs")).basicSpeed(actor, "crawl") < 5) ui.notifications.warn(`${actor.name}'s Speed is under 5: Crawl moves 3 squares only with Speed 5 or higher (use the 1 AP version).`);
   // v0.1.3 (C5): a block by the AP ("They can't use Actions of 3 AP or more") knows it once the Version is chosen
-  if (!blockSaid) { const why = blockedNow(version); if (why && refuse(`${actor.name} can't use ${item.name}. ${why}.`)) return; }
+  if (!blockSaid) { const why = blockedNow(version) || (basicKey === "safeMovement" ? await (await import("./move.mjs")).evadeTooShort(actor, item, version.effects) : ""); if (why && refuse(`${actor.name} can't use ${item.name}. ${why}.`)) return; }
   const apCost = opts.free ? (opts.ap ?? 0) : opts.useOption === "apLess" ? apLessOf(effectiveAp(actor, item, version), !!(it.reaction || opts.asReaction)) : effectiveAp(actor, item, version);   // v0.0.874: Combat Hallmark's 1 AP less   // Pack 3: canonical modact apCost rule
   // An Escalation Action (the Apex): its Escalation is a requirement, checked before the AP is spent; nothing is spent (pack R, v0.0.243).
   const escCost = opts.free ? 0 : Math.max(0, Number(it.escalation) || 0);
@@ -1806,10 +1810,12 @@ export async function useAction(actor, item, opts = {}) {
     const after = String(version.after ?? "").trim(), from = it.trigger?.moment && after && (targets.length || it.reactsTo === "self") ? 1 : 0;   // v0.0.887: "used on: you" (Kindling) needs no target
     const waits0 = /^after the damage/i.test(NR.chainOf(after)[0]?.label ?? "");   // v0.1.35 (Death's Reprieve): its first step already waits for the damage
     const steps = after ? NR.stepsOf(after, { guard: /@Guard\[rally/i.test(after) && first ? (Number(first.system?.rallyHeal) || null) : null }) : [];
-    // the granted Action: a PC's weapon must reach the triggering creature (Opportunity Attack); an NPC makes its Basic attack
-    let useOff = "", useName = use.name;
-    if (use.anchor && actor.type === "npc" && /^weapon attack$/i.test(use.name)) useName = "Basic attack";
-    else if (use.anchor && /^weapon attack$/i.test(use.name) && selfToken && targets.length === 1) {
+    // the granted Action: a PC's weapon must reach the triggering creature (Opportunity Attack). v0.1.36: asked of what the button uses, not of its
+    // label, on a Reaction with no movement before it (the Charge's Basic Attack comes after its move)
+    const { asksBasicAttack } = await import("./freeuse.mjs");
+    let useOff = "";
+    const useName = use.name;
+    if (use.anchor && actor.type !== "npc" && asksBasicAttack(use.target) && costsR(it) && !/@Move\[/i.test(vText) && selfToken && targets.length === 1) {
       const tok = (() => { try { return fromUuidSync(targets[0].uuid)?.object ?? null; } catch (e) { return null; } })();
       const reaches = (actor.itemTypes?.weapon ?? []).filter(w => w.system.wielded).map(w => { const r = weaponRanges(w, s.reach ?? 1); return { name: w.name, max: Math.max(0, ...`${r.melee ?? ""}/${r.ranged ?? ""}`.split("/").map(Number).filter(n => n > 0)) }; });
       if (tok && tok !== selfToken) useOff = NR.reachProblem(reaches, squaresBetween(selfToken, tok), tok.name);
@@ -1956,7 +1962,7 @@ export async function useAction(actor, item, opts = {}) {
           escalation: escCost > 0,   // the effects it applies end with the encounter (escalation.mjs)
           fxOnUse: true,   // its automatic effects were applied on use: the damage card doesn't apply them again
           ridersOnDamage: true,   // v0.0.283: except a damaging Tier's own effects (riders): the damage message applies them when the damage lands
-          attrMode: src.attrMode,
+          attrMode: src.attrMode, ...(item.noModView ? { noMod: true } : {}),
           nl: dealsNl,
           targets,
           preStrained,
@@ -2594,7 +2600,7 @@ export async function rollDamage(message, { again = false, fresh = false, extras
     if (spent.length) return ui.notifications.warn(`${heldAll.find(b => b.once === spent[0])?.effect ?? "That extra damage"} was already used this round.`);
   }
   const oneR = { bonuses: f.bonuses ?? [], held: f.held ?? [] };
-  const version = withStretches(item?.system.versions.find(v => v.ap === f.ap && (!f.mode || v.mode === f.mode)), f.stretches);   // v0.0.945
+  const printed = item?.system.versions.find(v => v.ap === f.ap && (!f.mode || v.mode === f.mode)), version = withStretches(f.noMod && printed ? noModVersion(printed) : printed, f.stretches);   // v0.0.945
   if (!version) return ui.notifications.warn("The action or version no longer exists.");
   const weapon = f.weaponId ? actor.items.get(f.weaponId) : null;
   // v0.0.428 (the audit: the GM's "Roll the damage again" dropped the Empowered die): a re-roll keeps it when the first roll had it (not spent again)
@@ -2806,7 +2812,7 @@ export async function damageInput(message, actor = null) {
   const f = message.getFlag("twod12", "action");
   if (!f?.tier) return null;
   actor ??= await fromUuid(f.actorUuid);
-  const item = actor?.items?.get(f.itemId), version = item?.system?.versions?.find(v => v.ap === f.ap && (!f.mode || v.mode === f.mode));
+  const item = actor?.items?.get(f.itemId), printed = item?.system?.versions?.find(v => v.ap === f.ap && (!f.mode || v.mode === f.mode)), version = f.noMod && printed ? noModVersion(printed) : printed;
   if (!version) return null;
   const weapon = f.weaponId ? actor.items.get(f.weaponId) : null, wSub = f.weaponSub || weapon?.system?.subtype || "";
   const lines = actionLineRules(actor, viaView(item, f.via), weapon), preStrained = new Set(f.preStrained ?? []), attrVal = Number(f.attrVal) || 0;

@@ -87,19 +87,14 @@ export async function bleedAtTurnEnd(actor, { onlyHalf = false, logAt = null } =
   const list = turnEndDamageOf(actor, fxList(actor).filter(e => !e.disabled && (!onlyHalf || e.getFlag?.("twod12", "shakeHalf"))));   // v0.1.3 (R8): every turn-end rule of each
   if (!onlyHalf) list.push(...turnEndPassives(actor));   // v0.1.8: and a Feature's
   if (!list.length) return;
-  const { parseParts, rollParts } = await import("./inline.mjs");
-  const tok = tokenOf(actor);
+  const { postRuleDamage } = await import("./ccdamage.mjs");
   for (const { effect: e, b, passive } of list) {
     if (Number(b.dmg) <= 0) continue;   // v0.1.3: its names came to nothing ("@origin.pow" of 0)
     const pool = bleedPool(b.pool, b.attrs);
-    const parts = parseParts(`[${pool === "M" ? "R" : "V"}] ${b.dmg}${b.sub ? ` ${b.sub}` : ""}`);
-    if (!parts.damage.length) continue;
-    const { comps, rolls } = await rollParts(parts.damage, false);
     const half = !!e.getFlag?.("twod12", "shakeHalf");
-    if (half) halveComps(comps);
     const note = half ? `<i class="fa-solid fa-droplet-slash" aria-hidden="true"></i> Halved (Shake Off, Tier 2): it ends now.` : "";   // v0.0.613 (playtest 24, M2: Lucas, remove "Ends with Shake Off ... Save, DC 13.")
-    const { postCcDamage } = await import("./ccdamage.mjs");
-    await postCcDamage({ indirect: true, actor: passive ? actor : originActor(e), title: passive ? shortName(e.name) : bleedText(b), groups: [{ tier: 0, comps, fx: [], riders: [] }], targets: tok ? [{ uuid: tok.document.uuid, name: tok.name, tier: 0, g: 0 }] : [], rolls, originUuid: passive ? actor.uuid : e.origin ?? "", note, noNl: true, traits: e.getFlag?.("twod12", "cause")?.traits ?? [], logAt });   // v0.0.612: the traits of the Action that gave it (Unburnt: your own [Fire, Spell] Lingering)
+    // v0.0.612: the traits of the Action that gave it (Unburnt: your own [Fire, Spell] Lingering)
+    await postRuleDamage(actor, { dice: b.dmg, pool, subtype: b.sub, by: passive ? actor : originActor(e), title: passive ? shortName(e.name) : bleedText(b), originUuid: passive ? actor.uuid : e.origin ?? "", note, traits: e.getFlag?.("twod12", "cause")?.traits ?? [], logAt, change: half ? halveComps : null });
   }
   for (const e of new Set(list.map(x => x.effect))) if (e.getFlag?.("twod12", "shakeHalf")) await e.delete();
 }

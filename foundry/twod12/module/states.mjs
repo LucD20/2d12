@@ -3,12 +3,11 @@
 // included: an Effect, a message, an Action offered, its Escalation raised (Kindled Wrath, Thrill of the Kill). The active GM's client does it.
 import { rulesOfType, shortName, momentFacts } from "./rulequery.mjs";
 import { momentRules, giveOwn, gainLine, valueFromRule, messageOf, postMessages } from "./automation.mjs";
-import { onceKey, onceOk, stampOnce, writeOnce } from "./once.mjs";
+import { onceKey, onceOk, stampOnce, writeOnce, damagedLately } from "./once.mjs";
 import { MOMENT_PAIRS } from "./fxrules.mjs";
 import { raiseEscalation, escalationOf, elitePhases } from "./escalation.mjs";
 import { tokenDistance } from "./light.mjs";
 import { areEnemies } from "./engaged.mjs";
-const F = "twod12";
 export const DOWN_STATUSES = ["dead", "unconscious", "desperate", "dying", "shattered"];
 
 /** Pure: what changed between two states { bloodied, strained, down }: the words to announce ([] when nothing new). */
@@ -52,12 +51,12 @@ export function seenBy(hooked, other) {
  * Down). words: ["Bloodied", "Strained", "Down"]. Outside an encounter only the creature's own rules are. [{ bearer, does, rule, effect, index }].
  */
 export function stateHits(actor, words, combat = globalThis.game?.combat) {
-  const becomes = new Set((words ?? []).map(w => w.toLowerCase())), out = [], h = actor?.getFlag?.(F, "hurtBy");
+  const becomes = new Set((words ?? []).map(w => w.toLowerCase())), out = [];
   if (!becomes.size) return out;
-  const by = h && (!h.combat || h.combat === combat?.id) ? h.by ?? [] : [], all = [actor, ...(combat?.started ? [...combat.combatants].map(c => c.actor) : [])].filter(Boolean);
+  const all = [actor, ...(combat?.started ? [...combat.combatants].map(c => c.actor) : [])].filter(Boolean);
   for (const a of new Map(all.map(x => [x.uuid ?? x, x])).values()) {
     const seen = a === actor ? { side: null, distance: 0 } : seenBy(a, actor) ?? { side: null, distance: null };
-    const mf = momentFacts("stateChange", { self: a, targets: [{ actor, ...seen, becomes }], rel: { "self:damaged:target": () => by.includes(a.uuid) } });
+    const mf = momentFacts("stateChange", { self: a, targets: [{ actor, ...seen, becomes }], rel: { "self:damaged:target": () => damagedLately(a, actor, combat) } });
     for (const does of MOMENT_PAIRS.stateChange) for (const x of momentRules(a, "stateChange", does, mf)) out.push({ bearer: a, does, ...x });
   }
   return out;

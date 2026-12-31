@@ -2,14 +2,14 @@
 // v0.0.876 (E9 of foundry/party1-auto-plan.md; Lucas, 2026-12-19: "The first Move action on their turn, they must use 1 extra AP or they fall prone
 // after the first square the their Action ends"): Crooked Step. changesAction `toll` (fxrules.mjs: ap, orSquares, orEffect, oncePer turn), asked once
 // (hooks.mjs tollFor), on the bottom bar when a Move Action's movement starts (move.mjs tollAsk), the fall (tollFall), the drag refused (tollRefusesDrag);
-// Tier 3 a Speed penalty for its next [Move] Action (data only).
+// Tier 3 a Speed penalty for its next [Move] Action (data only). v0.1.36 (toll.mjs): a price in damage; an Evade owes it too.
 import * as K from "./t501-corpus.mjs";
 K.stubs();
 import fs from "node:fs";
 const ROOTURL = new URL("../../", import.meta.url).href;
 const FR = await import(ROOTURL + "module/fxrules.mjs");
 const HK = await import(ROOTURL + "module/hooks.mjs");
-const MV = await import(ROOTURL + "module/move.mjs");
+const MV = await import(ROOTURL + "module/toll.mjs");
 const MS = await import(ROOTURL + "module/movestate.mjs");
 
 let fails = 0;
@@ -50,17 +50,17 @@ console.log("--- 3. The movement");
 check("a drag that starts a Move Action while owed is refused; within one, not", MV.tollRefusesDrag({ spent: 1, useEvade: false, due: true }) && !MV.tollRefusesDrag({ spent: 0, useEvade: false, due: true }) && !MV.tollRefusesDrag({ spent: 1, useEvade: false, due: false }));
 check("after a refused toll: a drag past its squares is refused; an Evade never", MV.tollRefusesDrag({ spent: 1, useEvade: false, falling: true }) && !MV.tollRefusesDrag({ spent: 1, useEvade: true, falling: true }));
 check("the flag tollFall is a movement flag, dropped by every end but the banner's", MS.MOVE_FLAGS.includes("tollFall") && ["ended", "givenUp", "action", "turn"].every(w => `flags.twod12.-=tollFall` in MS.endUpdate(w) || Object.keys(MS.endUpdate(w)).some(k => /tollFall/.test(k))));
-const mv = src("module/move.mjs");
-check("move.mjs: asked when a granted Move Action's movement starts (not an Evade), capped, stamped", /if \(kind !== "evade" && n > 0\) \{\s*const tl = await tollAsk\(/.test(mv) && mv.includes("n = Math.min(n, tl.cap)") && mv.includes("writeOnce(actor, { [t.key]: { at: t.now } })"));
-check("move.mjs: the bottom bar, no question without the AP", mv.includes('const { pickBar } = await import("./pickbar.mjs");') && mv.includes("if (ap >= need) {"));
-check("move.mjs: it falls once its squares are moved; the drag check", mv.includes('if (rem <= 0 && !useEvade && c.getFlag(F, "tollFall")) await tollFall(c);') && mv.includes("if (tollRefusesDrag({ spent: paidNow.spent"));
+const mv = src("module/move.mjs"), tl = src("module/toll.mjs");
+check("move.mjs: asked when any granted movement starts (an Evade too), capped, stamped", /if \(n > 0\) \{\s*const tl = await tollAsk\(c, actor, kind === "evade" \? \{ traits: \[\], basicKey: "safeMovement" \}/.test(mv) && mv.includes("n = Math.min(n, tl.cap)") && tl.includes("writeOnce(actor, { [t.key]: { at: t.now } })"));
+check("toll.mjs: the bottom bar, no question without the AP, a damage price always asked", tl.includes('const { pickBar } = await import("./pickbar.mjs");') && tl.includes("if (dmg || ap >= need) {"));
+check("move.mjs: it falls once its squares are moved; the drag check", mv.includes("if (fallsNow) await tollFall(c);") && mv.includes("if (tollRefusesDrag({ spent: paidNow.spent"));
 
 console.log("--- 4. The card");
 const J = f => JSON.parse(src(`packs/_source/${f}`));
 const e2 = J("effects/crooked-step.effect.json"), e3 = J("effects/crooked-step-stumble.effect.json");
 const strip = x => x.system.rules.map(({ id, ...y }) => y);
-check("the curse: the toll, 2 rounds of its own (one Effect since v0.1.35)", [e2].every(e => (r => r.what === "toll" && r.ap === 1 && r.orSquares === 1 && r.orEffect.name === "Prone" && /conditions/.test(r.orEffect.uuid) && r.oncePer === "turn")(strip(e)[0])) && e2.system.ends.duration.rounds === 2);
-check("Tier 3: 1 less Speed for its next [Move] Action, EoT", JSON.stringify(strip(e3)) === JSON.stringify([{ ruleType: "stats", stat: "speed", amount: -1, countsAs: "bonus", when: ["action:trait:move"] }]) && e3.system.ends.duration.until === "endOfTurn" && e3.system.ends.theyUseAction?.lastsThroughIt);
+check("the curse: the toll, 2 rounds of its own (one Effect since v0.1.35)", [e2].every(e => (r => r.what === "toll" && r.dice === "1d10!" && r.pool === "M" && r.subtype === "Ps" && r.ap === undefined && r.orSquares === 1 && r.orEffect.name === "Prone" && /conditions/.test(r.orEffect.uuid) && r.oncePer === "turn")(strip(e)[0])) && e2.system.ends.duration.rounds === 2);
+check("Tier 3: 1 less Speed for its next [Move] Action, EoT", JSON.stringify(strip(e3)) === JSON.stringify([{ ruleType: "stats", stat: "speed", amount: -1, countsAs: "bonus", when: ["action:trait:move"] }, { ruleType: "changesAction", what: "evadeSquares", squares: -1 }]) && e3.system.ends.duration.until === "endOfTurn" && e3.system.ends.theyUseAction?.lastsThroughIt);
 const a = J("actions/crooked-step.action.json"), fx = a.system.versions[0].fx;
 check("Crooked Step applies them by Tier", a.system.versions[0].x1.includes(`${e2._id}|who:targets|rounds:2]`) && a.system.versions[0].x2.includes(`${e2._id}|who:targets|rounds:1]`) && !fx.t1.length && !fx.t2.length && fx.t3[0]?.uuid.endsWith(e3._id) && a.system.automation === "silver");
 check("the draft says Lucas's words", /The first `\[Move\]` Action the target uses on its turn costs \*\*1 extra AP\*\*, or it falls \*\*Prone\*\* after its first square and the Action ends/.test(src("../../book/playtests/playtest-drafts/party-1.md")));

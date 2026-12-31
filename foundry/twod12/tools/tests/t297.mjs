@@ -49,7 +49,7 @@ console.log("pushCoverChanges wired:", actSrc.includes("no Cover to raise") && a
 
 console.log("--- 3. Inline @Use button on a shipped card");
 const oa3 = C.docs.find(d => d.type === "action" && d.name === "Opportunity Attack"), hb = oa3?.system?.versions?.[0]?.effects ?? "";
-console.log("Opportunity Attack inline:", hb.includes("@Use[Basic Attack|ap:0|label:Basic Attack]"), "| no (free) tail:", !hb.includes("(free)"));
+console.log("Opportunity Attack inline:", hb.includes("@Use[Basic Attack|ap:0|mod:no|label:Basic Attack]"), "| no (free) tail:", !hb.includes("(free)"));
 
 console.log("--- 4. Setup plain text after Setup movement finishes");
 console.log("Circling Shot:", JSON.stringify(SU.setupFor("You @Move[evade|distance:1].", true)));

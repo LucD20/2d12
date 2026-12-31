@@ -5,6 +5,7 @@ import { esc } from "./roll.mjs";
 import { applyEffects, originInfo, echoRounds, safeOnly, applyCondition, applyBoonEffect } from "./effects.mjs";
 import { absorbGuard, absorbGuardIgnoring, guardBefore, guardAfter, guardIgnoreN, guardIgnoredLabel } from "./guard.mjs";
 import { sysLine } from "./sysmsg.mjs";
+import { onceNow } from "./once.mjs";
 const SOCKET = "system.twod12";
 
 /**
@@ -56,7 +57,7 @@ export async function applyToActor(actor, a, opts = {}) {
   if (!actor) return 0;
   // pack TALENTS-PT (Rime Strike's Ice Pillar): a placed object with a break threshold (its actor's flag object.breakAt) takes no damage: one
   // Action's damage of at least the threshold breaks it, less does nothing and doesn't add up (objects.mjs)
-  if (Number(actor.getFlag?.("twod12", "object")?.breakAt) > 0) { try { await (await import("./objects.mjs")).objectHit(actor, a.B.l + a.B.n + a.M.l + a.M.n); } catch (e) { console.warn("twod12 | a placed object", e); } for (const p of ["B", "M"]) for (const k of ["l", "n"]) a[p][k] = 0; return 0; }
+  if (Number(actor.getFlag?.("twod12", "object")?.breakAt) > 0) { try { const O = await import("./objects.mjs"); await O.objectHit(actor, O.objectDamage(a, from?.traits)); } catch (e) { console.warn("twod12 | a placed object", e); } for (const p of ["B", "M"]) for (const k of ["l", "n"]) a[p][k] = 0; return 0; }
   let M = null;
   try { M = await import("./moment.mjs"); } catch (e) { M = null; }
   const subtypes = M?.subtypesOf(a) ?? null;   // v0.1.3 (C8): read here: a split between two creatures (share.mjs) forgets them
@@ -162,7 +163,7 @@ export async function applyToActor(actor, a, opts = {}) {
   const stateBefore = tickState ? tickState.before : { bloodied: sys0.bdt > 0 && (Number(d.bodyLethal) || 0) + (Number(d.bodyNonlethal) || 0) >= sys0.bdt, strained: sys0.mdt > 0 && (Number(d.mindLethal) || 0) + (Number(d.mindNonlethal) || 0) >= sys0.mdt };
   const poolsDealt = { B: a.B.l + a.B.n, M: a.M.l + a.M.n };
   if (g.taken && announce) ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-shield-halved", `<b>${esc(actor.name)}</b>'s Guard takes <b>${g.taken}</b> damage${a.guardLeft ? ` (Guard ${a.guardLeft} left)` : " and ends"}.`) });
-  // v0.0.411 (pack F3, Thrill of the Kill: "an enemy you have damaged goes Down"): who damaged this creature in this combat (mark.mjs reads it)
+  // v0.0.411 (pack F3, Thrill of the Kill: "an enemy you have damaged goes Down"): who damaged this creature, and when (once.mjs damagedLately reads it)
   // v0.0.426 (the audit): noted before the damage is written, so a killing blow's "goes Down" (created from the update) already sees its author
   if (Object.keys(upd).length && from?.uuid && game.combat?.started) { try { const s = await fromUuid(from.uuid), by = (s?.documentName === "Actor" ? s : s?.actor)?.uuid; if (by && by !== actor.uuid) await noteHurtBy(actor, by); } catch (e) { /* not kept */ } }
   if (Object.keys(upd).length) await writeDamage(actor, upd, { twod12CardDmg: true, ...(opts.crit ? { twod12Crit: true } : {}) });   // v0.0.934: a Critical's own hit on the token (floattext.mjs)
@@ -188,12 +189,13 @@ export function reachesHealth(actor, a) {
   return left.B.l + left.B.n + left.M.l + left.M.n > 0;
 }
 
-/** v0.0.411: add a creature to the list of who damaged this one in the current combat (actor flag hurtBy { combat, by: [uuid] }); through the GM when needed. */
-export async function noteHurtBy(actor, by) {
-  const combat = game.combat?.id ?? "";
-  if (!actor.isOwner) { game.socket.emit(SOCKET, { type: "hurtBy", actorUuid: actor.uuid, by, combat }); return; }
-  const h = actor.getFlag("twod12", "hurtBy"), list = h?.combat === combat ? [...(h.by ?? [])] : [];
-  if (!list.includes(by)) await actor.setFlag("twod12", "hurtBy", { combat, by: [...list, by] });
+/** v0.0.411: who damaged this creature, and when (v0.1.36: `at`, once.mjs onceNow; the last hit counts): actor flag hurtBy { by: [{ uuid, at }] }, read by
+ *  once.mjs damagedLately; through the GM when needed. Other encounters' go. */
+export async function noteHurtBy(actor, by, at = onceNow("round", globalThis.game?.combat)) {
+  if (!at) return;
+  if (!actor.isOwner) { game.socket.emit(SOCKET, { type: "hurtBy", actorUuid: actor.uuid, by, at }); return; }
+  const list = (actor.getFlag("twod12", "hurtBy")?.by ?? []).filter(x => String(x?.at ?? "").split(":")[0] === at.split(":")[0]);
+  if (!list.some(x => x.uuid === by && x.at === at)) await actor.setFlag("twod12", "hurtBy", { by: [...list.filter(x => x.uuid !== by), { uuid: by, at }] });
 }
 export function registerSocket() {
   import("./socket.mjs").then(({ registerSocketHandler }) => {
@@ -241,7 +243,7 @@ export function registerSocket() {
       if (a) { const { applyGuardDamage, syncActorGuard } = await import("./effects.mjs"); await applyGuardDamage(a, data.taken); await syncActorGuard(a); }
       return;
     }
-    if (data?.type === "hurtBy") { const a = await fromUuid(data.actorUuid); const act = a?.documentName === "Actor" ? a : a?.actor; if (act) await noteHurtBy(act, data.by); return; }   // v0.0.411
+    if (data?.type === "hurtBy") { const a = await fromUuid(data.actorUuid); const act = a?.documentName === "Actor" ? a : a?.actor; if (act) await noteHurtBy(act, data.by, data.at); return; }   // v0.0.411
     if (data?.type !== "applyDamage") return;
     const actor = await fromUuid(data.actorUuid);
     const upd = Object.fromEntries(Object.entries(data.upd).filter(([k]) => k.startsWith("system.damage.") || k === "system.guard" || k === "system.tickBy" || k === "flags.twod12.tickedBy"));   // the Bestiary's rebuild: a Minion's ticks

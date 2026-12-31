@@ -84,7 +84,7 @@ export function hookLine(cards = []) {
   for (const c of cards) {
     const rs = (c?.rules ?? []).filter(r => r?.ruleType === "atMoment" && r.does === "raisesEscalation"), r = rs[0];
     if (rs.length > 1 && c.name) return `${c.name} (its card says when)`;   // v0.1.35: several ways (Unchecked Power): one of them alone would mislead
-    if (r) return momentTrigText(r).replace(/^When an?\b/, m => (m === "When a" ? "A" : "An")).replace(/ they damaged/, " you damaged").replace(/ misses them\b/, " misses you").replace(/\btheir \[/, "your [").replace(/^After they\b/, "After you");
+    if (r) return momentTrigText(r).replace(/^When an?\b/, m => (m === "When a" ? "A" : "An")).replace(/ they damaged since the start of their\b/, " you damaged since the start of your").replace(/ misses them\b/, " misses you").replace(/\btheir \[/, "your [").replace(/^After they\b/, "After you");
   }
   return "";
 }

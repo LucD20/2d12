@@ -15,6 +15,18 @@ const INSET_DEFAULT = 0.15;   // v0.0.621 (Lucas: "set default as 15")
 export const cornerInset = (pct = null) => { const n = Number(pct ?? (() => { try { return globalThis.game?.settings?.get?.("twod12", "wallTolerance"); } catch (e) { return null; } })()); return Number.isFinite(n) && n > 0 ? Math.min(20, Math.max(4, n)) / 100 : INSET_DEFAULT; };
 const WAY_INSET = 0.03;   // v0.0.350: a creature in the way: its square less a sliver, so a line that only touches it (an edge, a corner) doesn't count (book, Chapter 3; v0.0.477 counted a touch, v0.0.478 reverses it: Lucas, 2026-11-22)   // corners are pulled slightly inward, so a wall running along the target's edge doesn't block its own corner
 
+/** Where the line from p (inside r) to q leaves r; q itself when it doesn't. */
+const leaves = (p, q, r) => {
+  const dx = q.x - p.x, dy = q.y - p.y, k = Math.min(dx > 0 ? (r.x + r.w - p.x) / dx : dx < 0 ? (r.x - p.x) / dx : Infinity, dy > 0 ? (r.y + r.h - p.y) / dy : dy < 0 ? (r.y - p.y) / dy : Infinity, 1);
+  return { x: p.x + dx * k, y: p.y + dy * k };
+};
+/** Does a closed wall that isn't this placed object's own cross the line? (the short part of it on the object's edge). Any sight or movement wall counts, whatever its direction. */
+const otherWallHits = (p, q, id) => (canvas?.walls?.placeables ?? []).some(w => {
+  const d = w?.document, [x1, y1, x2, y2] = d?.c ?? [];
+  if (!d?.c || d.flags?.twod12?.solidOf === id || !(d.sight || d.move) || (d.door && d.ds === 1)) return false;
+  const side = (o, u, v) => (u.x - o.x) * (v.y - o.y) - (u.y - o.y) * (v.x - o.x), A = { x: x1, y: y1 }, B = { x: x2, y: y2 };
+  return side(p, q, A) * side(p, q, B) < 0 && side(A, B, p) * side(A, B, q) < 0;
+});
 /** Do walls that block sight or movement lie between two points? A line that only touches the end of a wall isn't blocked. */
 export function wallBlocks(a, b) {
   // v0.0.476 (Lucas, checklist v0.0.475: "the pillar cant be targeted since it is surrounded by walls"): a placed solid object (the Ice Pillar,
@@ -24,7 +36,14 @@ export function wallBlocks(a, b) {
     for (const t of canvas?.tokens?.placeables ?? []) {
       if (!solidPlaced(t)) continue;
       const r = inset(rectOf(t), 0.01);
-      if (inRect(a, r) || inRect(b, r)) continue;
+      const inA = inRect(a, r), inB = inRect(b, r);
+      if (inA || inB) {   // v0.1.36: its own four walls stop movement, not this line: it is tested from just outside its square, and a wall drawn there is still seen
+        if (inA && inB) continue;
+        const out = leaves(inA ? a : b, inA ? b : a, inset(rectOf(t), -0.02)), near = inA ? a : b;
+        if (otherWallHits(near, out, t.document.id)) return true;
+        if (inA) a = out; else b = out;
+        continue;
+      }
       if (segmentHitsRect(a, b, r)) return true;
     }
   } catch (e) { /* no map */ }

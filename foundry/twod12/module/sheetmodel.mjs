@@ -15,13 +15,12 @@ export const SECTION_ORDER = ["granted", "apex", "round", "turn", "encounter", "
 
 /**
  * The Actions tab's section of an Action. a: { granted, basic, basicKey, reaction, escalation, frequency }.
- * "granted" (a granted use or an inline Action of an effect), "reaction" (any Reaction, and the Opportunity Attack Basic Action), "basic"
+ * "granted" (a granted use or an inline Action of an effect), "reaction" (any Reaction), "basic"
  * (the Basic Actions grid), "apex" (an Action that needs an Escalation level), else its Frequency ("round", "turn", "encounter", "daily",
  * "atwill"; no Frequency counts as At will).
  */
 export function actionSection(a = {}) {
   if (a.granted) return "granted";
-  if (a.basicKey === "opportunityAttack") return "reaction";
   if (a.basicKey === "basicWeaponAttack") return "atwill";
   if (a.basic) return "basic";
   if (a.reaction) return "reaction";

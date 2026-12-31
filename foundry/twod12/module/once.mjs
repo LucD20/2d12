@@ -34,6 +34,12 @@ export function stampOnce(rule, actor, kept, key, { combat = globalThis.game?.co
   const at = rule?.oncePer ? onceNow(rule.oncePer, combat, actor) : "";
   if (at) kept[key] = { at, ...extra };
 }
+/** v0.1.36 (Thrill of the Kill, "since the start of your most recent turn"): has `by` damaged `actor` in its own turn-cycle in progress (damage.mjs noteHurtBy)? Before
+ *  its first turn of the encounter, since the encounter started. */
+export const damagedLately = (by, actor, combat = globalThis.game?.combat) => {
+  const x = (actor?.getFlag?.(F, "hurtBy")?.by ?? []).find(h => h?.uuid === by?.uuid);
+  return !!x && !!onceUsed(by, "hurt", "round", { combat, kept: { hurt: x } });
+};
 /** Remembers these uses: { [key]: entry, or null to take one back }. Only an owner writes; else the GM (damage.mjs). */
 export async function writeOnce(actor, entries) {
   if (!actor || !Object.keys(entries ?? {}).length) return;

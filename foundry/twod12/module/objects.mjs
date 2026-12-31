@@ -94,6 +94,9 @@ export async function placeHere(d) {
   await ChatMessage.create({ content: sysLine("fa-cube", `<b>${esc(actor.name)}</b> rises for <b>${esc(d.byName)}</b>${Number.isFinite(d.dc) ? ` (its Defense ${d.dc})` : ""}${o.breakAt ? `: one Action's ${o.breakAt} damage breaks it` : ""}${o.saveTier ? `; against a Save it gets Tier ${o.saveTier}` : ""}${d.eoe ? " (EoE)" : d.area ? " (it ends with its area)" : ""}.`, "fxm") });
 }
 
+/** v0.1.36. Pure (book, Chapter 3, Objects: "Objects ignore Resolve damage, Psychic and Phantom damage"): what of this damage counts against an object. a: applyToActor's
+ *  buckets, with its subtypes (subs) when known; traits: its Action's. */
+export const objectDamage = (a, traits = []) => ([...(traits ?? [])].some(t => /^phantom$/i.test(t)) ? 0 : Math.max(0, (Number(a?.B?.l) || 0) + (Number(a?.B?.n) || 0) - (Number(a?.subs?.B?.Ps) || 0)));
 /** A damage reaches a placed object (damage.mjs): one Action's damage of at least its breakAt breaks it (the token goes, its walls with it). */
 export async function objectHit(actor, dmg) {
   const o = actor.getFlag(F, "object") ?? {}, doc = actor.token ?? tokOf(actor)?.document ?? null;

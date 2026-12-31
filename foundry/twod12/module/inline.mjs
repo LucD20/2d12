@@ -195,6 +195,7 @@ export function parseInline(kind, inner) {
     // from the weapon's own subtypes (one it lacks is ignored), and the weapon the card's own Action is linked to (a Technique's weapon)
     else if (key === "subtype") { const c = SUB[val.toLowerCase()] ?? (TWOD12.subtypes[val] ? val : ""); if (c) cfg.weaponSub = c; }
     else if (key === "weapon") cfg.weaponFrom = val.toLowerCase();
+    else if (key === "mod") { if (/^(no|none|0)$/i.test(val)) cfg.noMod = true; }   // v0.1.36: @Use[Basic Attack|mod:no]: that use adds no [Mod] to its damage (Opportunity Attack)
     else if (key === "nohandle") cfg.noHandle = yes(val);
     else if (key === "sight") cfg.sight = yes(val);
     else if (key === "empowered") cfg.empowered = val.toLowerCase().replace(/\s+/g, "");

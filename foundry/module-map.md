@@ -249,6 +249,7 @@ A new, renamed or deleted file: `node tools/maps.mjs` adds or drops its line (a 
 - `moveplan.mjs`: one drag: refused or not, and its price
 - `movepay.mjs`: who pays a movement: free squares, an Advance's, AP
 - `movestate.mjs`: the movement kept on the combatant, and every update to it
+- `toll.mjs`: a price asked before a movement starts (Crooked Step): the bar, the damage or AP, the cut movement
 - `moveseq.mjs`: which Move Action a movement belongs to
 - `moveops.mjs`: what kind of move a token's update is (forced, its own, a step of an Action)
 - `movearea.mjs`: the squares a movement can reach

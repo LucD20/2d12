@@ -7,7 +7,7 @@ import { effectOff, escalationOf, seesOrigin, isSpent, onSolidGround, mapGate } 
 import { deleteEffects } from "./util.mjs";
 import { resolve, diceText, valuesOf } from "./formula.mjs";
 import { hasNamed } from "./refs.mjs";   // v0.0.614: only the effects still there
-import { FactSet, slugOf, toSlug, toKey, testWhen, causeOf, termClass, parseFact, actionSlugOf } from "./facts.mjs";   // v0.0.746 (the Effect redesign, stage 2): the fact builders below
+import { FactSet, slugOf, toSlug, toKey, testWhen, causeOf, termClass, termSubjects, parseFact, actionSlugOf } from "./facts.mjs";   // v0.0.746 (the Effect redesign, stage 2): the fact builders below
 import { TWOD12, parseSpellRanks, effectiveActionTraits, effectiveFrequency } from "./config.mjs";
 import { BASIC_ACTIONS } from "./basic-data.mjs";
 import { turnAt } from "./places.mjs";   // v0.1.21: the turn, whatever its index in the order now
@@ -49,11 +49,16 @@ const endsAt = e => {
  * v0.1.3 (book, Chapter 2, Stacking: "only the highest value applies"): the size of the number each rule of an effect gives where its amount is a
  * formula with a name ("2 + @origin.pow": two casters give two numbers); null for a rule with a plain number (its copies differ by their value
  * only), for dice, and for a Speed that is set or capped (a higher number isn't more of it). names: numberOf's.
+ * v0.1.36 (Frays of Sleep: a Tier 2 copy ended the Tier 1 copy and its Bane): a rule that asks what gave it ("on a Tier 1") is 0 in a copy whose own
+ * cause fails it, and 1 (or its number) in one whose cause holds, so a copy without it neither covers nor applies over the one that has it.
  */
 export const effectNumbers = (rules, { value = 1, ...names } = {}) => (rules ?? []).map(r => {
-  if (typeof r?.amount !== "string" || !/[a-z]/i.test(r.amount) || r.countsAs === "setTo" || r.countsAs === "atMost") return null;
+  const asks = (r?.when ?? []).filter(t => { const s = termSubjects(t); return s.size === 1 && s.has("cause") && !JSON.stringify(t).includes("cause:valued"); });
+  const gated = asks.length ? (testWhen(asks, rowFacts(names.cause ?? causeFlagOf(names.effect))).answer === "fails" ? 0 : 1) : null;
+  if (gated === 0) return 0;
+  if (typeof r?.amount !== "string" || !/[a-z]/i.test(r.amount) || r.countsAs === "setTo" || r.countsAs === "atMost") return gated;
   const n = numberOf(r.amount, { ...names, value, fallback: NaN });
-  return Number.isFinite(n) ? Math.abs(n) * (r.timesValue ? value : 1) : null;
+  return Number.isFinite(n) ? Math.abs(n) * (r.timesValue ? value : 1) : gated;
 });
 /** v0.0.779 (the new Stacking): is instance a of an effect the one that applies over b? Its number is higher (effectNumbers; `index`: one rule's), else
  *  its value is, or it is equal and it ends later. actor: the bearer. */

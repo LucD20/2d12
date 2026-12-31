@@ -434,26 +434,21 @@ export async function applyRollMoments(actor, item, targets, { msg = null, extra
 /**
  * v0.0.788 (Lucas, "Approve all"; Heat Shimmer): the actionUse moment's damage. Once the Action is used (actions.mjs useAction, after its card),
  * each active `atMoment` actionUse rule with does "damage" that answers the use (afterUseRules: its `when`, action:moved-user given by
- * actions.mjs movesUser) deals its damage to the user on the damage path every indirect damage takes (a Lingering's: inline.mjs rollParts and
- * ccdamage.mjs postCcDamage), from its Effect's origin with the traits of what gave it (its cause). "Once a turn" as the Effect's gain. Returns how many.
+ * actions.mjs movesUser) deals its damage to the user on the damage path every indirect damage takes (ccdamage.mjs postRuleDamage), from its Effect's origin with the traits of what gave it (its cause). "Once a turn" as the Effect's gain. Returns how many.
  */
 export async function applyAfterActionDamage(actor, item, ap = 0, { released = false, combat = globalThis.game?.combat, ...use } = {}) {
   if (!actor || !item) return 0;
   const hits = afterUseRules(actor, item, "damage", { ...use, released, paid: ap }).filter(x => String(x.rule.dice ?? "").trim());
   if (!hits.length) return 0;
-  const tok = actor.token?.object ?? actor.getActiveTokens?.()[0] ?? null, once = {};
+  const once = {};
   let n = 0;
   for (const x of hits) for (let k = 0; k < timesOf(x); k++) {   // v0.1.8: once for each target that fits
     const { rule: r, effect: e, index } = x, key = onceKey(e, "d", index);
     if (once[key] || !onceOk(r, actor, key, { combat })) continue;
     stampOnce(r, actor, once, key, { combat });
     try {
-      const { parseParts, rollParts } = await import("./inline.mjs"), { postCcDamage } = await import("./ccdamage.mjs");
-      const parts = parseParts(`[${r.pool === "M" ? "R" : "V"}] ${diceOf(r.dice, { actor, effect: e })}${r.subtype ? ` ${r.subtype}` : ""}`);
-      if (!parts.damage.length) continue;
-      const { comps, rolls } = await rollParts(parts.damage, false);
-      const src = shortName(e.name);
-      await postCcDamage({ indirect: true, actor: effectOriginActor(e) ?? actor, title: `${src}: after ${item.name}`, groups: [{ tier: 0, comps, fx: [], riders: [] }], targets: tok ? [{ uuid: tok.document.uuid, name: tok.name, tier: 0, g: 0 }] : [], rolls, originUuid: e.origin ?? "", noNl: true, traits: flagOf(e, "cause")?.traits ?? [] });
+      const { postRuleDamage } = await import("./ccdamage.mjs");
+      if (!await postRuleDamage(actor, { dice: diceOf(r.dice, { actor, effect: e }), pool: r.pool, subtype: r.subtype, by: effectOriginActor(e), title: `${shortName(e.name)}: after ${item.name}`, originUuid: e.origin ?? "", traits: flagOf(e, "cause")?.traits ?? [] })) continue;
       n++;
     } catch (err) { console.warn("twod12 | damage after an Action", err); }
   }

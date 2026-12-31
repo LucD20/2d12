@@ -129,6 +129,6 @@ console.log("--- a rule on an Action that names another Action");
 console.log("--- the Class sheet's Escalation line speaks to you (v0.1.14)");
 {
   const L = n => S.hookLine([K.rawItem(n, "features").system]);
-  check("a Strike misses you; an enemy you damaged", L("Swing and a Miss") === "An enemy misses you with a Strike" && L("Thrill of the Kill") === "An enemy you damaged goes Down", [L("Swing and a Miss"), L("Thrill of the Kill")]);
+  check("a Strike misses you; an enemy you damaged", L("Swing and a Miss") === "An enemy misses you with a Strike" && L("Thrill of the Kill") === "An enemy you damaged since the start of your most recent turn goes Down", [L("Swing and a Miss"), L("Thrill of the Kill")]);
 }
 done();

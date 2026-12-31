@@ -176,6 +176,7 @@ fam("target", "solid-ground", { points: ["R1", "R2", "D", "C", ...MOMENT_PTS.fil
 fam("target", "is", { type: "relation", values: "roles", only: ["origin", "aim", "self"], points: ["R1", "R2", "D", "C", "U2", "F", "V", "G"], marks: "S", words: W((v, nm) => `against ${roleW(v, nm)}`, (v, nm) => `against any creature but ${roleW(v, nm)}`) });
 fam("user", "is", { type: "relation", values: "roles", only: ["origin", "aim", "self"], points: ["R1", "R2", "D", "C", ...MOMENT_PTS], marks: "E S", words: W((v, nm) => (v === "self" ? "from their own Action" : `made by ${roleW(v, nm)}`), (v, nm) => (v === "self" ? "from another creature's" : `made by any creature but ${roleW(v, nm)}`)) });
 fam("action", "targets", { type: "relation", values: "roles", only: ["origin", "aim"], points: ["R1", "R2", "U2"], class: "roll", marks: "S", words: W((v, nm) => `whose targets include ${roleW(v, nm)}`, (v, nm) => `unless the Action's targets include ${roleW(v, nm)}`) });   // v0.0.749: the table's "unless" (Provoked)
+fam("self", "tag", { values: "open", marks: "W E R", words: W(v => `while they are ${a(slugLabel("", v))} ${slugLabel("", v)} creature`, v => `while they aren't ${a(slugLabel("", v))} ${slugLabel("", v)} creature`) });   // v0.1.36 (Brittle Frost, "or have the Metal Tag")
 for (const X of ["target", "user"]) {
   fam(X, "mark", { values: "mark", points: ["R1", "R2", "D", "C", ...MOMENT_PTS], marks: "W R", words: W(v => `against the creature they ${v === "marked" ? "marked" : `${cap(v)}${v.endsWith("e") ? "d" : ""}`}`, v => `against a creature they didn't ${v === "marked" ? "mark" : cap(v)}`) });
   fam(X, "tag", { values: "open", points: ["R1", "R2", "D", "C", ...MOMENT_PTS], marks: "W E R", words: W(v => `against ${a(slugLabel("", v))} ${slugLabel("", v)} creature`, v => `against a creature that isn't ${slugLabel("", v)}`) });
@@ -214,14 +215,14 @@ fam("source", "path", { values: "path", points: ["R1", "R2", "D", "C", "F", "V",
 fam("source", "school", { values: "school", points: ["R1", "R2", "D", "C", "F", "V", "G"], marks: "S R", words: W(v => `against ${slugLabel("school", v)} spells`, v => `, not from ${slugLabel("school", v)} spells`) });
 fam("source", "tier", { type: "number", points: ["D", "C"], class: "target", marks: "R", words: W((op, n) => `from a ${tierW(op, n)}`, (op, n) => `not from a ${tierW(op, n)}`) });
 // v0.0.770 (stage 7, proposal section 4): the Action itself deals it or gives it (its Tier lines, its Effect line), not a Zone, an Aura or a
-// Lingering it left (Q2: "an Action damages" is the Action's own use); and "they damaged it this encounter" (Thrill of the Kill; mark.mjs hurtBy)
+// Lingering it left (Q2: "an Action damages" is the Action's own use); and "they damaged it since the start of their most recent turn" (Thrill of the Kill; once.mjs damagedLately)
 fam("source", "direct", { points: ["D", "C", "G"], class: "target", marks: "R", words: W(() => "from the Action itself", () => "not from the Action itself") });
 // v0.0.772 (stage 7c, proposal section 4.3): the Effect being put on (an Interrupt at effectGain holds it): its Condition (a number on a valued
 // one: "Dazed 1"), its Effect, and how long it lasts (until the end of a turn, 1 round or none of its own: 1; a Zone's or an Aura's: while inside, Q6)
 fam("applied", "condition", { values: "condition", numeric: true, points: ["G"], marks: "R", words: W(v => `that would give them ${slugLabel("condition", v)}`, v => `that wouldn't give them ${slugLabel("condition", v)}`) });
 fam("applied", "effect", { values: "open", points: ["G"], marks: "R", words: W(v => `that would give them ${slugLabel("", v)}`, v => `that wouldn't give them ${slugLabel("", v)}`) });
 fam("applied", "rounds", { type: "number", points: ["G"], marks: "R", words: W((op, n) => (op === "atMost" ? `that would last ${n} round${n === 1 ? "" : "s"} at most` : `that would last ${n} round${n === 1 ? "" : "s"}${op === "atLeast" ? " or more" : ""}`), (op, n) => (op === "equals" ? `that wouldn't last ${n} round${n === 1 ? "" : "s"}` : `that would last ${op === "atLeast" ? "less" : "more"} than ${n} round${n === 1 ? "" : "s"}`)) });
-fam("self", "damaged", { type: "relation", values: "roles", only: ["target"], points: ["D", "C"], marks: "R", words: W(() => "they have damaged", () => "they haven't damaged") });
+fam("self", "damaged", { type: "relation", values: "roles", only: ["target"], points: ["D", "C"], marks: "R", words: W(() => "they have damaged since the start of their most recent turn", () => "they haven't damaged since the start of their most recent turn") });
 fam("roll", "save", { points: ["R1", "R2"], marks: "S", words: W(() => "their Saves", () => "rolls that aren't Saves") });
 fam("roll", "check", { points: ["R1", "R2"], marks: "E", words: W(() => "their Checks", () => "rolls that aren't Checks") });
 fam("roll", "attribute", { values: "attribute", points: ["R1", "R2"], marks: "E", words: W(v => `their ${slugLabel("attribute", v)} rolls`, v => `rolls not made with ${slugLabel("attribute", v)}`) });
@@ -272,7 +273,7 @@ const MENU = {
   "source:trait": "against an Action with a trait…", "source:path": "against a spell of a Path…", "source:school": "against a spell of a School…", "source:tier": "from a Tier…", "roll:save": "is a Save", "roll:check": "is a Check", "roll:attribute": "is made with an Attribute…", "roll:skill": "is a Check with a skill…", "roll:critical": "is a Critical",
   "weapon:property": "has a property…", "weapon:is": "is this weapon", "action:chosen": "is what its Feature chose", "action:via": "is used from an Action's card…", "damage:pool": "deals damage to a pool…", "damage:subtype": "deals damage of a subtype…",
   "cause:ap": "its Version's AP was…", "cause:tier": "the Tier it got on them was…", "cause:trait": "had a trait…", "cause:path": "was of a Path…", "cause:school": "was of a School…", "cause:valued": "it was given with a value",
-  "source:direct": "from the Action itself (not what it left)", "self:damaged": "they have damaged the target",
+  "source:direct": "from the Action itself (not what it left)", "self:damaged": "they have damaged the target since the start of their most recent turn",
   "applied:condition": "it would give a Condition…", "applied:effect": "it would give an Effect…", "applied:rounds": "it would last N rounds"
 };
 const SEARCH = { "action:name": "action", "self:effect": "effect", "target:effect": "effect", "user:effect": "effect", "origin:effect": "effect" };

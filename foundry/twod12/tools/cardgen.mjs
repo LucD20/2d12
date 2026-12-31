@@ -229,11 +229,14 @@ export function cardSystem(c, resolve = s => s) {
   // the roll, Steel Yourself's at the end); its description keeps them for the other surfaces
   else if (c.category === "Basic Action") { if (c.rules) sys.lines = [{ label: "Special", text: resolve(fxText(c.rules)) }]; if (c.notes) sys.special = resolve(fxText(c.notes)); }
   if (c.foundry?.rules) { sys.rules = JSON.parse(resolve(JSON.stringify(c.foundry.rules))); }
-  if (c.overcast) sys.overcast = { school: [...(c.overcast.school ?? [])], stretches: (c.overcast.stretches ?? []).map(x => ({ surge: x.surge, text: resolve(fxText(x.text)), tiers: [...(x.tiers ?? [])], gives: x.gives ? resolve(fxText(x.gives)) : "", ...(x.heldLess ? { heldLess: x.heldLess } : {}) })) };   // v0.0.952
+  if (c.overcast) sys.overcast = { school: [...(c.overcast.school ?? [])], stretches: (c.overcast.stretches ?? []).map(x => ({ surge: x.surge, text: resolve(linkGives(fxText(x.text), x.gives)), tiers: [...(x.tiers ?? [])], gives: x.gives ? resolve(fxText(x.gives)) : "", ...(x.heldLess ? { heldLess: x.heldLess } : {}) })) };   // v0.0.952
   for (const k of ["weaponUse", "weaponNeeds", "noOffhandBane", "automation", "automationNote", "marksTarget", "markKind", "reactionUse", "basicAttack", "basicRating", "modifiers", "reactsTo", "heldDamage", "heldLess", "takesTarget", "disruptsMove", "heldEffects", "reqFlank", "engagedOk", "bloodRelease", "chainStops"]) if (c.foundry?.[k] !== undefined) sys[k] = c.foundry[k];   // v0.0.783: chainStops, a [Chain] Action's stop (a when list)
   if (sys.noOffhandBane === undefined && /don't take the off-hand Bane/i.test(String(sys.special ?? ""))) sys.noOffhandBane = true;
   return sys;
 }
+
+/** v0.1.36 (Brittle Frost): a stretch whose `gives` is a written chip shows that button in its own words, where the text says the chip's label. */
+const linkGives = (text, gives) => { const label = String(gives ?? "").match(/^@\w+\[[^\]]*\]\{([^}]*)\}$/)?.[1]; return label ? text.replace(label, () => gives) : text; };
 
 /**
  * v0.0.249 (Lucas, inline Actions): a card's `inline` list, each as a card of its own (an Action item in the "Inline" folder; the parent's effect

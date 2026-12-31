@@ -214,3 +214,5 @@ export function givesInTurn(actorUuid, key, name = "", where = "") {
 export function outOfReach(actorUuid, keys) {
   for (const k of [...leftOff]) if (k.startsWith(`${actorUuid}|`) && !keys.has(k.slice(actorUuid.length + 1))) { leftOff.delete(k); givenAt.delete(k); }
 }
+/** Pure: is this creature Down (at 0), or Unconscious, or dead? */
+export const isDown = actor => !!(actor?.system?.atZero || actor?.statuses?.has?.("unconscious") || actor?.statuses?.has?.("dead"));

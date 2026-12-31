@@ -477,17 +477,21 @@ const NORMALIZE = {
       // v0.0.881 (Lucas, 2026-12-19: Reach Spell "Double the Distance"): `times` (2 to 4) multiplies a single number; with range bands, only the first
       { const t = Math.trunc(Number(x.times)) || 0; if (t >= 2) x.times = Math.min(4, t); else delete x.times; }
       if (!x.plus && !x.bandsPlus && !x.setTo && !x.times) x.plus = 1;
-    } else { delete x.plus; delete x.bandsPlus; delete x.setTo; delete x.ifShorter; delete x.times; delete x.optional; }
-    if (x.what === "traits") { for (const k of ["gains", "loses"]) { const l = [...new Set((Array.isArray(x[k]) ? x[k] : String(x[k] ?? "").split(",")).map(v => String(v).trim().toLowerCase()).filter(v => v in (T().actionTraits ?? {})))]; if (l.length) x[k] = l; else delete x[k]; } }
-    else { delete x.gains; delete x.loses; }
+    } else { delete x.plus; delete x.bandsPlus; delete x.setTo; delete x.ifShorter; delete x.times; }
+    if (x.what === "traits") { for (const k of ["gains", "loses"]) { const l = [...new Set((Array.isArray(x[k]) ? x[k] : String(x[k] ?? "").split(",")).map(v => String(v).trim().toLowerCase()).filter(v => v in (T().actionTraits ?? {})))]; if (l.length) x[k] = l; else delete x[k]; } flag(x, "optional"); }   // v0.1.36: optional here too (Weapon Infusion, thrown): one question for both
+    else { delete x.gains; delete x.loses; if (x.what !== "distance") delete x.optional; }
     if (x.what === "useOption") { const o = [...new Set((Array.isArray(x.options) ? x.options : String(x.options ?? "").split(",")).map(v => String(v).trim()).filter(v => USE_OPTIONS.includes(v)))]; x.options = o.length ? o : [...USE_OPTIONS]; } else delete x.options;
     // v0.0.876 (E9, Crooked Step; Lucas, 2026-12-19: "The first Move action on their turn, they must use 1 extra AP or they fall prone after the first
     // square and their Action ends"): toll, the Actions in its `when` cost `ap` more AP, or (the user's choice, on the bottom bar) their movement is
-    // `orSquares` squares and then the user gains `orEffect` and the Action ends (move.mjs tollAsk / tollFall); `oncePer` turn: the first one only
+    // `orSquares` squares and then the user gains `orEffect` and the Action ends (toll.mjs); `oncePer` turn: the first one only
+    // v0.1.36 (Lucas, 2026-12-30: "[R] 1d10! Ps, or they fall Prone"): or the price is damage (`dice`, `pool`, `subtype`, as atMoment's), and then no AP
     if (x.what === "toll") {
-      x.ap = clamp(x.ap ?? 1, 1, 4); x.orSquares = clamp(x.orSquares ?? 1, 0, 10);
+      const die = String(x.dice ?? "").trim();
+      if (die) { x.dice = die; x.pool = x.pool === "M" ? "M" : "B"; x.subtype = subOk(x.subtype); if (!x.subtype) delete x.subtype; delete x.ap; }
+      else { x.ap = clamp(x.ap ?? 1, 1, 4); delete x.dice; delete x.pool; delete x.subtype; }
+      x.orSquares = clamp(x.orSquares ?? 1, 0, 10);
       if (x.orEffect !== undefined) x.orEffect = ref(x.orEffect);
-    } else { delete x.ap; delete x.orSquares; delete x.orEffect; }
+    } else { delete x.ap; delete x.orSquares; delete x.orEffect; delete x.dice; delete x.pool; delete x.subtype; }
     // v0.0.877 (E11, Battering Charge; Lucas, 2026-12-19: "Build it"): chargeLine, the straight line of the Actions in its `when` (the Charge):
     // `minSquares` (squares moved, not movement spent) and `throughDifficult` (it may cross Difficult Terrain at its usual cost; chargepick.mjs allowDt)
     if (x.what === "chargeLine") { if (x.minSquares !== undefined) x.minSquares = clamp(x.minSquares, 1, 10); flag(x, "throughDifficult"); if (x.minSquares === undefined && !x.throughDifficult) x.minSquares = 2; }
@@ -499,7 +503,7 @@ const NORMALIZE = {
     if (x.extraDice !== undefined) { x.extraDice = clamp(x.extraDice, 0, 4); x.extraDiceTier = clamp(x.extraDiceTier || 3, 1, 3); }
     if (x.spendAp !== undefined) { x.spendAp = clamp(x.spendAp, 0, 4); x.spendTiers = tiersOf(x.spendTiers ?? [2, 3]); }
     if (x.what === "apCost") x.toAp = clamp(x.toAp, 0, 4);
-    if (x.what === "evadeSquares") x.squares = clamp(x.squares || 1, 1, 10);
+    if (x.what === "evadeSquares") x.squares = clamp(x.squares || 1, -10, 10) || 1;   // v0.1.36: below 0, fewer squares (Crooked Step's Stumble)
     if (x.what === "weaponProperty") { x.weapons = x.weapons === "all" ? "all" : "fists"; x.gainsOrLoses = x.gainsOrLoses === "gains" ? "gains" : "loses"; x.property = x.property in (T().removableProps ?? {}) || x.property in (T().gainableProps ?? {}) || x.property in (T().weaponTraits ?? {}) ? x.property : "nonthreatening"; }
     if (x.what === "startingMastery") {
       x.masteryProperty = x.masteryProperty === "any" || x.masteryProperty in (T().weaponTraits ?? {}) ? x.masteryProperty : "projectile"; x.masteryValue = clamp(x.masteryValue ?? 3, 0, 15);
@@ -679,6 +683,7 @@ export const replaceWhole = v => {
 // trait) ⟦d:V:1d6 [V]⟧ ⟦s:Ho⟧ ⟦a:a name⟧ ⟦h:HT: Entering, Turn⟧. The words are the table Lucas approved in stage 4 (words-table.md).
 const SUB = s => (s === "W" ? "(the weapon's subtype)" : T().subtypes?.[s] ?? s);
 const POOL = p => (p === "M" ? "R" : "V");
+const dmgW = r => `⟦d:${POOL(r.pool || "B")}:${formulaWords(r.dice)}${r.pool ? ` [${POOL(r.pool)}]` : ""}⟧${r.subtype ? ` ⟦s:${r.subtype}⟧` : ""}`;   // a rule's own dice, pool and subtype (atMoment, a toll)
 const tiersT = t => (t.length === 3 || !t.length ? "" : ` on ${t.map(x => `T${x}`).join("/")}`);
 const bbWord = (n, name, w) => bbAmount(n, name, w);   // v0.0.780: "1 Bane (Pressure)", the name after the amount
 const ORIGIN = o => o?.originName || "the origin";
@@ -750,7 +755,7 @@ const J = t => JSON.stringify(t);
 const STATE_WHO = [
   { terms: ["target:is:self"], label: "Itself", who: "they", own: true },
   { mark: true, label: "Mark", who: "the creature they marked" },
-  { terms: ["target:enemy", "self:damaged:target"], label: "Damaged", who: "an enemy they damaged" },
+  { terms: ["target:enemy", "self:damaged:target"], label: "Damaged", who: "an enemy they damaged since the start of their most recent turn" },
   { terms: ["target:ally"], range: true, label: "Ally", who: "an ally" }, { terms: ["target:enemy"], range: true, label: "Enemy", who: "an enemy" }
 ];
 const stateOf = t => (famOf(t) === "target:becomes" ? valOf(t) : "");
@@ -1061,6 +1066,9 @@ function limitsSaid(r, ctx, who) {
 }
 /** "a [Fire, Spell] Action", "Shove", "an Action" (an Action's use: its filter's terms). */
 function oneAction(terms) {
+  // v0.1.36 (Crooked Step's Stumble: "their next [Move] Action or Evade"): an `or` of traits and Action names, alone, said in its order
+  const only = terms?.length === 1 && Array.isArray(terms[0]?.or) ? terms[0].or : [], isName = t => famOf(t) === "action:name";
+  if (only.some(isName) && only.some(t => ACTION_TAG_FAM[famOf(t)]) && only.every(t => isName(t) || ACTION_TAG_FAM[famOf(t)])) return orJoin(only.map(t => oneAction([t])));
   const o = sortTerms(terms);
   const not = o.notTraits.length ? `, not ${orJoin(o.notTraits.map(v => traitBr([v], true)))}` : "";
   if (o.names.length) return `${orJoin(o.names.map(v => `⟦a:${nameW(v)}⟧`))}${not}`;
@@ -1087,7 +1095,7 @@ function afterSaid(r, ctx, who) {
     act = `${gift ? `each target${on && !r.anyTarget ? ` ${on.that}` : ""} gains` : "they gain"} ⟦a:${refName(r.effect, ctx, "an Effect")}⟧`;
     if (ev?.how === "raiseBy") act += ` (raised by ${ev.amount}${ev.max > 0 ? `, at most ${ev.max}` : ""})`;
     else if (ev) { act += ev.how === "halfLevel" ? " (half their level, rounded up)" : ev.amount > 1 ? ` ${ev.amount}` : ""; if (ev.max > 0) act += ` (at most ${ev.max})`; }
-  } else if (r.does === "damage") act = `they take ⟦d:${POOL(r.pool || "B")}:${formulaWords(r.dice)}${r.pool ? ` [${POOL(r.pool)}]` : ""}⟧${r.subtype ? ` ⟦s:${r.subtype}⟧` : ""} damage`;
+  } else if (r.does === "damage") act = `they take ${dmgW(r)} damage`;
   else if (r.does === "postsMessage") act = `“${r.message?.text || "…"}” is posted`;
   else if (r.does === "raisesEscalation") act = "their Escalation rises by 1, once an encounter";
   return `${head}: ${act}${r.oncePer && r.does !== "raisesEscalation" ? `, ${onceWords(r)}` : ""}${nowClauses([...c.vs, ...c.from, ...c.gate], nmz, r, ctx)}.`;
@@ -1622,7 +1630,7 @@ export const TYPES = {
     sentence(r, ctx, { esc0, gc, g }) {
       const trig = MOMENT_TRIG(r, g), ev = r.effectValue;
       let act = "";
-      if (r.does === "damage") { const pl = r.pool || "B"; act = `they take ⟦d:${POOL(pl)}:${formulaWords(r.dice)}${r.pool ? ` [${POOL(pl)}]` : ""}⟧${r.subtype ? ` ⟦s:${r.subtype}⟧` : ""} damage`; }
+      if (r.does === "damage") act = `they take ${dmgW(r)} damage`;
       else if (r.does === "givesEffect") {
         act = `${r.anyTarget && r.givesTo ? "each of its targets gains" : r.givesTo === "target" || (r.moment === "damage" && !whenOf(r).includes("target:is:self")) ? "that creature gains" : "they gain"} ⟦a:${refName(r.effect, ctx, "an Effect")}⟧${valueWords(ev)}${r.against ? " against that target" : ""}`;
       } else if (r.does === "postsMessage") act = `“${r.message?.text || "…"}” is posted to ${r.message?.to === "everyone" ? "everyone" : "their owners and the GM"}`;
@@ -1684,25 +1692,25 @@ export const TYPES = {
   changesAction: {
     heads: ["what"],
     parts: {},
-    keys: { amount: "hooks", oncePer: "hooks", cardLine: "hooks", line: "actions cardmodel", secondUseOf: "actions", extraDice: "actions", extraDiceTier: "actions", spendAp: "actions", spendForDice: "hooks", spendTiers: "actions", toAp: "hooks", squares: "hooks", weapons: "fists", gainsOrLoses: "fists", property: "fists", modifier: "hooks actions", always: "hooks", defense: "hooks actions", masteryAlso: "mastery", masteryCount: "mastery", options: "hooks actions", plus: "split", bandsPlus: "split", times: "split", setTo: "split", ifShorter: "split", optional: "split actions", gains: "hooks", loses: "hooks", ap: "hooks", orSquares: "move", orEffect: "move", minSquares: "hooks", throughDifficult: "hooks", masteryProperty: "mastery", masteryValue: "mastery", criticalText: "actions", effectsText: "actions" },
+    keys: { amount: "hooks", oncePer: "hooks", cardLine: "hooks", line: "actions cardmodel", secondUseOf: "actions", extraDice: "actions", extraDiceTier: "actions", spendAp: "actions", spendForDice: "hooks", spendTiers: "actions", toAp: "hooks", squares: "hooks", weapons: "fists", gainsOrLoses: "fists", property: "fists", modifier: "hooks actions", always: "hooks", defense: "hooks actions", masteryAlso: "mastery", masteryCount: "mastery", options: "hooks actions", plus: "split", bandsPlus: "split", times: "split", setTo: "split", ifShorter: "split", optional: "split actions", gains: "split", loses: "split", ap: "toll", dice: "toll", pool: "toll", subtype: "toll", orSquares: "toll", orEffect: "toll", minSquares: "hooks", throughDifficult: "hooks", masteryProperty: "mastery", masteryValue: "mastery", criticalText: "actions", effectsText: "actions" },
     point: r => (r.what === "rollChoice" && r.defense ? "R1" : { actionLine: "R1", apCost: "U1", actionText: "U1", evadeSquares: "U1", surgeCost: "U1", rollChoice: "U1", useOption: "U1", distance: "U1", traits: "U1", toll: "U1", chargeLine: "U1" }[r.what] ?? "S"),
     sentence(r, ctx, { esc0, gc, g }) {
       const nameT = g.filter.find(t => famOf(t) === "action:name"), name = nameT ? nameW(valOf(nameT)) : "";
       let s = "";
       if (r.what === "weaponProperty") s = `${r.weapons === "fists" ? "Their Fists" : "Their weapons"} ${r.gainsOrLoses === "gains" ? "gain" : "don't have"} the property ⟦a:${T().removableProps?.[r.property] ?? T().gainableProps?.[r.property] ?? T().weaponTraits?.[r.property] ?? r.property}⟧`;
       else if (r.what === "startingMastery") s = `Choose ${masteryPick(r)}: ${r.masteryCount > 1 ? "each starts" : "it starts"} at ${r.masteryValue} Mastery`;
-      else if (r.what === "evadeSquares") s = `Evade moves +${plural(r.squares, "square")}`;
+      else if (r.what === "evadeSquares") s = r.squares < 0 ? `Evade moves ${plural(-r.squares, "square")} less` : `Evade moves +${plural(r.squares, "square")}`;
       else if (r.what === "rollChoice" && r.defense === "lowest") s = `${rcNames(r) || "Their Action"} rolls against the ⟦a:lowest Defense⟧ of ${whenOf(r).includes("target:is:aim") ? `⟦a:${ctx?.aimName || "the creature it is aimed at"}⟧` : "the target"}`;   // v0.0.976
       else if (r.what === "rollChoice" && r.defense) s = `${rcNames(r) || "Their Action"} can roll against ⟦a:${/DC$/.test(rollAgainstW(r.defense)) ? "the " : ""}${rollAgainstW(r.defense)}⟧ instead of its own Defense`;   // v0.0.939
       else if (r.what === "rollChoice") s = r.always ? `${rcNames(r) || "Their Action"} uses the ⟦a:Signature Modifier⟧ for its rolls and DCs` : `${rcNames(r) || "Their Action"} can roll the ⟦a:Signature Modifier⟧ instead, against a Defense the Action lists (the user chooses)`;
       else if (r.what === "distance") s = `${chSubj(r, g).subj} ${r.optional ? "can have" : chSubj(r, g).one ? "has" : "have"}${r.setTo ? ` a Distance of ${r.setTo.replace(/\//g, " / ")} sq.${r.ifShorter ? (chSubj(r, g).one ? " if its own is shorter" : " if theirs is shorter") : ""}` : r.times ? ` ${TIMES_WORD[r.times] ?? `${r.times} times`} the Distance (with range bands, only the first band)` : ` ${r.plus ? `+${r.plus} sq. Distance` : ""}${r.plus && r.bandsPlus ? " (or " : ""}${r.bandsPlus ? `+${r.bandsPlus} sq. to each range band` : ""}${r.plus && r.bandsPlus ? ")" : ""}`}${r.optional ? ` instead of ${chSubj(r, g).one ? "its own" : "their own"} (the user chooses)` : ""}`;
-      else if (r.what === "traits") s = `${chSubj(r, g).subj} ${[r.gains?.length ? `${chSubj(r, g).one ? "gains" : "gain"} ${r.gains.map(k => `[${T().actionTraits?.[k] ?? k}]`).join(" ")}` : "", r.loses?.length ? `${chSubj(r, g).one ? "loses" : "lose"} ${r.loses.map(k => `[${T().actionTraits?.[k] ?? k}]`).join(" ")}` : ""].filter(Boolean).join(" and ") || "keeps its traits"}`;
+      else if (r.what === "traits") s = `${chSubj(r, g).subj} ${[r.gains?.length ? `${chSubj(r, g).one ? "gains" : "gain"} ${r.gains.map(k => `[${T().actionTraits?.[k] ?? k}]`).join(" ")}` : "", r.loses?.length ? `${chSubj(r, g).one ? "loses" : "lose"} ${r.loses.map(k => `[${T().actionTraits?.[k] ?? k}]`).join(" ")}` : ""].filter(Boolean).join(" and ") || "keeps its traits"}${r.optional ? " if its user wants it" : ""}`;
       else if (r.what === "useOption") s = `Once a day, before rolling ${(rcNames(r) || "the Action").replace(/^The /, "the ")}, choose one: ${(r.options ?? USE_OPTIONS).map(o => USE_OPTION_WORDS[o]).join("; or ")}`;
       else if (r.what === "chargeLine") s = `${chSubj(r, g).subj} ${[r.minSquares ? `${chSubj(r, g).one ? "needs" : "need"} only ${plural(r.minSquares, "square")}` : "", r.throughDifficult ? `can pass through ⟦a:Difficult Terrain⟧ (at its usual cost)` : ""].filter(Boolean).join(" and ")}`;   // v0.0.877 (E11)
       else if (r.what === "toll") {   // v0.0.876 (E9): "The first [Move] Action on each of their turns costs 1 more AP, or it moves 1 square, then they gain Prone and it ends"
         const tr = g.filter.filter(t => famOf(t) === "action:trait").map(t => `[${T().actionTraits?.[valOf(t)] ?? cap(valOf(t))}]`), ownT = whenOf(r).includes("self:own-turn");
-        const what = name ? `⟦a:${name}⟧` : `${tr.length ? `${tr.join(" ")} ` : ""}Action`, fx = r.orEffect?.uuid || r.orEffect?.name ? refName(r.orEffect, ctx ?? {}, "…") : "";
-        s = `${r.oncePer ? `The first ${what} ${ownT ? "on each of their turns" : "each turn"}` : name ? what : `Each ${what}`} costs ${r.ap} more AP, or it moves only ${plural(r.orSquares, "square")}${fx ? `, then they gain ⟦a:${fx}⟧` : ""} and it ends (their choice)`;
+        const what = name ? `⟦a:${name}⟧` : tr.length ? `${tr.join(" ")} Action` : "Action that moves them", fx = r.orEffect?.uuid || r.orEffect?.name ? refName(r.orEffect, ctx ?? {}, "…") : "";
+        s = `${r.oncePer ? `The first ${what} ${ownT ? "on each of their turns" : "each turn"}` : name ? what : `Each ${what}`} ${r.dice ? `makes them take ${dmgW(r)} damage` : `costs ${r.ap} more AP`}, or it moves only ${plural(r.orSquares, "square")}${fx ? `, then they gain ⟦a:${fx}⟧` : ""} and it ends (their choice)`;
         return `${s}${r.oncePer ? gc.replace(/,? ?on their own turn/, "") : gc}${esc0}.`;
       }
       else if (r.what === "surgeCost") {   // v0.0.772 (P2, X3): "The first [Spell] Action on each of their turns costs 1 more Surge"
@@ -1726,13 +1734,13 @@ export const TYPES = {
       const nameT = whenOf(r).find(t => famOf(t) === "action:name"), name = nameT ? nameW(valOf(nameT)) : "";
       if (r.what === "weaponProperty") return `${r.weapons === "fists" ? "Fists" : "Weapons"} ${r.gainsOrLoses === "gains" ? "gain" : "lose"} ${T().removableProps?.[r.property] ?? T().gainableProps?.[r.property] ?? T().weaponTraits?.[r.property] ?? r.property}`;
       if (r.what === "startingMastery") return `Starting Mastery ${r.masteryValue}`;
-      if (r.what === "evadeSquares") return `Evade +${plural(r.squares, "square")}`;
+      if (r.what === "evadeSquares") return `Evade ${r.squares < 0 ? `−${plural(-r.squares, "square")}` : `+${plural(r.squares, "square")}`}`;
       if (r.what === "rollChoice" && r.defense) return `${rcNames(r, false) ? `${rcNames(r, false)}: ` : ""}${r.defense === "lowest" ? "rolls" : "may roll"} vs. ${rollAgainstW(r.defense)}`;
       if (r.what === "rollChoice") return `${rcNames(r, false) ? `${rcNames(r, false)}: ` : ""}${r.always ? "always " : ""}rolls Signature`;
       if (r.what === "chargeLine") return [r.minSquares ? `Min ${r.minSquares} sq.` : "", r.throughDifficult ? "Through DT" : ""].filter(Boolean).join(", ");
-      if (r.what === "toll") return `+${r.ap} AP or ${r.orSquares} sq.${r.orEffect?.name ? `, ${r.orEffect.name}` : ""}`;
+      if (r.what === "toll") return `${r.dice ? `${r.dice}${r.subtype ? ` ${SUB(r.subtype)}` : ""}` : `+${r.ap} AP`} or ${r.orSquares} sq.${r.orEffect?.name ? `, ${r.orEffect.name}` : ""}`;
       if (r.what === "distance") return (r.optional ? "May: " : "") + (r.setTo ? `Distance ${r.setTo}${r.ifShorter ? " (if shorter)" : ""}` : r.times ? `Distance ×${r.times}` : `Distance +${r.plus ?? r.bandsPlus}`);
-      if (r.what === "traits") return `${(r.gains ?? []).map(k => `+${T().actionTraits?.[k] ?? k}`).concat((r.loses ?? []).map(k => `\u2212${T().actionTraits?.[k] ?? k}`)).join(" ") || "Traits"}`;
+      if (r.what === "traits") return `${r.optional ? "May: " : ""}${(r.gains ?? []).map(k => `+${T().actionTraits?.[k] ?? k}`).concat((r.loses ?? []).map(k => `\u2212${T().actionTraits?.[k] ?? k}`)).join(" ") || "Traits"}`;
       if (r.what === "useOption") return `Daily: ${(r.options ?? USE_OPTIONS).map(o => ({ unfailing: "Unfailing", apLess: "1 AP less" })[o]).join(" or ")}`;
       if (r.what === "apCost") return `${name || "Action"} (${r.toAp} AP)`;
       if (r.what === "surgeCost") return `${name ? `${name} ` : ""}Surge ${Number(r.amount) >= 0 ? "+" : "\u2212"}${Math.abs(Number(r.amount) || 0)}${r.oncePer ? ` (first each ${r.oncePer})` : ""}`;
@@ -1892,7 +1900,7 @@ const STAT_READS = {
 };
 const CHANGE_READS = {
   actionLine: { me: "user", no: ["target:*", "user:is:origin", "user:is:aim", "action:targets", ...OWN_ROLL, "roll:attribute"], why: { target: 'its "cardLine" says for which target' } },
-  toll: { me: "user", no: NO_CARD, only: ONLY_MOVES, why: { "": "only the Advance and the Charge pay a toll" } },
+  toll: { me: "user", no: NO_CARD, only: { ...ONLY_MOVES, "action:name": [...ONLY_MOVES["action:name"], "evade"] }, why: { "": "only the Advance, the Charge and the Evade pay a toll" } },
   evadeSquares: { me: "user", no: [...NO_CARD, "action:ap"], only: { "action:name": ["evade"], "action:trait": [], "action:frequency": ["at-will"] }, why: { "": "it is read for the Evade alone" } }
 };
 const POSTS = { me: "user", no: ["user:is:origin", "user:is:aim"] };   // condrules.mjs turnEndDamageOf: the turn is its own, its user isn't asked
@@ -1987,7 +1995,7 @@ function neverIssues(when, rds, points) {
 }
 
 /* ------------------------------------------------------------------ the check (2.5, 2.6: ruleIssues) */
-const OPEN_KNOWN = { "action:name": "name", "self:effect": "effect", "target:effect": "effect", "user:effect": "effect", "origin:effect": "effect", "target:tag": "tag", "user:tag": "tag" };
+const OPEN_KNOWN = { "action:name": "name", "self:effect": "effect", "target:effect": "effect", "user:effect": "effect", "origin:effect": "effect", "target:tag": "tag", "user:tag": "tag", "self:tag": "tag" };
 const factsIn = (t, out = []) => { if (typeof t === "string") out.push(t); else if (t && typeof t === "object") { if (t.not !== undefined) factsIn(t.not, out); for (const k of ["or", "and"]) if (Array.isArray(t[k])) t[k].forEach(x => factsIn(x, out)); for (const k of ["atLeast", "atMost", "equals"]) if (Array.isArray(t[k])) out.push(t[k][0]); } return out; };
 /** A reading point in words (2.5), for the "split this rule" issue. */
 const POINT_WORDS = { R1: "when a roll is built", R2: "when a roll is resolved", D: "when damage is dealt", C: "when a creature goes Down or Bloodied", U1: "when an Action is chosen", U2: "after an Action", T: "at a turn's start or end", N: "at an encounter's start", A: "when it is applied", S: "all the time (the sheet's numbers, limits, senses)", Z: "on a creature inside an area", M: "when a creature moves", F: "at a Forced Movement", V: "at a Save", G: "when an Effect is applied" };
@@ -2048,7 +2056,7 @@ function formulaIssues(r) {
   else if (r.ruleType === "stats" && r.stat === "rally") out.push(...(isFormula(a) ? saysWhy("amount", a, formulaIssue(a.replace(/\s*modifier\b/gi, "").replace(/\[mod\]/gi, "signature"))) : []));   // automation.mjs evalStat
   else if (["stats", "actionPoints"].includes(r.ruleType)) out.push(...numIssue("amount", a));
   if (r.ruleType === "aura") out.push(...numIssue("size", r.size));
-  if (r.ruleType === "atMoment" && r.does === "damage") out.push(...dieIssue("dice", r.dice));
+  if ((r.ruleType === "atMoment" && r.does === "damage") || (r.ruleType === "changesAction" && r.what === "toll" && r.dice)) out.push(...dieIssue("dice", r.dice));
   if (isObj(r.lessDamage)) out.push(...dieIssue("dice", r.lessDamage.dice).map(x => `lessDamage: ${x}`));
   (Array.isArray(r.extraDamage) ? r.extraDamage : []).forEach((d, i) => out.push(...dieIssue("dice", d?.dice, ["mod", "boons", "d"]).map(x => `extraDamage ${i + 1}: ${x}`)));   // bonus.mjs collectBonuses: the marks it fills, on both sides
   return out;

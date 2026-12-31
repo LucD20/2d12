@@ -32,8 +32,8 @@ ok   outside its own turn: none (v0.1.31)
   a Strike that didn't move it: 1 | an Action that moved it: 0 | not told: 0
 ok   it deals its damage after a non-moving Action only
 --- 6. what moved the user (actions.mjs movesUser) and the damage path
-  [Move] trait: true | Evade: true | a Charge chip: true | Tier 3: you Shift: true | who:self: true | Pushed (a target): false | a spell: false
+  [Move] trait: true | Evade: true | a Charge chip: true | Tier 3: you Shift: true | who:self: true | Pushed (a target): false | Stand: false | Break Free: false | a spell: false
 ok   moves: [Move], Evade, the user's chips; not a target's push or a spell
-ok   the damage takes the Lingering's path (rollParts, postCcDamage), from its origin, with its cause's traits
+ok   the damage takes the Lingering's path (postRuleDamage), from its origin, with its cause's traits
 ok   useAction gives the moved fact to both readers
 all ok

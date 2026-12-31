@@ -67,17 +67,17 @@ held lines: an Interrupt's, at its moment; a movement Reaction is offered disrup
    add / remove: {"system.heldDamage":"halve"} {"system.heldDamage":""}
 --- 4. "+ Add › Only when…": what each moment offers has no issue there
    encounterStart: not offered (nothing opens it)
-   turnStart: 30 families
-   turnEnd: 30 families
-   actionUse: 58 families
-   actionRoll: 57 families
-   damage: 55 families
-   stateChange: 55 families
-   movement: 30 families
-   entering: 30 families
-   forcedMovement: 49 families
-   save: 49 families
-   effectGain: 53 families
+   turnStart: 31 families
+   turnEnd: 31 families
+   actionUse: 59 families
+   actionRoll: 58 families
+   damage: 56 families
+   stateChange: 56 families
+   movement: 31 families
+   entering: 31 families
+   forcedMovement: 50 families
+   save: 50 families
+   effectGain: 54 families
 no offered term is refused: true 
 a role its moment lacks: not offered, and refused: true 
    a Tag picked: {"fam":"user:tag","ws":"trigger","mode":"","i":-1,"op":"atLeast","n":2,"roles":null} | then goblin: {"system.trigger":{"moment":"movement","when":["user:enemy",{"atMost":["user:distance",2]},"user:tag:goblin"]}}

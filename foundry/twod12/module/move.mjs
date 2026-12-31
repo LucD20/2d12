@@ -36,6 +36,7 @@ import { areaDifficult } from "./areafx.mjs";
 import { ignoredBy } from "./automation.mjs";
 import { rulesOfType, effectRules, hasCore, useFactsOf, basicActionOf, ruleHolds } from "./rulequery.mjs";
 import { actionSlugOf } from "./facts.mjs";
+import { tollAsk, tollFall, tollRefusesDrag } from "./toll.mjs";   // v0.0.876 (E9, Crooked Step)
 import { tollFor, chargeLineFor } from "./hooks.mjs";   // v0.0.876 (E9, Crooked Step); v0.0.877 (E11, Battering Charge)
 import { askHtml, freeMoveText, swapState } from "./sitframe.mjs";   // v0.0.529 (the sit-fixed mockup, rule A)
 /** The Movement limits of a creature that work now, each with its origin's token: [{ dir, name, token }] (Frightened: can't move closer to its source). */
@@ -202,14 +203,16 @@ async function payMovement(c, cost, dest = null, { par = null, logMode = "", und
   if (snap) { snap.enclogId = enclogId; snap.spentAp = spent; snap.openedBanner = !snap.bannerBefore && spent > 0 && !useEvade && walk > 0; }
   const sneakAt = c.getFlag(F, "sneaking") && useFree > 0 && dest ? { [`flags.${F}.sneakAt`]: { x: dest.x, y: dest.y } } : (c.getFlag(F, "sneakAt") ? unset(`flags.${F}.sneakAt`) : {});
   await c.update({ ...(crawlEnded ? endUpdate("crawlSpent") : {}), [`flags.${F}.evadeMove`]: evade, [`flags.${F}.freeMove`]: free, [`flags.${F}.moveLeft`]: left, ...(spent && !useEvade ? { [`flags.${F}.advOwn`]: true, [`flags.${F}.advInteract`]: false } : {}), ...(evadeEnded ? endUpdate("evadeSpent") : {}), ...(par !== null && par !== undefined ? { [`flags.${F}.diagPar`]: num(par) % 2 } : {}), ...sneakAt, ...(snap?.tokenId ? { [`flags.${F}.moveUndo`]: undoWith(undoList(c), snap) } : {}) });   // v0.0.532 (playtest 11): the diagonals' count of every drag, not only an Evade's
+  // v0.0.876 (E9): a refused toll's squares are moved: it falls. v0.1.36: an Evade's too, once its own squares are used (as an Evade, or as the Advance it was turned into), and nothing follows it
+  const fallsNow = !!c.getFlag(F, "tollFall") && (useEvade ? evadeEnded : free + evade + left <= 0);
   if (evadeEnded) promptStowAfter(c).catch(e => console.warn("twod12 | stow after Evade", e));
-  if (evadeEnded) runThenMove(c).catch(e => console.warn("twod12 | the next movement", e));   // v0.0.512: Slip Away's Advance 2 after its Evade 1
+  if (evadeEnded && !fallsNow) runThenMove(c).catch(e => console.warn("twod12 | the next movement", e));   // v0.0.512: Slip Away's Advance 2 after its Evade 1
   clearRange();
   // "Until it uses a Move Action": the effect lasts through this move and ends once it is resolved (an Evade is not a Move Action).
   if (!useEvade) await expireOnUse(c.actor, new Set(["move"]), new Set(), { use: true, ...dragUse(c.actor, spent ? 1 : 0) }).catch(() => {});
   const rem = free + evade + left;
-  if (rem <= 0 && !useEvade && c.getFlag(F, "tollFall")) await tollFall(c);   // v0.0.876 (E9): a refused toll's squares are moved: it falls
-  if (rem > 0 && dest) showRange(c, rem, dest, num(par) % 2);   // v0.0.532: the next diagonal's cost carries over
+  if (fallsNow) await tollFall(c);
+  else if (rem > 0 && dest) showRange(c, rem, dest, num(par) % 2);   // v0.0.532: the next diagonal's cost carries over
   const ap = getAP(c);
   const sq = Math.round(cost * 100) / 100;
   const what = useEvade ? `Evade ${sq} sq, no reactions` : `Advance ${sq} sq`;
@@ -624,37 +627,13 @@ export function actionTerrain(actor, name, item = null) {   // item (v0.1.3): th
 }
 /** The audit, F2-006 (Light Step): its Advances ignore Difficult Terrain, also one inside another Action. Read as it moves, never held on the movement. */
 const advanceFree = actor => actionTerrain(actor, "advance") === "dt";
-/** v0.0.876 (E9, Crooked Step; Lucas, 2026-12-19: "The first Move action on their turn, they must use 1 extra AP or they fall prone after the first
- *  square and their Action ends"): a `changesAction` toll this Move Action's movement owes (hooks.mjs tollFor) is asked on the bottom bar: pay its AP,
- *  or move its squares and then gain its Effect (the combatant's flag tollFall, read by payMovement). Without the AP, no question. Stamped once asked.
- *  Returns { cap } (null: paid or no toll; a number: the squares it may move) or null when the bar is cancelled. */
-async function tollAsk(c, actor, a) {
-  const t = c ? tollFor(actor, a) : null;
-  if (!t) return { cap: null };
-  const need = t.rule.ap ?? 1, sq = t.rule.orSquares ?? 1, fx = t.rule.orEffect?.name || "an Effect", ap = getAP(c);
-  let pay = false;
-  if (ap >= need) {
-    const { pickBar } = await import("./pickbar.mjs");
-    const k = await pickBar({ icon: "fa-person-falling", text: `<b>${esc(t.name)}</b>: ${esc(actor.name)} pays ${need} more AP, or moves ${sq} square${sq === 1 ? "" : "s"}, then gains ${esc(fx)} and the Action ends.`,
-      options: [{ id: "pay", label: `Pay ${need} AP` }, { id: "fall", label: `Move ${sq}, then ${fx}` }] });
-    if (!k) return null;
-    pay = k === "pay";
-  }
-  if (t.key) await (await import("./once.mjs")).writeOnce(actor, { [t.key]: { at: t.now } });
-  if (pay) { await setAP(c, Math.max(0, ap - need), `${t.name}: ${need} more AP`); return { cap: null }; }
-  await c.update({ [`flags.${F}.tollFall`]: { effect: t.rule.orEffect ?? null, name: t.name } });
-  return { cap: sq };
+/** v0.1.36: why this Evade would move no square (a rule makes the creature's Evades shorter), said before its AP is spent; "" when it moves. text: its Version's. */
+export async function evadeTooShort(actor, item, text) {
+  const inner = String(text ?? "").match(/@Move\[(evade\b[^\]]*)\]/)?.[1]; if (!inner) return "";
+  const { evadeBonus } = await import("./hooks.mjs"), less = evadeBonus(actor); if (less >= 0) return "";
+  const { parseInline, stampChip } = await import("./inline.mjs"), n = moveDistance(stampChip("Move", parseInline("Move", inner), item), actor);
+  return n > 0 && n + less <= 0 ? "Something makes their Evades shorter: this one has no square left" : "";
 }
-/** v0.0.876 (E9): a refused toll's end: the movement ends (the Action with it) and the creature gains the toll's Effect. */
-async function tollFall(c) {
-  const tf = c?.getFlag?.(F, "tollFall");
-  if (!tf) return;
-  await endMoveState(c, "ended");
-  if (tf.effect?.uuid && c.actor) { try { const { applyEffects } = await import("./effects.mjs"); await applyEffects([tf.effect.uuid], [c.actor.uuid], null); } catch (e) { console.warn("twod12 | toll", e); } }
-}
-/** v0.0.876 (E9): a drag the toll refuses (pure): one that starts a Move Action (it spends AP) while a toll is due (asked through Advance, not a drag),
- *  or one that goes beyond the squares of a refused toll. */
-export const tollRefusesDrag = ({ spent, useEvade, due, falling }) => (!!spent && !useEvade && (due || falling));
 async function grantFreeMove(cfg, ctx, kind = "walk") {
   const token = moverToken(ctx, cfg);
   const actor = token?.actor ?? contextActor(ctx), combat = game.combat;
@@ -662,19 +641,22 @@ async function grantFreeMove(cfg, ctx, kind = "walk") {
   const inCombat = !!c && !!combat?.started;
   if (!inCombat && !movesOutsideCombat()) return refuse(`${token?.name ?? actor?.name ?? "That creature"} is not in a combat that has started, so their free movement can't be tracked. (The GM can allow it outside combat in the system settings.)`);
   if (!inCombat && !token) return refuse("Select a token to show where they can move.");
+  if (actor?.statuses?.has?.("unconscious") || actor?.statuses?.has?.("dead")) return refuse(`${actor.name} is Unconscious and can't move.`);   // v0.1.36: a toll's price took them Down: the card's button moves nobody
   if (hasCore(actor, "forcedMoveLock") || rulesOfType(actor, "limits").some(x => x.rule.cantWillinglyMove)) return refuse(`${actor.name} is Immobilized and can't move.`);
   if (kind === "evade" && hasCore(actor, "lowPosture")) return refuse(`${actor.name} is Prone and can't Evade.`);
   // v0.0.411 (pack F3, Fleet: hooks.mjs evadeMore): each Evade of the creature moves it 1 more square (beyond its Speed: the ability says so)
   let fleet = 0;
   if (kind === "evade") { try { const { evadeBonus } = await import("./hooks.mjs"); fleet = evadeBonus(actor); } catch (e) { fleet = 0; } }
-  let n = moveDistance(cfg, actor) + (fleet && moveDistance(cfg, actor) > 0 ? fleet : 0);
+  let n = Math.max(0, moveDistance(cfg, actor) + (fleet && moveDistance(cfg, actor) > 0 ? fleet : 0));
+  if (!n && fleet < 0 && moveDistance(cfg, actor) > 0) return refuse(`${actor.name} has no square left to Evade: something makes their Evades shorter.`);
   if (!n && moveDistance({ ...cfg, uncapped: true }, actor) > 0) return refuse(`${actor.name} has Speed 0 and can't move.`);   // the distance is fine, but the cap (your Speed) leaves nothing
   if (!n) return refuse(`Could not work out the distance "${cfg.distanceExpr}".`);
   if (!inCombat) { await looseMove(token, n, kind, cfg); return true; }
   const key = kind === "evade" ? "evadeMove" : "freeMove";
   // v0.0.876 (E9): a toll on this Move Action's movement (Crooked Step): paid, or the movement is cut to its squares and the creature falls after them
-  if (kind !== "evade" && n > 0) {
-    const tl = await tollAsk(c, actor, { traits: ["move"], basicKey: cfg.kind === "charge" ? "charge" : "advance" });
+  // v0.1.36 (Lucas, 2026-12-30: "Yes"): an Evade is moving with an Action too
+  if (n > 0) {
+    const tl = await tollAsk(c, actor, kind === "evade" ? { traits: [], basicKey: "safeMovement" } : { traits: ["move"], basicKey: cfg.kind === "charge" ? "charge" : "advance" });
     if (!tl) return false;
     if (tl.cap !== null) n = Math.min(n, tl.cap);
     if (!n) { await tollFall(c); return true; }

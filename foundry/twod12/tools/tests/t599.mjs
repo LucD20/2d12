@@ -35,7 +35,7 @@ check("times clamped to 4, 1 dropped", FR.normRule({ ruleType: "changesAction", 
 check("its sentence", FR.sentence(times) === "Their [Spell] Actions have double the Distance (with range bands, only the first band).", FR.sentence(times));
 check("6 becomes 12, 8 sq. becomes 16", SP.changedDistance("6", [times]) === "12" && SP.changedDistance("8 sq.", [times]) === "16");
 check("bands: the first doubles, the next never shorter", SP.changedDistance("4 / 8 / 12", [times]) === "8/8/12" && SP.changedDistance("2/8/12", [times]) === "4/8/12");
-const v = SP.changedView({ id: "x", name: "Fault Line", system: { distance: "4", areaCfg: { within: 4, size: 4 } } }, { distance: [times], gains: [], loses: [] });
+const v = SP.changedView({ id: "x", name: "Fault Line", system: { distance: "4", areaCfg: { within: 4, size: 4 } } }, { distance: [times], traits: [] });
 check("an Area's placement range doubles too", v?.system.distance === "8" && v.system.areaCfg.within === 8, v?.system);
 const reach = J("effects/reach-spell.effect.json");
 check("Reach Spell ends when the spell is rolled (not through it)", !!reach.system.ends.theyUseAction && !reach.system.ends.theyUseAction.lastsThroughIt);
