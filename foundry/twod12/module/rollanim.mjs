@@ -13,7 +13,7 @@ import { playRollCue } from "./rollaudio.mjs";
 import { trace } from "./trace.mjs";
 import { classicOn } from "./classicfx.mjs";
 import { hudTopAt } from "./hudtop.mjs";
-import { guitarOn, quietDice, rollVoice } from "./riffs.mjs";
+import { recordedFor, quietDice, rollVoice } from "./riffs.mjs";
 
 const F = "twod12";
 const SOCKET = "system.twod12";
@@ -783,7 +783,7 @@ async function playRollAnim(anim, messageId, { waitForDsn = false, sequentialExp
   const tCls = finalTierClass(anim);
   if (tCls) totalChip.classList.add(tCls);
   if (dcPill && anim.dc != null) dcPill.classList.toggle("beaten", anim.total >= anim.dc);
-  const rings = run.skip ? 0 : snd.result({ tier: anim.tier, crit: !!anim.crit });   // v0.0.935 (riffs.mjs): the guitar has a sound for each Tier; steel only a Critical
+  const rings = run.skip ? 0 : snd.result({ tier: anim.tier, crit: !!anim.crit });   // v0.0.935 (riffs.mjs): a recorded set has a sound for each Tier; steel only a Critical
   pulseShell(!!anim.crit);
 
   // Reveal the chat card now that the tally is complete
@@ -1022,9 +1022,9 @@ async function playDamageAnim(dmgAnim, { waitForDsn = false, messageId = null, u
   }
 }
 
-/** v0.0.935: with the roll animation off, this player's guitar plays only the result (steel keeps its one cue, on the message). */
+/** v0.0.935: with the roll animation off, this player's recorded set plays only the result (steel keeps its one cue, on the message). */
 function riffOnly(anim, dmgAnim, msg = null) {
-  if (!guitarOn()) return;
+  if (!recordedFor(anim ?? dmgAnim, msg)) return;
   const snd = rollVoice(anim ?? dmgAnim, msg);
   if (anim) snd.result({ tier: anim.tier, crit: !!anim.crit });
   else snd.cue("dmgTotal");
@@ -1088,13 +1088,13 @@ export function registerRollAnim() {
 
   // Trigger animation when a new 2d12 check or standalone damage message is created
   Hooks.on("createChatMessage", (msg) => {
-    quietDice(msg);   // v0.1.25: Foundry's own dice sound, for a player who turned the sounds off or picked the guitar
+    quietDice(msg);   // v0.1.25: Foundry's own dice sound, for a player who turned the sounds off or picked a recorded set
     const anim = msg?.flags?.[F]?.rollAnim;
     const dmgAnim = !anim ? msg?.flags?.[F]?.dmgAnim : null;
     if (!anim && !dmgAnim) return;
     if (msg.visible === false || (msg.blind && !game.user?.isGM)) return;
     if (!isEnabled()) {
-      if (guitarOn()) {   // the result's riff alone, once the 3D dice have landed
+      if (recordedFor(anim ?? dmgAnim, msg)) {   // the result's riff alone, once the 3D dice have landed
         const d3 = !unseen() && msg.rolls?.length && (typeof game.dice3d?.isEnabled !== "function" || game.dice3d.isEnabled());
         Promise.resolve(d3 ? diceLanded(msg.id) : null).then(() => riffOnly(anim, dmgAnim, msg));
       } else if (anim) playRollCue(anim.crit ? "crit" : "detach");

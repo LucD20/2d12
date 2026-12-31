@@ -1,4 +1,4 @@
-a hidden page: heroes/tier2
-with Dice So Nice: heroes/tier2
+a hidden page: guitar/heroes/tier2
+with Dice So Nice: guitar/heroes/tier2
 what waits for it goes on after about 4 s: true
 its sounds off: 0
