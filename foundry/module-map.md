@@ -102,7 +102,7 @@ A new, renamed or deleted file: `node tools/maps.mjs` adds or drops its line (a 
 - `states.mjs`: becoming Bloodied, Strained or Down, and the rules that answer it
 - `down.mjs`: going Down: Desperate, Dying, Shattered, and their tables
 - `downwin.mjs`: the Down window's inside
-- `breaking.mjs`: the Breaking Point (first time Bloodied or Strained) and an NPC that breaks
+- `breaking.mjs`: the Breaking Point (first time Bloodied or Strained)
 - `healthboxes.mjs`: the numbers of Vigor, Resolve and Grit: what damage leaves, the states, a heal, a typed number
 - `healwin.mjs`: the Rally and Heal windows, and applying healing
 - `rally.mjs`: Rally Points and @Rally

@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs t803 (or node tools/tests/t803.mjs)
-// v0.1.58, the Grit trial (Lucas, 2026-12-31; book, Chapter 4): the three boxes, their states, healing, the Breaking Point, an NPC that breaks, and the
+// v0.1.58, the Grit trial (Lucas, 2026-12-31; book, Chapter 4): the three boxes, their states, healing, the Breaking Point and the
 // bars drawn (healthboxes.mjs, breaking.mjs, healthshape.mjs).
 const ROOTURL = new URL("../../", import.meta.url).href;
 globalThis.Hooks ??= { on() {}, once() {} }; globalThis.foundry ??= { utils: {}, applications: { api: {} } };
@@ -38,8 +38,6 @@ say("cases that don't", bad.slice(0, 3), []);
 console.log("--- the Breaking Point");
 say("Bloodied, then Bloodied again in the same encounter, then Strained", [B.breakingKinds(["Bloodied"], { cid: "c" }), B.breakingKinds(["Bloodied"], { cid: "c", flag: { combat: "c", kinds: ["bloodied"] } }), B.breakingKinds(["Strained"], { cid: "c", flag: { combat: "c", kinds: ["bloodied"] } })], [["bloodied"], [], ["strained"]]);
 say("Down, their own damage, a Minion: none", [{ down: true }, { own: true }, { minion: true }].map(o => B.breakingKinds(["Bloodied"], { cid: "c", ...o }).length), [0, 0, 0]);
-const npc = (o = {}) => ({ atZero: true, isMinion: false, lethal: 50, nonlethal: 0, dominant: "Mind", ...o });
-say("an NPC breaks: Resolve dominant; Vigor dominant, Nonlethal, a Minion, not Down don't", [{}, { dominant: "Body" }, { lethal: 10, nonlethal: 40 }, { isMinion: true }, { atZero: false }].map(o => B.npcBreaks(npc(o))), [true, false, false, false, false]);
 
 console.log("--- the bars");
 const svg = (size, o) => S.shapeSvg(size, 200, { v: 0, vm: 22, g: 10, gm: 16, r: 12, rm: 12, ...o }, { art: S.HEALTH_ART.modern });

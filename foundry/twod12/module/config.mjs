@@ -854,8 +854,8 @@ export function vsText(d, { src = null, fists = false, rolls = null } = {}) {
   const rolled = rolls ?? (d?.versions ?? []).some(v => !v.noTiers);
   if (!d || !rolled) return "";
   const has = k => d.traits?.has?.(k) ?? false;
-  if (has("split") && !has("weapon") && !has("power")) {
-    const of = (mode, own) => { const vs = (d.versions ?? []).find(v => v.mode === mode)?.modeVs; return vs === "armor" ? "AD" : vs === "ward" ? "WD" : own; }, w = of("weapon", "AD"), p = of("power", "WD");   // v0.1.73: the Defense a mode writes
+  if (has("split") && !has("weapon") && !has("power")) {   // each mode's Defense: the one it names (Tempest Strike's Power mode: AD), else its trait's
+    const [w, p] = [["weapon", "AD"], ["power", "WD"]].map(([m, dflt]) => { const k = d.versions.find(v => v.mode === m)?.modeVs; return !k ? dflt : k === "armor" ? "AD" : k === "ward" ? "WD" : TWOD12.attributes[k] ?? dflt; });
     return w === p ? w : `${w} (Weapon mode) or ${p} (Power mode)`;
   }
   if (has("handle") && !has("strike")) return "DC 13";   // handling things (Reload, Interact): no Defense to roll against

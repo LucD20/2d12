@@ -12,13 +12,13 @@ const over = (target, extra) => new Proxy(target, {
   get(t, p) { if (typeof p === "string" && Object.hasOwn(extra, p)) return extra[p]; const v = Reflect.get(t, p, t); return typeof v === "function" ? v.bind(t) : v; }
 });
 
-/** The Action as it is in one mode: the same item (id, flags, name) with the mode's trait added and only the mode's versions; the Distance and the Defense its block writes (v0.1.73). */
+/** The Action as it is in one mode: the same item (id, flags, name) with the mode's trait added and only the mode's versions. */
 export function splitView(item, mode) {
   const sys = item.system;
   const traits = new Set([...sys.traits, SPLIT_TRAIT[mode], ...(mode === "weapon" ? ["arms"] : [])]);   // v0.0.541: the Weapon mode rolls Arms and needs a weapon
   const versions = [...(sys.versions ?? [])].filter(v => !v.mode || v.mode === mode);
-  const own = versions.find(v => v.mode === mode), written = own?.modeDistance || sys.distance;
-  const distance = mode === "power" && /^\s*weapon\s*$/i.test(written ?? "") ? "reach" : written;
+  const own = versions.find(v => v.mode === mode);   // the mode's own Distance and the Defense or Attribute it names, as a Mode's (modeView)
+  const distance = own?.modeDistance || (mode === "power" && /^\s*weapon\s*$/i.test(sys.distance ?? "") ? "reach" : sys.distance);
   return over(item, { system: over(sys, { traits, versions, distance, ...(own?.modeVs ? { vs: own.modeVs } : {}) }), splitMode: mode });
 }
 

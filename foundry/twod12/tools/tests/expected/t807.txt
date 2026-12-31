@@ -1,0 +1,29 @@
+--- 1 and 2. A Split Action's Defense and Distance
+ok   the HUD's and the sheet's words
+ok   Tempest Strike, weapon: against Armor, Distance Weapon, in the window; the roll too
+ok   Tempest Strike, power: against Armor, Distance Reach, in the window; the roll too
+ok   Rime Strike, weapon: against Armor, Distance Weapon, in the window; the roll too
+ok   Rime Strike, power: against Ward, Distance Reach, in the window; the roll too
+ok   four squares away, Power mode: the window says it is out of range
+--- 3. A Reaction whose Surge can't be paid
+ok   Cleave Through: with 0 Surge, then 3
+ok   Interpose: with 0 Surge, then 3
+ok   Defy: with 0 Surge, then 3
+ok   no Surge asked: 0; X counts at its least; an NPC with no Surge pays none
+ok   one Version is free: it can be used
+ok   used all the same: refused before its Advance is given
+--- 4. An NPC that goes Down
+ok   Resolve ran out first, more Lethal: Dead
+ok   it threatens nobody, can't be Engaged, and the mark on it ended
+ok   no flag and no line that says it breaks
+ok   more Nonlethal: Unconscious; then more Lethal while Down: decided again, Dead
+ok   a tie: the GM's choice; asked again only when it takes damage
+--- 7. A Setup's movement you must make, and can't
+ok   Immobilized, no movement made: the Action is disrupted
+ok   free to move, no movement made: the Action is not disrupted
+--- 8 and 9. An Effect after a movement; its name
+ok   read once, on an attack's Tier and on a Save's
+ok   an attack's Tier: the target has it, once; its user doesn't
+ok   a Save's Tier: the same, and its name is the item's
+ok   no error on the way
+VERDICT auto-pass (23 ok, 0 failed, 0 for Lucas's eyes)

@@ -97,7 +97,7 @@ export async function runSetup(actor, item, token, deps = {}) {
   // the audit, X1-001 (book, Chapter 2): a movement the Setup says you must make, disrupted, or one its user can't make (Immobilized; an Evade while
   // Prone): the whole Action is disrupted. Any other lets the rest happen.
   const stops = deps.stops ?? (await (async () => { const { stopsOf } = await import("./movestate.mjs"), { combatantOf } = await import("./combat.mjs"); return () => stopsOf(game.combat?.started ? combatantOf(actor, game.combat) : null); })());
-  const stuck = deps.stuck ?? (async cfg => { const { hasCore } = await import("./condrules.mjs"); return hasCore(actor, "forcedMoveLock") || (cfg.kind === "evade" && hasCore(actor, "lowPosture")); });
+  const stuck = deps.stuck ?? (async cfg => { const { hasCore } = await import("./rulequery.mjs"); return hasCore(actor, "forcedMoveLock") || (cfg.kind === "evade" && hasCore(actor, "lowPosture")); });
   let done = false;
   for (const cfg of moves) {
     cfg.who = "self";   // the creature that uses the Action is the one that moves (v0.0.582: was the Self trait)

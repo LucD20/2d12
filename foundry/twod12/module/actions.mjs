@@ -17,7 +17,7 @@ import { rollAgainstW, eotWord } from "./fxrules.mjs";   // v0.0.939
 import { actionLineRules, lineState, spendDeCount, effectiveAp, rollChoicesFor, rollAgainstFor, rollsLowest, againstKey, rollSourceFor, useOptionFor, apLessOf, actionChangesFor } from "./hooks.mjs";   // Pack 3: canonical rules queries
 import { sysLine } from "./sysmsg.mjs";
 import { canPayEscalation, raiseEscalation, hasSurge } from "./escalation.mjs";
-import { spendCant, paySpend, priceTail, timeWord, spendMatters, spendWords, chooseX, xValue } from "./price.mjs";   // v0.1.15: an Effect as a cost
+import { spendCant, surgeShort, paySpend, priceTail, timeWord, spendMatters, spendWords, chooseX, xValue } from "./price.mjs";   // v0.1.15: an Effect as a cost
 import { weaponUse, weaponRanges, rangeEnds, npcBasics } from "./weaponrange.mjs";
 import { rollTraits, saveDcOf, listedDefenses, signatureChoiceKey, spellMarks } from "./rollsource.mjs";
 import { perceptionOf, perceive, youGain } from "./senses.mjs";
@@ -59,7 +59,7 @@ import { consumeGrant, attachGrantCard, withGrantLine } from "./freeuse.mjs";
 import { zoneOf, withOvercast } from "./zone.mjs";   // v0.0.261 (Consecrated Ground): the zone a Version's effects describe goes on the placed area
 import { updateOdds, applyTalentMods, tierLines, liveAvg } from "./preview.mjs";
 const { DialogV2 } = foundry.applications.api;
-import { ensureFreeHand } from "./hands.mjs";
+import { ensureFreeHand, reachWith } from "./hands.mjs";
 import * as CC from "./chatcards.mjs";   // v0.0.283 (pack chat-cards)
 import { attrFromTier } from "./rollsource.mjs";
 import { counters } from "./counter.mjs";
@@ -769,8 +769,11 @@ export async function useAction(actor, item, opts = {}) {
   // dialog, the Setup runs when Roll is pressed (before the dice); the Action then runs again from where the creature stands, with the dialog's
   // choices and without the dialog (its range, cover and Engaged come from there). Without the dialog (Skip roll dialog, a shortcut) it runs first.
   let setupDone = !!opts.setupDone, stanceRan = !!opts.stanceRan;
-  const runSetups = async () => {
+  const runSetups = async (ap = opts.quickAp ?? null, extra = 0) => {
     if (String(it.setup ?? "").includes("@Move")) {
+      // its Surge is asked before the movement is made: Cleave Through gave its Advance, then was refused
+      const mine = versions.filter(v => ap === null || Number(v.ap) === Number(ap)), short = mine.map(v => surgeShort(actor, item, v, { extra, basicKey: basicKey ?? "" }));
+      if (mine.length && short.every(Boolean)) { ui.notifications.warn(`${actor.name} needs ${Math.min(...short)} Surge (has ${Number(actor.system?.surge) || 0}).`); return { ok: false, done: false, stance: false }; }
       const { runSetup } = await import("./setup.mjs");
       const st = await runSetup(actor, item, actor.token?.object ?? actor.getActiveTokens?.()[0] ?? null);
       return { ok: st.ok, done: st.done, stance: false, disrupted: !!st.disrupted };
@@ -1170,7 +1173,8 @@ export async function useAction(actor, item, opts = {}) {
   // longest is a warning (the dialog's and a notification), never a block
   if (!wUse && selfToken && targetToken && targetToken !== selfToken && !multi && rollsAtOthers && !isAreaAction && (it.traits.has("power") || it.traits.has("spell"))) {
     const dn0 = distanceNums(it.distance), carryAdd = 2 * stretchCount(ovPre, "carry"), dn = dn0 ? dn0.map(n => n + carryAdd) : null, sq = squaresBetween(selfToken, targetToken);
-    if (dn && Number.isFinite(sq) && sq > Math.max(...dn)) { const w = `${targetToken.name} is out of range: ${sq} squares away, the Distance is ${dn.join(" / ")} sq.`; dlgWarns.push(w); if (opts.skipDialog) ui.notifications.warn(w); }
+    const reach = !dn && !withSetup && /^\s*reach\s*$/i.test(it.distance ?? "") ? reachWith(actor, item) : 0;   // Distance: Reach (a Split Action's Power mode), the user's own
+    if ((dn || reach) && Number.isFinite(sq) && sq > Math.max(...(dn ?? [reach]))) { const w = `${targetToken.name} is out of range: ${sq} squares away, ${dn ? `the Distance is ${dn.join(" / ")} sq.` : `your Reach is ${reach}.`}`; dlgWarns.push(w); if (opts.skipDialog) ui.notifications.warn(w); }
   }
   if (bandRange && selfToken && targetToken && targetToken !== selfToken && !multi && rollsAtOthers && !isAreaAction) {   // v0.0.894: a banded Distance with no weapon
     const effBand = bandsAt(stretchCount(ovPre, "carry")), { mod } = rangeOn(targetToken, effBand, distanceFrom(effBand), false);
@@ -1396,7 +1400,7 @@ export async function useAction(actor, item, opts = {}) {
     if (!disrupted && !rdData.restart && rollsAtOthers && !isAreaAction && !senseFree && targetsChanged(aimed, [...(game.user?.targets ?? [])])) return useAction(actor, item, { ...opts, rdState: rdData.state, restart: true, noSetup: opts.noSetup || opts.setupRan, setupRan: !!opts.setupRan, noHandle: true, weaponId: rdData.weaponId ?? wKey ?? opts.weaponId, attrKey: rdData.attrKey ?? opts.attrKey, rollAfterPlace: true });
     // v0.0.440: Roll was pressed (or Roll placing the area): the Setup now; after its movement the Action runs again from the new square
     if (setupLater && (!rdData.restart || rdData.rollAfter)) {
-      const st = await runSetups();
+      const st = await runSetups(rdData.ap ?? rdData.state?.ap ?? null, Math.max(0, Math.trunc(Number(rdData.overcast?.extraSurge)) || 0));
       if (!st.ok && !st.disrupted) return drop();
       disrupted = !!st.disrupted;
       if (st.done && !disrupted) { await takeAreaBack(); return useAction(actor, item, { ...opts, rdState: rdData.state, restart: true, noSetup: true, setupRan: true, setupDone: true, stanceRan: st.stance, noHandle: true, weaponId: rdData.weaponId ?? wKey ?? opts.weaponId, attrKey: rdData.attrKey ?? opts.attrKey, rollAfterPlace: true }); }

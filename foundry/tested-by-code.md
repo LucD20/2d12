@@ -9,10 +9,6 @@ real Foundry (a size, a drag, a sound, a second screen): `live-tests/` does it t
 
 ## Tested by code
 
-### n1060-mode-defense · v0.1.73 · Tempest Strike's Power mode rolls against Armor
-Do: Use Tempest Strike in Power mode with **Aveline (level 2)** on an **Orc Warrior**, then in Weapon mode.
-Expect: Both roll against the orc's Armor Defense, and the card says so in both modes.
-
 ### n1059-roll-answered · v0.1.70 · Swing and a Miss deals its damage; Follow-Through reads the Escalation
 Do: Give **Tobin (level 1)** Swing and a Miss. Have an **Orc Warrior** hit him with a Basic Attack's Tier 1, twice.
 Expect: On the first, Tobin's Escalation goes up by 1, then a damage card rolls [R] 1dE Ps on the orc with the new Escalation. On the second, nothing.
@@ -70,7 +66,7 @@ Expect: The new Action is on the sheet. Each use posts its card and costs 1 AP.
 Do: Use Feint, Boss Punch and Needling Word on an orc, then attack another creature, then the orc.
 Expect: 1 or 2 Boons by Tier, on the attack against the orc only, spent by it. Two Feints: the higher counts. Unused, they end with the turn.
 Do: Have an orc Strike an ally near a creature with Mirror Flicker, with and without its stretch.
-Expect: On a Tier 2 the Strike has 1 Bane (Pressure), 2 with the stretch, and nothing is left after it. Eclipse's and Mirror Flicker's on one Action add up.
+Expect: On a Tier 1 the Strike has 2 Banes (Pressure) by themselves; on a Tier 2, 1 Bane (Pressure), 2 with the stretch, and nothing is left after it. Eclipse's and Mirror Flicker's on one Action add up.
 
 ### n1051-pull · v0.1.55 · Moving a creature that others hold
 Do: Have a creature grabbed by two allies and two enemies. Drag them with one ally, and fail the roll; next turn, pass it.

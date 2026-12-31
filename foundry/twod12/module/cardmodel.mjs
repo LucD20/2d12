@@ -14,10 +14,11 @@ import { tierOfLabel } from "./util.mjs";
 import { overcastRows } from "./magic.mjs";
 import { priceTail, timeWord } from "./price.mjs";
 import { actionLineRules, lineState } from "./hooks.mjs";
+import { modeView } from "./split.mjs";
 
 export const MODE_NAME = { weapon: "Weapon mode", power: "Power mode" };
 const ROLL_WORDS = ["signature", "arms", "power", "body", "mind", "appeal", "instinct"];   // v0.0.541: Arms is the roll (Weapon only needs a weapon)
-const DEF = { AD: "Armor Defense", WD: "Ward Defense" };
+const DEF = { AD: "Armor Defense", WD: "Ward Defense" }, DEF_KEYS = ["armor", "ward"];
 
 /** Pure: the roll line's label and text ("Attack" "Arms vs. Armor Defense", "Save" "Appeal"), or null when the Action makes no roll. */
 export function rollLine(it, vs) {
@@ -79,7 +80,6 @@ export function rawCell(it, v, n) {
   return dmg ? `${dmg}${effects.length ? ` | ${effects.join("; ")}` : ""}` : (effects.join("; ") || "&mdash;");
 }
 
-const DEFENSE_NAME = { armor: "Armor Defense", ward: "Ward Defense" };
 /**
  * Pure: the card model of an Action (item: { name, system } with traits a Set). opts: { actor (for the roll line's Modifier), weapon (for the
  * Distance), fists }. Returns { name, frequency, cost, reaction, flavor, traits, automation, grid: { distance, distTip, area, areaButton, target },
@@ -94,7 +94,9 @@ export function cardModel(item, { actor = null, weapon = null, fists = false } =
   // pack TALENTS-PT (Rime Strike): a [Split] Action writes its roll in each mode's block ("Attack: Arms vs. Armor Defense" / "Power vs. Ward Defense")
   const split = !!it.traits?.has?.("split") && versions.some(v => v.mode === "weapon" || v.mode === "power");
   const modes = split || versions.some(v => v.modeVs || v.modeTraits?.length);
-  const splitRoll = v => (v.mode === "weapon" ? L("Attack", `Arms vs. ${DEFENSE_NAME[v.modeVs] ?? "Armor Defense"}`, "esc") : v.mode === "power" ? L("Attack", `Power vs. ${DEFENSE_NAME[v.modeVs] ?? "Ward Defense"}`, "esc") : null);   // v0.1.73: a mode can write the other Defense (Tempest Strike)
+  const defName = (k, dflt) => (k === "armor" ? DEF.AD : k === "ward" ? DEF.WD : dflt);   // the Defense a mode names (Tempest Strike's Power mode: Armor Defense)
+  const splitRoll = v => (v.mode === "weapon" ? L("Attack", `Arms vs. ${defName(v.modeVs, DEF.AD)}`, "esc") : v.mode === "power" ? L("Attack", `Power vs. ${defName(v.modeVs, DEF.WD)}`, "esc") : null);
+  const modeRoll = v => { const m = modeView(item, v.mode).system, l = rollLine(m, vsText(m)); return l && L(l.label, l.text, "esc"); };   // an Art's Mode that names a Defense
   const top = [];
   if (it.requirements) top.push(L("Requirement", it.requirements, "hl"));
   if (it.prerequisites) top.push(L("Prerequisite", it.prerequisites, "esc"));
@@ -163,7 +165,7 @@ export function cardModel(item, { actor = null, weapon = null, fists = false } =
       ap: v.ap, cost: costOf(v), mode: v.mode ?? "", heading: v.mode ? `${MODE_NAME[v.mode] ?? v.mode}${priceTail(v, { surge: true })}` : costOf(v),   // v0.1.16: a Mode says what it spends too
      
       own: { traits: v.modeTraits ?? [], distance: v.modeDistance ? distanceShort(({ weapon: "Weapon", reach: "Reach", self: "Self" })[v.modeDistance] ?? v.modeDistance) : "",   /* pack TALENTS-PT: a mode's "weapon" / "reach" key as the book writes it */ target: v.modeTargets ?? "" },
-      roll: v.modeVs && !DEFENSE_NAME[v.modeVs] ? L("Save", TWOD12.attributes[v.modeVs] ?? v.modeVs, "esc") : split && !v.noTiers ? splitRoll(v) : null, lines: face ?? lines, source: v,
+      roll: v.modeVs && !DEF_KEYS.includes(v.modeVs) ? L("Save", TWOD12.attributes[v.modeVs] ?? v.modeVs, "esc") : split && !v.noTiers ? splitRoll(v) : v.modeVs ? modeRoll(v) : null, lines: face ?? lines, source: v,
       ...(face ? { resolved: lines, adds: v.adds, base: Number(v.base) || 0, added } : {})
     };
   };
