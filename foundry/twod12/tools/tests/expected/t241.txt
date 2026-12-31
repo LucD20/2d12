@@ -2,7 +2,7 @@
 every chain of the compendium reads and writes back unchanged: true
 Rebuke: After the damage: Damage 2+1d6![mind,holy]. After the damage: the target is Pressed 1 until the end of their turn.
 Word of Radiance: After the damage: the others in the area, one by one are Pushed 3 (Tier 1), 2 (Tier 2), 1 (Tier 3), away from the area's center.
-Marksman's Shot: On a Tier 3: the target is Vulnerable 2 until the end of their turn. On a Critical: the target is Blinded until the end of their turn.
+Test Card 76: On a Tier 3: the target is Vulnerable 2 until the end of their turn. On a Critical: the target is Blinded until the end of their turn.
 a bare option kept: @Condition[vulnerable|value:2|eot|tier:3] | its label: Vulnerable 2 (EoT) | an unknown option kept: @Move[pushed|distance:2|terrain:ignore|foo:bar]
 text between chips kept: first @Pause[After the damage] then @Guard[rally|who:pick]
 --- on which result (the audit's D13)
@@ -12,7 +12,7 @@ read back: t23 t12 crit
 a by-Tier move on a Save: true t1=2 t2=1 | Pushed 2 / 1
 --- Fill from the Tier text (D14)
 Rebuke's words: @Move[pushed|t1:2|t2:1] @Condition[frightened|rounds:1|tier:1] | left: 0
-Marksman's Shot's words: @Condition[vulnerable|value:2|eot|tier:3] @Condition[blinded|eot|crit:yes]
+Test Card 76's words: @Condition[vulnerable|value:2|eot|tier:3] @Condition[blinded|eot|crit:yes]
 v0.0.358: a condition on a Tier 2 only is said (on:2), nothing is left: @Condition[hindered|eot|on:2] 0
 v0.0.358: the Tiers as four switches: 1:|on:1 2:|on:2 3:|tier:3 12:|on:1,2 23:|tier:2 13:|on:1,3 123:(all) -:(all) | on a Save: 1:|tier:1 2:|on:2 12:|tier:2 3:|on:3 | a Critical: @Condition[prone|crit:yes]
   read back: t2 t1t3 t2t3 | the chain runs it only for those Tiers: true [1,3] [2]
@@ -22,14 +22,14 @@ Bulwark of Faith: Interrupt > Pay 1 AP (R) > One ally > Guard rally* > Pause: Af
 Rebuke: Trigger > Pay 1 AP (R) > The triggering creature > Damage 2+1d6![mind,holy]* > Pressed 1 (EoT)*
 Covering Fire: On your turn > Pay 2 AP > Place the area > Covering Fire
 --- the tab
-renders for every Action: true 219 | failures: none
+renders for every Action: true 195 | failures: none
 Word of Radiance: 1 Version tab: 1 | its Tier fields: 3 | "On a Tier 1 or 2": false | 2 steps: 1 | Fill: true | the chain isn't a text field: true
 Covering Fire: "On use": true | the area's size and rounds on the Version: true | Who set by the Zone: true
 every Tier's damage reads back from its text: true
 no Foundry default window, no Versions window: true true | legacy Modifies other Actions retired: true
 --- an Action holds rules (D17)
 the model: true | read as passives: true
-an Action with rules is a source, one without isn't: 1 Mark Quarry | its act rule: {"dice":"[Mod]","pool":"B","subtype":"W","tiers":[1]}
+an Action with rules is a source, one without isn't: 1 Test Card 74 | its act rule: {"dice":"[Mod]","pool":"B","subtype":"W","tiers":[1]}
 --- Stage 0 ready
 escalationMax in the config: 6 | the sheet reads it: true | a rule's Escalation is a term of its when, any number (v0.0.750): true
 with 6, a rule keeps Escalation 5: 5
@@ -45,9 +45,9 @@ the step's buttons in its pane, not on its row: true | four Tier switches: 4 | t
 a trigger's distance term takes a formula: true | pow+2 with Power 3: 5
 the area tooltip asks what is under the mouse: true
 --- v0.0.360 (Lucas: "fix those 3 from this pack before merging")
-Mark Quarry (the old card) holds the mark's rules: action  | not in the compendium: true | the Archer no longer grants it: true
+Test Card 74 (the old card) holds the mark's rules: action  | not in the compendium: true | the Archer no longer grants it: true
 Sylwen has no quarry: true | the old card stays for the ruler only: true
-an old character with the Feature and the updated Action counts the mark once: Mark Quarry | before its Action is updated, the Feature still works: Marked Quarry
-Deathmark's Weapon Attack is a step: After the damage, if the target goes Down: the targets gain the Effect. | no Effect mode left: {"all":[],"t1":[],"t2":[],"t3":[]} | the chain only runs it for a target that is Down: true
-Lock & Loose's Hindered is a step on a Tier 2: t2 | no per-Tier slot left in the compendium: false
+an old character with the Feature and the updated Action counts the mark once: Test Card 74 | before its Action is updated, the Feature still works: Test Card 75
+Test Card 31's Weapon Attack is a step: After the damage, if the target goes Down: the targets gain the Effect. | no Effect mode left: {"all":[],"t1":[],"t2":[],"t3":[]} | the chain only runs it for a target that is Down: true
+Test Card 70's Hindered is a step on a Tier 2: t2 | no per-Tier slot left in the compendium: false
 the by-Stage row reads TWOD12.stages: true

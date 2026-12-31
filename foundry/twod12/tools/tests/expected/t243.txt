@@ -1,6 +1,6 @@
 --- a pasted card (Rebuke, as the mockup writes it)
 every line read: true 9 | the name / the traits / a Reaction (a Trigger), the moment: An Action is used / the Targets / the Distance and Vs. / Tier 1 / Tier 2 / Tier 3 / the Flavor
-name: Rebuke | category: Divine Power 1 | frequency: turn | traits: power,save,divine | a Reaction: true trigger | trigger: {"moment":"actionUse","when":["action:trait:strike","user:enemy","target:ally",{"atMost":["target:distance",5]}]}
+name: Rebuke | category: Test Card 35 1 | frequency: turn | traits: power,save,divine | a Reaction: true trigger | trigger: {"moment":"actionUse","when":["action:trait:strike","user:enemy","target:ally",{"atMost":["target:distance",5]}]}
 system: vs appeal | distance 5 sq. | used on user {"moment":"actionUse","when":["action:trait:strike","user:enemy","target:ally",{"atMost":["target:distance",5]}]} | flavor: Strike my friends, and feel why you should not have.
 its Version: 1 AP | tiers: M 1d8 Ho / M 1d6 Ho / none | the steps: @Move[pushed|t1:2|t2:1] @Condition[daunted|rounds:1|tier:1]
 the Tier text stays words (no button twice): Pushed 2, and Daunted of you for 1 round. | Pushed 1. | No effect.
@@ -11,7 +11,7 @@ a block per Version: 1: B 1d4 Sl / B 1d8 Sl [@Condition[prone|tier:3]] | 2: - / 
 an Area line: {"size":2,"shape":"emanation"} {"size":10,"shape":"line"} null | moments: {"moment":"damage","when":["target:ally","target:becomes:down",{"atMost":["target:distance",5]}]}, {"moment":"damage","when":["source:trait:strike","source:direct","target:ally",{"atMost":["target:distance",5]}]}, {"moment":"movement","when":["user:enemy",{"atMost":["user:distance",10]}]}, {"moment":"damage","when":["target:ally"]}
 --- every Action of the compendium, written as text and read back
 134 of 138 the same | not: Rime Strike (versions); Tempest Strike (versions); Channel Elements (versions); Weapon Infusion (versions)
-  (Divine Retribution is a Split Action: two Versions per cost; Hide has no Version and gets one; v0.0.409: an Art's Modes are not in the text format yet)
+  (Test Card 36 is a Split Action: two Versions per cost; Hide has no Version and gets one; v0.0.409: an Art's Modes are not in the text format yet)
 --- filling an Action keeps what the text doesn't hold
 Smite: its Effects kept: 0,1 | Bulwark of Faith's steps kept: true
 Shove (not written with Lucas yet): its buttons stay buttons, no steps added: true

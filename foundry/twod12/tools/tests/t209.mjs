@@ -159,8 +159,8 @@ console.log("--- the eight cards' moments (book texts unchanged)");
 const CG = await import(ROOTURL + "tools/cardgen.mjs");
 const { MADE_UP_CARDS } = await import("./_made-up-cards.mjs");
 const cards = f => MADE_UP_CARDS[f] ?? JSON.parse(fs.readFileSync(ROOT + "../../book/cards/" + f, "utf8")).cards;
-const all = [...cards("paladin"), ...cards("archer"), ...cards("basic-actions.json"), ...cards("talents")];   // Opportunity Attack: set-aside/talents.json since the cleanup audit
-// v0.0.771 (stage 7b): the old cards (book/cards/paladin.json, archer.json, set aside) carry no trigger: only the stage 0 cards were rewritten (t518)
+const all = [...cards("paladin"), ...cards("archer"), ...cards("basic-actions.json"), ...cards("talents")];
+// v0.0.771 (stage 7b): the made-up cards carry no trigger: only the stage 0 cards were rewritten (t518)
 const show = (name, sys) => `${name}: ${JSON.stringify(sys.trigger ?? null)} on ${sys.reactsTo ?? "-"} (${sys.reactionKind})`;
 for (const n of ["Test Card 34", "Test Card 109", "Test Card 15", "Test Card 27", "Test Card 97", "Test Card 85", "Test Card 83"]) console.log(show(n, CG.cardSystem(all.find(c => c.name === n), x => x)));
 const step = CG.inlineCards(all.find(c => c.name === "Test Card 08")).find(c => c.name === "Test Card 08's Step");

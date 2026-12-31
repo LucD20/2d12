@@ -1,11 +1,11 @@
 --- Weapon property
-Brawler's rules: [{"ruleType":"changesAction","what":"weaponProperty","weapons":"fists","gainsOrLoses":"loses","property":"nonthreatening"}]
-Fists threaten: without Brawler false | with Brawler true | Brawler doesn't touch a Non-threatening whip false
+Test Card 13's rules: [{"ruleType":"changesAction","what":"weaponProperty","weapons":"fists","gainsOrLoses":"loses","property":"nonthreatening"}]
+Fists threaten: without Test Card 13 false | with Test Card 13 true | Test Card 13 doesn't touch a Non-threatening whip false
 made from scratch, "weapons": the whip threatens true | and the Fists true | lost: nonthreatening
 with its own Escalation minimum 2: at 1 false | at 2 true
 an applied Effect with it works too: true | switched off: false
 --- Weapon used
-compendium: Pummel fists | Leg Sweep kick
+compendium: Test Card 91 fists | Test Card 68 kick
 its weapon             | a sword and a free hand: Sword,Fists  | both hands full: Greatsword
 only the Fists         | a sword and a free hand: Fists        | both hands full: none
 a kick                 | a sword and a free hand: Fists        | both hands full: Fists

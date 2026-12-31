@@ -52,14 +52,14 @@ the move's movement kept before it (refunded on Move back): true
 v0.0.310: the Initiative button: the GM opens the Initiative window, a player rolls their own: true | no chip on the strip any more: true
 v0.0.274: a new Move Action, a new key (Opportunity Attack again after a second Advance): 1 2 | counted by move.mjs: true | the moment's key: true
 --- the eight cards' moments (book texts unchanged)
-Divine Intervention: null on - (interrupt)
-Shield of Faith: null on - (interrupt)
-Bulwark of Faith: null on - (interrupt)
-Covering Shot: null on - (interrupt)
-Rebuke: null on - (trigger)
-Overwatch: null on - (trigger)
-Opportunity Attack: null on - (interrupt)
-Beacon's Step: null on - (interrupt)
+Test Card 34: null on - (interrupt)
+Test Card 109: null on - (interrupt)
+Test Card 15: null on - (interrupt)
+Test Card 27: null on - (interrupt)
+Test Card 97: null on - (trigger)
+Test Card 85: null on - (trigger)
+Test Card 83: null on - (interrupt)
+Test Card 08's Step: null on - (interrupt)
 the card (set aside) carries no trigger (v0.0.771): null | no longer a Basic Action: true
 --- wired
 the damage waits for the Interrupts: true | a Strike's damage card says so: true | the Triggers after it lands: true | no second click while held: true

@@ -22,6 +22,8 @@ check("the card files", files.flatMap(f => old(json(f).cards, f)));
 const st = json("book/cards/structure.json");
 check("the book's cards (structure.json)", old(Array.isArray(st) ? st : Object.values(st.cards ?? st), "structure.json"));
 check("what the compendiums are built from (content.mjs)", [...old(C.docs, "compendium"), ...old(C.actors, "creature"), ...old(C.pcs, "pregen")]);
+const TALENTS = json("book/cards/stage0/combat-talents.json").cards.filter(c => c.talent || /Talent$/.test(c.category ?? "")).map(c => c.name);
+check(`every Combat Talent is a Talent in the compendium (${TALENTS.length})`, TALENTS.length && TALENTS.every(n => C.docs.some(d => d.type === "talent" && d.name === n)) ? [] : TALENTS.filter(n => !C.docs.some(d => d.type === "talent" && d.name === n)));
 const PACKS = ROOT + "packs/_source/", built = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(f => f.isDirectory() ? built(`${d}${f.name}/`) : f.name.endsWith(".json") ? old([JSON.parse(fs.readFileSync(d + f.name, "utf8"))], `packs: ${f.name}`) : []);
 check("the built compendiums", fs.existsSync(PACKS) ? built(PACKS) : []);
 check("the chapters place none", fs.readdirSync(REPO + "book/rules-src").filter(f => f.endsWith(".md")).flatMap(f => [...read(`book/rules-src/${f}`).matchAll(/^@@CARD:(.+?)@@/gm)].map(m => m[1].trim()).filter(n => OLD.has(n)).map(n => `${n} (${f})`)));

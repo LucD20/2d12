@@ -17,7 +17,7 @@ for (const [t, n] of [["talent", "Take Aim"], ["action", "Take Aim"], ["talent",
   const d = doc(t, n);
   console.log(`  ${t.padEnd(6)} ${n.padEnd(15)} ${d ? `ok ${d.folder ?? "-"} | ${d.system.automation || "-"}` : "MISSING"}`);
 }
-console.log("the old Talents still set aside:", !C.docs.some(d => d.type === "talent" && d.system?.group !== "skill" && !["Take Aim", "Cold Domain", "Shared Burden", "Ricochet"].includes(d.name)), "| the old Ricochet replaced:", C.MADE_UP.every(d => d.name !== "Ricochet" || d.type !== "talent"));
+console.log("one Ricochet:", C.docs.filter(d => d.name === "Ricochet" && d.type === "talent").length === 1);
 const giv = { Sylwen: "Take Aim", Aveline: "Cold Domain", Durgan: "Shared Burden", Kaela: "Ricochet" };
 for (const p of C.pcs) {
   const who = p.name.split(" ")[0], tals = p.items.filter(i => i.type === "talent" && i.system?.group !== "skill").map(i => i.name), acts = p.items.filter(i => i.flags?.twod12?.talentId).map(i => i.name);

@@ -1,10 +1,10 @@
 Rebuke x1:  | its chain: @Damage[2+1d6![mind,holy]] @Condition[pressed|value:1|eot]
-Heartseeker x3: @Condition[vulnerable|value:1|eot] | its chain: @Condition[vulnerable|value:1|eot|tier:3]
-Marksman's Shot critical: The target is @Condition[blinded|eot]{Blinded (EoT)}. | its chain: @Condition[vulnerable|value:2|eot|tier:3] @Condition[blinded|eot|crit:yes]
+Test Card 54 x3: @Condition[vulnerable|value:1|eot] | its chain: @Condition[vulnerable|value:1|eot|tier:3]
+Test Card 76 critical: The target is @Condition[blinded|eot]{Blinded (EoT)}. | its chain: @Condition[vulnerable|value:2|eot|tier:3] @Condition[blinded|eot|crit:yes]
 Word of Radiance x3: @Move[pushed|distance:1] | its chain: @Move[pushed|distance:1|t1:3|t2:2|t3:1|pick:yes|from:area]
 Bulwark of Faith effects: The target gains @Guard[rally]{Guard RP}, before the damage. After the damage, they are @Move[slid|distance:1]. | its chain: @Guard[rally] @Pause[After the damage] @Move[slid|distance:1]
-Open Season effects: Make a [Ranged, Projectile] Weapon Attack (1A) against your @Book[Marked Quarry]{Marked Quarry}. For 1 round, they are @Condition[vulnerable|value:2], and [Strike] Actions your allies make against them deal an extra [V] 1d6 Pi. | its chain: @Condition[vulnerable|value:2|rounds:1] @Effect[Compendium.twod12.effects.Item.dA2NWETFGabgFNlC|who:targets]
+Test Card 81 effects: Make a [Ranged, Projectile] Weapon Attack (1A) against your @Book[Test Card 75]{Test Card 75}. For 1 round, they are @Condition[vulnerable|value:2], and [Strike] Actions your allies make against them deal an extra [V] 1d6 Pi. | its chain: @Condition[vulnerable|value:2|rounds:1] @Effect[Compendium.twod12.effects.Item.iDM4UzrmH8azgBqE|who:targets]
 no chain marker left: true | no state module: true
-the per-card text overrides left (only Lock & Loose's: its Hindered is an Effect by Tier, not a chain): x2: For 1 round, the creature is Hindered un
+the per-card text overrides left (only Test Card 70's: its Hindered is an Effect by Tier, not a chain): x2: For 1 round, the creature is Hindered un
 no Within or threat field left: true
-ranks: Word of Radiance gold, Bulwark of Faith gold, Rebuke gold, Heartseeker diamond, Open Season diamond
+ranks: Word of Radiance gold, Bulwark of Faith gold, Rebuke gold, Test Card 54 diamond, Test Card 81 diamond

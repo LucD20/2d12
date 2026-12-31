@@ -1,8 +1,8 @@
 --- the short card's model: what it leaves out
 Snap Shot: full [Interrupt, Setup, Attack, Tier 1, Tier 2, Tier 3] distance "Weapon" | short [Interrupt, Setup, Tier 1, Tier 2, Tier 3] distance "" flavor ""
 Smite: full [Smite dice, Attack, # 2 AP, Tier 1, Tier 2, Tier 3, # 3 AP, Effect] distance "Weapon" | short [Smite dice, # 2 AP, Tier 1, Tier 2, Tier 3, # 3 AP, Effect] distance "" flavor ""
-Avenge Kin: full [Trigger, Attack, Tier 1, Tier 2, Tier 3, Tier 2 or 3] distance "Weapon" | short [Trigger, Tier 1, Tier 2, Tier 3, Tier 2 or 3] distance "" flavor ""
-Ground Slam: full [Save, Tier 1, Tier 2, Tier 3] distance "" | short [Tier 1, Tier 2, Tier 3] distance "" flavor ""
+Test Card 04: full [Trigger, Attack, Tier 1, Tier 2, Tier 3, Tier 2 or 3] distance "Weapon" | short [Trigger, Tier 1, Tier 2, Tier 3, Tier 2 or 3] distance "" flavor ""
+Test Card 46: full [Save, Tier 1, Tier 2, Tier 3] distance "" | short [Tier 1, Tier 2, Tier 3] distance "" flavor ""
 Rebuke: full [Trigger, Effect] distance "" | short [Trigger, Effect] distance "" flavor ""
 --- the short card drawn
 Snap Shot: no Flavor true (full has one: true) | no rank word true | no Distance true | no Use true | no Ruler true | marked true

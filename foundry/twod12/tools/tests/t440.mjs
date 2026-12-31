@@ -6,7 +6,7 @@ const ROOTURL = new URL("../../", import.meta.url).href;
 globalThis.foundry = { applications: { api: { DialogV2: {}, ApplicationV2: class {} }, ux: { TextEditor: { implementation: {} } } }, utils: { deepClone: o => JSON.parse(JSON.stringify(o)) } };
 globalThis.Hooks = { on() {}, once() {} }; globalThis.CONFIG = { statusEffects: [] }; globalThis.Combat = class {}; globalThis.game = { settings: { get: () => true } };
 const C = await import(ROOTURL + "tools/content.mjs");
-const all = [...C.docs, ...(C.deprecatedDocs ?? [])];
+const all = C.docs;
 const items = [...all, ...all.flatMap(d => d.items ?? [])];
 const traits = d => [...(d.system?.traits ?? [])].map(t => String(t).toLowerCase());
 const spells = items.filter(d => traits(d).includes("spell"));

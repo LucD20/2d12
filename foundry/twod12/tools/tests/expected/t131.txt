@@ -1,23 +1,23 @@
 Projectile is a weapon property: Projectile | Shot and Save are Action traits: Projectile Save | Crossbow: projectile, ranged, reload, twohanded
 Archer: Health high 24 / low 12 (Stage 1 +0 / +0; Stage 2 +0 / +0; Stage 3 +0 / +0), Rally 5 + Stage, Speed +1 | features: 
 cards: all 18 | features: true | Talents: true | Field Training gone: true
-old cards' folder: true | current cards in it: none
-  Double Shot: round | projectile,strike | -
-  Rolling Shot: round | projectile,ranged,strike,weapon | -
-  Marksman's Shot: encounter | projectile,ranged,strike,weapon | AD
-  Pinning Shot: encounter | projectile,ranged,strike,weapon | -
-  Lock & Loose: round | arms,projectile,ranged,strike,weapon | AD
-  Double Shot -> 2AP: You make two [Ranged, Projectile] Weapon Attacks (1A), each against a different creature. [1 effect] || 3AP: @Move[evade|distance:1], then as 2 AP. [1 effect]
-  Rolling Shot -> 1AP: @Move[evade|distance:1], then make a [Ranged, Projectile] Weapon Attack (1A). [1 effect] || 2AP: @Move[evade|distance:2], then make a [Ranged, Projectile] Weapon Attack (1A) that deals an extra [V] 1d6 Pi. [1 effect] || 3AP: @Move[evade|distance:3], then make a [Ranged, Projectile] Weapon Attack (1A) that deals an extra [V] 2d6 Pi. [1 effect]
-  Marksman's Shot -> 2AP: 1[W]+1d8 Pi / 1[W]+2d6 Pi / 1[W]+3d6 Pi "@Condition[vulnerable|value:2|eot]"
-Rolling Shot 3 AP's extra: rolls 2d6 B Pi 2,3 | ends after: ["action:trait:strike"]
-Sharpshooter: Choose your Hallmark Action: Double Shot or Rolling Shot. Choose one @Book[Projectile]{Projectile} weapon, such as a bow or a crossbow: you start with 3 Mastery with it. Your [Projectile] Actions don't take the Bane for targeting a creature Engaged with a creature other than you. | no Actions: true
-Marked Quarry (the Mark Quarry Action's rules since v0.0.360): At the start of each encounter, choose one enemy as your Marked Quarry with this Action. You gain 1 Boon on [Projectile, Strike] Actions against them, and those Actions deal [V] [Mod] extra damage (the same subtype as your weapon) on a Tier 1. You can only have one Marked Quarry at a time.
-Harrying Shots: Archer Escalation | While your Escalation is 1 or more, the first time each round you deal damage to your Marked Quarry with a [Projectile] Action, they take 1 Bane on [Strike] Actions (EoT). (Apply the Harried effect from the compendium.)
+Test Cards' folder: true | current cards in it: none
+  Test Card 39: round | projectile,strike | -
+  Test Card 102: round | projectile,ranged,strike,weapon | -
+  Test Card 76: encounter | projectile,ranged,strike,weapon | AD
+  Test Card 88: encounter | projectile,ranged,strike,weapon | -
+  Test Card 70: round | arms,projectile,ranged,strike,weapon | AD
+  Test Card 39 -> 2AP: You make two [Ranged, Projectile] Weapon Attacks (1A), each against a different creature. [1 effect] || 3AP: @Move[evade|distance:1], then as 2 AP. [1 effect]
+  Test Card 102 -> 1AP: @Move[evade|distance:1], then make a [Ranged, Projectile] Weapon Attack (1A). [1 effect] || 2AP: @Move[evade|distance:2], then make a [Ranged, Projectile] Weapon Attack (1A) that deals an extra [V] 1d6 Pi. [1 effect] || 3AP: @Move[evade|distance:3], then make a [Ranged, Projectile] Weapon Attack (1A) that deals an extra [V] 2d6 Pi. [1 effect]
+  Test Card 76 -> 2AP: 1[W]+1d8 Pi / 1[W]+2d6 Pi / 1[W]+3d6 Pi "@Condition[vulnerable|value:2|eot]"
+Test Card 102 3 AP's extra: rolls 2d6 B Pi 2,3 | ends after: ["action:trait:strike"]
+Test Card 108: Choose your Hallmark Action: Test Card 39 or Test Card 102. Choose one @Book[Projectile]{Projectile} weapon, such as a bow or a crossbow: you start with 3 Mastery with it. Your [Projectile] Actions don't take the Bane for targeting a creature Engaged with a creature other than you. | no Actions: true
+Test Card 75 (the Test Card 74 Action's rules since v0.0.360): At the start of each encounter, choose one enemy as your Test Card 75 with this Action. You gain 1 Boon on [Projectile, Strike] Actions against them, and those Actions deal [V] [Mod] extra damage (the same subtype as your weapon) on a Tier 1. You can only have one Test Card 75 at a time.
+Test Card 53: Archer Escalation | While your Escalation is 1 or more, the first time each round you deal damage to your Test Card 75 with a [Projectile] Action, they take 1 Bane on [Strike] Actions (EoT). (Apply the Test Card 52 effect from the compendium.)
 Level 1: Attribute increases (attr) | Features (items granted): Shifting Aim, Darting Blade, Steady Draw, Harrying Shot | Hallmark Action (items): Quick Shots, Strafe | Hallmark Reaction (items): Slip Away, Snap Shot | Skill Talent (talent)
 Level 2: Features (items granted): Thrill of the Kill | Combat Talent (talent) | Skill Talent (talent)
 Level 3: 
 Level 4: 
 Repertoire:  | Escalation:  / 
 Shot needs a Projectile weapon: true | a Weapon Action with one is a Shot: true
-Mastery tab: no Techniques option (v0.0.213) true | Bow Mastery choice (Sharpshooter gives it) true | tab for every character false
+Mastery tab: no Techniques option (v0.0.213) true | Test Card 11 choice (Test Card 108 gives it) true | tab for every character false

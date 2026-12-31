@@ -1,6 +1,6 @@
-documents: 354
-references: 256 | broken: none
-Paladin features:  | Divine Connection kept for testing (not in the class): false | its id is the old one: undefined
+documents: 367
+references: 270 | broken: none
+Paladin features:  | Test Card 33 kept for testing (not in the class): false | its id is the old one: undefined
 Level 1: Attribute increases (attr: body or appeal, mind or instinct) | Features (items, granted): Judge, Smite, Sworn Blade, Drawing Light | Hallmark Action (items, choice, pick 1): Binding Light, Lay On Hands | Hallmark Reaction (items, choice, pick 1): Shield of Faith, Rebuke | Skill Talent (talent, pick 1)
 Level 2: Features (items, granted): Kindled Wrath | Combat Talent (talent, pick 1) | Skill Talent (talent, pick 1)
 Level 3: 
@@ -16,16 +16,16 @@ Shield of Faith: turn interrupt {"moment":"damage","when":["source:trait:strike"
 Rebuke: turn trigger {"moment":"movement","when":["user:enemy",{"atMost":["user:distance",2]}]} user | 1R | An enemy within 2 squares of you moves. | @Damage[2+1d6![mind,holy]]{[R] 2 + 1d6! Ho}, and the target is @Condition[pressed|value:1|eot]{Pressed 1} (EoT). [after: @Damage[2+1d6![mind,holy]] @Condition[pressed|value:1|eot]]
 Bulwark of Faith: encounter interrupt {"moment":"damage","when":["source:trait:strike","source:direct","user:enemy","target:ally"]} target | 1R | An enemy's [Strike] Action would damage the target. | The target gains @Guard[rally]{Guard RP}, before the damage. After the damage, they are @Move[slid|distance:1]. [after: @Guard[rally] @Pause[After the damage] @Move[slid|distance:1]]
 Word of Radiance: Escalation undefined encounter 2 AP All enemies in the Area | 2 emanation (enemies) | 3d6 Ho / 2d6 Ho / 1d6 Ho | @Move[pushed|distance:1|t1:3|t2:2|t3:1|pick:yes|from:area]
-Reckoning: Escalation 6 encounter 0 AP All enemies in the Area | 2 emanation (enemies) | - / - / - | @Move[pushed|distance:2|pick:yes|from:area] @Condition[daunted|rounds:1]
+Test Card 98: Escalation 6 encounter 0 AP All enemies in the Area | 2 emanation (enemies) | - / - / - | @Move[pushed|distance:2|pick:yes|from:area] @Condition[daunted|rounds:1]
 Consecrated Ground: For 3 rounds, the Area is Difficult Terrain for enemies. Whenever you or an ally starts a turn in the Area, that creature gains @Guard[2+pow]{Guard 2 + Pow}. | the Zone: [{"row":"difficultTerrain","affects":"enemies"},{"row":"gainsGuard","affects":"allies","alsoOrigin":true,"amount":"@origin.pow + 2"}]
 --- the passives and effects
 Kindled Wrath: Paladin Feature, escalation passive false | Once an encounter, when an ally becomes Bloodied or goes Down, your Escalation increases by 1. | rules atMoment:stateChange/raisesEscalation
-Armor of Faith: Paladin Escalation Passive, escalation passive true | When you use a [Divine] Reaction (not Judge's 0R), you gain Guard equal to 1 + your Power Modifier. | rules 
-Roving Judgment: Paladin Escalation Passive, escalation passive true | The 1 AP use of Judge costs you 0 AP. | rules changesAction:apCost
-Weight of Judgment: Paladin Escalation Passive, escalation passive true | A creature Judged by you has their Speed reduced by 2 (to a minimum of 1). | rules 
-Tireless Vigil: Paladin Escalation Passive, escalation passive true | When you regain AP, you also gain 1 AP that pays only for [Divine] Reactions. If you haven't spent it when your next turn starts, you lose it. | rules 
-Hallowed Stance: Paladin Escalation Passive, escalation passive true | Once on your turn, a [Divine] Action you use gains "Setup: You Advance 3." | rules 
-the old cards out of Foundry: all gone | old cards kept in their folder:  | in no level: true
+Test Card 03: Paladin Escalation Passive, escalation passive true | When you use a [Divine] Reaction (not Judge's 0R), you gain Guard equal to 1 + your Power Modifier. | rules 
+Test Card 103: Paladin Escalation Passive, escalation passive true | The 1 AP use of Judge costs you 0 AP. | rules changesAction:apCost
+Test Card 127: Paladin Escalation Passive, escalation passive true | A creature Judged by you has their Speed reduced by 2 (to a minimum of 1). | rules 
+Test Card 121: Paladin Escalation Passive, escalation passive true | When you regain AP, you also gain 1 AP that pays only for [Divine] Reactions. If you haven't spent it when your next turn starts, you lose it. | rules 
+Test Card 50: Paladin Escalation Passive, escalation passive true | Once on your turn, a [Divine] Action you use gains "Setup: You Advance 3." | rules 
+the Test Cards out of Foundry: all gone | Test Cards kept in their folder:  | in no level: true
 Aveline (level 1): Push Through, Judge, Smite, Sworn Blade, Drawing Light, Binding Light, Shield of Faith, Sworn Before the Gods, Thwart Cut | ids unique: true
 Durgan (level 1): Stone Blood, Born to the Weight, Judge, Smite, Sworn Blade, Drawing Light, Lay On Hands, Rebuke, Strong Back, Seizing Cut | ids unique: true
 Sylwen (level 1): Light Step, Shifting Aim, Darting Blade, Steady Draw, Harrying Shot, Quick Shots, Slip Away, Hidden Ways, Circling Shot | ids unique: true

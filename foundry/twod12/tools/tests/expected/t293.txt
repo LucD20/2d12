@@ -9,7 +9,7 @@
   talent Ricochet        ok Talent | gold
   action Ricochet        ok Talents (playtest) | gold
   effect Take Aim        ok Talents (playtest) | gold
-the old Talents still set aside: false | the old Ricochet replaced: true
+one Ricochet: true
   Aveline (level 1)                                - | - | as planned: true
   Durgan (level 1)                                 - | - | as planned: true
   Sylwen (level 1)                                 - | - | as planned: true

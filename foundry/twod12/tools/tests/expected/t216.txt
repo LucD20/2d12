@@ -9,7 +9,7 @@ Effects: three Versions: ["1*","2*","3*"] | the same text twice: {"title":"Effec
 Modifier: Signature +2 | Power −1 | the strip: Smite true a Save Action false no Tiers false
 reasons: Not this Action: not a Strike | Not now: already used this round | cleanLabel: Flanking
 --- Your roll (the roll dialog's own sources, about you only)
-Smite: Signature +2 | Frightened (bane) | Radiant Zeal (pass)
+Smite: Signature +2 | Frightened (bane) | Test Card 93 (pass)
 Word of Radiance: Power +2 | Frightened (bane)
 a target's chip is left out: true
 --- the card
@@ -19,7 +19,7 @@ trait words: Signature · Weapon · Strike · Divine · Paladin · Unfailing Gol
 the grid: Distance: Weapon Target: One creature
 labels: Smite dice, Attack, Effect, Your roll
 Use buttons: 1 live, 1 struck | at the end of Your roll: false | a button uses its Version: true
-Your roll: Your roll Signature +2 &middot; Frightened &middot; Radiant Zeal | Boons "+" and Banes "▼" by class: true
+Your roll: Your roll Signature +2 &middot; Frightened &middot; Test Card 93 | Boons "+" and Banes "▼" by class: true
 Word of Radiance: the Area is the chip: Area: 2 / 3 Burst true | its Save line: Save Appeal | its Tier labels:  | no Your roll (the targets roll): true
 Opportunity Attack: Interrupt, Effect | no Tier lines: true | its Use alone: true
 Judge (two blocks): headers 0 AP, 1 AP | a Use button in each header: 2 | Special before Effect: true

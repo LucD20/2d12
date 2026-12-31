@@ -1,7 +1,7 @@
-Effect above the roll: Reckoning true
-Tiers written: Reckoning 12 | Basic Attack (all)
+Effect above the roll: Test Card 98 true
+Tiers written: Test Card 98 12 | Basic Attack (all)
 Basic Actions' Specials: Basic Attack undefined | Steel Yourself special true
 the model places them: true
 the attack chat card draws such an Effect once: false
-t260's parity: 133 of 137
+t260's parity: 132 of 136
 a self-running Effect as words on the Save card: true
