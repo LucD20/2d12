@@ -192,6 +192,7 @@ export const Z = {
   RINGS: 20,       // Weapon Range / Threat Rings floor perimeters
   // v0.0.725 (Lucas on v0.0.724: "The canvas text boxes are under the canvas effects"): the Areas (their shapes, fills and particles) are the
   // lowest upper tier, under every line and its plates; the conditions' text plates (condline.mjs) are LABELS, over every overlay
+  DISCS: 8050,     // v0.1.75: the condition discs round a token, over Foundry's frame, bars and target arrows (tokenhalo.mjs)
   AREA: 8100,      // Active Area template shapes and the Area FX (areavisuals.mjs)
   FLANK: 8200,     // Flanking lines & STYLE-3 plates
   LOE: 8400,       // Line of Effect rays & 3D distance plates

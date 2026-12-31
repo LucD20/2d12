@@ -1,0 +1,11 @@
+ok   t100: no break at 0, a line between the two that covers neither: [false,true]
+ok   t50: no break at 0, a line between the two that covers neither: [false,true]
+ok   the sheet and the HUD keep the break, with no such line: [[true,false],[true,false]]
+ok   a disc over the frame: clear of the other token; on it; on it while its own token is in use: [true,false,true]
+ok   its tier is over every Foundry layer (one raised to 9000 too): [true,true,true]
+ok   alone: the disc over the frame, the one among the pictures hidden: [[false],[true]]
+ok   another token where the disc is: among the pictures: [[true],[false]]
+ok   its token selected: over the frame: [[false],[true]]
+ok   its token not seen: neither: [[false],[false]]
+ok   its token gone: none left: [0,0]
+all ok

@@ -2,7 +2,7 @@
 // side over Grit, three thick bars with no frame round them, each emptying from right to left; the heart and the anvil stand at the left, the brain at the
 // right, in places of their own; the bars have numbers and no words, all three in one face, ink and rim. A bar at 0 is broken through and its symbol
 // broken in two; Grit is brighter once Vigor or Resolve is at 0. Nonlethal damage is hatched over Grit's bar from the right, the whole bar being full Grit.
-// Over a token: no symbols, no numbers. One drawing for every place: the sheet, the HUD, the party strip and the Combat tab (the element <twod12-health>,
+// Over a token: no symbols, no numbers, no break; a bronze line between Vigor and Resolve. One drawing for every place: the sheet, the HUD, the party strip and the Combat tab (the element <twod12-health>,
 // which draws itself at its own width) and the tokens (healthbar.mjs makes a picture of it). Pure up to "The element". Colors: the --hs-* tokens
 // (tokens.css); on the map, MAP_INK here.
 const n2 = n => Math.round(n * 100) / 100, pts = p => p.map(a => `${n2(a[0])} ${n2(a[1])}`).join("L"), clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -17,11 +17,11 @@ const facets = (P, b) => { const Q = inset(P, b); return P.map((p, i) => { const
 const grow = (r, d) => [[r.x - d, r.y - d], [r.x + r.w + d, r.y - d], [r.x + r.w + d, r.y + r.h + d], [r.x - d, r.y + r.h + d]];
 
 /* ---- the sizes. o: the dark line round a bar; l: the thin metal line round that (0: over a token); h1: Vigor and Resolve; h2: Grit; gap: between two bars'
-   lines (-o: they share one); ic: a symbol; gut: its place at each end; an: the numbers; np: Nonlethal's stripes, how far apart; nr: the line round Grit
+   lines (-o: they share one); sep: the bronze line between Vigor and Resolve over a token; ic: a symbol; gut: its place at each end; an: the numbers; np: Nonlethal's stripes, how far apart; nr: the line round Grit
    once they fill it. t100: a token of a square or more; t50: a smaller one ---- */
 const SIZES = {
-  t100: { o: 1.4, l: 0, h1: 10, h2: 8.4, gap: -1.4, gut: 0, np: 4.2, nr: 1.4 },
-  t50: { o: 1.4, l: 0, h1: 8.4, h2: 7, gap: -1.4, gut: 0, np: 4, nr: 1.3 },
+  t100: { o: 1.4, l: 0, h1: 10, h2: 8.4, gap: -1.4, sep: 3, gut: 0, np: 4.2, nr: 1.4 },
+  t50: { o: 1.4, l: 0, h1: 8.4, h2: 7, gap: -1.4, sep: 2.6, gut: 0, np: 4, nr: 1.3 },
   sheet: { o: 1.3, l: 1, h1: 22, h2: 17, gap: 1.2, ic: 21, gut: 26, an: 15.5, np: 6.4, nr: 2 },
   hud: { o: 0.9, l: 0.8, h1: 14.6, h2: 12.4, gap: 0.8, ic: 15, gut: 18, an: 11.5, np: 5, nr: 1.5 },
   row: { o: 0.7, l: 0.6, h1: 7.8, h2: 6.6, gap: 0.6, ic: 9.6, gut: 12, np: 3.8, nr: 1.5 }
@@ -35,9 +35,9 @@ const lenOf = str => [...String(str)].reduce((n, c) => n + (c === "/" ? 0.36 : 0
 /** Pure: the three slots. Vigor and Resolve share line 1 by their full values, so 1 Health is as long in both; neither under a third of the line, nor
  *  narrower than its own widest number. */
 export function shapeSlots(size, W, h) {
-  const z = sizeOf(size), e = z.o + z.l, shared = z.gap < 0, F = W - 2 * z.gut - 4 * e - z.gap, vm = nn(h.vm), rm = nn(h.rm);
+  const z = sizeOf(size), e = z.o + z.l, shared = z.gap < 0, between = shared ? z.sep + 1.4 : 2 * e + z.gap, F = W - 2 * z.gut - 2 * e - between, vm = nn(h.vm), rm = nn(h.rm);
   const room = n => (z.an ? z.an * (lenOf(`${n}/${n}`) + 0.6) : 0), q = (vm + rm ? clamp(vm / (vm + rm), 1 / 3, 2 / 3) : 0.5) * F, wv = clamp(q, Math.min(room(vm), F / 2), Math.max(F - room(rm), F / 2));
-  const x = z.gut + e, rx = x + wv + 2 * e + z.gap, xe = W - z.gut - e;
+  const x = z.gut + e, rx = x + wv + between, xe = W - z.gut - e;
   return { v: { x, y: e, w: wv, h: z.h1 }, r: { x: rx, y: e, w: xe - rx, h: z.h1 }, g: { x, y: e + z.h1 + 2 * e + z.gap, w: xe - x, h: z.h2 }, xe, shared };
 }
 const POOL = { v: "body", r: "mind", g: "grit" };
@@ -53,7 +53,7 @@ export function shapeSvg(size, W, h, o = {}) {
   const box = (cls, x, y, w, ht, more = "") => `<rect class="${cls}" x="${n2(x)}" y="${n2(y)}" width="${n2(Math.max(0, w))}" height="${n2(ht)}"${more}/>`, path = (cls, P) => `<path class="${cls}" d="M${pts(P)}Z"/>`;
   const mid = k => l[k].x + l[k].w / 2, cy = k => l[k].y + l[k].h / 2, wide = k => (z.an ? z.an * lenOf(`${left[k]}/${full[k]}`) : 0);
   // ---- a dark line round each bar and a thin metal one round that; over a token one dark line holds all three
-  let s = l.shared ? path("hs-rim", grow({ x: l.g.x, y: l.v.y, w: l.g.w, h: l.g.y + l.g.h - l.v.y }, z.o)) : KEYS.map(k => { const P = grow(l[k], z.o + z.l); return (C ? facets(P, z.l + 0.2) : path("hs-line", P)) + path("hs-rim", grow(l[k], z.o)); }).join("");
+  let s = l.shared ? path("hs-rim", grow({ x: l.g.x, y: l.v.y, w: l.g.w, h: l.g.y + l.g.h - l.v.y }, z.o)) + box("hs-sep", l.v.x + l.v.w + 0.7, 0, z.sep, l.v.h + z.o + 0.7) : KEYS.map(k => { const P = grow(l[k], z.o + z.l); return (C ? facets(P, z.l + 0.2) : path("hs-line", P)) + path("hs-rim", grow(l[k], z.o)); }).join("");
   // ---- the fills, one paint for the three, each anchored at its left end; the last hit's ghost behind its edge
   for (const k of KEYS) {
     const r = l[k], w = part(k) * r.w, was = full[k] && o.ghost ? clamp(Number(o.ghost[k]) / full[k] || 0, 0, 1) * r.w : w;
@@ -75,9 +75,9 @@ export function shapeSvg(size, W, h, o = {}) {
     const lane = (a, b, n) => (b > a ? box("", a, g.y, b - a, g.h, ` fill="url(#${id0}${n})"`) : "");
     s += `<defs>${pat("ha", bright ? [[0, 0.7, "hs-nlu"]] : [[0, 0.54, "hs-nl"], [0.54, 0.2, "hs-nlg"]])}${pat("hb", [[0, 0.42, "hs-nl"]])}</defs>${lane(x, cut, "ha")}${lane(cut, end, "hb")}${all ? `<path class="hs-nlr" d="M${pts(grow(g, -z.nr * 0.35))}Z" stroke-width="${z.nr}"/>` : box(cut > x + 0.1 ? "hs-nle" : "hs-nl", x - 0.4, g.y, 1.2, g.h)}`;
   }
-  // ---- a bar at 0, broken through between its left end and its number: a jagged gap that shows what is behind
-  for (const k of ["v", "r"]) if (out[k]) {
-    const r = l[k], a = 1.5, b = z.an ? r.w / 2 - wide(k) / 2 - z.an * 0.125 : r.w - 1.5, G0 = Math.max(1.7, r.h * 0.17), J0 = Math.max(1.8, r.h * 0.2), q = clamp((b - a) / (2 * (G0 + J0)), 0, 1), g = G0 * q, j = J0 * q, x = r.x + (a + b) / 2, up = -(r.y + 3), low = map ? 0.4 : z.o + z.l + 0.1, id = `${id0}n${k}`;
+  // ---- a bar at 0, broken through between its left end and its number: a jagged gap that shows what is behind (not over a token: Lucas, 2026-12-31)
+  if (!map) for (const k of ["v", "r"]) if (out[k]) {
+    const r = l[k], a = 1.5, b = z.an ? r.w / 2 - wide(k) / 2 - z.an * 0.125 : r.w - 1.5, G0 = Math.max(1.7, r.h * 0.17), J0 = Math.max(1.8, r.h * 0.2), q = clamp((b - a) / (2 * (G0 + J0)), 0, 1), g = G0 * q, j = J0 * q, x = r.x + (a + b) / 2, up = -(r.y + 3), low = z.o + z.l + 0.1, id = `${id0}n${k}`;
     const zig = d => [[0, up], [0, 0], [j, r.h * 0.34], [-j * 0.8, r.h * 0.62], [j * 0.3, r.h], [j * 0.3, r.h + low]].map(([u, w]) => [x + u + d * g, r.y + w]), A = zig(-1), B = zig(1);
     s = `<mask id="${id}" maskUnits="userSpaceOnUse" x="-50" y="-50" width="4000" height="300"><rect x="-50" y="-50" width="4000" height="300" fill="white"/><path d="M${pts([...A, ...B.slice().reverse()])}Z" fill="black"/></mask><g mask="url(#${id})">${s}</g><path class="hs-shard" d="M${pts(A.slice(1, -1))}M${pts(B.slice(1, -1))}"/>`;
   }
@@ -120,7 +120,7 @@ const MAP_INK = { modern: { v: "#b63f36", r: "#436fba" }, classic: { v: "#b5302a
 /** Pure: the picture of a token's Health as a whole SVG file. */
 export function mapSvg(size, W, h, { classic = false, scale = 1, ghost = null } = {}) {
   const d = shapeSvg(size, W, h, { classic, map: true, ghost }), k = MAP_INK[classic ? "classic" : "modern"], pad = 2;
-  const css = `.hs-rim{fill:#0a0806}.hs-track{fill:#29231d}.f-v{fill:${k.v}}.f-r{fill:${k.r}}.f-g{fill:#2b8143}.f-g.up{fill:#7fe07a}.hs-ghost{fill:#f6efe2;opacity:.6}.hs-edge{fill:#fff8ea}.hs-shard{fill:none;stroke:#d9cbb0;stroke-width:.9}.hs-nl{fill:#b18cf5}.hs-nlg{fill:#2c0f5e}.hs-nlu{fill:#8322cc}.hs-nle{fill:#d8c4ff}.hs-nlr{fill:none;stroke:#d8c4ff}`;
+  const css = `.hs-rim{fill:#0a0806}.hs-track{fill:#29231d}.hs-sep{fill:#d9a94e}.f-v{fill:${k.v}}.f-r{fill:${k.r}}.f-g{fill:#2b8143}.f-g.up{fill:#7fe07a}.hs-ghost{fill:#f6efe2;opacity:.6}.hs-edge{fill:#fff8ea}.hs-shard{fill:none;stroke:#d9cbb0;stroke-width:.9}.hs-nl{fill:#b18cf5}.hs-nlg{fill:#2c0f5e}.hs-nlu{fill:#8322cc}.hs-nle{fill:#d8c4ff}.hs-nlr{fill:none;stroke:#d8c4ff}`;
   const w = d.W + pad * 2, ht = d.H + pad * 2;
   return { w, h: ht, pad, svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${Math.ceil(w * scale)}" height="${Math.ceil(ht * scale)}" viewBox="${-pad} ${-pad} ${w} ${ht}"><style>${css}</style>${d.inner}</svg>` };
 }
