@@ -1,0 +1,10 @@
+messages narrower than the message box: 1308 to 1592
+the last message counts: 1308 to 1584
+no message yet: the list: 1308 to 1592
+a message in another column: the list: 1308 to 1592
+a sliver, half drawn: the message box: 1303 to 1592
+the clock, which has no message box: 1308 to 1592
+nothing on screen: none
+Classic's rim stays inside .twod12-timebar: true
+Classic's rim stays inside .twod12-dock.tt: true
+no shared rule widens the clock's rim: true

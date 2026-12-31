@@ -27,6 +27,35 @@ export function lookChanged(look) {
   redrawHealth(); Hooks.callAll("twod12LookChanged");
 }
 
+/** v0.1.60: Foundry's own interface in the player's look (styles/core.css), one class on <html>; the GM's setting "Style Foundry's interface" takes it off. */
+export const coreUiOn = () => { try { return game.settings.get("twod12", "styleFoundry") !== false; } catch (e) { return true; } };
+export function applyCoreUi(on = coreUiOn(), root = globalThis.document?.documentElement) { root?.classList?.toggle("twod12-core", !!on); }
+/** The setting changed: this page, every window popped out of it and the messages already drawn, at once. */
+export function coreUiChanged(on) {
+  applyCoreUi(on);
+  for (const a of globalThis.foundry?.applications?.instances?.values?.() ?? []) {
+    const doc = a?.element?.ownerDocument;
+    if (doc && doc !== globalThis.document) applyCoreUi(on, doc.documentElement);
+  }
+  themeCoreMessages(globalThis.document, on);
+}
+/**
+ * Foundry draws every chat message as a light element (its parchment), whatever the Interface's scheme. With its interface styled, a message that is not
+ * one of our cards takes the Interface's scheme, as ours do (themeChatCards). What Foundry gave it is kept, and given back when the setting goes off.
+ */
+const SCHEME = ["themed", "theme-dark", "theme-light"], asDrawn = new WeakMap();
+export function themeCoreMessages(root, on = coreUiOn(), theme = interfaceTheme()) {
+  const list = root?.matches?.(".chat-message") ? [root] : [...(root?.querySelectorAll?.(".chat-message") ?? [])];
+  for (const el of list) {
+    if (el.closest?.('.chat-popout, [id^="chat-popout"]')) continue;
+    if (on && !asDrawn.has(el)) asDrawn.set(el, SCHEME.filter(c => el.classList.contains(c)));
+    if (!asDrawn.has(el)) continue;
+    const want = on ? ["themed", `theme-${theme}`] : asDrawn.get(el);
+    for (const c of SCHEME) el.classList.toggle(c, want.includes(c));
+    if (!on) asDrawn.delete(el);
+  }
+}
+
 /** Put the class on <html> and take off the old theme classes (a world that ran an earlier version). */
 export function applyTheme(_theme, root = globalThis.document?.documentElement) {
   if (!root) return;
@@ -38,6 +67,7 @@ export function registerTheme() {
   applyTheme();
   try {
     Hooks.on("renderChatMessageHTML", (_msg, html) => themeChatCards(html instanceof HTMLElement ? html : html?.[0]));
+    Hooks.on("renderChatMessageHTML", (_msg, html) => themeCoreMessages(html instanceof HTMLElement ? html : html?.[0]));
     // Phase 2.5: ensure all 18 ApplicationV2 / DocumentSheetV2 windows inherit Foundry's Applications color scheme
     // v0.0.606 (playtest 23: PC sheet opened in Light mode when Interface was Dark and Applications was Default): fall back to interfaceTheme()
     Hooks.on("renderApplicationV2", (app, el) => {
@@ -45,6 +75,7 @@ export function registerTheme() {
         if (el?.ownerDocument && el.ownerDocument !== globalThis.document) {
           applyTheme(null, el.ownerDocument.documentElement);
           applyLook(lookNow(), el.ownerDocument.documentElement);
+          applyCoreUi(coreUiOn(), el.ownerDocument.documentElement);
           defineHealth(el.ownerDocument.defaultView);
         }
         if (el?.matches?.(WIN_SEL)) {
@@ -227,6 +258,7 @@ export function watchInterfaceTheme() {
     if (t === last && !force) return;
     last = t;
     themeChatCards(globalThis.document, t);
+    themeCoreMessages(globalThis.document, coreUiOn(), t);
     themePortals(globalThis.document, t);
     for (const a of globalThis.foundry?.applications?.instances?.values?.() ?? []) {
       if (!a?.element?.matches?.(WIN_SEL)) continue;

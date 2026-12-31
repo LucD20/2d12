@@ -19,7 +19,6 @@ Don't move, rename or tidy these: a rule names them, or a test, a tool or the ga
 - `classic-sounds/` (2026-12-31): old-game sounds for the roll, heroes and enemies. Round 1 built in v0.1.56: Armory as "Classic", Town drums, Arcade. Round 2 (Loot, Melee, Forge, from CC0 recordings) not built. Its build reads `tally-riffs/`
 
 ## Open: not built, or waiting for Lucas
-- `core-theme/` (2026-12-12): Foundry's own windows in the system's colors. Approved ("Yes to all default", 2026-12-14); its plan waits for `foundry2.css` from Lucas's Foundry
 - `painted-sheet/` (2026-12-22): the PC sheet in the painted style, for fun. Not built; it led to `classic-sheet/`
 - `spell-dialog/` (2026-12-21): Overcast in the roll window (A group, B strip) and a Spells tab on the HUD. No pick here: Lucas took it to another session (v0.0.905 has the sheet's Spells tab and Overcast in the roll window)
 
@@ -135,6 +134,8 @@ Don't move, rename or tidy these: a rule names them, or a test, a tool or the ga
 - `style-build.mjs`, `style-dark.css`, `style-tokens.css` (2026-11-12): the generator of the first dark look. Now `foundry/twod12/tools/build-theme.mjs` (v0.0.369)
 - `color-headings/` (2026-12-22): color on headings: A + B, the chat card A only. Built in v0.0.911
 - `light-colors/` (2026-12-22): the light sheet's colors. B, v0.0.922
+- `core-theme/` (2026-12-12): Foundry's own windows in the system's colors, Modern. Approved 2026-12-14 ("Yes to all default"), built in v0.1.60
+- `core-classic/` (2026-12-31): Classic's paint for Foundry's own interface. Built in v0.1.60; Lucas has not seen it before the build
 - `classic-sheet/` (2026-12-22): the Classic look beside Modern. Built in v0.0.926
 - `classic-tabs/` (2026-12-23): Classic's tab pictures. A, v0.0.960
 - `classic-last/` (2026-12-23): Classic's last windows, and the Reactions report. Built in v0.0.930

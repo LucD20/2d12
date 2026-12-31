@@ -10,7 +10,8 @@ A new, renamed or deleted file: `node tools/maps.mjs` adds or drops its line (a 
 - `util.mjs`: small helpers every file may use
 - `socket.mjs`: the one router for messages between clients
 - `levels.mjs`: Foundry V14 Scene Levels: whether two things are on the same level
-- `theme.mjs`: dark or light, following Foundry's own color schemes
+- `coreui.mjs`: `game.twod12.coreUi()`: which of Foundry's names `styles/core.css` uses this Foundry has (v0.1.60)
+- `theme.mjs`: the look (Modern, Classic) and the class that styles Foundry's own interface; dark or light, following Foundry's own color schemes
 - `settingsui.mjs`: the settings' groups, which the 2d12 settings window lists; grouping inside Foundry's own window is the fallback
 - `firstsignin.mjs`: the first sign in window: the automation levels and switches (GM), the Me settings, each with its example
 - `autolevel.mjs`: the levels of automation, and for each of the twelve switches whether the system does it or a hand
@@ -23,6 +24,7 @@ A new, renamed or deleted file: `node tools/maps.mjs` adds or drops its line (a 
 - `catalog.mjs`: `game.twod12.catalog()`: every option of the world and the compendiums, as links
 - `perf.mjs`: `game.twod12.perfInfo()`: what keeps running on this client, to read a slow table
 - `trace.mjs`: the debug record kept in memory for a playtest's Fail report
+- `chatedges.mjs`: the left and right edges of the chat's messages, for the time bar and the Turn dock (v0.1.61)
 - `clock.mjs`: the World Clock: its window, its quick bar and moving the time
 
 ## Rolls and their windows

@@ -3,6 +3,7 @@
 //     It is built once and only its date line changes, so clicking never redraws it.
 //   - A quick bar above the chat (GM): -1 hour, -10 minutes, -1 round, +1 round, +10 minutes, +1 hour.
 // 1 round = 10 seconds (twod12.mjs).
+import { alignTimeBars } from "./chatedges.mjs";   // v0.1.61
 import { clockTick, sleepEffects, setTracking, trackingExhaustion } from "./sleep.mjs";
 import { esc } from "./util.mjs";
 import { sysCard } from "./sysmsg.mjs";   // v0.0.415
@@ -245,6 +246,7 @@ export function insertBar(root) {
   // If the message list sits under the bar instead of below it, push the list down by the overlap.
   if (typeof requestAnimationFrame === "function") requestAnimationFrame(() => {
     try {
+      alignTimeBars(bar);   // v0.1.61: as wide as the messages
       const log = root.querySelector(".chat-scroll") ?? root.querySelector("#chat-log, .chat-log");
       if (!log) return;
       const over = bar.getBoundingClientRect().bottom + 4 - log.getBoundingClientRect().top;

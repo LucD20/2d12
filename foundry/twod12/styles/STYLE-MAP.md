@@ -10,6 +10,7 @@ Every active UI surface has **one modular CSS owner** loaded after legacy `syste
 
 | Order | File | Role & Ownership | Hard Rules |
 |---:|---|---|---|
+| 0 | `styles/core.css` | **Sole owner** of Foundry's own interface (v0.1.60): scene controls, scenes, players, hotbar, sidebar, plain chat messages, Foundry's windows, forms, menus, tooltip. Section 8 | First in the list, so every sheet of ours beats it. Only colors, fonts, corners, shadows (t804) |
 | 1 | `styles/system.css` | Legacy structural base (unmigrated Item Sheet editor grids, NPC Builder table layout, Checklist bar) | **Frozen.** Never add new styles here. Retired Phase 2–6 blocks are permanently stripped and guarded by `t337.mjs`. |
 | 2 | `styles/theme.css` | Generated from `tools/build-theme.mjs` for remaining `system.css` rules | **Never edit by hand.** Run `node foundry/twod12/tools/build-theme.mjs` only if retiring another legacy block. |
 | 3 | `styles/tokens.css` | **Single source of truth** for all `--ui-*` CSS tokens (`.theme-dark` & `.theme-light`) + `--s-*` legacy bridge | **Only CSS file allowed to contain `#hex` values.** |
@@ -178,3 +179,13 @@ Lucas, 2026-12-22: "Is there a way for we to make sure both are affect on future
 - **What is drawn on the map (v0.0.934):** the hit and the numbers on tokens are PIXI, where CSS can't reach. Classic's pictures are in `module/classicfx.mjs`; place and time are shared (`floattext.mjs`, `impactfx.mjs`). Classic's motion is held pictures (`step-end` keyframes named `cl*`), never a glide or a fade.
 - **A color rule reads its own window's scheme (v0.0.946):** `.twod12-actor.theme-light ...`, never `.theme-light .twod12-actor ...`: a sheet can be light on a dark Foundry. A new window or bar also needs `color: var(--ui-ink)`. After a change of a color or a theme rule: `node ../gallery/looks/nested.mjs` (about 40 s) must end with "leaks: 0"; t635 checks the rule's form.
 - **The other windows:** `node ../gallery/looks/rest/shoot.mjs` (about a minute; name groups to draw fewer) draws every other window, the special chat cards and the Reactions report in both looks, in `foundry/gallery/looks/rest/shots/`. Run it too before a release that touches them.
+
+---
+
+## 8. Foundry's Own Interface (`styles/core.css`, v0.1.60)
+
+- **How it works:** Foundry's stylesheet sits in lower cascade layers than a system's, so `core.css` sets Foundry's own CSS variables on the elements that read them (a variable set only on `<html>` would not reach a window of another scheme), and paints by selector only what no variable carries. Names and reasons: `foundry/mockups/core-theme/build-plan.md`.
+- **The edge:** its `@scope` stops at every 2d12 window, bar and card (`.twod12`, an id or class starting `twod12-`). A new window needs the class `twod12`, as all have.
+- **The switch:** the world setting "Style Foundry's interface" puts `twod12-core` on `<html>` (`theme.mjs applyCoreUi`). A plain chat message takes the Interface's scheme (`themeCoreMessages`); Foundry draws it light.
+- **Classic:** `look-classic.css` section 37; every rule there starts `html.look-classic.twod12-core`.
+- **Check:** `node ../gallery/looks/shoot-core.mjs` (15 s) draws both looks, dark, light and mixed, over a stand-in for Foundry; its three lists must be 0. In Foundry, `game.twod12.coreUi()` lists the variables that Foundry doesn't have.

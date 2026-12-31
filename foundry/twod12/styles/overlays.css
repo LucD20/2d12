@@ -207,9 +207,7 @@
    ============================================================================ */
 .twod12-timebar {
   flex: 0 0 auto;
-  align-self: center;
-  width: fit-content;
-  max-width: calc(100% - 16px);
+  align-self: stretch;   /* v0.1.61: as wide as the messages; its side margins: chatedges.mjs */
   box-sizing: border-box;
   position: relative;
   z-index: 10;
@@ -218,7 +216,7 @@
   align-items: center;
   justify-content: center;
   gap: 3px;
-  margin: 4px auto 2px;
+  margin: 4px 8px 2px;
   padding: 2px 5px;
   background: color-mix(in srgb, var(--ui-panel) 86%, transparent);
   backdrop-filter: blur(8px);
@@ -263,6 +261,7 @@
   line-height: 1;
 }
 .twod12-timebar .tb-readout {
+  flex: 1 1 auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;

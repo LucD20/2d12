@@ -87,6 +87,7 @@ export const SETTINGS_GROUPS = [
     desc: "",
     defaultOpen: false,
     keys: [
+      "styleFoundry",
       "refreshMenu",
       "unlockPacks",
       "testChecklist"

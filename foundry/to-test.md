@@ -101,4 +101,40 @@ Expect: A line says it breaks and that the GM says how. It is crossed out in the
 Do: With Durgan Bloodied and missing Grit, use a Rally Point.
 Expect: The window shows Grit filling first, then Vigor and Resolve with "Change the split". The chat says how much went to each.
 
+## Run 3: Foundry's interface
+
+Setup: Any world with a scene and a few chat messages, as the GM. In the console (F12), type `game.twod12.coreUi()` once and paste what it prints with the report.
+
+### core-ui-modern · v0.1.60 · Foundry's interface in Modern
+Setup: Look on Modern, Foundry's color schemes on Dark.
+Do: Look at the scene controls, the scenes, the players, the hotbar and the sidebar's tabs.
+Expect: Warm dark panels, thin borders, the chosen one with a bronze edge and a gold icon. Nothing blue-black, orange or out of place.
+Do: Type a line in the chat, whisper one, and roll `/r 2d12`.
+Expect: Dark cards like the system's own, not parchment. The name, the time and the result are easy to read.
+Do: Open Configure Settings, a journal page and Configure Scene.
+Expect: The head has a bronze line. The fields, tick boxes, sliders and tabs are easy to read. Only the Save button is filled.
+Do: Open **Aveline (level 1)** and 2d12 Settings beside them.
+Expect: Both look as they did in v0.1.59.
+
+### core-ui-classic · v0.1.60 · Foundry's interface in Classic
+Setup: Look on Classic, Foundry's color schemes on Dark.
+Do: Look at the same bars, then open Configure Settings and a journal page.
+Expect: Bronze and leather like the sheet's, on Foundry's bars and windows too. The page itself stays easy to read.
+Do: Right-click an actor in the sidebar and hover a few entries.
+Expect: The menu has the same paint, and the entry under the mouse stands out.
+
+### chat-edges · v0.1.61 · The clock and the Turn dock on the chat's edges
+Do: As the GM, open the chat with a few messages in it and look at the clock above them.
+Expect: Its left and right sides are in line with the messages.
+Do: Start a combat with Aveline and one enemy, and look at Aveline's Turn dock.
+Expect: Both its sides are in line with the messages too.
+Do: Change the look to Classic in 2d12 Settings.
+Expect: Both are still in line with the messages.
+
+### core-ui-switch · v0.1.60 · Light, and the switch
+Do: Set both of Foundry's color schemes to Light and look at each part in both looks.
+Expect: Light panels with dark words everywhere, the chat's messages too.
+Do: Switch "Style Foundry's interface" off in 2d12 Settings, World tools.
+Expect: Foundry's own look is back at once, the messages in parchment too. The 2d12 sheets and cards keep theirs.
+
 ## With players
