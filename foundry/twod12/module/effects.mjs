@@ -4,6 +4,7 @@ import { allEffects } from "./passives.mjs";
 import { effectOff } from "./escalation.mjs";
 import { rollFacts, againstFacts, forTarget, testRule, ruleHolds, hasTerms, namesOf, twinSeen } from "./rulequery.mjs";   // v0.0.750 (the Effect redesign, stage 5): the readers on the stored `when`
 import { refreshKnown, registerStandingHooks, writesFor } from "./standing.mjs";
+import { endedByUse } from "./bonus.mjs";
 import { numberOf, formulaScope, rulesOfType, appliesOf, shadowed, effectRules, effectEnds, itemRules, itemEnds, grantsFromRules, enforceExclusivity, resolveHoverText, shortName, flagOf, effectValue, effectNumbers, effectOriginActor, guardRuleOf, effectGuardLeft, maxGuardOf } from "./rulequery.mjs";
 import { openEffectSheet } from "./fxopen.mjs";
 import { bumpExhausted, isExhaustedFx, exhaustedClick, heldModifiers } from "./sleep.mjs";
@@ -195,17 +196,18 @@ export function saveTurnAround(saver, user, actionTraits = []) {
 /**
  * v0.1.37 (Veiled Cast: "or its targets take 1 Bane (Pressure) on their Saves"): what the user's own rules give the Saves against their [Save] Action
  * (`rolls` savesAgainstThem), as saveRowMods takes a saver's modifiers. Read once, as the Action is used, before what ends on that use is gone; the Save
- * card keeps it (cfg.userGives), so a new target and an area's later Saves have it too. traits: the Action's (rollTraits); opts: ap, targets (creatures).
+ * card keeps it (cfg.userGives), so a new target has it too, and an area's later Saves what isn't for one use alone (v0.1.39, once: this use ends its Effect). traits: the Action's (rollTraits); opts: ap, targets (creatures).
  */
 export function savesAgainst(user, traits, opts = {}) {
   if (!user) return [];
   const f = rollFacts(user, traits, { ...opts, targets: opts.targets?.map(t => t.uuid) ?? null }), out = [];
+  const ending = endedByUse(user, traits, { ...opts, targets: opts.targets?.map(t => t.uuid) ?? null });
   for (const { rule: r, effect: e, index: i } of rulesOfType(user, "rolls", { event: f })) {
     const bb = r.boonsAndBanes;
     if (r.whoseRolls !== "savesAgainstThem" || !bb || !ruleHolds(r, f, e)) continue;
     const k = kOf(bb.timesValue, e);
     out.push({ id: `user|${e.id}:${i}`, name: shortName(e.name), boons: (Number(bb.boons) || 0) * k, banes: (Number(bb.banes) || 0) * k, ...(bb.favored ? { favored: true } : {}), ...(bb.doomed ? { doomed: true } : {}),
-      bb: bbOf(r, e), match: true, text: ruleText(r, e), where: `from ${user.name}`, lasts: "" });
+      bb: bbOf(r, e), match: true, text: ruleText(r, e), where: `from ${user.name}`, lasts: "", ...(ending.has(e.id) ? { once: true } : {}) });
   }
   return out;
 }

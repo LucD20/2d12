@@ -9709,7 +9709,7 @@
   "body": [
    {
     "label": "Effect",
-    "text": "Choose X (at least 1) and spend that much Surge. The next [Spell] Action you cast this turn, if its [[Circle]] is X or lower, gains [Subtle], and you gain 1 Boon on its roll (or its targets take 1 Bane (Pressure) on their Saves)."
+    "text": "Choose X (at least 1) and spend that much Surge. The next [Spell] Action you cast this turn, if its [[Circle]] (Heighten included) is X or lower, gains [Subtle], and you gain 1 Boon on its roll (or its targets take 1 Bane (Pressure) on the Saves they roll as you cast it, not on later ones)."
    }
   ],
   "blocks": [],

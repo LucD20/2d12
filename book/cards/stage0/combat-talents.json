@@ -238,14 +238,14 @@
    "body": [
     {
      "label": "Effect",
-     "text": "Choose X (at least 1) and spend that much Surge. The next [Spell] Action you cast this turn, if its [[Circle]] is X or lower, gains [Subtle], and you gain 1 Boon on its roll (or its targets take 1 Bane (Pressure) on their Saves)."
+     "text": "Choose X (at least 1) and spend that much Surge. The next [Spell] Action you cast this turn, if its [[Circle]] (Heighten included) is X or lower, gains [Subtle], and you gain 1 Boon on its roll (or its targets take 1 Bane (Pressure) on the Saves they roll as you cast it, not on later ones)."
     }
    ],
    "foundry": {
     "img": "icons/svg/silenced.svg",
     "folder": "Talents (playtest)",
     "automation": "gold",
-    "automationNote": "the Veiled Cast Effect on you until your next [Spell] Action this turn: X is asked and paid as you use it, and the Effect keeps it as its value: a spell of that Circle or lower gains [Subtle] and 1 Boon on its roll, or its targets take 1 Bane (Pressure) on their Saves.",
+    "automationNote": "the Veiled Cast Effect on you until your next [Spell] Action this turn: X is asked and paid as you use it, and the Effect keeps it as its value: a spell of that Circle or lower gains [Subtle] and 1 Boon on its roll, or its targets take 1 Bane (Pressure) on the Saves of the casting. An area's later Saves don't have it.",
     "version": {
      "fx": {
       "all": [

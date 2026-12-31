@@ -33,6 +33,8 @@ export function noAreaView(item, ap) {
   if (!v?.noArea) return null;
   return over(item, { system: over(sys, { versions: [v], area: "", areaCfg: { ...(sys.areaCfg ?? {}), size: 0, keep: false }, targets: "You", distance: "self" }), noAreaAp: Number(ap) });
 }
+/** v0.1.39 (book, Heighten): a spell with this casting's numbers ("Fire 3 · Evocation 1"); printedRanks: what its card writes, which its stretches are counted from. */
+export const heightenView = (item, ranks, printedRanks) => over(item, { system: over(item.system, { ranks }), printedRanks });
 /** The Action as it is in one Mode: that Mode's Version only, with the Mode's own traits, Distance, Target and roll (the card's when it writes none). */
 export function modeView(item, mode) {
   const sys = item.system, v = (sys.versions ?? []).find(x => x.mode === mode);
@@ -96,5 +98,5 @@ export function changedView(item, ch) {
   }
   if (gains.length || loses.length) extra.traits = new Set([...[...(sys.traits ?? [])].filter(t => !loses.includes(t)), ...gains]);
   if (!Object.keys(extra).length) return null;
-  return over(item, { system: over(sys, extra), changedView: true });
+  return over(item, { system: over(sys, extra), changedView: true, unchanged: item });   // unchanged (v0.1.39): a new Heighten reads its changes again
 }

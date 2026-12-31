@@ -14,10 +14,10 @@ const at = async (esc, o) => { await ka.update({ "system.escalation": esc }); re
 const say = w => w.rows.map(r => `${r.name}: ${r.state}${r.state === "off" ? ` (${r.text})` : ""}`), names = w => w.rows.map(r => r.name).join();
 
 const e1 = await at(1);
-check('Escalation 1: every stretch is off, each with "At most 0 Surge on stretches now" (the window\'s HTML)', names(e1) === "Carry,Fire" && e1.rows.every(r => r.state === "off" && r.text.includes("At most 0 Surge on stretches now")), say(e1));
+check('Escalation 1: every stretch is off, each with "At most 0 Surge on stretches now" (the window\'s HTML)', names(e1) === "Carry,Heighten Fire,Heighten Evocation,Fire" && e1.rows.every(r => r.state === "off" && r.text.includes("At most 0 Surge on stretches now")), say(e1));
 
 const e2 = await at(2), c2 = await at(2, { click: ["Carry"] }), f2 = await at(2, { click: ["Fire"] });
-check("Escalation 2: with none chosen, either stretch can be bought", names(e2) === "Carry,Fire" && e2.rows.every(r => r.state === "can"), say(e2));
+check("Escalation 2: with none chosen, either stretch can be bought", names(e2) === "Carry,Heighten Fire,Heighten Evocation,Fire" && e2.rows.every(r => r.state === "can"), say(e2));
 check('one bought (Carry, or Fire\'s own): nothing more can be ("At most 1 Surge on stretches now"), and no "Carry again"', [c2, f2].every(w => !w.missed.length && w.rows.filter(r => r.state === "on").length === 1 && !w.rows.some(r => r.state === "can") && w.rows.some(r => r.text.includes("At most 1 Surge on stretches now"))) && !names(c2).includes("again"), [say(c2), say(f2)]);
 
 const none = await at(3), one = await at(3, { click: ["Carry"] }), two = await at(3, { click: ["Carry", "Carry again"] });

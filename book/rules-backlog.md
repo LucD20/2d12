@@ -37,6 +37,8 @@ His answers and the numbers: `book/level2-review/README.md`; each fix's reason: 
 - [x] **Veiled Cast costs X Surge, X the spell's Circle** (Lucas: "Should we limit per school rank", then "I like A"), so hiding a big spell from every counterspell is dear. Its Hide version was dropped: too strong.
 - [x] **Affinity and Circle** (Lucas, 2026-12-30: "Yes, apply Circle and Affinity across the book"). Affinity is a caster's number in a Path or a School (was rank); Circle is a spell's, the higher of the two it writes, Heighten included. "Rank" is now an NPC's rank or the Size Rank only. Older records keep "rank".
 - [x] **Is Guard overused?** (Lucas, 2026-12-30: "i like the guard changes"). It doesn't stack, so sources cancel out. Bear the Blow: your part is reduced by 3, no Guard. Iron Grit: 1 Boon on your next Strike this turn, no Guard.
+- [x] **Veiled Cast and Heighten** (Lucas, 2026-12-31: "yes, it must cover the higher circle"): X covers the spell's Circle after Heighten; the card says so.
+- [x] **Veiled Cast's Bane is on the Saves of the casting alone,** not on an area's later ones (Lucas: "You decide, taking into account balance and flavor"). 1 AP shouldn't pay for every round of a lasting area, and its Flavor is the surprise: "it lands before anyone looks up".
 - [ ] **A counterspell for each Path** (Lucas), Eclipse staying the general one.
 - [ ] **A Fire Reaction spell** (decision 136 wants one): a Fire Sorcerer has none, and nothing at rank 1 to spend Surge on.
 - [ ] **More Skill Talents and Out-of-Combat Spells:** at level 2 some builds choose from one, or from none new.
