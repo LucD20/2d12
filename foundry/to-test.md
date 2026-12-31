@@ -64,6 +64,17 @@ Expect: The token, the sheet and the HUD say Bloodied.
 Do: Switch "Bloodied, Strained and Down" on again.
 Expect: The orc's sheet and HUD say Down, from the damage it has.
 
+### turns-by-hand · v0.1.54 · Turns, Escalation and areas by hand
+Setup: **Kaela (level 1)**, **Tobin (level 1)** and an **Orc Warrior** in a fight, in round 1. In 2d12 Settings, switch off "Boons and Banes", "Turn start and end", "Escalation" and "Auras and Zones".
+Do: Give Kaela Lingering and Pressed 2 until the end of her turn, then end her turn.
+Expect: Her End of Turn card has a line: "Kaela: Lingering, Pressed 2 ends". Each click does its part and shows a check.
+Do: Go to round 2 and click the line.
+Expect: "Round 2: Escalation +1". The click raises everyone by 1.
+Do: Use Tobin's Hearthward, then walk Kaela in and out.
+Expect: One line names her. The click gives the Effect, and it stays when she leaves.
+Do: Attack the orc with a flanking ally.
+Expect: Flanking is in the roll window, not ticked.
+
 ## With players
 
 ### live-run-player · v0.1.30 · The live runner's parts for a second screen

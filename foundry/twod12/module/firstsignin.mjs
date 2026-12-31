@@ -14,6 +14,7 @@ const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "
 /** The switches: the scene of each, and what its loop shows on and off. needs: greyed while that switch is off. */
 export const SWITCHES = [
   { group: "Attacks", list: [
+    { key: "autoBoons", scene: "boons", on: "The three lines are ticked when the window opens.", off: "The lines start unticked." },
     { key: "enforceHands", scene: "hands", on: "Reload stops and asks what to release.", off: "Reload goes ahead with a warning." },
     { key: "autoApplyDamage", scene: "damage", on: "Rolling the damage applies it.", off: "The card waits for Apply." },
     { key: "autoConditions", scene: "conditions", on: "Pressed 2 lands with the hit.", off: "Pressed 2 waits on the card until you click it." },
@@ -21,11 +22,14 @@ export const SWITCHES = [
   ] },
   { group: "Turns", list: [
     { key: "autoAp", scene: "ap", on: "Smite takes its 2 AP.", off: "You take the 2 AP yourself." },
-    { key: "autoMovement", scene: "movement", on: "The drag shows its cost and spends 1 AP.", off: "The token moves and nothing is spent." }
+    { key: "autoMovement", scene: "movement", on: "The drag shows its cost and spends 1 AP.", off: "The token moves and nothing is spent." },
+    { key: "autoTurns", scene: "turn", on: "Ending the turn deals the Lingering damage and removes Pressed.", off: "The End of Turn card lists both, and you click each one." },
+    { key: "autoEscalation", scene: "escalation", on: "It rises as round 3 starts.", off: "Round 3 asks, and you click to raise it." }
   ] },
-  { group: "Reactions", list: [
+  { group: "Reactions and areas", list: [
     { key: "offerReactions", scene: "reactions", on: "The Orc Warrior moves and Rebuke is offered.", off: "You see the move and use Rebuke from the HUD." },
-    { key: "reactionTimerOn", scene: "timer", on: "The clock runs out and Rebuke is skipped.", off: "Rebuke stays until someone answers.", needs: "offerReactions" }
+    { key: "reactionTimerOn", scene: "timer", on: "The clock runs out and Rebuke is skipped.", off: "Rebuke stays until someone answers.", needs: "offerReactions" },
+    { key: "autoZones", scene: "zones", on: "Kaela gains Hearthward's Boon on entering and loses it on leaving.", off: "You click the Boon for Kaela, and it stays on until you remove it." }
   ] }
 ];
 const onOff = (scene, on, off, o = {}) => ({ scene, media: [["on", on], ["off", off]], ...o });

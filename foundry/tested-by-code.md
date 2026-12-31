@@ -1749,3 +1749,14 @@ Do: Switch Bloodied, Strained and Down off, then deal damage past Vigor and past
 Expect: The orc is neither Bloodied nor Down.
 Do: Set Bloodied, then Dead, by hand.
 Expect: The sheet, the bars and the rules follow. Unconscious with health left is asleep, not Down.
+
+### v154-turns-areas · v0.1.54 · Boons, turns, Escalation and areas by hand
+Setup: **Aveline (level 1)**, **Kaela (level 1)** and an **Orc Warrior** in a fight.
+Do: Switch Boons and Banes off and open a roll window.
+Expect: No line starts ticked. A roll that skips the window opens it when a line waits for its tick.
+Do: Switch Turn start and end off; end the turn of a creature with Lingering and Pressed 2.
+Expect: Both wait on its End of Turn card. A click deals the damage, another ends Pressed.
+Do: Switch Escalation off and start a round.
+Expect: One line asks. Clicked twice, it raises everyone by 1, once.
+Do: Switch Auras and Zones off and walk into a Zone, then out.
+Expect: One line names the creature. The click gives the Effect, and it stays after leaving. Switched on again, it goes.

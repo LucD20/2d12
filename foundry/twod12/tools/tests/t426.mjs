@@ -10,7 +10,7 @@ const fs = await import("node:fs");
 const src = f => fs.readFileSync(new URL(f, ROOTURL), "utf8");
 
 console.log("--- an Effect that doesn't apply, counted by hand");
-console.log("rollinput marks every non-matching Effect chip:", (src("module/rollinput.mjs").match(/start: m\.match \? "on" : "na", force: !m\.match,/g) ?? []).length);
+console.log("rollinput marks every non-matching Effect chip:", (src("module/rollinput.mjs").match(/start: m\.match \? begins\(\) : "na", force: !m\.match,/g) ?? []).length);
 const dn = { id: "fx1:0", fx: "fx1:0", scope: "shared", row: "banes", kind: "bane", n: 1, label: "Daunted", start: "na", force: true, why: "you don't see Ogre Chieftain now", where: "on you" };
 const ap = { id: "syn:die", scope: "shared", row: "damage", kind: "emp", label: "Extra die", start: "na", why: "no AP left", pinned: true };
 const inp = { name: "Shot", versions: [{ ap: 1, traits: [], meta: {}, tiers: {} }], ap: 1, roll: { mod: 2, name: "Weapon" }, chips: [dn, ap], creatures: [{ uuid: "orc", name: "Orc", def: "AD", dc: 13 }] };

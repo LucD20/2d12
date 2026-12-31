@@ -139,7 +139,7 @@ Don't move, rename or tidy these: a rule names them, or a test, a tool or the ga
 - `classic-last/` (2026-12-23): Classic's last windows, and the Reactions report. Built in v0.0.930
 - `modern-symbols/` (2026-12-22): the damage symbols for the Modern look, three ways. Solid, v0.0.926; the art in use: `foundry/twod12/tools/look/modern-symbols.mjs`
 - `modern-icons/` (2026-12-23): Modern's tab and stat symbols. B, Two-tone, v0.0.955
-- `first-sign-in/` (2026-12-31): the settings window on the first load, for a GM (Table: Full, Partial or No automation and 12 switches, then Me) and a player (Me), a filmed example for each choice. Layout A, built in v0.1.50 and v0.1.52 (eight of the twelve switches).
+- `first-sign-in/` (2026-12-31): the settings window on the first load, for a GM (Table: Full, Partial or No automation and 12 switches, then Me) and a player (Me), a filmed example for each choice. Layout A, built in v0.1.50, v0.1.52 and v0.1.54 (all twelve switches).
 - `settings-redesign/` (2026-12-16): the 2d12 settings window. B, v0.0.815 (the code says v0.0.801, its number on its own branch)
 
 ## Playtest rounds and checklists

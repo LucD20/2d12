@@ -6,7 +6,7 @@
 //   Ignore a Bane: a Bane rule that matching Actions don't take (one range Bane less; the Engaged Banes).
 //   Rally Points: each Rally Point heals more, for the creature and its allies within N squares.
 import { giveFx, holdRule } from "./byhand.mjs";   // v0.1.52
-import { conditionsAuto } from "./autolevel.mjs";
+import { conditionsAuto, turnsAuto } from "./autolevel.mjs";
 import { onceKey, onceOf, onceOk, stampOnce, writeOnce } from "./once.mjs";   // v0.1.8: one place for every "once"
 import { turnAt } from "./places.mjs";   // v0.1.21: the turn, whatever its index in the order now
 export { onceKey, onceBlocked, onceTargets, markOnce, ownIndex } from "./once.mjs";
@@ -257,12 +257,12 @@ export const escalationRung = r => Math.max(0, ...(r?.when ?? []).map(t => (Arra
 /** The creature's rules that give an Effect when its turn starts, or when an encounter does. */
 const startRules = (actor, moment, does = "givesEffect") => momentRules(actor, moment, does, momentFacts(moment, { self: actor, user: { actor } }));
 /** Gives the creature the Effect of each of those rules, its duration started again (giveFromRule). Returns the uuids of what it gave. */
-async function giveAtStart(actor, rules, { origin = {}, extra = {} } = {}) {
+async function giveAtStart(actor, rules, { origin = {}, extra = {}, hold = false } = {}) {
   const { originInfo } = await import("./effects.mjs"), given = [];
   for (const { rule, effect } of rules) {
     const fx = await fromUuid(rule.effect.uuid);
     if (fx?.type !== "effect") continue;
-    if (!conditionsAuto()) await holdRule(rule, fx, actor, { ...originInfo(actor.uuid), ...origin }, { e: effect, opts: { renew: true, extra } });
+    if (hold || !conditionsAuto()) await holdRule(rule, fx, actor, { ...originInfo(actor.uuid), ...origin }, { e: effect, opts: { renew: true, extra } });
     else await giveFromRule(rule, fx, actor, { ...originInfo(actor.uuid), ...origin }, { renew: true, extra });
     given.push(rule.effect.uuid);
   }
@@ -281,7 +281,7 @@ const TURN_START = { origin: { escalation: true }, extra: { turnStart: true } };
 export async function applyTurnStartEffects(actor) { return oneAtATime(actor, () => turnStartEffects(actor)); }
 async function turnStartEffects(actor) {
   if (!actor) return 0;
-  const given = await giveAtStart(actor, startRules(actor, "turnStart"), TURN_START);
+  const given = await giveAtStart(actor, startRules(actor, "turnStart"), { ...TURN_START, hold: !turnsAuto() });
   // v0.0.194: when each was given (the Escalation block reads it: given this turn-cycle and gone = "Used"; still there = "Ready").
   const c = globalThis.game?.combat;
   if (given.length && c?.started && actor.isOwner) {

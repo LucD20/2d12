@@ -5,7 +5,8 @@
 //   - End-of-turn Save cards (`ends.save.when === "eot"`)
 //   - Origin-state expiry (`ends.originState`: Down, Bloodied, Strained)
 // The pure parts are in condrules.mjs & rulequery.mjs.
-import { turnEnder, atTurnEnd } from "./turnend.mjs";   // v0.0.984: whose turn ended
+import { turnsAuto } from "./autolevel.mjs";   // v0.1.54
+import { turnEnder, atTurnEnd, holdAtEnd } from "./turnend.mjs";   // v0.0.984: whose turn ended
 import { setSeenGate } from "./escalation.mjs";
 import { dazeSplit, turnEndDamageOf, originDc, turnEndPassives, bleedPool, bleedText, hasBleed } from "./condrules.mjs";
 import { effectRules, effectEnds, itemRules, itemEnds, numberOf, shadowed, shortName } from "./rulequery.mjs";
@@ -83,9 +84,15 @@ export async function dazeAtTurnStart(c) {
 /** Pure (v0.0.440; v0.0.797: each pool's subtype on its own, share.mjs halveInPlace, so no subtype is halved to 0): halves damage parts in place. */
 export const halveComps = comps => halveInPlace(comps);
 /** Lingering (v0.0.414 the book's name; v0.0.945 its key too, was bleed): at the end of each of the creature's turns, its damage is rolled on a damage card targeting it. */
-export async function bleedAtTurnEnd(actor, { onlyHalf = false, logAt = null } = {}) {
+function turnEndList(actor, onlyHalf) {
   const list = turnEndDamageOf(actor, fxList(actor).filter(e => !e.disabled && (!onlyHalf || e.getFlag?.("twod12", "shakeHalf"))));   // v0.1.3 (R8): every turn-end rule of each
   if (!onlyHalf) list.push(...turnEndPassives(actor));   // v0.1.8: and a Feature's
+  return list;
+}
+/** v0.1.54: the names of what would damage it now ("Lingering"), or "". */
+export const dueAtTurnEnd = (actor, { onlyHalf = false } = {}) => [...new Set(turnEndList(actor, onlyHalf).filter(x => !(Number(x.b.dmg) <= 0)).map(x => shortName(x.effect.name).replace(/\s*\[.*$/, "")))].join(", ");
+export async function bleedAtTurnEnd(actor, { onlyHalf = false, logAt = null } = {}) {
+  const list = turnEndList(actor, onlyHalf);
   if (!list.length) return;
   const { postRuleDamage } = await import("./ccdamage.mjs");
   for (const { effect: e, b, passive } of list) {
@@ -172,6 +179,11 @@ export function registerConditionRules() {
     atTurnEnd(prior, "damage", async () => {
     // v0.0.631 (playtest 25, B6: "Sylwen takes 2 Vigor" written in the next creature's turn): the tick's log line goes in the turn that ended
     const logAt = ended && prior ? { r, t, own: { id: ended.tokenId ?? ended.actorId ?? "", name: (await import("./enclog.mjs")).cleanCreatureName(ended.token?.name ?? ended.name ?? "") } } : null;
+    if (!turnsAuto()) {   // v0.1.54: held for the End of Turn card
+      const { turnJob } = await import("./byhand.mjs");
+      for (const c of combat.combatants) if (c.actor) { const own = c.id === ended?.id, names = dueAtTurnEnd(c.actor, { onlyHalf: !own }); if (names) holdAtEnd(prior, turnJob(own ? "bleed" : "bleedHalf", c.actor, names)); }
+      return;
+    }
     if (ended?.actor) { try { await bleedAtTurnEnd(ended.actor, { logAt }); } catch (e) { console.warn("twod12 | Bleed", e); } }
     for (const c of combat.combatants) if (c.id !== ended?.id && c.actor) { try { await bleedAtTurnEnd(c.actor, { onlyHalf: true }); } catch (e) { console.warn("twod12 | Shake Off", e); } }   // v0.0.427
     });

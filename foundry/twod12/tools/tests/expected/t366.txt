@@ -1,6 +1,6 @@
 --- 1. Categories & classification
 group count: 10
-autoApplyDamage: { key: 'autoApplyDamage', cat: 'rules', order: 0, reload: 'instant' }
+autoApplyDamage: { key: 'autoApplyDamage', cat: 'rules', order: 1, reload: 'instant' }
 hudHotbar: { key: 'hudHotbar', cat: 'hud', order: 3, reload: 'reload' }
 hideEnemyDefenses: {
   key: 'hideEnemyDefenses',

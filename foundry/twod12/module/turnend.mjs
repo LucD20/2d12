@@ -65,6 +65,10 @@ export function atTurnEnd(prior, step, run) {
   (all[step] ??= []).push(part.catch(() => {}));
   return part;
 }
+/** v0.1.54 ("Turn start and end" off): what this turn's end would do, held for its End of Turn card (effects.mjs writes them there: byhand.mjs jobs). */
+const held = new WeakMap();
+export function holdAtEnd(prior, ...jobs) { if (prior && jobs.length) held.set(prior, [...(held.get(prior) ?? []), ...jobs]); }
+export const heldAtEnd = prior => held.get(prior) ?? [];
 const ending = new Set();
 /** Is this combatant's turn ending now, its EoT Effects still to go? */
 export const turnEnding = id => !!id && ending.has(id);

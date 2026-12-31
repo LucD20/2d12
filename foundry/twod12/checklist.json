@@ -63,6 +63,33 @@
      "do": "**Aveline (level 1)** and an **Orc Warrior** in a fight. In 2d12 Settings, switch off \"Conditions and Effects\" and \"Bloodied, Strained and Down\". Hit the Orc Warrior with Thwart Cut and apply the damage. Click that \"Pressed 2\" twice. Deal the orc damage past its Vigor, then past its whole Health Pool. Set Bloodied from the token's palette. Switch \"Bloodied, Strained and Down\" on again.",
      "expect": "The orc has no Pressed. Under the card: \"Orc Warrior: Pressed 2\". The orc is Pressed 2, once. The line shows a check. No Bloodied, no skull, no Down window. The token, the sheet and the HUD say Bloodied. The orc's sheet and HUD say Down, from the damage it has.",
      "rev": 1
+    },
+    {
+     "id": "turns-by-hand",
+     "v": "v0.1.54",
+     "title": "Turns, Escalation and areas by hand",
+     "setup": "**Kaela (level 1)**, **Tobin (level 1)** and an **Orc Warrior** in a fight, in round 1. In 2d12 Settings, switch off \"Boons and Banes\", \"Turn start and end\", \"Escalation\" and \"Auras and Zones\".",
+     "steps": [
+      {
+       "do": "Give Kaela Lingering and Pressed 2 until the end of her turn, then end her turn.",
+       "expect": "Her End of Turn card has a line: \"Kaela: Lingering, Pressed 2 ends\". Each click does its part and shows a check."
+      },
+      {
+       "do": "Go to round 2 and click the line.",
+       "expect": "\"Round 2: Escalation +1\". The click raises everyone by 1."
+      },
+      {
+       "do": "Use Tobin's Hearthward, then walk Kaela in and out.",
+       "expect": "One line names her. The click gives the Effect, and it stays when she leaves."
+      },
+      {
+       "do": "Attack the orc with a flanking ally.",
+       "expect": "Flanking is in the roll window, not ticked."
+      }
+     ],
+     "do": "**Kaela (level 1)**, **Tobin (level 1)** and an **Orc Warrior** in a fight, in round 1. In 2d12 Settings, switch off \"Boons and Banes\", \"Turn start and end\", \"Escalation\" and \"Auras and Zones\". Give Kaela Lingering and Pressed 2 until the end of her turn, then end her turn. Go to round 2 and click the line. Use Tobin's Hearthward, then walk Kaela in and out. Attack the orc with a flanking ally.",
+     "expect": "Her End of Turn card has a line: \"Kaela: Lingering, Pressed 2 ends\". Each click does its part and shows a check. \"Round 2: Escalation +1\". The click raises everyone by 1. One line names her. The click gives the Effect, and it stays when she leaves. Flanking is in the roll window, not ticked.",
+     "rev": 1
     }
    ],
    "setup": "Any world, loaded with this version as the GM."

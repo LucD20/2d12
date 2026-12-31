@@ -5,7 +5,10 @@
 //   { id, k: "create", u, t, origin, over, extra, name, to } effects.mjs createEffect
 //   { id, k: "rule", rule, u, t, origin, times, opts, name, to } automation.mjs giveFromRule (its value is worked out at the click)
 //   { id, k: "chip", kind, inner, ctx, name, to }            a chip of the card's text, for its own targets (inline.mjs handleInline)
-// Zones and Auras don't come here: what they give goes on and off with the square.
+// v0.1.54, the other switches ("Go for it", 2026-12-31): what a turn's start and end would do, a round's Escalation, and what a Zone or an Aura gives:
+//   { id, k: "end", u, t: [actor], name, to }               an Effect whose time is up: deleted
+//   { id, k: "turn", what: bleed | bleedHalf | check | heal, t: [actor], c (the combatant, heal), name, to }
+//   { id, k: "round", combat, name }                         escalation.mjs raiseForRound; the GM's
 import { conditionsAuto } from "./autolevel.mjs";
 import { esc } from "./util.mjs";
 const F = "twod12", SOCKET = "system.twod12";
@@ -13,7 +16,10 @@ export const GIVES = new Set(["Condition", "Effect", "Boon"]);
 
 const uid = () => globalThis.foundry?.utils?.randomID?.(8) ?? Math.random().toString(36).slice(2, 10);
 const actorAt = async u => { try { const d = await fromUuid(u); return d?.documentName === "Actor" ? d : d?.actor ?? null; } catch (e) { return null; } };
-const nameAt = async u => { try { const d = await fromUuid(u); return d?.name ?? ""; } catch (e) { return ""; } };
+/** A name as the chat writes it, its sheet's parenthesis dropped ("Aveline (level 1)"); a creature by its token's. */
+const bare = n => String(n ?? "").replace(/\s*\([^()]*\)\s*$/, "");
+const who = a => bare(a?.token?.name || a?.getActiveTokens?.(true, true)?.[0]?.name || a?.name);
+const nameAt = async u => { try { const d = await fromUuid(u); return bare(d?.name); } catch (e) { return ""; } };
 const plain = x => (x === undefined || x === null ? null : JSON.parse(JSON.stringify(x)));
 const cap = s => String(s ?? "").replace(/^./, c => c.toUpperCase());
 
@@ -28,12 +34,12 @@ export function jobsLine(jobs, lead = "") {
 /** Pure: a message's jobs, on its follow-up lines and its own. */
 export const jobsOf = msg => [...(msg?.getFlag?.(F, "follow") ?? []).flatMap(l => l.jobs ?? []), ...(msg?.getFlag?.(F, "jobs") ?? [])];
 
-async function post(msg, jobs, lead = "", actor = null) {
+async function post(msg, jobs, lead = "", actor = null, { gm = false } = {}) {
   if (!jobs.length) return;
   const html = jobsLine(jobs, lead), card = msg?.id && globalThis.game?.messages?.get?.(msg.id) ? msg : null;
   if (card) return (await import("./followup.mjs")).addFollow(card, { icon: "fa-hand-pointer", html, jobs });
   const { sysLine } = await import("./sysmsg.mjs");
-  return ChatMessage.create({ ...(actor ? { speaker: ChatMessage.getSpeaker({ actor }) } : {}), content: sysLine("fa-hand-pointer", html), flags: { [F]: { jobs } } });
+  return ChatMessage.create({ ...(gm ? { whisper: ChatMessage.getWhisperRecipients("GM").map(u => u.id) } : {}), ...(actor ? { speaker: ChatMessage.getSpeaker({ actor }) } : {}), content: sysLine("fa-hand-pointer", html), flags: { [F]: { jobs } } });
 }
 
 /** The jobs of these Effects on these creatures (an Effect "applied to its user" goes to its origin; one on the map is its Zone's: none). */
@@ -57,12 +63,31 @@ export async function giveFx(uuids, targets, origin, over = null, { msg = null, 
 }
 /** Holds one creature's Effect made with createEffect's own extra (Raise Shield). */
 export async function holdCreate(actor, item, origin, over, extra, msg = null) {
-  await post(msg, [{ id: uid(), k: "create", u: item.uuid, t: [actor.uuid], origin: plain(origin), over: plain(over), extra: plain(extra), name: `${item.name}${over?.value ? ` ${over.value}` : ""}`, to: actor.name }], "", actor);
+  await post(msg, [{ id: uid(), k: "create", u: item.uuid, t: [actor.uuid], origin: plain(origin), over: plain(over), extra: plain(extra), name: `${item.name}${over?.value ? ` ${over.value}` : ""}`, to: who(actor) }], "", actor);
 }
 /** Holds what a rule gives its creature. why: "after Fire Bolt"; e: the rule's bearer (its Feature, Talent or Effect). */
 export async function holdRule(rule, fx, to, origin, { times = 1, opts = {}, msg = null, why = "", e = null, value } = {}) {
   const src = String(e?.name ?? ""), lead = `${src && src !== fx.name ? `<b>${esc(src)}</b>` : ""}${why ? ` (${esc(why)})` : ""}`.trim();
-  await post(msg, [{ id: uid(), k: "rule", rule: plain(rule), u: fx.uuid, t: [to.uuid], origin: plain(origin), times, opts: plain(opts) ?? {}, name: `${fx.name}${value ? ` ${value}` : ""}`, to: to.name }], lead ? `${lead}:` : "", to);
+  await post(msg, [{ id: uid(), k: "rule", rule: plain(rule), u: fx.uuid, t: [to.uuid], origin: plain(origin), times, opts: plain(opts) ?? {}, name: `${fx.name}${value ? ` ${value}` : ""}`, to: who(to) }], lead ? `${lead}:` : "", to);
+}
+/** Pure: a turn's part held: its creature and what it does. */
+export const turnJob = (what, actor, name, o = {}) => ({ id: uid(), k: "turn", what, t: [actor.uuid], name, to: who(actor), ...o });
+/** Pure: an Effect (or a Zone) whose time is up. x: effects.mjs pendingSteps. */
+export const endJob = x => ({ id: uid(), k: "end", u: x.doc.uuid, t: x.doc.parent?.documentName === "Actor" ? [x.doc.parent.uuid] : [], name: `${x.name} ends`, to: x.doc.parent?.documentName === "Actor" ? who(x.doc.parent) : bare(x.on) });
+/** What a turn's end holds, on its End of Turn card. */
+export const postHeld = (card, jobs) => post(card, jobs);
+/** The heals and the Guard of the areas it starts its turn in. */
+export async function holdHeals(c) {
+  const names = (await import("./areafx.mjs")).healsAtStart(c?.token);
+  if (names.length) await post(null, [turnJob("heal", c.actor, names.join(", "), { c: c.uuid })], "Turn start:", c.actor, { gm: !!c.token.hidden });
+}
+/** A new round's Escalation. */
+export const holdRound = combat => post(null, [{ id: uid(), k: "round", combat: combat.uuid ?? combat.id, name: "Escalation +1" }], `<b>Round ${combat.round}</b>:`);
+/** What Zones and Auras would give the creatures that entered: [{ source, hidden, job: createEffect's arguments }]; a line for each area, a hidden creature's to the GM alone. */
+export async function holdAreas(list) {
+  const by = new Map();
+  for (const x of list) { const k = `${x.hidden ? 1 : 0}|${x.source}`; by.set(k, [...(by.get(k) ?? []), x]); }
+  for (const l of by.values()) await post(null, l.map(({ job: [actor, item, origin, over, extra] }) => ({ id: uid(), k: "create", u: item.uuid, t: [actor.uuid], origin: plain(origin), over: plain(over), extra: plain(extra), name: item.name, to: who(actor) })), l[0].source && l.some(x => x.job[1].name !== l[0].source) ? `<b>${esc(l[0].source)}</b>:` : "", null, { gm: l[0].hidden });
 }
 /** Pure: what a chip gives, in words ("Pressed 2"). */
 export const chipName = (kind, cfg, label = "") => label || (kind === "Condition" ? `${cap(cfg.cond)}${cfg.value ? ` ${cfg.value}` : ""}` : kind === "Boon" ? "Boon" : "Effect");
@@ -91,7 +116,19 @@ async function giveNow(msg, j, id) {
   const from = await actorAt(j.k === "chip" ? j.ctx.actor : j.origin?.actorUuid), on = await actorAt((j.t ?? j.ctx?.targets?.map(t => t.uuid) ?? [])[0]);
   if (!game.user.isGM && !(j.k === "fx" || j.k === "chip" ? from?.isOwner || on?.isOwner : on?.isOwner)) { ui.notifications.warn(`Only the GM or ${(from ?? on)?.name ?? "its creature"}'s owner can apply it.`); return false; }
   const E = await import("./effects.mjs");
-  if (j.k === "fx") {
+  if (j.k === "round") {
+    if (!game.user.isActiveGM) { ui.notifications.warn("Only the GM can raise it."); return false; }
+    const id = String(j.combat).split(".").pop(), cb = game.combat?.id === id ? game.combat : game.combats?.get?.(id);
+    if (cb) await (await import("./escalation.mjs")).raiseForRound(cb);
+  } else if (j.k === "end") {
+    let d = null; try { d = await fromUuid(j.u); } catch (e) { d = null; }
+    if (d && !E.gone(d)) await d.delete();   // removed by hand already: only the check is left
+  } else if (j.k === "turn") {
+    if (!on) return false;
+    if (j.what === "check") await (await import("./down.mjs")).endOfTurn(on, { force: true });
+    else if (j.what === "heal") await (await import("./areafx.mjs")).healAtTurnStart(await fromUuid(j.c));
+    else await (await import("./conditions.mjs")).bleedAtTurnEnd(on, { onlyHalf: j.what === "bleedHalf" });
+  } else if (j.k === "fx") {
     await E.applyEffects([j.u], j.t, j.origin, j.over);
     if (j.grant && from) { try { await (await import("./freeuse.mjs")).attachGrantCard(msg, from, [j.u]); } catch (e) { console.warn("twod12 | granted uses", e); } }
   } else if (j.k === "chip") {

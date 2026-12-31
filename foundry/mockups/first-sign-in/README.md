@@ -40,4 +40,4 @@ The system's own modules and stylesheets draw the chat cards, Combat Strip, HUD 
 
 ## Left
 
-- Four switches: Boons and Banes, Turn start and end, Escalation, Auras and Zones. Their loops are in `media/`.
+- Nothing: all twelve switches are built (v0.1.54). Off, a turn's end, a new round and a creature entering an area each write a line to click, filmed so.
