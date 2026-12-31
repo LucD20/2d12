@@ -10,7 +10,7 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 
 - [x] **(v0.1.53: `load.mjs`, `cards.py`, `content.mjs`; t802)** The old cards are text in `archive/old-cards/`; the tests use made-up cards (`tools/tests/_made-up.mjs`); the old SIM is archived.
 - [x] **(v0.1.53: the filter left `content.mjs`)** The 13 Combat Talents of v0.1.31 weren't in the compendium.
-- [ ] **(Lucas decides)** The class window's Talent slot offers only Skill Talents (`config.mjs` `talentsSetAside`, `classwindow.mjs`): the Combat Talents are in the compendium, but level 2 doesn't offer them. They can be dragged onto the sheet.
+- [x] **(v0.1.57; Lucas, 2026-12-31: "Yes, offer them"; n1053)** The class window's Talent slot offered only Skill Talents (`config.mjs` `talentsSetAside`, `classwindow.mjs`): the Combat Talents are in the compendium, but level 2 doesn't offer them. They can be dragged onto the sheet.
 
 ## FIRST SIGN IN (2026-12-31, `mockups/first-sign-in/`)
 
@@ -37,7 +37,7 @@ The book is done (`book/rules-backlog.md`, LEVEL 2). The source list: `book/leve
 - [x] **(v0.1.31)** **The 22 new spells and the 13 combat Talents.**
 - [x] **(v0.1.31)** **Level 2 of each class:** the seven hooks (Unchecked Power, Coven's Due, Gates Thrown Wide and Battle Rhythm by themselves since v0.1.35), Cutting Feint, Iron Grit, the third Fundamental, the 14 Out-of-Combat Spells as Features to read.
 - [x] **(v0.1.31)** **Kaela:** a second one, "Kaela (level 1, Backdraft)", knows Backdraft in Burning Ground's place.
-- [ ] **A pregenerated PC at level 2** for each class: none yet.
+- [x] **(v0.1.57: `level2` in `content.mjs pc()`; n1053)** **A pregenerated PC at level 2** for each class: the nine named level 1 PCs, one level up.
 
 ### The extensions to go through with Lucas, one at a time (the Effects gate, step 3)
 
@@ -412,6 +412,7 @@ A new one goes in t637's `KNOWN`, red on purpose, until its fix takes its line o
 - [x] **(v0.0.934: built, mockup B)** **Classic for the effects on the map (Lucas, 2026-12-23: "Yes and the dice calculation as well, the one that piles up", "the window that appears when something triggers and happens"):** the slash and numbers on tokens (`impactfx.mjs`, `floattext.mjs`), the roll and damage tally (`rollanim.mjs`), the trigger callouts (`triggerfx.mjs`). Research: `book/research/old-game-hit-animations.md`. Mockup: `foundry/mockups/classic-fx/`.
 - [x] **(v0.0.934: both fixed)** **Found while drawing (2026-12-23):** in Modern light, the damage tally's Slash number is pale grey on cream (`rollanim.mjs` uses the dark theme's `subtypeColors`; `subtypeInk` is the light one). And the Critical hit on a token never plays: nothing sets `crit` on a floating number (`floattext.mjs`).
 - [x] **(v0.0.935: the GM's setting "Roll sounds", steel by default)** **Guitar riffs on the roll tally (Lucas, 2026-12-23: "Build Heroes Grit. It shouldnt replace old sounds, it should be an option for GMs to pick"):** `module/riffs.mjs`; Grit for heroes, Enemies for hostile and neutral NPCs. The page he chose from: `foundry/mockups/tally-riffs/`. Not tried in Foundry.
+- [x] **(v0.1.56: `riffs.mjs`, `firstsignin.mjs`)** **Classic sounds for the roll tally (Lucas, 2026-12-31: "Add the three first ones, all of them are good, but armory becomes classic, the other two keep their names as extra options"; "an option you can choose which is for players and which is for enemies"; "also added to the first sign in screen"):** two settings, Players' roll sounds and Enemies' roll sounds. Round 2 of the mockup (Loot, Melee, Forge) stays there, not built. Not tried in Foundry.
 - [ ] **Classic on the small windows left (v0.0.930):** the Heal window's inside, the Refresh menu, an applied Effect's sheet, the Initiative popover, the Damage used window, the new-character, reset and export-chat dialogs, the HP tip, the Test checklist's bar. Not drawn yet. Both looks: Start of the Encounter cuts a long Action name on the row in use.
 - [x] **(v0.0.930)** **Classic on the windows still in Modern's look (Lucas, 2026-12-23: "Fix and mock up rest"):** character creation, both Initiative windows, Encounter Log, Damage Report, World Clock, Cover and Area height, the builders, the Action card, the resolved Reactions card, the Save and Damage chat cards. Mockup first: `foundry/mockups/classic-last/`; nothing is applied until Lucas approves.
 

@@ -9,6 +9,12 @@ real Foundry (a size, a drag, a sound, a second screen): `live-tests/` does it t
 
 ## Tested by code
 
+### n1053-level-two · v0.1.57 · Level 2's Talent slots, and the level 2 PCs
+Do: Take each level 1 PC to level 2 in the class window, with the choices of their level 2 copy.
+Expect: The Combat Talent slot lists the Combat Talents, the Skill Talent slot the Skill Talents they don't have. The result is the ready-made level 2 PC, item for item, with every slot filled.
+Do: Open each level 2 PC's sheet, then use Footwork Lure (Tobin) and Reach Spell (Kaela).
+Expect: The new Action is on the sheet. Each use posts its card and costs 1 AP.
+
 ### n1052-one-next-roll · v0.1.55 · Boons on one next roll, and Mirror Flicker's Banes
 Do: Use Feint, Boss Punch and Needling Word on an orc, then attack another creature, then the orc.
 Expect: 1 or 2 Boons by Tier, on the attack against the orc only, spent by it. Two Feints: the higher counts. Unused, they end with the turn.
@@ -1615,8 +1621,8 @@ Expect: A window lists the ally, who "acts now", and each empty place with who a
 Do: Pick an empty place.
 Expect: The next creature in the order acts now. The first one has 1 AP less, is Frozen, and takes its turn at the new place in this round, once.
 
-### n935-guitar · v0.0.959 · Guitar on the rolls
-Setup: As the GM, with a second client open: on both, 2d12 Settings, Me, Sound, set Roll sounds to Guitar and save. Turn on the roll animation.
+### n935-guitar · v0.1.56 · Recorded sounds on the rolls
+Setup: As the GM, with a second client open: on both, 2d12 Settings, Me, Sound, set Players' roll sounds and Enemies' roll sounds to Guitar and save. Turn on the roll animation.
 Do: Attack an **Orc Warrior** with **Aveline (level 1)** a few times and roll the damage.
 Expect: Both clients hear a guitar note on each number and a riff on the result. The tally stays until the riff fades, and the riff isn't cut off.
 Do: Have the orc attack her.
@@ -1625,8 +1631,10 @@ Do: Turn the roll animation off and attack again.
 Expect: Only the result plays, after the 3D dice stop.
 Do: On the second client, turn off Hit and collision sounds, then attack again.
 Expect: The second client is silent.
-Do: On the GM's client only, set Roll sounds back to Steel and leather. Turn the second client's Hit and collision sounds on again, then attack.
+Do: On the GM's client only, set Players' roll sounds back to Steel and leather. Turn the second client's Hit and collision sounds on again, then attack.
 Expect: The GM hears the old sounds and the second client the guitar.
+Do: On the GM's client, set Players' roll sounds to Arcade and Enemies' roll sounds to Town drums. Attack, then have the orc attack.
+Expect: The GM hears Arcade for Aveline and Town drums for the orc.
 
 ### n916-typed-card · v0.0.917 · A typed message with buttons is a card
 Setup: As the GM, with **Aveline (level 1)**, **Orc Warrior** and **Goblin Sneak** on the map, and a player connected if you can.

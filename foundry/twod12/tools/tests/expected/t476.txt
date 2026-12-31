@@ -16,6 +16,15 @@ pregen: Durnik Hearthguard (level 1) | weapon: Round Shield | armor: Milanese Ha
 pregen: Thaugrim (level 1) | weapon: Mattock "Matilda" | armor: Field Harness | reaction: none
 pregen: Tirza (level 1) | weapon: undefined | armor: Buff Coat | reaction: none
 pregen: Ragde (level 1) | weapon: undefined | armor: Gambeson | reaction: none
+pregen: Aveline (level 2) | weapon: Longsword | armor: Field Harness | reaction: none
+pregen: Durgan (level 2) | weapon: Arming Sword | armor: Almain Rivet | reaction: none
+pregen: Sylwen (level 2) | weapon: Recurve Bow | armor: Buff Coat | reaction: none
+pregen: Kaela (level 2) | weapon: Dirk | armor: Buff Coat | reaction: none
+pregen: Tobin (level 2) | weapon: Dirk | armor: Almain Rivet | reaction: none
+pregen: Durnik Hearthguard (level 2) | weapon: Round Shield | armor: Milanese Harness | reaction: none
+pregen: Thaugrim (level 2) | weapon: Mattock "Matilda" | armor: Field Harness | reaction: none
+pregen: Tirza (level 2) | weapon: undefined | armor: Buff Coat | reaction: none
+pregen: Ragde (level 2) | weapon: undefined | armor: Gambeson | reaction: none
 shields: Buckler shieldValue: 1 | Round Shield shieldValue: 1
 shield techniques: Boss Punch noOffhandBane: true | Shield Wall trigger: {"moment":"actionUse","when":["action:trait:strike","target:ally","self:effect:raised-shield"]}
 Raise Shield basic: true Raise Shield | parsed shield: 1 | subtypes: Pi/Sl

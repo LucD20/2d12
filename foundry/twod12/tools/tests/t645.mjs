@@ -47,6 +47,6 @@ console.log("the window stays", SP.STAY, "ms");
 
 // 3. Sound
 const of = k => SETTINGS_GROUPS.filter(g => g.keys.includes(k)).map(g => `${g.who}: ${g.label}`);
-assert.deepEqual([of("rollSounds"), of("combatSfx")], [["client: Sound"], ["client: Sound"]]);
+assert.deepEqual([of("heroSounds"), of("enemySounds"), of("combatSfx")], [["client: Sound"], ["client: Sound"], ["client: Sound"]]);
 console.log("ok");
 process.exit(0);

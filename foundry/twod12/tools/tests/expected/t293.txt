@@ -21,6 +21,15 @@ one Ricochet: true
   Thaugrim (level 1)                               - | - | as planned: true
   Tirza (level 1)                                  - | - | as planned: true
   Ragde (level 1)                                  - | - | as planned: true
+  Aveline (level 2)                                Storm Domain | Tempest Strike | as planned: true
+  Durgan (level 2)                                 Hearth Domain | Hearthward | as planned: true
+  Sylwen (level 2)                                 Ricochet | Ricochet | as planned: true
+  Kaela (level 2)                                  Reach Spell | Reach Spell | as planned: true
+  Tobin (level 2)                                  Footwork Lure | Footwork Lure | as planned: true
+  Durnik Hearthguard (level 2)                     Interpose | Interpose | as planned: true
+  Thaugrim (level 2)                               Cleave Through | Cleave Through | as planned: true
+  Tirza (level 2)                                  Veiled Cast | Veiled Cast | as planned: true
+  Ragde (level 2)                                  Weapon Infusion | Weapon Infusion | as planned: true
 --- Take Aim
 self, EoT: true endOfTurn | ends on leaving the square: true | rules: rolls 1b [action:trait:ranged,action:trait:strike]; rolls ignores [action:trait:ranged,action:trait:strike]
 its Ends read: Lasts until the end of their turn, or until they leave their square.

@@ -43,7 +43,7 @@ A new, renamed or deleted file: `node tools/maps.mjs` adds or drops its line (a 
 - `critical.mjs`: what a Critical does: the card's Critical row, its damage and conditions
 - `rollanim.mjs`: the roll and damage animation on the screen
 - `rollaudio.mjs`: the roll's sounds made in code
-- `riffs.mjs`: the recorded guitar sounds, and which set each player hears
+- `riffs.mjs`: the recorded roll sounds (Guitar, Classic, Town drums, Arcade), one set for the players' rolls and one for the enemies'
 - `leadcheck.mjs`: the Lead Check and Group Check prompt for the GM
 
 ## Actions: using one, its cost, its choices

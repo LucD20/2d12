@@ -683,7 +683,7 @@ export function registerParty1Classes({ add, sec, OOC, U }) {
           sec("wm1core", "Features", "items", { mode: "granted", items: U(["Follow-Through", "Weaponmaster's Basic Attack"]) }),
           sec("wm1train", "Weapon Training", "items", { items: U(["Master of One", "Jack of Trades"]), quick: U(["Master of One"]) }),
           sec("wm1fund", "Fundamentals", "items", { pick: 2, items: U(["Through the Press", "Brutish Grip", "Press the Advantage", "Second Wind", "Cutting Feint", "Iron Grit"]), quick: U(["Through the Press", "Brutish Grip"]) }),
-          sec("wm1skill", "Skill Talent", "talent")
+          sec("wm1skill", "Skill Talent", "talent", { category: "skill" })
         ]
       },
       { sections: [sec("wm2core", "Features", "items", { mode: "granted", items: U(["Battle Rhythm"]) }), sec("wm2talent", "Combat Talent", "talent", { category: "combat" }), sec("wm2fund", "Fundamental", "items", { items: U(["Through the Press", "Brutish Grip", "Press the Advantage", "Second Wind", "Cutting Feint", "Iron Grit"]) })] }, { sections: [] }, { sections: [] }
@@ -705,7 +705,7 @@ export function registerParty1Classes({ add, sec, OOC, U }) {
           sec("wit1attr", "Attribute increases", "attr", { pairs: [["mind", ""], ["body", "instinct"]] }),
           sec("wit1core", "Features", "items", { mode: "granted", items: U(["Hexing Stare", "Lay a Hex", "Hold the Hex", "Feed on Misery"]) }),
           sec("wit1spells", "Spells", "magic", { pick: 3, quick: U(["Crooked Step", "Borrowed Pace", "Frays of Sleep"]) }),
-          sec("wit1skill", "Skill Talent", "talent")
+          sec("wit1skill", "Skill Talent", "talent", { category: "skill" })
         ]
       },
       { sections: [sec("wit2core", "Features", "items", { mode: "granted", items: U(["Coven's Due"]) }), sec("wit2talent", "Combat Talent", "talent", { category: "combat" }), sec("wit2ooc", "Out-of-Combat Spell", "items", { items: OOC })] }, { sections: [] }, { sections: [] }
@@ -733,7 +733,7 @@ export function registerParty1Classes({ add, sec, OOC, U }) {
               { id: "single", name: "Single Gate", groups: 1, pick: 1, text: "one Gate, and with it 1 more starting Surge, 1 Affinity higher in that Path for Overcast once it is 2 or higher, and 2 uses an encounter of its Encounter Action." }],
             groups: [{ id: "earth", name: "Earth", grants: U(["Elemental Blast (Earth)", "Living Stone"]), byMode: { single: U(["Single Gate (Earth)"]) }, items: U(["Fault Line", "Stonebind Grit"]) }, { id: "fire", name: "Fire", grants: U(["Elemental Blast (Fire)", "Heat Haze"]), byMode: { single: U(["Single Gate (Fire)"]) }, items: U(["Heat Shimmer"]) }],
             quick: U(["Fault Line", "Heat Shimmer"]) }),
-          sec("kin1skill", "Skill Talent", "talent")
+          sec("kin1skill", "Skill Talent", "talent", { category: "skill" })
         ]
       },
       { sections: [sec("kin2core", "Features", "items", { mode: "granted", items: U(["Gates Thrown Wide"]) }), sec("kin2talent", "Combat Talent", "talent", { category: "combat" }), sec("kin2ooc", "Out-of-Combat Spell", "items", { items: OOC })] }, { sections: [] }, { sections: [] }
@@ -751,6 +751,7 @@ export function registerParty1Pcs({ pc }) {
     img: "systems/twod12/art/pcs/durnik.webp", ring: true, folk: "Dwarf", folkFeature: "Rooted Line",
     skills: { medicine: 2, religion: 1 }, knowledge: ["Oaths and wards", "Dwarven clans"],
     skillTalent: "Sworn Before the Gods", cls: "Paladin", attrs: ["body", "mind"], lead: "power", health: "vigor",
+    level2: { pal2talent: "Interpose", pal2skill: "Strong Back" },
     picks: { 1: { pal1hall: "Lay On Hands", pal1react: "Shield of Faith" } },
     weapon: "Round Shield", armor: "Milanese Harness"
   });
@@ -761,6 +762,7 @@ export function registerParty1Pcs({ pc }) {
     img: "systems/twod12/art/pcs/thaugrim.webp", folk: "Dwarf", folkFeature: "Stone Blood",
     skills: { athletics: 2, craft: 1 }, knowledge: ["Mining and stonework", "Weaponcraft"],
     skillTalent: "Strong Back", cls: "Weaponmaster", attrs: ["body", "instinct"], lead: "weapon", health: "vigor",
+    level2: { wm2talent: "Cleave Through", wm2fund: "Iron Grit" },
     picks: { 1: { wm1train: "Master of One", wm1fund: ["Through the Press", "Brutish Grip"] } },
     weapon: "Mattock", weaponMastery: 10, start: "Master of One", weaponName: 'Mattock "Matilda"', armor: "Field Harness"
   });
@@ -771,6 +773,7 @@ export function registerParty1Pcs({ pc }) {
     img: "systems/twod12/art/pcs/tirza.webp", ring: true, folk: "Human", folkFeature: "Quick Study",
     skills: { arcana: 2, insight: 1 }, knowledge: ["Curses and hexes", "Old folklore"],
     chosen: ["mind", "appeal"], cls: "Witch", attrs: ["mind", "instinct"], lead: "power", health: "resolve", defense: ["wd"],
+    level2: { wit2talent: "Veiled Cast", wit2ooc: "Waymark" },
     picks: { 1: { wit1spells: ["Crooked Step", "Borrowed Pace", "Frays of Sleep"] } },
     weapon: "", armor: "Buff Coat",
     magic: { paths: { astral: 1 }, schools: { thaumaturgy: 1, enchantment: 1 } }
@@ -782,6 +785,7 @@ export function registerParty1Pcs({ pc }) {
     img: "systems/twod12/art/pcs/ragde.webp", ring: true, folk: "Human", folkFeature: "Push Through",
     skills: { athletics: 2, survival: 1 }, knowledge: ["Elemental planes", "Volcanic stone"],
     skillTalent: "Strong Back", chosen: ["body", "instinct"], cls: "Kineticist", attrs: ["body", "mind"], lead: "power", health: "vigor",
+    level2: { kin2talent: "Weapon Infusion", kin2ooc: "Lodestone Anchor" },
     picks: { 1: { kin1gates: { mode: "dual", groups: ["earth", "fire"], items: ["Fault Line", "Heat Shimmer"] } } },
     weapon: "", armor: "Gambeson",
     magic: { paths: { earth: 1, fire: 1 }, schools: {} }

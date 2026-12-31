@@ -10,7 +10,7 @@ import { bench, check, note, needsEyes, done, F } from "./_x-d.mjs";
 const T = await bench(), K = T.K, RB = "Raven's Beak";
 const owners = K.actorNames().map(n => K.actor(n)).filter(a => K.own(a, RB, "action")).map(a => a.name);
 note("Wrong from the start (v0.0.880): Aveline (level 1) holds a Longsword; the Mattock and its Raven's Beak are Thaugrim (level 1)'s.");
-check("(who has Raven's Beak today: Thaugrim)", owners.join() === "Thaugrim (level 1)", owners);
+check("(who has Raven's Beak today: Thaugrim)", owners.join() === "Thaugrim (level 1),Thaugrim (level 2)", owners);
 const beak = async prone => {
   const th = K.actor("Thaugrim (level 1)"), orc = K.actor("Orc Warrior"); await T.fight([th, 2, 2], [orc, 3, 2]); if (prone) await K.give(orc, "Prone"); T.aim(th, orc);
   let warns = []; const r = await T.use(th, RB, async w => { warns = [...w.element.querySelectorAll(".rd-warn")].map(x => x.textContent.trim()); await T.roll(w, 2); });

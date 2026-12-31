@@ -1,14 +1,23 @@
 pcs | Aveline (level 1): systems/twod12/art/pcs/aveline.png
+pcs | Aveline (level 2): systems/twod12/art/pcs/aveline.png
 pcs | Durgan (level 1): systems/twod12/art/pcs/durgan.png
+pcs | Durgan (level 2): systems/twod12/art/pcs/durgan.png
 pcs | Durnik Hearthguard (level 1): systems/twod12/art/pcs/durnik.webp | ring subject
+pcs | Durnik Hearthguard (level 2): systems/twod12/art/pcs/durnik.webp | ring subject
 pcs | Kaela (level 1, Backdraft): systems/twod12/art/pcs/kaela.webp
 pcs | Kaela (level 1): systems/twod12/art/pcs/kaela.webp
+pcs | Kaela (level 2): systems/twod12/art/pcs/kaela.webp
 pcs | Ragde (level 1): systems/twod12/art/pcs/ragde.webp | ring subject
+pcs | Ragde (level 2): systems/twod12/art/pcs/ragde.webp | ring subject
 pcs | Sylwen (level 1): systems/twod12/art/pcs/sylwen.webp
+pcs | Sylwen (level 2): systems/twod12/art/pcs/sylwen.webp
 pcs | Thaugrim (level 1): systems/twod12/art/pcs/thaugrim.webp
+pcs | Thaugrim (level 2): systems/twod12/art/pcs/thaugrim.webp
 pcs | Tirza (level 1): systems/twod12/art/pcs/tirza.webp | ring subject
+pcs | Tirza (level 2): systems/twod12/art/pcs/tirza.webp | ring subject
 pcs | Tobin (level 1, Cheap Distraction): systems/twod12/art/pcs/tobin.png
 pcs | Tobin (level 1): systems/twod12/art/pcs/tobin.png
+pcs | Tobin (level 2): systems/twod12/art/pcs/tobin.png
 npcs | Ash Acolyte: systems/twod12/art/npcs/ash-acolyte.png
 npcs | Ash Priest: systems/twod12/art/npcs/ash-priest.png
 npcs | Ash Templar: systems/twod12/art/npcs/ash-templar.png

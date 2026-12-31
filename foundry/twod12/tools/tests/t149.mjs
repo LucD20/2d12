@@ -8,7 +8,7 @@ const L = await import(ROOTURL + "module/classlevels.mjs");
 const C = await import(ROOTURL + "tools/tests/_made-up.mjs");
 const PACK = { feature: "features", talent: "features", action: "actions" };
 const byUuid = new Map([...C.docs, ...C.MADE_UP_PICKS].filter(d => PACK[d.type]).map(d => [C.uuidOf(PACK[d.type], d.name), d]));
-const info = u => { const d = byUuid.get(u); return d ? { uuid: u, name: d.name, type: d.type, frequency: d.system.frequency ?? "", escalation: d.system.escalation ?? 0, category: d.system.category ?? "" } : null; };
+const info = u => { const d = byUuid.get(u); return d ? { uuid: u, name: d.name, type: d.type, frequency: d.system.frequency ?? "", escalation: d.system.escalation ?? 0, category: d.system.category ?? "", group: d.type === "talent" ? d.system.group ?? "" : "" } : null; };
 const U = n => [...byUuid].find(([, d]) => d.name === n && PACK[d.type])?.[0];
 const N = u => info(u)?.name ?? u;
 // v0.0.936: the levels above 1 are switched off: levels 2 to 4 are the fixture's (class-levels-fixture.json)

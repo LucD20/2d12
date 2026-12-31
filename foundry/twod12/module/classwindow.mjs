@@ -26,20 +26,17 @@ export function itemInfo(doc) {
     meta = [aps.length ? costWords(aps.map(a => `${a}${costsR(s) ? "R" : " AP"}`)) : "", TWOD12.frequencies[frequency] && frequency ? TWOD12.frequencies[frequency] : "", esc1 ? `Esc ${esc1}` : ""].filter(Boolean).join(" · ");
   } else if (doc.type === "talent") meta = [categoryText({ group: s.group, category: s.category }) || "Talent", prereqLine(s) ? `Requires ${prereqLine(s)}` : ""].filter(Boolean).join(" · ");   // v0.0.186: "Combat Talent · Requires Brawler"
   else meta = (s.rules ?? []).length || /escalation/i.test(s.category ?? "") ? "Passive" : "Feature";
-  return { uuid: doc.uuid, name: doc.name, type: doc.type, img: doc.img, frequency, escalation: esc1, category: s.category ?? "", level: Number(s.level) || 0, meta };
+  return { uuid: doc.uuid, name: doc.name, type: doc.type, img: doc.img, frequency, escalation: esc1, category: s.category ?? "", group: doc.type === "talent" ? (s.group ?? "") : "", level: Number(s.level) || 0, meta };
 }
 
 const load = async u => { try { return await fromUuid(u); } catch (e) { return null; } };
 
 /** Every Talent the character could take at this level: the Talent items and the Actions that are Talents (world and system compendiums). */
 export async function talentPool(level) {
-  const onlySkill = !!TWOD12.talentsSetAside;   // v0.0.701: Combat Talents are set aside, but Skill Talents remain pickable at Level 1/3 and Rest swaps
   const out = new Map();
   const ok = d => {
     const isTalent = d.type === "talent" || (d.type === "action" && /^talent/i.test(String(d.system?.category ?? "")));
-    if (!isTalent || (Number(d.system?.level) || 0) > level) return false;
-    if (onlySkill) return d.type === "talent" && (String(d.system?.group ?? "").toLowerCase() === "skill" || /skill/i.test(String(d.system?.category ?? "")));
-    return true;
+    return isTalent && (Number(d.system?.level) || 0) <= level;
   };
   for (const i of game.items ?? []) if (ok(i)) out.set(i.uuid, i);
   for (const pack of game.packs ?? []) {
