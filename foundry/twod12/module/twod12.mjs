@@ -94,7 +94,7 @@ import { bindInitCard } from "./initcard.mjs";
 import { registerRefresh, refreshFromCompendium, askRefresh } from "./refresh.mjs";
 import { GROUPS } from "./config.mjs";
 import { registerDragCopy } from "./drag.mjs";
-import { registerTheme, LOOKS, applyLook, lookChanged } from "./theme.mjs";
+import { registerTheme, LOOKS, applyLook, lookChanged, applyCoreUi, coreUiChanged } from "./theme.mjs";
 import "./artcard.mjs";   // v0.0.942 (Lucas, n866): loaded with the system, so the first click's place is known (it was loaded by that click, and the card opened at the top right)
 import { frameMessage } from "./chatframe.mjs";
 import * as HUD from "./hud.mjs";
@@ -214,6 +214,7 @@ Hooks.once("init", () => {
     settingsWindow: () => openSettingsWindow(),   // v0.0.801: the 2d12 Settings window
     dockInfo: () => import("./turndock.mjs").then(m => m.dockInfo()),   // v0.0.363: where the Turn Breakdown and its button went
     rulerTrace: () => import("./rulertrace.mjs").then(m => m.rulerTrace()),   // v0.1.6: what each square of a drag was priced, and why
+    coreUi: () => import("./coreui.mjs").then(m => m.coreUiInfo()),   // v0.1.58: which of Foundry's names styles/core.css uses this Foundry has
     themeInfo: () => import("./theme.mjs").then(m => m.themeInfo()),   // v0.0.597: which color scheme each surface follows
     perfInfo: () => import("./perf.mjs").then(m => m.perfInfo()),   // v0.0.894 (Lucas, Fight 2's notes): what keeps running when the table slows down
     catalog,
@@ -283,8 +284,10 @@ Hooks.once("init", () => {
   // v0.0.293 (Lucas): the roll dialog's average damage and chance of each Tier, under each Tier
   game.settings.register("twod12", "rollDialogStats", { name: "Averages and Tier odds in the roll window", hint: "While enemy Defenses are hidden, players see only the averages.", scope: "world", config: true, type: String, choices: { all: "Everyone", gm: "GM only", none: "Hidden" }, default: "all" });
   game.settings.register("twod12", "hideTargetDetails", { name: "Hide targets' damage details from players", hint: "Hides Weak, Resist, Immune, Guard and damage taken on players' damage cards. Bloodied and Strained stay visible.", scope: "world", config: true, type: Boolean, default: false });
-  game.settings.register("twod12", "look", { name: "Look", hint: "Classic: painted icons, leather and bronze on the sheets, the HUD and the chat cards.", scope: "client", config: true, type: String, choices: LOOKS, default: "modern", onChange: v => lookChanged(v) });   // v0.0.926
+  game.settings.register("twod12", "look", { name: "Look", hint: "Classic: painted icons, leather and bronze on the sheets, the HUD, the chat cards and Foundry's interface.", scope: "client", config: true, type: String, choices: LOOKS, default: "modern", onChange: v => lookChanged(v) });   // v0.0.926
   applyLook();
+  game.settings.register("twod12", "styleFoundry", { name: "Style Foundry's interface", hint: "The sidebar, the hotbar, the chat and Foundry's windows take the look each player picked. Switch it off if a module's theme clashes with it.", scope: "world", config: true, type: Boolean, default: true, onChange: v => coreUiChanged(v) });   // v0.1.58
+  applyCoreUi();
   game.settings.register("twod12", "typeThemePicks", { scope: "client", config: false, type: Object, default: {} });   // v0.0.946: the theme of a type, chosen in a 2d12 world (theme.mjs watchSheetConfig)
   // v0.0.941 (the order as a HUD tab; Lucas, 2026-12-23: "it keeps the top part free for people who prefer this way")
   game.settings.register("twod12", "turnOrder", { name: "Turn order", hint: "At the top of the screen: the Combat Strip. In the HUD: an Order tab beside Situational and Target; the top of the screen stays free.", scope: "client", config: true, type: String, choices: { strip: "At the top of the screen", tab: "In the HUD" }, default: "strip", onChange: () => { renderCarousel(); HUD.renderHud?.(); } });

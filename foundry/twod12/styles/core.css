@@ -1,0 +1,119 @@
+/* ============================================================================
+   FOUNDRY'S OWN INTERFACE in the system's look (v0.1.58; Lucas's pick, foundry/mockups/core-theme; the variable names: its build-plan.md 3.3).
+   The SOLE OWNER of everything on screen that Foundry draws: the scene controls, the scenes, the players, the hotbar, the sidebar, the chat's
+   plain messages, and Foundry's windows, menus and forms. Rules (t803):
+   - Colors, fonts, corners and shadows only: never a size, a place or a border's width. Foundry's layout stays Foundry's.
+   - Every value is a --ui-* token, so dark, light and both looks come from tokens.css. Classic's paint: look-classic.css section 37.
+   - It is the FIRST stylesheet of system.json: a system's sheets all beat Foundry's own (cascade layers), and ours beat this one.
+   - The scope ends at the edge of every 2d12 window, card and bar: nothing here reaches inside them.
+   - Off: the world setting "Style Foundry's interface" (theme.mjs applyCoreUi takes the class twod12-core from <html>).
+   - A name Foundry renames leaves that part plain. game.twod12.coreUi() lists the names this Foundry doesn't have.
+   ============================================================================ */
+@scope (html.twod12-core) to (.twod12, .twod12-actor, .twod12-styled, .placeable-hud, [id^="twod12-"], [class*="twod12-"]:not(html, body, .application, .window-content, .chat-message, button, a, i)) {
+
+/* ---------------------------------------------------------------- 1. The variables Foundry reads everywhere. On every themed element, not on <html>
+   alone: a var() is worked out where it is written, so a light window on a dark table needs its own copy */
+:where(:scope, body, .theme-dark, .theme-light) {
+  --font-sans: var(--ui-font-body); --font-body: var(--ui-font-body); --font-primary: var(--ui-font-body);
+  --font-serif: var(--ui-font-display); --font-h1: var(--ui-font-display); --font-h2: var(--ui-font-display);
+  --font-h3: var(--ui-font-body); --font-h4: var(--ui-font-body); --font-h5: var(--ui-font-body); --font-h6: var(--ui-font-body); --font-blockquote: var(--ui-font-body);
+  /* the accent: Foundry's oranges and wine. Its greys (--color-cool-*, --color-light-*, --color-dark-*) stay: they swap meaning with the scheme */
+  --color-warm-1: var(--ui-gold); --color-warm-2: var(--ui-rule-gold); --color-warm-3: var(--ui-border);
+  --color-text-accent: var(--ui-gold); --color-shadow-primary: var(--ui-rule-gold); --color-shadow-highlight: var(--ui-gold);
+  --color-text-emphatic: var(--ui-ink); --color-text-primary: var(--ui-ink); --color-text-secondary: var(--ui-mute); --color-text-subtle: var(--ui-faint);
+  --color-text-selection: var(--ui-ink); --color-text-selection-bg: var(--ui-band);
+  --color-scrollbar: var(--ui-border); --color-scrollbar-track: transparent;
+  --sidebar-background: color-mix(in srgb, var(--ui-bg) 90%, transparent); --sidebar-separator: 1px solid var(--ui-hairline);
+  --sidebar-entry-hover-bg: var(--ui-hover); --sidebar-folder-color: var(--ui-band);
+  --table-background-color: var(--ui-panel); --table-header-bg-color: var(--ui-band); --table-row-color-even: var(--ui-hover); --table-row-color-highlight: var(--ui-band);
+  --content-link-background: var(--ui-panel-2); --content-link-border-color: var(--ui-border); --content-link-icon-color: var(--ui-mute); --content-link-text-color: var(--ui-ink);
+}
+
+/* ---------------------------------------------------------------- 2. Controls: the scene controls, the sidebar's tabs, the chat's and the hotbar's buttons */
+.ui-control {
+  --control-bg-color: var(--ui-panel); --control-border-color: var(--ui-border); --control-icon-color: var(--ui-mute);
+  --control-hover-bg-color: var(--ui-panel); --control-hover-border-color: var(--ui-rule-gold); --control-hover-icon-color: var(--ui-ink);
+  --control-active-bg-color: var(--ui-band); --control-active-border-color: var(--ui-rule-gold); --control-active-icon-color: var(--ui-gold);
+  --control-button-border-color: var(--ui-rule-gold); --control-button-hover-bg-color: var(--ui-band); --control-button-hover-border-color: var(--ui-gold);
+  --toggle-bg-color: var(--ui-panel); --toggle-border-color: var(--ui-border); --toggle-active-bg-color: var(--ui-band); --toggle-active-border-color: var(--ui-rule-gold);
+  border-radius: var(--ui-radius-sm);
+}
+#scene-navigation .scene { color: var(--ui-mute); }
+#scene-navigation .scene:hover { color: var(--ui-ink); }
+#scene-navigation .scene:is(.active, .view) { background-color: var(--ui-band); border-color: var(--ui-rule-gold); color: var(--ui-ink); }
+#scene-navigation .scene-player { border-color: var(--ui-bg); }
+
+/* ---------------------------------------------------------------- 3. The players and the hotbar. A player's own color stays: it means the player */
+#players { --background-color: var(--ui-panel); --border-color: var(--ui-border); --text-color: var(--ui-ink); border-radius: var(--ui-radius-md); }
+#hotbar {
+  --slot-color: color-mix(in srgb, var(--ui-panel) 84%, transparent); --key-bg-color-empty: var(--ui-panel); --key-bg-color-full: var(--ui-panel);
+  --key-text-color: var(--ui-mute); --page-control-color: var(--ui-panel);
+}
+#hotbar .slot { border-color: var(--ui-border); border-radius: var(--ui-radius-sm); }
+#hotbar .slot:hover { border-color: var(--ui-rule-gold); }
+
+/* ---------------------------------------------------------------- 4. Buttons and fields, in the sidebar and in every Foundry window */
+button, a.button, kbd {
+  --button-background-color: var(--ui-btn-secondary-bg); --button-border-color: var(--ui-btn-secondary-border); --button-text-color: var(--ui-ink);
+  --button-hover-background-color: var(--ui-btn-secondary-hover); --button-hover-border-color: var(--ui-rule-gold); --button-hover-text-color: var(--ui-ink);
+  --button-focus-outline-color: var(--ui-rule-gold);
+  border-radius: var(--ui-radius-sm);
+}
+/* one filled button in a window: Save, or the answer a dialog offers first (each of a dialog's buttons is a submit) */
+:is(button, a.button).bright, .application:not(.dialog) .form-footer button[type="submit"], .dialog .form-footer button[autofocus] {
+  --button-background-color: var(--ui-btn-primary-bg); --button-border-color: transparent; --button-text-color: var(--ui-btn-primary-ink);
+  --button-hover-background-color: var(--ui-btn-primary-hover); --button-hover-border-color: var(--ui-rule-gold); --button-hover-text-color: var(--ui-btn-primary-ink);
+}
+input, select, textarea, code-mirror, label.icon {
+  --input-background-color: var(--ui-panel-2); --input-border-color: var(--ui-border); --input-text-color: var(--ui-ink);
+  --input-placeholder-color: var(--ui-faint); --input-focus-outline-color: var(--ui-rule-gold);
+}
+input, select, textarea { border-radius: var(--ui-radius-sm); }
+input:is([type="checkbox"], [type="radio"]) { --checkbox-checked-color: var(--ui-gold); --checkbox-background-color: var(--ui-panel-2); --checkbox-disabled-color: var(--ui-faint); }
+input[type="range"] { accent-color: var(--ui-rule-gold); }
+
+/* ---------------------------------------------------------------- 5. The sidebar: the lists, the chat */
+.directory .directory-item { border-color: var(--ui-hairline); }
+.combat-tracker { --entry-hover-bg: var(--ui-hover); --entry-active-bg: var(--ui-band); --active-input-bg-color: var(--ui-panel-2); }
+.combat-tracker .token-initiative { color: var(--ui-gold); }
+/* a message of Foundry's is the same kind of card as ours, not parchment. Ours (.tw-framed) draw their own */
+.chat-message:not(.tw-framed) {
+  --chat-message-background: var(--ui-panel); --chat-message-border-color: var(--ui-border);
+  --color-whisper-background: var(--ui-panel-2); --color-whisper-border: var(--ui-border); --color-emote-background: var(--ui-panel-2); --color-emote-border: var(--ui-border);
+  background: var(--ui-panel); color: var(--ui-ink); border-radius: var(--ui-radius-md);
+}
+.chat-message:not(.tw-framed):is(.whisper, .emote, .blind) { background: var(--ui-panel-2); }
+.chat-message:not(.tw-framed) .message-header { color: var(--ui-mute); }
+.chat-message:not(.tw-framed) .message-header .message-sender { color: var(--ui-ink); font-family: var(--ui-font-body); }
+.chat-message:not(.tw-framed) .message-header :is(.message-metadata, .whisper-to, .flavor-text) { color: var(--ui-mute); }
+.dice-roll :is(.dice-formula, .dice-total) { border-color: var(--ui-hairline); border-radius: var(--ui-radius-sm); box-shadow: none; }
+.dice-roll .dice-formula { background: var(--ui-panel-2); color: var(--ui-mute); }
+.dice-roll .dice-total { background: var(--ui-band); }
+.dice-roll .dice-total:not(.success, .failure, .critical, .fumble) { color: var(--ui-ink); }
+#chat-message { --text-color: var(--ui-ink); --placeholder-color: var(--ui-faint); --background-color: var(--ui-panel-2); --border-color: var(--ui-border); }
+
+/* ---------------------------------------------------------------- 6. Foundry's windows: the band and the bronze line of the system's own */
+.application {
+  --background: var(--ui-panel); --color-header-background: var(--ui-band); --color-border: var(--ui-border); --color-tabs-border: var(--ui-hairline);
+  --color-fieldset-border: var(--ui-hairline); --color-form-label: var(--ui-ink); --color-form-label-hover: var(--ui-ink); --color-form-hint: var(--ui-mute);
+  --color-form-hint-hover: var(--ui-ink); --color-select-option-bg: var(--ui-panel-2);
+  color: var(--ui-ink); border-radius: var(--ui-radius-lg);
+}
+.application > .window-header { background: var(--ui-band); color: var(--ui-ink); border-bottom-color: var(--ui-rule-gold); }
+.application > .window-header .window-title { color: var(--ui-ink); font-family: var(--ui-font-body); }
+.application > .window-header .window-icon { color: var(--ui-gold); }
+.application > .window-header .header-control { color: var(--ui-mute); }
+.application > .window-header .header-control:hover { color: var(--ui-ink); }
+.application nav.tabs [data-tab] { color: var(--ui-mute); }
+.application nav.tabs [data-tab]:hover { color: var(--ui-ink); }
+.application nav.tabs [data-tab].active { color: var(--ui-ink); background-color: var(--ui-band); }
+
+/* ---------------------------------------------------------------- 7. The menu on a right click, the hover text */
+#context-menu {
+  --background-color: var(--ui-panel); --border-color: var(--ui-border); --text-color: var(--ui-mute); --hover-text-color: var(--ui-ink);
+  --group-separator: var(--ui-hairline); --hover-entry-border: var(--ui-border); --hover-entry-background: var(--ui-band);
+  border-radius: var(--ui-radius-md);
+}
+#tooltip { background: var(--ui-panel); color: var(--ui-ink); border-color: var(--ui-border); }
+
+}

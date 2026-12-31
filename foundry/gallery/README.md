@@ -23,3 +23,6 @@ Test t260 checks that every face that shows the whole card has every line of the
 `node ../gallery/looks/shoot.mjs` (from `foundry/twod12`, about 15 s) draws the PC sheet, an NPC sheet, the HUD's four states and Smite's chat card in
 Modern and Classic, dark and light, from the live template, modules and CSS (`shots/`). Run it for every layout change and look at each picture
 (`styles/STYLE-MAP.md` section 7). The creatures' data is made up; the tabs' Font Awesome icons are stand-ins.
+
+`node ../gallery/looks/shoot-core.mjs` (about 15 s) draws Foundry's own interface over a stand-in (`core-foundry.css`), in both looks, and checks that
+`styles/core.css` moves nothing of Foundry's and changes nothing of ours (`styles/STYLE-MAP.md` section 8).

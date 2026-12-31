@@ -160,3 +160,15 @@ html.look-classic, html.look-classic .theme-dark { --clr-fx-t1: #f2a394; --clr-f
 html.look-classic .theme-light { --clr-fx-t1: #8c1f17; --clr-fx-t2: #1f5a2b; --clr-fx-t3: #1c3a93; --clr-fx-rx: #523466; --clr-fx-gold: #5a3a08; --clr-fx-num-sh: 0 1px 0 #fff; }
 html.look-classic { --clr-fx-ping: #e2402f; --clr-fx-half: conic-gradient(#000 25%, transparent 0 50%, #000 0 75%, transparent 0) 0 0 / 4px 4px; --clr-fx-quarter: conic-gradient(#000 25%, transparent 0) 0 0 / 4px 4px;
   --clr-fx-rim: 0 0 0 1px var(--cl-edge), 0 0 0 3px var(--cl-brz), 0 0 0 4px var(--cl-edge), 3px 5px 0 4px var(--cl-drop); }
+/* v0.1.58: Foundry's own interface (look-classic.css, 37). On every themed element: a shadow made of --cl-* colors is worked out where it is written */
+html.look-classic, html.look-classic .theme-dark, html.look-classic .theme-light {
+  --clr-core-up: inset 1px 1px 0 var(--cl-i-hi), inset -1px -1px 0 var(--cl-i-lo), 0 1px 0 var(--cl-drop);   /* a raised plate in a window */
+  --clr-core-ctl: inset 1px 1px 0 var(--cl-i-hi), inset -1px -1px 0 var(--cl-i-lo), 0 0 0 1px var(--cl-edge), 0 2px 4px 1px rgba(0,0,0,.45);   /* the same over the map */
+  --clr-core-slot: inset 0 3px 5px var(--cl-w-sh), inset 0 0 0 1px var(--cl-edge), 0 0 0 1px var(--cl-edge), 0 2px 4px 1px rgba(0,0,0,.45);
+  --clr-core-card: inset 1px 1px 0 var(--cl-i-hi), inset -1px -1px 0 var(--cl-i-lo);
+  --clr-core-bd: var(--cl-e-hi) var(--cl-e-lo) var(--cl-e-lo) var(--cl-e-hi);
+}
+html.look-classic { --clr-core-seam: -1px 0 0 var(--cl-brz-lo), -2px 0 0 var(--cl-brz), -3px 0 0 var(--cl-brz-hi), -4px 0 0 var(--cl-edge), -8px 0 8px -2px rgba(0,0,0,.45);
+  --clr-core-lit: inset 1px 1px 0 var(--cl-rim-hi), inset -1px -1px 0 var(--cl-rim-lo), 0 0 0 1px var(--cl-edge), 0 0 0 2px var(--cl-brz-hi), 0 2px 5px 2px rgba(0,0,0,.45); }
+html.look-classic, html.look-classic .theme-dark { --clr-core-sunk: #140e0a; }
+html.look-classic .theme-light { --clr-core-sunk: #e0d2ae; }

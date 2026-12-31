@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en" class="twod12-type">
+<head>
+<meta charset="utf-8">
+<title>Foundry's own interface in both looks</title>
+<!-- core.html?s=play|lists|bounds&look=modern|classic|off&theme=dark|light&win=dark|light : styles/core.css over a stand-in for Foundry (core-foundry.css), in Foundry's own order of layers -->
+<style>
+@layer foundry, system;
+@import url("core-foundry.css") layer(foundry);
+@import url("../../twod12/styles/core.css") layer(system);
+@import url("../../twod12/styles/system.css") layer(system);
+@import url("../../twod12/styles/theme.css") layer(system);
+@import url("../../twod12/styles/tokens.css") layer(system);
+@import url("../../twod12/styles/primitives.css") layer(system);
+@import url("../../twod12/styles/cards-chat.css") layer(system);
+@import url("../../twod12/styles/stack.css") layer(system);
+@import url("../../twod12/styles/items-dialogs.css") layer(system);
+@import url("../../twod12/styles/actor-sheets.css") layer(system);
+@import url("../../twod12/styles/hud.css") layer(system);
+@import url("../../twod12/styles/chrome.css") layer(system);
+@import url("../../twod12/styles/overlays.css") layer(system);
+@import url("../../twod12/styles/look-classic-tokens.css") layer(system);
+@import url("../../twod12/styles/look-classic.css") layer(system);
+</style>
+<style>
+body { width: 1600px; height: 900px; overflow: hidden; position: relative; background: #4b4841 linear-gradient(rgba(0,0,0,.2) 1px, transparent 1px) 0 0 / 50px 50px; }
+body::before { content: ""; position: absolute; inset: 100px 700px 120px 150px; background: #6a655b; }
+#interface { position: absolute; inset: 0; }
+</style>
+</head>
+<body>
+<script type="module" src="core.mjs"></script>
+</body>
+</html>
