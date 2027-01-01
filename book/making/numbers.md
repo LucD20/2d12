@@ -7,6 +7,8 @@ For us only: none of this goes in the book. The Ruler does the counting; this sa
 1. **Write the draft as a card file** (`{"cards": [ ... ]}`, copied from a live card of the same kind).
 2. `node book/ruler/cli.mjs cards --draft draft.json --weapon Longsword`: its average damage, and what it could not price. "No one has read its words" isn't a mistake in your card: the Ruler has no price for something it says. Its damage still counts; `verdict` refuses the card, so compare it by hand.
 3. `node book/ruler/cli.mjs verdict --draft draft.json --weapon Longsword`: what it adds to a whole turn, standing, charging, or having to move first.
+   **A new weapon:** `--weapon` takes only finished ones. Price with the nearest and say so.
+   **A creature:** `cards --draft` only, beside `node book/ruler/cli.mjs creature grunt` (or their rank). `verdict` compares with a player's weapon.
 4. **Put its siblings beside it:** the same commands with their names.
 5. **Tell Lucas three things apart:** the damage (exact), the effects (mostly guesses), and what has no price. Never show a missing price as 0.
 
@@ -54,6 +56,6 @@ One use, misses counted. A picture, not a rule: most were written before there w
 16. **A second AP** adds about a third of a Basic Attack in damage; the effect is the rest.
 17. **No number** for how often a Reaction's moment comes, for moving creatures about, or for an effect on the ground. Say your estimate, and that it is one.
 
-## Lucas's measure for a Talent
+## A placeholder for a Talent
 
-A pick is worth about a quarter of a Basic Attack more, each turn, than the best other use of the same AP, in the situation it is for. It was his placeholder (2026-11-20), turned into today's numbers by Claude: a place to start, not a limit.
+A pick is worth about a quarter of a Basic Attack more, each turn, than the best other use of the same AP, in the situation it is for. Lucas's placeholder of 2026-11-20 was on a scale no longer used; the quarter is Claude's conversion. A place to start, not a limit.

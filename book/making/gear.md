@@ -13,8 +13,8 @@ The rules are in Chapter 15. **Magic items have no guide yet** (Lucas: "never it
 5. **Several subtypes:** the usual one first. The wielder picks at each Strike.
 6. **A group is planned as six weapons:** two lines of Basic, Advanced, Exotic. Build the two Basic ones, name the other four.
 7. **Properties, not traits.** In text: "a Light weapon", no brackets. Look in the approved list first (`book/rules-backlog.md`, "toolbox"). A new one belongs on two or three weapons of the plan; something only one weapon does belongs in its Technique.
-8. **Pay for a property in the row,** and count the hands: off hand 2 Banes, Light 1, a Two-handed weapon in one hand 3.
-9. **Puncture is not an everyday bonus:** it lowers Guard, and no armor gives Guard.
+8. **Pay for a property in the row** (`node book/ruler/cli.mjs weapons` prints what each was counted as, mostly guesses), and count the hands: off hand 2 Banes, Light 1, a Two-handed weapon in one hand 3.
+9. **Puncture ignores the Guard** of a target in that material, and Guard comes only from effects: don't price it as an everyday bonus (Claude's reading).
 
 ## Its Technique
 
@@ -22,12 +22,12 @@ The rules are in Chapter 15. **Magic items have no guide yet** (Lucas: "never it
 11. **Worth 10 to 35% more than a Basic Attack** with the same weapon; a 2 AP one, than two. One that needs a situation goes at the top, or a little over. A Reaction takes the same band, measured by what it keeps off a Standard's Round Action.
 12. **Price the whole turn,** not only the card. Linked Basic Attacks are neither Doomed nor counted: one Technique was +29% as a card and +86% in a turn.
 13. **A Round card, useful most times you hold the weapon.** It writes 1[W], and its Tier 3 adds something. One roll, unless the card says so.
-14. **It is unlocked at Mastery 10** (Exotic 20), and a level 1 character starts at 5: they don't have it yet.
+14. **It is unlocked at Mastery 10** (Exotic 20). A level 1 character has their class's starting Mastery, 5 or 10; one made at level 2 has 10.
 
 ## A shield
 
 15. **A weapon with Shield X:** +X Armor Defense for 1 round through Raise Shield. X is 1; perhaps 2 on an Exotic one.
-16. **Never Guard.** "granting guard is a big deal."
+16. **No shield gives Guard so far.** His words were about the price: "make sure to ruler it, because granting guard is a big deal."
 
 ## Armor
 

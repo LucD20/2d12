@@ -97,6 +97,9 @@ def check(c, new=False):
     own = (c.get('category') or '').split(' ')[0].lower() in cls   # a class's own spell (Heartfire) keeps the class trait
     extra = tr & ({'magical', 'handle', 'incanted'} | (set() if own else cls))
     if 'spell' in tr and extra: look.append('[F18] a spell prints ' + ', '.join(sorted(extra)))
+    if c['_file'] == 'bestiary.json':   # creature.md
+        if re.search(r'\[(W|D|Mod)\]', ' '.join(l.get('text') or '' for _, b in parts(c) for l in b)): wrong.append("[C9] a creature's damage is whole: no [W], [D] or [Mod]")
+        if (c.get('distance') or '').strip() == 'Reach': wrong.append('[C13] write the creature\'s reach: "Reach (1)"')
     if 'spell' in tr:   # spell.md
         alltext = ' '.join((l.get('label') or '') + ': ' + (l.get('text') or '') for _, b in parts(c) for l in b)
         over = json.dumps(c.get('overcast') or '')
