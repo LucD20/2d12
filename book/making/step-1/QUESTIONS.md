@@ -1,5 +1,18 @@
 # Questions for Lucas (step 1, 2027-01-01)
 
+## His answers (2027-01-01)
+
+| # | His words | Read as |
+|---|---|---|
+| 1 | "Yes" | **Unclear, asked again:** yes to "may it read its own state?", or yes to keeping the rule |
+| 2 | "Ok" | The two numbers shown apart; 1 for 1 when one number is needed |
+| 3 | "The same would say" | One price for a condition, on a PC or a creature. This replaces the recommendation |
+| 4 | "Well the ruler should be universal" | One measure for every kind of card, not one a kind. How far over a Basic Attack a dearer or rarer card may go is still to be set |
+| 5 | "Yes, but I would say never on a turn or atwill, and rarely round." | A 0R or 0 AP card needs a real reason to be held; never At-will or Turn, rarely Round, so usually Encounter |
+| 6 | "Not always, some can be a change stuff, other are less tiers etc talents are supposed to be very broad" | No Tier rule binds a Talent: some change other things, some have fewer Tiers. An empty Tier 1 or an equal Tier 3 is looked at, never refused |
+
+Questions 7 to 26 are not answered yet.
+
 What is left after three Fable reviews checked the contradictions against the sources. Answer by exception: "all as recommended, except 3 and 6" is enough. The full cases: the ids in brackets, in the reports of this folder.
 
 ## A. They decide how most cards are made

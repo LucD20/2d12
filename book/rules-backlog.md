@@ -5,6 +5,15 @@ Not found here? The finished sections (no open item, before 2026-12-06) were mov
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
 
+## MAKING CARDS: HIS ANSWERS (Lucas, 2027-01-01; for the guides in `book/making/`; nothing applied to a card)
+
+- **Damage kept off an ally** is shown beside damage dealt, 1 for 1 when one number is needed ("Ok").
+- **A condition has one price,** on a PC or a creature ("The same would say").
+- **One measure for every kind of card** ("Well the ruler should be universal"): no separate band a kind.
+- **0R and 0 AP:** only with a real reason to hold the card, "never on a turn or atwill, and rarely round".
+- **No Tier rule binds a Talent** ("Not always, some can be a change stuff, other are less tiers etc talents are supposed to be very broad").
+- [ ] Open: whether a Bloodied or Strained line may read the state its own damage drives, and questions 7 to 26 (`book/making/step-1/QUESTIONS.md`).
+
 ## EXHAUSTED LOWERS GRIT (Lucas, 2026-12-31; Foundry v0.1.77)
 
 - [x] **Exhausted** (Chapter 8, the glossary) lowers your full Grit and the Grit you have left by 3 times its value; Resolve stays. If that would leave no full Grit you fall Unconscious until you have some again. The Mind Save is gone. Lucas gave "-2/3 Grit"; 3 is Claude's pick, and he saw it.
