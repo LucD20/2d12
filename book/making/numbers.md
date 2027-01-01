@@ -37,6 +37,8 @@ For us only: none of this goes in the book. The Ruler does the counting; this sa
 
 **For more AP,** the unit is what those AP would have done: 2 AP, a Basic Attack and a Doomed one (about 1.65 times the unit); 3 AP, one more Doomed (about 2.3 times).
 
+**Never judge a card on its damage alone.** Add, each on its own line and as a range (least to most): the other creatures it usually hits; its conditions, times how often they land (`cli.mjs conditions`); its range, and whether it works while Engaged; what it makes an enemy spend (1 AP is 3.5 to 7 for a Standard) or saves an ally. A card that mostly bends a rule isn't measured against damage at all: say what it does, what else would get the same result and for how many AP, and who can answer it.
+
 ## The odds
 
 The chance of each Tier, +2 against the number:
