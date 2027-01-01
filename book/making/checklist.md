@@ -37,7 +37,7 @@ Answer each question for the card as it is written, not as you meant it. A "no" 
 ## The numbers
 
 21. Is it priced by the Ruler, on this exact text? If the Ruler can't read something, does the proposal say "not priced"?
-22. Is it worth more than the other uses of the same AP, without passing what its kind should give?
+22. Is it worth more than the other uses of the same AP, without passing what its Frequency and AP should give (`numbers.md`)?
 23. If it waits for a trigger: how many rounds of a fight does it come up in? Neither all nor almost none.
 24. Is the worst roll bearable for its cost and Frequency?
 

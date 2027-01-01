@@ -9,7 +9,7 @@ For a class's Action, a Combat Talent that is an Action, a Technique or a creatu
 3. **Choose its Frequency and its AP** (below).
 4. **Choose its roll, Defense, damage and traits** (`frame.md`).
 5. **Choose its one main thing and its one rider.** An Encounter card may carry more.
-6. **Set the average damage, then the dice** (`book/dice-guide.md`, `numbers.md`). Only Techniques have a band yet: for any other card, price it with the Ruler beside its siblings, and say so in the proposal.
+6. **Set the average damage, then the dice** (`book/dice-guide.md`, `numbers.md`). How strong it may be: `numbers.md`, "How strong, by Frequency".
 7. **Write it** (`wording.md`), run the script, answer `checklist.md`.
 
 ## Frequency and cost

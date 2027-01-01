@@ -11,7 +11,7 @@ How to make a class, an Action, a Talent, a spell or a creature that fits 2d12. 
 | `action.md`, `reaction.md` | **written 2027-01-01** |
 | `talent.md` (Combat and Skill Talents), `spell.md`, `class.md` | **written 2027-01-01** |
 | `creature.md`, `gear.md` (weapon, shield, armor), `folk.md` | **written 2027-01-01** |
-| `numbers.md`: how to price a draft with the Ruler | **written 2027-01-01**; the bands beside the Techniques' are Lucas's to set |
+| `numbers.md`: how to price a draft with the Ruler | **written 2027-01-01**; the scale by Frequency is proposed |
 | `foundry.md`: the card's file, the Effects gate, the ratings | **written 2027-01-01** |
 
 **Where to start:** `principles.md`, then the guide for your kind of card, then `frame.md` and `wording.md` while writing, `numbers.md` for its price, `checklist.md` before showing it. `foundry.md` only after Lucas approves.

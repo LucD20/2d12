@@ -15,13 +15,27 @@ For us only: none of this goes in the book. The Ruler does the counting; this sa
 ## What it is measured against
 
 6. **A Standard,** with a margin: Defense 13, Health 50, +1 in the Attribute for a Save, or for an Attack against its DC. Never a creature of today.
-7. **One measure for every kind of card** (Lucas: "the ruler should be universal"). Only the Techniques have a band: 10 to 35% over a Basic Attack. How far over it a dearer or rarer card may go is still to be set, so give the number and compare.
+7. **One measure for every kind of card** (Lucas: "the ruler should be universal"). Frequency and AP set how strong it is. A spell with Path 1 and School 1, a Talent and a class card of these levels are all at the same rate; they grow with their level, by how much isn't set (Lucas, 2027-01-01).
 8. **A turn, not a use.** A card that isn't an At-will Strike usually takes the place of a Doomed Basic Attack or a spare AP, not of the first Basic Attack.
    **So 1 AP, or 1R, is worth** between 0 (a turn of three Strikes with an AP to spare) and a Doomed Basic Attack (4.6 to 7). A Reaction worth about 5 to 7 when it comes is a fair place to start (Claude's reading); Lucas wants it "worth much closer to a normal AP".
 9. **An Area or several targets** counts as two creatures.
 10. **A Version:** each AP past the first adds at most half the cheapest Version's worth in numbers; the rest buys something different.
 11. **Damage kept off an ally** is shown beside damage dealt. 1 for 1 when one number is needed.
 12. **A condition has one price,** on a creature or a player's character: Chapter 14's table, times how often it lands. The table is "a margin, not a target". For what it lacks (Pressed, Daunted, a Boon, Doomed) run `node book/ruler/cli.mjs conditions`, and give its range.
+
+## How strong, by Frequency
+
+**Proposed by Claude, waiting for Lucas.** Only the Round row for Techniques is his decision. The unit is a Basic Attack with the same weapon. For a spell or a card with no weapon: the Recurve Bow's if it reaches far (6.8), the Arming Sword's if it is up close (8.5).
+
+| Frequency | Worth, damage and effects together |
+|---|---|
+| At-will | the same as the unit |
+| Turn | the same, or a little over |
+| Round | 10 to 35% over |
+| Encounter | about double |
+| Daily | not set: no card yet |
+
+**For more AP,** the unit is what those AP would have done: 2 AP, a Basic Attack and a Doomed one (about 1.65 times the unit); 3 AP, one more Doomed (about 2.3 times).
 
 ## The odds
 
