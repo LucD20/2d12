@@ -1,0 +1,113 @@
+{
+ "Briar-Weave": {
+  "type": "action",
+  "category": "Out-of-Combat Spell",
+  "text": "traits :[ spell ], flavor : Living vines twist at your coaxing, knotting into cord and timber."
+ },
+ "Camp Alarm": {
+  "type": "action",
+  "category": "Out-of-Combat Spell",
+  "text": "traits :[ spell ], flavor : An invisible thread of warning loops the camp, waiting for a stranger's boot."
+ },
+ "Ember Hearth": {
+  "type": "action",
+  "category": "Out-of-Combat Spell",
+  "text": "traits :[ spell ], flavor : A steady ember wakes without wood or smoke and keeps the dark at bay."
+ },
+ "Light-Stone": {
+  "type": "action",
+  "category": "Out-of-Combat Spell",
+  "text": "traits :[ spell ], flavor : A cool glow settles into stone or coin, steady as a lantern without flame or smoke."
+ },
+ "Lodestone Anchor": {
+  "type": "action",
+  "category": "Out-of-Combat Spell",
+  "text": "traits :[ spell ], flavor : Iron remembers the mountain it came from, and refuses to budge."
+ },
+ "Makeshift Gear": {
+  "type": "action",
+  "category": "Out-of-Combat Spell",
+  "text": "traits :[ spell ], flavor : Borrowed timber and iron answer your hand, stamped with your mark."
+ },
+ "Mind-Slate": {
+  "type": "action",
+  "category": "Out-of-Combat Spell",
+  "text": "traits :[ spell ], flavor : A single glance, note, or face settles behind your eyes like ink on slate."
+ },
+ "Phantom Prop": {
+  "type": "action",
+  "category": "Out-of-Combat Spell",
+  "text": "traits :[ illusion , spell ], flavor : A trick of the light stands in for wood and iron until a hand tests it."
+ },
+ "Resin & Slick": {
+  "type": "action",
+  "category": "Out-of-Combat Spell",
+  "text": "traits :[ spell ], flavor : Under your palm, rough stone turns glassy as wet ice or clings like pine sap."
+ },
+ "Searing-Etch": {
+  "type": "action",
+  "category": "Out-of-Combat Spell",
+  "text": "traits :[ spell ], flavor : A needle of white-hot force traces stone, solder, or hemp at the tip of your finger."
+ },
+ "Shadow-Curtain": {
+  "type": "action",
+  "category": "Out-of-Combat Spell",
+  "text": "traits :[ spell ], flavor : Dusk gathers at the camp's edge and swallows the firelight before it can wander."
+ },
+ "Thistledown": {
+  "type": "action",
+  "category": "Out-of-Combat Spell",
+  "text": "traits :[ spell ], flavor : A steady updraft catches beneath the weight, letting it drift like seed-down on a breeze."
+ },
+ "Tide's Breath": {
+  "type": "action",
+  "category": "Out-of-Combat Spell",
+  "text": "traits :[ spell ], flavor : The water fills your lungs like cool air, and the deep opens its doors."
+ },
+ "Waymark": {
+  "type": "action",
+  "category": "Out-of-Combat Spell",
+  "text": "traits :[ spell ], flavor : A hairline of starlight tugs gently toward the stone you left behind."
+ },
+ "Archer": {
+  "type": "Item",
+  "text": ""
+ },
+ "Dwarf": {
+  "type": "Item",
+  "text": ""
+ },
+ "Elf": {
+  "type": "Item",
+  "text": ""
+ },
+ "Human": {
+  "type": "Item",
+  "text": ""
+ },
+ "Kineticist": {
+  "type": "Item",
+  "text": ""
+ },
+ "Paladin": {
+  "type": "Item",
+  "text": ""
+ },
+ "Scoundrel": {
+  "type": "Item",
+  "text": ""
+ },
+ "Sorcerer: Fire Bloodline": {
+  "type": "class",
+  "category": "Class",
+  "text": "description : You didn't learn magic: you were born with it. A dragon's fire runs in your veins; every flame you cast leaves its heat in you, and you choose when to let it all out. Your own fire can't burn you. (A playtest trial: levels 1 and 2 are written.) , flavor : The heat in your blood is yours to spend. , bodyMult :0"
+ },
+ "Weaponmaster": {
+  "type": "Item",
+  "text": ""
+ },
+ "Witch": {
+  "type": "Item",
+  "text": ""
+ }
+}

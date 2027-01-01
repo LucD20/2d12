@@ -1,0 +1,266 @@
+{
+ "Ashfall": {
+  "type": "action",
+  "of": "Ash Acolyte",
+  "category": "Spell",
+  "text": "traits :[ area , power , spell ], flavor : It opens its hands, and the ash of every pyre it has tended falls at once."
+ },
+ "Crack the Ground": {
+  "type": "action",
+  "of": "Ogre Chieftain",
+  "category": "Encounter Action",
+  "text": "traits :[ area , arms , save , weapon ], flavor : It brings the club down two-handed, and the floor gives."
+ },
+ "Sermon of Ash": {
+  "type": "feature",
+  "of": "Ash Priest",
+  "category": "Feature",
+  "text": "description : The priest has an Aura 2: they and their allies in the Aura gain 1 Boon on Saves. , flavor : It never stops preaching, and its faithful never stop listening."
+ },
+ "Sickle Cut": {
+  "type": "action",
+  "of": "Ash Acolyte",
+  "category": "Basic attack",
+  "text": "traits :[ arms , melee , strike , weapon ], flavor : A field tool, kept sharp for other work."
+ },
+ "Ember Toss": {
+  "type": "action",
+  "of": "Ash Acolyte",
+  "category": "Basic attack",
+  "text": "traits :[ arms , ranged , strike ], flavor : It flings a fistful of coals from the pouch at its belt."
+ },
+ "Anoint in Ash": {
+  "type": "action",
+  "of": "Ash Acolyte",
+  "category": "Spell",
+  "text": "traits :[ power , ranged , save , spell ], flavor : It flicks grave ash from its fingers, and where the ash lands your skin dries like kindling."
+ },
+ "Kindling": {
+  "type": "action",
+  "of": "Ash Acolyte",
+  "category": "Reaction",
+  "text": "traits :[ lastgasp ], reactionKind : trigger , triggerText : The acolyte goes Down. , flavor : They walk into the fire smiling, and the fire stays where they fell."
+ },
+ "Censer Swing": {
+  "type": "action",
+  "of": "Ash Priest",
+  "category": "Basic attack",
+  "text": "traits :[ arms , melee , strike , weapon ], flavor : The censer swings on its chain, and the smoke follows it."
+ },
+ "Word of Ash": {
+  "type": "action",
+  "of": "Ash Priest",
+  "category": "Basic attack",
+  "text": "traits :[ auditory , power , ranged , strike ], flavor : It names the pyre, and you see yourself on it."
+ },
+ "Censer Smoke": {
+  "type": "action",
+  "of": "Ash Priest",
+  "category": "Spell",
+  "text": "traits :[ area , power , save , spell ], flavor : It swings the censer once around its head, and the faithful breathe in while you choke."
+ },
+ "Feed the Pyre": {
+  "type": "action",
+  "of": "Ash Priest",
+  "category": "Reaction",
+  "text": "traits :[], reactionKind : trigger , triggerText : An Ashbound ally goes Down. , flavor : One of the faithful falls, and the priest makes sure you know whose fault it is."
+ },
+ "Searing Cut": {
+  "type": "action",
+  "of": "Ash Templar",
+  "category": "Basic attack",
+  "text": "traits :[ arms , melee , strike , weapon ], flavor : The blade is on fire, and so is the cut."
+ },
+ "Brand of Dread": {
+  "type": "action",
+  "of": "Ash Templar",
+  "category": "Basic attack",
+  "text": "traits :[ arms , melee , strike , weapon ], flavor : It cuts shallow, close to the eyes, and lets you feel the heat."
+ },
+ "Call of the Pyre": {
+  "type": "action",
+  "of": "Ash Templar",
+  "category": "Other Action",
+  "text": "traits :[ power , ranged , strike ], flavor : It raises the sword, and the flames lean toward you."
+ },
+ "Pyre Burst": {
+  "type": "action",
+  "of": "Ash Templar",
+  "category": "Encounter Action",
+  "text": "traits :[ area , power , save ], flavor : Fire pours off its armor in a ring."
+ },
+ "Shield the Faithful": {
+  "type": "action",
+  "of": "Ash Templar",
+  "category": "Reaction",
+  "text": "traits :[], reactionKind : interrupt , triggerText : An enemy's [Strike] Action would damage an Ashbound ally within 2 squares of the templar. , flavor : Strike one of its faithful, and you have its attention."
+ },
+ "Shiv": {
+  "type": "action",
+  "of": "Goblin Sneak",
+  "category": "Basic attack",
+  "text": "traits :[ arms , melee , strike , weapon ], flavor : A short, ugly blade, and it knows where the armor ends."
+ },
+ "Jeer": {
+  "type": "action",
+  "of": "Goblin Sneak",
+  "category": "Basic attack",
+  "text": "traits :[ auditory , power , ranged , strike ], flavor : It says something about your mother, in Goblin, and somehow you understand."
+ },
+ "Knife in the Back": {
+  "type": "action",
+  "of": "Goblin Sneak",
+  "category": "Other Action",
+  "text": "traits :[ arms , melee , strike , weapon ], flavor : You were looking at the other one."
+ },
+ "Goblin Shriek": {
+  "type": "action",
+  "of": "Goblin Sneak",
+  "category": "Reaction",
+  "text": "traits :[], reactionKind : trigger , triggerText : A Goblin ally goes Down. , flavor : One of them drops, and the rest remember how much they hate you."
+ },
+ "Drifting": {
+  "type": "feature",
+  "of": "Grave Wisp",
+  "category": "Feature",
+  "text": "description : The wisp's own movement can pass through creatures' spaces (the wisp can't end in one), and a creature's space is never Difficult Terrain for the wisp. , flavor : Nothing in its way is quite solid to it."
+ },
+ "Slipping Touch": {
+  "type": "action",
+  "of": "Grave Wisp",
+  "category": "Basic attack",
+  "text": "traits :[ melee , power , strike ], flavor : It reaches for you and is already somewhere else."
+ },
+ "Guttering Glance": {
+  "type": "action",
+  "of": "Grave Wisp",
+  "category": "Basic attack",
+  "text": "traits :[ power , ranged , strike ], flavor : The light goes out behind your eyes."
+ },
+ "Pass Through": {
+  "type": "action",
+  "of": "Grave Wisp",
+  "category": "Other Action",
+  "text": "traits :[ move , power , strike ], flavor : It drifts straight through you, and the cold stays."
+ },
+ "Dying Flare": {
+  "type": "action",
+  "of": "Grave Wisp",
+  "category": "Reaction",
+  "text": "traits :[ area , lastgasp , power , save ], reactionKind : trigger , triggerText : The wisp goes Down. , flavor : It goes out the way a lamp does when it is dropped."
+ },
+ "Crushing Grip": {
+  "type": "action",
+  "of": "Ogre Chieftain",
+  "category": "Basic attack",
+  "text": "traits :[ arms , melee , strike ], description : The ogre can use this with the hand that holds a creature: if the new target is Grabbed, the first is let go. , flavor : A hand closes round you like a door shutting."
+ },
+ "Roar": {
+  "type": "action",
+  "of": "Ogre Chieftain",
+  "category": "Basic attack",
+  "text": "traits :[ auditory , fear , power , ranged , strike ], flavor : It turns its whole face toward you and bellows."
+ },
+ "Great Sweep": {
+  "type": "action",
+  "of": "Ogre Chieftain",
+  "category": "Other Action",
+  "text": "traits :[ arms , melee , strike , weapon ], flavor : The club goes round at chest height."
+ },
+ "Hurled Goblin": {
+  "type": "action",
+  "of": "Ogre Chieftain",
+  "category": "Other Action",
+  "text": "traits :[ arms , ranged , strike ], flavor : The goblin has time to look surprised."
+ },
+ "Backhand": {
+  "type": "action",
+  "of": "Ogre Chieftain",
+  "category": "Reaction",
+  "text": "traits :[], reactionKind : trigger , triggerText : An enemy ends their turn adjacent to the ogre. , flavor : You stood in its reach as if it weren't looking."
+ },
+ "Hamstringing Axe": {
+  "type": "action",
+  "of": "Orc Warrior",
+  "category": "Basic attack",
+  "text": "traits :[ arms , melee , strike , weapon ], flavor : The orc cuts low, at the leg that would carry you away."
+ },
+ "Barbed Javelin": {
+  "type": "action",
+  "of": "Orc Warrior",
+  "category": "Basic attack",
+  "text": "traits :[ arms , ranged , strike , weapon ], flavor : The orc throws a short spear that stays in the wound."
+ },
+ "Cleaving Arc": {
+  "type": "action",
+  "of": "Orc Warrior",
+  "category": "Other Action",
+  "text": "traits :[ arms , melee , strike , weapon ], flavor : The axe goes through the first and doesn't stop."
+ },
+ "Blood for Blood": {
+  "type": "action",
+  "of": "Orc Warrior",
+  "category": "Reaction",
+  "text": "traits :[], reactionKind : trigger , triggerText : The target deals Vigor damage to the orc (the blow that makes the orc Bloodied counts). , flavor : The wound only makes it angrier."
+ },
+ "Cornered": {
+  "type": "feature",
+  "of": "Orc Warrior",
+  "category": "Feature",
+  "text": "description : While the orc is Bloodied, their @Book[Shove] Shove gains 1 Boon. , flavor : Hurt, it stops fencing and starts throwing its weight around."
+ },
+ "Either Hand": {
+  "type": "feature",
+  "of": "Orc Warrior",
+  "category": "Feature",
+  "text": "description : The orc's [Strike] Actions with a thrown weapon don't take the off hand's Banes. , flavor : The axe never leaves the right hand, so the left learned to throw."
+ },
+ "Spear Thrust": {
+  "type": "action",
+  "of": "Pyre Guard",
+  "category": "Basic attack",
+  "text": "traits :[ arms , melee , strike , weapon ], flavor : It keeps you at the end of the spear, where it wants you."
+ },
+ "Pitch Pot": {
+  "type": "action",
+  "of": "Pyre Guard",
+  "category": "Basic attack",
+  "text": "traits :[ arms , ranged , strike ], flavor : A clay pot of burning pitch, thrown underhand."
+ },
+ "Sweep the Legs": {
+  "type": "action",
+  "of": "Pyre Guard",
+  "category": "Other Action",
+  "text": "traits :[ arms , melee , strike , weapon ], flavor : The shaft comes round low, and the ground comes up to meet you."
+ },
+ "Not One Step": {
+  "type": "action",
+  "of": "Pyre Guard",
+  "category": "Reaction",
+  "text": "traits :[], reactionKind : interrupt , triggerText : An enemy within 2 squares of the guard would move. , flavor : You move, and the spear is already there."
+ },
+ "Bite": {
+  "type": "action",
+  "of": "Wolf",
+  "category": "Basic attack",
+  "text": "traits :[ arms , melee , strike ], flavor : It goes for the leg, and the leg goes out from under you."
+ },
+ "Howl": {
+  "type": "action",
+  "of": "Wolf",
+  "category": "Basic attack",
+  "text": "traits :[ auditory , fear , power , ranged , strike ], flavor : The sound comes from everywhere at once."
+ },
+ "Pounce": {
+  "type": "action",
+  "of": "Wolf",
+  "category": "Other Action",
+  "text": "traits :[ arms , melee , move , strike ], flavor : You see it gather itself, and then it is on you."
+ },
+ "Hit and Run": {
+  "type": "feature",
+  "of": "Wolf",
+  "category": "Feature",
+  "text": "description : After the wolf uses Bite, they can Evade 1. , flavor : It is never quite where you swung."
+ }
+}

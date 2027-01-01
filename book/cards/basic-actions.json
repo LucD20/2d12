@@ -175,7 +175,7 @@
       "traits": ["weapon"],
       "frequency": "Turn",
       "target": "You",
-      "requirement": "You are wielding a weapon with the [[Shield (property)|Shield]] property.",
+      "requirements": "You are wielding a weapon with the [[Shield (property)|Shield]] property.",
       "versions": [
         { "ap": 1, "effects": "You gain a bonus to Armor Defense (Item) equal to your shield's Shield value for 1 round. It ends early if you stop wielding the shield.",
           "foundry": { "fx": { "all": [{ "uuid": "{{fx:Raised Shield}}", "mode": "conditional" }] } } }

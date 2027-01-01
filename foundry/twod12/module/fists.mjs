@@ -78,7 +78,7 @@ export const FISTS_TRAITS = ["barehanded", "melee", "nonthreatening"];
 
 /** The Fists weapon item, as embedded item data. */
 export const fistsItemData = () => ({
-  name: "Fists", type: "weapon", img: "icons/svg/combat.svg",
+  name: "Fists", type: "weapon", img: "systems/twod12/icons/cards/fists.svg",
   system: { traits: [...FISTS_TRAITS], hands: 1, wielded: false, subtype: "Bl", range: "1", reach: 0,
     // the rules session of 2026-12-15 (book, Chapter 15): Fists 0 / 2 / 1d4! (a weapon's die explodes)
     damage: { t1: { count: 0, die: "", mod: 0 }, t2: { count: 0, die: "", mod: 2 }, t3: { count: 1, die: "d4", mod: 0 } } },

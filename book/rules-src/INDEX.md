@@ -17,11 +17,11 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | 11-folk.md | Folk | folk |  | 4.1 | 100 |
 | 12-paladin.md | Paladin | paladin |  | 2.0 | 77 |
 | 13-archer.md | Archer | archer |  | 2.6 | 83 |
-| 14-bestiary.md | Bestiary: Building NPCs | bestiary |  | 46.8 | 457 |
-| 15-gear.md | Gear | gear |  | 24.5 | 378 |
+| 14-bestiary.md | Bestiary: Building NPCs | bestiary |  | 47.0 | 458 |
+| 15-gear.md | Gear | gear |  | 24.7 | 380 |
 | 16-scoundrel.md | Scoundrel | scoundrel |  | 2.5 | 81 |
 | 17-sorcerer.md | Sorcerer: Fire Bloodline | sorcerer |  | 2.4 | 71 |
-| 18-skills.md | Chapter 11: Skills | core | Part V: Outside a Fight | 12.2 | 149 |
+| 18-skills.md | Chapter 11: Skills | core | Part V: Outside a Fight | 13.0 | 159 |
 | 19-weaponmaster.md | Weaponmaster | weaponmaster |  | 2.3 | 78 |
 | 20-kineticist.md | Kineticist | kineticist |  | 3.6 | 85 |
 | 21-witch.md | Witch | witch |  | 2.5 | 64 |
@@ -408,12 +408,12 @@ Action cards: Shifting Aim (38, Archer Feature 1); Darting Blade (40, Archer Fea
 - 356:   ### Goblin Sneak
 - 365:   ### Grave Wisp
 - 377:   ### Orc Warrior
-- 387:   ### Ogre Chieftain
-- 399: ## The second playtest set (Stage 0, level 1)
-- 403:   ### Ash Acolyte
-- 417:   ### Ash Priest
-- 433:   ### Pyre Guard
-- 446:   ### Ash Templar
+- 388:   ### Ogre Chieftain
+- 400: ## The second playtest set (Stage 0, level 1)
+- 404:   ### Ash Acolyte
+- 418:   ### Ash Priest
+- 434:   ### Pyre Guard
+- 447:   ### Ash Templar
 
 Open (to be decided) boxes: 56: "Not written yet: the caps on an encounter (Minions a PC, a Boss); what"; 59: "How many fights a day between Rests holds is not settled yet. A starti"; 136: "The Boss (a rank for a fight against a single creature, or one with on"; 189: "Not written yet: the numbers of Stages 1, 2 and 3 (their Attributes' r"; 251: "Disarming and breaking weapons are not written yet."
 
@@ -448,20 +448,20 @@ Open (to be decided) boxes: 56: "Not written yet: the caps on an encounter (Mini
 - 210:     #### Vicious
 - 214:   ### Weapon Groups
 - 218:   ### Mastery
-- 245:   ### Fists
-- 253: ## Armor
-- 262:   ### Armor Categories and Drawbacks
-- 275:   ### Armor Materials
-- 294:   ### The Armors
-- 316:     #### Light Armor
-- 330:     #### Medium Armor
-- 353:     #### Heavy Armor
-- 373: ## Other Gear
-- 375:   ### Worn and Held Gear
+- 247:   ### Fists
+- 255: ## Armor
+- 264:   ### Armor Categories and Drawbacks
+- 277:   ### Armor Materials
+- 296:   ### The Armors
+- 318:     #### Light Armor
+- 332:     #### Medium Armor
+- 355:     #### Heavy Armor
+- 375: ## Other Gear
+- 377:   ### Worn and Held Gear
 
 Action cards: Seizing Cut (56, Weapon Technique, Round); Thwart Cut (60, Weapon Technique, Round); Hacking Draw (66, Weapon Technique, Round); Gap Thrust (70, Weapon Technique, Round); Boss Punch (76, Weapon Technique, Round); Shield Wall (80, Weapon Technique, Round); Hammer Then Beak (86, Weapon Technique, Round); Raven's Beak (90, Weapon Technique, Round); Wounding Shot (109, Weapon Technique, Round); Circling Shot (113, Weapon Technique, Round)
 
-Open (to be decided) boxes: 27: "Every weapon in these tables except the Arming Sword, the Longsword, t"; 138: "How a creature is disarmed, or a weapon broken, is not written yet."; 242: "Only the two Basic swords, the two Basic knives, the two Basic shields"; 259: "Wards (a holy symbol, a charm, a ring) and their Ward values are not w"; 291: "Not written yet: a shield's material."
+Open (to be decided) boxes: 27: "Every weapon in these tables except the Arming Sword, the Longsword, t"; 138: "How a creature is disarmed, or a weapon broken, is not written yet."; 244: "Only the two Basic swords, the two Basic knives, the two Basic shields"; 261: "Wards (a holy symbol, a charm, a ring) and their Ward values are not w"; 293: "Not written yet: a shield's material."
 
 ## 16-scoundrel.md: Scoundrel
 
@@ -509,8 +509,9 @@ Action cards: Fireblood (40, Sorcerer Feature 1); Stoke (42, Sorcerer Feature 1,
 - 101: ## Skill Talents
 - 112:   ### Hidden Ways
 - 122:   ### Look at Me
-- 132:   ### Strong Back
-- 140:   ### Sworn Before the Gods
+- 132:   ### Sour Milk
+- 142:   ### Strong Back
+- 150:   ### Sworn Before the Gods
 
 Open (to be decided) boxes: 54: "Arts are a level's feature: at levels 3, 7, 11 and 15 you pick an Art "
 

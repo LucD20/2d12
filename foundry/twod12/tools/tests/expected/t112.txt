@@ -1,4 +1,4 @@
-documents: 398
+documents: 399
 references: 315 | broken: none
 Paladin features:  | Test Card 33 kept for testing (not in the class): false | its id is the old one: undefined
 Level 1: Attribute increases (attr: body or appeal, mind or instinct) | Features (items, granted): Judge, Smite, Sworn Blade, Drawing Light | Hallmark Action (items, choice, pick 1): Binding Light, Lay On Hands | Hallmark Reaction (items, choice, pick 1): Shield of Faith, Rebuke | Skill Talent (talent, pick 1)
@@ -28,7 +28,7 @@ Test Card 50: Paladin Escalation Passive, escalation passive true | Once on your
 the Test Cards out of Foundry: all gone | Test Cards kept in their folder:  | in no level: true
 Aveline (level 1): Push Through, Judge, Smite, Sworn Blade, Drawing Light, Binding Light, Shield of Faith, Sworn Before the Gods, Thwart Cut | ids unique: true
 Durgan (level 1): Stone Blood, Born to the Weight, Judge, Smite, Sworn Blade, Drawing Light, Lay On Hands, Rebuke, Strong Back, Seizing Cut | ids unique: true
-Sylwen (level 1): Light Step, Shifting Aim, Darting Blade, Steady Draw, Harrying Shot, Quick Shots, Slip Away, Hidden Ways, Circling Shot | ids unique: true
+Sylwen (level 1): Light Step, Shifting Aim, Darting Blade, Steady Draw, Harrying Shot, Quick Shots, Slip Away, Gap Thrust, Hidden Ways, Circling Shot | ids unique: true
 Kaela (level 1): Never the Same Way Twice, Fireblood, Stoke, Unburnt, Blood Bloom, Fire Bolt, Burning Ground, Look at Me, Gap Thrust | ids unique: true
 Ash Acolyte (minion, speed 5): Sickle Cut atwill, Ember Toss atwill, Anoint in Ash round, Ashfall round, Kindling encounter reaction
 Ash Priest (standard, speed 5): Censer Swing atwill, Word of Ash atwill, Censer Smoke round, Feed the Pyre round reaction

@@ -87,7 +87,8 @@
     "img": "icons/svg/thrust.svg",
     "npcWeapon": "Spear",
     "automation": "gold",
-    "automationNote": "a Basic attack (the exploding die, its Critical row's 1d10!; it shares the At-will count with the axe); Lingering 1d10 Pi (Bo/In) when a Tier 3 lands. The Setup's draw is text: an NPC's items are flavor."
+    "automationNote": "a Basic attack (the exploding die, its Critical row's 1d10!; it shares the At-will count with the axe); Lingering 1d10 Pi (Bo/In) when a Tier 3 lands. It takes no off-hand Banes (Either Hand). The Setup's draw is text: an NPC's items are flavor.",
+    "noOffhandBane": true
    }
   },
   {
@@ -217,6 +218,26 @@
       ]
      }
     ]
+   }
+  },
+  {
+   "name": "Either Hand",
+   "category": "Feature",
+   "npc": "Orc Warrior",
+   "book": false,
+   "ruler": false,
+   "flavor": "The axe never leaves the right hand, so the left learned to throw.",
+   "cost": "Passive",
+   "body": [
+    {
+     "label": "Passive",
+     "text": "The orc's [Strike] Actions with a thrown weapon don't take the off hand's Banes."
+    }
+   ],
+   "foundry": {
+    "img": "icons/svg/thrust.svg",
+    "automation": "gold",
+    "automationNote": "the Barbed Javelin's own switch (no off-hand Banes); another thrown weapon added to the orc needs the same switch on its Action."
    }
   },
   {
@@ -807,6 +828,7 @@
    ],
    "foundry": {
     "img": "icons/svg/ice-aura.svg",
+    "npcWeapon": "Mace",
     "areaCfg": {
      "targets": "all",
      "keep": true

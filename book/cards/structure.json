@@ -2204,6 +2204,27 @@
   "after": [],
   "passive": false
  },
+ "Either Hand": {
+  "name": "Either Hand",
+  "ranks": null,
+  "escalation": null,
+  "frequency": null,
+  "flavor": "The axe never leaves the right hand, so the left learned to throw.",
+  "distance": null,
+  "area": null,
+  "target": null,
+  "traits": [],
+  "cost": "Passive",
+  "body": [
+   {
+    "label": "Passive",
+    "text": "The orc's [Strike] Actions with a thrown weapon don't take the off hand's Banes."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": true
+ },
  "Elemental Blast (Earth)": {
   "name": "Elemental Blast (Earth)",
   "ranks": null,
@@ -5418,6 +5439,10 @@
   "cost": "1 AP",
   "body": [
    {
+    "label": "Requirement",
+    "text": "You are wielding a weapon with the [[Shield (property)|Shield]] property."
+   },
+   {
     "label": "Effect",
     "text": "You gain a bonus to Armor Defense (Item) equal to your shield's Shield value for 1 round. It ends early if you stop wielding the shield."
    }
@@ -6892,6 +6917,39 @@
   "blocks": [],
   "after": [],
   "passive": false
+ },
+ "Sour Milk": {
+  "name": "Sour Milk",
+  "ranks": null,
+  "escalation": null,
+  "frequency": null,
+  "flavor": "The milk sours, the dog won't settle, and they know whose door to knock on.",
+  "distance": null,
+  "area": null,
+  "target": null,
+  "traits": [],
+  "cost": "Passive",
+  "body": [
+   {
+    "label": "Passive",
+    "text": "When someone wrongs you or an ally, you may put a small curse on them with a Spellcraft Check. You must see them or hold something of theirs. The DC is higher when the wrong was slight, or when they know how to turn a curse aside. You can try once for each wrong."
+   },
+   {
+    "label": "Tier 1",
+    "text": "The bad luck comes home with you: something small of yours goes wrong, and the GM picks when."
+   },
+   {
+    "label": "Tier 2",
+    "text": "Small misfortunes follow them until they make it right: milk sours, dogs bark at them, a bootlace snaps on the stairs. It never wounds anyone. They know they are cursed, and by whom."
+   },
+   {
+    "label": "Tier 3",
+    "text": "As Tier 2, and people around them notice and keep their distance."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": true
  },
  "Spear Thrust": {
   "name": "Spear Thrust",

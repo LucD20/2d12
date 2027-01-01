@@ -79,4 +79,4 @@ Choose one Combat Talent (see [[Talents]]).
 
 ### Skill Talent
 
-Choose one Skill Talent, with Survival or Awareness if you can (see [[Skill Talents]]).
+Choose one Skill Talent, with Survival or Perception if you can (see [[Skill Talents]]).

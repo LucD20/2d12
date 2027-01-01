@@ -453,7 +453,7 @@ A new one goes in t637's `KNOWN`, red on purpose, until its fix takes its line o
   - The weapon's traits read by `actionLine`: the Archer's Steady Draw is for a [Projectile, Ranged] Basic Attack only.
   - An end "unless 1 AP is paid on your turn" (`ends`): [Sustained]. No spell has the trait yet.
   - Single Gate: a bonus rank for Overcast alone (a `stats` stat read by `spellEligibility`), and `frequencyUses` limited to named Actions (its Gate's Encounter Action).
-- [ ] **Painted icons** for Follow-Through, Weaponmaster's Basic Attack, Master of One, Jack of Trades, Press the Advantage, Second Wind, Gate Spells and the two Single Gates (they use Foundry's icons; Lucas sees a sheet first).
+- [x] **(v0.1.84)** **Painted icons** for Follow-Through, Weaponmaster's Basic Attack, Master of One, Jack of Trades, Press the Advantage, Second Wind, Gate Spells and the two Single Gates (they use Foundry's icons; Lucas sees a sheet first).
 
 ## THE DAMAGE ICONS (Lucas, 2026-12-22: "I am not a big fan of the damage subtypes icons in foundry"; v0.0.924, `pack-light-sheet`; not tried in Foundry)
 
@@ -521,11 +521,13 @@ A new one goes in t637's `KNOWN`, red on purpose, until its fix takes its line o
 - [x] **(v0.0.909: gone, with Party 1's other Combat Talents; Strong Back fills the slot)** **Weapon Infusion** wasn't in Ragde's Skill Talent slot.
 - [x] **(v0.0.907: the icons of the sheets)** 83 cards and 32 conditions ("Add all icons").
 - [x] **(v0.0.919: A, a hairline between rows and under the stats, 24 px pictures; the windows too)** **Dividers and smaller pictures on the Build tab** (Lucas, 2026-12-22: "Build A at 24 px"). Mockup: `foundry/mockups/build-dividers/`.
-- [ ] **More icons:** Basic Actions (32), Weapon Techniques (10), the NPCs' cards: on a sheet first.
+- [x] **(v0.1.84)** **More icons (202: Basic Actions, spells, classes, folk, weapons, armor, NPC cards, Features, Talents, Sour Milk),** approved by Lucas ("apply it"): `mockups/icon-sheets-2/`, `tools/icon-art.mjs`. t608 fails when something new has no icon.
+- [x] **(v0.1.83)** An effect shows its card's painted picture (Fireblood and 30 more).
 - [x] **(v0.0.905: the Magic step in creation; v0.0.907: in the Choices window)** Paths and Schools, then their spells.
 - [x] **(v0.0.908: only in the Magic step, 4 spells each as the book says)** A caster picked spells twice (Lucas: "Only magic step").
 - [x] **(v0.0.909: Burning Ground added)** **Kaela knew 2 spells;** the fourth waits for one more spell of Fire 1 and Evocation 1.
-- [ ] **Tirza has no Skill Talent:** none is written for Arcana or Insight ("Not My Magic" is on file, `book/skills-design.md`).
+- [x] **(v0.1.82: Sour Milk, for Spellcraft)** **Tirza has no Skill Talent.** Insight still has none.
+- [x] **(v0.1.84)** **Sour Milk has no painted icon** (a Foundry picture for now): on a sheet first (`foundry/icon-style.md`).
 - [ ] **Thaugrim's Combat Hallmark has nothing to choose** at level 1 since Party 1 has no Combat Talents (v0.0.909). Asked.
 
 ## LUCAS'S FIGHT 2 NOTES (2026-12-21; Party 1's armor in v0.0.893, the rest in v0.0.894, `pack-fight2-rerun`; not tried in Foundry)
