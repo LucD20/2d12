@@ -33,7 +33,7 @@ For us only: none of this goes in the book. The Ruler does the counting; this sa
 | Turn | the same, or a little over |
 | Round | 10 to 35% over |
 | Encounter | about one and a half times (it was "double" in the old budget; at 2 AP that is 45 with a Longsword, nearly a whole Standard) |
-| Daily | not set: no card yet |
+| Daily | about double, part of it kept on a Tier 1 (no card yet) |
 
 **For more AP,** the unit is that many **full** Basic Attacks: 2 AP, two; 3 AP, three. Never count the second as Doomed (Lucas, 2027-01-01): one 2 AP Action is a single activity, paid at once. If it is disrupted or misses, all of it is lost, while two attacks leave you the second and the choice of what to do with it.
 
