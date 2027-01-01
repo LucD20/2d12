@@ -9,8 +9,8 @@ How to make a class, an Action, a Talent, a spell or a creature that fits 2d12. 
 | `principles.md`: what every card is for, and how to work with Lucas | **written 2027-01-01** |
 | `checklist.md`: 32 questions before a card goes to Lucas | **written 2027-01-01** |
 | `action.md`, `reaction.md` | **written 2027-01-01** |
-| combat-talent, skill-talent (with the folk feature), spell, class | next |
-| creature (points to Chapter 14), weapon, armor | to write |
+| `talent.md` (Combat and Skill Talents), `spell.md`, `class.md` | **written 2027-01-01** |
+| creature (points to Chapter 14), weapon and armor, folk feature | next |
 | numbers: one measure for every kind of card | after the Ruler can give it |
 | file-and-foundry: the card's file, the Effects gate, the ratings | to write |
 

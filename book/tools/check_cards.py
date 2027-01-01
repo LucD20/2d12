@@ -128,6 +128,11 @@ def check(c, new=False):
         if re.search(r'\b(the (target|creature|enemy|ally)|an enemy|an ally)\b[^.;]*[;,:] it\b|\bit still takes\b', x): look.append(f'[20] {label}: "it" for a creature?')
         m = re.search(r'\bafter the (Strike|Action) (has )?(resolves|resolved)\b', x)
         if m and label in ('Trigger', 'Interrupt'): wrong.append(f'[11] {label}: "{m[0]}": name what happened ("damages you")')
+        if label in ('Trigger', 'Interrupt'):
+            t = (c.get('target') or '').lower()
+            if re.match(r'(one|two|you or one) ', t) and not re.search(r'\bthe targets?\b', x, re.I): look.append(f'[11] {label}: the Target is "{c["target"]}" and the moment never says "the target"')
+            if t.startswith('the triggering') and re.search(r'\bthe target\b', x, re.I): look.append(f'[11] {label}: "the target" with Target "{c["target"]}": write "An enemy ..."')
+            if re.search(r'\bwould (roll|miss|hit)\b', x): wrong.append(f'[11] {label}: no such moment in Chapter 2 ("would roll"): answer the Action\'s use')
 
     # the Tiers
     seen = {}

@@ -16,7 +16,7 @@ For any Reaction: a class's, a folk's, a Talent's, a spell's, a Technique's, a c
 
 | You want to answer | Interrupt (before it) | Trigger (after it) |
 |---|---|---|
-| an Action being used | "uses a [Strike] Action against the target": paid, not rolled yet | once it has resolved |
+| an Action being used | "uses a [Strike] Action against the target" ("would use" means the same): paid, not rolled yet | once it has resolved |
 | its roll | not possible | "gets a Tier 1 against you" |
 | its damage | "would damage the target": rolled, not dealt | "damages you" |
 | a fall, or becoming Bloodied or Strained | not possible: use "would take them Down" | "goes Down" |
@@ -30,31 +30,32 @@ For any Reaction: a class's, a folk's, a Talent's, a spell's, a Technique's, a c
 2. **A move means their own Move Action.** An Evade, Forced Movement and Reposition don't count. "Within 2 squares" means they leave a square that is within 2.
 3. **Damage that Guard takes whole triggers nothing.** Lingering and zones aren't the Action's damage.
 4. **Your own Action sets off your Reaction only if the card says so:** "On your turn, your [Strike] Action ...".
-5. **Use one trait or one kind of Action,** not "any Action": "an enemy's [Strike] Action".
+5. **Name one kind of Action** when one is enough: "an enemy's [Strike] Action" (habit). A Feature that reads your own Actions must name a trait.
 
 ## The target
 
 6. **You choose who it is for:** "Target: One ally", and the moment speaks of "the target".
 7. **The moment chooses:** "An enemy ends their turn adjacent to you", and "Target: The triggering creature".
+   **It is for you or a set group:** "Target: You", and the moment says "you".
 8. **Only squares change:** no Target line.
 9. **No triggering creature, no use,** if the card targets one: an ally who falls to Lingering has none.
-10. The user must have Line of Effect to the target and perceive both. Don't write it.
+10. **Distance:** print it when the moment doesn't say where ("5 sq."). When it does ("adjacent to you", "within 2 squares of you"), leave it out (habit). The user must have Line of Effect to the target and perceive both: don't write that.
 
 ## Cost and Frequency
 
-11. **1R is 1 AP.** You pay it from the turn to come, so it should be worth about what 1 AP buys at that moment.
-12. **2R** answers a whole big Action (Heckle).
-13. **0R** is for a moment that is rare, or for a user who won't need the AP: usually Encounter, rarely Round, never with nothing to weigh.
+11. **1R is 1 AP.** On another creature's turn you pay it from your next turn, so it should be worth about what 1 AP buys at that moment.
+12. **2R** is for an answer to something big: a whole Action, a cast, a fall (Claude's reading; Lucas decided it on Heckle).
+13. **0R** is for a moment that is rare, or a user who won't need the AP. Limits: `principles.md`, 8.
 14. **Turn** is once on each creature's turn; **Round** is once between two of your turns. Most are Round.
 15. **A moment that comes all the time** wears the table out, and one that almost never comes is a dead card. Rebuke answered too many moves, and was cut to 2 squares; Take the Opening wasn't offered in two fights running, and got a second moment. Say your estimate in the proposal: nothing measures it yet.
 
 ## What it does
 
 16. **Cheap for the table:** damage to the attacker, a Bane or a condition on them, a Boon, help for the ally's Save.
-17. **Dear for the table:** moving a token inside another's turn; ending or undoing their Action. Hindered is the most an Interrupt on a move should give; Immobilized stops the move.
-18. **Reducing damage** works, but it is the answer everyone reaches for first. Look for another first (Lucas: "Is reducing damage like this really the way forward?").
+17. **Dear for the table:** moving a token inside another's turn; ending or undoing their Action. On Snap Shot Lucas allowed "Hindered at most", since Immobilized stops the move. Not One Step stops a move only on a Tier 3.
+18. **Reducing damage** is allowed and needs a limit (Lucas: "wont Paladin feel the necessity to always reduce it?"). Shield of Faith kept its half once it answered only the Judged creature. Narrow who, or when.
 19. **It stops the Action only if it says so** ("the Action is disrupted").
-20. **Mind the clock.** An (EoT) given on the enemy's own turn ends with that turn. To reach their next one, write "(1 round)".
+20. **Mind the clock:** an (EoT) given on the enemy's own turn ends with that turn (`wording.md`, 18).
 21. **If it starts with your own move,** it can't be used while you are Immobilized. Put the move in a Setup if it should be optional.
 22. **A [Strike] made as a Reaction** counts toward your 3 only on your own turn.
 
@@ -71,5 +72,5 @@ For any Reaction: a class's, a folk's, a Talent's, a spell's, a Technique's, a c
 | Card | Why |
 |---|---|
 | **Slip Away** (Archer, 1R, Turn) | the moment is the end of the enemy's turn, so it moves a token without breaking into a turn |
-| **Snap Shot** (Archer, 1R, Round) | it answers a step toward you, which doesn't happen every round, and the enemy still gets to act |
+| **Snap Shot** (Archer, 1R, Round) | it answers a step toward you, which doesn't happen every round; you move one square, and the enemy's move isn't stopped |
 | **Heckle** (Scoundrel, 2R, Round) | it answers the big Action, costs like one, and makes it harder without cancelling it |

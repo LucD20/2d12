@@ -24,7 +24,7 @@ For every card in the game. Then run `python3 book/tools/check_cards.py "Card Na
 3. ✓ **0 AP or 0R:** usually Encounter, rarely Round. At-will or Turn only for a very circumstantial card. A card may cost only Surge (Cleave Through).
 4. **Traits:** the builder sorts them. A spell's Path and School go on the bar, not with the traits. A spell from the grid has no class trait; a class's own card has it.
 5. **Category and level** stay in the file. A Talent's category ("Combat Talent", "Skill Talent") is printed on its card, because other cards name it (decided; the book doesn't print it yet).
-6. ✓ **Target:** every Action has one. "You" when it affects only its user. None when it changes only the ground or squares.
+6. ✓ **Target:** every Action has one. "You" when it affects only its user (a Reaction that answers a creature can name them: Slip Away). None when it changes only the ground or squares.
 7. ✓ **Count targets in words,** and never "up to": "Two creatures" is one or two. Write "You must target two creatures" when it needs both. Distances, areas and values are numerals.
 8. **Distance:** "5 sq.", "Reach", or "Weapon" (the weapon's Range). A creature's card writes "Reach (1)".
 9. ✓ **Line of Effect is always needed,** so don't say it. Write only the exception: "(no Line of Effect needed)".
@@ -32,7 +32,7 @@ For every card in the game. Then run `python3 book/tools/check_cards.py "Card Na
 ## The body
 
 10. ✓ **Write lines in the order they happen:** Requirement; Interrupt or Trigger; Setup; an Effect before the roll; the Attack or Save; the Tiers; Critical; then what happens after. A Special about the roll goes above the roll. A line that reads the Tiers goes below them.
-11. ✓ **Reactions.** When you choose who it is for, give a Target ("One ally") and write the moment about "the target". When the moment chooses, write "An enemy ..." and "Target: The triggering creature". The moment names what happened ("damages you"), never "after the Strike resolves". Interrupt or Trigger: Chapter 2, "Reactions".
+11. ✓ **Reactions.** When you choose who it is for, give a Target ("One ally") and write the moment about "the target". When the moment chooses, write "An enemy ..." and "Target: The triggering creature". When it is for you: "Target: You", and the moment says "you". The moment names what happened ("damages you"), never "after the Strike resolves". Interrupt or Trigger: Chapter 2, "Reactions".
 12. ✓ **"On a Tier 2 or 3, ...":** with the "a". Without those words, an Effect happens whatever the roll.
 13. ✓ **A Tier that does nothing says "No effect.",** on a player's card and a creature's. Never "0.", and never a missing line.
 14. ✓ **Damage:** the pool, the dice, the subtype: `[V] 1d8! Fi`. Weapon damage takes the weapon's subtype: `[V] 1[W] + [Mod]`. Then ";" and the rest: `[V] 1d8! Bl; Prone.` A creature's damage is whole: `[V] 5 + 1d6 Sl`. A card with no Attack and no Save has no [Mod]: name the Modifier ("8 + your Arms Modifier"). Dice shapes: `book/dice-guide.md`.
