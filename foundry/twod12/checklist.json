@@ -5,7 +5,7 @@
    "items": [
     {
      "id": "live-run",
-     "v": "v0.1.81",
+     "v": "v0.1.85",
      "title": "The 9 tests of the first sign in, the Health bars and Foundry's interface, by themselves",
      "steps": [
       {
@@ -34,7 +34,7 @@
      "rev": 1
     }
    ],
-   "setup": "A new, empty world of v0.1.81 or later, as the GM, with nobody else connected and no fight begun. Dice So Nice may be on or off."
+   "setup": "A new, empty world of v0.1.85 or later, as the GM, with nobody else connected and no fight begun. Dice So Nice may be on or off."
   }
  ]
 }

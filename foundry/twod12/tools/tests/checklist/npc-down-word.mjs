@@ -1,4 +1,4 @@
-// foundry/tested-by-code.md, npc-down-word (v0.1.81): an NPC at 0 dies or falls Unconscious (book, Chapter 4, NPCs Going Down): the HUD, the sheet and the token say the same word, never Dying or Shattered.
+// foundry/tested-by-code.md, npc-down-word (v0.1.85): an NPC at 0 dies or falls Unconscious (book, Chapter 4, NPCs Going Down): the HUD, the sheet and the token say the same word, never Dying or Shattered.
 // Setup: An Orc Warrior in a fight, selected.
 // Do: Kill it with Vigor damage, heal it, then kill it with Resolve damage. Expect: The HUD, the sheet and the token say Dead both times.
 // Do: Fill another's Health Pool with as much Lethal as Nonlethal damage. Expect: A window asks. Until it is answered all three say "Dead or Unconscious", then what the GM chose.

@@ -1865,7 +1865,7 @@ Expect: One line names her. The click gives the Effect, and it stays when she le
 Do: Attack the orc with Tobin, Durgan on its other side.
 Expect: Flanking is in the roll window, not ticked.
 
-### npc-down-word · v0.1.81 · An NPC at 0 says Dead or Unconscious, never Dying
+### npc-down-word · v0.1.85 · An NPC at 0 says Dead or Unconscious, never Dying
 Setup: Three **Orc Warriors** and **Aveline (level 1)** in a fight. "Bloodied, Strained and Down" is on.
 Do: Kill the first with Vigor damage, heal it, then kill it with Resolve damage.
 Expect: The HUD, the sheet and the token say Dead both times.
@@ -1889,7 +1889,7 @@ Expect: Selected, his discs are over the orange frame and the bars. Beside the o
 Do: Open Durgan's sheet, pop it out, click the red bar beside its number, then right-click it. Right-click Grit.
 Expect: The same bars in the new window. A click heals 1, a right-click deals 1. Nothing happens on Grit.
 
-### grit-disc-order · v0.1.81 · A disc never covers the creature beside it
+### grit-disc-order · v0.1.85 · A disc never covers the creature beside it
 Setup: **Durgan (level 1)** with three conditions and an **Orc Warrior**, nothing selected.
 Do: Put Durgan on the square at the orc's right: placed on the map before the orc, then after it, then both made by a macro.
 Expect: Each time his discs that lie on the orc's square are under its picture, and still over the map.
