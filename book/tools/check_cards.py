@@ -30,6 +30,16 @@ def live():
     return out + load(os.path.join(CARDS, 'basic-actions.json'))
 
 
+_classes = set()
+def classes():
+    """The classes' names, read from their cards (a class has a Hallmark or an Encounter card; a folk has neither)."""
+    if not _classes:
+        for c in live():
+            m = re.match(r'(\w+) (Hallmark|Encounter|Feature)', c.get('category') or '')
+            if m and c['_file'] not in ('folk.json', 'bestiary.json'): _classes.add(m[1].lower())
+    return _classes
+
+
 def parts(c):
     """Each list of lines the reader sees as one: the card's own, then each Version's or Mode's."""
     yield '', c.get('body') or []
@@ -75,23 +85,23 @@ def check(c, new=False):
         tr = set((c.get('traits') or []) + (b.get('traits') or []))
         rolls = [l for l in (c.get('body') or []) + (b.get('body') or [] if b is not c else []) if l.get('label') in ROLL]
         for l in rolls:
-            m = re.match(r'(Arms|Power|Signature) vs', l['text'])
+            m = re.match(r'(Arms|Power|Signature|Body|Mind|Appeal|Instinct)\b', l['text'])
             if l['label'] == 'Attack' and m and m[1].lower() not in tr and 'split' not in tr: wrong.append(f'[F2] the Attack rolls {m[1]} and the card has no [{m[1]}]')
-            if l['label'] == 'Save' and 'save' not in tr: wrong.append('[F3] a Save line and no [Save]')
+            if l['label'] == 'Save' and 'save' not in tr and not any(x['label'] == 'Attack' for x in rolls): wrong.append('[F3] a Save line and no [Save]')
             if l['label'] == 'Save' and not tr & {'power', 'arms', 'signature', 'body', 'mind', 'appeal', 'instinct'}: wrong.append('[F3] no trait sets the DC of the Save')
         if 'save' in tr and not any(l['label'] == 'Save' for l in rolls): wrong.append('[F3] [Save] and no Save line')
         area = c.get('area') or b.get('area')
         if bool(area) != ('area' in tr): look.append('[F21] ' + ('an Area line and no [Area]' if area else '[Area] and no Area line'))
     tr = set(c.get('traits') or [])
-    cls = {'archer', 'kineticist', 'paladin', 'scoundrel', 'sorcerer', 'witch', 'weaponmaster'}
+    cls = classes()
     own = (c.get('category') or '').split(' ')[0].lower() in cls   # a class's own spell (Heartfire) keeps the class trait
     extra = tr & ({'magical', 'handle', 'incanted'} | (set() if own else cls))
     if 'spell' in tr and extra: look.append('[F18] a spell prints ' + ', '.join(sorted(extra)))
     k = re.match(r'(\w+) (Feature|Hallmark|Encounter)', c.get('category') or '')
-    if k and k[1].lower() in cls and cost not in ('', 'Passive') and 'spell' not in tr and k[1].lower() not in tr: wrong.append(f'[F22] no [{k[1]}] on a class card')
+    if k and k[1].lower() in cls and cost not in ('', 'Passive') and k[1].lower() not in tr: wrong.append(f'[F22] no [{k[1]}] on a class card')
     for label, x in texts:
         for m in re.finditer(r'(?:Boons?|Banes?) \(([A-Z]\w+)\)', x):
-            if m[1] not in ('Field', 'Environment', 'Pressure', 'Support', 'Item'): wrong.append(f'[F27] {label}: no Boon or Bane is named "{m[1]}"')
+            if m[1] not in ('Field', 'Environment', 'Pressure', 'Support', 'Item', 'EoT', 'EoE'): wrong.append(f'[F27] {label}: no Boon or Bane is named "{m[1]}"')
 
     # each line
     for label, x in texts:

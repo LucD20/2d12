@@ -16,12 +16,12 @@ Choose these after the idea and before the numbers. Then write the card with `wo
 ## The roll
 
 1. **Three ways to roll:** an Attack (you roll against a Defense), a Save (each target rolls against your DC), or none (the Effect happens).
-2. ✓ **The roll trait says which Modifier:** [Arms] for a blow, a shot, a grip; [Power] for magic, faith, voice, will; [Signature] for the higher of the two; [Body], [Mind], [Appeal] or [Instinct] for that Attribute. The Attack line names the same one.
+2. ✓ **The roll trait says which Modifier:** [Arms] for a blow, a shot, a throw, a grip; [Power] for magic, faith, voice, will (habit); [Signature] for the higher of the two; [Body], [Mind], [Appeal] or [Instinct] for that Attribute. The Attack line names the same one.
 3. ✓ **A Save card has [Save] and the trait that sets its DC:** [Power, Save] is 11 + Power.
-4. **What a Save changes:** your own Boons and Favored don't help a Save card, except to cancel. It has no Critical for you. An effect that reads "your roll" doesn't see it.
+4. **What a Save changes:** your own Boons and Favored only cancel. Each Bane you have left is 1 Boon on their Save, and if your roll would be Doomed (a [Ranged] Save card while Engaged), their Saves are Favored. It has no Critical for you.
 5. **Attack or Save is flavor only** (Lucas: "there is no guide except flavor"). Ask who acts in the fiction: you aim or strike (an Attack), or the thing reaches them and they resist it (a Save). Neither is the right one for an Area, a hex or a single target.
 6. **A card any class can take** (a Combat Talent) can be [Split]: a Weapon mode and a Power mode, chosen at each use.
-7. **An ally is rolled against too.** If a card rolls on a willing creature, that roll is Favored. Most cards for allies don't roll.
+7. **An ally is rolled against too.** If a card rolls on a willing creature, that roll is Favored; a Save the ally wants to fail is Doomed. Most cards for allies don't roll.
 
 ## The Defense
 
@@ -37,7 +37,9 @@ Choose these after the idea and before the numbers. Then write the card with `wo
 | **Appeal DC** | a taunt, a shame, a lie |
 
 9. **The Save works the same way:** Body for what the body must endure, Instinct for what you can get out of the way of, Mind for what attacks thoughts and nerve, Appeal for what works on who you are.
-10. **The price of an Attribute DC:** most are 10 to 12, where Armor and Ward are 12 to 14, so the card lands more often. Say so in its analysis.
+10. **The price of an Attribute DC:** at Stage 0 most are 10 to 12, where Armor and Ward are 12 to 14, so the card lands more often. Later Stages aren't settled. Say so in its analysis.
+**Two Defenses fit?** Take the one the card's Flavor names: a net that catches them as they jump is Instinct, a net thrown over an armored giant is Armor.
+
 11. **The Modifier and the Defense are two choices.** [Power] against Armor Defense is fine (Fire Bolt), and so is [Arms] against Instinct (Sweep the Legs).
 
 ## The damage
@@ -45,6 +47,8 @@ Choose these after the idea and before the numbers. Then write the card with `wo
 12. **The pool is what it breaks:** [V] for the body, [R] for the will. **The subtype is what it is made of.** Any subtype can deal either pool. Both pools on one card is fine.
 13. **The subtype** is one of the twelve: Acid, Blunt, Cold, Electricity, Fire, Force, Holy, Pierce, Psychic, Slash, Thunder, Unholy. Poison isn't one yet.
 14. **[Phantom]** is harm that isn't real and goes away. It can have a subtype, and it isn't only for Veil magic.
+**A card that holds or binds** is escaped against its Action DC: 11 + the Modifier it used (Chapter 1). Don't write another DC.
+
 15. **Two cards offered as a pair** differ in pool, die or shape, not only in their rider.
 
 ## The traits
@@ -53,10 +57,10 @@ Choose these after the idea and before the numbers. Then write the card with `wo
 
 | Trait | What it costs or needs | What it gives |
 |---|---|---|
-| **Strike** | 3 a turn; the second and third At-will ones are Doomed | every card that helps [Strike] Actions |
+| **Strike** (an attack aimed at a creature) | 3 a turn; the second and third At-will ones are Doomed | every card that helps [Strike] Actions |
 | **Weapon** | a weapon in hand | [W], its Range, its properties, Mastery and Techniques |
 | **Ranged** | Doomed while you are Engaged; 1 Bane (Field) into a melee; range bands | distance |
-| **Melee** | being close | no Doomed while Engaged |
+| **Melee** | being close | Flanking's Boon (Field) |
 | **Handle** | a free hand | |
 | **Incanted** | a voice | |
 | **Auditory**, **Visual** | does nothing to a creature that can't hear, or see, you | |
@@ -68,7 +72,7 @@ Choose these after the idea and before the numbers. Then write the card with `wo
 
 17. **Hooks with no rule of their own:** [Divine], [Fear], [Focus], [Magical] and the class traits. Print one when it is true of the Action, so other cards can find it. [Focus] is concentration: most spells have it, not all.
 18. ✓ **On a spell, don't print [Magical], [Handle], [Incanted] or a class trait:** [Spell] brings the first three, and a spell from the grid belongs to no class (a class's own spell, such as Heartfire, keeps the class trait). Print [Subtle], [Subtle (I)] or [Subtle (H)] to remove both, the voice or the hand.
-19. **A spell takes the ranged rules only if it prints [Ranged].** Without [Ranged] or [Melee] it is cast freely while Engaged: a real advantage, so choose it on purpose.
+19. **A spell, or any card without [Weapon], takes the ranged rules only if it prints [Ranged].** Without [Ranged] or [Melee] it is used freely while Engaged: a real advantage, so choose it on purpose.
 20. **A [Weapon] card without [Melee] or [Ranged]** takes the one of the weapon used. Print one only to narrow it.
 21. ✓ **[Area] goes with an Area line,** and the other way round.
 22. ✓ **A class's own card carries the class's trait.**
@@ -79,7 +83,7 @@ Choose these after the idea and before the numbers. Then write the card with `wo
 ## Boons, Banes and bonuses
 
 26. **A Boon is +1 and a Bane −1.** At most 4 count after they cancel. Favored and Doomed are much bigger (three dice, keep two) and don't add up: use one when the moment is rare or costs a lot.
-27. ✓ **Five names:** Field, Environment, Pressure, Support, Item. Two of one name count, at most. With no name, they always add up.
+27. ✓ **Five names:** Field, Environment, Pressure, Support, Item. Two of one name count, at most. With no name, they always add up. A bonus to a value takes the same names: −1 AD (Pressure), at most 2 a name.
 28. **Name one only on purpose.** It isn't worked out from the effect: Lucas decides it card by card. A name is a limit, so use it on what many cards could give at once.
 
 | Name | For |
@@ -88,7 +92,7 @@ Choose these after the idea and before the numbers. Then write the card with `wo
 | **Environment** | weather, wind, terrain |
 | **Pressure** | an effect that hinders its target |
 | **Support** | an effect that helps |
-| **Item** | what an item gives; outside the cap of 4. Armor's own Boons and Banes have no name |
+| **Item** | what an item gives; an Item Boon counts in the 4, an Item bonus to a value (+1 AD (Item)) doesn't. Armor's own Boons and Banes have no name |
 
 29. **Say what the Boon is on:** "on [Weapon] Actions" (a trait), "on Body Saves" (that roll), "on Body Rolls" (its Checks, Saves and Actions), "on all Rolls".
 30. **"+1 Defense" raises all of them,** the Attribute DCs too. Write "+1 AD" for one.

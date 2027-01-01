@@ -6,8 +6,10 @@ How to make a class, an Action, a Talent, a spell or a creature that fits 2d12. 
 |---|---|
 | `wording.md`: how a card is written | **written 2027-01-01** |
 | `frame.md`: the roll, the Defense, the traits, the names of Boons and Banes, what adds up | **written 2027-01-01** |
-| checklist, principles | next |
-| action, reaction, combat-talent, skill-talent (with the folk feature), spell, class | to write |
+| `principles.md`: what every card is for, and how to work with Lucas | **written 2027-01-01** |
+| `checklist.md`: 32 questions before a card goes to Lucas | **written 2027-01-01** |
+| action, reaction | next |
+| combat-talent, skill-talent (with the folk feature), spell, class | to write |
 | creature (points to Chapter 14), weapon, armor | to write |
 | numbers: one measure for every kind of card | after the Ruler can give it |
 | file-and-foundry: the card's file, the Effects gate, the ratings | to write |
