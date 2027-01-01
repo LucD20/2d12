@@ -25,6 +25,10 @@
      "text": "Arms vs. Armor Defense"
     },
     {
+     "label": "Tier 1",
+     "text": "No effect."
+    },
+    {
      "label": "Tier 2",
      "text": "[V] 1 + 1d10! Sl."
     },
@@ -69,6 +73,10 @@
     {
      "label": "Attack",
      "text": "Arms vs. Armor Defense"
+    },
+    {
+     "label": "Tier 1",
+     "text": "No effect."
     },
     {
      "label": "Tier 2",
@@ -116,6 +124,10 @@
     {
      "label": "Attack",
      "text": "Arms vs. Armor Defense"
+    },
+    {
+     "label": "Tier 1",
+     "text": "No effect."
     },
     {
      "label": "Tier 2",
@@ -263,6 +275,10 @@
      "text": "Arms vs. Armor Defense"
     },
     {
+     "label": "Tier 1",
+     "text": "No effect."
+    },
+    {
      "label": "Tier 2",
      "text": "[V] 3 + 1d4 Pi."
     },
@@ -303,6 +319,10 @@
     {
      "label": "Attack",
      "text": "Power vs. Ward Defense"
+    },
+    {
+     "label": "Tier 1",
+     "text": "No effect."
     },
     {
      "label": "Tier 2",
@@ -348,6 +368,10 @@
     {
      "label": "Attack",
      "text": "Arms vs. Armor Defense"
+    },
+    {
+     "label": "Tier 1",
+     "text": "No effect."
     },
     {
      "label": "Tier 2",
@@ -504,6 +528,10 @@
      "text": "Power vs. Ward Defense"
     },
     {
+     "label": "Tier 1",
+     "text": "No effect."
+    },
+    {
      "label": "Tier 2",
      "text": "[R] 1d10 Ps."
     },
@@ -545,6 +573,10 @@
     {
      "label": "Attack",
      "text": "Power vs. Ward Defense"
+    },
+    {
+     "label": "Tier 1",
+     "text": "No effect."
     },
     {
      "label": "Tier 2",
@@ -641,6 +673,10 @@
      "text": "Arms vs. Armor Defense"
     },
     {
+     "label": "Tier 1",
+     "text": "No effect."
+    },
+    {
      "label": "Tier 2",
      "text": "[V] 2 + 1d8! Bl."
     },
@@ -687,6 +723,10 @@
      "text": "Power vs. Ward Defense"
     },
     {
+     "label": "Tier 1",
+     "text": "No effect."
+    },
+    {
      "label": "Tier 2",
      "text": "[R] 1 + 1d10! Ps."
     },
@@ -728,6 +768,10 @@
      "text": "Arms vs. Armor Defense"
     },
     {
+     "label": "Tier 1",
+     "text": "No effect."
+    },
+    {
      "label": "Tier 2",
      "text": "[V] 8 + 1d6 Bl."
     },
@@ -767,6 +811,10 @@
     {
      "label": "Attack",
      "text": "Arms vs. Armor Defense"
+    },
+    {
+     "label": "Tier 1",
+     "text": "No effect."
     },
     {
      "label": "Tier 2",
@@ -1095,6 +1143,10 @@
      "text": "Arms vs. Armor Defense"
     },
     {
+     "label": "Tier 1",
+     "text": "No effect."
+    },
+    {
      "label": "Tier 2",
      "text": "[V] 1 + 1d8 Sl."
     },
@@ -1134,6 +1186,10 @@
     {
      "label": "Attack",
      "text": "Arms vs. Armor Defense"
+    },
+    {
+     "label": "Tier 1",
+     "text": "No effect."
     },
     {
      "label": "Tier 2",
@@ -1314,6 +1370,10 @@
      "text": "Arms vs. Armor Defense"
     },
     {
+     "label": "Tier 1",
+     "text": "No effect."
+    },
+    {
      "label": "Tier 2",
      "text": "[V] 1d10! Bl."
     },
@@ -1354,6 +1414,10 @@
     {
      "label": "Attack",
      "text": "Power vs. Ward Defense"
+    },
+    {
+     "label": "Tier 1",
+     "text": "No effect."
     },
     {
      "label": "Tier 2",
@@ -1535,6 +1599,10 @@
      "text": "Arms vs. Armor Defense"
     },
     {
+     "label": "Tier 1",
+     "text": "No effect."
+    },
+    {
      "label": "Tier 2",
      "text": "[V] 2 + 1d6! Pi."
     },
@@ -1574,6 +1642,10 @@
     {
      "label": "Attack",
      "text": "Arms vs. Armor Defense"
+    },
+    {
+     "label": "Tier 1",
+     "text": "No effect."
     },
     {
      "label": "Tier 2",
@@ -1619,6 +1691,10 @@
     {
      "label": "Attack",
      "text": "Arms vs. Instinct DC"
+    },
+    {
+     "label": "Tier 1",
+     "text": "No effect."
     },
     {
      "label": "Tier 2",
@@ -1711,6 +1787,10 @@
      "text": "Arms vs. Armor Defense"
     },
     {
+     "label": "Tier 1",
+     "text": "No effect."
+    },
+    {
      "label": "Tier 2",
      "text": "[V] 1d6! + 1d4! Fi."
     },
@@ -1751,6 +1831,10 @@
     {
      "label": "Attack",
      "text": "Arms vs. Armor Defense"
+    },
+    {
+     "label": "Tier 1",
+     "text": "No effect."
     },
     {
      "label": "Tier 2",
@@ -1800,6 +1884,10 @@
     {
      "label": "Attack",
      "text": "Power vs. Ward Defense"
+    },
+    {
+     "label": "Tier 1",
+     "text": "No effect."
     },
     {
      "label": "Tier 2",
@@ -1935,6 +2023,10 @@
      "text": "Arms vs. Armor Defense"
     },
     {
+     "label": "Tier 1",
+     "text": "No effect."
+    },
+    {
      "label": "Tier 2",
      "text": "[V] 2 + 1d6 Pi."
     },
@@ -1978,6 +2070,10 @@
     {
      "label": "Attack",
      "text": "Power vs. Ward Defense"
+    },
+    {
+     "label": "Tier 1",
+     "text": "No effect."
     },
     {
      "label": "Tier 2",
@@ -2031,6 +2127,10 @@
     {
      "label": "Attack",
      "text": "Arms vs. Armor Defense"
+    },
+    {
+     "label": "Tier 1",
+     "text": "No effect."
     },
     {
      "label": "Tier 2",

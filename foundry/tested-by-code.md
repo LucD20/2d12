@@ -1497,7 +1497,7 @@ Expect: The picker accepts 2 squares. His Charge moves no farther than his Speed
 Do: Charge an enemy behind an ally, with the ally's space on the line.
 Expect: The picker accepts the line through the ally (1 extra square).
 Do: Use the Basic Attack from the Charge card on a Bloodied enemy.
-Expect: Its card shows, with buttons, "On Tier 2 or 3, the target is Pushed 1" and "On Tier 3, the target is Prone".
+Expect: Its card shows, with buttons, "On a Tier 2 or 3, the target is Pushed 1" and "On a Tier 3, the target is Prone".
 Do: Use Basic Attack once from the HUD.
 Expect: Its card shows neither line.
 
@@ -1508,9 +1508,9 @@ Expect: The card offers Push 1 on the Tier 2 and Push 2 on the Tier 3.
 Do: Press the Push.
 Expect: Thaugrim is offered to follow in a straight line, no farther than the orc went.
 Do: Use Steel Yourself for 1 AP.
-Expect: Its card has the line Second Wind with 3 Guard and 4 Guard.
-Do: Press 3 Guard.
-Expect: He has 3 Guard.
+Expect: Its card has the line Second Wind with Guard 3 and Guard 4.
+Do: Press Guard 3.
+Expect: He has Guard 3.
 
 ### w949-thaugrim-looks · v0.0.949 · What code can't see: Shove and Trip's buttons, the Dying window
 Do: When **Thaugrim (level 1)**, with Brutish Grip and both hands full, uses Shove or Trip.
@@ -1865,7 +1865,7 @@ Expect: One line names her. The click gives the Effect, and it stays when she le
 Do: Attack the orc with Tobin, Durgan on its other side.
 Expect: Flanking is in the roll window, not ticked.
 
-### npc-down-word · v0.1.85 · An NPC at 0 says Dead or Unconscious, never Dying
+### npc-down-word · v0.1.86 · An NPC at 0 says Dead or Unconscious, never Dying
 Setup: Three **Orc Warriors** and **Aveline (level 1)** in a fight. "Bloodied, Strained and Down" is on.
 Do: Kill the first with Vigor damage, heal it, then kill it with Resolve damage.
 Expect: The HUD, the sheet and the token say Dead both times.
@@ -1889,7 +1889,7 @@ Expect: Selected, his discs are over the orange frame and the bars. Beside the o
 Do: Open Durgan's sheet, pop it out, click the red bar beside its number, then right-click it. Right-click Grit.
 Expect: The same bars in the new window. A click heals 1, a right-click deals 1. Nothing happens on Grit.
 
-### grit-disc-order · v0.1.85 · A disc never covers the creature beside it
+### grit-disc-order · v0.1.86 · A disc never covers the creature beside it
 Setup: **Durgan (level 1)** with three conditions and an **Orc Warrior**, nothing selected.
 Do: Put Durgan on the square at the orc's right: placed on the map before the orc, then after it, then both made by a macro.
 Expect: Each time his discs that lie on the orc's square are under its picture, and still over the map.

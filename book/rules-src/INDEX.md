@@ -5,7 +5,7 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | File | Chapter | Document | Part | KB | Lines |
 |---|---|---|---|---|---|
 | 01-roll.md | Chapter 1: The Roll | core | Part I: Core Rules | 31.1 | 337 |
-| 02-turns.md | Chapter 2: Turns and Actions | core | Part I: Core Rules | 52.0 | 492 |
+| 02-turns.md | Chapter 2: Turns and Actions | core | Part I: Core Rules | 51.8 | 492 |
 | 03-movement.md | Chapter 3: Movement and the Environment | core | Part I: Core Rules | 75.2 | 716 |
 | 04-health.md | Chapter 4: Health | core | Part I: Core Rules | 19.5 | 289 |
 | 05-characters.md | Chapter 5: Characters | core | Part II: Characters | 9.7 | 125 |
@@ -17,7 +17,7 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | 11-folk.md | Folk | folk |  | 4.1 | 100 |
 | 12-paladin.md | Paladin | paladin |  | 2.0 | 77 |
 | 13-archer.md | Archer | archer |  | 2.6 | 83 |
-| 14-bestiary.md | Bestiary: Building NPCs | bestiary |  | 47.0 | 458 |
+| 14-bestiary.md | Bestiary: Building NPCs | bestiary |  | 47.4 | 458 |
 | 15-gear.md | Gear | gear |  | 24.7 | 380 |
 | 16-scoundrel.md | Scoundrel | scoundrel |  | 2.5 | 81 |
 | 17-sorcerer.md | Sorcerer: Fire Bloodline | sorcerer |  | 2.4 | 71 |

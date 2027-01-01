@@ -37,9 +37,9 @@ differ):
 
 ## Run 1: The live runner
 
-Setup: A new, empty world of v0.1.85 or later, as the GM, with nobody else connected and no fight begun. Dice So Nice may be on or off.
+Setup: A new, empty world of v0.1.86 or later, as the GM, with nobody else connected and no fight begun. Dice So Nice may be on or off.
 
-### live-run · v0.1.85 · The 9 tests of the first sign in, the Health bars and Foundry's interface, by themselves
+### live-run · v0.1.86 · The 9 tests of the first sign in, the Health bars and Foundry's interface, by themselves
 Do: Load the new world and wait.
 Expect: The first sign in window opens by itself about 2 seconds after the world is ready.
 Do: Press Next, then Finish, and press F5.

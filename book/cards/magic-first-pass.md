@@ -103,7 +103,7 @@
 > **Effect:** The next instance of damage the target takes is reduced by 2d6. Then this spell ends.
 > **Overcast:** *Reach.* *Astral:* the thread holds twice: it ends after the second instance.
 
-**Held up.** Yes: "an instance of damage" is defined in Chapter 4, so a ward that is a count needs no new word. **Noted:** by "lasting wins" this protection is an Enchantment and takes the caster's one Woven spell. Nearly every Dominions ward lands there, so **Abjuration is left with the instant things**: Reactions (card 16), counters, dispels. That is what Lucas chose (decision 10: "A"), and it does give the two Schools different jobs; Abjuration will simply be the smallest cell.
+**Held up.** Yes: "an instance of damage" is defined in Chapter 4, so a ward that is a count needs no new word. **Noted:** by "lasting wins" (withdrawn 2027-01-01) this protection is an Enchantment and takes the caster's one Woven spell. Nearly every Dominions ward lands there, so **Abjuration is left with the instant things**: Reactions (card 16), counters, dispels. That is what Lucas chose (decision 10: "A"), and it does give the two Schools different jobs; Abjuration will simply be the smallest cell.
 
 ### 8. Sleep
 *Dominions: Glamour 2 / Thaumaturgy 2. One target at range 35, can't miss, resisted: "asleep (useless until harmed)".*
@@ -182,7 +182,7 @@
 > **Effect:** For 3 rounds, the Area is Hazardous Terrain [HT: Entering, Turn]: [V] 1d6 Po. At the end of each round the die steps down (1d6, 1d4, then [Mod]).
 > **Overcast:** *Reach, Breadth.* *Nature:* the venom bites: a creature that takes this damage is Sickened 1 (EoT).
 
-**Held up.** Yes. A written two-Path spell reads fine ("Nature 2 + Air 1"), and Dominions' "Air as the second Path means a cloud" came through. **A point for the sorting:** it lasts three rounds and is not an Enchantment, because it has a count and nobody holds it. So the first sorting question should read **"is it [Woven] or [Sustained]?"**, not "does it last?". The fading die is Dominions' fading level in 2d12's dice.
+**Held up.** Yes. A written two-Path spell reads fine ("Nature 2 + Air 1"), and Dominions' "Air as the second Path means a cloud" came through. **A point for the sorting:** it lasts three rounds and is not an Enchantment, because it has a count and nobody holds it. (Withdrawn 2027-01-01: being held never decides the School.) So the first sorting question should read **"is it [Woven] or [Sustained]?"**, not "does it last?". The fading die is Dominions' fading level in 2d12's dice.
 
 ### 14. Drain Life
 *Dominions: Death 4 / Alteration 5. 14 armor-negating drain at range 30: the caster heals half and loses fatigue.*
@@ -258,7 +258,7 @@
 | 6 | **A helpful spell's Burst reaches enemies** | Stoneskin, Healing Touch | "Willing creatures in the Area" in Breadth's rule |
 | 7 | **The lean of the roll is not a rule.** Lightning rolls against Ward Defense | Shocking Grasp | Keep it as a habit only |
 | 8 | **The first sorting question should be "is it [Woven] or [Sustained]?"**, not "does it last?" | Poison Cloud | One sentence in the sorting rule |
-| 9 | **Abjuration is the smallest School:** the held wards are Enchantments | Twist Fate, Air Shield | Nothing, if that is accepted; it is what decision 10 chose |
+| 9 | **Abjuration is the smallest School:** the held wards are Enchantments (withdrawn 2027-01-01) | Twist Fate, Air Shield | Nothing, if that is accepted; it is what decision 10 chose |
 | 10 | **[Woven]'s ends can collide with a spell's purpose** | Phoenix Pyre | Nothing general: the card's Special line |
 | 11 | **Teleport and movement have no School** | (Blink, not drawn) | A line in the sorting rule |
 | 12 | **Kinds as limits** ("one living creature") | Drain Life | The Tags |

@@ -48,7 +48,7 @@ Shadow-Curtain:
     book    Duration | Effect | +1 Surge | Death 3
 Tempest Strike:
     Foundry # Weapon mode · 1 Surge | Attack | Tier 1 | Tier 2 | Tier 3 | Effect | # Power mode · 1 Surge | Attack | Tier 1 | Tier 2 | Tier 3 | Effect
-    book    Effect | # Weapon mode | Attack | Tier 1 | Tier 2 | Tier 3 | # Power mode | Attack | Tier 1 | Tier 2 | Tier 3
+    book    # Weapon mode | Attack | Tier 1 | Tier 2 | Tier 3 | # Power mode | Attack | Tier 1 | Tier 2 | Tier 3 | Effect
 Thistledown:
     Foundry Duration | Effect | Air 3 | # As written | # More to carry · 1 Surge | +1 Surge
     book    Duration | Effect | +1 Surge | Air 3

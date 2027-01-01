@@ -393,7 +393,7 @@
     "melee"
    ],
    "distance": "Weapon",
-   "target": "Up to two creatures",
+   "target": "Two creatures",
    "body": [
     {
      "label": "Effect",

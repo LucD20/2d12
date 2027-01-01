@@ -5,6 +5,31 @@ Not found here? The finished sections (no open item, before 2026-12-06) were mov
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
 
+## MAKING CARDS: HIS ANSWERS (Lucas, 2027-01-01; for the guides in `book/making/`; nothing applied to a card)
+
+- **Damage kept off an ally** is shown beside damage dealt, 1 for 1 when one number is needed ("Ok").
+- **A condition has one price,** on a PC or a creature ("The same would say").
+- **One measure for every kind of card** ("Well the ruler should be universal"): no separate band a kind.
+- **0R and 0 AP:** usually Encounter, rarely Round; on At-will or Turn only when the card is very circumstantial ("never on a turn or atwill, and rarely round"; then, on Judge, Channel Elements, Take Aim and the others: "They can work as long as they are very circumstantial"). Those cards stay.
+- **A Bloodied or Strained line may read the state its own damage drives,** "allowed but should be uncommon" (it was the Scoundrel's alone; `book/cards/creating-features.md`). Fire Bolt and the other four break no rule now.
+- **No Tier rule binds a Talent** ("Not always, some can be a change stuff, other are less tiers etc talents are supposed to be very broad").
+- **Items other than weapons and armor wait** ("Ignore the items except the weapons and armor, this rung and such don't exist really yet"), and when they come, "never items should simply have numbers": an item does something, it isn't only a bonus.
+- [x] **(the book)** Chapter 2's Item bonuses: the ring and the armor's passive left the text ("lets leave armor without item name", 2026-12-27).
+- [x] **(the book and the records)** **Held isn't Enchantment** ("why keep saying that held is enchantment? This isn't true, remove this from everywhere"): decisions 10 and 65 (3) of `magic-design.md` are withdrawn. A held spell can be of any School; Slipstream stays Alteration.
+- [x] **(the book)** **Enchantment** "lays an effect on a creature, a place or a thing" (Lucas: "Yes").
+- [x] **(the book)** **Odds are for us, not the book** ("This isn't information for the book, it's for us only"): "one time in five" left Chapter 14. A Tier 3 lands about 1 time in 4 (19 to 32% by Defense).
+- [x] **(the book had it)** **Draining:** the first Surge spent on a spell in each encounter costs 1 more ("Second"). Foundry still lowers the start: an open item in `foundry/foundry-backlog.md`.
+- **Two-handed weapons:** the Longsword and the Mattock are the level ("Keep and match"; `cards/weapon-worth.md`).
+- **[Phantom] damage** may have a subtype, "and it isn't veil magic only".
+- [ ] **A Talent's category is printed on its card** ("because some classes will have limited picks"): the builder doesn't print it yet (`book/cards.py`); a look to show him first.
+- **Talent groups:** Melee, Ranged, Defense, Tactics, Magic, Domain, "plus skills".
+- **An Action inside a Feature or a Talent** is a card of its own, "unless it adds something more or is tied to the feature".
+- **Accepted as recommended:** questions 11, 12, 19, 21, 22, 23. **24:** "Depends on each spell."
+- [x] **(the book, v0.1.85)** **A Tier that does nothing says "No effect.", on every card** ("Isn't it better to unify all?"): 25 creature attacks got the line, and Chapter 1 no longer lets a card leave it out.
+- **A card never costs only Surge** ("Ok"): it also costs AP, or is once an encounter. A martial class has little else to spend Surge on. - [ ] Cleave Through (0R · 1 Surge, Round) breaks it: Lucas to choose its cost.
+- **"Advance 5" is already up to 5** ("Ok"): no "up to" before the number.
+- [x] **(v0.1.85)** **The wording mistakes on live cards, fixed** ("Fix"): Footwork Lure, Tempest Strike, Cleave Through, Follow-Through, Through the Press, Second Wind, Hammer Then Beak, Elemental Blast (both), Living Stone, Fault Line, Rime Strike, Ricochet, Mind Needle, Frays of Sleep. No rule of a card changed.
+
 ## THE PREMADES, CHECKED (Lucas, 2026-12-31: "Check if all the Premades are legal, including NPCs"; Foundry v0.1.81)
 
 - [x] **Mastery (Lucas: "Level 1 keep at 5, level 2 make all the ones who start with a higher mastery have mastery 10 (scoundrel, weapon master..)"):** a level 1 PC has the class's starting Mastery, so Sylwen and Tobin go from 10 to 5 (this replaces "Make Tobin have mastery 10"). A character made at level 2 has 10 where the class gives a starting Mastery, 0 elsewhere. Written in Chapter 15, Mastery.

@@ -151,7 +151,7 @@
     },
     {
      "label": "Strained",
-     "text": "On Tier 3, the target's Low, Medium or High Cover against your Actions and your allies' Actions is reduced by 1 level (EoT)."
+     "text": "On a Tier 3, the target's Low, Medium or High Cover against your Actions and your allies' Actions is reduced by 1 level (EoT)."
     }
    ],
    "overcast": {
@@ -307,7 +307,7 @@
     "stretches": [
      {
       "surge": 1,
-      "text": "The target can't use Evade while this spell lasts (EoT on Tier 3)."
+      "text": "The target can't use Evade while this spell lasts (EoT on a Tier 3)."
      }
     ]
    }

@@ -39,7 +39,7 @@ Each Path has a usual damage and a usual condition; any spell can use another. [
 
 1. It brings a creature or a thing that wasn't there: **Conjuration**.
 2. It answers or stops something: **Abjuration**.
-3. It is held: **Enchantment**.
+3. It lays an effect on a creature, a place or a thing: **Enchantment**. Being held ([Woven] or [Sustained]) never decides the School (Lucas, 2027-01-01).
 4. Its main effect is damage: **Evocation**.
 5. Otherwise: it changes a body or the ground, **Alteration**; a mind or the senses, **Thaumaturgy**.
 

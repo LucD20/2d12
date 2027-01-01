@@ -46,6 +46,8 @@ Two cards offered as a pair (a Hallmark of 2, an Encounter Pick of 2) differ in 
 
 ## Which threshold a card's line reads (Lucas, 2026-12-04, on the Scoundrel's Hallmark Actions)
 
+**Changed (Lucas, 2027-01-01: "Let's change it yeah. This is allowed but should be uncommon."):** any class's card may read the threshold its own damage drives, not only the Scoundrel's. It stays uncommon: the other threshold is the usual choice, and a card that feeds itself is still evaluated by the three points below. Where the text below says "only where Lucas says so", this line wins.
+
 Lucas: "Normally, an action shouldnt have the strained if its main damage (the highest) is the one who drives it towards it (like Get under its skin should have Bloodied entry normally), but scoundrel is the class that takes advantage, a bit rules bending. You can add this to the card build. We need to just evaluate really really carefully."
 
 - **The rule:** a card's Bloodied or Strained line reads the threshold its own main damage does **not** drive. A card whose largest damage is Vigor ([V]) gets a Strained line; one whose largest damage is Resolve ([R]) gets a Bloodied line. The line then rewards what another card or an ally did to the target, and a card never feeds itself.

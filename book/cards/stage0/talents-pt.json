@@ -98,7 +98,7 @@
       },
       {
        "label": "Tier 1",
-       "text": "0."
+       "text": "No effect."
       },
       {
        "label": "Tier 2",
@@ -123,7 +123,7 @@
       },
       {
        "label": "Tier 1",
-       "text": "0."
+       "text": "No effect."
       },
       {
        "label": "Tier 2",
@@ -274,7 +274,7 @@
     },
     {
      "label": "Tier 1",
-     "text": "0."
+     "text": "No effect."
     },
     {
      "label": "Tier 2",

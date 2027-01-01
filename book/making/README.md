@@ -1,0 +1,19 @@
+# Making cards: the guides
+
+How to make a class, an Action, a Talent, a spell or a creature that fits 2d12. Each guide holds only what is current. The reasons stay in the design records.
+
+| Guide | State |
+|---|---|
+| `wording.md`: how a card is written | **written 2027-01-01** |
+| frame: the roll, the Defense, the traits, the names of Boons and Banes, what stacks | next |
+| checklist, principles | to write |
+| action, reaction, combat-talent, skill-talent (with the folk feature), spell, class | to write |
+| creature (points to Chapter 14), weapon, armor | to write |
+| numbers: one measure for every kind of card | after the Ruler can give it |
+| file-and-foundry: the card's file, the Effects gate, the ratings | to write |
+
+**Check a card's wording:** `python3 book/tools/check_cards.py "Card Name"`, or `--file draft.json` for a draft.
+
+**Where the rules come from:** `step-1/` (the rules gathered and checked, Lucas's answers in `step-1/QUESTIONS.md`). **When Lucas decides something about cards,** log it in `book/rules-backlog.md` and change the guide in the same commit.
+
+**Not in any guide yet:** magic items ("never items should simply have numbers"), the Boss, a class above level 2, spells above Circle 1.
