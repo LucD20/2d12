@@ -1,6 +1,6 @@
 # Action: a card used on your own turn
 
-For a class's Action, a Combat Talent that is an Action, a Technique or a creature's Action. Read `principles.md`, then this, then `frame.md` and `wording.md`. A Reaction has its own guide, and so will a spell.
+For a class's Action, a Combat Talent that is an Action, a Technique or a creature's Action. Read `principles.md`, then this, then `frame.md` and `wording.md`. A Reaction has `reaction.md`; a spell needs `spell.md` too.
 
 ## The order of work
 
@@ -9,7 +9,7 @@ For a class's Action, a Combat Talent that is an Action, a Technique or a creatu
 3. **Choose its Frequency and its AP** (below).
 4. **Choose its roll, Defense, damage and traits** (`frame.md`).
 5. **Choose its one main thing and its one rider.** An Encounter card may carry more.
-6. **Set the average damage, then the dice** (`book/dice-guide.md`). Only Techniques have a band yet: for any other card, price it with the Ruler beside its siblings, and say so in the proposal.
+6. **Set the average damage, then the dice** (`book/dice-guide.md`, `numbers.md`). Only Techniques have a band yet: for any other card, price it with the Ruler beside its siblings, and say so in the proposal.
 7. **Write it** (`wording.md`), run the script, answer `checklist.md`.
 
 ## Frequency and cost

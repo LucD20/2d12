@@ -7,9 +7,9 @@ Read `principles.md` first. A class is many cards: each is made with its own gui
 1. **Lucas's brief, in his words,** with a table: each of its lines, and the card that will answer it.
 2. **The one thing only this class does.** "Classes need new mechanics to feel unique." Say it in a sentence. It may have a counter of its own.
 3. **The role.** The class fixes the role; Talents decide the style. Say what it costs the class (the Archer: Doomed while Engaged), since no card gives that back for free.
-4. **The stat box:** Attributes, Health, Rally Points, Speed Modifier, Modifiers, Defense points, and Magic for a caster.
+4. **The stat box:** Attributes, Health, Rally Points, Speed Modifier, Modifiers, Defense points, skill points if not 3 (about 5 for a class of skills: a first guess), and Magic for a caster.
 5. **The level 1 cards, one decision at a time,** in this order: Features, Basic attacks, Hallmark Action, Hallmark Reaction. Each is settled before the next.
-6. **The whole class on one page.** Play three turns on paper: is there more than one good turn?
+6. **The whole class on one page.** Play three turns on paper (habit): is there more than one good turn?
 7. **Level 2.**
 8. **The book, then Foundry,** when he says so.
 
@@ -20,22 +20,24 @@ Keep one record, `book/cards/<class>-redesign.md`, with every decision in his wo
 | | A weapon class | A caster class |
 |---|---|---|
 | Features | two | how it casts: its own mechanic |
-| Basic Attack | one line added to the shared one | none needed |
+| Basic Attack | a line or two added to the shared one | none needed |
 | A Basic attack with Power | often: dice only, with a rider of its own | an At-will spell, or its own attack |
-| Hallmark Action | one of two | its own spells or choices |
+| Hallmark Action | one of two | one of two of its own spells (Sorcerer), or none |
 | Hallmark Reaction | one of two | none: its Reactions are spells |
-| Weapons | a Mastery | |
-| Magic | | Paths and Schools at Affinity 1, one spell known for each point |
+| Weapon Training | Mastery 5 in the class's kind of weapon; the Weaponmaster 10, or 5 in two; the Paladin none | |
+| Magic | | Paths, and Schools if it has them, at Affinity 1; one spell known for each point |
 | Skill Talent | one | one |
 
 This is what today's classes do, not a limit. The Weaponmaster and the Kineticist already differ.
+
+**The stat box, as the seven have it** (a margin, not a rule): Health 24 / 12 to 30 / 15 (high / low); Rally Points 5 to 7; Defense points 1 (Archer, casters) to 3 (Paladin); Speed Modifier +0, +1 for the Archer; +1 to two different Attributes, each often a choice of two.
 
 1. **All classes have the same power overall.** Never balance one by copying another's card.
 2. **Some teamwork,** even in a class that stands alone.
 3. **A pair to choose from:** the same size and role, different in shape and damage.
 4. **Every Action of the class has its name as a trait.** Grant each one directly, not through a Feature that says "you gain X".
-5. **One use of Escalation a class, each a different one** (its number, or its die). A caster's is Surge.
-6. **Improving Basic Actions isn't a class** (Lucas, on the old Fighter).
+5. **One use of Escalation a class.** Two may use the same number ([E] the number, dE the die), but each does something different with it. A caster's is Surge.
+6. **"Improving basic actions doesnt make an interesting class"** (Lucas, on the old Fighter). The Weaponmaster still does some of it; its turn is coming.
 7. **A caster's first round** should do nearly as much as a weapon user's: about 90% or more (our own measure).
 8. **[Innate]** on the class's own spells, when a player might lack the Affinities.
 
@@ -56,4 +58,4 @@ Only the outline is decided: a Skill Talent and an Art at level 3, Zeniths from 
 14. **Every choice opens** "**Choose one.** *Quick build: X.*"
 15. **A line added to the Basic Attack** is text under "Basic Attacks", not a card.
 16. **No rules chapter names a class or its cards.**
-17. Chapters 12, 13, 16, 17, 19, 20 and 21 show the form. The Paladin's is the clearest.
+17. **The form:** Chapters 12, 13, 16, 17, 19, 20 and 21. Don't copy the sentence above the Feature cards, nor the complexity stars: neither was decided. Ask.

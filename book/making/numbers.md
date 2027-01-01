@@ -1,0 +1,58 @@
+# Numbers: what a card is worth
+
+For us only: none of this goes in the book. The Ruler does the counting; this says what to ask it and how to read the answer. The dice's shape is in `book/dice-guide.md`.
+
+## How to price a draft
+
+1. **Write the draft as a card file** (`{"cards": [ ... ]}`, the form in `book/cards/README.md`).
+2. `node book/ruler/cli.mjs cards --draft draft.json --weapon Longsword`: its average damage, and what it could not price.
+3. `node book/ruler/cli.mjs verdict --draft draft.json --weapon Longsword`: what it adds to a whole turn, standing, charging, or having to move first.
+4. **Put its siblings beside it:** the same commands with their names.
+5. **Tell Lucas three things apart:** the damage (exact), the effects (mostly guesses), and what has no price. Never show a missing price as 0.
+
+## What it is measured against
+
+6. **A Standard,** with a margin: Defense 13, Health 50, +1 in the Attribute for a Save, or for an Attack against its DC. Never a creature of today.
+7. **One measure for every kind of card** (Lucas: "the ruler should be universal"). Only the Techniques have a band: 10 to 35% over a Basic Attack. How far over it a dearer or rarer card may go is still to be set, so give the number and compare.
+8. **A turn, not a use.** A card that isn't an At-will Strike usually takes the place of a Doomed Basic Attack or a spare AP, not of the first Basic Attack.
+9. **An Area or several targets** counts as two creatures.
+10. **A Version:** each AP past the first adds at most half the cheapest Version's worth in numbers; the rest buys something different.
+11. **Damage kept off an ally** is shown beside damage dealt. 1 for 1 when one number is needed.
+12. **A condition has one price,** on a creature or a player's character: Chapter 14's table, times how often it lands. The table is "a margin, not a target".
+
+## The odds
+
+The chance of each Tier, +2 against the number:
+
+| Against | Tier 1 | Tier 2 | Tier 3 |
+|---|---|---|---|
+| 11 | 17% | 47% | 37% |
+| 12 | 22% | 46% | 32% |
+| **13** | **28%** | **45%** | **27%** |
+| 14 | 35% | 42% | 23% |
+| 13, Doomed | 57% | 37% | 7% |
+| 13, Favored | 7% | 41% | 52% |
+
+13. **A Critical** is about 1 in 22, inside the Tier 3.
+14. **A Boon** moves the roll as 1 less on the DC does.
+15. **A Save with +1 against DC 13:** 35% Tier 1 (the worst for them), 42%, 23%.
+
+## What today's cards deal
+
+One use, misses counted. A picture, not a rule: most were written before there was one measure.
+
+| Card | Average damage |
+|---|---|
+| Basic Attack: Longsword, Arming Sword, Dirk, Hunting Bow | 11.2, 8.5, 7.5, 6.5 |
+| The second and third Basic Attack (Doomed), the same weapons | 7.0, 5.6, 5.1, 4.6 |
+| At-will, no weapon | 5 to 7 |
+| 2 AP Round, a weapon, one creature | 6 to 16, the middle 11 |
+| 2 AP Round, no weapon, one creature | 6 to 17, the middle 7.5 |
+| 2 AP Round, an Area or several, each creature | 4 to 6 |
+
+16. **A second AP** adds about a third of a Basic Attack in damage; the effect is the rest.
+17. **No number** for how often a Reaction's moment comes, for moving creatures about, or for an effect on the ground. Say your estimate, and that it is one.
+
+## Lucas's measure for a Talent
+
+A pick is worth about a quarter of a Basic Attack more, each turn, than the best other use of the same AP, in the situation it is for. It was his placeholder (2026-11-20), turned into today's numbers by Claude: a place to start, not a limit.

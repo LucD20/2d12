@@ -97,6 +97,15 @@ def check(c, new=False):
     own = (c.get('category') or '').split(' ')[0].lower() in cls   # a class's own spell (Heartfire) keeps the class trait
     extra = tr & ({'magical', 'handle', 'incanted'} | (set() if own else cls))
     if 'spell' in tr and extra: look.append('[F18] a spell prints ' + ', '.join(sorted(extra)))
+    if 'spell' in tr:   # spell.md
+        alltext = ' '.join((l.get('label') or '') + ': ' + (l.get('text') or '') for _, b in parts(c) for l in b)
+        over = json.dumps(c.get('overcast') or '')
+        if re.search(r'\bheighten\b', alltext + over, re.I): wrong.append('[S14] Heighten is listed: every spell has it')
+        if re.search(r'\b(heals?|regains?|restores?) (\[[VR]\] )?\d[^.]*', alltext): look.append('[S17] no spell restores Health')
+        if re.search(r'\bwhile held\b', alltext, re.I): wrong.append('[S10] "while held": write "while woven" or "while sustained"')
+        if str(c.get('distance') or '').count('/') == 2 and 'ranged' not in tr: wrong.append('[S8] three distances and no [Ranged]')
+        if 'sustained' in tr and 'R' in str(c.get('cost') or '').split(' ')[0]: look.append('[S10] a [Sustained] Reaction: ask Lucas')
+        if 'Out-of-Combat' in (c.get('category') or '') and c.get('overcast'): wrong.append('[S24] an Out-of-Combat Spell has no Overcast: print its own "+1 Surge" line')
     k = re.match(r'(\w+) (Feature|Hallmark|Encounter)', c.get('category') or '')
     if k and k[1].lower() in cls and cost not in ('', 'Passive') and k[1].lower() not in tr: wrong.append(f'[F22] no [{k[1]}] on a class card')
     for label, x in texts:
