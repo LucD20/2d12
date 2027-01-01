@@ -5,15 +5,17 @@
   python3 book/tools/check_cards.py Smite "Fire Bolt"   only these
   python3 book/tools/check_cards.py --file draft.json   a draft ({"cards": [...]}), compared with the live cards
 
-WRONG breaks a written rule. LOOK may be right: a person decides. It never changes a file.
+WRONG breaks a written rule. LOOK may be right: a person decides. It never changes a file, and it
+can't judge meaning: a clean card still needs a reader.
 The exit code is 1 when a card is WRONG. The numbers in brackets are the rules of wording.md.
 """
 import glob, json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CARDS = os.path.join(HERE, '..', 'cards')
-FREQUENCIES = {'At-will', 'Turn', 'Round', 'Encounter', 'Daily', 'Zenith'}
-TIER = re.compile(r'^Tier [123]$')
+FREQUENCIES = {'At-will', 'Turn', 'Round', 'Encounter', 'Daily', 'Encounter Zenith', 'Daily Zenith'}
+TIER = re.compile(r'^Tier [123]( (or|and) [123])?$')
+DAMAGE = r'(?:\d+ \+ )?\d+d\d+!?|\d\[[WD]\]|\[Mod\]'
 ROLL = {'Attack', 'Save', 'Check'}
 
 
@@ -48,6 +50,7 @@ def check(c, new=False):
 
     # the bar, the target, the Flavor
     if freq and freq not in FREQUENCIES: wrong.append(f'[2] unknown Frequency "{freq}"')
+    if new and not cost: look.append('[2] no cost: a card with none says Passive')
     if cost and cost != 'Passive' and not freq and (' AP' in cost or 'R' in cost): wrong.append('[2] a cost and no Frequency')
     if re.search(r'\b0 ?(AP|R)\b|^0 or', cost) and freq in ('At-will', 'Turn', 'Round'):
         look.append(f'[3] {cost} on {freq}: only for a very circumstantial card')
@@ -55,30 +58,42 @@ def check(c, new=False):
     if cost and cost != 'Passive' and 'Out-of-Combat' not in (c.get('category') or '') and not any(x.get('target') or x.get('area') for x in [c] + blocks):
         look.append('[6] no Target: right only when it changes nothing but the ground')
     t = c.get('target') or ''
-    if re.match(r'up to\b', t, re.I): wrong.append(f'[7] Target "{t}": drop "up to"')
+    if re.search(r'\bup to\b', t, re.I): wrong.append(f'[7] Target "{t}": drop "up to"')
     if re.match(r'\d', t): wrong.append(f'[7] Target "{t}": write the count in words')
     flavor = c.get('flavor') or ''
     if not flavor: wrong.append('[24] no Flavor')
     elif not npc and new and not re.search(r'\byour?\b|\byou\b', flavor, re.I): look.append('[24] the Flavor has no "you" or "your"')
+
+    if re.search(r'[—“”’]', flavor): wrong.append('[25] the Flavor has an em dash or a curly quote')
+    if new and flavor and not re.search(r'[.!?]$', flavor.strip()): wrong.append('[25] the Flavor has no period at the end')
+    if new and len(re.findall(r'[.!?](?= [A-Z])', flavor)): look.append('[24] the Flavor has more than one sentence')
+
+    weapon = any('weapon' in (b.get('traits') or []) for b in [c] + blocks) or c.get('category') == 'Weapon Technique'
 
     # each line
     for label, x in texts:
         if re.fullmatch(r'(\[[VR]\] )?0\.?', x.strip()): wrong.append(f'[13] {label} "{x}": a Tier that does nothing is never "0"')
         m = re.search(r'\b[Oo]n Tier [123]\b', x)
         if m: wrong.append(f'[12] {label}: "{m[0]}": write "on a Tier"')
-        m = re.search(r'\b(Gain|gains?) (\*\*)?\d+ Guard\b', x)
+        m = re.search(r'\b([Gg]ains?|[Hh]ave|[Hh]as) (\*\*)?\d+ Guard\b', x)
         if m: wrong.append(f'[22] {label}: "{m[0]}": write "Guard N"')
-        m = re.search(r'\b(Advance|Evade|Pushed|Pulled|Slid|Reposition(ed)?)(\]\])? up to\b', x)
-        if m: wrong.append(f'[21] {label}: "{m[0]}": the number is already a maximum')
-        m = re.search(r'until (the start of )?your next turn|until the (start|end) of (your|their) next turn|save ends|while held', x, re.I)
-        if m: (look if 'end of' in m[0] else wrong).append(f'[17] {label}: "{m[0]}"')
-        if re.search(r'\(no Line of Effect needed\)', x) is None and re.search(r'(need|requires?) Line of Effect', x):
+        m = re.search(r'\b(Advance|Evade|Pushed|Pulled|Slid|Reposition(ed)?)(\]\])? up to \d', x)
+        if m: look.append(f'[21] {label}: "{m[0]}": the number is already a maximum')
+        m = re.search(r'until (the start of )?(your|their) (next )?turn\b(?! ends)|\(save ends\)|\bsave ends\b(?! the)', x)
+        if m: wrong.append(f'[17] {label}: "{m[0]}"')
+        m = re.search(r'until the end of (your|their) next turn|while held\b', x)
+        if m: look.append(f'[17] {label}: "{m[0]}"')
+        if re.search(r'\(no Line of Effect needed\)', x) is None and re.search(r'(needs?|requires?|must have) Line of Effect', x):
             look.append(f'[9] {label}: Line of Effect is always needed')
         if '—' in x or '“' in x or '’' in x: wrong.append(f'[25] {label}: an em dash or a curly quote')
         if x and not re.search(r'[.!?)*]$', x.strip()) and label not in ROLL: wrong.append(f'[25] {label}: no period at the end')
-        if TIER.match(label) and re.match(r'\s*(\d+ \+ )?\d+d\d+', x): wrong.append(f'[14] {label}: damage with no [V] or [R]')
+        if (TIER.match(label) or label == 'Critical'):
+            if re.match(r'\s*(' + DAMAGE + ')', x): wrong.append(f'[14] {label}: damage with no [V] or [R]')
+            for m in re.finditer(r'\[[VR]\] (?:\d+ \+ )?\d+d\d+!?(?= *(?:[.;,+]|$))', x):
+                if not weapon and '[W]' not in x and '[D]' not in x and '[Mod]' not in x:   # weapon damage takes the weapon's subtype
+                    look.append(f'[14] {label}: "{m[0]}" has no subtype')
         if re.search(r'\b(the (target|creature|enemy|ally)|an enemy|an ally)\b[^.;]*[;,:] it\b|\bit still takes\b', x): look.append(f'[20] {label}: "it" for a creature?')
-        m = re.search(r'\bafter the (Strike|Action) resolves\b', x)
+        m = re.search(r'\bafter the (Strike|Action) (has )?(resolves|resolved)\b', x)
         if m and label in ('Trigger', 'Interrupt'): wrong.append(f'[11] {label}: "{m[0]}": name what happened ("damages you")')
 
     # the Tiers
@@ -88,11 +103,16 @@ def check(c, new=False):
         if len(ts) == 3 and ts[1] == ts[2]: look.append(f'[15] {head or "the card"}: Tier 3 is the same as Tier 2')
         labels = [l.get('label') or '' for l in body]
         roll = next((i for i, l in enumerate(labels) if l in ROLL), None)
-        if roll is not None and labels[-1:] == ['Special'] and re.search(r'\b(rolls?|Attack|Strike|Save|Action)\b.*\b(Boons?|Banes?|Favored|Doomed)\b|\b(Boons?|Banes?)\b.*\b(roll|Attack|Strike|Save)\b', body[-1]['text']):
+        first = next((i for i, l in enumerate(labels) if TIER.match(l)), None)
+        for i, l in enumerate(labels):
+            if first is not None and i > first and l in ('Requirement', 'Interrupt', 'Trigger', 'Setup'): wrong.append(f'[10] the {l} comes after the Tiers')
+            if first is not None and i < first and l == 'Effect' and re.search(r'on a Tier \d', body[i]['text'], re.I): wrong.append('[10] an Effect above the Tiers reads them')
+        special = [l['text'] for i, l in enumerate(body) if first is not None and i > first and l.get('label') == 'Special']
+        if roll is not None and special and re.search(r'\b(rolls?|Attack|Strike|Save|Action)\b.*\b(Boons?|Banes?|Favored|Doomed)\b|\b(Boons?|Banes?)\b.*\b(roll|Attack|Strike|Save)\b', ' '.join(special)):
             look.append('[10] a Special about the roll goes above the roll')
         if ts:
             k = tuple(ts)
-            if k in seen: wrong.append(f'[16] "{head}" writes the same Tiers as "{seen[k]}"')
+            if k in seen: (wrong if re.match(r'\d', head) else look).append(f'[16] "{head}" writes the same Tiers as "{seen[k]}"')
             seen[k] = head
     if re.search(r'on a Tier \d', ' '.join(l.get('text', '') for l in c.get('body') or [] if l.get('label') == 'Effect'), re.I) and not tiers(c.get('body') or []) and any(tiers(b.get('body') or []) for b in c.get('blocks') or []):
         wrong.append('[10] a line above the Versions or Modes reads the Tiers below it')
@@ -110,7 +130,7 @@ def main(args):
     everyone = live()
     if '--file' in args:
         i = args.index('--file'); cards = load(args[i + 1]); del args[i:i + 2]
-        names = {c['name'] for c in cards}; everyone = [c for c in everyone if c['name'] not in names] + cards
+        everyone = everyone + cards
     else: cards = everyone
     if args:
         missing = set(args) - {c['name'] for c in cards}
@@ -119,13 +139,14 @@ def main(args):
     dice = {}
     for c in everyone:
         for l in ladder(c): dice.setdefault((c['_file'], l), set()).add(c['name'])
-    count = {}   # a creature's Climb Feature and the Climb Action share a name on purpose (cards.py): only the same category clashes
-    for c in everyone: count[(c['name'], c.get('category'))] = count.get((c['name'], c.get('category')), 0) + 1
+    names = {}
+    for c in everyone: names.setdefault(c['name'], []).append(c)
     new = bool(args) or len(cards) < len(everyone)   # "you" in the Flavor is asked of new cards, and of a card named here
     bad = odd = 0
     for c in cards:
         wrong, look = check(c, new)
-        if count[(c['name'], c.get('category'))] > 1: wrong.append('[23] another card has this name')
+        # a creature's Climb Feature and the Climb Action share a name on purpose (cards.py)
+        if len(names[c['name']]) > 1 and c['name'] != 'Climb': look.append('[23] a live card has this name (fine when this draft replaces it)')
         for l in ladder(c):
             others = dice[(c['_file'], l)] - {c['name']}
             if others and c['_file'] != 'bestiary.json': look.append(f'[dice guide 3.9] the same dice as {", ".join(sorted(others))}: {l}')
