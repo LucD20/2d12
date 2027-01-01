@@ -13,7 +13,9 @@ The book is built from `rules-src/` with `build_rules.py` (assets in `rules-asse
 - **0R and 0 AP:** usually Encounter, rarely Round; on At-will or Turn only when the card is very circumstantial ("never on a turn or atwill, and rarely round"; then, on Judge, Channel Elements, Take Aim and the others: "They can work as long as they are very circumstantial"). Those cards stay.
 - **A Bloodied or Strained line may read the state its own damage drives,** "allowed but should be uncommon" (it was the Scoundrel's alone; `book/cards/creating-features.md`). Fire Bolt and the other four break no rule now.
 - **No Tier rule binds a Talent** ("Not always, some can be a change stuff, other are less tiers etc talents are supposed to be very broad").
-- [ ] Open: questions 7 to 26 (`book/making/step-1/QUESTIONS.md`).
+- **Items other than weapons and armor wait** ("Ignore the items except the weapons and armor, this rung and such don't exist really yet"), and when they come, "never items should simply have numbers": an item does something, it isn't only a bonus.
+- [ ] Chapter 2's Item bonuses example uses a ring with +1 to every Defense: take the ring out.
+- [ ] Open: questions 7, 8 and 10 to 26 (`book/making/step-1/QUESTIONS.md`).
 
 ## EXHAUSTED LOWERS GRIT (Lucas, 2026-12-31; Foundry v0.1.77)
 

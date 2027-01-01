@@ -10,8 +10,9 @@
 | 4 | "Well the ruler should be universal" | One measure for every kind of card, not one a kind. How far over a Basic Attack a dearer or rarer card may go is still to be set |
 | 5 | "Yes, but I would say never on a turn or atwill, and rarely round.", then, on the live cards: "They can work as long as they are very circumstantial" | 0R and 0 AP: usually Encounter, rarely Round; At-will or Turn only for a very circumstantial card. The live ones stay |
 | 6 | "Not always, some can be a change stuff, other are less tiers etc talents are supposed to be very broad" | No Tier rule binds a Talent: some change other things, some have fewer Tiers. An empty Tier 1 or an equal Tier 3 is looked at, never refused |
+| 9 | "Ignore the items except the weapons and armor, this rung and such don't exist really yet. And never items should simply have numbers" | No magic item guide for now; the ring leaves the book's example; a future item does something, never only a bonus |
 
-Questions 7 to 26 are not answered yet.
+Questions 7, 8 and 10 to 26 are not answered yet.
 
 What is left after three Fable reviews checked the contradictions against the sources. Answer by exception: "all as recommended, except 3 and 6" is enough. The full cases: the ids in brackets, in the reports of this folder.
 
