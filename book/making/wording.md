@@ -21,7 +21,7 @@ For every card in the game. Then run `python3 book/tools/check_cards.py "Card Na
 
 1. **The order:** name, Frequency, cost; Flavor; traits; Distance and Area; Target; then the body.
 2. ✓ **Frequency:** At-will, Turn, Round, Encounter, Daily, Encounter Zenith or Daily Zenith. Everything with a cost has one. A card with no cost says `Passive`.
-3. ✓ **0 AP or 0R:** usually Encounter, rarely Round. At-will or Turn only for a very circumstantial card. ✓ **A card never costs only Surge:** it also costs AP or Reaction AP, or is once an encounter.
+3. ✓ **0 AP or 0R:** usually Encounter, rarely Round. At-will or Turn only for a very circumstantial card. A card may cost only Surge (Cleave Through).
 4. **Traits:** the builder sorts them. A spell's Path and School go on the bar, not with the traits. A spell from the grid has no class trait; a class's own card has it.
 5. **Category and level** stay in the file. A Talent's category ("Combat Talent", "Skill Talent") is printed on its card, because other cards name it (decided; the book doesn't print it yet).
 6. ✓ **Target:** every Action has one. "You" when it affects only its user. None when it changes only the ground or squares.

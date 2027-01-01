@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Checks the wording of the cards against book/making/wording.md.
+"""Checks the wording of the cards against book/making/wording.md and frame.md.
 
   python3 book/tools/check_cards.py                 every card of book/cards/stage0/ and the Basic Actions
   python3 book/tools/check_cards.py Smite "Fire Bolt"   only these
@@ -7,7 +7,7 @@
 
 WRONG breaks a written rule. LOOK may be right: a person decides. It never changes a file, and it
 can't judge meaning: a clean card still needs a reader.
-The exit code is 1 when a card is WRONG. The numbers in brackets are the rules of wording.md.
+The exit code is 1 when a card is WRONG. The numbers in brackets are the rules of wording.md, and F with a number those of frame.md.
 """
 import glob, json, os, re, sys
 
@@ -57,7 +57,6 @@ def check(c, new=False):
     blocks = c.get('blocks') or []
     if cost and cost != 'Passive' and 'Out-of-Combat' not in (c.get('category') or '') and not any(x.get('target') or x.get('area') for x in [c] + blocks):
         look.append('[6] no Target: right only when it changes nothing but the ground')
-    if re.match(r'0 ?(AP|R) · [1-9]\d* Surge', cost) and freq in ('At-will', 'Turn', 'Round'): wrong.append(f'[3] {cost} on {freq}: a card never costs only Surge')
     t = c.get('target') or ''
     if re.search(r'\bup to\b', t, re.I): wrong.append(f'[7] Target "{t}": drop "up to"')
     if re.match(r'\d', t): wrong.append(f'[7] Target "{t}": write the count in words')
@@ -70,6 +69,29 @@ def check(c, new=False):
     if new and len(re.findall(r'[.!?](?= [A-Z])', flavor)): look.append('[24] the Flavor has more than one sentence')
 
     weapon = any('weapon' in (b.get('traits') or []) for b in [c] + blocks) or c.get('category') == 'Weapon Technique'
+
+    # the frame (book/making/frame.md, [F n])
+    for b in blocks or [c]:
+        tr = set((c.get('traits') or []) + (b.get('traits') or []))
+        rolls = [l for l in (c.get('body') or []) + (b.get('body') or [] if b is not c else []) if l.get('label') in ROLL]
+        for l in rolls:
+            m = re.match(r'(Arms|Power|Signature) vs', l['text'])
+            if l['label'] == 'Attack' and m and m[1].lower() not in tr and 'split' not in tr: wrong.append(f'[F2] the Attack rolls {m[1]} and the card has no [{m[1]}]')
+            if l['label'] == 'Save' and 'save' not in tr: wrong.append('[F3] a Save line and no [Save]')
+            if l['label'] == 'Save' and not tr & {'power', 'arms', 'signature', 'body', 'mind', 'appeal', 'instinct'}: wrong.append('[F3] no trait sets the DC of the Save')
+        if 'save' in tr and not any(l['label'] == 'Save' for l in rolls): wrong.append('[F3] [Save] and no Save line')
+        area = c.get('area') or b.get('area')
+        if bool(area) != ('area' in tr): look.append('[F21] ' + ('an Area line and no [Area]' if area else '[Area] and no Area line'))
+    tr = set(c.get('traits') or [])
+    cls = {'archer', 'kineticist', 'paladin', 'scoundrel', 'sorcerer', 'witch', 'weaponmaster'}
+    own = (c.get('category') or '').split(' ')[0].lower() in cls   # a class's own spell (Heartfire) keeps the class trait
+    extra = tr & ({'magical', 'handle', 'incanted'} | (set() if own else cls))
+    if 'spell' in tr and extra: look.append('[F18] a spell prints ' + ', '.join(sorted(extra)))
+    k = re.match(r'(\w+) (Feature|Hallmark|Encounter)', c.get('category') or '')
+    if k and k[1].lower() in cls and cost not in ('', 'Passive') and 'spell' not in tr and k[1].lower() not in tr: wrong.append(f'[F22] no [{k[1]}] on a class card')
+    for label, x in texts:
+        for m in re.finditer(r'(?:Boons?|Banes?) \(([A-Z]\w+)\)', x):
+            if m[1] not in ('Field', 'Environment', 'Pressure', 'Support', 'Item'): wrong.append(f'[F27] {label}: no Boon or Bane is named "{m[1]}"')
 
     # each line
     for label, x in texts:
