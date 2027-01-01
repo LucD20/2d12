@@ -4,7 +4,7 @@ Answer each question for the card as it is written, not as you meant it. A "no" 
 
 ## Before writing
 
-1. Have I read what Lucas last decided on this card, this mechanic and these numbers?
+1. Have I read what Lucas last decided on this card, this mechanic and these numbers? Is every card I compare it with in the book (not in `book/cards/set-aside.txt` or `archive/old-cards/`)?
 2. Can I say in one sentence what it is for? Is that this class's, creature's or item's job?
 3. Would it still be right with every creature and class the game will have?
 4. Beside its siblings and the Basic Attack, is there a clear moment to pick each one?
@@ -21,7 +21,7 @@ Answer each question for the card as it is written, not as you meant it. A "no" 
 9. Does every sentence say **who**: which creature, whose turn, ally or enemy, you or the target?
 10. Does every effect say **when**: before or after the roll, on which Tiers, how often, for each creature or in all?
 11. Does every lasting effect have a duration (or a reason for none), and a turn on which it matters?
-12. In a fight, is every rules word in the Glossary, and used with that meaning? For a card outside a fight: does it give the table an idea and an example?
+12. In a fight, is every rules word in the Glossary or defined on this card, and used with that meaning? For a card outside a fight: does it give the table an idea and an example?
 13. Walk through it step by step: target, path, roll, damage, where everyone ends. Does each step obey Chapters 1 to 3 and 7?
 14. In a fight, does a rule exist for everything it makes or asks for, the failed case too?
 15. If I delete each sentence in turn, does play change each time?
@@ -31,7 +31,7 @@ Answer each question for the card as it is written, not as you meant it. A "no" 
 
 17. Does each Tier add something to the one below? Is an empty Tier 1 meant?
 18. Does each conditional line, Overcast stretch and Version still change something on the best roll?
-19. Would someone choose each Version, stretch or pick, and is none the choice every time?
+19. Would someone choose each Version, stretch or pick, and is none the choice every time? For 0 AP or 0R: is there a reason to wait or refuse?
 20. Is it one main thing, with at most one rider?
 
 ## The numbers
@@ -49,15 +49,15 @@ Answer each question for the card as it is written, not as you meant it. A "no" 
 
 ## Before it goes in
 
-28. Does any chapter, class page or sibling card say this differently? If it changes a rule, have I reread every card that uses that rule?
+28. Does any chapter, class page, sibling card, the Foundry data or a second file say this differently? If it changes a rule, have I reread every card that uses that rule?
 29. Can Foundry build it with the rules it has (the Effects gate)? Is its automation rated honestly?
-30. Has someone who didn't write it read it, from the text alone?
+30. After the last fix, has someone who didn't write it read it, from the text alone?
 31. Does the text pass `book/research/ai-writing-signs.md`?
-32. Has Lucas approved it? Is it logged, its open item ticked, and the book built?
+32. Has Lucas approved it? Is it logged, its open item ticked, and the book built? Are my assumptions listed?
 
 ## The mistakes made most
 
-Out of 239 counted in the audits, the Level 2 review and the records (`step-1/G-mistakes.md`). Many come from one careless batch, so read them as a guide to where to look.
+Out of 239 counted or sampled in the audits, the Level 2 review and the records (`step-1/G-mistakes.md`). Many come from one careless batch, so read them as a guide to where to look.
 
 | Mistake | Cases | Questions |
 |---|---|---|

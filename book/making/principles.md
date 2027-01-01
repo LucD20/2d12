@@ -7,14 +7,14 @@ Short on purpose. Each line is a decision of Lucas's, or says it isn't. Numbers 
 1. **Judge against the whole game,** never today's classes, creatures or the last playtest. Ask: "would this still hold with every creature and class the game will have?"
 2. **Fun, engaging, tactical, and as little ambiguity as possible.** In a fight, if a card needs a word no rule defines, write the rule. Outside a fight, loose is wanted.
 3. **Complex is fine; intuitive is required.**
-4. **Levels give options, only Stages change numbers.**
+4. **Levels give options; Stages change the numbers.** A level never adds to a roll or a DC.
 5. **Flavor decides what it does.** Not what is usual for its slot. Attack or Save, the Defense, the damage and the dice all follow the Flavor.
 
 ## The card
 
 6. **One main thing, and at most one rider,** for a Round Action or a Reaction.
 7. **No best button.** A turn is built from several Round cards. One roll that hits several creatures beats several rolls.
-8. **No fake passives.** A 0R or 0 AP card with no reason to wait or refuse is a passive in disguise: give it a real cost or a real choice.
+8. **No fake passives.** A 0R or 0 AP card with no reason to wait or refuse is a passive in disguise: give it a real cost or a real choice. 0R and 0 AP are usually Encounter, rarely Round; At-will or Turn only for a very circumstantial card.
 9. **A costlier Version does something different first,** and may be a little bigger. Each AP past the first adds at most half the cheapest Version's worth in numbers.
 10. **A Tier 1 does something on a player's combat Action,** as a suggestion. A creature's may be empty, and a Talent's too.
 11. **The best roll is never the one where a line does nothing** (Lucas: "nothing is worse than having an ability not triggering at the highest possible result"). If a line raises a value that has a cap, leave it room on the Tier 3.
@@ -25,10 +25,10 @@ Short on purpose. Each line is a decision of Lucas's, or says it isn't. Numbers 
 ## What a card never does
 
 15. **Never shuts a boss down.** An effect that stops an enemy must not land often enough to lock a major one.
-16. **Never removes a roll or its cost,** and never simply knows, senses or works.
-17. **Never bypasses outside a fight:** no use without limit, no lasting cost cleared by quick free tries.
-18. **Never makes normal play feel forbidden.** "This talent makes it feel like you cant do this normally if you don't have it" is a trap.
-19. **Never is "just a bonus".** A number alone is dull, and so is the usual condition added by habit. Basic attacks and weapon rows may be plain.
+16. **A Talent never removes a roll or its cost,** and never simply knows, senses or works. (For other cards: habit.)
+17. **A Talent never bypasses anything outside a fight** (for other cards: habit): no use without limit, no lasting cost cleared by quick free tries.
+18. **Never makes normal play feel forbidden.** "this talent makes it feel like you cant do this normally if you don't have it" is a trap.
+19. **A Talent or an item is never just a number** (on items: "never items should simply have numbers"). For a class or a creature, ask it of the whole kit, not of each card: weapon rows, Basic attacks and some Techniques are plain on purpose.
 
 ## What he likes, and what he doesn't
 
