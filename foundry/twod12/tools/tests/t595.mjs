@@ -36,8 +36,8 @@ const viaBa = SP.viaView(ba, "Charge");
 check("viaView marks it, once; no via: the item itself", viaBa.viaAction === "Charge" && viaBa.name === "Basic Attack" && SP.viaView(viaBa, "Shove").viaAction === "Charge" && SP.viaView(ba, "") === ba);
 check("its marks carry __via", RQ.itemIdMarks(viaBa).includes("__via:Charge") && !RQ.itemIdMarks(ba).some(m => m.startsWith("__via:")));
 const lineRules = [
-  { ruleType: "changesAction", what: "actionLine", line: "On Tier 2 or 3, the target is @Move[pushed|distance:1]{Pushed 1}.", when: VIA },
-  { ruleType: "changesAction", what: "actionLine", cardLine: "bloodied", line: "On Tier 3, the target is @Condition[prone]{Prone}.", when: VIA }
+  { ruleType: "changesAction", what: "actionLine", line: "On a Tier 2 or 3, the target is @Move[pushed|distance:1]{Pushed 1}.", when: VIA },
+  { ruleType: "changesAction", what: "actionLine", cardLine: "bloodied", line: "On a Tier 3, the target is @Condition[prone]{Prone}.", when: VIA }
 ];
 const feat = { id: "f1", name: "Through the Press", type: "feature", system: { rules: [CL, ...lineRules].map(x => FR.normRule(x)) }, flags: {}, getFlag };
 const items = [feat];
@@ -46,7 +46,7 @@ const onVia = HK.actionLineRules(T, viaBa), onPlain = HK.actionLineRules(T, ba);
 check("the Basic Attack from the Charge's card has both lines; the plain one none", onVia.length === 2 && onPlain.length === 0, [onVia.length, onPlain.length]);
 const [s1, s2] = lineRules.map(r => FR.plainText(FR.sentence(FR.normRule(r))));
 console.log(`  "${s1}"\n  "${s2}"`);
-check("their sentences say it next to the Action", s1 === "Adds to Basic Attack, used from their Charge: On Tier 2 or 3, the target is Pushed 1." && s2 === "Their Basic Attack, used from their Charge, on its Bloodied line: On Tier 3, the target is Prone.");
+check("their sentences say it next to the Action", s1 === "Adds to Basic Attack, used from their Charge: On a Tier 2 or 3, the target is Pushed 1." && s2 === "Their Basic Attack, used from their Charge, on its Bloodied line: On a Tier 3, the target is Prone.");
 
 console.log("--- 3. The Charge");
 const charge = { id: "ch1", name: "Charge", type: "action", system: { traits: new Set(["move", "strike"]) }, flags: { twod12: { basic: "charge" } }, getFlag };

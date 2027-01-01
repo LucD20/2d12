@@ -7,16 +7,19 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadCards, basicEntry } from "./cardgen.mjs";
 import { resolveFx } from "./ids.mjs";
+import { pictureOf } from "./icon-art.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 // The order of the entries (the Actions tab groups and the NPC compendium keep it): today's, new keys after.
 const ORDER = ["basicWeaponAttack", "advance", "safeMovement", "reload", "interact", "rally", "crawl", "regrip", "release", "stand", "breakFree", "charge", "leaning", "fists", "relocate", "trip", "shove", "haul", "shakeOff", "rouse", "demoralize", "feint", "heal", "tumble", "hide", "sneak", "seek", "pointOut"];   // v0.0.513: the Hide package
 
+const painted = e => (pictureOf(e.name) ? { ...e, img: pictureOf(e.name) } : e);   // v0.1.84: the painted icon, by the Action's name
+
 export function basicDataSource() {
   const cards = loadCards().filter(c => c.foundry?.basic);
   const byKey = new Map(cards.map(c => [c.foundry.basic, c]));
   const keys = [...ORDER.filter(k => byKey.has(k)), ...cards.map(c => c.foundry.basic).filter(k => !ORDER.includes(k))];
-  const entries = keys.map(k => `  ${k}: ${JSON.stringify(basicEntry(byKey.get(k), resolveFx))}`);
+  const entries = keys.map(k => `  ${k}: ${JSON.stringify(painted(basicEntry(byKey.get(k), resolveFx)))}`);
   return `// GENERATED from book/cards/basic-actions.json by tools/gen-basic.mjs: do not edit (edit the card, then run node tools/gen-basic.mjs).\n// The Basic Actions every creature has, as basic.mjs builds them on an actor. Test t177 fails when this file is stale.\nexport const BASIC_ACTIONS = {\n${entries.join(",\n")}\n};\n`;
 }
 

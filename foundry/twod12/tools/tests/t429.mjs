@@ -11,11 +11,11 @@ const fs = await import("node:fs");
 const src = f => fs.readFileSync(new URL(f, ROOTURL), "utf8");
 
 console.log("--- the Check");
-const pc = { attributes: { body: 1, mind: 2, appeal: 0, instinct: 1 }, skills: { survival: 1, arcana: 3, religion: 2 } };
+const pc = { attributes: { body: 1, mind: 2, appeal: 0, instinct: 1 }, skills: { survival: 1, spellcraft: 3, religion: 2 } };
 const show = c => `${c.label} ${c.mod >= 0 ? "+" : ""}${c.mod} (skill ${c.skill || "none"} ${c.pts}, ${c.attr}) vs DC ${c.dc}${c.rare ? " rare" : ""}`;
 console.log("orc (Survival):", show(A.assessCheck(pc, { assess: { skills: [{ key: "survival", dc: 13 }], dc: 13 } })));
-console.log("two skills (Religion, Arcana) the best:", show(A.assessCheck(pc, { assess: { skills: [{ key: "religion", dc: 13 }, { key: "arcana", dc: 16 }], dc: 13 } })));
-console.log("Instinct chosen:", show(A.assessCheck(pc, { assess: { skills: [{ key: "arcana", dc: 13 }], dc: 13 } }, "instinct")));
+console.log("two skills (Religion, Spellcraft) the best:", show(A.assessCheck(pc, { assess: { skills: [{ key: "religion", dc: 13 }, { key: "spellcraft", dc: 16 }], dc: 13 } })));
+console.log("Instinct chosen:", show(A.assessCheck(pc, { assess: { skills: [{ key: "spellcraft", dc: 13 }], dc: 13 } }, "instinct")));
 console.log("no skill:", show(A.assessCheck(pc, { assess: { skills: [], dc: 13 } })), "| no target:", show(A.assessCheck(pc, null)));
 console.log("higher Instinct:", show(A.assessCheck({ attributes: { mind: 0, instinct: 2 }, skills: {} }, { assess: { skills: [{ key: "survival", dc: 14 }], dc: 13 } })), "| an unknown skill ignored:", A.assessCheck(pc, { assess: { skills: ["cooking"] } }).skill === "");
 

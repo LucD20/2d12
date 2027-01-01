@@ -1,7 +1,7 @@
 --- the automation chip
 gold: <i class="fa-solid fa-diamond autodia auto-gold" aria-label="Gold"></i> | silver: <i class="fa-solid fa-diamond autodia auto-silver" aria-label="Silver"></i> | bronze: <i class="fa-solid fa-diamond autodia auto-bronze" aria-label="Bronze"></i> | none: <i class="fa-solid fa-diamond autodia auto-none" aria-label="Not implemented"></i> | (none): -
 on the card head: true | the Features tab: false | the item sheets' select: 4
-compendium ranks: {"gold":171,"silver":84,"bronze":23,"mithril":3,"none":3} | Test Cards have none: true
+compendium ranks: {"gold":171,"silver":84,"bronze":24,"mithril":3,"none":3} | Test Cards have none: true
 --- bonus damage named by its source
 the card's bonus row links its source: true | no None type: true | the damage card names it (not Untyped): true | passives carry the item's uuid: true
 --- targeting mode
@@ -19,7 +19,7 @@ Tobin (level 1) (level 1): Dirty Fighting, Gang Up, Low Blow, Needling Word, Get
 Tobin (level 1, Cheap Distraction) (level 1): Dirty Fighting, Gang Up, Low Blow, Needling Word, Cheap Distraction, Take the Opening, Look at Me
 Durnik Hearthguard (level 1) (level 1): Judge, Smite, Sworn Blade, Drawing Light, Lay On Hands, Shield of Faith, Sworn Before the Gods
 Thaugrim (level 1) (level 1): Follow-Through, Weaponmaster's Basic Attack, Master of One, Through the Press, Brutish Grip, Strong Back
-Tirza (level 1) (level 1): Hexing Stare, Lay a Hex, Hold the Hex, Feed on Misery, Crooked Step, Borrowed Pace, Frays of Sleep
+Tirza (level 1) (level 1): Hexing Stare, Lay a Hex, Hold the Hex, Feed on Misery, Crooked Step, Borrowed Pace, Frays of Sleep, Sour Milk
 Ragde (level 1) (level 1): Channel Elements, Gate Spells, Elemental Blast (Earth), Living Stone, Elemental Blast (Fire), Heat Haze, Fault Line, Heat Shimmer, Strong Back
 Aveline (level 2) (level 2): Judge, Smite, Sworn Blade, Drawing Light, Binding Light, Shield of Faith, Kindled Wrath, Storm Domain, Look at Me, Sworn Before the Gods
 Durgan (level 2) (level 2): Judge, Smite, Sworn Blade, Drawing Light, Lay On Hands, Rebuke, Kindled Wrath, Hearth Domain, Sworn Before the Gods, Strong Back
@@ -28,5 +28,5 @@ Kaela (level 2) (level 2): Fireblood, Stoke, Unburnt, Blood Bloom, Fire Bolt, Bu
 Tobin (level 2) (level 2): Dirty Fighting, Gang Up, Low Blow, Needling Word, Get Under Its Skin, Heckle, Swing and a Miss, Footwork Lure, Strong Back, Look at Me
 Durnik Hearthguard (level 2) (level 2): Judge, Smite, Sworn Blade, Drawing Light, Lay On Hands, Shield of Faith, Kindled Wrath, Interpose, Strong Back, Sworn Before the Gods
 Thaugrim (level 2) (level 2): Follow-Through, Weaponmaster's Basic Attack, Master of One, Through the Press, Brutish Grip, Battle Rhythm, Cleave Through, Iron Nerve, Strong Back
-Tirza (level 2) (level 2): Hexing Stare, Lay a Hex, Hold the Hex, Feed on Misery, Crooked Step, Borrowed Pace, Frays of Sleep, Coven's Due, Veiled Cast, Waymark
+Tirza (level 2) (level 2): Hexing Stare, Lay a Hex, Hold the Hex, Feed on Misery, Crooked Step, Borrowed Pace, Frays of Sleep, Coven's Due, Veiled Cast, Waymark, Sour Milk
 Ragde (level 2) (level 2): Channel Elements, Gate Spells, Elemental Blast (Earth), Living Stone, Elemental Blast (Fire), Heat Haze, Fault Line, Heat Shimmer, Gates Thrown Wide, Weapon Infusion, Lodestone Anchor, Strong Back

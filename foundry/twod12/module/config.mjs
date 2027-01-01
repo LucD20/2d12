@@ -50,7 +50,6 @@ export const TWOD12 = {
   schools: sortObj({ abjuration: "Abjuration", alteration: "Alteration", conjuration: "Conjuration", enchantment: "Enchantment", evocation: "Evocation", thaumaturgy: "Thaumaturgy" }),
   // v0.0.655 (the sheets pass, Assess; book, Chapter 11, The Skills); v0.0.713 (D3): sorted alphabetically
   skills: {
-    arcana: { label: "Arcana", attrs: ["mind", "instinct"] },
     athletics: { label: "Athletics", attrs: ["body", "instinct"] },
     craft: { label: "Craft", attrs: ["mind", "body"] },
     insight: { label: "Insight", attrs: ["instinct", "appeal"] },
@@ -60,6 +59,7 @@ export const TWOD12 = {
     performance: { label: "Performance", attrs: ["appeal", "body"] },
     persuasion: { label: "Persuasion", attrs: ["mind", "appeal"] },
     religion: { label: "Religion", attrs: ["mind", "appeal"] },
+    spellcraft: { label: "Spellcraft", attrs: ["mind", "instinct"] },
     stealth: { label: "Stealth", attrs: ["instinct", "appeal"] },
     survival: { label: "Survival", attrs: ["body", "instinct"] }
   },

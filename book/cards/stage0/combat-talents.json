@@ -169,7 +169,7 @@
     },
     {
      "label": "Tier 1",
-     "text": "0."
+     "text": "No effect."
     },
     {
      "label": "Tier 2",
@@ -303,12 +303,7 @@
     "strike"
    ],
    "target": "One creature",
-   "body": [
-    {
-     "label": "Effect",
-     "text": "On a Tier 2 or 3, the target is Pushed 2; then every enemy that was adjacent to the target before the Push is Pushed 1, away from the target's starting space."
-    }
-   ],
+   "body": [],
    "blocks": [
     {
      "heading": "Weapon mode",
@@ -369,6 +364,12 @@
        "text": "[V] 1d10! + 1d6! + [Mod] El."
       }
      ]
+    }
+   ],
+   "after": [
+    {
+     "label": "Effect",
+     "text": "On a Tier 2 or 3, the target is Pushed 2; then every enemy that was adjacent to the target before the Push is Pushed 1, away from the target's starting space."
     }
    ],
    "foundry": {
@@ -448,7 +449,7 @@
     },
     {
      "label": "Setup",
-     "text": "You Advance up to 2 squares."
+     "text": "You Advance 2."
     },
     {
      "label": "Effect",

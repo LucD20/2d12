@@ -21,7 +21,7 @@ For every card in the game. Then run `python3 book/tools/check_cards.py "Card Na
 
 1. **The order:** name, Frequency, cost; Flavor; traits; Distance and Area; Target; then the body.
 2. ✓ **Frequency:** At-will, Turn, Round, Encounter, Daily, Encounter Zenith or Daily Zenith. Everything with a cost has one. A card with no cost says `Passive`.
-3. ✓ **0 AP or 0R:** usually Encounter, rarely Round. At-will or Turn only for a very circumstantial card.
+3. ✓ **0 AP or 0R:** usually Encounter, rarely Round. At-will or Turn only for a very circumstantial card. ✓ **A card never costs only Surge:** it also costs AP or Reaction AP, or is once an encounter.
 4. **Traits:** the builder sorts them. A spell's Path and School go on the bar, not with the traits. A spell from the grid has no class trait; a class's own card has it.
 5. **Category and level** stay in the file. A Talent's category ("Combat Talent", "Skill Talent") is printed on its card, because other cards name it (decided; the book doesn't print it yet).
 6. ✓ **Target:** every Action has one. "You" when it affects only its user. None when it changes only the ground or squares.
@@ -34,7 +34,7 @@ For every card in the game. Then run `python3 book/tools/check_cards.py "Card Na
 10. ✓ **Write lines in the order they happen:** Requirement; Interrupt or Trigger; Setup; an Effect before the roll; the Attack or Save; the Tiers; Critical; then what happens after. A Special about the roll goes above the roll. A line that reads the Tiers goes below them.
 11. ✓ **Reactions.** When you choose who it is for, give a Target ("One ally") and write the moment about "the target". When the moment chooses, write "An enemy ..." and "Target: The triggering creature". The moment names what happened ("damages you"), never "after the Strike resolves". Interrupt or Trigger: Chapter 2, "Reactions".
 12. ✓ **"On a Tier 2 or 3, ...":** with the "a". Without those words, an Effect happens whatever the roll.
-13. ✓ **A Tier that does nothing** is never "0.". *Suggested, waiting for Lucas:* a player's card writes "No effect."; a creature's leaves the line out, to save room.
+13. ✓ **A Tier that does nothing says "No effect.",** on a player's card and a creature's. Never "0.", and never a missing line.
 14. ✓ **Damage:** the pool, the dice, the subtype: `[V] 1d8! Fi`. Weapon damage takes the weapon's subtype: `[V] 1[W] + [Mod]`. Then ";" and the rest: `[V] 1d8! Bl; Prone.` A creature's damage is whole: `[V] 5 + 1d6 Sl`. A card with no Attack and no Save has no [Mod]: name the Modifier ("8 + your Arms Modifier"). Dice shapes: `book/dice-guide.md`.
 15. ✓ **Each Tier writes its whole result.** On a Save, the Tiers are the target's result: Tier 1 is the worst for them, Tier 3 the best. On a class's card, Tier 3 adds something beyond the weapon's own Tier 3. No Tier rule binds a Talent: the script only asks.
 16. ✓ **A Version** is the same Action at another cost; a **Mode** is another thing at the same cost. Don't write the same Tiers twice: "As the 2 AP Version, with ...".
@@ -45,7 +45,7 @@ For every card in the game. Then run `python3 book/tools/check_cards.py "Card Na
 ## The words
 
 20. ✓ **A creature is "they", always.** "It" is a thing. If "they" could be two creatures, say "the target".
-21. ✓ **"Advance 5" is already up to 5.** The same for Evade, Pushed, Pulled, Slid and Reposition. *Waiting for Lucas (question 25).*
+21. ✓ **"Advance 5" is already up to 5.** The same for Evade, Pushed, Pulled, Slid and Reposition.
 22. ✓ **Values:** "Guard 3", "Slowed 2 (1 round)", "Provoked 1 by you", "Resistance Fire 2". Name a Boon or a Bane only on purpose: "1 Boon (Support)".
 23. ✓ **A name no other card has,** and none another game is known for ("Evil Eye is PF2e name").
 24. ✓ **Flavor:** one sentence, "You ..." or "Your ...", present tense: what is done and seen. No mood line. A creature's Flavor has no set form.
@@ -62,7 +62,7 @@ For every card in the game. Then run `python3 book/tools/check_cards.py "Card Na
 | Written | Why it fails | Write |
 |---|---|---|
 | Target: Up to two creatures | rule 7 | Two creatures |
-| Tier 1: 0. | rule 13 | No effect. (rule 13 is still open) |
+| Tier 1: 0. | rule 13 | No effect. |
 | gain 3 Guard | rule 22: it reads as adding to your Guard | gain Guard 3 |
 | your Escalation is 6, it still takes the damage | rule 20: what is "it"? | they still take the damage |
 | On Tier 3, Pushed 1 | rule 12 | On a Tier 3, the target is Pushed 1 |

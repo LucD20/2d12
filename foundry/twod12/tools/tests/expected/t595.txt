@@ -9,8 +9,8 @@ ok   the editor: its line and control
 ok   viaView marks it, once; no via: the item itself
 ok   its marks carry __via
 ok   the Basic Attack from the Charge's card has both lines; the plain one none
-  "Adds to Basic Attack, used from their Charge: On Tier 2 or 3, the target is Pushed 1."
-  "Their Basic Attack, used from their Charge, on its Bloodied line: On Tier 3, the target is Prone."
+  "Adds to Basic Attack, used from their Charge: On a Tier 2 or 3, the target is Pushed 1."
+  "Their Basic Attack, used from their Charge, on its Bloodied line: On a Tier 3, the target is Prone."
 ok   their sentences say it next to the Action
 --- 3. The Charge
 ok   on the Charge: 2 squares, through Difficult Terrain; none: neither; the Advance: neither

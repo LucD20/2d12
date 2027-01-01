@@ -104,12 +104,12 @@ export const PARTY1_CARDS = [
     cost: "Passive",
     flavor: "You step into the opening your maneuver just made and drive the blade home.",
     body: [
-      { label: "Passive", text: "Once per turn, after you get a Tier 2 or 3 on **Feint**, **Grab**, **Shove**, **Trip**, or a **Weapon Technique**, your next [Weapon, Strike] Action this turn against that same target gains **1 Boon** and deals **1 + [E]** more damage on Tier 2 or 3 (same pool and subtype as the weapon; on a multi-target Action, only to that target). If your next [Weapon, Strike] Action doesn't target that creature, Follow-Through is lost. Basic Attacks that a Weapon Technique gives you don't trigger Follow-Through." }
+      { label: "Passive", text: "Once per turn, after you get a Tier 2 or 3 on **Feint**, **Grab**, **Shove**, **Trip**, or a **Weapon Technique**, your next [Weapon, Strike] Action this turn against that same target gains **1 Boon** and deals **1 + [E]** more damage on a Tier 2 or 3 (same pool and subtype as the weapon; on a multi-target Action, only to that target). If your next [Weapon, Strike] Action doesn't target that creature, Follow-Through is lost. Basic Attacks that a Weapon Technique gives you don't trigger Follow-Through." }
     ],
     // v0.0.971 (Lucas: "yes"): the roll gives the Effect by itself, on the user and against the target; the line on each card says so. Hammer
     // Then Beak and Shield Wall don't roll, and Hammer Then Beak's two Basic Attacks don't count (Lucas: "No, never")
     foundry: { img: "icons/svg/sword.svg", folder: "Weaponmaster (Playtest)", rules: [
-      { ruleType: "changesAction", what: "actionLine", line: "Follow-Through: on Tier 2 or 3, 1 Boon and 1 + [E] more damage on your next [Weapon, Strike] Action this turn against this target (once per turn).", when: [{ or: ROLLED.map(n => `action:name:${n}`) }] },
+      { ruleType: "changesAction", what: "actionLine", line: "Follow-Through: on a Tier 2 or 3, 1 Boon and 1 + [E] more damage on your next [Weapon, Strike] Action this turn against this target (once per turn).", when: [{ or: ROLLED.map(n => `action:name:${n}`) }] },
       { ruleType: "atMoment", moment: "actionRoll", does: "givesEffect", effect: { uuid: "{{fx:Follow-Through (Boon)}}", name: "Follow-Through (Boon)" }, against: "target", oncePer: "turn", when: [{ or: ROLLED.map(n => `action:name:${n}`) }, { atLeast: ["action:tier", 2] }, "user:is:self"] }
     ], automation: "gold", automationNote: "a Tier 2 or 3 on Feint, Grab, Shove, Trip or a Weapon Technique that rolls gives you the Follow-Through Effect against that target, once a turn in an encounter: 1 Boon and 1 + your Escalation more damage on a Tier 2 or 3 of your next [Weapon, Strike] Action this turn, which ends it whoever it targets." }
   },
@@ -135,14 +135,14 @@ export const PARTY1_CARDS = [
     structure: 2,
     flavor: "You lower your shoulder and plow straight through the press.",
     body: [
-      { label: "Passive", text: "Your Charge requires only **2 squares** and **Speed 2** (instead of 3 for both) and can pass through Difficult Terrain (including allies' and Bloodied enemies' spaces; you still can't enter the space of an enemy that isn't Bloodied, or end in another creature's space). On Tier 2 or 3 of its Basic Attack, the target is **Pushed 1** (and **Prone** on Tier 3 if they are Bloodied)." }
+      { label: "Passive", text: "Your Charge requires only **2 squares** and **Speed 2** (instead of 3 for both) and can pass through Difficult Terrain (including allies' and Bloodied enemies' spaces; you still can't enter the space of an enemy that isn't Bloodied, or end in another creature's space). On a Tier 2 or 3 of its Basic Attack, the target is **Pushed 1** (and **Prone** on a Tier 3 if they are Bloodied)." }
     ],
     // v0.0.877 (E11; Lucas, 2026-12-19: "Build it"; Difficult Terrain at its usual cost, the 2 squares moved): chargeLine on the Charge; the Basic
     // Attack used from the Charge's card (action:via) gets its Tier line and its Bloodied line
     foundry: { img: "icons/svg/charge.svg", folder: "Weaponmaster (Playtest)", rules: [
       { ruleType: "changesAction", what: "chargeLine", minSquares: 2, throughDifficult: true, when: ["action:name:charge"] },
-      { ruleType: "changesAction", what: "actionLine", line: "On Tier 2 or 3, the target is @Move[pushed|distance:1]{Pushed 1}.", when: ["action:name:basic-attack", "action:via:charge"] },
-      { ruleType: "changesAction", what: "actionLine", cardLine: "bloodied", line: "On Tier 3, the target is @Condition[prone]{Prone}.", when: ["action:name:basic-attack", "action:via:charge"] }
+      { ruleType: "changesAction", what: "actionLine", line: "On a Tier 2 or 3, the target is @Move[pushed|distance:1]{Pushed 1}.", when: ["action:name:basic-attack", "action:via:charge"] },
+      { ruleType: "changesAction", what: "actionLine", cardLine: "bloodied", line: "On a Tier 3, the target is @Condition[prone]{Prone}.", when: ["action:name:basic-attack", "action:via:charge"] }
     ], automation: "silver", automationNote: "the Charge picker takes 2 squares moved and crosses Difficult Terrain at its usual cost (allies' and Bloodied creatures' spaces, never an enemy's); the Basic Attack from the Charge's card shows a Push 1 button (Tier 2 or 3) and, on a Bloodied target, a Prone button (Tier 3). By hand: press them on the right Tier." }
   },
   {
@@ -173,7 +173,7 @@ export const PARTY1_CARDS = [
       { label: "Passive", text: "Your [[Basic Attack]] gains, after its Tiers: **Tier 2:** you can Push the target 1. **Tier 3:** you can Push them 2. When you Push a creature this way, you can Advance up to the number of squares the creature was Pushed (after Steadiness), in a straight line toward the last square of the Push." }
     ],
     foundry: { img: "icons/svg/wingfoot.svg", folder: "Weaponmaster (Playtest)", rules: [
-      { ruleType: "changesAction", what: "actionLine", line: "On Tier 2, you can @Move[pushed|distance:1|follow:yes]{Push the target 1}. On Tier 3, you can @Move[pushed|distance:2|follow:yes]{Push them 2}. Then you can Advance as many squares as the creature was Pushed, in a straight line toward the last square of the Push.", when: ["action:name:basic-attack"] }
+      { ruleType: "changesAction", what: "actionLine", line: "On a Tier 2, you can @Move[pushed|distance:1|follow:yes]{Push the target 1}. On a Tier 3, you can @Move[pushed|distance:2|follow:yes]{Push them 2}. Then you can Advance as many squares as the creature was Pushed, in a straight line toward the last square of the Push.", when: ["action:name:basic-attack"] }
     ], automation: "silver", automationNote: "the Push 1 and Push 2 buttons on your Basic Attack, and the follow button after the Push, as Shove has. By hand: press the one of your Tier." }
   },
   {
@@ -184,10 +184,10 @@ export const PARTY1_CARDS = [
     cost: "Passive",
     flavor: "You've been hit before. You know how to breathe through it.",
     body: [
-      { label: "Passive", text: "When you use [[Steel Yourself]], you also gain 3 Guard (4 Guard on its 2 AP Version)." }
+      { label: "Passive", text: "When you use [[Steel Yourself]], you also gain Guard 3 (Guard 4 on its 2 AP Version)." }
     ],
     foundry: { img: "icons/svg/regen.svg", folder: "Weaponmaster (Playtest)", rules: [
-      { ruleType: "changesAction", what: "actionLine", line: "Second Wind: you also gain @Guard[3|self:yes]{3 Guard}, or @Guard[4|self:yes]{4 Guard} on the 2 AP Version.", when: ["action:name:steel-yourself"] }
+      { ruleType: "changesAction", what: "actionLine", line: "Second Wind: you also gain @Guard[3|self:yes]{Guard 3}, or @Guard[4|self:yes]{Guard 4} on the 2 AP Version.", when: ["action:name:steel-yourself"] }
     ], automation: "silver", automationNote: "two Guard buttons on Steel Yourself's card. By hand: press the one of the Version you used." }
   },
   {
@@ -319,11 +319,11 @@ export const PARTY1_CARDS = [
       { label: "Tier 2", text: "[R] 1 + 1d4! Ps." },
       { label: "Tier 3", text: "[R] 5 + 1d4! Ps." },
       { label: "Critical", text: "Riled 1 (EoT)." },
-      { label: "Strained", text: "On Tier 3, the target's Low, Medium or High Cover against your Actions and your allies' Actions is reduced by 1 level (EoT)." }
+      { label: "Strained", text: "On a Tier 3, the target's Low, Medium or High Cover against your Actions and your allies' Actions is reduced by 1 level (EoT)." }
     ],
     overcast: { school: ["carry"], stretches: [{ surge: 1, text: "Also ignores Medium Cover." }] },
-    foundry: { img: "icons/svg/lightning.svg", folder: "Spells", rules: [{ ruleType: "rolls", whoseRolls: "theirs", ignores: { lowCover: true }, when: ["action:name:mind-needle"] }, { ruleType: "rolls", whoseRolls: "theirs", ignores: { mediumCover: true }, when: ["action:name:mind-needle", "action:stretch:1"] }], automation: "gold", automationNote: "the attack (Low Cover ignored), the damage by Tier, its Critical's Riled 1 (EoT); Strained, on Tier 3, Mind Needle (Exposed) on the target: their Cover 1 level lower against you and your allies' Actions (EoT; v0.0.863). Its Overcast: with its own stretch, Medium Cover is ignored too.",
-      stateLines: { strained: "On Tier 3, the target's Low, Medium or High Cover against your Actions and your allies' Actions is @Effect[{{fx:Mind Needle (Exposed)}}|who:targets|on:3]{reduced by 1 level} (EoT)." } }
+    foundry: { img: "icons/svg/lightning.svg", folder: "Spells", rules: [{ ruleType: "rolls", whoseRolls: "theirs", ignores: { lowCover: true }, when: ["action:name:mind-needle"] }, { ruleType: "rolls", whoseRolls: "theirs", ignores: { mediumCover: true }, when: ["action:name:mind-needle", "action:stretch:1"] }], automation: "gold", automationNote: "the attack (Low Cover ignored), the damage by Tier, its Critical's Riled 1 (EoT); Strained, on a Tier 3, Mind Needle (Exposed) on the target: their Cover 1 level lower against you and your allies' Actions (EoT; v0.0.863). Its Overcast: with its own stretch, Medium Cover is ignored too.",
+      stateLines: { strained: "On a Tier 3, the target's Low, Medium or High Cover against your Actions and your allies' Actions is @Effect[{{fx:Mind Needle (Exposed)}}|who:targets|on:3]{reduced by 1 level} (EoT)." } }
 
   },
   {
@@ -368,7 +368,7 @@ export const PARTY1_CARDS = [
       { label: "Special", text: "While woven, if the target's Speed (before this spell limits it) is higher than yours (without this bonus), you have +1 Speed (Support)." }
     ],
     overcast: { school: ["carry", "echo"], stretches: [{ surge: 1, text: "While woven, once a round after the target finishes moving with an Action, you can Evade 1." }] },
-    foundry: { img: "icons/svg/wing.svg", folder: "Spells", version: { sub: [["@Condition[hindered]", "Hindered"], ["@Condition[prone]", "Prone"], ["For 2 rounds, while woven", "For @Effect[{{fx:Borrowed Pace}}|who:targets]{2 rounds}, while woven"], ["(without this spell's bonus)", "(without @Effect[{{fx:Borrowed Pace (Pace)}}|who:targets]{this spell's bonus})"]] }, automation: "silver", automationNote: "the Appeal Save; the target's Speed can't exceed yours (without this bonus), and on Tier 1 they gain Prone or Hindered when an enemy's Action gives you one; you have +1 Speed (Support) while they are faster than you; 2 rounds, ending when you go Down or become Strained. Casting another [Woven] spell ends it (v0.0.937), and so does End it in the HUD's Situational tab (v0.0.974). By hand: the Overcast's Evade." }
+    foundry: { img: "icons/svg/wing.svg", folder: "Spells", version: { sub: [["@Condition[hindered]", "Hindered"], ["@Condition[prone]", "Prone"], ["For 2 rounds, while woven", "For @Effect[{{fx:Borrowed Pace}}|who:targets]{2 rounds}, while woven"], ["(without this spell's bonus)", "(without @Effect[{{fx:Borrowed Pace (Pace)}}|who:targets]{this spell's bonus})"]] }, automation: "silver", automationNote: "the Appeal Save; the target's Speed can't exceed yours (without this bonus), and on a Tier 1 they gain Prone or Hindered when an enemy's Action gives you one; you have +1 Speed (Support) while they are faster than you; 2 rounds, ending when you go Down or become Strained. Casting another [Woven] spell ends it (v0.0.937), and so does End it in the HUD's Situational tab (v0.0.974). By hand: the Overcast's Evade." }
   },
   {
     name: "Frays of Sleep",
@@ -388,7 +388,7 @@ export const PARTY1_CARDS = [
       { label: "Tier 2", text: "[R] 2 + 1d4! Ps; for 1 round, the target's [Strike] Actions deal 3 less damage to each target (minimum 0)." },
       { label: "Tier 3", text: "[R] 1d4! Ps." }
     ],
-    overcast: { school: ["carry", "echo"], stretches: [{ surge: 1, text: "The target can't use Evade while this spell lasts (EoT on Tier 3).", tiers: [1, 2, 3], gives: "@Effect[{{fx:Frays of Sleep (No Evade)}}|who:targets|rounds:2|on:1]{no Evade} @Effect[{{fx:Frays of Sleep (No Evade)}}|who:targets|rounds:1|on:2]{no Evade} @Effect[{{fx:Frays of Sleep (No Evade)}}|who:targets|eot|on:3]{no Evade (EoT)}" }] },
+    overcast: { school: ["carry", "echo"], stretches: [{ surge: 1, text: "The target can't use Evade while this spell lasts (EoT on a Tier 3).", tiers: [1, 2, 3], gives: "@Effect[{{fx:Frays of Sleep (No Evade)}}|who:targets|rounds:2|on:1]{no Evade} @Effect[{{fx:Frays of Sleep (No Evade)}}|who:targets|rounds:1|on:2]{no Evade} @Effect[{{fx:Frays of Sleep (No Evade)}}|who:targets|eot|on:3]{no Evade (EoT)}" }] },
     foundry: { img: "icons/svg/sleep.svg", folder: "Spells", version: { sub: [["@Condition[hindered|value:1]", "@Condition[hindered|value:1|rounds:2]"], ["for 2 rounds, the target's [Strike]", "for @Effect[{{fx:Frays of Sleep}}|who:targets|rounds:2]{2 rounds}, the target's [Strike]"], ["for 1 round, the target's [Strike]", "for @Effect[{{fx:Frays of Sleep}}|who:targets|rounds:1]{1 round}, the target's [Strike]"]] }, automation: "gold", automationNote: "its 1 Surge, paid on use (refused without it); the Mind Save, the Resolve Psychic damage by Tier; v0.0.864: the target's [Strike] Actions deal 3 less damage, not below 0 (Frays of Sleep, 2 rounds on a Tier 1, 1 round on a Tier 2); Tier 1 also gives Hindered 1 and 1 Bane on all Rolls for 2 rounds. Its Overcast (not usable at Affinity 1): no Evade, for as long as its Tier says." }
   },
   {
@@ -475,7 +475,7 @@ export const PARTY1_CARDS = [
     flavor: "You tear a shard of stone from the floor and hurl it at a foe.",
     frequency: "At-will",
     cost: "1 AP",
-    traits: ["power", "ranged", "strike", "kineticist"],
+    traits: ["power", "strike", "kineticist"],
     distance: "3 sq.",
     target: "One creature",
     body: [
@@ -485,7 +485,7 @@ export const PARTY1_CARDS = [
       { label: "Tier 2", text: "[V] 3 + 1d4! Bl." },
       { label: "Tier 3", text: "[V] 5 + 1d6! Bl." },
       { label: "Critical", text: "[V] 1d8! Bl; Pushed 2." },
-      { label: "Bloodied", text: "On Tier 3, Pushed 1." }
+      { label: "Bloodied", text: "On a Tier 3, the target is Pushed 1." }
     ],
     foundry: { img: "icons/svg/mountain.svg", folder: "Kineticist (Playtest)",
       rules: [{ ruleType: "limits", blocksActions: true, when: ["action:name:elemental-blast-earth", { not: "self:effect:living-stone-earth-gate" }] }],
@@ -509,11 +509,11 @@ export const PARTY1_CARDS = [
       { label: "Tier 2", text: "[R] 2d4! Fi." },
       { label: "Tier 3", text: "[R] 2d6! Fi." },
       { label: "Critical", text: "[R] 2d4! Fi; one square the target occupies becomes [HT: Turn]: [V] 2 Fi (1 round)." },
-      { label: "Bloodied", text: "On Tier 3, one square the target occupies becomes [HT: Turn]: [V] 2 Fi (1 round)." }
+      { label: "Bloodied", text: "On a Tier 3, one square the target occupies becomes [HT: Turn]: [V] 2 Fi (1 round)." }
     ],
     foundry: { img: "icons/svg/fire.svg", folder: "Kineticist (Playtest)",
       rules: [{ ruleType: "limits", blocksActions: true, when: ["action:name:elemental-blast-fire", { not: "self:effect:fire-gate" }] }],
-      stateLines: { bloodied: "On Tier 3, one square the target occupies becomes @Template[emanation|distance:0|at:target|one:yes|ht:turn|htdamage:[V] 2 Fi|rounds:1|quick:yes]{[HT: Turn]: [V] 2 Fi} (1 round)." },
+      stateLines: { bloodied: "On a Tier 3, one square the target occupies becomes @Template[emanation|distance:0|at:target|one:yes|ht:turn|htdamage:[V] 2 Fi|rounds:1|quick:yes]{[HT: Turn]: [V] 2 Fi} (1 round)." },
       version: { sub: [["one square the target occupies becomes [HT: Turn]: [V] 2 Fi (1 round)", "one square the target occupies becomes @Template[emanation|distance:0|at:target|one:yes|ht:turn|htdamage:[V] 2 Fi|rounds:1|quick:yes]{[HT: Turn]: [V] 2 Fi} (1 round)"]] },
       automation: "gold", automationNote: "blocked unless your Fire Gate is active; [Ranged] 4 / 8 / 12, attack and damage by Tier, Critical damage, and the burning square button on Critical and Bloodied Tier 3 ([HT: Turn] 2 Fi, 1 round, on the target's square nearest to you)." }
   },
@@ -530,7 +530,7 @@ export const PARTY1_CARDS = [
     body: [
       { label: "Passive", text: "While your **Earth Gate** is active, you are on solid ground, and you wear no Heavy armor: **+1 Armor Defense** and **+1 Steadiness**." },
       { label: "Interrupt", text: "A [Strike] Action would damage you (while your Earth Gate is active)." },
-      { label: "Effect", text: "Gain **4 Guard**, and your square becomes Difficult Terrain (EoE)." }
+      { label: "Effect", text: "Gain **Guard 4**, and your square becomes Difficult Terrain (EoE)." }
     ],
     foundry: { img: "icons/svg/mountain.svg", folder: "Kineticist (Playtest)", rules: [{ ruleType: "limits", blocksActions: true, when: ["action:name:living-stone", { not: "self:effect:living-stone-earth-gate" }] }], trigger: { moment: "damage", when: ["source:trait:strike", "source:direct", "target:is:self", "self:effect:living-stone-earth-gate"] }, reactsTo: "self", version: { after: "@Guard[4|self:yes]", sub: [["your square becomes Difficult Terrain (EoE)", "your square becomes @Template[emanation|distance:0|at:self|one:yes|difficult:yes|expire:eoe|quick:yes]{Difficult Terrain} (EoE)"]] }, automation: "gold", automationNote: "the passive is the Effect Living Stone (Earth Gate), from Channel Elements: its +1 AD and +1 Steadiness turn on and off by themselves with solid ground (flying, swimming, climbing, a Zone that isn't solid ground) and Heavy armor; standing on a creature by hand. The Interrupt is offered by itself in the Reactions message when a [Strike] would damage you while your Earth Gate is active (the damage waits); Use: 4 Guard before it lands; v0.0.864: the button on its Effect makes your square Difficult Terrain until the end of the encounter." }
   },
@@ -594,10 +594,8 @@ export const PARTY1_CARDS = [
         heading: "3 AP",
         area: "Line 6",
         body: [
-          { label: "Tier 1", text: "[V] 1d8! Bl; Prone." },
-          { label: "Tier 2", text: "[V] 1d6! Bl." },
-          { label: "Tier 3", text: "[V] 1d4! Bl." },
-          { label: "Effect", text: "For 2 rounds, the Line becomes Difficult Terrain, and you raise a **Stone Slab** [Wall: Full 1, 5 or 2 AP] in one empty square of the Line (it ends with the Line)." }
+          { label: "", text: "As the 2 AP Version." },
+          { label: "Effect", text: "Raise a **Stone Slab** [Wall: Full 1, 5 or 2 AP] in one empty square of the Line (it ends with the Line)." }
         ],
         // v0.0.878 (E5): the Stone Slab button (in:area: a square of this Line; it goes with the Line; its Defense is the Power DC)
         foundry: { fx: { all: ["{{fx:Fault Line}}"] }, sub: [["Stone Slab", "@Place[{{npc:Stone Slab}}|in:area|defense:action]{Stone Slab}"]] }
@@ -663,7 +661,7 @@ export const PARTY1_CARDS = [
       { heading: "Reach", body: [{ label: "Effect", text: "Your next [Power, Strike] Action this turn has a Distance of 2 sq., loses [Ranged] and gains [Melee]." }], foundry: { fx: { all: ["{{fx:Weapon Infusion (Reach)}}"] } } },
       { heading: "Thrown", body: [{ label: "Effect", text: "On your next [Power, Strike] Action this turn, you can use a Distance of 4 / 8 / 12 sq. instead of its own; if you do, it loses [Melee] and gains [Ranged]. On a Tier 3, the target is Pushed 1." }], foundry: { fx: { all: ["{{fx:Weapon Infusion (Thrown)}}"] }, sub: [["@Move[pushed|distance:1]", "Pushed 1"]] /* no button here: the Push is on the next Action's card */ } }
     ],
-    foundry: { img: "icons/svg/sword.svg", folder: "Kineticist (Playtest)", automation: "silver", automationNote: "the form's pick (a Version); its Effect on you until your next [Power, Strike] Action this turn ends: Reach sets the Distance to 2 sq. and swaps [Ranged] for [Melee]; Thrown asks whether the Action is thrown (a Distance of 4 / 8 / 12 sq., [Ranged] instead of [Melee]) or stays as it is, and adds a Push 1 button to the card. By hand: press the Push only on Tier 3." }
+    foundry: { img: "icons/svg/sword.svg", folder: "Kineticist (Playtest)", automation: "silver", automationNote: "the form's pick (a Version); its Effect on you until your next [Power, Strike] Action this turn ends: Reach sets the Distance to 2 sq. and swaps [Ranged] for [Melee]; Thrown asks whether the Action is thrown (a Distance of 4 / 8 / 12 sq., [Ranged] instead of [Melee]) or stays as it is, and adds a Push 1 button to the card. By hand: press the Push only on a Tier 3." }
   }
 ];
 
@@ -743,8 +741,8 @@ export function registerParty1Classes({ add, sec, OOC, U }) {
 
 export function registerParty1Pcs({ pc }) {
   // v0.0.837 (Lucas, 2026-12-18): their pictures (art/pcs). Durnik, Tirza and Ragde are Dynamic Token Ring subjects (ring: true); Thaugrim's has its frame drawn in.
-  // v0.0.909 (Lucas, 2026-12-22): legal by the book, no Combat Talent (a level 1 PC has none; the Talents stay in the compendium), Mastery 10 only for
-  // Thaugrim here, Sylwen and Tobin (content.mjs). Tirza has no Skill Talent: none is written for Arcana or Insight.
+  // v0.0.909 (Lucas, 2026-12-22): legal by the book, no Combat Talent (a level 1 PC has none; the Talents stay in the compendium). v0.1.81: a PC's
+  // Mastery is their class's starting one (content.mjs), and Tirza has Sour Milk.
   // 1. Durnik Hearthguard (Dwarf Paladin, Round Shield + Fists, Milanese Harness (v0.0.893))
   pc({
     name: "Durnik Hearthguard (level 1)", token: "Durnik",
@@ -764,15 +762,15 @@ export function registerParty1Pcs({ pc }) {
     skillTalent: "Strong Back", cls: "Weaponmaster", attrs: ["body", "instinct"], lead: "weapon", health: "vigor",
     level2: { wm2talent: "Cleave Through", wm2fund: "Iron Nerve" },
     picks: { 1: { wm1train: "Master of One", wm1fund: ["Through the Press", "Brutish Grip"] } },
-    weapon: "Mattock", weaponMastery: 10, start: "Master of One", weaponName: 'Mattock "Matilda"', armor: "Field Harness"
+    weapon: "Mattock", start: "Master of One", weaponName: 'Mattock "Matilda"', armor: "Field Harness"
   });
 
   // 3. Tirza (Human [Orc flavor] Witch, Crooked Step / Borrowed Pace / Frays of Sleep, Buff Coat (v0.0.893), NO weapon)
   pc({
     name: "Tirza (level 1)", token: "Tirza",
     img: "systems/twod12/art/pcs/tirza.webp", ring: true, folk: "Human", folkFeature: "Quick Study",
-    skills: { arcana: 2, insight: 1 }, knowledge: ["Curses and hexes", "Old folklore"],
-    chosen: ["mind", "appeal"], cls: "Witch", attrs: ["mind", "instinct"], lead: "power", health: "resolve", defense: ["wd"],
+    skills: { spellcraft: 2, insight: 1 }, knowledge: ["Curses and hexes", "Old folklore"],
+    skillTalent: "Sour Milk", chosen: ["mind", "appeal"], cls: "Witch", attrs: ["mind", "instinct"], lead: "power", health: "resolve", defense: ["wd"],
     level2: { wit2talent: "Veiled Cast", wit2ooc: "Waymark" },
     picks: { 1: { wit1spells: ["Crooked Step", "Borrowed Pace", "Frays of Sleep"] } },
     weapon: "", armor: "Buff Coat",
@@ -796,7 +794,7 @@ export function registerParty1Effects({ add, fxSys, track = () => {} }) {
   // v0.0.936 (book, Chapter 19): Follow-Through, on the user, aimed at the creature the maneuver hit; the next [Weapon, Strike] Action ends it, whoever it targets
   const WS = ["action:trait:weapon", "action:trait:strike"];
   add("effects", "effect", "Follow-Through (Boon)", "icons/svg/sword.svg", fxSys(
-    "<p>Your next [Weapon, Strike] Action this turn against the target gains 1 Boon and deals 1 + [E] more damage on Tier 2 or 3. If that Action doesn't target it, this is lost.</p>",
+    "<p>Your next [Weapon, Strike] Action this turn against the target gains 1 Boon and deals 1 + [E] more damage on a Tier 2 or 3. If that Action doesn't target it, this is lost.</p>",
     [{ ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 }, when: [...WS, "target:is:aim"] },
      { ruleType: "rolls", whoseRolls: "theirs", extraDamage: [{ dice: "1 + @self.escalation", asAction: true, tiers: [2, 3] }], when: [...WS, "target:is:aim"] }],
     { ends: { duration: { until: "endOfTurn" }, theyUseAction: { when: WS, lastsThroughIt: true } }, appliedToUser: true }), "Weaponmaster (Playtest)");
@@ -844,10 +842,10 @@ export function registerParty1Effects({ add, fxSys, track = () => {} }) {
     NEXT(PS)), "Kineticist (Playtest)");
   track();
   add("effects", "effect", "Weapon Infusion (Thrown)", "icons/svg/sword.svg", fxSys(
-    "<p>Your next [Power, Strike] Action this turn can have a Distance of 4 / 8 / 12 sq. instead of its own; if it does, it loses [Melee] and gains [Ranged]. On Tier 3 the target is Pushed 1.</p>",
+    "<p>Your next [Power, Strike] Action this turn can have a Distance of 4 / 8 / 12 sq. instead of its own; if it does, it loses [Melee] and gains [Ranged]. On a Tier 3 the target is Pushed 1.</p>",
     [{ ruleType: "changesAction", what: "distance", setTo: "4/8/12", optional: true, when: PS },
      { ruleType: "changesAction", what: "traits", gains: ["ranged"], loses: ["melee"], optional: true, when: PS },
-     { ruleType: "changesAction", what: "actionLine", line: "Weapon Infusion (Thrown): it can have a Distance of 4 / 8 / 12 sq., [Ranged] instead of [Melee]; on Tier 3, the target is @Move[pushed|distance:1]{Pushed 1}.", when: PS }],
+     { ruleType: "changesAction", what: "actionLine", line: "Weapon Infusion (Thrown): it can have a Distance of 4 / 8 / 12 sq., [Ranged] instead of [Melee]; on a Tier 3, the target is @Move[pushed|distance:1]{Pushed 1}.", when: PS }],
     NEXT(PS, true)), "Kineticist (Playtest)");
   track();
 

@@ -1497,7 +1497,7 @@ Expect: The picker accepts 2 squares. His Charge moves no farther than his Speed
 Do: Charge an enemy behind an ally, with the ally's space on the line.
 Expect: The picker accepts the line through the ally (1 extra square).
 Do: Use the Basic Attack from the Charge card on a Bloodied enemy.
-Expect: Its card shows, with buttons, "On Tier 2 or 3, the target is Pushed 1" and "On Tier 3, the target is Prone".
+Expect: Its card shows, with buttons, "On a Tier 2 or 3, the target is Pushed 1" and "On a Tier 3, the target is Prone".
 Do: Use Basic Attack once from the HUD.
 Expect: Its card shows neither line.
 
@@ -1508,9 +1508,9 @@ Expect: The card offers Push 1 on the Tier 2 and Push 2 on the Tier 3.
 Do: Press the Push.
 Expect: Thaugrim is offered to follow in a straight line, no farther than the orc went.
 Do: Use Steel Yourself for 1 AP.
-Expect: Its card has the line Second Wind with 3 Guard and 4 Guard.
-Do: Press 3 Guard.
-Expect: He has 3 Guard.
+Expect: Its card has the line Second Wind with Guard 3 and Guard 4.
+Do: Press Guard 3.
+Expect: He has Guard 3.
 
 ### w949-thaugrim-looks · v0.0.949 · What code can't see: Shove and Trip's buttons, the Dying window
 Do: When **Thaugrim (level 1)**, with Brutish Grip and both hands full, uses Shove or Trip.

@@ -25,6 +25,7 @@ ok   Grave Wisp: its gear
 ok   Ogre Chieftain: its gear
 ok   Ogre Chieftain's Mace: the book's placeholder, no Technique
 ok   Ogre Chieftain: Great Sweep's weapon is in its items
+ok   Ogre Chieftain: Crack the Ground's weapon is in its items
   Orc Warrior: Handaxe, Spear, Hauberk
 ok   Orc Warrior: its gear
 ok   Orc Warrior's Handaxe: the book's placeholder, no Technique

@@ -147,6 +147,7 @@ A Skill Talent changes what a Check can do outside a fight; the GM rules the out
 |---|---|---|
 | Hidden Ways (Survival; Sylwen) | Bronze | the Survival Check from the Skills tab; the way and the find ruled by the GM |
 | Look at Me (Intimidation; Kaela) | Bronze | the Intimidation Check from the Skills tab; the anger ruled by the GM |
+| Sour Milk (Spellcraft; Tirza) | Bronze | the Spellcraft Check from the Skills tab; the misfortunes ruled by the GM |
 | Strong Back (Athletics, Survival; Durgan) | Bronze | the ally's cost taken by hand (a Condition, an item, the damage) |
 | Sworn Before the Gods (Religion; Aveline) | Bronze | the Religion Check from the Skills tab; the oath ruled by the GM |
 
@@ -243,6 +244,7 @@ for the book).
 | Cleaving Arc | Silver | its Requirement (the second target adjacent to the first) by hand |
 | Blood for Blood | Gold | (v0.0.519: offered by itself, the moment selfDamage with Vigor and Bloodied; its Basic attack button takes the one that reaches) |
 | Cornered | Gold | (v0.0.519: the hook stateBoon) |
+| Either Hand | Gold | (v0.1.81: the Barbed Javelin's own switch, `noOffhandBane`) |
 
 ### Ogre Chieftain (Elite; `book/cards/ogre-chieftain-redesign.md`)
 | Card | Rating | What is by hand |

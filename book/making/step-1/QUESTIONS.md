@@ -15,16 +15,16 @@
 | 8 | "Allow, and it isn't veil magic only" | [Phantom] damage may have a subtype, and any Path may use it |
 | 10 | "Keep and match" | The Longsword and the Mattock set the two-handed level |
 | 11, 12 | "Correct" | As recommended |
-| 13 | "What you suggest?" | Open: Claude's suggestion is given |
+| 13 | "Isn't it better to unify all?" | "No effect." on every card, creatures included |
 | 14 | "Unless it adds something more or is tied to the feature, yes." | A card of its own, unless the Action is tied to its Feature. Living Stone and Judge are tied: they stay |
 | 15 | "Yes, unless as 14." | The Talent is the Action, with the same exception |
 | 16 | "Print, because some classes will have limited picks like 'combat talent' or 'skill talent'" | The category is printed on a Talent's card |
 | 17 | "those plus skills" | Melee, Ranged, Defense, Tactics, Magic, Domain and Skill |
-| 18 | "What you mean?" | Open: explained |
+| 18 | "Ok" | A card never costs only Surge: also AP, or once an encounter |
 | 19, 21, 22, 23 | "Ok", "Yes" | As recommended |
 | 20 | "why keep saying that held is enchantment? This isn't true, remove this from everywhere." | Removed. Slipstream stays Alteration |
 | 24 | "Depends on each spell." | No rule for distances outside a fight |
-| 25 | no answer | "Advance 5", without "up to", is used until he says otherwise |
+| 25 | "Ok" | "Advance 5", without "up to" |
 | 26 | "This isn't information for the book, it's for us only." | The odds left Chapter 14; they belong in the numbers guide |
 
 What is left after three Fable reviews checked the contradictions against the sources. Answer by exception: "all as recommended, except 3 and 6" is enough. The full cases: the ids in brackets, in the reports of this folder.

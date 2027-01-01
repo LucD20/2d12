@@ -1,0 +1,162 @@
+{
+ "Advance": {
+  "type": "action",
+  "category": "Basic Action",
+  "text": "flavor : You press forward, one deliberate step at a time. , traits :[ move ]"
+ },
+ "Assess": {
+  "type": "action",
+  "category": "Basic Action",
+  "text": "flavor : You watch how it moves and remember what you've heard of its kind. , description : The Check is the skill on the creature's Assess line, with Mind or Instinct: a plain Mind or Instinct Check if it has none, or your Knowledge instead if one of your subjects covers it. Its DC is the one the Assess line gives that skill (13, or 16 where it is rare); with no skill, 13, or 16 if the creature is marked rare. With several skills, you choose one. The groups: Hurts (their Resistances, Weaknesses and Immunities), Guard (their Armor Defense and Ward Defense), Weak spot (their lowest Attribute DC, which one and its number), Danger (one Action or Reaction they haven't used yet: their strongest, "
+ },
+ "Basic Attack": {
+  "type": "action",
+  "category": "Basic Action",
+  "text": "flavor : You strike with the weapon in your hands. , traits :[ arms , strike , weapon ]"
+ },
+ "Break Free": {
+  "type": "action",
+  "category": "Basic Action",
+  "text": "flavor : You tear loose from whatever holds you. , traits :[ body , instinct , move , unsighted ]"
+ },
+ "Charge": {
+  "type": "action",
+  "category": "Basic Action",
+  "text": "flavor : You close the distance in one straight, reckless line. , traits :[ move , strike ]"
+ },
+ "Climb": {
+  "type": "action",
+  "category": "Basic Action",
+  "text": "flavor : You haul yourself up by whatever handhold you can find. , description : For sheer, slick or overhanging surfaces. Ladders, ropes and rough walls need no Check and use @Book[Advance] Advance at 2 squares per square (see @Book[Climbing] Climbing ). With the Climb Feature, this Check is Favored. , traits :[ body , handle , instinct , move ]"
+ },
+ "Crawl": {
+  "type": "action",
+  "category": "Basic Action",
+  "text": "flavor : You drag yourself along the ground. , description : Your Crawl ignores Difficult Terrain. , traits :[ move ]"
+ },
+ "Demoralize": {
+  "type": "action",
+  "category": "Basic Action",
+  "text": "flavor : You fix them with a look and a promise, and their guard slips. , description : Before you roll, choose how you do it: with a look or a gesture, this Action gains @Book[Visual] Visual ; with your voice or another noise, it gains @Book[Auditory] Auditory . After you use Demoralize on a creature, whatever the Tier, you can't use it on that creature again this encounter. , traits :[ appeal ]"
+ },
+ "Dismiss": {
+  "type": "action",
+  "category": "Basic Action",
+  "text": "flavor : You let the weave slacken and the magic unravels. , description : Held magic ([Woven] and [Sustained] spells) can still be ended on your turn for 0 AP (Chapter 10, Held Magic). , traits :[ subtle ]"
+ },
+ "Drop Prone": {
+  "type": "action",
+  "category": "Basic Action",
+  "text": "flavor : You throw yourself flat. , traits :[]"
+ },
+ "Evade": {
+  "type": "action",
+  "category": "Basic Action",
+  "text": "flavor : You slip through the fray without giving anyone an opening. , traits :[]"
+ },
+ "Feint": {
+  "type": "action",
+  "category": "Basic Action",
+  "text": "flavor : You show one blow and land another. , traits :[ focus , mind , visual ]"
+ },
+ "Grab": {
+  "type": "action",
+  "category": "Basic Action",
+  "text": "flavor : You get a fistful of them and don't let go. , traits :[ appeal , body , handle ]"
+ },
+ "Haul": {
+  "type": "action",
+  "category": "Basic Action",
+  "text": "flavor : You snag them and drag them in. , description : You can't choose your own square as the destination. , traits :[ body , handle ]"
+ },
+ "Hide": {
+  "type": "action",
+  "category": "Basic Action",
+  "text": "flavor : You drop out of sight, still your breath, and let the shadows take you. , description : Senses don't change this roll: you don't need to perceive the targets. , traits :[ instinct , subtle ]"
+ },
+ "Interact": {
+  "type": "action",
+  "category": "Basic Action",
+  "text": "flavor : You pull the lever, open the door, grab what you need. , description : While you are Hidden or Unsensed, a quiet use (taking an item you carry, opening a door slowly) is Subtle if the GM agrees; the GM can call for a Check. , traits :[ handle ]"
+ },
+ "Lean": {
+  "type": "action",
+  "category": "Basic Action",
+  "text": "flavor : You lean out from cover, just enough to see. , traits :[ subtle ]"
+ },
+ "Point Out": {
+  "type": "action",
+  "category": "Basic Action",
+  "text": "flavor : A sharp shout and a pointed glance, and now everyone knows where they are. , description : Before you roll, choose how you do it: with a gesture, this Action gains @Book[Visual] Visual ; with a shout or another noise, it gains @Book[Auditory] Auditory . The trait counts for your allies, not for the target: an ally who can't see you ([Visual]) or can't hear you ([Auditory]) doesn't benefit. An ally who hears you needs no Line of Effect to you. You can point out a Blinded or Deafened enemy. , traits :[ appeal , instinct ]"
+ },
+ "Raise Shield": {
+  "type": "action",
+  "category": "Basic Action",
+  "text": "flavor : You bring the shield up into the line of steel and hold it there. , traits :[ weapon ]"
+ },
+ "Regrip": {
+  "type": "action",
+  "category": "Basic Action",
+  "text": "flavor : You shift your hands on the grip, and the weapon sits where you want it. , traits :[]"
+ },
+ "Release": {
+  "type": "action",
+  "category": "Basic Action",
+  "text": "flavor : You let it go. , traits :[]"
+ },
+ "Reload": {
+  "type": "action",
+  "category": "Basic Action",
+  "text": "flavor : You work the mechanism and seat a fresh bolt. , description : With a ranged weapon Reload is a [Ranged] Action: its roll is Doomed while you are Engaged. , traits :[ handle , signature , weapon ]"
+ },
+ "Relocate": {
+  "type": "action",
+  "category": "Basic Action",
+  "text": "flavor : You take them by the arm and put them where you want them. , traits :[ body , handle , instinct ]"
+ },
+ "Rouse": {
+  "type": "action",
+  "category": "Basic Action",
+  "text": "flavor : You call the opening, and a friend takes it. , description : If the target is Daunted, you also make an Appeal or Mind roll against the Action DC of the Action that Daunted them: on a Tier 2 or 3, the target is no longer Daunted. , traits :[ appeal , auditory , focus , mind ]"
+ },
+ "Seek": {
+  "type": "action",
+  "category": "Basic Action",
+  "text": "flavor : You stop, listen, and scan the room for the slightest shift. , description : Senses don't change this roll: you don't need to perceive the targets, and the roll isn't Doomed against a Hidden one. , traits :[ instinct , mind , subtle ]"
+ },
+ "Shake Off": {
+  "type": "action",
+  "category": "Basic Action",
+  "text": "flavor : You beat out the flames, press on the wound, scrape off what burns. , traits :[ handle ]"
+ },
+ "Shove": {
+  "type": "action",
+  "category": "Basic Action",
+  "text": "flavor : You put your weight behind it and drive them back. , description : You can Advance up to the number of squares the target was Pushed (after Steadiness), in a straight line toward the last square of the Push, as part of this Shove. , traits :[ body , handle ]"
+ },
+ "Sneak": {
+  "type": "action",
+  "category": "Basic Action",
+  "text": "flavor : You slip from shadow to shadow, careful where every foot falls. , description : This movement doesn't trigger Reactions from creatures to which you are Hidden from Hide. Against a creature to which you are Unsensed from Hide, you stay Unsensed only if they can't see you at any point of the movement; otherwise you are Hidden to them. Against a creature to which you are Hidden from Hide, you stay Hidden during the movement; if you end it without High Cover against that creature and they can see you, Hide ends against them at the end of your turn (or sooner, if something else ends it). , traits :[ move , subtle ]"
+ },
+ "Stand": {
+  "type": "action",
+  "category": "Basic Action",
+  "text": "flavor : You get up, or pull a friend up. , traits :[ move ]"
+ },
+ "Tend": {
+  "type": "action",
+  "category": "Basic Action",
+  "text": "flavor : You press, bind and talk them back to their feet. , traits :[ appeal , handle , mind ]"
+ },
+ "Trip": {
+  "type": "action",
+  "category": "Basic Action",
+  "text": "flavor : A hooked foot, a twist, and they hit the ground. , traits :[ body , handle , instinct ]"
+ },
+ "Tumble": {
+  "type": "action",
+  "category": "Basic Action",
+  "text": "flavor : You duck, roll and slip past them. , description : You can move through enemies' spaces (never ending in one). An enemy's space you pass this way counts as a normal square for you (its terrain still counts, and diagonals count as usual). Before you move, choose Appeal or Instinct, then roll it against that Attribute's DC of each enemy whose space your path crosses, one at a time, in the order you reach them: on a Tier 1 you stop in the last empty square of your path before that creature, your movement ends and the chain stops; on a Tier 2 or 3 you pass them and roll against the next. Passing diagonally between two enemies corner to corner counts as crossing one creature: one roll, a"
+ }
+}

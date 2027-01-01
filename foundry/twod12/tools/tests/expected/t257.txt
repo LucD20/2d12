@@ -8,7 +8,7 @@ Quick Shots' Tiers: +Mod / 2[W]+Mod / 3[W]+Mod | traits: archer,arms,projectile,
 Snap Shot and Slip Away: Snap Shot interrupt entering | Slip Away trigger turnEnd | Volley: burst 3 @Condition[prone|crit:yes]
 the canonical rules: Shifting Aim rolls,changesAction:startingMastery | Test Card 67 changesAction:apCost | Test Card 09  | Test Card 22  | Test Card 82  | Test Card 80  | Test Card 44 changesAction:evadeSquares | Thrill of the Kill: [["atMoment","stateChange","raisesEscalation"]]
 Covering Fire's Zone: [{"dice":"2 + @origin.wpn","pool":"B","subtype":"W"}] 2 rounds
-no quarry in the compendium (but the Test Cards' folder): true | the pregens: Sylwen: Light Step, Shifting Aim, Darting Blade, Steady Draw, Harrying Shot, Quick Shots, Slip Away, Circling Shot || Sylwen: Light Step, Shifting Aim, Darting Blade, Steady Draw, Harrying Shot, Quick Shots, Slip Away, Thrill of the Kill, Ricochet, Circling Shot
+no quarry in the compendium (but the Test Cards' folder): true | the pregens: Sylwen: Light Step, Shifting Aim, Darting Blade, Steady Draw, Harrying Shot, Quick Shots, Slip Away, Gap Thrust, Circling Shot || Sylwen: Light Step, Shifting Aim, Darting Blade, Steady Draw, Harrying Shot, Quick Shots, Slip Away, Thrill of the Kill, Ricochet, Gap Thrust, Circling Shot
 Projectile and Firearm (the keys are projectile and firearm since v0.0.594): Projectile Firearm
 --- the turn's Strike state (hooks.mjs)
 a fresh turn: {"key":"k","moved":false,"left":false} | another turn's state is fresh: true

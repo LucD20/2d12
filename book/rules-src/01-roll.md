@@ -258,7 +258,7 @@ Actions are written as cards. Every card has the same structure, from top to bot
 5. **Distance and Area:** how far the Action reaches, and the area it affects.
 6. **Target:** whom it affects. Every Action names its Target: **You** means only you. Two kinds of card have none: a Feature or a Passive (it isn't used on anything), and an Action that only changes the ground (an Area that becomes Difficult Terrain).
 7. **The roll**, as the first line of what the Action does: **Attack: Arms vs. Armor Defense** (you roll that Modifier against that [[Defenses|Defense]]) or **Save: Appeal** (each target rolls that [[Saves|Save]]).
-8. **The Tiers:** what happens on each result of the roll. A line can stand for two Tiers ("Tier 1 or 2"); a Tier that isn't written does nothing.
+8. **The Tiers:** what happens on each result of the roll. A line can stand for two Tiers ("Tier 1 or 2"); a Tier that does nothing says **No effect.**
 9. **The other lines.** Every line of a card has a label that says what it is:
 
 | Label | What the line is |

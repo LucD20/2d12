@@ -16,7 +16,7 @@ The book is built from `rules-src/` with `build_rules.py` (assets in `rules-asse
 - **Items other than weapons and armor wait** ("Ignore the items except the weapons and armor, this rung and such don't exist really yet"), and when they come, "never items should simply have numbers": an item does something, it isn't only a bonus.
 - [x] **(the book)** Chapter 2's Item bonuses: the ring and the armor's passive left the text ("lets leave armor without item name", 2026-12-27).
 - [x] **(the book and the records)** **Held isn't Enchantment** ("why keep saying that held is enchantment? This isn't true, remove this from everywhere"): decisions 10 and 65 (3) of `magic-design.md` are withdrawn. A held spell can be of any School; Slipstream stays Alteration.
-- [ ] **Enchantment's line in Chapter 10** now reads "lays an effect on a creature, a place or a thing": Claude's words, from decision 123. Lucas to confirm.
+- [x] **(the book)** **Enchantment** "lays an effect on a creature, a place or a thing" (Lucas: "Yes").
 - [x] **(the book)** **Odds are for us, not the book** ("This isn't information for the book, it's for us only"): "one time in five" left Chapter 14. A Tier 3 lands about 1 time in 4 (19 to 32% by Defense).
 - [x] **(the book had it)** **Draining:** the first Surge spent on a spell in each encounter costs 1 more ("Second"). Foundry still lowers the start: an open item in `foundry/foundry-backlog.md`.
 - **Two-handed weapons:** the Longsword and the Mattock are the level ("Keep and match"; `cards/weapon-worth.md`).
@@ -25,7 +25,20 @@ The book is built from `rules-src/` with `build_rules.py` (assets in `rules-asse
 - **Talent groups:** Melee, Ranged, Defense, Tactics, Magic, Domain, "plus skills".
 - **An Action inside a Feature or a Talent** is a card of its own, "unless it adds something more or is tied to the feature".
 - **Accepted as recommended:** questions 11, 12, 19, 21, 22, 23. **24:** "Depends on each spell."
-- [ ] Open: questions 13 and 18, and 25 (`book/making/step-1/QUESTIONS.md`).
+- [x] **(the book, v0.1.85)** **A Tier that does nothing says "No effect.", on every card** ("Isn't it better to unify all?"): 25 creature attacks got the line, and Chapter 1 no longer lets a card leave it out.
+- **A card never costs only Surge** ("Ok"): it also costs AP, or is once an encounter. A martial class has little else to spend Surge on. - [ ] Cleave Through (0R · 1 Surge, Round) breaks it: Lucas to choose its cost.
+- **"Advance 5" is already up to 5** ("Ok"): no "up to" before the number.
+- [x] **(v0.1.85)** **The wording mistakes on live cards, fixed** ("Fix"): Footwork Lure, Tempest Strike, Cleave Through, Follow-Through, Through the Press, Second Wind, Hammer Then Beak, Elemental Blast (both), Living Stone, Fault Line, Rime Strike, Ricochet, Mind Needle, Frays of Sleep. No rule of a card changed.
+
+## THE PREMADES, CHECKED (Lucas, 2026-12-31: "Check if all the Premades are legal, including NPCs"; Foundry v0.1.81)
+
+- [x] **Mastery (Lucas: "Level 1 keep at 5, level 2 make all the ones who start with a higher mastery have mastery 10 (scoundrel, weapon master..)"):** a level 1 PC has the class's starting Mastery, so Sylwen and Tobin go from 10 to 5 (this replaces "Make Tobin have mastery 10"). A character made at level 2 has 10 where the class gives a starting Mastery, 0 elsewhere. Written in Chapter 15, Mastery.
+- [x] **A Skill Talent for Spellcraft (Lucas: "Lets make one for arcana", then "Make something more "witchy", of course it needs to be broad"; v0.1.82):** Sour Milk, approved (Lucas: "I like it"); Tirza has it. Why it passes: `skills-design.md`.
+- [ ] **Not My Magic, saved for higher levels (Lucas: "I am afraid it's too low level, I think it should be higher up"):** the text and the line it still needs are in `skills-design.md`.
+- [x] **The Orc Warrior's Either Hand (Lucas: "It doesn't take penalties from using a thrown weapon with their off-hand"):** a second Feature, at no cost: the javelin was priced with no Banes. CV 100 stays.
+- [x] **The Sunken Road (Lucas: "Your choice; whichever is best to playtest"):** one Wolf fewer, 40, Normal. The six Minions stay; at 52 it was a second Hard fight beside Fight 2.
+- [x] **Fixed on the way:** Chapter 13 named an "Awareness" skill (Perception); Raise Shield's Requirement line was missing from its card.
+- [x] **Arcana is now Spellcraft (Lucas: "Let's do spellcraft"; v0.1.82):** the book and Foundry (key `spellcraft`). Old records keep the old word.
 
 ## EXHAUSTED LOWERS GRIT (Lucas, 2026-12-31; Foundry v0.1.77)
 
@@ -125,7 +138,7 @@ His answers and the numbers: `book/level2-review/README.md`; each fix's reason: 
 - [x] **Wall rules (2026-12-28):** Chapter 3 `Walls` (`[Wall: Kind, Break]`, `Low` / `Full X` / `Passable`, Threshold + AP escape valve, Collision crash-through + diagram) and `Wall X` area shape (+ diagram); harmonized `Rime Barrier`, `Stone Slab`, and `Ice Pillar`.
 - [x] **Dismiss Basic Action + Unbound trait (2026-12-28):** `Dismiss` (`1 AP`, `[Subtle]`, ends an ongoing spell or `[Magical]` effect you created, no sight/LoE needed) in Chapter 6 + `Unbound` trait in Chapter 7 (blocks `Dismiss` and recasting while active).
 - [ ] **Saved for higher Path ranks / later passes:** **Skating Sheet** (Water Alteration — slick ice where moving creatures can't turn), **Riptide** (Water Enchantment `[Woven]` — moving away costs double, moving away tows `Pulled 1`), and **Lodestone** (Earth Conjuration — magnetized monolith pulling metal-armored/metal creatures).
-- [ ] **Skill rename idea (Lucas, 2026-12-29):** Consider renaming the **Arcana** skill to **Spellcraft** so players don't bring "Arcana = arcane magic only" assumptions from other games (also fits crafting later).
+- [x] **(v0.1.82)** **Skill rename idea (Lucas, 2026-12-29):** Consider renaming the **Arcana** skill to **Spellcraft** so players don't bring "Arcana = arcane magic only" assumptions from other games (also fits crafting later).
 - [ ] **Elemental reactions design note (Lucas, 2026-12-29):** Elemental reactions should stay relatively rare (likely keyed off traits rather than any matching damage type), while avoiding PF2e's Fire-trait vs. Fire-damage immunity confusion. Keep elemental traits off non-spell Domain Strikes until the elemental reactions pass.
 - [ ] **Anti-`[Focus]` triggers (Lucas, 2026-12-29):** Add abilities, reactions, and enemy actions that trigger on or disrupt `[Focus]` Actions (covering spells, Sustain, Basic Actions, and Focus Talents).
 - [ ] **`Arcane Initiate II` (Stage 1+ upgrade, Lucas, 2026-12-29):** Opens the other half (School or Path) of the spell picked with `Arcane Initiate` at rank 1, restores that spell to its normal Frequency, and learns 1 more Rank 1 spell whose ranks you meet.

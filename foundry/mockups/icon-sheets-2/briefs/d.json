@@ -1,0 +1,225 @@
+{
+ "Boss Punch": {
+  "type": "action",
+  "category": "Weapon Technique",
+  "text": "traits :[ arms , melee , strike , weapon ], description : You don't take the off-hand Bane on this Strike. , flavor : You punch forward with the iron boss to hide your sword hand and open a line for your next strike."
+ },
+ "Circling Shot": {
+  "type": "action",
+  "category": "Weapon Technique",
+  "text": "traits :[ arms , projectile , ranged , strike , weapon ], flavor : You circle your foe as you draw, and loose from the side it has left open."
+ },
+ "Gap Thrust": {
+  "type": "action",
+  "category": "Weapon Technique",
+  "text": "traits :[ arms , strike , weapon ], description : This Strike's damage ignores Guard. , flavor : You drive the dirk's point straight through a seam in your foe's guard, where shields and steel can't follow."
+ },
+ "Hacking Draw": {
+  "type": "action",
+  "category": "Weapon Technique",
+  "text": "traits :[ arms , melee , strike , weapon ], flavor : You bring the Kukri's heavy belly down and drag the curved edge through the cut, leaving your foe gasping and off-balance."
+ },
+ "Hammer Then Beak": {
+  "type": "action",
+  "category": "Weapon Technique",
+  "text": "traits :[ melee , weapon ], flavor : You ring the hammer face off your foe's head, turn the head in your hand and drive the beak in behind it."
+ },
+ "Hearth's Warmth": {
+  "type": "action",
+  "category": "Combat Talent",
+  "text": "traits :[ divine ], reactionKind : interrupt , triggerText : An enemy or a hazard would damage you while you are in the Hearthward. , flavor : The warmth closes over the wound before it opens."
+ },
+ "Hearthward": {
+  "type": "action",
+  "category": "Combat Talent",
+  "text": "traits :[ area , divine ], flavor : A ring of steady warmth settles over the ground, steeling every hand within it."
+ },
+ "Raven's Beak": {
+  "type": "action",
+  "category": "Weapon Technique",
+  "text": "traits :[ arms , melee , strike , weapon ], flavor : You turn the head in your hands and bring the beak down on a foe who can't get out from under it."
+ },
+ "Seizing Cut": {
+  "type": "action",
+  "category": "Weapon Technique",
+  "text": "traits :[ arms , melee , strike , weapon ], flavor : You catch your foe's arm with your empty hand, cut, and turn it to where you want it standing."
+ },
+ "Shield Wall": {
+  "type": "action",
+  "category": "Weapon Technique",
+  "text": "traits :[ weapon ], reactionKind : interrupt , triggerText : A creature uses a [Strike] Action against the target while your shield is raised. , flavor : You swing the broad rim across your companion's shoulder, catching the blow before it can bite home."
+ },
+ "Steel Yourself": {
+  "type": "action",
+  "category": "Basic Action",
+  "text": "flavor : You grit your teeth and find a little more to give. , description : You can't use this Action while Down (Desperate, Dying or Shattered) or Unconscious. , traits :[]"
+ },
+ "Tempest Strike": {
+  "type": "action",
+  "category": "Combat Talent",
+  "text": "traits :[ divine , melee , split , strike ], flavor : Lightning cracks along the blow and the shockwave hurls everyone nearby back."
+ },
+ "Thwart Cut": {
+  "type": "action",
+  "category": "Weapon Technique",
+  "text": "traits :[ arms , melee , strike , weapon ], description : This Pressed ends if you stop threatening the target. , flavor : You cut across your foe's blade and stay on it, and every blow it tries has to come through your steel."
+ },
+ "Wounding Shot": {
+  "type": "action",
+  "category": "Weapon Technique",
+  "text": "traits :[ arms , projectile , ranged , strike , weapon ], flavor : You hold your ground until your foe shows its flank, and put a broad-headed arrow where the wound will not close."
+ },
+ "Kukri": {
+  "type": "weapon",
+  "of": "Ash Acolyte",
+  "text": "traits :[ light , melee , tool ]"
+ },
+ "Gambeson": {
+  "type": "armor",
+  "of": "Ash Acolyte",
+  "category": "light",
+  "text": "description : Many layers of quilted linen that bind tight over a wound and cushion what a blow leaves behind. Light, Cloth. Passive: a Save to end a Lingering on you gains 2 Boons. , material : cloth"
+ },
+ "Fists": {
+  "type": "weapon",
+  "of": "Ash Acolyte",
+  "text": "traits :[ barehanded , melee , nonthreatening ]"
+ },
+ "Mace": {
+  "type": "weapon",
+  "of": "Ash Priest",
+  "text": "traits :[ melee ]"
+ },
+ "Arming Sword": {
+  "type": "weapon",
+  "of": "Ash Templar",
+  "text": "traits :[ melee ]"
+ },
+ "Field Harness": {
+  "type": "armor",
+  "of": "Ash Templar",
+  "category": "heavy",
+  "text": "description : Full plate for the field, built for a man who means to be standing where he started. Heavy, Plate. Passive: Steadiness +1. , material : plate"
+ },
+ "Dirk": {
+  "type": "weapon",
+  "of": "Goblin Sneak",
+  "text": "traits :[ light , melee , thrown , concealable ]"
+ },
+ "Buff Coat": {
+  "type": "armor",
+  "of": "Goblin Sneak",
+  "category": "light",
+  "text": "description : Thick oil-tanned hide, worn by scouts and riders who need to be gone before the fight finds them. Light, Leather. Passive: while you aren't Engaged, your Speed is 1 higher. , material : leather"
+ },
+ "Handaxe": {
+  "type": "weapon",
+  "of": "Orc Warrior",
+  "text": "traits :[ light , melee , thrown ]"
+ },
+ "Spear": {
+  "type": "weapon",
+  "of": "Orc Warrior",
+  "text": "traits :[ melee , thrown ]"
+ },
+ "Hauberk": {
+  "type": "armor",
+  "of": "Orc Warrior",
+  "category": "medium",
+  "text": "description : A long mail shirt with its coif laced across the throat, made to keep a hand from closing on your neck. Medium, Mail. Passive: your Break Free gains 1 Boon, and a Grab against you takes 1 Bane. , material : mail"
+ },
+ "Brigandine": {
+  "type": "armor",
+  "of": "Pyre Guard",
+  "category": "medium",
+  "text": "description : Small steel plates riveted inside heavy cloth, each one ready to catch a point. Medium, Scale. Passive: Resistance Pierce 1. , material : scale"
+ },
+ "Almain Rivet": {
+  "type": "armor",
+  "category": "medium",
+  "text": "description : Breastplate, backplate and tassets on sliding rivets: the half-armor of pikemen who fought shoulder to shoulder. Medium, Plate. Passive: flanking gives no Boon against you. You are still flanked for every other rule. , material : plate"
+ },
+ "Arming Doublet": {
+  "type": "armor",
+  "category": "light",
+  "text": "description : A padded doublet cut for movement, made to be fought in, not just worn under steel. Light, Cloth. Passive: when you end your own Prone with Stand, or your own Immobilized with Break Free, you Evade 1. , material : cloth"
+ },
+ "Buckler": {
+  "type": "weapon",
+  "text": "traits :[ light , melee , shield ]"
+ },
+ "Coat of Plates": {
+  "type": "armor",
+  "category": "medium",
+  "text": "description : Large plates under a cloth cover: a torso that doesn't twist after a feint. Medium, Scale. Passive: a Feint or a Tumble against you takes 2 Banes. , material : scale"
+ },
+ "Corslet": {
+  "type": "armor",
+  "category": "medium",
+  "text": "description : Breast, back and tassets to the knee: a foot soldier's steel, worn to plant a heel and take the charge. Medium, Plate. Passive: a Shove or a Trip against you takes 1 Bane. , material : plate"
+ },
+ "Cuir Bouilli": {
+  "type": "armor",
+  "category": "light",
+  "text": "description : Hardened leather greaves and a molded breast, stiff enough to turn a thorn and a stone. Light, Leather. Passive: your Evade Action can enter Difficult Terrain (not a creature's space), and on each Evade, the first square of it costs no extra movement. Other Evades (one a card gives you) can't. , material : leather"
+ },
+ "Foot Combat Harness": {
+  "type": "armor",
+  "category": "heavy",
+  "text": "description : Tournament plate for the pollaxe at the barrier, closed and braced against being thrown down. Heavy, Plate. Passive: a Grab, a Trip, a Shove, a Haul or a Relocate against you takes 1 Bane, and for its Requirements you count as 1 Size Rank higher. When you are willing, you can choose not to count either. , material : plate"
+ },
+ "Gothic Harness": {
+  "type": "armor",
+  "category": "heavy",
+  "text": "description : Fluted steel shaped for the armored fight, where the last of it happens on the ground. Heavy, Plate. Passive: while you're Prone, [Melee, Strike] Actions against you are Doomed, and so are your own [Melee, Strike] Actions. , material : plate"
+ },
+ "Hunting Bow": {
+  "type": "weapon",
+  "text": "traits :[ projectile , strung , ranged ]"
+ },
+ "Lamellar": {
+  "type": "armor",
+  "category": "medium",
+  "text": "description : Hundreds of small plates laced into a rigid shell that spreads a blow across the body. Medium, Scale. Passive: Resistance Blunt 1. , material : scale"
+ },
+ "Lancer's Harness": {
+  "type": "armor",
+  "category": "heavy",
+  "text": "description : Plate with a lance rest and the weight forward, made for the moment of impact. Heavy, Plate. Passive: Bulky doesn't apply to your Charge. , material : plate"
+ },
+ "Longsword": {
+  "type": "weapon",
+  "text": "traits :[ melee , twohanded ]"
+ },
+ "Mattock": {
+  "type": "weapon",
+  "text": "traits :[ melee , twohanded , puncture , relocate , tool , vicious ]"
+ },
+ "Maximilian Harness": {
+  "type": "armor",
+  "category": "heavy",
+  "text": "description : Fluted plate down to heavy gauntlets that can close on a blade or a face. Heavy, Plate. Passive: your Fists need no free hand: you can use them with both hands full, and they take no Bane for your hands. Your Fists lose the Non-threatening property. Your Fists don't free a hand for anything else (a [Handle] Action still needs one). , material : plate"
+ },
+ "Milanese Harness": {
+  "type": "armor",
+  "category": "heavy",
+  "text": "description : Smooth, rounded Italian plate: a wall of polished steel at the front of the line. Heavy, Plate. Passive: you don't fall Prone when you become Bloodied. , material : plate"
+ },
+ "Nadziak": {
+  "type": "weapon",
+  "text": "traits :[ melee , puncture , unassuming ]"
+ },
+ "Recurve Bow": {
+  "type": "weapon",
+  "text": "traits :[ projectile , strung , ranged ]"
+ },
+ "Reiver's Jack": {
+  "type": "armor",
+  "category": "medium",
+  "text": "description : Small plates sewn between layers of felt and canvas: a raider's coat that doesn't ring. Medium, Scale. Passive: Noisy doesn't apply to you, and a Seek or a Point Out against you takes 1 Bane. , material : scale"
+ },
+ "Round Shield": {
+  "type": "weapon",
+  "text": "traits :[ melee , shield , shove ]"
+ }
+}

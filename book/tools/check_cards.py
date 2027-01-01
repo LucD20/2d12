@@ -57,6 +57,7 @@ def check(c, new=False):
     blocks = c.get('blocks') or []
     if cost and cost != 'Passive' and 'Out-of-Combat' not in (c.get('category') or '') and not any(x.get('target') or x.get('area') for x in [c] + blocks):
         look.append('[6] no Target: right only when it changes nothing but the ground')
+    if re.match(r'0 ?(AP|R) · [1-9]\d* Surge', cost) and freq in ('At-will', 'Turn', 'Round'): wrong.append(f'[3] {cost} on {freq}: a card never costs only Surge')
     t = c.get('target') or ''
     if re.search(r'\bup to\b', t, re.I): wrong.append(f'[7] Target "{t}": drop "up to"')
     if re.match(r'\d', t): wrong.append(f'[7] Target "{t}": write the count in words')
@@ -78,7 +79,7 @@ def check(c, new=False):
         m = re.search(r'\b([Gg]ains?|[Hh]ave|[Hh]as) (\*\*)?\d+ Guard\b', x)
         if m: wrong.append(f'[22] {label}: "{m[0]}": write "Guard N"')
         m = re.search(r'\b(Advance|Evade|Pushed|Pulled|Slid|Reposition(ed)?)(\]\])? up to \d', x)
-        if m: look.append(f'[21] {label}: "{m[0]}": the number is already a maximum')
+        if m: wrong.append(f'[21] {label}: "{m[0]}": the number is already a maximum')
         m = re.search(r'until (the start of )?(your|their) (next )?turn\b(?! ends)|\(save ends\)|\bsave ends\b(?! the)', x)
         if m: wrong.append(f'[17] {label}: "{m[0]}"')
         m = re.search(r'until the end of (your|their) next turn|while held\b', x)
@@ -99,6 +100,8 @@ def check(c, new=False):
     # the Tiers
     seen = {}
     for head, body in parts(c):
+        has = set(re.findall(r'[123]', ' '.join(l.get('label') or '' for l in body if TIER.match(l.get('label') or ''))))
+        if has and len(has) < 3: wrong.append(f'[13] {head or "the card"}: Tier {", ".join(sorted(set("123") - has))} is missing: write "No effect."')
         ts = tiers(body)
         if len(ts) == 3 and ts[1] == ts[2]: look.append(f'[15] {head or "the card"}: Tier 3 is the same as Tier 2')
         labels = [l.get('label') or '' for l in body]

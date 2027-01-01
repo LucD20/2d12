@@ -22,8 +22,9 @@ console.log("module/basic-data.mjs up to date:", check.status === 0, (check.stdo
 const basics = cards.filter(c => c.foundry?.basic);
 console.log("Basic Action cards:", basics.length, "| keys in basic-data.mjs:", Object.keys(BASIC_ACTIONS).length, "| the same set:", JSON.stringify(basics.map(c => c.foundry.basic).sort()) === JSON.stringify(Object.keys(BASIC_ACTIONS).sort()));
 console.log("every Basic Action card is a Basic Action:", basics.every(c => c.category === "Basic Action"), "| every card in basic-actions.json has a key:", cards.filter(c => c._file === "basic-actions.json").every(c => c.foundry?.basic));
-const { resolveFx } = await import("../ids.mjs");   // v0.0.683: {{fx:Name}} in a Basic Action (Feint's Boon)
-console.log("the generator gives the data of the file:", basics.every(c => JSON.stringify(basicEntry(c, resolveFx)) === JSON.stringify(BASIC_ACTIONS[c.foundry.basic])));
+const { resolveFx } = await import("../ids.mjs"), { pictureOf } = await import("../icon-art.mjs");   // v0.1.84: the painted icon
+// v0.0.683: {{fx:Name}} in a Basic Action (Feint's Boon)
+console.log("the generator gives the data of the file:", basics.every(c => { const e = basicEntry(c, resolveFx); return JSON.stringify({ ...e, img: pictureOf(e.name) || e.img }) === JSON.stringify(BASIC_ACTIONS[c.foundry.basic]); }));
 
 console.log("--- the book places every card it shows");
 const srcDir = ROOT + "../../book/rules-src/";

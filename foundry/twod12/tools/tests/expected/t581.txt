@@ -5,7 +5,7 @@ ok   Judge's grant: itself at encounterStart, 0 AP
 ok   the two Gates share one exclusiveGroup, at most 1
 ok   the Earth Gate no longer ends on any use of Channel Elements
 --- 2. Elemental Blast: one card per Gate, locked to its active Gate
-  Earth: 3 [kineticist, power, ranged, strike] | req: Your Earth Gate is active. | rules: [{"ruleType":"limits","blocksActions":true,"when":["action:name:elemental-blast-earth",{"not":"self:effect:living-stone-earth-gate"}],"id":"r1"}]
+  Earth: 3 [kineticist, power, strike] | req: Your Earth Gate is active. | rules: [{"ruleType":"limits","blocksActions":true,"when":["action:name:elemental-blast-earth",{"not":"self:effect:living-stone-earth-gate"}],"id":"r1"}]
   Fire: 4 / 8 / 12 sq. [kineticist, power, ranged, strike] | req: Your Fire Gate is active. | rules: [{"ruleType":"limits","blocksActions":true,"when":["action:name:elemental-blast-fire",{"not":"self:effect:fire-gate"}],"id":"r1"}]
 ok   Earth 3 sq. (Earth Gate lock), Fire [Ranged] 4 / 8 / 12 (Fire Gate lock)
 --- 3. A cost that adds Surge

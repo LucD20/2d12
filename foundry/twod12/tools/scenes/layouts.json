@@ -124,7 +124,7 @@
   {
    "slug": "sunken-road",
    "name": "Playtest: The Sunken Road",
-   "fight": "Normal, the top of the band (Encounter Score 44)",
+   "fight": "Normal (Encounter Score 40)",
    "darkness": 0,
    "grid": [
     "..~~wwwww~~~XX~~wwww~~..",
@@ -136,7 +136,7 @@
     "P...........==.1.....4..",
     "P...........==.......4..",
     "P.........5.XX...3......",
-    "..~~rrr~~~~~XX~~~~~2~~..",
+    "..~~rrr~~~~~XX~~~~~~~~..",
     "..~~rrr~~~~~XX~~~rrr~~..",
     "..~~~~~~~~~~XX~~~rrr~~..",
     "..~~~wwwww~~XX~~~~~~~~..",

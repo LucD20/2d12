@@ -35,17 +35,17 @@ T = 2 + 0.9 + 0.3 + 0.3 = 3.5; Q = 4 + 0.81 + 0.09 + 0.09 = 4.99; (12.25 + 4.99)
 
 **What it tests:** the Elite with an [R] Basic attack against Armor Defense (Brand of Dread: a Slash that deals Resolve, Chapter 1's "the pool is what the damage breaks"); Call of the Pyre pulling a back-line PC toward the fire; light and darkness at the pyre's edge; a Hard fight's cost.
 
-## Fight 3: The Sunken Road (Normal, the top of the band, score 44)
+## Fight 3: The Sunken Road (Normal, score 40)
 
 | Square | Creature | CV |
 |---|---|---:|
 | 1 | Pyre Guard | 100 |
-| 2 | Wolf ×2 | 50 each |
-| 3, 4, 5 | Ash Acolyte ×6 (three squads of 2) | 30 each (the first 4 count 0.3, the next 2 count 0.15) |
+| 2 | Wolf | 50 |
+| 3, 4, 5 | Ash Acolyte ×6 (three squads of 2) | 30 each |
 
-T = 1 + 0.5 + 0.5 + 4 × 0.3 + 2 × 0.15 = 3.5; Q = 1 + 0.25 + 0.25 + 4 × 0.09 + 2 × 0.0225 = 1.905; (12.25 + 1.905) ÷ 32 × 100 = **44**.
+T = 1 + 0.5 + 6 × 0.3 = 3.3; Q = 1 + 0.25 + 6 × 0.09 = 1.79; (10.89 + 1.79) ÷ 32 × 100 = **40**. (One Wolf left on 2026-12-31: every Minion counts its whole CV, and with two Wolves the fight was 52, Hard, like Fight 2.)
 
-**The map:** a causeway over a bog, cut by a ravine two squares wide; a two-square bridge crosses it. The ravine is a **Deadly Hazard** (Chapter 3): a Forced Movement into it kills a Minor enemy (the Acolytes, the Wolves), and any other creature is Imperiled. Mud and water are Difficult Terrain; the reed beds are Difficult Terrain and [OT: Obscured]. The Pyre Guard holds the far end of the bridge; one squad waits on the near side.
+**The map:** a causeway over a bog, cut by a ravine two squares wide; a two-square bridge crosses it. The ravine is a **Deadly Hazard** (Chapter 3): a Forced Movement into it kills a Minor enemy (the Acolytes, the Wolf), and any other creature is Imperiled. Mud and water are Difficult Terrain; the reed beds are Difficult Terrain and [OT: Obscured]. The Pyre Guard holds the far end of the bridge; one squad waits on the near side.
 
 **What it tests:** a crowd of Minions (sweeping Strikes, Areas); Forced Movement toward the ravine (Shove, Pushed, Pulled); terrain made and used (Fault Line, Living Stone, Burning Ground); reeds for Hiding; a choke point.
 
