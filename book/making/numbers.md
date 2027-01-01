@@ -16,7 +16,7 @@ For us only: none of this goes in the book. The Ruler does the counting; this sa
 
 6. **A Standard,** with a margin: Defense 13, Health 50, +1 in the Attribute for a Save, or for an Attack against its DC. Never a creature of today.
 7. **One measure for every kind of card** (Lucas: "the ruler should be universal"). Frequency and AP set how strong it is. A spell with Path 1 and School 1, a Talent and a class card of these levels are all at the same rate; they grow with their level, by how much isn't set (Lucas, 2027-01-01).
-8. **A turn, not a use.** A card that isn't an At-will Strike usually takes the place of a Doomed Basic Attack or a spare AP, not of the first Basic Attack.
+8. **Look at the turn too.** `verdict` shows what a card adds to a whole turn, where later Basic Attacks are Doomed. It tells how the card plays; its strength is set by the table below.
    **So 1 AP, or 1R, is worth** between 0 (a turn of three Strikes with an AP to spare) and a Doomed Basic Attack (4.6 to 7). A Reaction worth about 5 to 7 when it comes is a fair place to start (Claude's reading); Lucas wants it "worth much closer to a normal AP".
 9. **An Area or several targets** counts as two creatures.
 10. **A Version:** each AP past the first adds at most half the cheapest Version's worth in numbers; the rest buys something different.
@@ -32,10 +32,10 @@ For us only: none of this goes in the book. The Ruler does the counting; this sa
 | At-will | the same as the unit |
 | Turn | the same, or a little over |
 | Round | 10 to 35% over |
-| Encounter | about double |
+| Encounter | about one and a half times (it was "double" in the old budget; at 2 AP that is 45 with a Longsword, nearly a whole Standard) |
 | Daily | not set: no card yet |
 
-**For more AP,** the unit is what those AP would have done: 2 AP, a Basic Attack and a Doomed one (about 1.65 times the unit); 3 AP, one more Doomed (about 2.3 times).
+**For more AP,** the unit is that many **full** Basic Attacks: 2 AP, two; 3 AP, three. Never count the second as Doomed (Lucas, 2027-01-01): one 2 AP Action is a single activity, paid at once. If it is disrupted or misses, all of it is lost, while two attacks leave you the second and the choice of what to do with it.
 
 **Never judge a card on its damage alone.** Add, each on its own line and as a range (least to most): the other creatures it usually hits; its conditions, times how often they land (`cli.mjs conditions`); its range, and whether it works while Engaged; what it makes an enemy spend (1 AP is 3.5 to 7 for a Standard) or saves an ally. A card that mostly bends a rule isn't measured against damage at all: say what it does, what else would get the same result and for how many AP, and who can answer it.
 

@@ -24,7 +24,7 @@ For a class's Action, a Combat Talent that is an Action, a Technique or a creatu
 | **Zenith** | no card yet: they start at level 3 | shares its uses with the other Zeniths |
 
 1. **A turn is 4 AP and at most 3 [Strike]s.** After three Strikes of 1 AP, 1 AP is left: a 1 AP card that isn't a Strike has a place there.
-2. **A 2 AP card takes the place of two things.** Compare it with what the turn loses, a Doomed Basic Attack included, not with the first Basic Attack (habit).
+2. **A 2 AP card costs more than its AP.** It is paid at once and can be lost whole, where two Actions leave a choice. So it is measured against two full Basic Attacks, never a Doomed one (Lucas).
 3. **0 AP** needs a reason to wait: `principles.md`, 8.
 4. **A class's role sets its costs** (Lucas, on the Paladin's big Strikes: 2 AP "so it doesnt become a Striker").
 5. **A cost can be an effect's value:** "2 AP · 3 Fury". A card can cost Surge.
