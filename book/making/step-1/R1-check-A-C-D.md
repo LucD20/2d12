@@ -175,7 +175,7 @@ Rec. **c for now,** and a band once a dozen are played. Depends on it: most Hall
 
 **Q12. How is a whole class measured?** (C-3) "100 each" has no ruler behind it since the budget was archived. Rec.: leave it open and say so in the class guide; it needs the Ruler to know Grit first.
 
-**Q13. Four small ones, one word each.** (a) "A bend on AP, Strikes or Surge is always Encounter" means a card that changes your own AP, Strike count or Surge, not a Reaction that can stop one enemy Action: yes? (Rec. yes; Eclipse is the case.) (b) Slipstream, a [Sustained] spell: Enchantment by the order, or stays Alteration? (Rec. Enchantment.) (c) Outside a fight, may a card print a distance other than touch, 10 squares, within sight? (Rec. yes, the three are the default.) (d) Thistledown: "haul or lower", without "carry with ease"? (Rec. yes.)
+**Q13. Four small ones, one word each.** (a) "A bend on AP, Strikes or Surge is always Encounter" means a card that changes your own AP, Strike count or Surge, not a Reaction that can stop one enemy Action: yes? (Rec. yes; Eclipse is the case.) (b) Slipstream, a [Sustained] spell: Enchantment by the order, or stays Alteration? (Answered 2027-01-01: stays; held isn't Enchantment.) (c) Outside a fight, may a card print a distance other than touch, 10 squares, within sight? (Rec. yes, the three are the default.) (d) Thistledown: "haul or lower", without "carry with ease"? (Rec. yes.)
 
 ## 6. Not checked
 

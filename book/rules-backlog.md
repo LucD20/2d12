@@ -14,8 +14,18 @@ The book is built from `rules-src/` with `build_rules.py` (assets in `rules-asse
 - **A Bloodied or Strained line may read the state its own damage drives,** "allowed but should be uncommon" (it was the Scoundrel's alone; `book/cards/creating-features.md`). Fire Bolt and the other four break no rule now.
 - **No Tier rule binds a Talent** ("Not always, some can be a change stuff, other are less tiers etc talents are supposed to be very broad").
 - **Items other than weapons and armor wait** ("Ignore the items except the weapons and armor, this rung and such don't exist really yet"), and when they come, "never items should simply have numbers": an item does something, it isn't only a bonus.
-- [ ] Chapter 2's Item bonuses example uses a ring with +1 to every Defense: take the ring out.
-- [ ] Open: questions 7, 8 and 10 to 26 (`book/making/step-1/QUESTIONS.md`).
+- [x] **(the book)** Chapter 2's Item bonuses: the ring and the armor's passive left the text ("lets leave armor without item name", 2026-12-27).
+- [x] **(the book and the records)** **Held isn't Enchantment** ("why keep saying that held is enchantment? This isn't true, remove this from everywhere"): decisions 10 and 65 (3) of `magic-design.md` are withdrawn. A held spell can be of any School; Slipstream stays Alteration.
+- [ ] **Enchantment's line in Chapter 10** now reads "lays an effect on a creature, a place or a thing": Claude's words, from decision 123. Lucas to confirm.
+- [x] **(the book)** **Odds are for us, not the book** ("This isn't information for the book, it's for us only"): "one time in five" left Chapter 14. A Tier 3 lands about 1 time in 4 (19 to 32% by Defense).
+- [x] **(the book had it)** **Draining:** the first Surge spent on a spell in each encounter costs 1 more ("Second"). Foundry still lowers the start: an open item in `foundry/foundry-backlog.md`.
+- **Two-handed weapons:** the Longsword and the Mattock are the level ("Keep and match"; `cards/weapon-worth.md`).
+- **[Phantom] damage** may have a subtype, "and it isn't veil magic only".
+- [ ] **A Talent's category is printed on its card** ("because some classes will have limited picks"): the builder doesn't print it yet (`book/cards.py`); a look to show him first.
+- **Talent groups:** Melee, Ranged, Defense, Tactics, Magic, Domain, "plus skills".
+- **An Action inside a Feature or a Talent** is a card of its own, "unless it adds something more or is tied to the feature".
+- **Accepted as recommended:** questions 11, 12, 19, 21, 22, 23. **24:** "Depends on each spell."
+- [ ] Open: questions 13 and 18, and 25 (`book/making/step-1/QUESTIONS.md`).
 
 ## EXHAUSTED LOWERS GRIT (Lucas, 2026-12-31; Foundry v0.1.77)
 

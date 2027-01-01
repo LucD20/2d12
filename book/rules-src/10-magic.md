@@ -35,7 +35,7 @@ There are six Schools.
 |---|---|
 | **Conjuration** | brings a creature or a thing |
 | **Abjuration** | answers or stops something |
-| **Enchantment** | stays, held by its caster |
+| **Enchantment** | lays an effect on a creature, a place or a thing |
 | **Evocation** | deals damage |
 | **Alteration** | changes a body or the ground |
 | **Thaumaturgy** | works on a mind or the senses |

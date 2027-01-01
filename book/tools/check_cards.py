@@ -1,0 +1,141 @@
+#!/usr/bin/env python3
+"""Checks the wording of the cards against book/making/wording.md.
+
+  python3 book/tools/check_cards.py                 every card of book/cards/stage0/ and the Basic Actions
+  python3 book/tools/check_cards.py Smite "Fire Bolt"   only these
+  python3 book/tools/check_cards.py --file draft.json   a draft ({"cards": [...]}), compared with the live cards
+
+WRONG breaks a written rule. LOOK may be right: a person decides. It never changes a file.
+The exit code is 1 when a card is WRONG. The numbers in brackets are the rules of wording.md.
+"""
+import glob, json, os, re, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+CARDS = os.path.join(HERE, '..', 'cards')
+FREQUENCIES = {'At-will', 'Turn', 'Round', 'Encounter', 'Daily', 'Zenith'}
+TIER = re.compile(r'^Tier [123]$')
+ROLL = {'Attack', 'Save', 'Check'}
+
+
+def load(path):
+    with open(path, encoding='utf8') as f:
+        return [dict(c, _file=os.path.basename(path)) for c in json.load(f)['cards']]
+
+
+def live():
+    out = []
+    for p in sorted(glob.glob(os.path.join(CARDS, 'stage0', '*.json'))): out += load(p)
+    return out + load(os.path.join(CARDS, 'basic-actions.json'))
+
+
+def parts(c):
+    """Each list of lines the reader sees as one: the card's own, then each Version's or Mode's."""
+    yield '', c.get('body') or []
+    for b in c.get('blocks') or []: yield b.get('heading', ''), b.get('body') or []
+
+
+def tiers(body):
+    return [l['text'] for l in body if TIER.match(l.get('label') or '')]
+
+
+def check(c, new=False):
+    wrong, look = [], []
+    npc = c['_file'] == 'bestiary.json' or bool(c.get('npc'))
+    cost, freq = str(c.get('cost') or ''), c.get('frequency')
+    texts = [(l.get('label') or '', l.get('text') or '') for _, b in parts(c) for l in b]
+    texts += [('Overcast', s.get('text') or '') for s in (c.get('overcast') or {}).get('stretches') or []]
+    if c.get('overreach'): texts.append(('Overreach', c['overreach'].get('text') or ''))
+
+    # the bar, the target, the Flavor
+    if freq and freq not in FREQUENCIES: wrong.append(f'[2] unknown Frequency "{freq}"')
+    if cost and cost != 'Passive' and not freq and (' AP' in cost or 'R' in cost): wrong.append('[2] a cost and no Frequency')
+    if re.search(r'\b0 ?(AP|R)\b|^0 or', cost) and freq in ('At-will', 'Turn', 'Round'):
+        look.append(f'[3] {cost} on {freq}: only for a very circumstantial card')
+    blocks = c.get('blocks') or []
+    if cost and cost != 'Passive' and 'Out-of-Combat' not in (c.get('category') or '') and not any(x.get('target') or x.get('area') for x in [c] + blocks):
+        look.append('[6] no Target: right only when it changes nothing but the ground')
+    t = c.get('target') or ''
+    if re.match(r'up to\b', t, re.I): wrong.append(f'[7] Target "{t}": drop "up to"')
+    if re.match(r'\d', t): wrong.append(f'[7] Target "{t}": write the count in words')
+    flavor = c.get('flavor') or ''
+    if not flavor: wrong.append('[24] no Flavor')
+    elif not npc and new and not re.search(r'\byour?\b|\byou\b', flavor, re.I): look.append('[24] the Flavor has no "you" or "your"')
+
+    # each line
+    for label, x in texts:
+        if re.fullmatch(r'(\[[VR]\] )?0\.?', x.strip()): wrong.append(f'[13] {label} "{x}": a Tier that does nothing is never "0"')
+        m = re.search(r'\b[Oo]n Tier [123]\b', x)
+        if m: wrong.append(f'[12] {label}: "{m[0]}": write "on a Tier"')
+        m = re.search(r'\b(Gain|gains?) (\*\*)?\d+ Guard\b', x)
+        if m: wrong.append(f'[22] {label}: "{m[0]}": write "Guard N"')
+        m = re.search(r'\b(Advance|Evade|Pushed|Pulled|Slid|Reposition(ed)?)(\]\])? up to\b', x)
+        if m: wrong.append(f'[21] {label}: "{m[0]}": the number is already a maximum')
+        m = re.search(r'until (the start of )?your next turn|until the (start|end) of (your|their) next turn|save ends|while held', x, re.I)
+        if m: (look if 'end of' in m[0] else wrong).append(f'[17] {label}: "{m[0]}"')
+        if re.search(r'\(no Line of Effect needed\)', x) is None and re.search(r'(need|requires?) Line of Effect', x):
+            look.append(f'[9] {label}: Line of Effect is always needed')
+        if '—' in x or '“' in x or '’' in x: wrong.append(f'[25] {label}: an em dash or a curly quote')
+        if x and not re.search(r'[.!?)*]$', x.strip()) and label not in ROLL: wrong.append(f'[25] {label}: no period at the end')
+        if TIER.match(label) and re.match(r'\s*(\d+ \+ )?\d+d\d+', x): wrong.append(f'[14] {label}: damage with no [V] or [R]')
+        if re.search(r'\b(the (target|creature|enemy|ally)|an enemy|an ally)\b[^.;]*[;,:] it\b|\bit still takes\b', x): look.append(f'[20] {label}: "it" for a creature?')
+        m = re.search(r'\bafter the (Strike|Action) resolves\b', x)
+        if m and label in ('Trigger', 'Interrupt'): wrong.append(f'[11] {label}: "{m[0]}": name what happened ("damages you")')
+
+    # the Tiers
+    seen = {}
+    for head, body in parts(c):
+        ts = tiers(body)
+        if len(ts) == 3 and ts[1] == ts[2]: look.append(f'[15] {head or "the card"}: Tier 3 is the same as Tier 2')
+        labels = [l.get('label') or '' for l in body]
+        roll = next((i for i, l in enumerate(labels) if l in ROLL), None)
+        if roll is not None and labels[-1:] == ['Special'] and re.search(r'\b(rolls?|Attack|Strike|Save|Action)\b.*\b(Boons?|Banes?|Favored|Doomed)\b|\b(Boons?|Banes?)\b.*\b(roll|Attack|Strike|Save)\b', body[-1]['text']):
+            look.append('[10] a Special about the roll goes above the roll')
+        if ts:
+            k = tuple(ts)
+            if k in seen: wrong.append(f'[16] "{head}" writes the same Tiers as "{seen[k]}"')
+            seen[k] = head
+    if re.search(r'on a Tier \d', ' '.join(l.get('text', '') for l in c.get('body') or [] if l.get('label') == 'Effect'), re.I) and not tiers(c.get('body') or []) and any(tiers(b.get('body') or []) for b in c.get('blocks') or []):
+        wrong.append('[10] a line above the Versions or Modes reads the Tiers below it')
+    return wrong, look
+
+
+def ladder(c):
+    """The printed dice of each part with a roll, for the cards that deal no weapon damage."""
+    for _, body in parts(c):
+        ts = [re.match(r'\[([VR])\] ((?:\d+ \+ )?\d+d\d+!?)', x) for x in tiers(body)]
+        if len(ts) == 3 and all(ts): yield ' / '.join(m[1] + ' ' + m[2] for m in ts)
+
+
+def main(args):
+    everyone = live()
+    if '--file' in args:
+        i = args.index('--file'); cards = load(args[i + 1]); del args[i:i + 2]
+        names = {c['name'] for c in cards}; everyone = [c for c in everyone if c['name'] not in names] + cards
+    else: cards = everyone
+    if args:
+        missing = set(args) - {c['name'] for c in cards}
+        if missing: sys.exit('no card named ' + ', '.join(sorted(missing)))
+        cards = [c for c in cards if c['name'] in args]
+    dice = {}
+    for c in everyone:
+        for l in ladder(c): dice.setdefault((c['_file'], l), set()).add(c['name'])
+    count = {}   # a creature's Climb Feature and the Climb Action share a name on purpose (cards.py): only the same category clashes
+    for c in everyone: count[(c['name'], c.get('category'))] = count.get((c['name'], c.get('category')), 0) + 1
+    new = bool(args) or len(cards) < len(everyone)   # "you" in the Flavor is asked of new cards, and of a card named here
+    bad = odd = 0
+    for c in cards:
+        wrong, look = check(c, new)
+        if count[(c['name'], c.get('category'))] > 1: wrong.append('[23] another card has this name')
+        for l in ladder(c):
+            others = dice[(c['_file'], l)] - {c['name']}
+            if others and c['_file'] != 'bestiary.json': look.append(f'[dice guide 3.9] the same dice as {", ".join(sorted(others))}: {l}')
+        bad += len(wrong); odd += len(look)
+        if wrong or look:
+            print(f'{c["name"]} ({c["_file"]})')
+            for w in wrong: print('  WRONG', w)
+            for w in look: print('  LOOK ', w)
+    print(f'{len(cards)} cards: {bad} wrong, {odd} to look at')
+    return 1 if bad else 0
+
+
+if __name__ == '__main__': sys.exit(main(sys.argv[1:]))

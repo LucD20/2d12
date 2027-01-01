@@ -331,7 +331,7 @@ For example, Jacob has +1 to every Defense (Support) and +1 AD (Field): his Armo
 
 **A card can say otherwise.** For example, a card that marks a creature can let several of its users mark the same one. Chris and Krysta both mark the same orc: the orc is marked by Chris and marked by Krysta, and each mark counts for its own user.
 
-**Item bonuses.** Your [[Defense Points|Defense points]] raise your Armor Defense and your Ward Defense, and your charm gives your Ward value. A bonus an item gives (a shield, a ring, an armor's passive) is named **Item**: +1 AD (Item). Item bonuses add up to +2 on one value, as any name does, and don't count in the 4. With a shield's +1 AD (Item) and a ring's +1 to every Defense (Item), your Armor Defense rises by 2 and every other Defense by 1; a third item's +1 AD adds nothing.
+**Item bonuses.** Your [[Defense Points|Defense points]] raise your Armor Defense and your Ward Defense, and your charm gives your Ward value. A bonus an item gives, such as a raised shield's, is named **Item**: +1 AD (Item). Item bonuses add up to +2 on one value, as any name does, and don't count in the 4.
 
 ### Frequency
 

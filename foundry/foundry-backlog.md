@@ -6,6 +6,10 @@ Current version: **v0.1.80**. Tests: `node tools/tests/run.mjs` (739 tests; test
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
+## DRAINING FOLLOWS THE BOOK (Lucas, 2027-01-01; the log: `book/rules-backlog.md`, "MAKING CARDS")
+
+- [ ] **Draining:** the first Surge spent on a spell in each encounter costs 1 more (Chapter 15). `module/config.mjs armorDrawbacks` still takes 1 from the starting Surge (`surge-start`). Heavy's extra on each turn's first spell stays. Audit first whether `changesAction` `surgeCost` can say "once an encounter" (the Effects gate).
+
 ## ESCALATION ON THE CARDS (2026-12-31, `pack-level2-review`; the log: `book/rules-backlog.md`)
 
 - [x] **(v0.1.70: `atMoment` damage at `actionRoll`, `givesTo: "user"`, `1dE` in a rule's dice; `automation.mjs answerRoll`; n1059)** **Swing and a Miss' damage** ([R] 1dE Ps to the enemy that missed) by itself, after the Escalation's raise. A new target chosen on the attack's card takes neither back.

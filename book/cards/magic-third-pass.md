@@ -148,7 +148,7 @@ Earth's cantrip against Fire's: the same job (the At-will Strike), another way. 
 > **Tier 3:** The target's Armor Defense is 2 lower (2 rounds).
 > **Overcast:** *Reach, Hold.* *Earth:* the shards fly inward: on a Tier 3, the target also takes [V] 1d8 Sl.
 
-It hurts nobody: it makes every ally's weapon better against one enemy. **Changed after the audit:** 2 rounds, not the whole encounter (a magic that lasts the fight must be an Enchantment, decision 10). **Still to settle:** a lowered Defense and Vulnerable are two names for nearly the same thing, and by the Stacking rule they add.
+It hurts nobody: it makes every ally's weapon better against one enemy. **Changed after the audit:** 2 rounds, not the whole encounter (a magic that lasts the fight must be an Enchantment, decision 10, withdrawn 2027-01-01). **Still to settle:** a lowered Defense and Vulnerable are two names for nearly the same thing, and by the Stacking rule they add.
 
 ### 9. Earthquake
 *Dominions: Earth 4 / Evocation 5, the whole battlefield, both sides; those who fly or float are spared.*
@@ -363,7 +363,7 @@ A ward that is a count, as Twist Fate is, and different in kind: Astral takes di
 | Its own step knocked a bystander Prone with no Save; a Push into a creature is already Collision | Gust | Chapter 3, Collision |
 | "No Overcast steps for Fire spells" did nothing to NPCs | Rain | NPCs have no Escalation (Chapter 2) |
 | A 10-square mud field for the whole fight from a Round spell | Rain's step | Replaced |
-| "Until the encounter ends" on spells that aren't held | Earthquake, Sunder Armor | Decision 10: a magic that stands is an Enchantment |
+| "Until the encounter ends" on spells that aren't held | Earthquake, Sunder Armor | Decision 10 (withdrawn 2027-01-01): a magic that stands is an Enchantment |
 | Lent levels for minimums could never apply; shared [Self] spells ended the Circle; a summon made Overreach free | Circle | Decisions 27 and 28 |
 | A Circle's second partner was a Breadth step sold as a Path step | Circle | Decision 26 |
 | The Interrupt fired before anyone knew the result | Stone Ward | Chapter 2, Reactions |
