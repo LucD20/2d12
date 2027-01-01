@@ -39,7 +39,7 @@ For any Reaction: a class's, a folk's, a Talent's, a spell's, a Technique's, a c
    **It is for you or a set group:** "Target: You", and the moment says "you".
 8. **Only squares change:** no Target line.
 9. **No triggering creature, no use,** if the card targets one: an ally who falls to Lingering has none.
-10. **Distance:** print it when the moment doesn't say where ("5 sq."). When it does ("adjacent to you", "within 2 squares of you"), leave it out (habit). The user must have Line of Effect to the target and perceive both: don't write that.
+10. **Distance:** print it when the moment doesn't say where ("5 sq."); for an ally beside you, "1 sq.". When it does ("adjacent to you", "within 2 squares of you"), leave it out (habit). The user must have Line of Effect to the target and perceive both: don't write that.
 
 ## Cost and Frequency
 

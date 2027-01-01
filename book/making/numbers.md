@@ -4,8 +4,8 @@ For us only: none of this goes in the book. The Ruler does the counting; this sa
 
 ## How to price a draft
 
-1. **Write the draft as a card file** (`{"cards": [ ... ]}`, the form in `book/cards/README.md`).
-2. `node book/ruler/cli.mjs cards --draft draft.json --weapon Longsword`: its average damage, and what it could not price.
+1. **Write the draft as a card file** (`{"cards": [ ... ]}`, copied from a live card of the same kind).
+2. `node book/ruler/cli.mjs cards --draft draft.json --weapon Longsword`: its average damage, and what it could not price. "No one has read its words" isn't a mistake in your card: the Ruler has no price for something it says. Its damage still counts; `verdict` refuses the card, so compare it by hand.
 3. `node book/ruler/cli.mjs verdict --draft draft.json --weapon Longsword`: what it adds to a whole turn, standing, charging, or having to move first.
 4. **Put its siblings beside it:** the same commands with their names.
 5. **Tell Lucas three things apart:** the damage (exact), the effects (mostly guesses), and what has no price. Never show a missing price as 0.
@@ -15,10 +15,11 @@ For us only: none of this goes in the book. The Ruler does the counting; this sa
 6. **A Standard,** with a margin: Defense 13, Health 50, +1 in the Attribute for a Save, or for an Attack against its DC. Never a creature of today.
 7. **One measure for every kind of card** (Lucas: "the ruler should be universal"). Only the Techniques have a band: 10 to 35% over a Basic Attack. How far over it a dearer or rarer card may go is still to be set, so give the number and compare.
 8. **A turn, not a use.** A card that isn't an At-will Strike usually takes the place of a Doomed Basic Attack or a spare AP, not of the first Basic Attack.
+   **So 1 AP, or 1R, is worth** between 0 (a turn of three Strikes with an AP to spare) and a Doomed Basic Attack (4.6 to 7). A Reaction worth about 5 to 7 when it comes is a fair place to start (Claude's reading); Lucas wants it "worth much closer to a normal AP".
 9. **An Area or several targets** counts as two creatures.
 10. **A Version:** each AP past the first adds at most half the cheapest Version's worth in numbers; the rest buys something different.
 11. **Damage kept off an ally** is shown beside damage dealt. 1 for 1 when one number is needed.
-12. **A condition has one price,** on a creature or a player's character: Chapter 14's table, times how often it lands. The table is "a margin, not a target".
+12. **A condition has one price,** on a creature or a player's character: Chapter 14's table, times how often it lands. The table is "a margin, not a target". For what it lacks (Pressed, Daunted, a Boon, Doomed) run `node book/ruler/cli.mjs conditions`, and give its range.
 
 ## The odds
 

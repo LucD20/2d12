@@ -11,13 +11,13 @@ Two kinds that never mix. A **Combat Talent** is used in a fight; a **Skill Tale
 5. **One pick is one size.** Not every Talent needs ranks. One that has them has up to three, each worth a pick by itself, and branches: up to three choices at a rank. A rank is never a bigger number; more range or more uses are numbers.
 6. **It isn't the obvious pick.** Compare it with what else the same pick could buy.
 7. **A Talent that gives one Action is that Action,** not a passive that says "you gain X". One that gives two or more cards is a door (Shared Burden, a Domain): a Passive, "You gain ...", then the cards.
-8. **Groups:** Melee, Ranged, Defense, Tactics, Magic, Domain and Skill. A group is a place to look, not a cage.
+8. **Groups:** Melee, Ranged, Defense, Tactics, Magic, Domain and Skill (in the card file, `theme`). A group is a place to look, not a cage.
 
 **The three traps, for both:** does it make players feel they can't try this without it? Does a character need it to keep up? Does a fight pick compete with one for outside a fight?
 
 ## Basic Action or Talent?
 
-Stop at the first yes.
+Ask about the plain act under the card (shoving someone, hiding), not the card's own result. Stop at the first yes.
 
 | Question | If yes |
 |---|---|

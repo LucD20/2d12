@@ -30,7 +30,7 @@ Read `principles.md`, then `action.md` or `reaction.md`, then this. **The class 
 | Earth | Blunt, Slash, Pierce | Prone |
 | Astral | Force, Psychic | Dazed |
 | Death | Unholy | Daunted |
-| Nature | Poison, Pierce | Immobilized |
+| Nature | Pierce (Poison when its rule is written) | Immobilized |
 | Veil | [Phantom], with a subtype if you want one (any Path may use [Phantom]) | Pressed |
 
 ## The card

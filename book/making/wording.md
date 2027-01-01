@@ -1,6 +1,6 @@
 # Wording: how a card is written
 
-For every card in the game. Then run `python3 book/tools/check_cards.py "Card Name"`: it checks what a script can in the rules marked ✓. Every card still needs a reader. For a draft: `--file draft.json`, a file with `{"cards": [...]}` and the fields of `book/cards/README.md` (a spell also has `ranks` and `overcast`). Chapter 1 ("Roll Effects" to "Rules Language") is the full source.
+For every card in the game. Then run `python3 book/tools/check_cards.py "Card Name"`: it checks what a script can in the rules marked ✓. Every card still needs a reader. For a draft: `--file draft.json`, a file with `{"cards": [...]}` and the fields of a live card: copy one of the same kind from `book/cards/stage0/` (a spell also has `ranks` and `overcast`). Chapter 1 ("Roll Effects" to "Rules Language") is the full source.
 
 **The test of every line (in a fight):** could two players read it two ways? Ask whose turn, which creature, before or after the roll, and until when. About a third of all past mistakes were here. Outside a fight, open words are wanted: give an idea and an example.
 
@@ -54,6 +54,7 @@ For every card in the game. Then run `python3 book/tools/check_cards.py "Card Na
 27. **"Can" is a choice;** a plain verb is not.
 28. **Say how often a repeatable bonus works:** "once a round", and "once per creature" where it fits.
 29. **Use the book's word.** If a card needs a word with no rule, the rule is written first. Not written yet: Charmed, Control, Confusion, Poison.
+    **The ground has its own notation** (Chapter 3): `[HT: Entering, Turn]` harms who enters or ends a turn there; `[OT: Obscured]` or `[OT: Hidden]` blocks Sight; `[Wall: Low, 5 or 1 AP]` or `[Wall: Full 1, 5 or 2 AP]` is a wall and what breaks it; "Difficult Terrain" is written out. Say how long it lasts, and "in an unoccupied square" for a wall.
 30. **Don't explain a rule the book has.** Link it: `[[Slid]]` (*the link is a habit, not a decision*).
 31. **An Action inside a Feature or a Talent is its own card,** unless it is tied to that Feature or adds something more (Judge, Living Stone). A Talent that gives one Action is that Action, with the same exception.
 

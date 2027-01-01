@@ -70,7 +70,7 @@ Choose these after the idea and before the numbers. Then write the card with `wo
 | **Unfailing** | | a Tier 1 doesn't spend its use |
 | **Chain** | one target at a time; the card says what stops it | a roll for each target |
 
-17. **Hooks with no rule of their own:** [Divine], [Fear], [Focus], [Magical] and the class traits. Print one when it is true of the Action, so other cards can find it. [Focus] is concentration: most spells have it, not all.
+17. **Hooks with no rule of their own:** [Divine], [Fear], [Focus], [Magical] and the class traits. For a class that isn't written yet, print its working name and say so (the script can't know it). Print one when it is true of the Action, so other cards can find it. [Focus] is concentration: most spells have it, not all.
 18. ✓ **On a spell, don't print [Magical], [Handle], [Incanted] or a class trait:** [Spell] brings the first three, and a spell from the grid belongs to no class (a class's own spell, such as Heartfire, keeps the class trait). Print [Subtle], [Subtle (I)] or [Subtle (H)] to remove both, the voice or the hand.
 19. **A spell, or any card without [Weapon], takes the ranged rules only if it prints [Ranged].** Without [Ranged] or [Melee] it is used freely while Engaged: a real advantage, so choose it on purpose.
 20. **A [Weapon] card without [Melee] or [Ranged]** takes the one of the weapon used. Print one only to narrow it.

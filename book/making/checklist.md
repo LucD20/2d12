@@ -4,7 +4,7 @@ Answer each question for the card as it is written, not as you meant it. A "no" 
 
 ## Before writing
 
-1. Have I read what Lucas last decided on this card, this mechanic and these numbers? Is every card I compare it with in the book (not in `book/cards/set-aside.txt` or `archive/old-cards/`)?
+1. Have I read (the records are listed in `README.md`) what Lucas last decided on this card, this mechanic and these numbers? Is every card I compare it with in the book (not in `book/cards/set-aside.txt` or `archive/old-cards/`)?
 2. Can I say in one sentence what it is for? Is that this class's, creature's or item's job?
 3. Would it still be right with every creature and class the game will have?
 4. Beside its siblings and the Basic Attack, is there a clear moment to pick each one?
@@ -32,7 +32,7 @@ Answer each question for the card as it is written, not as you meant it. A "no" 
 17. Does each Tier add something to the one below? Is an empty Tier 1 meant?
 18. Does each conditional line, Overcast stretch and Version still change something on the best roll?
 19. Would someone choose each Version, stretch or pick, and is none the choice every time? For 0 AP or 0R: is there a reason to wait or refuse?
-20. Is it one main thing, with at most one rider?
+20. Is it one main thing, with at most one rider? (A Round Action or a Reaction; not a spell.)
 
 ## The numbers
 

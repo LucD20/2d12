@@ -175,7 +175,19 @@ def ladder(c):
         if len(ts) == 3 and all(ts): yield ' / '.join(m[1] + ' ' + m[2] for m in ts)
 
 
+def listing(words):
+    """One line a live card: --list [word ...] keeps the cards that say every word (name, traits, text)."""
+    n = 0
+    for c in live():
+        text = ' '.join(f"{h} " + ' '.join(f"{l.get('label') or ''}: {l.get('text') or ''}" for l in b) for h, b in parts(c))
+        if all(w.lower() in (json.dumps(c, ensure_ascii=False)).lower() for w in words):
+            n += 1; print(' | '.join(str(x) for x in (c['name'], c.get('category') or c['_file'], ' '.join(filter(None, [c.get('cost'), c.get('frequency')])), ', '.join(c.get('traits') or []), re.sub(r'\s+', ' ', text).strip()[:230])))
+    print(f'{n} cards')
+    return 0
+
+
 def main(args):
+    if args[:1] == ['--list']: return listing(args[1:])
     everyone = live()
     if '--file' in args:
         i = args.index('--file'); cards = load(args[i + 1]); del args[i:i + 2]

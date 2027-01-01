@@ -18,14 +18,14 @@ Short on purpose. Each line is a decision of Lucas's, or says it isn't. Numbers 
 9. **A costlier Version does something different first,** and may be a little bigger. Each AP past the first adds at most half the cheapest Version's worth in numbers.
 10. **A Tier 1 does something on a player's combat Action,** as a suggestion. A creature's may be empty, and a Talent's too.
 11. **The best roll is never the one where a line does nothing** (Lucas: "nothing is worse than having an ability not triggering at the highest possible result"). If a line raises a value that has a cap, leave it room on the Tier 3.
-12. **Nothing tracked across turns** if "this turn" or "once a round" will do. A class may have one counter of its own.
+12. **Nothing tracked across turns** if "this turn" or "once a round" will do. If the card needs more ("you haven't left your square since your last turn"), it must be something the table can see; say so in the proposal (Claude's reading). A class may have one counter of its own.
 13. **A Bloodied or Strained line where it fits.** It usually reads the state the card's own damage doesn't cause.
 14. **Siblings differ** in damage as well as in effect. When two are close, ask him: "variance or similarity?"
 
 ## What a card never does
 
 15. **Never shuts a boss down.** An effect that stops an enemy must not land often enough to lock a major one.
-16. **A Talent never removes a roll or its cost,** and never simply knows, senses or works. (For other cards: habit.)
+16. **A Talent never removes a roll or its cost,** and never simply knows, senses or works. It can make the roll better: more on a Tier, a softer failure. In a fight, an Action with its own AP may also lower another cost. (For other cards: habit.)
 17. **A Talent never bypasses anything outside a fight** (for other cards: habit): no use without limit, no lasting cost cleared by quick free tries.
 18. **Never makes normal play feel forbidden.** "this talent makes it feel like you cant do this normally if you don't have it" is a trap.
 19. **A Talent or an item is never just a number** (on items: "never items should simply have numbers"). For a class or a creature, ask it of the whole kit, not of each card: weapon rows, Basic attacks and some Techniques are plain on purpose.
