@@ -27,6 +27,7 @@ The book is built from `rules-src/` with `build_rules.py` (assets in `rules-asse
 - **Accepted as recommended:** questions 11, 12, 19, 21, 22, 23. **24:** "Depends on each spell."
 - [x] **(the book, v0.1.85)** **A Tier that does nothing says "No effect.", on every card** ("Isn't it better to unify all?"): 25 creature attacks got the line, and Chapter 1 no longer lets a card leave it out.
 - **A card may cost only Surge** (Lucas, 2027-01-01, taking back his "Ok" of the same day: "Let's bring back the rule, I think it's fine. Surge isn't the common"). Cleave Through stays 0R · 1 Surge, once a round.
+- **A Save or an Attack is flavor only** (Lucas, 2027-01-01: "there is no guide except flavor"): no rule by Area, target or duration.
 - **"Advance 5" is already up to 5** ("Ok"): no "up to" before the number.
 - [x] **(v0.1.85)** **The wording mistakes on live cards, fixed** ("Fix"): Footwork Lure, Tempest Strike, Cleave Through, Follow-Through, Through the Press, Second Wind, Hammer Then Beak, Elemental Blast (both), Living Stone, Fault Line, Rime Strike, Ricochet, Mind Needle, Frays of Sleep. No rule of a card changed.
 

@@ -19,7 +19,7 @@ Choose these after the idea and before the numbers. Then write the card with `wo
 2. ✓ **The roll trait says which Modifier:** [Arms] for a blow, a shot, a grip; [Power] for magic, faith, voice, will; [Signature] for the higher of the two; [Body], [Mind], [Appeal] or [Instinct] for that Attribute. The Attack line names the same one.
 3. ✓ **A Save card has [Save] and the trait that sets its DC:** [Power, Save] is 11 + Power.
 4. **What a Save changes:** your own Boons and Favored don't help a Save card, except to cancel. It has no Critical for you. An effect that reads "your roll" doesn't see it.
-5. **Attack or Save? No rule decides.** Habit: an Attack for a [Strike] at one creature; a Save for most Areas, and for an effect that holds on to one creature (a hex, a sleep). *Open: ask Lucas if the choice matters to a card.*
+5. **Attack or Save is flavor only** (Lucas: "there is no guide except flavor"). Ask who acts in the fiction: you aim or strike (an Attack), or the thing reaches them and they resist it (a Save). Neither is the right one for an Area, a hex or a single target.
 6. **A card any class can take** (a Combat Talent) can be [Split]: a Weapon mode and a Power mode, chosen at each use.
 7. **An ally is rolled against too.** If a card rolls on a willing creature, that roll is Favored. Most cards for allies don't roll.
 
