@@ -1,6 +1,6 @@
 # How strong a card should be: the strength run (2027-01-02)
 
-**State: decided (Lucas, 2027-01-02, "yes to all three"): the scale, 2 for 1 on Health, the double price of what weakens an enemy.** The cards are being priced again by `PRICING.md`. Asked by Lucas: "see the sweet spot [...] this needs to be exact". Files: `BRIEF.md` (the question), `cards-classes.md` and `cards-spells.md` (every player card priced), `research.md` (other games), `sim-b.md` and `sim-b-code/` (a simulation written apart), `sim-a/` (mine; criteria in `criteria.md`, results in `results.txt` and `scale.txt`).
+**State: decided (Lucas, 2027-01-02, "yes to all three"): the scale, 2 for 1 on Health, the double price of what weakens an enemy.** The cards were priced again by `PRICING.md`; the changes proposed are in `final-list.md`. Asked by Lucas: "see the sweet spot [...] this needs to be exact". Files: `BRIEF.md` (the question), `cards-classes.md` and `cards-spells.md` (every player card priced), `research.md` (other games), `sim-b.md` and `sim-b-code/` (a simulation written apart), `sim-a/` (mine; criteria in `criteria.md`, results in `results.txt` and `scale.txt`).
 
 ## The proposed scale
 
