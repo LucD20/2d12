@@ -20,7 +20,7 @@ For us only: none of this goes in the book. The Ruler does the counting; this sa
    **So 1 AP, or 1R, is worth** between 0 (a turn of three Strikes with an AP to spare) and a Doomed Basic Attack (4.6 to 7). A Reaction worth about 5 to 7 when it comes is a fair place to start (Claude's reading); Lucas wants it "worth much closer to a normal AP".
 9. **An Area or several targets** counts as two creatures.
 10. **A Version:** each AP past the first adds at most half the cheapest Version's worth in numbers; the rest buys something different.
-11. **Damage kept off an ally** is shown beside damage dealt. 1 for 1 when one number is needed.
+11. **Health kept on a PC** is shown beside damage dealt, and is worth more than it: not 1 for 1 (Lucas). Proposed: 2 for 1, counting only the points really used (`balance/prevention.md`). Damage moved to another PC is 0; an enemy's healing or prevention is 1.
 12. **A condition has one price,** on a creature or a player's character: Chapter 14's table, times how often it lands. The table is "a margin, not a target". For what it lacks (Pressed, Daunted, a Boon, Doomed) run `node book/ruler/cli.mjs conditions`, and give its range.
 
 ## How strong, by Frequency
@@ -29,10 +29,12 @@ For us only: none of this goes in the book. The Ruler does the counting; this sa
 
 | | 1 AP | 2 AP | 3 AP |
 |---|---|---|---|
-| **At-will** | 1 | | |
-| **Round** | 1.1 to 1.35 | 1.6 to 1.9 | 2.4 to 2.7 |
-| **Encounter** | 1.7 | 2.5 | 3.4 |
-| **Daily** | 2.2 | 3.3 | 4.5 |
+| **At-will** | 1 | no card yet | no card yet |
+| **Round** | 1.1 to 1.35 | 1.6 to 2 | 2.4 to 3 |
+| **Encounter** | 1.75 | 2.5 | 3.5 |
+| **Daily** | 2.25 | 3.25 | 4.5 |
+
+Good to about a quarter of an attack (half at 3 AP): a card that close is right.
 
 Turn cards and Reactions have no number yet. A 3 AP Daily with a heavy weapon puts at most about 3.5 of its worth in damage on one creature: the rest is effects or other creatures.
 

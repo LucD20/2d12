@@ -15,3 +15,9 @@
 ## Ground rules
 
 Read what you need in `book/rules-src/` (02-turns, 04-health, 14-bestiary), the cards in `book/cards/stage0/`, the Ruler (`book/ruler/README.md`, `node book/ruler/cli.mjs`). Never read `book/*.html`. Edit no card, rule, guide or Ruler file; don't commit; don't start agents. Say what is exact, what is modelled and what is a guess. Report ranges, not a false point. Plain, short sentences; lines under 600 characters. If your numbers contradict a decision, say so plainly.
+
+## Second round (Lucas, 2027-01-02)
+
+- "Run one more checker just to make sure [...] And then see if its worth it. Also, an agent should compare to the playtest."
+- **"1 damage prevented likely shouldnt be 1 to 1, because healing doesnt really exist out of rally points or resting. HP is the 'absolute ruler'."** This replaces the 1 for 1 above. How much more a PC's Health is worth than an enemy's is the question.
+- Attach no repository. Write only your own file.

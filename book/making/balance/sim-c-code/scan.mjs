@@ -1,0 +1,31 @@
+import { run } from './fight.mjs';
+const f = x => x.toFixed(2);
+const R = (c, v) => ({ f: 'R', c, v }), E = (c, v) => ({ f: 'E', c, v }), Dy = (c, v) => ({ f: 'D', c, v });
+const ref = [R(1, 1.2), R(1, 1.2), E(1, 1.8)];
+// calibrate g: reference kit lands 12.5 a PC turn (the logs)
+let lo = .3, hi = 1; for (let i = 0; i < 12; i++) { const g = (lo + hi) / 2; run({ hand: ref, g, share: .75 }, 3000).perTurn > 12.5 ? hi = g : lo = g; }
+const g = (lo + hi) / 2; console.log('calibrated g =', f(g));
+const fights = { normal: [50, 50, 50], hard: [50, 50, 50, 24], deadly: [50, 50, 50, 50] };
+const show = (name, hand, extra = {}) => { const out = [name.padEnd(46)]; for (const k in fights) { const r = run({ hand, g, share: .75, enemies: fights[k], ...extra }, 5000); out.push(`${k} ${f(r.rounds)}r <=2:${(100 * r.le2).toFixed(0)}% taken ${(100 * r.taken).toFixed(0)}% downs ${f(r.downs)} |`); } console.log(out.join(' ')); };
+show('BA only', []);
+show('1 Round 1.2', [R(1, 1.2)]);
+show('2 Round 1.2 (no Enc)', [R(1, 1.2), R(1, 1.2)]);
+console.log('-- Round level (2 Round cards, Enc 1AP at 1.5x Round)');
+for (const v of [1.0, 1.1, 1.2, 1.35, 1.5]) show(`2 Round ${v}, Enc ${f(1.5 * v)}`, [R(1, v), R(1, v), E(1, 1.5 * v)]);
+console.log('-- Round 2AP in place of one 1AP Round card');
+for (const v of [1.6, 1.8, 2.0, 2.2, 2.5, 2.7]) show(`Round 1.2 + Round 2AP ${v}, Enc 1.8`, [R(1, 1.2), R(2, v), E(1, 1.8)]);
+console.log('-- Round 3AP in place of one');
+for (const v of [2.4, 2.7, 3.0, 3.3, 3.6]) show(`Round 1.2 + Round 3AP ${v}, Enc 1.8`, [R(1, 1.2), R(3, v), E(1, 1.8)]);
+console.log('-- Encounter 1AP value');
+for (const v of [1.2, 1.5, 1.8, 2.1, 2.4, 3.0]) show(`2 Round 1.2, Enc 1AP ${v}`, [R(1, 1.2), R(1, 1.2), E(1, v)]);
+console.log('-- Encounter 2AP / 3AP');
+for (const v of [2.4, 2.7, 3.0, 3.5]) show(`2 Round 1.2, Enc 2AP ${v}`, [R(1, 1.2), R(1, 1.2), E(2, v)]);
+for (const v of [3.3, 3.8, 4.3, 5]) show(`2 Round 1.2, Enc 3AP ${v}`, [R(1, 1.2), R(1, 1.2), E(3, v)]);
+console.log('-- Daily used in this fight (on top of ref kit)');
+for (const v of [1.8, 2.4, 3.0, 3.6]) show(`ref + Daily 1AP ${v}`, [...ref, Dy(1, v)], { daily: true });
+for (const v of [3.0, 3.6, 4.2, 5]) show(`ref + Daily 2AP ${v}`, [...ref, Dy(2, v)], { daily: true });
+for (const v of [4.2, 5, 6]) show(`ref + Daily 3AP ${v}`, [...ref, Dy(3, v)], { daily: true });
+console.log('-- all damage (share 1) vs half the worth not damage (share .5), ref kit + Daily 2.4');
+for (const s of [1, .75, .5]) show(`share ${s}`, [...ref, Dy(1, 2.4)], { daily: true, share: s });
+console.log('-- reactions 0 / 50%');
+for (const q of [0, .5]) show(`ref, qr ${q}`, ref, { qr: q });

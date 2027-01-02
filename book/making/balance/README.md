@@ -8,15 +8,19 @@ In **Basic Attacks**: 1 is one full Basic Attack with the same weapon. Damage an
 
 | | 1 AP | 2 AP | 3 AP |
 |---|---|---|---|
-| **At-will** | 1 | 1.65 (no card yet) | 2.25 (no card yet) |
-| **Round** | 1.1 to 1.35 | 1.6 to 1.9 | 2.4 to 2.7 |
-| **Encounter** | 1.7 | 2.5 | 3.4 |
-| **Daily** | 2.2 | 3.3 | 4.5 |
+| **At-will** | 1 | no card yet | no card yet |
+| **Round** | 1.1 to 1.35 | 1.6 to 2 | 2.4 to 3 |
+| **Encounter** | 1.75 | 2.5 | 3.5 |
+| **Daily** | 2.25 | 3.25 | 4.5 |
 
-- **The unit stays full Basic Attacks** (Lucas). A 2 AP Round card is worth 80 to 95% of two of them, a 3 AP one 80 to 90% of three; at 2 AP an Encounter card is 1.25 times two, a Daily 1.65 times.
+**The same in one line:** count one Basic Attack for each AP. A Round card of 2 or 3 AP is worth that count, or up to a fifth less; an Encounter card, half an attack more than the count (three quarters at 1 AP); a Daily, one and a quarter to one and a half more. The numbers are good to about a quarter of an attack at 1 and 2 AP, half at 3: a card that close is right.
+
+**1 point of Health really kept on a PC is worth 2 points of damage** (`prevention.md`; it can be 1.5 to 3). Lucas: "HP is the 'absolute ruler'". Count the points really used, then double. Used once the damage is known: all of it, up to the blow. Chosen before the roll: 72% of it. Guard: 30 to 45% is used. Damage moved to another PC: 0. An enemy's healing or prevention: 1.
+
+- **The unit stays full Basic Attacks** (Lucas). Two full ones are the top of a 2 AP Round card, three the top of a 3 AP one.
 - **Why less than two:** a PC's later Basic Attacks are Doomed (0.63 to 0.68 of a full one) and the fourth AP often buys none, so those AP do less than two full attacks today. This does count the Doomed one, against Lucas's "never", to set the multiple, not the unit.
 - **Encounter is about 1.5 times what its AP do today and Daily about 2 times,** the multiples of 13th Age and D&D 4e. At 1 AP both are raised a little, to stay at least 25% over a Round card.
-- **The true price of 2 AP depends on the turn:** a PC who stands gains from less, one who always moves or reacts needs up to 2 or more. 1.6 to 1.9 is for the mix of turns seen in play.
+- **The price of 2 AP depends on the turn.** In the 17 logged fights a 2 AP card replaced about 1.2 Basic Attacks (1.3 with one move, 1.7 with two). The blind check put its centre at 2 by guessing a Reaction in 30% of rounds; in play Reactions took 4% of the AP. So the top of the cell is 2, not its centre.
 - **An Action that isn't a Strike** (a [Save] spell, an Area) can be added to three Strikes, so a 1 AP one aims at the low end.
 - **No number yet:** Turn cards and Reactions (17 cards priced, no cell).
 
@@ -45,7 +49,7 @@ So **a 3 AP Daily with a heavy weapon never puts all its worth in damage on one 
 - **Every fight lands lower with cards** (the book's score is built on Basic Attacks): the normal one from 37 to about 27 with a Round and an Encounter card, and about 23 with a Daily. All four Dailies in a Hard fight can move it two bands.
 - **Two Round cards in one turn** pass the 50% criterion for a PC who stands.
 
-## Today's 68 cards against it (Chapter 14's prices, which run low; counted by the reviewer on the first draft of the scale)
+## Today's 68 cards against it (protection counted 1 for 1, so to be counted again; Chapter 14's prices, which run low; counted by the reviewer on the first draft of the scale)
 
 | | Under | In | Over |
 |---|---|---|---|
@@ -57,6 +61,13 @@ So **a 3 AP Daily with a heavy weapon never puts all its worth in damage on one 
 
 With the Ruler's prices for effects, the typical class card is already in the bands (1.30, 1.78 and 2.52 Basic Attacks for 1, 2 and 3 AP).
 
+## The second round of checks
+
+- **Blind check** (`check-c.md`, done before reading this page): the same 1 AP cells, the same finding that 10 to 35% over two full attacks is too much; higher cells at 2 and 3 AP. The gaps move a normal fight by about 0.1 round. It asked for a simpler form: the one line above.
+- **Playtests** (`playtest.md`, 17 fights, one player, level 1): Techniques did 1.39 Basic Attacks (give or take 0.26), 2 AP Round cards 1.77 (0.17), 3 AP ones 2.13 (0.30); fights lasted 3.4 rounds. No Daily was ever played and a 1 AP Encounter card once.
+- **Smite is already 42% of a Paladin's damage in the logs.** So much of an Encounter card's worth should be effects.
+- **"Cards make fights easier"** isn't shown by play: the newest seven fights took what the score says.
+
 ## What isn't known
 
-The models have no map, Reactions, healing or conditions, and count effects as damage. What damage kept off is worth (1 or 2.5) decides whether protective cards are the weakest or the strongest. An Elite fight comes out easier than its score in simulation B. The commitment (disruption, flexibility) has no measured price; no game read gives one.
+The models have no map, Reactions, healing or conditions, and count effects as damage. An Elite fight comes out easier than its score in simulation B. The commitment (disruption, flexibility) has no measured price; no game read gives one.
