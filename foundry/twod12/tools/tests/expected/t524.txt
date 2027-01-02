@@ -31,7 +31,7 @@ Rebuke: An enemy within 2 squares moves.
 Rooted Line: A creature would be moved by Forced Movement, against them, or against an ally and within their Reach.
    [is] an Interrupt (before it happens) | [on] a creature would be moved by Forced Movement | [if] against them, or the target is an ally and the target is within their Reach | [used on] you and each ally | [card] A target would be moved by Forced Movement.
 Shield of Faith: The creature they Judged would deal damage with a [Strike] Action, from the Action itself, against an ally.
-   [is] an Interrupt (before it happens) | [on] a creature would deal damage | [if] with a [Strike] Action | from the Action itself | the creature is the creature they Judged | the target is an ally | [used on] the creature it is done to | [holds] the damage is 4 less (minimum 0) | [card] The creature you Judged would damage the target with a [Strike] Action.
+   [is] an Interrupt (before it happens) | [on] a creature would deal damage | [if] with a [Strike] Action | from the Action itself | the creature is the creature they Judged | the target is an ally | [used on] the creature it is done to | [holds] the damage is 2 + their Power Modifier less (minimum 0) | [card] The creature you Judged would damage the target with a [Strike] Action.
 Shield Wall: A creature would use a [Strike] Action, against an ally, while they have Raised Shield.
    [is] an Interrupt (before it happens) | [on] a creature would use an Action | [if] with a [Strike] Action | the target is an ally | they have Raised Shield | [used on] the creature it is done to | [card] A creature uses a [Strike] Action against the target while your shield is raised.
 Slip Away: An enemy adjacent to them ends their turn.

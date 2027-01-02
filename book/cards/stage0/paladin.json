@@ -391,7 +391,7 @@
       "foundry": {
         "img": "icons/svg/shield.svg",
         "folder": "Paladin",
-        "automation": "silver",
+        "automation": "gold",
         "trigger": {
           "moment": "damage",
           "when": [
@@ -402,8 +402,8 @@
           ]
         },
         "reactsTo": "target",
-        "heldLess": 4,
-        "automationNote": "offered by itself in the Reactions message when the creature you Judged would damage an ally within 5 squares with a Strike (the damage waits); Use: the ally takes 4 less (right for a Power Modifier of +2; with another, set the difference by hand), and the attacker is Provoked 1 by you (1 round).",
+        "heldLess": "2 + @self.pow",
+        "automationNote": "offered by itself in the Reactions message when the creature you Judged would damage an ally within 5 squares with a Strike (the damage waits); Use: the ally takes 2 + your Power Modifier less, and the attacker is Provoked 1 by you (1 round).",
         "version": {
           "after": "@Condition[provoked|value:1|rounds:1|to:trigger]",
           "sub": [

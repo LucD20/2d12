@@ -232,7 +232,7 @@ console.log("=== 3. ACTIVE FEATURES & JUDGE PARITY ===");
   const orcH = makeActor("OrcH", { bloodied: false, items: [orcCornered] });
 
   console.log("Sworn Blade basicLine:", JSON.stringify(AC.mergeBasicStateLines({}, HK.actionLineRules(pal, { system: {}, flags: { twod12: { basic: "basicWeaponAttack" } } }))));
-  console.log("Steady Draw extraD(T3 preStrained):", AC.strainedExtraD(HK.actionLineRules(arc, { system: {}, flags: { twod12: { basic: "basicWeaponAttack" } } }), 3, [{ uuid: "t1" }], ["t1"]).length, "| 2dE(T2,esc1):", AC.steadyDice(2, 2, 1, "Steady Draw")[0]?.dice);
+  console.log("Steady Draw extraD(T3 preStrained):", AC.strainedExtraD(HK.actionLineRules(arc, { system: {}, flags: { twod12: { basic: "basicWeaponAttack" } } }), 3, [{ uuid: "t1" }], ["t1"]).length, "| 2dE(T2,esc1):", AC.steadyDice("2d4", 2, "Steady Draw")[0]?.dice);
   const oldCombat = game.combat;
   game.combat = { started: true, id: "c1", round: 1, turn: 0 };
   const arcMoved = { ...arc, getFlag: (s, k) => (s === "twod12" && k === "moveState" ? { key: "c1:1:0", moved: true } : undefined) };

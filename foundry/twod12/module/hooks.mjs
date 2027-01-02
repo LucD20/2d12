@@ -2,7 +2,8 @@
 // Queries rules via rulequery.mjs (changesAction: apCost, actionLine, evadeSquares) and keeps turn/move state tracking.
 import { actionSlugOf, termSubjects, toSlug, toKey } from "./facts.mjs";
 import { TWOD12 } from "./config.mjs";   // v0.0.771 (P1, C8 + C9): the name rules know an Action by
-import { effectEnds, effectRules, rulesOfType, turnNowKey, useFactsOf, basicActionOf, ruleHolds, numberOf, shortName, forTarget } from "./rulequery.mjs";
+import { effectEnds, effectRules, rulesOfType, turnNowKey, useFactsOf, basicActionOf, ruleHolds, numberOf, diceOf, shortName, forTarget } from "./rulequery.mjs";
+import { diceIssue } from "./formula.mjs";
 import { rollSource, signatureInstead, signatureChoiceKey, listedDefenses, rollTraits } from "./rollsource.mjs";
 import { onceKey, onceNow, onceUsed } from "./once.mjs";
 /** v0.0.750 (stage 5): the card line a Basic Action line rule writes into (its `cardLine` key, decision 3). */
@@ -146,11 +147,8 @@ export function actionLineRules(actor, item, weapon = undefined) {   // weapon (
     .filter(({ rule: r, effect: e }) => r.what === "actionLine" && ruleHolds(asked(r), f, e, ["roll"]))
     .map(({ rule, effect }) => ({ rule, item: effect }));
 }
-/** Parse `spendForDice` (e.g. "2dE") count on a actionLine rule. */
-export const spendDeCount = rule => {
-  const m = String(rule?.spendForDice ?? "").match(/^\s*(\d+)\s*dE\b/i);
-  return m ? Math.max(1, Number(m[1]) || 0) : 0;
-};
+/** What an actionLine rule's `spendForDice` adds ("3 + 2dE"), for the roller: its names and dE read on this creature (v0.1.87: any damage formula, no longer "2dE" alone); "" when it can't be read, so it is never offered nor paid. */
+export const spendDice = (rule, actor) => (rule?.spendForDice && !diceIssue(rule.spendForDice) ? diceOf(rule.spendForDice, { actor }) : "");
 /** Total extra Evade squares from `changesAction` (what: evadeSquares) rules whose `when` holds for the creature's Evade (v0.1.3: it wasn't asked). */
 export function evadeBonus(actor) {
   let f = null;

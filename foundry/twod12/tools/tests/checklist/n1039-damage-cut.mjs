@@ -41,7 +41,7 @@ const issues = s => R.itemIssueList({ ...base, ...s }, { host: "action" }).filte
 check("an Interrupt at the damage may have it; a Trigger, another moment or a wrong number is said", !issues({ heldLess: 5 }).length && issues({ heldLess: 5, reactionKind: "trigger" }).length === 1 && issues({ heldLess: 5, trigger: { moment: "actionUse" } }).length === 1 && issues({ heldLess: -2 }).length === 1);
 const html = RX.reactionHtml({ ...base, heldLess: 5 }), none = RX.reactionHtml({ ...base, heldLess: 0 });
 check("the sheet has its line, and none at 0", /the damage is 5 less/.test(html) && !/less \(minimum/.test(none));
-check("added, set and removed", JSON.stringify([RX.reactionEdit(base, { fr: "addpart", part: "heldLess" }, {}), RX.reactionEdit(base, { fr: "set", f: "heldLess", v: "8" }, {}), RX.reactionEdit(base, { fr: "rmpart", part: "heldLess" }, {})]) === '[{"system.heldLess":3},{"system.heldLess":8},{"system.heldLess":0}]');
+check("added, set and removed", JSON.stringify([RX.reactionEdit(base, { fr: "addpart", part: "heldLess" }, {}), RX.reactionEdit(base, { fr: "set", f: "heldLess", v: "8" }, {}), RX.reactionEdit(base, { fr: "rmpart", part: "heldLess" }, {})]) === '[{"system.heldLess":"3"},{"system.heldLess":"8"},{"system.heldLess":""}]');
 const B = (l, m = 0) => ({ B: { l, n: 0 }, M: { l: m, n: 0 } }), low = (a, l, f) => { const off = MO.lowerHeld(a, l, f).map(x => x.v); return [a.B.l, a.M.l, ...off].join(); };
 check("two add up; never below 0; the pool chosen goes first", low(B(20), [{ n: 5 }, { n: 8 }]) === "7,0,5,8" && low(B(3), [{ n: 5 }]) === "0,0,3" && low(B(4, 4), [{ n: 5 }], "M") === "3,0,5");
 
@@ -80,6 +80,10 @@ await reset(); await dur.update({ "system.damage.bodyLethal": pool - 2, "system.
 r = await hit([dur], 10, []);
 check("passed: the Guard takes 6, 4 land and Durgan is Down", lost(dur) === pool + 2 && !dur.system.guard, { dur: lost(dur), pool, guard: dur.system.guard });
 check("Interpose's swap is a button", /@Swap\[\]\{swap squares\}/.test(K.rawItem("Interpose", "actions").system.versions[0].effects));
+
+const cutOf = (heldLess, powerMod) => MO.heldLessOf({ system: { heldLess }, actor: { type: "character", system: { powerMod } } });
+check("v0.1.87: a formula reads its user's Power (Shield of Faith): 2, 4, 6; a number as before; unset 0", cutOf("2 + @self.pow", 0) === 2 && cutOf("2 + @self.pow", 2) === 4 && cutOf("2 + @self.pow", 4) === 6 && cutOf("5", 4) === 5 && cutOf("", 4) === 0, [0, 2, 4].map(n => cutOf("2 + @self.pow", n)));
+check("in words, and a formula that can't be read is said", /2 \+ .*Power Modifier.* less/.test(R.heldLessW({ heldLess: "2 + @self.pow" })) && !issues({ heldLess: "2 + @self.pow" }).length && issues({ heldLess: "2 + @self.nope" }).length === 1, [R.heldLessW({ heldLess: "2 + @self.pow" }), issues({ heldLess: "2 + @self.nope" })]);
 
 console.log("--- 4. Hearthward");
 await reset(); for (const a of [dur, ave]) { await E.applyEffects([K.item("Hearthward (Boon)", "effects").uuid], [a.uuid], E.originInfo(ave.uuid)); await ST.refreshKnown(a); }

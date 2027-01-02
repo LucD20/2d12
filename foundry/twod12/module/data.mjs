@@ -520,7 +520,7 @@ export class ActionData extends foundry.abstract.TypeDataModel {
       // over the moment's facts) }; {} none. Who it is used on (fxrules.mjs REACTS_TO) and what a used Interrupt does to the damage it holds (HELD_DAMAGE)
       trigger: new ObjectField(), reactsTo: choice({ user: "The triggering creature", target: "The creature it is done to", self: "You", pick: "A creature you pick", group: "You and each ally" }, "user"),
       heldDamage: choice({ "": "None", halve: "The creature takes half (rounded up)", halveVigor: "The creature takes half of the Vigor part (rounded up)", shareHalf: "Half to you (rounded up)", shareHalfUnresisted: "Half to you (rounded up), past your Resistance and Immunity" }, ""),
-      heldLess: int(0, 0),   // v0.1.32 (Lucas: "Build the damage cut"): a used Interrupt lowers the damage it holds by this much (minimum 0); with a share, its user's part
+      heldLess: str(),   // v0.1.32 (Lucas: "Build the damage cut"): a used Interrupt lowers the damage it holds by this much (minimum 0; v0.1.87: a number or a formula, "2 + @self.pow"); with a share, its user's part
       // v0.1.34 (Lucas: "Build all five"): takesTarget: a used Interrupt at "an Action would be used" makes its user the target instead of the creature it is
       // used on (heldLess is then that Action's damage to them)
       takesTarget: bool(),

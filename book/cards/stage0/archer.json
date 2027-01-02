@@ -119,7 +119,7 @@
       "foundry": {
         "img": "icons/svg/target.svg",
         "folder": "Archer",
-        "automation": "silver",
+        "automation": "gold",
         "rules": [
           {
             "ruleType": "changesAction",
@@ -129,7 +129,7 @@
             "extraDice": 1,
             "extraDiceTier": 3,
             "spendAp": 1,
-            "spendForDice": "2dE",
+            "spendForDice": "3 + 2dE",
             "spendTiers": [
               2,
               3
@@ -141,7 +141,7 @@
             ]
           }
         ],
-        "automationNote": "on the Tier 3 of your Basic Attack with a [Projectile, Ranged] weapon against a target already Strained when you roll, its damage rolls 1[D] more; the roll dialog's chip \"1 AP: 2dE more on a Tier 2 or 3\" (off until ticked, once an encounter): on a Tier 2 or 3 it spends 1 AP and adds your Escalation die twice to the damage (d4 at Escalation 1 and 2 ... d12 at 6); on a Tier 1 nothing is spent. By hand: the 3 more."
+        "automationNote": "on the Tier 3 of your Basic Attack with a [Projectile, Ranged] weapon against a target already Strained when you roll, its damage rolls 1[D] more; on a Tier 2 or 3 the damage window offers 3 + 2dE more for 1 AP (off until ticked, once an encounter; dE is d4 at Escalation 1 and 2 ... d12 at 6), paid when the damage is rolled."
       }
     },
     {

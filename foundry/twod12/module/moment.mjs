@@ -14,7 +14,7 @@ import { reactionsOffWhy, reactionsOffVs, useBlockedWhy, quietBy } from "./condr
 import { tokenDistance } from "./light.mjs";
 import { cantMoveWhy } from "./setup.mjs";
 import { reachWhy } from "./traitreach.mjs";
-import { hasCore } from "./rulequery.mjs";
+import { hasCore, numberOf } from "./rulequery.mjs";
 import { spendCant, surgeShort } from "./price.mjs";
 import { useFactsOf } from "./rulequery.mjs";
 import { counterTop } from "./counter.mjs";   // v0.1.37: @circle
@@ -1528,8 +1528,8 @@ async function oneDamage({ actor, a, from, shared }) {
   const base = { kind: from?.strike ? "strike" : "damage", label: from?.strike ? "Strike" : "Damage", face: faceOf(user ?? subject), target: faceOf(subject), held: bTotal(a), ...cardOf(from) };
   return openMoment({ moment: "damage", point: "interrupt", noBecomes: true, user, targets: [subject], source: damageSource(from, shared), damage: { pools: poolsOf(a), subtypes: subtypesOf(a) }, hold: true, plain, lead: plain, base });
 }
-/** Pure (v0.1.32): how much a used Interrupt lowers the damage it holds (`heldLess`). */
-export const heldLessOf = item => Math.max(0, Math.trunc(Number(item?.system?.heldLess)) || 0);
+/** Pure (v0.1.32): how much a used Interrupt lowers the damage it holds (`heldLess`; v0.1.87: its formula reads the item's owner). */
+export const heldLessOf = item => (item?.system?.heldLess ? Math.max(0, numberOf(item.system.heldLess, { actor: item.actor })) : 0);
 /**
  * Pure (v0.1.32; book, Chapter 4, Guard, "The order"): the held buckets lowered by each of these reductions, one after the other (they add up), changed
  * in place. less: [{ uuid, name, n }]; first: the pool lowered first (the damaged creature's choice). Returns [{ uuid, name, n, v (what it took off) }].
@@ -1567,7 +1567,7 @@ async function heldOf(res) {
     if (h === "halve" && !halfBy) { halfBy = it.name; halfUuid = u.actorUuid ?? ""; }   // v0.0.885: who halved it (the Encounter Log credits it)
     if (h === "halveVigor" && !vigorBy) { vigorBy = it.name; vigorUuid = u.actorUuid ?? ""; }
     if (["shareHalf", "shareHalfUnresisted"].includes(h) && !split) split = { actorUuid: u.actorUuid, by: it.name, unresisted: h === "shareHalfUnresisted", less: u.less || heldLessOf(it) };
-    else if (heldLessOf(it)) less.push({ uuid: u.actorUuid ?? "", name: it.name, n: u.less || heldLessOf(it) });
+    else if (u.less || heldLessOf(it)) less.push({ uuid: u.actorUuid ?? "", name: it.name, n: u.less || heldLessOf(it) });
   }
   return { half: !!halfBy, halfBy, halfUuid, vigorHalf: !!vigorBy, vigorBy, vigorUuid, split, less };
 }

@@ -2,7 +2,7 @@
 stage0 JSON files with legacy hooks/settings: none
 all 15 canonical Stage 0 / class cards carry rules[] and zero hooks/settings: true 
 effectiveAp Test Card 103 (Judge 1 AP -> 0): 0 | Test Card 67 (Leaning 1 AP -> 0): 0
-basicLineRules Sworn Blade + Steady Draw: Sworn Blade:strained:0, Steady Draw:strainedBefore:2
+basicLineRules Sworn Blade + Steady Draw: Sworn Blade:strained:, Steady Draw:strainedBefore:3 + 2d12
 actionLineRules on Smite: 1 | on the Basic Attack: 0
 Smite's Versions with the Strained line: 2 AP 1, 3 AP 1
 evadeBonus Test Card 44: 1 | isDrifting: true | non-drifting: false

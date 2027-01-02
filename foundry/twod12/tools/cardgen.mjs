@@ -239,7 +239,7 @@ export function cardSystem(c, resolve = s => s) {
   else if (c.category === "Basic Action") { if (c.rules) sys.lines = [{ label: "Special", text: resolve(fxText(c.rules)) }]; if (c.notes) sys.special = resolve(fxText(c.notes)); }
   if (c.foundry?.rules) { sys.rules = JSON.parse(resolve(JSON.stringify(c.foundry.rules))); }
   if (c.overcast) sys.overcast = { school: [...(c.overcast.school ?? [])], stretches: (c.overcast.stretches ?? []).map(x => ({ surge: x.surge, text: resolve(linkGives(fxText(x.text), x.gives)), tiers: [...(x.tiers ?? [])], gives: x.gives ? resolve(fxText(x.gives)) : "", ...(x.heldLess ? { heldLess: x.heldLess } : {}) })) };   // v0.0.952
-  for (const k of ["weaponUse", "weaponNeeds", "noOffhandBane", "castingTime", "automation", "automationNote", "marksTarget", "markKind", "reactionUse", "basicAttack", "basicRating", "modifiers", "reactsTo", "heldDamage", "heldLess", "takesTarget", "heldAction", "heldEffects", "reqFlank", "engagedOk", "bloodRelease", "chainStops"]) if (c.foundry?.[k] !== undefined) sys[k] = c.foundry[k];   // v0.0.783: chainStops, a [Chain] Action's stop (a when list)
+  for (const k of ["weaponUse", "weaponNeeds", "noOffhandBane", "castingTime", "automation", "automationNote", "marksTarget", "markKind", "reactionUse", "basicAttack", "basicRating", "modifiers", "reactsTo", "heldDamage", "heldLess", "takesTarget", "heldAction", "heldEffects", "reqFlank", "engagedOk", "bloodRelease", "chainStops"]) if (c.foundry?.[k] !== undefined) sys[k] = k === "heldLess" ? String(c.foundry[k]) : c.foundry[k];   // v0.0.783: chainStops, a [Chain] Action's stop (a when list)
   if (sys.noOffhandBane === undefined && /don't take the off-hand Bane/i.test(String(sys.special ?? ""))) sys.noOffhandBane = true;
   return sys;
 }

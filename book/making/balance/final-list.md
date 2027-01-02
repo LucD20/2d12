@@ -141,7 +141,7 @@ Damage of a usual turn (3 AP to act), effects apart:
 | Archer, Hunting Bow | Quick Shots, Basic Attack | 18 | In place |
 | Sorcerer | Heartfire, Fire Bolt | 16 to 19 | A little low; no Reaction |
 | Witch | Frays of Sleep, Mind Needle | 10 to 15 | Low in damage; held up by condition prices |
-| Kineticist | Fault Line on two, Elemental Blast | 14 | **Behind.** Its 1 AP and 2 AP spells are the lowest, and no change here touches them |
+| Kineticist | Fault Line on two, Elemental Blast | 14 | **Behind in Earth only** (corrected: `cards/kineticist-level1-check.md`; this row left out Heat Haze) |
 
 ## Exact, modelled, a guess
 

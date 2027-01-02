@@ -14,7 +14,7 @@ import { writeOnce, onceNow, onceUsed, onceOf } from "./once.mjs";   // v0.1.8
 import { splitModes, splitView, SPLIT_LABEL, artModes, modeView, noAreaView, changedView, changeChoice, distanceNums, viaView, noModView, noModVersion, heightenView } from "./split.mjs";
 import { ruledDice, isProfaneFor, isJudgedBy } from "./judge.mjs";   // v0.0.409 (pack F2): Smite's dice, Profane
 import { rollAgainstW, eotWord } from "./fxrules.mjs";   // v0.0.939
-import { actionLineRules, lineState, spendDeCount, effectiveAp, rollChoicesFor, rollAgainstFor, rollsLowest, againstKey, rollSourceFor, useOptionFor, apLessOf, actionChangesFor } from "./hooks.mjs";   // Pack 3: canonical rules queries
+import { actionLineRules, lineState, spendDice, effectiveAp, rollChoicesFor, rollAgainstFor, rollsLowest, againstKey, rollSourceFor, useOptionFor, apLessOf, actionChangesFor } from "./hooks.mjs";   // Pack 3: canonical rules queries
 import { sysLine } from "./sysmsg.mjs";
 import { canPayEscalation, raiseEscalation, hasSurge } from "./escalation.mjs";
 import { spendCant, surgeShort, paySpend, priceTail, timeWord, spendMatters, spendWords, chooseX, xValue } from "./price.mjs";   // v0.1.15: an Effect as a cost
@@ -2649,28 +2649,28 @@ export function mergeBasicStateLines(base, hooks = []) {
 }
 /**
  * v0.0.748 (Steady Draw, chosen after the roll as Dirty Fighting is, v0.0.710); v0.0.764 (the damage window): its line in the window's Extras, for a
- * spend-dE class line when the roll got one of its Spend tiers: { key, name, n, cost, used (this encounter), noAp }, or null. Never off (Lucas,
+ * spend-dE class line when the roll got one of its Spend tiers: { key, name, dice, cost, used (this encounter), noAp }, or null. Never off (Lucas,
  * 2026-12-14: "never prevent a toggle, just a warning"): used and noAp are its warnings. Its AP are paid when Roll damage rolls it (rollDamage).
  */
 const steadyKey = name => `steady~${String(name).replace(/\./g, "_")}`;
 export function steadyOffer(actor, tiers = [], item = null, weapon = null) {
   try {
-    const h = actionLineRules(actor, item, weapon).find(x => spendDeCount(x.rule) > 0);
+    const h = actionLineRules(actor, item, weapon).find(x => spendDice(x.rule, actor));
     if (!h || !steadyPays(tiers, h.rule.spendTiers)) return null;
-    const key = h.item?.name ?? "deMore", n = spendDeCount(h.rule), cost = Number(h.rule.spendAp) || 1;
+    const key = h.item?.name ?? "deMore", dice = spendDice(h.rule, actor), cost = Number(h.rule.spendAp) || 1;
     const used = !!onceUsed(actor, steadyKey(key), "encounter");
     const cb = game.combat?.started ? combatantOf(actor) : null;
-    return { key, name: key, n, cost, used, noAp: !!cb && !(getAP(cb) >= cost), spendTiers: h.rule.spendTiers };
+    return { key, name: key, dice, cost, used, noAp: !!cb && !(getAP(cb) >= cost), spendTiers: h.rule.spendTiers };
   } catch (e) { return null; }
 }
 /** Pure (v0.0.510, Steady Draw): does a roll with these Tiers (one per target) pay for the 2dE? Any Tier of the rule's Spend tiers (v0.0.737: the
  *  `basicLine` rule's spendTiers; none set: 2 and 3). */
 const payTiers = pay => (Array.isArray(pay) && pay.length ? pay.map(Number) : [2, 3]);
 export const steadyPays = (tiers = [], pay = null) => (tiers ?? []).some(t => payTiers(pay).includes(Number(t)));
-/** Pure (v0.0.510, Steady Draw): the n dE on a Tier 2 or 3 as a damage instance (the weapon's subtype; dE: roundrules.mjs escalationDie). */
-export function steadyDice(n, tier, escalation, source = "", pool = "B", pay = null) {
-  if (!(Number(n) > 0) || !payTiers(pay).includes(Number(tier))) return [];
-  return [{ pool: pool === "M" ? "M" : "B", useW: false, wCount: 1, useD: false, dCount: 1, dice: `${Number(n)}d${escalationDie(escalation)}`, useAt: false, subtype: "", source: source || `${Number(n)}dE` }];
+/** Pure (v0.0.510, Steady Draw): its dice (spendDice) on a Tier 2 or 3 as a damage instance (the weapon's subtype). */
+export function steadyDice(dice, tier, source = "", pool = "B", pay = null) {
+  if (!dice || !payTiers(pay).includes(Number(tier))) return [];
+  return [{ pool: pool === "M" ? "M" : "B", useW: false, wCount: 1, useD: false, dCount: 1, dice, useAt: false, subtype: "", source: source || dice }];
 }
 /** Pure (core rework batch 3, Steady Draw): extra [D] instances on Tier 3 when a target was already Strained before the roll. */
 export function strainedExtraD(hooks = [], tier = 0, targets = [], preStrained = [], pool = "B") {
@@ -2716,16 +2716,16 @@ export async function rollDamage(message, { again = false, fresh = false, extras
   // keeps the ones first chosen and doesn't spend them twice
   // v0.0.748; v0.0.764: Steady Draw ticked in the window pays its AP now and adds its dE (no AP left: its dice are rolled and nothing is paid, Lucas
   // 2026-12-14); used this encounter already: rolled all the same (the window warned). A damage rolled again keeps them (f.steadyDE), not paid twice
-  let steadyN = Number(f.steadyDE) || 0, steadyName = "";
-  if (win?.steady && !reuse && !steadyN && item) {
-    const h = actionLineRules(actor, item, f.weaponId ? actor.items.get(f.weaponId) ?? null : null).find(x => spendDeCount(x.rule) > 0), key = h?.item?.name ?? "deMore";
-    const n = h ? spendDeCount(h.rule) : 0, cost = Number(h?.rule?.spendAp) || 1;
-    if (h && n) {
+  let steadyAdd = f.steadyDE || "", steadyName = "";
+  if (win?.steady && !reuse && !steadyAdd && item) {
+    const h = actionLineRules(actor, item, f.weaponId ? actor.items.get(f.weaponId) ?? null : null).find(x => spendDice(x.rule, actor)), key = h?.item?.name ?? "deMore";
+    const dice = h ? spendDice(h.rule, actor) : "", cost = Number(h?.rule?.spendAp) || 1;
+    if (dice) {
       const C = await import("./combat.mjs"), cb = game.combat?.started ? C.combatantOf(actor) : null;
-      if (cb && C.getAP(cb) >= cost) await C.setAP(cb, C.getAP(cb) - cost, `${key}: ${n}dE more`, { pay: true });
+      if (cb && C.getAP(cb) >= cost) await C.setAP(cb, C.getAP(cb) - cost, `${key}: ${h.rule.spendForDice} more`, { pay: true });
       if (game.combat?.started) await writeOnce(actor, { [steadyKey(key)]: { at: onceNow("encounter", game.combat) } });
-      steadyN = n; steadyName = key;
-      try { await message.setFlag("twod12", "action.steadyDE", n); } catch (e) { /* not the author: a re-roll won't add them */ }
+      steadyAdd = dice; steadyName = key;
+      try { await message.setFlag("twod12", "action.steadyDE", dice); } catch (e) { /* not the author: a re-roll won't add them */ }
     }
   }
   const chosen = reuse ? (f.chosen ?? []) : win ? (win.extras ?? []) : (extras ?? []).filter(k => !String(k).startsWith("steady:"));
@@ -2790,7 +2790,7 @@ export async function rollDamage(message, { again = false, fresh = false, extras
   // One creature's damage: its tier, its bonuses, and only that creature as the target of the damage and its effects.
   const rollFor = async (tier, bonus, targets, who, crit = false, less = []) => {
     const wPool = weapon?.system?.damage?.[`t${tier}`]?.pool || "B";
-    const extraD = [...reloadExtraD(!!f.reloadShot, version[`t${tier}`] ?? []), ...strainedExtraD(basicLines, tier, targets, preStrained, wPool), ...steadyDice(steadyN, tier, actor.system?.escalation, basicLines.find(h => spendDeCount(h.rule) > 0)?.item?.name ?? "", wPool, basicLines.find(h => spendDeCount(h.rule) > 0)?.rule?.spendTiers)];
+    const extraD = [...reloadExtraD(!!f.reloadShot, version[`t${tier}`] ?? []), ...strainedExtraD(basicLines, tier, targets, preStrained, wPool), ...steadyDice(steadyAdd, tier, basicLines.find(h => h.rule.spendForDice)?.item?.name ?? "", wPool, basicLines.find(h => h.rule.spendForDice)?.rule?.spendTiers)];
     // v0.0.604 (the Sorcerer: Fire Bloodline): Heartfire's heat dice on Tiers 2 and 3; Stoke's released dice to the first target, on a Tier that deals damage
     const bloodSub = tierSubtype(version[`t${tier}`]);   // v0.0.612: the stacks' dice take the subtype of the Tier they are added to (a [Fire, Spell]'s Fi)
     if (version.diceRule === "heat") extraD.push(...heatDice(Number(f.blood?.heat) || 0, tier, bloodSub, "Heat dice"));
@@ -3017,7 +3017,7 @@ export async function damageInput(message, actor = null) {
   // Steady Draw (a spend-dE line): its dE on the Tiers it pays on
   const sd = steadyOffer(actor, rows.map(r => r.tier), item, weapon);
   if (sd) {
-    const per = {}, die = `${sd.n}d${escalationDie(actor.system?.escalation)}`;
+    const per = {}, die = sd.dice;
     for (const r of rows) per[r.uuid] = steadyPays([r.tier], sd.spendTiers) ? die : "";
     extras.push({ id: "steady", kind: "steady", name: sd.name, src: "", pool: weapon?.system?.damage?.[`t${rows[0].tier}`]?.pool === "M" ? "M" : "B", sub: wSub, t: die, per, ap: sd.cost, cost: "once an encounter",
       warn: sd.used ? "used this encounter already" : sd.noAp ? "no AP left" : "", text: `dE: d${escalationDie(actor.system?.escalation)}` });
