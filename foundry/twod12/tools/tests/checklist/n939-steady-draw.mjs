@@ -25,8 +25,8 @@ const attack = async (weapon, tier, thrown = false) => {
 const bow = {}; for (const t of [1, 2, 3]) bow[t] = await attack("Recurve Bow", t);
 check("(the orc is Strained, Sylwen holds her Recurve Bow, the Tiers are as forced)", [1, 2, 3].every(t => bow[t].strained && bow[t].tier === t), bow);
 check("the Recurve Bow: the roll window names Steady Draw (a line of \"The roll\", opened)", /Steady Draw/.test(bow[2].text), bow[2].text);
-check("and has its two lines, Strained and Special", /On a Tier 3, this Action deals 1\[D\] more/.test(bow[2].folded) && /spend 1 AP to deal 2dE more/.test(bow[2].folded), bow[2].folded);
-for (const t of [2, 3]) check(`a Tier ${t}: the damage window offers Steady Draw's 2dE (2d4 at Escalation 0) for 1 AP`, /2d4[^.]*Steady Draw/.test(bow[t].dmg) && bow[t].extras.some(x => x.kind === "steady" && x.t === "2d4" && x.ap === 1 && !x.warn), [bow[t].dmg, bow[t].extras]);
+check("and has its two lines, Strained and Special", /On a Tier 3, this Action deals 1\[D\] more/.test(bow[2].folded) && /spend 1 AP to deal 3 \+ 2dE more/.test(bow[2].folded), bow[2].folded);
+for (const t of [2, 3]) check(`a Tier ${t}: the damage window offers Steady Draw's 3 + 2dE (3 + 2d4 at Escalation 0) for 1 AP`, /2d4[^.]*Steady Draw/.test(bow[t].dmg) && bow[t].extras.some(x => x.kind === "steady" && x.t === "3 + 2d4" && x.ap === 1 && !x.warn), [bow[t].dmg, bow[t].extras]);
 check("a Tier 1: it doesn't", !/Steady Draw/.test(bow[1].dmg) && !bow[1].extras.length, bow[1].dmg);
 for (const [i, how] of [[false, "Dirk"], [true, "Dirk, thrown"]]) {
   const d = {}; for (const t of [2, 3]) d[t] = await attack("Dirk", t, i);

@@ -106,8 +106,10 @@ export const fxEntryW = x => [(x?.when ?? []).map(t => factWords(t)).join(", "),
 /** Pure: "On a Tier 2, its Overcast stretches are cancelled; on a Tier 3, it is disrupted" (a movement: "their movement ends"). */
 export const heldActionW = s => [1, 2, 3].map(n => { const v = s?.heldAction?.[`t${n}`]; return v ? `on a Tier ${n}, ${v === "disrupt" && s.trigger?.moment !== "actionUse" ? "their movement ends" : (HELD_ACTION[v] ?? v).replace(/^./, c => c.toLowerCase())}` : ""; }).filter(Boolean).join("; ").replace(/^./, c => c.toUpperCase());
 export const HELD_DAMAGE = { halve: "The creature takes half (rounded up)", halveVigor: "The creature takes half of the Vigor part (rounded up)", shareHalf: "Half to you (rounded up)", shareHalfUnresisted: "Half to you (rounded up), past your Resistance and Immunity" };   // v0.0.775: "lands" (Dying Flare's, v0.0.640) left: its own fall is a Last Gasp Trigger, after the damage
+/** Has it a damage cut (`heldLess`)? An Action saved before v0.1.87 keeps "0": none. */
+export const hasCut = s => !!s?.heldLess && String(s.heldLess) !== "0";
 /** v0.1.32 (`heldLess`): how much a used Interrupt lowers the damage it holds, in words; with a share (Bear the Blow) it is its user's part. */
-export const heldLessW = s => `${s?.takesTarget ? "Its damage to you is" : String(s?.heldDamage ?? "").startsWith("shareHalf") ? "Your part is" : "The damage is"} ${Math.max(0, Math.trunc(Number(s?.heldLess)) || 0)} less (minimum 0)`;
+export const heldLessW = s => `${s?.takesTarget ? "Its damage to you is" : String(s?.heldDamage ?? "").startsWith("shareHalf") ? "Your part is" : "The damage is"} ${isFormula(s?.heldLess) ? formulaWords(s.heldLess) : Math.max(0, Math.trunc(Number(s?.heldLess)) || 0)} less (minimum 0)`;
 /* v0.0.774 (stage 7d): a Reaction's trigger in words. A term on the creature (`user`) or the target says whose it is ("the creature is an enemy"),
    since its family's words ("an enemy") don't; a trait of the Action behind it reads "with a [Strike] Action". mode "line" (the listing's line)
    or "said" (the sentence's tail). The words are frozen by t524. */
@@ -2082,6 +2084,8 @@ function writtenIssues(w, n, at = "", skip = []) {
 const isFormula = v => typeof v === "string" && !!v.trim() && !isNum(v);
 const saysWhy = (k, v, why) => (why ? [`"${k}": ${cantRead(v, why)}`] : []);
 const numIssue = (k, v) => (isFormula(v) ? saysWhy(k, v, formulaIssue(v)) : []), dieIssue = (k, v, marks, names) => (isFormula(v) ? saysWhy(k, v, diceIssue(v, marks, names)) : []);
+/** The names a formula about its user alone may read (`heldLess`, `spendForDice`; v0.1.87): no @value, no @cause. */
+const USER_NAMES = { ...AREA_NAMES, self: AREA_NAMES.origin };
 /** The formulas of a rule that can't be read: each counts as 0, or fails the roll. Each is read the way its own reader reads it. */
 function formulaIssues(r) {
   const out = [], a = r.amount;
@@ -2090,6 +2094,7 @@ function formulaIssues(r) {
   else if (["stats", "actionPoints"].includes(r.ruleType)) out.push(...numIssue("amount", a));
   if (r.ruleType === "aura") out.push(...numIssue("size", r.size));
   if ((r.ruleType === "atMoment" && r.does === "damage") || (r.ruleType === "changesAction" && r.what === "toll" && r.dice)) out.push(...dieIssue("dice", r.dice));
+  if (r.ruleType === "changesAction" && r.spendForDice) out.push(...dieIssue("spendForDice", r.spendForDice, [], USER_NAMES));   // v0.1.87: hooks.mjs spendDice offers nothing then
   if (isObj(r.lessDamage)) out.push(...dieIssue("dice", r.lessDamage.dice).map(x => `lessDamage: ${x}`));
   (Array.isArray(r.extraDamage) ? r.extraDamage : []).forEach((d, i) => out.push(...dieIssue("dice", d?.dice, ["mod", "boons", "d"]).map(x => `extraDamage ${i + 1}: ${x}`)));   // bonus.mjs collectBonuses: the marks it fills, on both sides
   return out;
@@ -2240,14 +2245,14 @@ export function itemIssueList(sys, ctx = {}) {
   add("area", areaWhenIssues(sys, { host: ctx.host ?? "action" }));   // v0.0.891 (Censer Smoke)
   if (sys?.heldDamage && !HELD_DAMAGE[sys.heldDamage]) add("heldDamage", [`"heldDamage": "${sys.heldDamage}" isn't a value here`]);
   // v0.1.32: a number the damage is lowered by: read on an Interrupt at the damage alone (moment.mjs heldLessOf)
-  if (sys?.heldLess) {
-    if (!(Number.isInteger(sys.heldLess) && sys.heldLess > 0)) add("heldLess", [`"heldLess": ${JSON.stringify(sys.heldLess)} isn't a whole number above 0`]);
+  if (hasCut(sys)) {
+    if (isFormula(sys.heldLess) ? formulaIssue(sys.heldLess, USER_NAMES) : !(Number.isInteger(Number(sys.heldLess)) && Number(sys.heldLess) > 0)) add("heldLess", [`"heldLess": ${JSON.stringify(sys.heldLess)} isn't a whole number above 0 or a formula`]);
     else if (!(sys.reaction || sys.reactionUse) || sys.reactionKind !== "interrupt" || !(sys.trigger?.moment === "damage" || sys.takesTarget)) add("heldLess", ["only an Interrupt at the damage, or one that takes the target's place, lowers it"]);
   }
   // v0.1.34: who takes the target's place, what a creature kept up is given, a stretch's own cut
   if (sys?.vs === "action" && sys.trigger?.moment && !["actionUse", "actionRoll"].includes(sys.trigger.moment)) add("vs", ["its trigger answers no Action, so there is no Action DC to roll against: 13"]);   // v0.1.37
   if (sys?.takesTarget && (!(sys.reaction || sys.reactionUse) || sys.reactionKind !== "interrupt" || sys.trigger?.moment !== "actionUse" || sys.reactsTo !== "target")) add("takesTarget", ["only an Interrupt at an Action's use, used on the creature it is done to, takes that creature's place"]);
-  if ((sys?.overcast?.stretches ?? []).some(x => x?.heldLess > 0) && !(sys.heldLess > 0)) add("heldLess", ["a stretch has a damage cut and the card has none to change"]);
+  if ((sys?.overcast?.stretches ?? []).some(x => x?.heldLess > 0) && !hasCut(sys)) add("heldLess", ["a stretch has a damage cut and the card has none to change"]);
   // v0.1.47 (action:stretch): the card has that stretch, the rule says which card it means, and it is something a cancelled stretch takes back (actions.mjs)
   (Array.isArray(sys?.rules) ? sys.rules : []).forEach((r, i) => {
     const w = Array.isArray(r?.when) ? r.when : [], asked = askedStretches(w);

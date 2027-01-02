@@ -71,6 +71,8 @@ const barAt = (t, root, who) => (root ? t.$$("twod12-health", root).find(e => e.
 const barIn = (t, root, who) => { const e = barAt(t, root, who); return e && t.$("svg", e) ? e : null; };   // drawn
 const hudBar = (t, who) => t.until(() => barIn(t, t.$("#twod12-hud"), who), { what: `${who.name}'s bars in the HUD` });
 const sheetBar = (t, who) => t.until(() => barIn(t, who.actor.sheet.element, who), { what: `the bars on ${who.name}'s sheet` });
+/** The part of a word's box that its digits fill: a font's box is taller than a line 18 px high, and what is past the digits is empty. */
+const digits = (t, e) => { const b = t.box(e), half = 0.4 * (parseFloat(t.css(e, "fontSize")) || 0), y = (b.top + b.bottom) / 2; return half * 2 < b.bottom - b.top ? { ...b, left: b.left, right: b.right, width: b.width, top: y - half, bottom: y + half, height: half * 2 } : b; };
 const numbers = (t, el) => t.$$("text.hs-t", el).map(t.text);   // Vigor, Resolve, Grit: the order they are drawn in
 /** The pictures of the symbols that show: { vigor: [...], resolve, grit }. */
 function symbols(t, el) {
@@ -254,6 +256,7 @@ export default {
         }
         t.check("on the token the violet begins at Grit's right end and reaches further left each time", from.every(f => f && f[1] > 0.93) && from[1][0] < from[0][0] - 0.03 && from[2][0] < from[1][0] - 0.03, from);
         t.check("what is left of Grit still stands at its left, 9 of 16", b.low[0].is === "bright green" && Math.abs(b.low[0].to - 9 / 16) < 0.04, b.low);
+        await t.until(() => { const e = barIn(t, orc.actor.sheet.element, orc); return e && numbers(t, e)[2] === "9/16"; }, { soft: true, timeout: 5000 });   // the sheet is drawn after the token: three clicks in a row, three drawings
         const s = await sheetBar(t, orc), track = t.box(t.$$(".hs-track", s)[2]), lanes = t.$$("rect", s).filter(e => /^url/.test(e.getAttribute("fill") ?? "") && !e.classList.contains("hs-skin")).map(e => t.box(e));
         t.check("on the sheet the stripes lie on Grit's line, from its right end, 3 of 16 long", lanes.length && lanes.every(q => q.top >= track.top - 1 && q.bottom <= track.bottom + 1) && Math.abs(Math.max(...lanes.map(q => q.right)) - track.right) < 1 && Math.abs((track.right - Math.min(...lanes.map(q => q.left))) / track.width - 3 / 16) < 0.03, { stripes: lanes.map(rnd), grit: rnd(track) });
         t.equal("the sheet keeps Grit's number", numbers(t, s)[2], "9/16");
@@ -359,7 +362,7 @@ export default {
           t.check(`${w}: the coin's picture on each one left, the empty place's on a spent one`, on.every(e => /\/coin(-on|-2)?(-light)?\.svg/.test(pic(e))) && pips.slice(-2).every(e => /\/coin-(off|seat)(-light)?\.svg/.test(pic(e))), [coin, seat]);
           for (const src of [coin, seat]) t.check(`${w}: ${src.split("/").pop()} loads`, await loads(src), src);
           // the coins and the number stand in a span one line high that cuts what is past it (actor-sheets.css, `.ps2-l.rally > span:first-child`): what broke to a second line is hidden there
-          const clip = t.need(line.firstElementChild, "the coins' part of the line"), other = t.need(clip.nextElementSibling, "the Wounds' part of the line"), cut = t.css(clip, "overflow"), boxes = pips.map(e => t.box(e)), n = t.box(t.need(t.$(".ps2-rpips", line).nextElementSibling, "the number after the coins")), b = t.box(clip), o = t.box(other), whole = x => x.width > 0 && x.top >= b.top - 0.5 && x.bottom <= b.bottom + 0.5 && x.left >= b.left - 0.5 && x.right <= b.right + 0.5;
+          const clip = t.need(line.firstElementChild, "the coins' part of the line"), other = t.need(clip.nextElementSibling, "the Wounds' part of the line"), cut = t.css(clip, "overflow"), boxes = pips.map(e => t.box(e)), num = t.need(t.$(".ps2-rpips", line).nextElementSibling, "the number after the coins"), n = digits(t, num), b = t.box(clip), o = t.box(other), whole = x => x.width > 0 && x.top >= b.top - 0.5 && x.bottom <= b.bottom + 0.5 && x.left >= b.left - 0.5 && x.right <= b.right + 0.5;
           t.check(`${w}: each coin and the number are whole in the part of the line that shows them`, cut === "hidden" && boxes.every(whole) && whole(n), { overflow: cut, part: rnd(b), first: rnd(boxes[0]), last: rnd(boxes.at(-1)), number: rnd(n) });
           t.check(`${w}: one line: the coins are level, the Wounds stand at their right`, boxes.every(x => Math.abs(x.top - boxes[0].top) < 1) && o.left >= b.right - 1 && o.top < b.bottom && o.bottom > b.top, { part: rnd(b), wounds: rnd(o) });
         }

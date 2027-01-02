@@ -1,7 +1,7 @@
 --- 1. every shipped Reaction: its sentence and its lines (frozen)
 the shipped Reactions read: true (23)
 Bear the Blow: A creature would deal damage, from the Action itself, against the creature they Bound, adjacent to them.
-   [is] an Interrupt (before it happens) | [on] a creature would deal damage | [if] from the Action itself | the target is the creature they Bound | the target is adjacent to them | [used on] the creature it is done to | [holds] half to you (rounded up), past your Resistance and Immunity | your part is 3 less (minimum 0) | [card] An Action would damage your Bound Ally.
+   [is] an Interrupt (before it happens) | [on] a creature would deal damage | [if] from the Action itself | the target is the creature they Bound | the target is adjacent to them | [used on] the creature it is done to | [holds] half to you (rounded up), past your Resistance and Immunity | your part is 4 less (minimum 0) | [card] An Action would damage your Bound Ally.
 Bulwark of Faith: An enemy would deal damage with a [Strike] Action, from the Action itself, against an ally.
    [is] an Interrupt (before it happens) | [on] a creature would deal damage | [if] with a [Strike] Action | from the Action itself | the creature is an enemy | the target is an ally | [used on] the creature it is done to | [card] An enemy's [Strike] Action would damage the target.
 Cleave Through: An enemy goes Down with a [Melee, Strike] Action, from the Action itself, from their own Action, on their own turn.
@@ -11,11 +11,11 @@ Death's Reprieve: A creature would deal damage, from the Action itself, against 
 Eclipse: An enemy would use a [Spell] Action, whose Circle this spell can try to Counter.
    [is] an Interrupt (before it happens) | [on] a creature would use an Action | [if] with a [Spell] Action | whose Circle this spell can try to Counter | the creature is an enemy | [used on] the triggering creature | [then] on a Tier 2, its Overcast stretches are cancelled; on a Tier 3, it is disrupted | [card] The target would cast a spell you notice, other than as a Reaction, that you can Counter.
 Hearth's Warmth: A creature would deal damage, against them, by a creature that isn't an ally.
-   [is] an Interrupt (before it happens) | [on] a creature would deal damage | [if] against them | [unless] the creature is an ally | [used on] you | [holds] the damage is 3 less (minimum 0) | [card] An enemy or a hazard would damage you while you are in the Hearthward.
+   [is] an Interrupt (before it happens) | [on] a creature would deal damage | [if] against them | [unless] the creature is an ally | [used on] you | [holds] the damage is 5 less (minimum 0) | [card] An enemy or a hazard would damage you while you are in the Hearthward.
 Heckle: An enemy that can hear them would use an Action, a Round Action or an Encounter Action, that isn't a Reaction.
    [is] an Interrupt (before it happens) | [on] a creature would use an Action | [if] a Round Action | [or] an Encounter Action | [unless] a Reaction | [if] the creature is an enemy | the creature can hear them | [used on] the triggering creature | [card] The target would use a Round or Encounter Action (not a Reaction).
 Interpose: An enemy would use an Action, not with a [Area] Action, against an ally.
-   [is] an Interrupt (before it happens) | [on] a creature would use an Action | [unless] with a [Area] Action | [if] the creature is an enemy | the target is an ally | [used on] the creature it is done to | [holds] its damage to you is 3 less (minimum 0) | [then] the Action targets you instead of them | [card] An enemy uses an Action with no [Area] trait that targets the target and not you.
+   [is] an Interrupt (before it happens) | [on] a creature would use an Action | [unless] with a [Area] Action | [if] the creature is an enemy | the target is an ally | [used on] the creature it is done to | [holds] its damage to you is 8 less (minimum 0) | [then] the Action targets you instead of them | [card] An enemy uses an Action with no [Area] trait that targets the target and not you.
 Judge: The creature they Judged goes Down.
    [is] a Trigger (after it happens) | [on] a creature becomes Bloodied or Strained, or goes Down | [if] the target is the creature they Judged | that makes them Down | [used on] a creature you pick | [card] none: the sentence above is shown
 Living Stone: A creature would deal damage with a [Strike] Action, from the Action itself, against them, while they have Living Stone Earth Gate.
@@ -31,7 +31,7 @@ Rebuke: An enemy within 2 squares moves.
 Rooted Line: A creature would be moved by Forced Movement, against them, or against an ally and within their Reach.
    [is] an Interrupt (before it happens) | [on] a creature would be moved by Forced Movement | [if] against them, or the target is an ally and the target is within their Reach | [used on] you and each ally | [card] A target would be moved by Forced Movement.
 Shield of Faith: The creature they Judged would deal damage with a [Strike] Action, from the Action itself, against an ally.
-   [is] an Interrupt (before it happens) | [on] a creature would deal damage | [if] with a [Strike] Action | from the Action itself | the creature is the creature they Judged | the target is an ally | [used on] the creature it is done to | [holds] the creature takes half (rounded up) | [card] The creature you Judged would damage the target with a [Strike] Action.
+   [is] an Interrupt (before it happens) | [on] a creature would deal damage | [if] with a [Strike] Action | from the Action itself | the creature is the creature they Judged | the target is an ally | [used on] the creature it is done to | [holds] the damage is 2 + their Power Modifier less (minimum 0) | [card] The creature you Judged would damage the target with a [Strike] Action.
 Shield Wall: A creature would use a [Strike] Action, against an ally, while they have Raised Shield.
    [is] an Interrupt (before it happens) | [on] a creature would use an Action | [if] with a [Strike] Action | the target is an ally | they have Raised Shield | [used on] the creature it is done to | [card] A creature uses a [Strike] Action against the target while your shield is raised.
 Slip Away: An enemy adjacent to them ends their turn.

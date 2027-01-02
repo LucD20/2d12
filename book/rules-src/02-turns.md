@@ -142,7 +142,7 @@ Each moment has two points: an Interrupt happens at the first, before it; a Trig
 
 ### A Reaction's Target
 
-Every Reaction has a Target line, and its Interrupt or Trigger is written about **the target**. The creature whose Action, or whose turn starting or ending, sets the Reaction off is the **triggering creature**. When it was neither (an ally goes Down from their Lingering or from a hazard), there is none, and a Reaction that targets the triggering creature can't be used.
+A Reaction has a Target line, unless it changes only the ground. When you choose who it is for ("One ally"), its Interrupt or Trigger speaks of **the target**; when the moment chooses, its Target is "The triggering creature". When it is for you or for a set group ("You", "You and each ally within your Reach"), the moment names them ("You would make a Save"). The creature whose Action, or whose turn starting or ending, sets the Reaction off is the **triggering creature**. When it was neither (an ally goes Down from their Lingering or from a hazard), there is none, and a Reaction that targets the triggering creature can't be used.
 
 **To use a Reaction** you need [[Line of Effect]] to its target, as for every Action. You must also **perceive** the target and the triggering creature (see [[Senses]]): Hidden is enough; Unsensed is not. A [[Last Gasp]] Reaction is the exception: its user needn't perceive the creature that took them Down. Another creature the Interrupt or Trigger names needs neither: for "A Goblin ally goes Down" you perceive the creature that put them Down, not the fallen goblin.
 

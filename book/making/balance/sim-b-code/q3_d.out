@@ -1,0 +1,28 @@
+## Q4. A dead use (Tier 1), and half damage on a Tier 1
+
+Exact-odds check (3,000,000 rolls, +2 against 13): Tier 1 27.8%, Tier 2 45.5%, Tier 3 26.8%. Doomed: Tier 1 56.7%.
+
+- One Encounter card: dead in 28% of fights. Two cards: both dead in 7.7% of fights, at least one dead in 48%.
+- Over a day of five fights with one Encounter card: 1.4 dead uses on average; no dead use at all in 20% of days; three or more in 13%.
+- The Daily: dead on 28% of days. In a party of four, at least one PC's Daily is dead on 73% of days, and all four on 0.6%.
+- Half of the Tier 2 damage on a Tier 1, **added** to the card: the average rises by 15.7% (an m 1.5 card plays as 1.74, an m 2.0 as 2.31).
+- Half on a Tier 1 **at the same average**: the Tier 2 and Tier 3 numbers fall by 13.6%.
+
+| Card | Tier 1 | Mean of a use (AS) | SD of a use | Uses of 0 | Takes 24 (x0.75) | Takes 50 (x0.75) | normal: Health lost % | share % | hard: Health lost % | share % |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Encounter 2 AP 1.5 | nothing | 25.5 | 17.9 | 28% | 39% | 0% | 27.9 ±0.1 | 51.0 ±0.2 | 35.7 ±0.1 | 43.1 ±0.1 |
+| Encounter 2 AP 1.5 | half, added | 29.5 | 12.6 | 0% | 40% | 0% | 25.8 ±0.1 | 58.7 ±0.1 | 32.7 ±0.1 | 50.2 ±0.1 |
+| Encounter 2 AP 1.5 | half, same average | 25.5 | 10.9 | 0% | 24% | 0% | 27.6 ±0.1 | 51.3 ±0.1 | 35.6 ±0.1 | 44.1 ±0.1 |
+| Encounter 2 AP 2.0 | nothing | 34.0 | 23.8 | 28% | 65% | 9% | 23.5 ±0.1 | 63.8 ±0.2 | 29.8 ±0.1 | 55.6 ±0.2 |
+| Encounter 2 AP 2.0 | half, added | 39.3 | 16.8 | 0% | 65% | 9% | 20.8 ±0.1 | 73.7 ±0.1 | 26.4 ±0.1 | 64.8 ±0.1 |
+| Encounter 2 AP 2.0 | half, same average | 33.9 | 14.5 | 0% | 53% | 0% | 23.4 ±0.1 | 66.4 ±0.1 | 30.3 ±0.1 | 57.9 ±0.1 |
+| Encounter 2 AP 2.5 | nothing | 42.5 | 29.8 | 28% | 72% | 21% | 19.6 ±0.1 | 71.9 ±0.2 | 24.7 ±0.1 | 64.8 ±0.2 |
+| Encounter 2 AP 2.5 | half, added | 49.1 | 20.9 | 0% | 72% | 20% | 17.2 ±0.1 | 81.9 ±0.1 | 21.1 ±0.1 | 74.4 ±0.1 |
+| Encounter 2 AP 2.5 | half, same average | 42.3 | 18.1 | 0% | 70% | 13% | 19.3 ±0.1 | 77.1 ±0.1 | 24.7 ±0.1 | 68.4 ±0.1 |
+| Daily 2 AP 2.5 | nothing | 42.4 | 29.8 | 28% | 72% | 20% | 19.6 ±0.1 | 69.7 ±0.2 | 25.0 ±0.1 | 62.9 ±0.2 |
+| Daily 2 AP 2.5 | half, added | 49.0 | 20.9 | 0% | 72% | 20% | 17.4 ±0.1 | 79.5 ±0.1 | 22.0 ±0.1 | 72.3 ±0.1 |
+| Daily 2 AP 2.5 | half, same average | 42.3 | 18.1 | 0% | 70% | 13% | 19.4 ±0.1 | 74.6 ±0.1 | 24.8 ±0.1 | 66.8 ±0.1 |
+| Daily 2 AP 3.0 | nothing | 50.7 | 35.7 | 28% | 72% | 35% | 17.0 ±0.1 | 74.7 ±0.2 | 21.1 ±0.1 | 68.3 ±0.2 |
+| Daily 2 AP 3.0 | half, added | 58.8 | 25.1 | 0% | 80% | 35% | 15.0 ±0.1 | 84.0 ±0.1 | 18.6 ±0.1 | 78.1 ±0.1 |
+| Daily 2 AP 3.0 | half, same average | 50.8 | 21.7 | 0% | 72% | 22% | 17.1 ±0.1 | 80.4 ±0.1 | 21.3 ±0.1 | 73.5 ±0.1 |
+

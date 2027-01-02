@@ -416,7 +416,7 @@ export const TRIGGER_LINES = [
   L("moment", "on", "The moment", { paths: ["trigger.moment"], pre: true, head: true, words: s => momentWords(momentOf(s), kindOf(s)) }),
   L("reactsTo", "used on", "Who it is used on", { head: true, applies: s => !!momentOf(s), words: s => (R.REACTS_TO[s.reactsTo ?? "user"] ?? String(s.reactsTo)).toLowerCase() }),
   L("heldDamage", "holds", "What it does to the damage it holds", { applies: s => kindOf(s) === "interrupt" && momentOf(s) === "damage", seed: () => ({ heldDamage: "halve" }), words: s => (R.HELD_DAMAGE[s.heldDamage] ?? s.heldDamage).replace(/^./, c => c.toLowerCase()) }),
-  L("heldLess", "holds", "Lowers the damage it holds", { applies: s => kindOf(s) === "interrupt" && (momentOf(s) === "damage" || !!s.takesTarget), seed: () => ({ heldLess: 3 }), words: s => R.heldLessW(s).replace(/^./, c => c.toLowerCase()) }),   // v0.1.32
+  L("heldLess", "holds", "Lowers the damage it holds", { applies: s => kindOf(s) === "interrupt" && (momentOf(s) === "damage" || !!s.takesTarget), seed: () => ({ heldLess: "3" }), words: s => R.heldLessW(s).replace(/^./, c => c.toLowerCase()) }),   // v0.1.32
   // v0.1.34: "The Action targets you instead of them" (Interpose)
   L("takesTarget", "then", "You take the target's place", { applies: s => kindOf(s) === "interrupt" && momentOf(s) === "actionUse", seed: () => ({ takesTarget: true, reactsTo: "target" }), words: () => "the Action targets you instead of them" }),
   L("heldAction", "then", "What each Tier does to the Action it answers", { paths: ["heldAction.t1", "heldAction.t2", "heldAction.t3"], applies: s => R.HELD_ACTION_AT.includes(momentOf(s)) && (momentOf(s) !== "actionUse" || kindOf(s) === "interrupt"), seed: () => ({ heldAction: { t3: "disrupt" } }), words: s => R.heldActionW(s).replace(/^./, c => c.toLowerCase()) }),   // v0.1.42 (Eclipse; Not One Step, v0.0.899)
@@ -426,7 +426,7 @@ export const TRIGGER_LINES = [
   L("triggerText", "card", "The card's line", { head: true, words: s => R.plainText(s.triggerText ?? "") || "none: the sentence above is shown" })
 ];
 export const triggerLineOf = key => TRIGGER_LINES.find(l => l.key === key) ?? null;
-const trigHas = (l, s) => l.paths.some(p => { const v = sysGet(s, p); return v !== undefined && v !== null && v !== "" && v !== 0 && v !== false; });   // 0, false: heldLess, takesTarget unset
+const trigHas = (l, s) => l.paths.some(p => { const v = sysGet(s, p); return v !== undefined && v !== null && v !== "" && v !== 0 && v !== "0" && v !== false; });   // 0, false: heldLess, takesTarget unset
 /** The trigger's lines shown (the heads that apply, the held lines set) and the ones "+ Add" offers. s: the Action's system (plain). */
 export function triggerParts(s = {}) {
   const shown = TRIGGER_LINES.filter(l => (l.head ? l.applies(s) : trigHas(l, s)));

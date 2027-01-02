@@ -11,7 +11,7 @@ const none = l => (l.length ? `NO: ${l.slice(0, 6).join("; ")}` : "yes");
 
 console.log("--- 1. The sheet");
 const VISUAL = /^(--[a-z0-9-]+|color|background(-color)?|border(-bottom)?-color|border-radius|box-shadow|text-shadow|font-family|accent-color)$/;
-console.log("colors, fonts and corners only:", none(decls.filter(d => !VISUAL.test(d.p) && !(d.p === "padding-inline" && d.sel === ".application nav.tabs.vertical [data-tab]")).map(d => `${d.sel.slice(-40)} { ${d.p} }`)));
+console.log("colors, fonts and corners only:", none(decls.filter(d => !VISUAL.test(d.p) && !(d.p === "font-weight" && d.sel.endsWith(":not(:checked, :disabled)::before")) && !(d.p === "padding-inline" && d.sel === ".application nav.tabs.vertical [data-tab]")).map(d => `${d.sel.slice(-40)} { ${d.p} }`)));
 console.log("no !important, no hex:", !/!important|#[0-9a-f]{3,8}\b(?![\w-]*[\s.:{,])/i.test(css));
 console.log("it never sets one of our own tokens:", none(decls.filter(d => /^--(ui|s|look|art|cl|clr)-/.test(d.p)).map(d => d.p)));
 console.log("our token names are none of Foundry's:", none(["--ui-scale", "--ui-fade-delay", "--ui-fade-duration", "--ui-fade-opacity"].filter(k => src("styles/tokens.css").includes(`${k}:`))));
@@ -19,6 +19,7 @@ const styles = JSON.parse(src("system.json")).styles;
 console.log("first of the sheets, a plain entry (Foundry puts it in the system layer):", styles[0] === "styles/core.css");
 const scope = css.match(/@scope \((.*?)\) to \((.*)\) \{/);
 console.log("waits for its class:", scope?.[1], "| stops at our windows, cards and bars:", [".twod12,", ".twod12-actor", '[id^="twod12-"]'].every(k => scope?.[2].includes(k)), "| nothing outside the scope:", !css.slice(0, css.indexOf("@scope")).trim());
+const inside = css.slice(css.indexOf(" {", css.indexOf("@scope")) + 2, css.search(/\n}\s*\n\s*html\.twod12-core #players/)); console.log("no selector in the scope names <html>, which would reach nothing (v0.1.89):", none([...inside.matchAll(/([^{}]+)\{/g)].map(m => m[1].trim()).filter(s => /(^|[\s,>+~])(html|:root)\b/.test(s.replace(/\([^()]*\)/g, "")))));
 const paint = [...classic.matchAll(/([^{}]+)\{/g)].flatMap(m => m[1].split(/,(?![^(]*\))/)).map(s => s.trim()).filter(s => s.includes("twod12-core"));
 console.log("Classic paints Foundry's parts too:", paint.length > 0, "| never one of our framed cards:", none(paint.filter(s => /\.tw-framed/.test(s) && !/:not\([^)]*\.tw-framed/.test(s))));
 

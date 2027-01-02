@@ -49,17 +49,18 @@ const flicker = async (tier, stretch = false) => {
   }, {}, async () => {}).finally(() => { end = true; });
   const rx = await T.until(() => end ? { end } : live().find(x => !old.has(x.id)), 4000); let got = 0;
   if (rx && !rx.end) { const msg = K.messages.find(m => m.getFlag?.(F, "rx")?.id === rx.id); for (const r of rx.rows) if (r.state === "wait") clicks.push(MO.rxClick(msg, { dataset: { twod12: r.itemName === "Mirror Flicker" ? "rxUse" : "rxPass", row: String(rx.rows.indexOf(r)) } }));
-    const sc = await T.until(() => end ? null : since().find(m => m.getFlag(F, "saveCard")), 4000); if (sc) { await T.save(sc, ...DICE[tier], "Orc Warrior"); got = await T.until(() => sc.getFlag(F, "saveCard")?.rows?.find(x => x.name === "Orc Warrior")?.result?.tier, 4000) ?? 0; } await pause(200);
+    const sc = await T.until(() => end ? null : since().find(m => m.getFlag(F, "saveCard")), 4000); if (sc) { await T.save(sc, ...DICE[tier], "Orc Warrior"); got = await T.until(() => sc.getFlag(F, "saveCard")?.rows?.find(x => x.name === "Orc Warrior")?.result?.tier, 4000) ?? 0; } if (got && got < 3) await T.until(() => /Thrown Off/.test(names(orc)) || end, 3000); await pause(200);
     const st = live().find(x => x.id === rx.id); if (st && !end) await MO.rxClick(msg, { dataset: { twod12: "rxBegin", row: "-1" } }); }
-  await run; await Promise.all(clicks); await pause(150); const cc = since().map(m => m.getFlag(F, "cc")).filter(Boolean);
+  await run; await Promise.all(clicks); await T.until(() => !/Thrown Off/.test(names(orc)), 3000); await pause(150); const cc = since().map(m => m.getFlag(F, "cc")).filter(Boolean);
   return { offered: !!rx && !rx.end, got, win, fx: names(orc), text: since().map(m => K.text(m.content ?? "")).join(" || "), cc: cc.length };
 };
 const bane = r => /[−-](\d) Thrown Off \(Banes\) \(Pressure\)/.exec(r.text)?.[1] ?? "0";
-const m1 = await flicker(1), m2 = await flicker(2), m3 = await flicker(3), s2 = await flicker(2, true);
-check("offered on the orc's Strike at an ally, and its Save rolled", [m2, m3, s2].every(x => x.offered) && m2.got === 2 && m3.got === 3 && s2.got === 2, [m2.offered, m2.got, m3.got, s2.got, sName]);
-check("Tier 1: 2 Banes on that Strike by themselves, and none left after it", m1.got === 1 && bane(m1) === "2" && !/Thrown Off/.test(m1.fx), [m1.got, bane(m1), m1.fx, m1.text.slice(0, 500)]);
-check("Tier 2: 1 Bane on that Strike's roll; its stretch: 2; Tier 3: none", bane(m2) === "1" && bane(s2) === "2" && bane(m3) === "0", [m2, m3, s2].map(x => [bane(x), x.win.slice(0, 700), x.text.slice(0, 500)]));
-check("gone once the Strike is over", !/Thrown/.test(m2.fx + s2.fx), [m2.fx, s2.fx]);
+const doomed = r => /Boons and Banes Doomed Doomed \(3d12/.test(r.text);   // v0.1.87: Tiers 1 and 2 make the Strike Doomed, Tier 3 gives the Bane
+const m1 = await flicker(1), m2 = await flicker(2), m3 = await flicker(3), s3 = await flicker(3, true);
+check("offered on the orc's Strike at an ally, and its Save rolled", [m2, m3, s3].every(x => x.offered) && m2.got === 2 && m3.got === 3 && s3.got === 3, [m2.offered, m2.got, m3.got, s3.got, sName]);
+check("Tier 1: that Strike is Doomed by itself, with no Bane, and nothing left after it", m1.got === 1 && doomed(m1) && bane(m1) === "0" && !/Thrown Off/.test(m1.fx), [m1.got, bane(m1), m1.fx, m1.text.slice(0, 900)]);
+check("Tier 2: Doomed; Tier 3: 1 Bane and not Doomed; its stretch: 2", doomed(m2) && bane(m2) === "0" && !doomed(m3) && bane(m3) === "1" && bane(s3) === "2", [m2, m3, s3].map(x => [bane(x), doomed(x), x.win.slice(0, 700), x.text.slice(0, 700)]));
+check("gone once the Strike is over", !/Thrown/.test(m2.fx + m3.fx + s3.fx), [m2.fx, m3.fx, s3.fx]);
 
 console.log("--- 5. Two Reactions on one Action");
 await fresh(); const TO = K.item("Thrown Off (Banes)", "effects"), put = (n, by) => E.applyEffects([TO.uuid], [orc.uuid], { ...E.originInfo(by.uuid), cause: { actionName: n, tier: 1, answers: orc.uuid } }, { value: 1 });

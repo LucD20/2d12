@@ -362,7 +362,7 @@
     },
     {
      "label": "Effect",
-     "text": "The target gains your shield's [[Shield (property)|Shield]] bonus to Armor Defense against that Strike, and reduces that Strike's Vigor damage to them by 8 + your Arms Modifier."
+     "text": "The target gains your shield's [[Shield (property)|Shield]] bonus to Armor Defense against that Strike, and reduces that Strike's Vigor damage to them by 4 + your Arms Modifier."
     }
    ],
    "foundry": {
@@ -377,7 +377,7 @@
     },
     "reactsTo": "target",
     "automation": "silver",
-    "automationNote": "offered when a creature uses a [Strike] Action against an adjacent ally, before its roll (held); AD bonus and the damage reduction (8 + your Arms Modifier) applied by hand."
+    "automationNote": "offered when a creature uses a [Strike] Action against an adjacent ally, before its roll (held); AD bonus and the damage reduction (4 + your Arms Modifier) applied by hand."
    }
   },
   {

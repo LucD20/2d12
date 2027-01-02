@@ -31,7 +31,7 @@ export const TRIGGER_FIELDS = {
   })], "The moment"),
   reactsTo: s => seg("reactsTo", s.reactsTo ?? "user", Object.entries(R.REACTS_TO), "w"),
   heldDamage: s => sel("heldDamage", s.heldDamage ?? "", Object.entries(R.HELD_DAMAGE), "What it does to the damage"),
-  heldLess: s => `${text("heldLess", String(s.heldLess ?? 0), "3", "amt")}<span class="fr-m">less damage (minimum 0)</span>`,   // v0.1.32
+  heldLess: s => `${text("heldLess", String(s.heldLess || ""), "3, or 2 + @self.pow", "amt")}<span class="fr-m">less damage (minimum 0)</span>`,   // v0.1.32
   takesTarget: () => "",   // no control: its line is on, or taken out
   heldAction: s => [sel("heldAction.t1", s.heldAction?.t1 || NONE, heldOpts(s), "What a Tier 1 does to it"), sel("heldAction.t2", s.heldAction?.t2 || NONE, heldOpts(s), "What a Tier 2 does to it"), sel("heldAction.t3", s.heldAction?.t3 || NONE, heldOpts(s), "What a Tier 3 does to it")]
     .map((x, i) => `<span class="fr-m">Tier ${i + 1}</span>${x}`).join(" "),   // v0.1.42
@@ -111,13 +111,13 @@ export function reactionEdit(s = {}, d = {}, st = {}) {
       const f = d.f, v = d.v;
       if (f === "trigger.moment") return triggerUpdate(v === NONE || !v ? null : { moment: v, ...(Array.isArray(tr.when) && tr.when.length ? { when: tr.when } : {}), ...(tr.also ? { also: tr.also } : {}) });   // its terms stay (an issue names one its new moment can't read)
       if (!X.TRIGGER_LINES.some(l => l.paths.includes(f))) return null;
-      if (f === "heldLess") return { "system.heldLess": Math.max(0, Math.trunc(Number(v)) || 0) };
+      if (f === "heldLess") { const t = String(v ?? "").trim(); return { "system.heldLess": t && !(Number(t) <= 0) ? t : "" }; }
       return { [`system.${f}`]: v === NONE ? "" : v };
     }
     case "addpart": { const l = X.triggerLineOf(d.part); if (!l || l.head) return null; st.line = `p:${l.key}`; closeMenus(st); return Object.fromEntries(Object.entries(l.seed(s, {})).map(([k, v]) => [`system.${k}`, v])); }
     case "rmpart": { const l = X.triggerLineOf(d.part); if (!l || l.head) return null; st.line = "";
       if (l.key === "also") return triggerUpdate({ ...tr, also: undefined });   // v0.0.868: the trigger is stored whole
-      return Object.fromEntries(l.paths.map(p => [`system.${p}`, p === "heldLess" ? 0 : p === "takesTarget" ? false : ""])); }
+      return Object.fromEntries(l.paths.map(p => [`system.${p}`, p === "takesTarget" ? false : ""])); }
     case "addfam": {
       const F = X.familyOf(d.fam);
       if (!F) return null;

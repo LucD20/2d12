@@ -15,6 +15,6 @@ const mix = (c, a) => c.map((v, i) => (i < 3 ? v * a + 128 * (1 - a) : 1)); chec
 check("a message's card has the panel of the system's own cards, a whisper the one under it", g("a message's words") === hex(W.colors("var(--ui-panel)")[0]) && g("a whisper's words") === hex(W.colors("var(--ui-panel-2)")[0]), [g("a message's words"), g("a whisper's words")]);
 const head = core.find(r => r.sel === ".application > .window-header").set["border-bottom-color"], l = W.colors(head)[0]; check("a window's head has the bronze line", l[0] - l[2] >= 55, hex(l));
 const bronze = core.filter(r => ["--button-background-color", "background", "background-color"].some(p => /btn-primary-bg/.test(r.set[p] ?? ""))).map(r => r.sel); check("of a window's buttons only a submit in the foot, a dialog's first answer or one that Foundry marks as bright is filled with bronze", bronze.length === 1 && /^:is\(button, a\.button\)\.bright, \.application:not\(\.dialog\) \.form-footer button\[type="submit"\], \.dialog \.form-footer button\[autofocus\]$/.test(bronze[0]), bronze);
-const box = boxFaults(W); check("a tick box on a window's panel: an empty one is seen at 3 to 1, a ticked one is bronze, a disabled one fainter than an empty one; Classic keeps its own", !box.length, box);
+const box = boxFaults(W); check("a tick box on a window's panel: an empty one is seen at 3 to 1, a ticked one is bronze, a disabled one fainter than an empty one", !box.length, box);
 needsEyes("what V14 draws with these colors: live-tests/recipes-i.mjs reads it, and asks one question");
 done();

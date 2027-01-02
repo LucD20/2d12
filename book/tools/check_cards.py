@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Checks the wording of the cards against book/making/wording.md.
+"""Checks the wording of the cards against book/making/wording.md and frame.md.
 
   python3 book/tools/check_cards.py                 every card of book/cards/stage0/ and the Basic Actions
   python3 book/tools/check_cards.py Smite "Fire Bolt"   only these
@@ -7,7 +7,7 @@
 
 WRONG breaks a written rule. LOOK may be right: a person decides. It never changes a file, and it
 can't judge meaning: a clean card still needs a reader.
-The exit code is 1 when a card is WRONG. The numbers in brackets are the rules of wording.md.
+The exit code is 1 when a card is WRONG. The numbers in brackets are the rules of wording.md, and F with a number those of frame.md.
 """
 import glob, json, os, re, sys
 
@@ -28,6 +28,16 @@ def live():
     out = []
     for p in sorted(glob.glob(os.path.join(CARDS, 'stage0', '*.json'))): out += load(p)
     return out + load(os.path.join(CARDS, 'basic-actions.json'))
+
+
+_classes = set()
+def classes():
+    """The classes' names, read from their cards (a class has a Hallmark or an Encounter card; a folk has neither)."""
+    if not _classes:
+        for c in live():
+            m = re.match(r'(\w+) (Hallmark|Encounter|Feature)', c.get('category') or '')
+            if m and c['_file'] not in ('folk.json', 'bestiary.json'): _classes.add(m[1].lower())
+    return _classes
 
 
 def parts(c):
@@ -57,7 +67,6 @@ def check(c, new=False):
     blocks = c.get('blocks') or []
     if cost and cost != 'Passive' and 'Out-of-Combat' not in (c.get('category') or '') and not any(x.get('target') or x.get('area') for x in [c] + blocks):
         look.append('[6] no Target: right only when it changes nothing but the ground')
-    if re.match(r'0 ?(AP|R) · [1-9]\d* Surge', cost) and freq in ('At-will', 'Turn', 'Round'): wrong.append(f'[3] {cost} on {freq}: a card never costs only Surge')
     t = c.get('target') or ''
     if re.search(r'\bup to\b', t, re.I): wrong.append(f'[7] Target "{t}": drop "up to"')
     if re.match(r'\d', t): wrong.append(f'[7] Target "{t}": write the count in words')
@@ -70,6 +79,41 @@ def check(c, new=False):
     if new and len(re.findall(r'[.!?](?= [A-Z])', flavor)): look.append('[24] the Flavor has more than one sentence')
 
     weapon = any('weapon' in (b.get('traits') or []) for b in [c] + blocks) or c.get('category') == 'Weapon Technique'
+
+    # the frame (book/making/frame.md, [F n])
+    for b in blocks or [c]:
+        tr = set((c.get('traits') or []) + (b.get('traits') or []))
+        rolls = [l for l in (c.get('body') or []) + (b.get('body') or [] if b is not c else []) if l.get('label') in ROLL]
+        for l in rolls:
+            m = re.match(r'(Arms|Power|Signature|Body|Mind|Appeal|Instinct)\b', l['text'])
+            if l['label'] == 'Attack' and m and m[1].lower() not in tr and 'split' not in tr: wrong.append(f'[F2] the Attack rolls {m[1]} and the card has no [{m[1]}]')
+            if l['label'] == 'Save' and 'save' not in tr and not any(x['label'] == 'Attack' for x in rolls): wrong.append('[F3] a Save line and no [Save]')
+            if l['label'] == 'Save' and not tr & {'power', 'arms', 'signature', 'body', 'mind', 'appeal', 'instinct'}: wrong.append('[F3] no trait sets the DC of the Save')
+        if 'save' in tr and not any(l['label'] == 'Save' for l in rolls): wrong.append('[F3] [Save] and no Save line')
+        area = c.get('area') or b.get('area')
+        if bool(area) != ('area' in tr): look.append('[F21] ' + ('an Area line and no [Area]' if area else '[Area] and no Area line'))
+    tr = set(c.get('traits') or [])
+    cls = classes()
+    own = (c.get('category') or '').split(' ')[0].lower() in cls   # a class's own spell (Heartfire) keeps the class trait
+    extra = tr & ({'magical', 'handle', 'incanted'} | (set() if own else cls))
+    if 'spell' in tr and extra: look.append('[F18] a spell prints ' + ', '.join(sorted(extra)))
+    if c['_file'] == 'bestiary.json':   # creature.md
+        if re.search(r'\[(W|D|Mod)\]', ' '.join(l.get('text') or '' for _, b in parts(c) for l in b)): wrong.append("[C9] a creature's damage is whole: no [W], [D] or [Mod]")
+        if (c.get('distance') or '').strip() == 'Reach': wrong.append('[C13] write the creature\'s reach: "Reach (1)"')
+    if 'spell' in tr:   # spell.md
+        alltext = ' '.join((l.get('label') or '') + ': ' + (l.get('text') or '') for _, b in parts(c) for l in b)
+        over = json.dumps(c.get('overcast') or '')
+        if re.search(r'\bheighten\b', alltext + over, re.I): wrong.append('[S14] Heighten is listed: every spell has it')
+        if re.search(r'\b(heals?|regains?|restores?) (\[[VR]\] )?\d[^.]*', alltext): look.append('[S17] no spell restores Health')
+        if re.search(r'\bwhile held\b', alltext, re.I): wrong.append('[S10] "while held": write "while woven" or "while sustained"')
+        if str(c.get('distance') or '').count('/') == 2 and 'ranged' not in tr: wrong.append('[S8] three distances and no [Ranged]')
+        if 'sustained' in tr and 'R' in str(c.get('cost') or '').split(' ')[0]: look.append('[S10] a [Sustained] Reaction: ask Lucas')
+        if 'Out-of-Combat' in (c.get('category') or '') and c.get('overcast'): wrong.append('[S24] an Out-of-Combat Spell has no Overcast: print its own "+1 Surge" line')
+    k = re.match(r'(\w+) (Feature|Hallmark|Encounter)', c.get('category') or '')
+    if k and k[1].lower() in cls and cost not in ('', 'Passive') and k[1].lower() not in tr: wrong.append(f'[F22] no [{k[1]}] on a class card')
+    for label, x in texts:
+        for m in re.finditer(r'(?:Boons?|Banes?) \(([A-Z]\w+)\)', x):
+            if m[1] not in ('Field', 'Environment', 'Pressure', 'Support', 'Item', 'EoT', 'EoE'): wrong.append(f'[F27] {label}: no Boon or Bane is named "{m[1]}"')
 
     # each line
     for label, x in texts:
@@ -96,6 +140,11 @@ def check(c, new=False):
         if re.search(r'\b(the (target|creature|enemy|ally)|an enemy|an ally)\b[^.;]*[;,:] it\b|\bit still takes\b', x): look.append(f'[20] {label}: "it" for a creature?')
         m = re.search(r'\bafter the (Strike|Action) (has )?(resolves|resolved)\b', x)
         if m and label in ('Trigger', 'Interrupt'): wrong.append(f'[11] {label}: "{m[0]}": name what happened ("damages you")')
+        if label in ('Trigger', 'Interrupt'):
+            t = (c.get('target') or '').lower()
+            if re.match(r'(one|two|you or one) ', t) and not re.search(r'\bthe targets?\b', x, re.I): look.append(f'[11] {label}: the Target is "{c["target"]}" and the moment never says "the target"')
+            if t.startswith('the triggering') and re.search(r'\bthe target\b', x, re.I): look.append(f'[11] {label}: "the target" with Target "{c["target"]}": write "An enemy ..."')
+            if re.search(r'\bwould (roll|miss|hit)\b', x): wrong.append(f'[11] {label}: no such moment in Chapter 2 ("would roll"): answer the Action\'s use')
 
     # the Tiers
     seen = {}
@@ -129,7 +178,19 @@ def ladder(c):
         if len(ts) == 3 and all(ts): yield ' / '.join(m[1] + ' ' + m[2] for m in ts)
 
 
+def listing(words):
+    """One line a live card: --list [word ...] keeps the cards that say every word (name, traits, text)."""
+    n = 0
+    for c in live():
+        text = ' '.join(f"{h} " + ' '.join(f"{l.get('label') or ''}: {l.get('text') or ''}" for l in b) for h, b in parts(c))
+        if all(w.lower() in (json.dumps(c, ensure_ascii=False)).lower() for w in words):
+            n += 1; print(' | '.join(str(x) for x in (c['name'], c.get('category') or c['_file'], ' '.join(filter(None, [c.get('cost'), c.get('frequency')])), ', '.join(c.get('traits') or []), re.sub(r'\s+', ' ', text).strip()[:230])))
+    print(f'{n} cards')
+    return 0
+
+
 def main(args):
+    if args[:1] == ['--list']: return listing(args[1:])
     everyone = live()
     if '--file' in args:
         i = args.index('--file'); cards = load(args[i + 1]); del args[i:i + 2]
