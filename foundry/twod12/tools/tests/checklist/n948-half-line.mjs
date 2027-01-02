@@ -1,6 +1,6 @@
 // foundry/to-test.md, n948-half-line (v0.0.948): 'No "turned away" line'.
 // Do: Attack an ally of Durgan (level 1) and answer with his Shield of Faith.
-// Expect: The damage is halved and the Reactions report says it. No separate chat line says "takes half of the damage".
+// Expect: The damage is 4 less and the Reactions report says it. No separate chat line says "takes half of the damage".
 // Durgan has Rebuke, not Shield of Faith; Aveline and Durnik have it, against a creature they Judged. On the whole system started (_x-d.mjs): the hit,
 // the Reactions message's own Use, then every message of the chat.
 import { bench, check, note, done, F } from "./_x-d.mjs";
@@ -18,8 +18,8 @@ for (const who of ["Aveline (level 1)", "Durnik Hearthguard (level 1)"]) {
   await T.press((rx ? await T.post(rx) : null)?.querySelector('[data-twod12="rxUse"]') ?? null); const w = await T.until(() => T.win(`Use · ${SF}`), 2500); if (w) await T.roll(w);
   await going; await T.until(() => ally.system.damage.bodyLethal > 0, 3000); await T.pause(300);
   const took = ally.system.damage.bodyLethal, li = await T.post(msg), report = K.text(li.innerHTML), all = []; for (const m of K.messages.slice(n0)) all.push({ self: m === msg, text: await T.card(m) });
-  check(`${who}'s: the damage is halved (rounded up)`, full > 1 && took === Math.ceil(full / 2), { full, took });
-  check(`${who}'s: the Reactions report on the hit's card says it`, new RegExp(`Shield of Faith 1R before the damage, on Sylwen −${full - took} half`).test(report) && report.includes(`Sylwen takes ${took} , not ${full}`), report.slice(-420));
+  check(`${who}'s: the damage is 4 less (v0.1.87; it was half)`, full > 1 && took === Math.max(0, full - 4), { full, took });
+  check(`${who}'s: the Reactions report on the hit's card says it`, new RegExp(`Shield of Faith 1R before the damage, on Sylwen −${full - took}`).test(report) && report.includes(`Sylwen takes ${took} , not ${full}`), report.slice(-420));
   check(`${who}'s: no chat line says "takes half of the damage"`, all.length >= 2 && !all.some(m => /takes half of the damage/i.test(m.text)) && all.filter(m => !m.self).every(m => m.text.startsWith(SF)), all.map(m => m.text.slice(0, 120)));
 }
 done(); process.exit();

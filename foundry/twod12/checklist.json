@@ -5,7 +5,7 @@
    "items": [
     {
      "id": "live-run",
-     "v": "v0.1.87",
+     "v": "v0.1.89",
      "title": "The 10 parts that were red: Foundry's windows, the journal, the Rally Points and the Health bars",
      "steps": [
       {
@@ -34,7 +34,7 @@
      "rev": 2
     }
    ],
-   "setup": "A new, empty world of v0.1.87 or later, as the GM, with nobody else connected and no fight begun. Dice So Nice may be on or off."
+   "setup": "A new, empty world of v0.1.89 or later, as the GM, with nobody else connected and no fight begun. Dice So Nice may be on or off."
   }
  ]
 }

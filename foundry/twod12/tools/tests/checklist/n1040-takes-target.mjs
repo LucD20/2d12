@@ -75,10 +75,10 @@ check("used: the card's one target is Aveline", T(r) === ave.token.uuid && r.cc?
 check("the roll is against her Defense", (r.cc?.rows?.[0]?.dc ?? r.cc?.dc) !== undefined && (r.cc?.rows?.[0]?.dc ?? r.cc?.dc) !== dcDur, { before: dcDur, after: r.cc?.rows?.[0]?.dc ?? r.cc?.dc });
 const dcAve = r.cc?.rows?.[0]?.dc;
 check("the user's targets follow", [...game.user.targets].map(t => t.actor.uuid).join() === ave.uuid);
-check("the card keeps the 3 less, for her alone", JSON.stringify((r.act.heldLess ?? []).map(x => [x.actorUuid, x.n, x.name])) === JSON.stringify([[ave.uuid, 3, "Interpose"]]), r.act.heldLess);
+check("the card keeps the 8 less, for her alone", JSON.stringify((r.act.heldLess ?? []).map(x => [x.actorUuid, x.n, x.name])) === JSON.stringify([[ave.uuid, 8, "Interpose"]]), r.act.heldLess);
 const src = r.card.id;
-await hit(ave, 15, [], { msgId: src }); check("its damage to her: 15 - 2 (Resistance) - 3 = 10", lost(ave) === 10, lost(ave));
-await hit(ave, 15, []); check("another Action's damage: 13, no cut", lost(ave) === 23, lost(ave));
+await hit(ave, 15, [], { msgId: src }); check("its damage to her: 15 - 2 (Resistance) - 8 = 5", lost(ave) === 5, lost(ave));
+await hit(ave, 15, []); check("another Action's damage: 13 more, no cut", lost(ave) === 18, lost(ave));
 await hit(dur, 15, [], { msgId: src }); check("the same Action's damage to another creature isn't lowered", lost(dur) === 15, lost(dur));
 await reset(); await K.own(orc, strike, "action").update({ "system.targets": "Up to two creatures" }); move(ave, 9, 10); r = await orcUses(strike, [dur, ave], ["Interpose"]);
 check("not offered when she is a target too", !r.offered.includes("Interpose"), r.offered);

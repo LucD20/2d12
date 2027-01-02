@@ -1,6 +1,6 @@
 # Wording: how a card is written
 
-For every card in the game. Then run `python3 book/tools/check_cards.py "Card Name"`: it checks what a script can in the rules marked ✓. Every card still needs a reader. For a draft: `--file draft.json`, a file with `{"cards": [...]}` and the fields of `book/cards/README.md` (a spell also has `ranks` and `overcast`). Chapter 1 ("Roll Effects" to "Rules Language") is the full source.
+For every card in the game. Then run `python3 book/tools/check_cards.py "Card Name"`: it checks what a script can in the rules marked ✓. Every card still needs a reader. For a draft: `--file draft.json`, a file with `{"cards": [...]}` and the fields of a live card: copy one of the same kind from `book/cards/stage0/` (a spell also has `ranks` and `overcast`). Chapter 1 ("Roll Effects" to "Rules Language") is the full source.
 
 **The test of every line (in a fight):** could two players read it two ways? Ask whose turn, which creature, before or after the roll, and until when. About a third of all past mistakes were here. Outside a fight, open words are wanted: give an idea and an example.
 
@@ -21,10 +21,10 @@ For every card in the game. Then run `python3 book/tools/check_cards.py "Card Na
 
 1. **The order:** name, Frequency, cost; Flavor; traits; Distance and Area; Target; then the body.
 2. ✓ **Frequency:** At-will, Turn, Round, Encounter, Daily, Encounter Zenith or Daily Zenith. Everything with a cost has one. A card with no cost says `Passive`.
-3. ✓ **0 AP or 0R:** usually Encounter, rarely Round. At-will or Turn only for a very circumstantial card. ✓ **A card never costs only Surge:** it also costs AP or Reaction AP, or is once an encounter.
+3. ✓ **0 AP or 0R:** usually Encounter, rarely Round. At-will or Turn only for a very circumstantial card. A card may cost only Surge (Cleave Through).
 4. **Traits:** the builder sorts them. A spell's Path and School go on the bar, not with the traits. A spell from the grid has no class trait; a class's own card has it.
 5. **Category and level** stay in the file. A Talent's category ("Combat Talent", "Skill Talent") is printed on its card, because other cards name it (decided; the book doesn't print it yet).
-6. ✓ **Target:** every Action has one. "You" when it affects only its user. None when it changes only the ground or squares.
+6. ✓ **Target:** every Action has one. "You" when it affects only its user (a Reaction that answers a creature can name them: Slip Away). None when it changes only the ground or squares.
 7. ✓ **Count targets in words,** and never "up to": "Two creatures" is one or two. Write "You must target two creatures" when it needs both. Distances, areas and values are numerals.
 8. **Distance:** "5 sq.", "Reach", or "Weapon" (the weapon's Range). A creature's card writes "Reach (1)".
 9. ✓ **Line of Effect is always needed,** so don't say it. Write only the exception: "(no Line of Effect needed)".
@@ -32,7 +32,7 @@ For every card in the game. Then run `python3 book/tools/check_cards.py "Card Na
 ## The body
 
 10. ✓ **Write lines in the order they happen:** Requirement; Interrupt or Trigger; Setup; an Effect before the roll; the Attack or Save; the Tiers; Critical; then what happens after. A Special about the roll goes above the roll. A line that reads the Tiers goes below them.
-11. ✓ **Reactions.** When you choose who it is for, give a Target ("One ally") and write the moment about "the target". When the moment chooses, write "An enemy ..." and "Target: The triggering creature". The moment names what happened ("damages you"), never "after the Strike resolves". Interrupt or Trigger: Chapter 2, "Reactions".
+11. ✓ **Reactions.** When you choose who it is for, give a Target ("One ally") and write the moment about "the target". When the moment chooses, write "An enemy ..." and "Target: The triggering creature". When it is for you: "Target: You", and the moment says "you". The moment names what happened ("damages you"), never "after the Strike resolves". Interrupt or Trigger: Chapter 2, "Reactions".
 12. ✓ **"On a Tier 2 or 3, ...":** with the "a". Without those words, an Effect happens whatever the roll.
 13. ✓ **A Tier that does nothing says "No effect.",** on a player's card and a creature's. Never "0.", and never a missing line.
 14. ✓ **Damage:** the pool, the dice, the subtype: `[V] 1d8! Fi`. Weapon damage takes the weapon's subtype: `[V] 1[W] + [Mod]`. Then ";" and the rest: `[V] 1d8! Bl; Prone.` A creature's damage is whole: `[V] 5 + 1d6 Sl`. A card with no Attack and no Save has no [Mod]: name the Modifier ("8 + your Arms Modifier"). Dice shapes: `book/dice-guide.md`.
@@ -54,6 +54,7 @@ For every card in the game. Then run `python3 book/tools/check_cards.py "Card Na
 27. **"Can" is a choice;** a plain verb is not.
 28. **Say how often a repeatable bonus works:** "once a round", and "once per creature" where it fits.
 29. **Use the book's word.** If a card needs a word with no rule, the rule is written first. Not written yet: Charmed, Control, Confusion, Poison.
+    **The ground has its own notation** (Chapter 3): `[HT: Entering, Turn]` harms who enters or ends a turn there; `[OT: Obscured]` or `[OT: Hidden]` blocks Sight; `[Wall: Low, 5 or 1 AP]` or `[Wall: Full 1, 5 or 2 AP]` is a wall and what breaks it; "Difficult Terrain" is written out. Say how long it lasts, and "in an unoccupied square" for a wall.
 30. **Don't explain a rule the book has.** Link it: `[[Slid]]` (*the link is a habit, not a decision*).
 31. **An Action inside a Feature or a Talent is its own card,** unless it is tied to that Feature or adds something more (Judge, Living Stone). A Talent that gives one Action is that Action, with the same exception.
 

@@ -41,7 +41,7 @@ const issues = s => R.itemIssueList({ ...base, ...s }, { host: "action" }).filte
 check("an Interrupt at the damage may have it; a Trigger, another moment or a wrong number is said", !issues({ heldLess: 5 }).length && issues({ heldLess: 5, reactionKind: "trigger" }).length === 1 && issues({ heldLess: 5, trigger: { moment: "actionUse" } }).length === 1 && issues({ heldLess: -2 }).length === 1);
 const html = RX.reactionHtml({ ...base, heldLess: 5 }), none = RX.reactionHtml({ ...base, heldLess: 0 });
 check("the sheet has its line, and none at 0", /the damage is 5 less/.test(html) && !/less \(minimum/.test(none));
-check("added, set and removed", JSON.stringify([RX.reactionEdit(base, { fr: "addpart", part: "heldLess" }, {}), RX.reactionEdit(base, { fr: "set", f: "heldLess", v: "8" }, {}), RX.reactionEdit(base, { fr: "rmpart", part: "heldLess" }, {})]) === '[{"system.heldLess":3},{"system.heldLess":8},{"system.heldLess":0}]');
+check("added, set and removed", JSON.stringify([RX.reactionEdit(base, { fr: "addpart", part: "heldLess" }, {}), RX.reactionEdit(base, { fr: "set", f: "heldLess", v: "8" }, {}), RX.reactionEdit(base, { fr: "rmpart", part: "heldLess" }, {})]) === '[{"system.heldLess":"3"},{"system.heldLess":"8"},{"system.heldLess":""}]');
 const B = (l, m = 0) => ({ B: { l, n: 0 }, M: { l: m, n: 0 } }), low = (a, l, f) => { const off = MO.lowerHeld(a, l, f).map(x => x.v); return [a.B.l, a.M.l, ...off].join(); };
 check("two add up; never below 0; the pool chosen goes first", low(B(20), [{ n: 5 }, { n: 8 }]) === "7,0,5,8" && low(B(3), [{ n: 5 }]) === "0,0,3" && low(B(4, 4), [{ n: 5 }], "M") === "3,0,5");
 
@@ -58,7 +58,7 @@ await reset(); r = await hit([dur], 3, ["Stone Aegis"]); check("3 damage: 0", lo
 await reset(); r = await hit([dur], 15, ["Stone Aegis"], { strike: false }); check("no [Strike]: not offered", !r.offered.includes("Stone Aegis") && lost(dur) === 15, r.offered);
 await reset(); await ave.setFlag("twod12", "quarry", { uuid: orc.token.uuid, name: orc.name, kind: "judge" });
 r = await hit([dur], 15, ["Stone Aegis", "Shield of Faith"]);
-check("with Shield of Faith: the half first (8), then 5 less: 3", r.offered.includes("Shield of Faith") && lost(dur) === 3, { offered: r.offered, dur: lost(dur) });
+check("with Shield of Faith: 4 and 5 less: 6", r.offered.includes("Shield of Faith") && lost(dur) === 6, { offered: r.offered, dur: lost(dur) });
 await reset(); r = await hit([dur, ave], 15, ["Stone Aegis"]);
 check("two creatures hit: its user picks one, and sees 15 become 10 (Aveline: her Resistance Slash 2)", r.opts.some(o => o.held === 15 && o.after === 10) && [lost(dur), lost(ave)].sort((x, y) => x - y).join() === "10,13", { opts: r.opts, dur: lost(dur), ave: lost(ave) });
 
@@ -81,12 +81,16 @@ r = await hit([dur], 10, []);
 check("passed: the Guard takes 6, 4 land and Durgan is Down", lost(dur) === pool + 2 && !dur.system.guard, { dur: lost(dur), pool, guard: dur.system.guard });
 check("Interpose's swap is a button", /@Swap\[\]\{swap squares\}/.test(K.rawItem("Interpose", "actions").system.versions[0].effects));
 
+const cutOf = (heldLess, powerMod) => MO.heldLessOf({ system: { heldLess }, actor: { type: "character", system: { powerMod } } });
+check("v0.1.87: a formula reads its user's Power (Shield of Faith): 2, 4, 6; a number as before; unset 0", cutOf("2 + @self.pow", 0) === 2 && cutOf("2 + @self.pow", 2) === 4 && cutOf("2 + @self.pow", 4) === 6 && cutOf("5", 4) === 5 && cutOf("", 4) === 0, [0, 2, 4].map(n => cutOf("2 + @self.pow", n)));
+check("in words, and a formula that can't be read is said", /2 \+ .*Power Modifier.* less/.test(R.heldLessW({ heldLess: "2 + @self.pow" })) && !issues({ heldLess: "2 + @self.pow" }).length && issues({ heldLess: "2 + @self.nope" }).length === 1, [R.heldLessW({ heldLess: "2 + @self.pow" }), issues({ heldLess: "2 + @self.nope" })]);
+
 console.log("--- 4. Hearthward");
 await reset(); for (const a of [dur, ave]) { await E.applyEffects([K.item("Hearthward (Boon)", "effects").uuid], [a.uuid], E.originInfo(ave.uuid)); await ST.refreshKnown(a); }
 check("each creature in it has Hearth's Warmth", [dur, ave].every(a => K.own(a, "Hearth's Warmth", "action")));
-r = await hit([dur], 15, ["Hearth's Warmth"]); check("15 is 12", r.offered.includes("Hearth's Warmth") && lost(dur) === 12, { offered: r.offered, dur: lost(dur) });
-r = await hit([dur], 15, ["Hearth's Warmth"]); check("once: the second hit is whole", lost(dur) === 27, { offered: r.offered, dur: lost(dur) });
-r = await hit([ave], 15, ["Hearth's Warmth"]); check("each has its own (Aveline: 15 - 2 - 3)", lost(ave) === 10, lost(ave));
+r = await hit([dur], 15, ["Hearth's Warmth"]); check("15 is 10", r.offered.includes("Hearth's Warmth") && lost(dur) === 10, { offered: r.offered, dur: lost(dur) });
+r = await hit([dur], 15, ["Hearth's Warmth"]); check("once: the second hit is whole", lost(dur) === 25, { offered: r.offered, dur: lost(dur) });
+r = await hit([ave], 15, ["Hearth's Warmth"]); check("each has its own (Aveline: 15 - 2 - 5)", lost(ave) === 8, lost(ave));
 for (const a of [dur, ave]) { for (const e of [...a.effects]) if (/Hearthward/.test(e.name)) await e.delete(); await ST.refreshKnown(a); }
 check("out of it, the card is gone", !K.own(dur, "Hearth's Warmth", "action"));
 done();

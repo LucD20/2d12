@@ -222,9 +222,9 @@ export const PARTY1_CARDS = [
     target: "One creature",
     body: [
       { label: "Attack", text: "Arms vs. Armor Defense" },
-      { label: "Tier 1", text: "[V] [Mod]." },
-      { label: "Tier 2", text: "[V] 1[W] + 1[D] + [Mod]." },
-      { label: "Tier 3", text: "[V] 1[W] + 3[D] + [Mod]." }
+      { label: "Tier 1", text: "[V] 4 + [Mod]." },
+      { label: "Tier 2", text: "[V] 1[W] + 1[D] + 4 + [Mod]." },
+      { label: "Tier 3", text: "[V] 1[W] + 1[D] + 12 + [Mod]." }
     ],
     foundry: { img: "icons/svg/axe.svg", folder: "Weaponmaster (Playtest)", automation: "gold", automationNote: "the Attack and each Tier's damage." }
   },
@@ -530,9 +530,9 @@ export const PARTY1_CARDS = [
     body: [
       { label: "Passive", text: "While your **Earth Gate** is active, you are on solid ground, and you wear no Heavy armor: **+1 Armor Defense** and **+1 Steadiness**." },
       { label: "Interrupt", text: "A [Strike] Action would damage you (while your Earth Gate is active)." },
-      { label: "Effect", text: "Gain **Guard 4**, and your square becomes Difficult Terrain (EoE)." }
+      { label: "Effect", text: "Gain **Guard 7**, and your square becomes Difficult Terrain (EoE)." }
     ],
-    foundry: { img: "icons/svg/mountain.svg", folder: "Kineticist (Playtest)", rules: [{ ruleType: "limits", blocksActions: true, when: ["action:name:living-stone", { not: "self:effect:living-stone-earth-gate" }] }], trigger: { moment: "damage", when: ["source:trait:strike", "source:direct", "target:is:self", "self:effect:living-stone-earth-gate"] }, reactsTo: "self", version: { after: "@Guard[4|self:yes]", sub: [["your square becomes Difficult Terrain (EoE)", "your square becomes @Template[emanation|distance:0|at:self|one:yes|difficult:yes|expire:eoe|quick:yes]{Difficult Terrain} (EoE)"]] }, automation: "gold", automationNote: "the passive is the Effect Living Stone (Earth Gate), from Channel Elements: its +1 AD and +1 Steadiness turn on and off by themselves with solid ground (flying, swimming, climbing, a Zone that isn't solid ground) and Heavy armor; standing on a creature by hand. The Interrupt is offered by itself in the Reactions message when a [Strike] would damage you while your Earth Gate is active (the damage waits); Use: 4 Guard before it lands; v0.0.864: the button on its Effect makes your square Difficult Terrain until the end of the encounter." }
+    foundry: { img: "icons/svg/mountain.svg", folder: "Kineticist (Playtest)", rules: [{ ruleType: "limits", blocksActions: true, when: ["action:name:living-stone", { not: "self:effect:living-stone-earth-gate" }] }], trigger: { moment: "damage", when: ["source:trait:strike", "source:direct", "target:is:self", "self:effect:living-stone-earth-gate"] }, reactsTo: "self", version: { after: "@Guard[7|self:yes]", sub: [["your square becomes Difficult Terrain (EoE)", "your square becomes @Template[emanation|distance:0|at:self|one:yes|difficult:yes|expire:eoe|quick:yes]{Difficult Terrain} (EoE)"]] }, automation: "gold", automationNote: "the passive is the Effect Living Stone (Earth Gate), from Channel Elements: its +1 AD and +1 Steadiness turn on and off by themselves with solid ground (flying, swimming, climbing, a Zone that isn't solid ground) and Heavy armor; standing on a creature by hand. The Interrupt is offered by itself in the Reactions message when a [Strike] would damage you while your Earth Gate is active (the damage waits); Use: 4 Guard before it lands; v0.0.864: the button on its Effect makes your square Difficult Terrain until the end of the encounter." }
   },
   {
     name: "Heat Haze",

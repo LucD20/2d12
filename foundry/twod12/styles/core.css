@@ -5,7 +5,7 @@
    - Colors, fonts, corners and shadows only: never a size, a place or a border's width (one exception: the vertical tabs' side padding, section 6). Foundry's layout stays Foundry's.
    - Every value is a --ui-* token, so dark, light and both looks come from tokens.css. Classic's paint: look-classic.css section 37.
    - It is the FIRST stylesheet of system.json: a system's sheets all beat Foundry's own (cascade layers), and ours beat this one.
-   - In here no selector may name <html>: each one starts below the scope's root, so it would reach nothing (v0.1.87). Use :scope.
+   - In here no selector may name <html>: each one starts below the scope's root, so it would reach nothing (v0.1.89). Use :scope.
    - The scope ends at the edge of every 2d12 window, card and bar: nothing here reaches inside them.
    - Off: the world setting "Style Foundry's interface" (theme.mjs applyCoreUi takes the class twod12-core from <html>).
    - A name Foundry renames leaves that part plain. game.twod12.coreUi() lists the names this Foundry doesn't have.
@@ -70,7 +70,7 @@ input, select, textarea, code-mirror, label.icon {
 }
 input, select, textarea { border-radius: var(--ui-radius-sm); }
 input:is([type="checkbox"], [type="radio"]) { --checkbox-checked-color: var(--ui-gold); --checkbox-background-color: var(--ui-panel-2); --checkbox-disabled-color: var(--ui-faint); }
-/* V14 draws a box as a letter of its icon font. One that isn't ticked: the outline (400), in a color that shows on the panel (3 to 1), in both looks and schemes (v0.1.87) */
+/* V14 draws a box as a letter of its icon font. One that isn't ticked: the outline (400), in a color that shows on the panel (3 to 1), in both looks and schemes (v0.1.89) */
 input:is([type="checkbox"], [type="radio"]):not(:checked, :disabled)::before { color: var(--ui-mute); font-weight: 400; }
 input[type="range"], range-picker { accent-color: var(--ui-rule-gold); --range-thumb-background-color: var(--ui-rule-gold); --range-thumb-border-color: var(--ui-gold); }
 file-picker, color-picker { background-color: var(--ui-panel-2); }
@@ -110,7 +110,7 @@ table thead { border-color: var(--ui-hairline); }
 .application > .window-header .window-icon { color: var(--ui-gold); }
 .application > .window-header .header-control { color: var(--ui-mute); }
 .application > .window-header .header-control:hover { color: var(--ui-ink); }
-/* the journal paints its window by itself, blue-black, and its head has no line: the list of pages is one shade under the page (v0.1.87). Classic's leather: section 37 */
+/* the journal paints its window by itself, blue-black, and its head has no line: the list of pages is one shade under the page (v0.1.89). Classic's leather: section 37 */
 .application.journal-sheet { background-color: var(--ui-bg); }
 .application.journal-sheet > .window-header { box-shadow: inset 0 -1px 0 var(--ui-rule-gold); }
 .journal-sheet .journal-sidebar { box-shadow: inset -1px 0 0 var(--ui-hairline); }

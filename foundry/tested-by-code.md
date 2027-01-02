@@ -62,11 +62,11 @@ Expect: The Combat Talent slot lists the Combat Talents, the Skill Talent slot t
 Do: Open each level 2 PC's sheet, then use Footwork Lure (Tobin) and Reach Spell (Kaela).
 Expect: The new Action is on the sheet. Each use posts its card and costs 1 AP.
 
-### n1052-one-next-roll · v0.1.55 · Boons on one next roll, and Mirror Flicker's Banes
+### n1052-one-next-roll · v0.1.55, v0.1.87 · Boons on one next roll, and Mirror Flicker
 Do: Use Feint, Boss Punch and Needling Word on an orc, then attack another creature, then the orc.
 Expect: 1 or 2 Boons by Tier, on the attack against the orc only, spent by it. Two Feints: the higher counts. Unused, they end with the turn.
 Do: Have an orc Strike an ally near a creature with Mirror Flicker, with and without its stretch.
-Expect: On a Tier 1 the Strike has 2 Banes (Pressure) by themselves; on a Tier 2, 1 Bane (Pressure), 2 with the stretch, and nothing is left after it. Eclipse's and Mirror Flicker's on one Action add up.
+Expect: On a Tier 1 or 2 the Strike is Doomed by itself; on a Tier 3, 1 Bane (Pressure), 2 with the stretch, and nothing is left after it. Eclipse's Banes and Mirror Flicker's on one Action add up.
 
 ### n1051-pull · v0.1.55 · Moving a creature that others hold
 Do: Have a creature grabbed by two allies and two enemies. Drag them with one ally, and fail the roll; next turn, pass it.
@@ -137,7 +137,7 @@ Expect: Ragde's Escalation goes up by 1. The free opening gives nothing.
 ### n1040-takes-target · v0.1.34 · A Reaction that takes the target's place, and four more settings
 Setup: A fight with an **Orc Warrior**, **Durgan (level 1)**, **Aveline (level 1)**, who has **Interpose**, and **Kaela (level 1)**, who has **Stone Aegis** and **Death's Reprieve** (Actions compendium).
 Do: Have the orc use a Strike on Durgan, and use Interpose in the Reactions window.
-Expect: The orc's card names Aveline, against her Defense. Its damage to her is 3 less; another Action's isn't.
+Expect: The orc's card names Aveline, against her Defense. Its damage to her is 8 less; another Action's isn't.
 Do: Target Durgan and Aveline with one Action.
 Expect: Interpose isn't offered.
 Do: Hit Durgan with a Strike and use Stone Aegis, then again with its Overcast.
@@ -148,13 +148,13 @@ Expect: Durgan stays up, Winded 1. Hit for 15 instead, they go Down, with no Win
 ### n1039-damage-cut · v0.1.32 · A Reaction that lowers the damage
 Setup: A fight with an **Orc Warrior**, **Durgan (level 1)**, **Aveline (level 1)** and **Kaela (level 1)**, who has **Stone Aegis** and **Death's Reprieve** (Actions compendium).
 Do: Hit Durgan with the orc's Strike for 15, and use Stone Aegis in the Reactions window.
-Expect: Durgan takes 10, and the report says 5 were taken off. With Guard 6, 4 land. With Shield of Faith too, the half comes first.
+Expect: Durgan takes 10, and the report says 5 were taken off. With Guard 6, 4 land. With Shield of Faith too, both are taken off.
 Do: Hit Durgan and Aveline with one Strike, and use Stone Aegis.
 Expect: The window asks which of them, with what each would take after it.
 Do: Bring Durgan to 5 from Down, hit them for 10, and use Death's Reprieve.
 Expect: It is offered only now. 2 land, and Durgan stays up. With Guard 6 and 2 from Down, the same hit leaves Guard 4.
 Do: Drop **Hearthward (Boon)** on Durgan and hit them twice, using Hearth's Warmth.
-Expect: The first hit is 3 less; the second is whole.
+Expect: The first hit is 5 less; the second is whole.
 
 ### n1038-level2-cards · v0.1.31 · Level 2's spells, Talents and Features on a creature
 Setup: A fight with **Kaela (level 1)**, **Durnik Hearthguard (level 1)** (Plate) and an **Orc Warrior**. The Effects are in the Effects compendium.
@@ -236,7 +236,7 @@ Expect: The window rolls against the Acolyte's lowest Defense and names it.
 
 ### n948-half-line · v0.0.948 · No "turned away" line
 Do: Have an **Orc Warrior** that **Aveline (level 1)** has Judged hit her ally, and answer with her Shield of Faith.
-Expect: The damage is halved and the Reactions report says it. No separate chat line says "takes half of the damage".
+Expect: The damage is 4 less and the Reactions report says it, with no separate chat line.
 
 ### fx10-own-fire · v0.1.3 · Kaela's own Fire doesn't hurt her
 Do: When **Kaela (level 1)** stands in her own Blood Bloom.

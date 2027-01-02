@@ -20,7 +20,7 @@
 | 15 | "Yes, unless as 14." | The Talent is the Action, with the same exception |
 | 16 | "Print, because some classes will have limited picks like 'combat talent' or 'skill talent'" | The category is printed on a Talent's card |
 | 17 | "those plus skills" | Melee, Ranged, Defense, Tactics, Magic, Domain and Skill |
-| 18 | "Ok" | A card never costs only Surge: also AP, or once an encounter |
+| 18 | "Ok", then "Let's bring back the rule, I think it's fine" | A card may cost only Surge; Cleave Through stays |
 | 19, 21, 22, 23 | "Ok", "Yes" | As recommended |
 | 20 | "why keep saying that held is enchantment? This isn't true, remove this from everywhere." | Removed. Slipstream stays Alteration |
 | 24 | "Depends on each spell." | No rule for distances outside a fight |

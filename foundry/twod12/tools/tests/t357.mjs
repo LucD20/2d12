@@ -55,7 +55,7 @@ const sb = byName("Sworn Blade", "feature"), sd = byName("Steady Draw", "feature
 const dr = byName("Drifting", "feature"), co = byName("Cornered", "feature"), sa = byName("Shifting Aim", "feature"), kw = byName("Kindled Wrath", "feature"), tk = byName("Thrill of the Kill", "feature");
 console.log("effectiveAp Test Card 103 (Judge 1 AP -> 0):", HK.effectiveAp(mkActor([rv]), { name: "Judge", system: { markKind: "judge" }, getFlag: () => "" }, { ap: 1 }),
   "| Test Card 67 (Leaning 1 AP -> 0):", HK.effectiveAp(mkActor([ll]), { system: {}, getFlag: () => "leaning" }, { ap: 1 }));
-console.log("basicLineRules Sworn Blade + Steady Draw:", HK.actionLineRules(mkActor([sb, sd]), { system: {}, flags: { twod12: { basic: "basicWeaponAttack" } } }).map(x => `${x.item.name}:${HK.lineState(x.rule)}:${HK.spendDeCount(x.rule)}`).join(", "));
+console.log("basicLineRules Sworn Blade + Steady Draw:", HK.actionLineRules(mkActor([sb, sd]), { system: {}, flags: { twod12: { basic: "basicWeaponAttack" } } }).map(x => `${x.item.name}:${HK.lineState(x.rule)}:${HK.spendDice(x.rule, mkActor([]))}`).join(", "));
 // v0.0.763 (Lucas: "Build it so a card line works on any Action"): a card line whose `when` names Smite is on Smite's card, not the Basic Attack's
 const sbSmite = { ...sb, system: { ...sb.system, rules: (sb.system.rules ?? []).map(r => ({ ...r, when: ["action:name:smite"] })) } };
 const onCard = it => HK.actionLineRules(mkActor([sbSmite]), it).length;

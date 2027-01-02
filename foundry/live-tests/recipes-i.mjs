@@ -103,7 +103,7 @@ async function journal(t) {
 }
 /** The page's text: what holds the paragraph written above, whatever Foundry calls it. */
 const pageIn = (t, el) => t.$$("p", el).find(e => /Two rows of broken pews/.test(e.textContent) && t.visible(e))?.parentElement ?? null;
-/** The window's other half, the list of its pages (v0.1.87: it was still Foundry's blue-black), and a page's name in it, read. */
+/** The window's other half, the list of its pages (v0.1.89: it was still Foundry's blue-black), and a page's name in it, read. */
 const pagesIn = (t, el) => { const side = part(t, "journal's list of pages (.journal-sidebar)", ".journal-sidebar", el), name = t.need(t.$$("*", side).find(e => t.visible(e) && own(e) && /The nave/.test(e.textContent)), "the page's name in the journal's list"); reads(t, "a page's name in the list", name); return side; };
 const JOURNAL = [["a paragraph", "p"], ["a heading", "h2"], ["a list", "li"], ["a table's head", "th"], ["a table's row", "td"]];
 const readPage = (t, at, el) => { for (const [what, q] of JOURNAL) { const e = part(t, `journal page: ${what}`, q, pageIn(t, el)), c = t.contrast(e, MAP); reads(t, `${at}the journal, ${what}`, e); t.check(`${at}the journal, ${what}: no picture behind it`, !c.picture, t.css(e, "backgroundImage")); } };

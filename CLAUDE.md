@@ -31,7 +31,7 @@ Read first, in this order: **HANDOFF.md** (state), **MASTER-PLAN.md** (the order
 ## Commands
 
 - Book: `cd book && python3 build_rules.py` (goal: `unresolved refs: 0`; it also runs checks: names, pronouns, headings). Needs Python `markdown`. Edit only `book/rules-src/*.md`, never the built HTML.
-- Tests: `cd foundry/twod12 && node tools/tests/run.mjs --strict` (Node 18+; 739 tests, all must pass; `--update tNN` only for a change I meant). Test numbers have gaps: check before creating one.
+- Tests: `cd foundry/twod12 && node tools/tests/run.mjs --strict` (Node 18+; 740 tests, all must pass; `--update tNN` only for a change I meant). Test numbers have gaps: check before creating one.
 - Path alarm: `node tools/check-paths.mjs` (t754 runs it, and GitHub on every push): it finds a moved or misspelled path that would otherwise break without an error, in the manifest, the code, the rule files, imports and links. Red means a wrong path: fix the path.
 - Lint: `npx eslint@8 --no-eslintrc -c tools/eslint.json --ext .mjs module`.
 - Compendiums (first thing in a fresh clone): in `foundry/`, `npm install @foundryvtt/foundryvtt-cli`, then `node twod12/tools/build-packs.mjs`. **Never commit or ship node_modules or package files.**

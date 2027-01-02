@@ -5,7 +5,7 @@ it never sets one of our own tokens: yes
 our token names are none of Foundry's: yes
 first of the sheets, a plain entry (Foundry puts it in the system layer): true
 waits for its class: html.twod12-core | stops at our windows, cards and bars: true | nothing outside the scope: true
-no selector in the scope names <html>, which would reach nothing (v0.1.87): yes
+no selector in the scope names <html>, which would reach nothing (v0.1.89): yes
 Classic paints Foundry's parts too: true | never one of our framed cards: yes
 --- 2. The switch
 on: twod12-type twod12-core | off: twod12-type

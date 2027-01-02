@@ -165,15 +165,15 @@
     },
     {
      "label": "Tier 1",
-     "text": "[V] 2 + 1d6! Fi."
+     "text": "[V] 4 + 1d6! Fi."
     },
     {
      "label": "Tier 2",
-     "text": "[V] 1d6! Fi."
+     "text": "[V] 2 + 1d6! Fi."
     },
     {
      "label": "Tier 3",
-     "text": "[V] 2 Fi."
+     "text": "[V] 3 Fi."
     },
     {
      "label": "Effect",
@@ -865,7 +865,7 @@
    "body": [
     {
      "label": "Effect",
-     "text": "When cast and at the start of each of the target's turns while sustained, if they are on solid ground, they gain Guard 3. While sustained and on solid ground, they also have +2 Steadiness and gain 1 Boon on Body Saves."
+     "text": "When cast and at the start of each of the target's turns while sustained, if they are on solid ground, they gain Guard 5. While sustained and on solid ground, they also have +2 Steadiness and gain 1 Boon on Body Saves."
     }
    ],
    "overcast": {
@@ -883,7 +883,7 @@
     "img": "icons/svg/oak.svg",
     "folder": "Spells",
     "automation": "gold",
-    "automationNote": "on the target: while on solid ground, +2 Steadiness, 1 Boon on Body Saves, and Guard 3 when cast and at the start of each of their turns; 1 AP on each of your turns sustains it. Its Overcast (not at Affinity 1); by hand: its own stretch.",
+    "automationNote": "on the target: while on solid ground, +2 Steadiness, 1 Boon on Body Saves, and Guard 5 when cast and at the start of each of their turns; 1 AP on each of your turns sustains it. Its Overcast (not at Affinity 1); by hand: its own stretch.",
     "version": {
      "fx": {
       "all": [
@@ -1159,15 +1159,15 @@
     },
     {
      "label": "Tier 1",
-     "text": "[V] 5 + 1d6! Un; Winded 1 (1 round)."
+     "text": "[V] 10 + 1d6! Un; Winded 1 (1 round)."
     },
     {
      "label": "Tier 2",
-     "text": "[V] 3 + 1d4! Un; Winded 1 (EoT)."
+     "text": "[V] 8 + 1d4! Un; Winded 1 (EoT)."
     },
     {
      "label": "Tier 3",
-     "text": "[V] 3 Un."
+     "text": "[V] 5 Un."
     }
    ],
    "overreach": {
@@ -1220,15 +1220,15 @@
     },
     {
      "label": "Tier 1",
-     "text": "[R] 3d4! Ps; Daunted of you (1 round)."
+     "text": "[R] 3d6! Ps; Daunted of you (1 round)."
     },
     {
      "label": "Tier 2",
-     "text": "[R] 2d4! Ps; Daunted of you (EoT)."
+     "text": "[R] 2d6! Ps; Daunted of you (EoT)."
     },
     {
      "label": "Tier 3",
-     "text": "[R] 1d4! Ps."
+     "text": "[R] 1d6! Ps."
     }
    ],
    "overreach": {
@@ -1507,15 +1507,15 @@
     },
     {
      "label": "Tier 1",
-     "text": "The target must Evade 1 into an unoccupied square of your choice that they can enter (not Hazardous Terrain or a Deadly Hazard). If there is none, if they can't Evade, or if no target of the Strike is still within its Distance and Line of Effect, the Strike is disrupted; otherwise the Strike takes 2 Banes (Pressure)."
+     "text": "The target must Evade 1 into an unoccupied square of your choice that they can enter (not Hazardous Terrain or a Deadly Hazard). If there is none, if they can't Evade, or if no target of the Strike is still within its Distance and Line of Effect, the Strike is disrupted; otherwise the Strike is Doomed."
     },
     {
      "label": "Tier 2",
-     "text": "The Strike takes 1 Bane (Pressure)."
+     "text": "The Strike is Doomed."
     },
     {
      "label": "Tier 3",
-     "text": "No effect."
+     "text": "The Strike takes 1 Bane (Pressure)."
     }
    ],
    "overcast": {
@@ -1525,8 +1525,8 @@
     "stretches": [
      {
       "surge": 1,
-      "text": "on a Tier 2, the Strike takes 2 Banes (Pressure) instead of 1.",
-      "tiers": [2],
+      "text": "on a Tier 3, the Strike takes 2 Banes (Pressure) instead of 1.",
+      "tiers": [3],
       "gives": "@Effect[{{fx:Thrown Off (Banes)}}|who:targets|value:2]{2 Banes (Pressure)}"
      }
     ]
@@ -1535,10 +1535,11 @@
     "img": "icons/svg/mystery-man.svg",
     "folder": "Spells",
     "automation": "silver",
-    "automationNote": "offered by itself when an enemy uses a [Strike] Action against you or an ally (held); its 1 Surge and the Mind Save; on a Tier 2, the Strike's Bane (2 with its Overcast; not at Affinity 1); on a Tier 1, its 2 Banes. By hand: the Tier 1's Evade, or its disruption.",
+    "automationNote": "offered by itself when an enemy uses a [Strike] Action against you or an ally (held); its 1 Surge and the Mind Save; on a Tier 2, the Strike is Doomed; on a Tier 3, its Bane (2 with its Overcast; not at Affinity 1); on a Tier 1, Doomed. By hand: the Tier 1's Evade, or its disruption.",
     "version": {
-     "x1": "The target must @Move[evade|distance:1] into an unoccupied square of your choice that they can enter (not Hazardous Terrain or a Deadly Hazard). If there is none, if they can't Evade, or if no target of the Strike is still within its Distance and Line of Effect, the Strike is disrupted; otherwise the Strike takes @Effect[{{fx:Thrown Off (Banes)}}|who:targets|value:2]{2 Banes (Pressure)}.",
-     "x2": "The Strike takes @Effect[{{fx:Thrown Off (Banes)}}|who:targets|value:1]{1 Bane (Pressure)}."
+     "x1": "The target must @Move[evade|distance:1] into an unoccupied square of your choice that they can enter (not Hazardous Terrain or a Deadly Hazard). If there is none, if they can't Evade, or if no target of the Strike is still within its Distance and Line of Effect, the Strike is disrupted; otherwise the Strike is @Effect[{{fx:Thrown Off (Doomed)}}|who:targets]{Doomed}.",
+     "x2": "The Strike is @Effect[{{fx:Thrown Off (Doomed)}}|who:targets]{Doomed}.",
+        "x3": "The Strike takes @Effect[{{fx:Thrown Off (Banes)}}|who:targets|value:1]{1 Bane (Pressure)}."
     },
     "trigger": {
      "moment": "actionUse",

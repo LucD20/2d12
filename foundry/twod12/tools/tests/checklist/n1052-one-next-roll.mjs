@@ -55,11 +55,12 @@ const flicker = async (tier, stretch = false) => {
   return { offered: !!rx && !rx.end, got, win, fx: names(orc), text: since().map(m => K.text(m.content ?? "")).join(" || "), cc: cc.length };
 };
 const bane = r => /[−-](\d) Thrown Off \(Banes\) \(Pressure\)/.exec(r.text)?.[1] ?? "0";
-const m1 = await flicker(1), m2 = await flicker(2), m3 = await flicker(3), s2 = await flicker(2, true);
-check("offered on the orc's Strike at an ally, and its Save rolled", [m2, m3, s2].every(x => x.offered) && m2.got === 2 && m3.got === 3 && s2.got === 2, [m2.offered, m2.got, m3.got, s2.got, sName]);
-check("Tier 1: 2 Banes on that Strike by themselves, and none left after it", m1.got === 1 && bane(m1) === "2" && !/Thrown Off/.test(m1.fx), [m1.got, bane(m1), m1.fx, m1.text.slice(0, 500)]);
-check("Tier 2: 1 Bane on that Strike's roll; its stretch: 2; Tier 3: none", bane(m2) === "1" && bane(s2) === "2" && bane(m3) === "0", [m2, m3, s2].map(x => [bane(x), x.win.slice(0, 700), x.text.slice(0, 500)]));
-check("gone once the Strike is over", !/Thrown/.test(m2.fx + s2.fx), [m2.fx, s2.fx]);
+const doomed = r => /Boons and Banes Doomed Doomed \(3d12/.test(r.text);   // v0.1.87: Tiers 1 and 2 make the Strike Doomed, Tier 3 gives the Bane
+const m1 = await flicker(1), m2 = await flicker(2), m3 = await flicker(3), s3 = await flicker(3, true);
+check("offered on the orc's Strike at an ally, and its Save rolled", [m2, m3, s3].every(x => x.offered) && m2.got === 2 && m3.got === 3 && s3.got === 3, [m2.offered, m2.got, m3.got, s3.got, sName]);
+check("Tier 1: that Strike is Doomed by itself, with no Bane, and nothing left after it", m1.got === 1 && doomed(m1) && bane(m1) === "0" && !/Thrown Off/.test(m1.fx), [m1.got, bane(m1), m1.fx, m1.text.slice(0, 900)]);
+check("Tier 2: Doomed; Tier 3: 1 Bane and not Doomed; its stretch: 2", doomed(m2) && bane(m2) === "0" && !doomed(m3) && bane(m3) === "1" && bane(s3) === "2", [m2, m3, s3].map(x => [bane(x), doomed(x), x.win.slice(0, 700), x.text.slice(0, 700)]));
+check("gone once the Strike is over", !/Thrown/.test(m2.fx + m3.fx + s3.fx), [m2.fx, m3.fx, s3.fx]);
 
 console.log("--- 5. Two Reactions on one Action");
 await fresh(); const TO = K.item("Thrown Off (Banes)", "effects"), put = (n, by) => E.applyEffects([TO.uuid], [orc.uuid], { ...E.originInfo(by.uuid), cause: { actionName: n, tier: 1, answers: orc.uuid } }, { value: 1 });

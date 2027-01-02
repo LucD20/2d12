@@ -19,7 +19,7 @@ const styles = JSON.parse(src("system.json")).styles;
 console.log("first of the sheets, a plain entry (Foundry puts it in the system layer):", styles[0] === "styles/core.css");
 const scope = css.match(/@scope \((.*?)\) to \((.*)\) \{/);
 console.log("waits for its class:", scope?.[1], "| stops at our windows, cards and bars:", [".twod12,", ".twod12-actor", '[id^="twod12-"]'].every(k => scope?.[2].includes(k)), "| nothing outside the scope:", !css.slice(0, css.indexOf("@scope")).trim());
-const inside = css.slice(css.indexOf(" {", css.indexOf("@scope")) + 2, css.search(/\n}\s*\n\s*html\.twod12-core #players/)); console.log("no selector in the scope names <html>, which would reach nothing (v0.1.87):", none([...inside.matchAll(/([^{}]+)\{/g)].map(m => m[1].trim()).filter(s => /(^|[\s,>+~])(html|:root)\b/.test(s.replace(/\([^()]*\)/g, "")))));
+const inside = css.slice(css.indexOf(" {", css.indexOf("@scope")) + 2, css.search(/\n}\s*\n\s*html\.twod12-core #players/)); console.log("no selector in the scope names <html>, which would reach nothing (v0.1.89):", none([...inside.matchAll(/([^{}]+)\{/g)].map(m => m[1].trim()).filter(s => /(^|[\s,>+~])(html|:root)\b/.test(s.replace(/\([^()]*\)/g, "")))));
 const paint = [...classic.matchAll(/([^{}]+)\{/g)].flatMap(m => m[1].split(/,(?![^(]*\))/)).map(s => s.trim()).filter(s => s.includes("twod12-core"));
 console.log("Classic paints Foundry's parts too:", paint.length > 0, "| never one of our framed cards:", none(paint.filter(s => /\.tw-framed/.test(s) && !/:not\([^)]*\.tw-framed/.test(s))));
 

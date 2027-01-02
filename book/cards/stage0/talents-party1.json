@@ -52,15 +52,15 @@
      },
      {
       "label": "Tier 1",
-      "text": "[V] [Mod]."
+      "text": "[V] 4 + [Mod]."
      },
      {
       "label": "Tier 2",
-      "text": "[V] 1[W] + 1[D] + [Mod]."
+      "text": "[V] 1[W] + 1[D] + 4 + [Mod]."
      },
      {
       "label": "Tier 3",
-      "text": "[V] 1[W] + 3[D] + [Mod]."
+      "text": "[V] 1[W] + 1[D] + 12 + [Mod]."
      }
     ]
    },

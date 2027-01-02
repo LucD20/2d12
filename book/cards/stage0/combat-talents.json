@@ -36,15 +36,15 @@
     },
     {
      "label": "Tier 1",
-     "text": "[V] 1d4!."
+     "text": "[V] 1d4! + [Mod]."
     },
     {
      "label": "Tier 2",
-     "text": "[V] 1[W] + 1[D] + [Mod]."
+     "text": "[V] 2[W] + 1[D] + [Mod]."
     },
     {
      "label": "Tier 3",
-     "text": "[V] 1[W] + 2[D] + [Mod]; Pushed 2."
+     "text": "[V] 2[W] + 2[D] + [Mod]; Pushed 2."
     },
     {
      "label": "Critical",
@@ -81,14 +81,14 @@
     },
     {
      "label": "Effect",
-     "text": "You can Advance 1 (it ignores Difficult Terrain and triggers no Reactions). Then, if the target is adjacent, you swap squares with them; if you can't swap, you stay where you are. The Action targets you instead of them, whatever its Distance and Line of Effect, and its damage to you is reduced by 3 (minimum 0)."
+     "text": "You can Advance 1 (it ignores Difficult Terrain and triggers no Reactions). Then, if the target is adjacent, you swap squares with them; if you can't swap, you stay where you are. The Action targets you instead of them, whatever its Distance and Line of Effect, and its damage to you is reduced by 8 (minimum 0)."
     }
    ],
    "foundry": {
     "img": "icons/svg/shield.svg",
     "folder": "Talents (playtest)",
     "automation": "gold",
-    "automationNote": "offered by itself when an enemy uses an Action with no Area against an ally within 2 squares, and not you (the Action waits); its 1 Surge; the Action then targets you, its roll is against your Defense, and its damage to you is 3 less. The Advance 1 and swap squares are buttons.",
+    "automationNote": "offered by itself when an enemy uses an Action with no Area against an ally within 2 squares, and not you (the Action waits); its 1 Surge; the Action then targets you, its roll is against your Defense, and its damage to you is 8 less. The Advance 1 and swap squares are buttons.",
     "trigger": {
      "moment": "actionUse",
      "when": [
@@ -101,7 +101,7 @@
     },
     "reactsTo": "target",
     "takesTarget": true,
-    "heldLess": 3
+    "heldLess": 8
    }
   },
   {
@@ -557,14 +557,14 @@
    "body": [
     {
      "label": "Effect",
-     "text": "For 1 round, you and your allies in the Area gain 1 Boon (Support) on Saves. Once per creature while it lasts, when you or an ally would take damage from an enemy or a hazard while in the Area, you can reduce that damage by 3 (minimum 0)."
+     "text": "For 1 round, you and your allies in the Area gain 1 Boon (Support) on Saves. Once per creature while it lasts, when you or an ally would take damage from an enemy or a hazard while in the Area, you can reduce that damage by 5 (minimum 0)."
     }
    ],
    "foundry": {
     "img": "icons/svg/fire-shield.svg",
     "folder": "Talents (playtest)",
     "automation": "gold",
-    "automationNote": "its 1 Surge and the 1 Emanation Zone (1 round): you and your allies in it gain 1 Boon (Support) on Saves, and Hearth's Warmth (0R, once each): offered when damage from an enemy or a hazard would land on them, 3 less.",
+    "automationNote": "its 1 Surge and the 1 Emanation Zone (1 round): you and your allies in it gain 1 Boon (Support) on Saves, and Hearth's Warmth (0R, once each): offered when damage from an enemy or a hazard would land on them, 5 less.",
     "areaCfg": {
      "targets": "allies",
      "keep": true,

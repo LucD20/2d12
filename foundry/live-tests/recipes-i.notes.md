@@ -4,7 +4,7 @@
 
 ## On the bench
 
-`node smoke.mjs --only recipes-i.mjs`: 22 PASS since v0.1.87. With v0.1.86's style sheets it gives the reds of Lucas's run of 2027-01-01 with the same numbers (an empty tick box 1.09, 1.23; a slider's thumb; the journal's window): the bench now has what that report said of V14.368.
+`node smoke.mjs --only recipes-i.mjs`: 22 PASS since v0.1.89. With v0.1.86's style sheets it gives the reds of Lucas's run of 2027-01-01 with the same numbers (an empty tick box 1.09, 1.23; a slider's thumb; the journal's window): the bench now has what that report said of V14.368.
 
 **The rest says little about Foundry:** the bench has no page of Foundry's, so `_bench-i.mjs` draws a stand-in (its ids and classes are those of core.css, look-classic.css section 37 and coreui.mjs, after `gallery/looks/core.mjs`) under `gallery/looks/core-foundry.css`. It shows that the recipes read what they say, and that a wrong color turns them red. Each name this Foundry doesn't have ends as BROKE with its name and its selector.
 

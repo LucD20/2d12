@@ -6,6 +6,13 @@ Current version: **v0.1.86**. Tests: `node tools/tests/run.mjs` (739 tests; test
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
+## THE 16 REPRICED CARDS (v0.1.87, 2027-01-02; the log: `book/rules-backlog.md`)
+
+- [x] **(v0.1.87; t813)** A card kept in both `book/cards/` and `tools/party1-playtest.mjs` must say the same Tier lines: Vicious Swing had kept its old numbers in Foundry with every test green.
+- [x] **(v0.1.87; n1039, n948)** **Shield of Faith's Power Modifier** (Lucas, 2027-01-02: "yes, make that change"): `heldLess` may hold a formula, `"2 + @self.pow"`, read by `numberOf`.
+- [x] **(v0.1.87; t312, n939)** **Steady Draw's 3 more:** `spendForDice` is any damage formula, read by `diceOf`; `spendDeCount` is gone.
+- [ ] **Heckle with no known target:** its Doomed may not hold then (`target:is:aim` is unknown, `facts.mjs:532`; the comment at `inline.mjs:928` says otherwise). Found by reading, not tried.
+
 ## DRAINING FOLLOWS THE BOOK (Lucas, 2027-01-01; the log: `book/rules-backlog.md`, "MAKING CARDS")
 
 - [ ] **Draining:** the first Surge spent on a spell in each encounter costs 1 more (Chapter 15). `module/config.mjs armorDrawbacks` still takes 1 from the starting Surge (`surge-start`). Heavy's extra on each turn's first spell stays. Audit first whether `changesAction` `surgeCost` can say "once an encounter" (the Effects gate).
@@ -20,8 +27,8 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [ ] A Zone placed right after "Auras and Zones" goes off asks nobody already inside (`zone.mjs offersIn`).
 - [ ] On a slow server the first sign in window can open before the question about the sheets (`firstsignin.mjs`, `refresh.mjs`).
 - [ ] The first sign in window's "2 changed" scrolls out of view when Movement is in view.
-- [x] **(v0.1.87: `styles/core.css` sections 4 and 6, `look-classic.css` section 37; core-ui-modern, t804)** **What Lucas's run of 2027-01-01 showed** (50 of 60 parts passed): the journal's window and its list of pages were still Foundry's blue-black (Lucas: "essa parte aqui ainda esta old foundry"), its head had no bronze line in Modern; an empty tick box didn't show: in Modern v0.1.86's rule named `<html>` inside `@scope`, where it reaches nothing, and Classic had none; a slider's thumb, the file and color pickers and a table's head had Foundry's own colors.
-- [x] **(v0.1.87: `live-tests/recipes-h.mjs`)** Two reds are taken for the test's own (the next run says): `grit-bars#4` read the orc's sheet before it was drawn again, `grit-heal#1` measured the empty room over and under a number.
+- [x] **(v0.1.89: `styles/core.css` sections 4 and 6, `look-classic.css` section 37; core-ui-modern, t804)** **What Lucas's run of 2027-01-01 showed** (50 of 60 parts passed): the journal's window and its list of pages were still Foundry's blue-black (Lucas: "essa parte aqui ainda esta old foundry"), its head had no bronze line in Modern; an empty tick box didn't show: in Modern v0.1.86's rule named `<html>` inside `@scope`, where it reaches nothing, and Classic had none; a slider's thumb, the file and color pickers and a table's head had Foundry's own colors.
+- [x] **(v0.1.89: `live-tests/recipes-h.mjs`)** Two reds are taken for the test's own (the next run says): `grit-bars#4` read the orc's sheet before it was drawn again, `grit-heal#1` measured the empty room over and under a number.
 - [ ] On a very busy computer `n1052`'s Mirror Flicker check is red now and then (1 in 24, twelve at once): the Bane lands after the Strike is rolled. Look whether Begin, pressed that fast in Foundry, would do the same (`moment.mjs`).
 - [ ] A disc that lies on a creature of a lower floor goes under the floor between them (`tokenhalo.mjs haloUnder`; rare).
 - [ ] A PC marked Dead at 0 still says Dying in the HUD and on the sheet (`sheetmodel.mjs downState`).

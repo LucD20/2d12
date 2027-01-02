@@ -59,7 +59,7 @@ function chainRow(s) {
 /** v0.0.952 (Lucas): a spell's Overcast: the School's stretches it may buy, then its own, each with its Surge, its words, the Tiers it adds to and what it gives them. */
 function overcastRow(s) {
   const ov = s.overcast ?? {}, list = ov.stretches ?? [];
-  const cut = (x, i) => (s.heldLess > 0 ? `${step(`@ov.${i}.heldLess`, x.heldLess ?? 0, 0, 40)} <span class="fr-m">less damage instead of ${s.heldLess} (0: no change)</span> ` : "");   // v0.1.34
+  const cut = (x, i) => (R.hasCut(s) ? `${step(`@ov.${i}.heldLess`, x.heldLess ?? 0, 0, 40)} <span class="fr-m">less damage instead of ${esc(s.heldLess)} (0: no change)</span> ` : "");   // v0.1.34
   const one = (x, i) => `<div class="as-ov">${step(`@ov.${i}.surge`, x.surge ?? 1, 1, 5)} <span class="fr-m">Surge</span> ${field(`@ov.${i}.text`, x.text, "What it does", "wide")} ${cut(x, i)}
       <span class="fr-m">adds to</span> <span class="as-on">${[1, 2, 3].map(n => { const on = (x.tiers ?? []).includes(n); return `<button type="button" class="as-onb t${n}${on ? " on" : ""}" data-as="tog" data-f="@ov.${i}.tier.${n}" aria-pressed="${on}">Tier ${n}</button>`; }).join("")}</span>
       ${field(`@ov.${i}.gives`, x.gives, "@Condition[...]{...} it gives there", "wide")} <button type="button" data-as="ovdel" data-i="${i}">× Remove</button></div>`;
