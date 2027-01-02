@@ -21,7 +21,7 @@ const useAt = async (th, name, at, tier) => {
   return { lines, on: lines.filter(l => l.state === "on").map(l => l.amount), msg, boons: (msg?.flags.twod12.cc.rows[0].sources ?? []).filter(s => s.name === FT).reduce((n, s) => n + s.boons, 0) };
 };
 // v0.0.971: no button: the roll itself gives the Effect
-const CHIP = /@Effect\[([^\]]*)\]\{1 Boon\}/, LINE = /Follow-Through: on Tier 2 or 3, 1 Boon and 1 \+ \[E\] more damage/;
+const CHIP = /@Effect\[([^\]]*)\]\{1 Boon\}/, LINE = /Follow-Through: on a Tier 2 or 3, 1 Boon and 1 \+ \[E\] more damage/;
 const damage = async msg => { const i = await A.damageInput(msg); return Object.values(i.parts).flat().filter(p => p.name === FT).map(p => p.t).join(); };
 
 for (const t of [2, 3]) {

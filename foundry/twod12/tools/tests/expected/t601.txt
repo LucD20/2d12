@@ -11,4 +11,4 @@ the Fire Gate's button is three words: true
 --- the chat and the start of the encounter
 a settled Save card keeps its Effect lines with a button: true
 the start list waits for the Mode picked: true true
-the discs sort above their own token: true
+a disc that lies on another token is one layer under the tokens (checklist/grit-disc-order.mjs runs it): true

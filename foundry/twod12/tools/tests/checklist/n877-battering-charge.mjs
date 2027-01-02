@@ -2,7 +2,7 @@
 // Do: When Thaugrim (level 1) Charges an enemy 2 squares away.  Expect: The picker accepts 2 squares. His Charge moves no farther than his Speed (no +2).
 // Do: Charge an enemy behind an ally, with the ally's space on the line.  Expect: The picker accepts the line through the ally (1 extra square).
 // Do: Use the Basic Attack from the Charge card on a Bloodied enemy.
-// Expect: Its card shows, with buttons, "On Tier 2 or 3, the target is Pushed 1" and "On Tier 3, the target is Prone".
+// Expect: Its card shows, with buttons, "On a Tier 2 or 3, the target is Pushed 1" and "On a Tier 3, the target is Prone".
 // Do: Use Basic Attack once from the HUD.  Expect: Its card shows neither line.
 // Charge is used through its real roll window; the picker is chargepick.mjs's, its button pressed; the Basic Attack is the HUD's own button (hud.mjs).
 import { mapTable, pageOf, check, needsEyes, done, until, pause, aim } from "./_x-c.mjs";
@@ -45,8 +45,8 @@ check("the Charge is made: he stands beside the orc and its Basic Attack waits o
 const hud = await K.openHud(thaugrim), wait = hud.querySelector('.h3-p-sit [data-hud="chargeuse"]');
 const via = await K.answering(() => wait.click(), 3), card = via.msgs.find(m => m.getFlag("twod12", "action")), html = pageOf(card?.content ?? "");
 const text = K.text(card?.content).replace(/\s+/g, " "), chips = html.querySelectorAll("[data-twod12-inline]").map(x => `${x.dataset.twod12Inline}: ${x.textContent.trim()}`);
-check('its card says "On Tier 2 or 3, the target is Pushed 1", with its button', bled && /On Tier 2 or 3, the target is Pushed 1/.test(text) && chips.includes("Move: Pushed 1"), [text.slice(0, 500), chips]);
-check('and "On Tier 3, the target is Prone", with its button', /On Tier 3, the target is Prone/.test(text) && chips.includes("Condition: Prone"), [text.slice(0, 900), chips]);
+check('its card says "On a Tier 2 or 3, the target is Pushed 1", with its button', bled && /On a Tier 2 or 3, the target is Pushed 1/.test(text) && chips.includes("Move: Pushed 1"), [text.slice(0, 500), chips]);
+check('and "On a Tier 3, the target is Prone", with its button', /On a Tier 3, the target is Prone/.test(text) && chips.includes("Condition: Prone"), [text.slice(0, 900), chips]);
 
 // ---- the Basic Attack of the HUD
 await K.co(thaugrim).update({ "flags.twod12.ap": 4 }); aim(thaugrim, orc);

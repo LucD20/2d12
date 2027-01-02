@@ -23,7 +23,7 @@ console.log("1 round from M1's turn: M3 ends round 1", durationStep(rnd, end("M3
 console.log("another creature now alone at that initiative does not end it (v0.0.613, B7: by its combatant):", durationStep({ duration: { until: "endOfTurn" }, slotInit: 12 }, { id: "P", initiative: 12, shared: false, lastOfSlot: true }, { round: 1, turn: 3 }, { combatantId: "X" }));
 
 console.log("--- the rest");
-const T = src("module/twod12.mjs");
+const T = src("module/twod12.mjs") + src("module/down.mjs");
 console.log("an NPC Down on more Nonlethal falls Unconscious; equal, the GM picks:", T.includes('else if (s.nonlethal > s.lethal) want = "unconscious";') && T.includes('options: [{ k: "dead", l: "It dies" }, { k: "unconscious", l: "It falls Unconscious" }]'));
 const C = await import(ROOTURL + "tools/tests/_made-up.mjs");
 const avenge = [...C.docs, ...C.actors.flatMap(a => a.items ?? []), ...C.MADE_UP_MORE].find(x => x.name === "Test Card 04");   // the Bestiary's rebuild (2026-11-25): the old Orc Warrior's cards left the packs; MADE_UP_MORE keeps them for this machinery

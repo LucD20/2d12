@@ -18,13 +18,13 @@ There are twelve skills. Each names **two Attributes**, the two ways of doing it
 | **Intimidation** | Appeal or Body | presence, a cold look (Appeal); force, a show of strength (Body) |
 | **Performance** | Appeal or Body | music, acting, a story told to a crowd (Appeal); dance, acrobatics, a show of skill (Body) |
 | **Perception** | Mind or Instinct | search a place with method (Mind); notice what is there (Instinct). People are Insight |
-| **Arcana** | Mind or Instinct | study magic, its Paths and Schools, enchanted things, the esoteric (Mind); feel it (Instinct) |
+| **Spellcraft** | Mind or Instinct | study magic of every kind: Paths and Schools, spirits, enchanted things, the esoteric (Mind); feel it (Instinct) |
 | **Religion** | Mind or Appeal | doctrine, the gods, the rites of the dead (Mind); preaching, leading a rite (Appeal) |
 | **Persuasion** | Mind or Appeal | argue, bargain (Mind); charm, calm, and lie (Appeal) |
 | **Insight** | Instinct or Appeal | read a person or a beast (Instinct); draw them out, calm an animal (Appeal) |
 | **Stealth** | Instinct or Appeal | sneak, hide, pick a pocket (Instinct); blend into a crowd, a disguise (Appeal) |
 
-**Recalling something** is a Mind Check of the skill whose field it is, even when Mind isn't one of its two Attributes: a beast is Survival, a poison Medicine, a spirit Arcana, a god Religion.
+**Recalling something** is a Mind Check of the skill whose field it is, even when Mind isn't one of its two Attributes: a beast is Survival, a poison Medicine, a spirit Spellcraft, a god Religion.
 
 ### Knowledge
 
@@ -128,6 +128,16 @@ When an ally's Check to sway someone (Persuasion, Performance or Insight, for ex
 - **Tier 1:** The anger is yours now, and worse than it would have been.
 - **Tier 2:** The anger is yours instead of your ally's.
 - **Tier 3:** As Tier 2, and they back down from your ally for the rest of the scene.
+
+### Sour Milk
+
+**Spellcraft** · *The milk sours, the dog won't settle, and they know whose door to knock on.*
+
+When someone wrongs you or an ally, you may put a small curse on them with a Spellcraft Check. You must see them or hold something of theirs. The DC is higher when the wrong was slight, or when they know how to turn a curse aside. You can try once for each wrong.
+
+- **Tier 1:** The bad luck comes home with you: something small of yours goes wrong, and the GM picks when.
+- **Tier 2:** Small misfortunes follow them until they make it right: milk sours, dogs bark at them, a bootlace snaps on the stairs. It never wounds anyone. They know they are cursed, and by whom.
+- **Tier 3:** As Tier 2, and people around them notice and keep their distance.
 
 ### Strong Back
 

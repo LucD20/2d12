@@ -25,6 +25,10 @@
      "text": "Arms vs. Armor Defense"
     },
     {
+     "label": "Tier 1",
+     "text": "No effect."
+    },
+    {
      "label": "Tier 2",
      "text": "[V] 1 + 1d10! Sl."
     },
@@ -71,6 +75,10 @@
      "text": "Arms vs. Armor Defense"
     },
     {
+     "label": "Tier 1",
+     "text": "No effect."
+    },
+    {
      "label": "Tier 2",
      "text": "[V] 3 + 1d6! Pi."
     },
@@ -87,7 +95,8 @@
     "img": "icons/svg/thrust.svg",
     "npcWeapon": "Spear",
     "automation": "gold",
-    "automationNote": "a Basic attack (the exploding die, its Critical row's 1d10!; it shares the At-will count with the axe); Lingering 1d10 Pi (Bo/In) when a Tier 3 lands. The Setup's draw is text: an NPC's items are flavor."
+    "automationNote": "a Basic attack (the exploding die, its Critical row's 1d10!; it shares the At-will count with the axe); Lingering 1d10 Pi (Bo/In) when a Tier 3 lands. It takes no off-hand Banes (Either Hand). The Setup's draw is text: an NPC's items are flavor.",
+    "noOffhandBane": true
    }
   },
   {
@@ -115,6 +124,10 @@
     {
      "label": "Attack",
      "text": "Arms vs. Armor Defense"
+    },
+    {
+     "label": "Tier 1",
+     "text": "No effect."
     },
     {
      "label": "Tier 2",
@@ -220,6 +233,26 @@
    }
   },
   {
+   "name": "Either Hand",
+   "category": "Feature",
+   "npc": "Orc Warrior",
+   "book": false,
+   "ruler": false,
+   "flavor": "The axe never leaves the right hand, so the left learned to throw.",
+   "cost": "Passive",
+   "body": [
+    {
+     "label": "Passive",
+     "text": "The orc's [Strike] Actions with a thrown weapon don't take the off hand's Banes."
+    }
+   ],
+   "foundry": {
+    "img": "icons/svg/thrust.svg",
+    "automation": "gold",
+    "automationNote": "the Barbed Javelin's own switch (no off-hand Banes); another thrown weapon added to the orc needs the same switch on its Action."
+   }
+  },
+  {
    "name": "Shiv",
    "category": "Basic attack",
    "npc": "Goblin Sneak",
@@ -240,6 +273,10 @@
     {
      "label": "Attack",
      "text": "Arms vs. Armor Defense"
+    },
+    {
+     "label": "Tier 1",
+     "text": "No effect."
     },
     {
      "label": "Tier 2",
@@ -282,6 +319,10 @@
     {
      "label": "Attack",
      "text": "Power vs. Ward Defense"
+    },
+    {
+     "label": "Tier 1",
+     "text": "No effect."
     },
     {
      "label": "Tier 2",
@@ -327,6 +368,10 @@
     {
      "label": "Attack",
      "text": "Arms vs. Armor Defense"
+    },
+    {
+     "label": "Tier 1",
+     "text": "No effect."
     },
     {
      "label": "Tier 2",
@@ -483,6 +528,10 @@
      "text": "Power vs. Ward Defense"
     },
     {
+     "label": "Tier 1",
+     "text": "No effect."
+    },
+    {
      "label": "Tier 2",
      "text": "[R] 1d10 Ps."
     },
@@ -524,6 +573,10 @@
     {
      "label": "Attack",
      "text": "Power vs. Ward Defense"
+    },
+    {
+     "label": "Tier 1",
+     "text": "No effect."
     },
     {
      "label": "Tier 2",
@@ -620,6 +673,10 @@
      "text": "Arms vs. Armor Defense"
     },
     {
+     "label": "Tier 1",
+     "text": "No effect."
+    },
+    {
      "label": "Tier 2",
      "text": "[V] 2 + 1d8! Bl."
     },
@@ -666,6 +723,10 @@
      "text": "Power vs. Ward Defense"
     },
     {
+     "label": "Tier 1",
+     "text": "No effect."
+    },
+    {
      "label": "Tier 2",
      "text": "[R] 1 + 1d10! Ps."
     },
@@ -707,6 +768,10 @@
      "text": "Arms vs. Armor Defense"
     },
     {
+     "label": "Tier 1",
+     "text": "No effect."
+    },
+    {
      "label": "Tier 2",
      "text": "[V] 8 + 1d6 Bl."
     },
@@ -746,6 +811,10 @@
     {
      "label": "Attack",
      "text": "Arms vs. Armor Defense"
+    },
+    {
+     "label": "Tier 1",
+     "text": "No effect."
     },
     {
      "label": "Tier 2",
@@ -807,6 +876,7 @@
    ],
    "foundry": {
     "img": "icons/svg/ice-aura.svg",
+    "npcWeapon": "Mace",
     "areaCfg": {
      "targets": "all",
      "keep": true
@@ -1073,6 +1143,10 @@
      "text": "Arms vs. Armor Defense"
     },
     {
+     "label": "Tier 1",
+     "text": "No effect."
+    },
+    {
      "label": "Tier 2",
      "text": "[V] 1 + 1d8 Sl."
     },
@@ -1112,6 +1186,10 @@
     {
      "label": "Attack",
      "text": "Arms vs. Armor Defense"
+    },
+    {
+     "label": "Tier 1",
+     "text": "No effect."
     },
     {
      "label": "Tier 2",
@@ -1292,6 +1370,10 @@
      "text": "Arms vs. Armor Defense"
     },
     {
+     "label": "Tier 1",
+     "text": "No effect."
+    },
+    {
      "label": "Tier 2",
      "text": "[V] 1d10! Bl."
     },
@@ -1332,6 +1414,10 @@
     {
      "label": "Attack",
      "text": "Power vs. Ward Defense"
+    },
+    {
+     "label": "Tier 1",
+     "text": "No effect."
     },
     {
      "label": "Tier 2",
@@ -1513,6 +1599,10 @@
      "text": "Arms vs. Armor Defense"
     },
     {
+     "label": "Tier 1",
+     "text": "No effect."
+    },
+    {
      "label": "Tier 2",
      "text": "[V] 2 + 1d6! Pi."
     },
@@ -1552,6 +1642,10 @@
     {
      "label": "Attack",
      "text": "Arms vs. Armor Defense"
+    },
+    {
+     "label": "Tier 1",
+     "text": "No effect."
     },
     {
      "label": "Tier 2",
@@ -1597,6 +1691,10 @@
     {
      "label": "Attack",
      "text": "Arms vs. Instinct DC"
+    },
+    {
+     "label": "Tier 1",
+     "text": "No effect."
     },
     {
      "label": "Tier 2",
@@ -1689,6 +1787,10 @@
      "text": "Arms vs. Armor Defense"
     },
     {
+     "label": "Tier 1",
+     "text": "No effect."
+    },
+    {
      "label": "Tier 2",
      "text": "[V] 1d6! + 1d4! Fi."
     },
@@ -1729,6 +1831,10 @@
     {
      "label": "Attack",
      "text": "Arms vs. Armor Defense"
+    },
+    {
+     "label": "Tier 1",
+     "text": "No effect."
     },
     {
      "label": "Tier 2",
@@ -1778,6 +1884,10 @@
     {
      "label": "Attack",
      "text": "Power vs. Ward Defense"
+    },
+    {
+     "label": "Tier 1",
+     "text": "No effect."
     },
     {
      "label": "Tier 2",
@@ -1913,6 +2023,10 @@
      "text": "Arms vs. Armor Defense"
     },
     {
+     "label": "Tier 1",
+     "text": "No effect."
+    },
+    {
      "label": "Tier 2",
      "text": "[V] 2 + 1d6 Pi."
     },
@@ -1956,6 +2070,10 @@
     {
      "label": "Attack",
      "text": "Power vs. Ward Defense"
+    },
+    {
+     "label": "Tier 1",
+     "text": "No effect."
     },
     {
      "label": "Tier 2",
@@ -2009,6 +2127,10 @@
     {
      "label": "Attack",
      "text": "Arms vs. Armor Defense"
+    },
+    {
+     "label": "Tier 1",
+     "text": "No effect."
     },
     {
      "label": "Tier 2",

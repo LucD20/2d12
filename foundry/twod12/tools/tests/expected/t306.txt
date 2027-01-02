@@ -5,6 +5,7 @@ Bloodied (0V): hpLeft: 20 frame: bloodied overlay: Bloodied
 Strained (0R): hpLeft: 10 frame: strained overlay: Strained
 Down (Dying): hpLeft: 0 overlay: Dying
 Unconscious NL 50%+: Unconscious overlay: Unconscious
+An NPC at 0 never says Dying or Shattered: Dead (dead) | Dead (dead) | Unconscious (unconscious) | Dead or Unconscious (unconscious) | Unconscious (unconscious) | but what the GM set by hand: Dying (dying)
 Dead: true frame: dead overlay: Dead guardW: 0
 --- Count-down Sheet & HUD bars
 sheet remaining (10 max): {"lethal":100,"nonlethal":0,"left":10} {"lethal":50,"nonlethal":20,"left":5} {"lethal":0,"nonlethal":0,"left":0} {"lethal":0,"nonlethal":0,"left":-20}

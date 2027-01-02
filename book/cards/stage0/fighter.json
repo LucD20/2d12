@@ -11,7 +11,7 @@
    "body": [
     {
      "label": "Passive",
-     "text": "Once per turn, after you get a Tier 2 or 3 on **Feint**, **Grab**, **Shove**, **Trip**, or a **Weapon Technique**, your next [Weapon, Strike] Action this turn against that same target gains **1 Boon** and deals **1 + [E]** more damage on Tier 2 or 3 (same pool and subtype as the weapon; on a multi-target Action, only to that target). If your next [Weapon, Strike] Action doesn't target that creature, Follow-Through is lost. Basic Attacks that a Weapon Technique gives you don't trigger Follow-Through."
+     "text": "Once per turn, after you get a Tier 2 or 3 on **Feint**, **Grab**, **Shove**, **Trip**, or a **Weapon Technique**, your next [Weapon, Strike] Action this turn against that same target gains **1 Boon** and deals **1 + [E]** more damage on a Tier 2 or 3 (same pool and subtype as the weapon; on a multi-target Action, only to that target). If your next [Weapon, Strike] Action doesn't target that creature, Follow-Through is lost. Basic Attacks that a Weapon Technique gives you don't trigger Follow-Through."
     }
    ]
   },
@@ -52,7 +52,7 @@
    "body": [
     {
      "label": "Passive",
-     "text": "Your Charge requires only **2 squares** and **Speed 2** (instead of 3 for both) and can pass through Difficult Terrain (including allies' and Bloodied enemies' spaces; you still can't enter the space of an enemy that isn't Bloodied, or end in another creature's space). On Tier 2 or 3 of its Basic Attack, the target is **Pushed 1** (and **Prone** on Tier 3 if they are Bloodied)."
+     "text": "Your Charge requires only **2 squares** and **Speed 2** (instead of 3 for both) and can pass through Difficult Terrain (including allies' and Bloodied enemies' spaces; you still can't enter the space of an enemy that isn't Bloodied, or end in another creature's space). On a Tier 2 or 3 of its Basic Attack, the target is **Pushed 1** (and **Prone** on a Tier 3 if they are Bloodied)."
     }
    ]
   },
@@ -91,7 +91,7 @@
    "body": [
     {
      "label": "Passive",
-     "text": "When you use [[Steel Yourself]], you also gain 3 Guard (4 Guard on its 2 AP Version)."
+     "text": "When you use [[Steel Yourself]], you also gain Guard 3 (Guard 4 on its 2 AP Version)."
     }
    ]
   },

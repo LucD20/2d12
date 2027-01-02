@@ -2,9 +2,30 @@
 
 Not found here? The finished sections (no open item, before 2026-12-06) were moved word for word to `archive/backlogs/foundry-backlog-to-2026-12-09.md` on 2026-12-09: grep in `archive/backlogs/`.
 
-Current version: **v0.1.80**. Tests: `node tools/tests/run.mjs` (739 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog); to v0.0.999, `archive/backlogs/changelog-to-v0.0.999.md`.
+Current version: **v0.1.86**. Tests: `node tools/tests/run.mjs` (739 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog); to v0.0.999, `archive/backlogs/changelog-to-v0.0.999.md`.
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
+
+## DRAINING FOLLOWS THE BOOK (Lucas, 2027-01-01; the log: `book/rules-backlog.md`, "MAKING CARDS")
+
+- [ ] **Draining:** the first Surge spent on a spell in each encounter costs 1 more (Chapter 15). `module/config.mjs armorDrawbacks` still takes 1 from the starting Surge (`surge-start`). Heavy's extra on each turn's first spell stays. Audit first whether `changesAction` `surgeCost` can say "once an encounter" (the Effects gate).
+
+## THE NINE TESTS OF V0.1.52 TO V0.1.76, AUTOMATED (2026-12-31, `pack-live-run-3`; each bug: `test-reset/bugs-G.md`, `bugs-H.md`, `bugs-I.md`)
+
+- [x] **(v0.1.86: `healthboxes.mjs npcDownWord`; npc-down-word)** A Dead NPC said Dying or Shattered in the HUD.
+- [x] **(v0.1.86: `down.mjs checkDead`, `autolevel.mjs`; npc-down-word)** "Bloodied, Strained and Down" switched on again left an NPC at 0 without Dead.
+- [x] **(v0.1.86: `hud.mjs`; first-sign-in)** The Reaction chime sounded with Foundry's Interface volume at 0.
+- [x] **(v0.1.86: `tokenhalo.mjs`; grit-disc-order, t601)** A condition disc covered the creature beside it, by the order the two were put on the map.
+- [x] **(v0.1.86: `styles/core.css` section 4; core-ui-modern)** An empty tick box in Foundry's windows was almost the panel's color in Modern.
+- [ ] A Zone placed right after "Auras and Zones" goes off asks nobody already inside (`zone.mjs offersIn`).
+- [ ] On a slow server the first sign in window can open before the question about the sheets (`firstsignin.mjs`, `refresh.mjs`).
+- [ ] The first sign in window's "2 changed" scrolls out of view when Movement is in view.
+- [ ] **Watch the live report** (`core-ui-modern#3`, `core-ui-classic#1.2`): how V14 draws an empty tick box isn't known here. The new color could draw a filled square in Modern; Classic's box may have no edge.
+- [ ] A disc that lies on a creature of a lower floor goes under the floor between them (`tokenhalo.mjs haloUnder`; rare).
+- [ ] A PC marked Dead at 0 still says Dying in the HUD and on the sheet (`sheetmodel.mjs downState`).
+- [ ] **For Lucas:** the first sign in window's films show Aveline (level 1) using Thwart Cut, which her HUD and sheet leave out: a Paladin starts with 0 Mastery (v0.1.81 checked the premades). Show another Action in those films?
+- [ ] **For Lucas:** in Modern the scene that is on, in the list of scenes, has a bronze line and no bronze fill, as the mockup left it. Fill it too?
+- [ ] **For Lucas:** on the empty track the bars' colors are under 3 to 1 (the shine counted: Modern's red 2.8; Classic's red 2.2, blue 2.1, green 2.7). The pale line at a bar's end is over 3. Keep them?
 
 ## ESCALATION ON THE CARDS (2026-12-31, `pack-level2-review`; the log: `book/rules-backlog.md`)
 
@@ -436,7 +457,7 @@ A new one goes in t637's `KNOWN`, red on purpose, until its fix takes its line o
   - The weapon's traits read by `actionLine`: the Archer's Steady Draw is for a [Projectile, Ranged] Basic Attack only.
   - An end "unless 1 AP is paid on your turn" (`ends`): [Sustained]. No spell has the trait yet.
   - Single Gate: a bonus rank for Overcast alone (a `stats` stat read by `spellEligibility`), and `frequencyUses` limited to named Actions (its Gate's Encounter Action).
-- [ ] **Painted icons** for Follow-Through, Weaponmaster's Basic Attack, Master of One, Jack of Trades, Press the Advantage, Second Wind, Gate Spells and the two Single Gates (they use Foundry's icons; Lucas sees a sheet first).
+- [x] **(v0.1.84)** **Painted icons** for Follow-Through, Weaponmaster's Basic Attack, Master of One, Jack of Trades, Press the Advantage, Second Wind, Gate Spells and the two Single Gates (they use Foundry's icons; Lucas sees a sheet first).
 
 ## THE DAMAGE ICONS (Lucas, 2026-12-22: "I am not a big fan of the damage subtypes icons in foundry"; v0.0.924, `pack-light-sheet`; not tried in Foundry)
 
@@ -504,11 +525,13 @@ A new one goes in t637's `KNOWN`, red on purpose, until its fix takes its line o
 - [x] **(v0.0.909: gone, with Party 1's other Combat Talents; Strong Back fills the slot)** **Weapon Infusion** wasn't in Ragde's Skill Talent slot.
 - [x] **(v0.0.907: the icons of the sheets)** 83 cards and 32 conditions ("Add all icons").
 - [x] **(v0.0.919: A, a hairline between rows and under the stats, 24 px pictures; the windows too)** **Dividers and smaller pictures on the Build tab** (Lucas, 2026-12-22: "Build A at 24 px"). Mockup: `foundry/mockups/build-dividers/`.
-- [ ] **More icons:** Basic Actions (32), Weapon Techniques (10), the NPCs' cards: on a sheet first.
+- [x] **(v0.1.84)** **More icons (202: Basic Actions, spells, classes, folk, weapons, armor, NPC cards, Features, Talents, Sour Milk),** approved by Lucas ("apply it"): `mockups/icon-sheets-2/`, `tools/icon-art.mjs`. t608 fails when something new has no icon.
+- [x] **(v0.1.83)** An effect shows its card's painted picture (Fireblood and 30 more).
 - [x] **(v0.0.905: the Magic step in creation; v0.0.907: in the Choices window)** Paths and Schools, then their spells.
 - [x] **(v0.0.908: only in the Magic step, 4 spells each as the book says)** A caster picked spells twice (Lucas: "Only magic step").
 - [x] **(v0.0.909: Burning Ground added)** **Kaela knew 2 spells;** the fourth waits for one more spell of Fire 1 and Evocation 1.
-- [ ] **Tirza has no Skill Talent:** none is written for Arcana or Insight ("Not My Magic" is on file, `book/skills-design.md`).
+- [x] **(v0.1.82: Sour Milk, for Spellcraft)** **Tirza has no Skill Talent.** Insight still has none.
+- [x] **(v0.1.84)** **Sour Milk has no painted icon** (a Foundry picture for now): on a sheet first (`foundry/icon-style.md`).
 - [ ] **Thaugrim's Combat Hallmark has nothing to choose** at level 1 since Party 1 has no Combat Talents (v0.0.909). Asked.
 
 ## LUCAS'S FIGHT 2 NOTES (2026-12-21; Party 1's armor in v0.0.893, the rest in v0.0.894, `pack-fight2-rerun`; not tried in Foundry)

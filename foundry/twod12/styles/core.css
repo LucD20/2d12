@@ -69,6 +69,8 @@ input, select, textarea, code-mirror, label.icon {
 }
 input, select, textarea { border-radius: var(--ui-radius-sm); }
 input:is([type="checkbox"], [type="radio"]) { --checkbox-checked-color: var(--ui-gold); --checkbox-background-color: var(--ui-panel-2); --checkbox-disabled-color: var(--ui-faint); }
+/* Modern: Foundry may draw a box that isn't ticked in this one color alone (V12 did), so it is a color that shows on the panel (3 to 1). Classic has a well of its own (look-classic.css section 37) */
+html:not(.look-classic) input:is([type="checkbox"], [type="radio"]):not(:checked, :disabled) { --checkbox-background-color: var(--ui-mute); }
 input[type="range"] { accent-color: var(--ui-rule-gold); }
 
 /* ---------------------------------------------------------------- 5. The sidebar: the lists, the chat */

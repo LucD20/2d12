@@ -67,7 +67,7 @@
     },
     {
      "label": "Bloodied",
-     "text": "On Tier 3, Pushed 1."
+     "text": "On a Tier 3, the target is Pushed 1."
     }
    ]
   },
@@ -113,7 +113,7 @@
     },
     {
      "label": "Bloodied",
-     "text": "On Tier 3, one square the target occupies becomes [HT: Turn]: [V] 2 Fi (1 round)."
+     "text": "On a Tier 3, one square the target occupies becomes [HT: Turn]: [V] 2 Fi (1 round)."
     }
    ]
   },
@@ -134,7 +134,7 @@
     },
     {
      "label": "Special",
-     "text": "While your **Earth Gate** is active, you can use this Action: **Living Stone (Interrupt)** · Encounter · 1R · [Kineticist, Magical] · Target: You · **Interrupt:** A [Strike] Action would damage you. **Effect:** Gain **4 Guard**, and your square becomes Difficult Terrain (EoE)."
+     "text": "While your **Earth Gate** is active, you can use this Action: **Living Stone (Interrupt)** · Encounter · 1R · [Kineticist, Magical] · Target: You · **Interrupt:** A [Strike] Action would damage you. **Effect:** Gain **Guard 4**, and your square becomes Difficult Terrain (EoE)."
     }
    ]
   },
@@ -247,20 +247,12 @@
      "area": "Line 6",
      "body": [
       {
-       "label": "Tier 1",
-       "text": "[V] 1d8! Bl; Prone."
-      },
-      {
-       "label": "Tier 2",
-       "text": "[V] 1d6! Bl."
-      },
-      {
-       "label": "Tier 3",
-       "text": "[V] 1d4! Bl."
+       "label": "",
+       "text": "As the 2 AP Version."
       },
       {
        "label": "Effect",
-       "text": "For 2 rounds, the Line becomes Difficult Terrain, and you raise a **Stone Slab** [Wall: Full 1, 5 or 2 AP] in one empty square of the Line (it ends with the Line)."
+       "text": "Raise a **Stone Slab** [Wall: Full 1, 5 or 2 AP] in one empty square of the Line (it ends with the Line)."
       }
      ]
     }

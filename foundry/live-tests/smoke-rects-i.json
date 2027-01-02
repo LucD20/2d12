@@ -1,0 +1,5 @@
+{
+  "#players": { "left": 10, "top": 600, "width": 200, "height": 60 },
+  "#hotbar": { "left": 260, "top": 700, "width": 600, "height": 60 },
+  "#sidebar": { "left": 1200, "top": 0, "width": 348, "height": 800 }
+}

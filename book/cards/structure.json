@@ -309,6 +309,10 @@
     "text": "Arms vs. Armor Defense"
    },
    {
+    "label": "Tier 1",
+    "text": "No effect."
+   },
+   {
     "label": "Tier 2",
     "text": "[V] 3 + 1d6! Pi."
    },
@@ -496,6 +500,10 @@
    {
     "label": "Attack",
     "text": "Arms vs. Armor Defense"
+   },
+   {
+    "label": "Tier 1",
+    "text": "No effect."
    },
    {
     "label": "Tier 2",
@@ -717,6 +725,10 @@
    {
     "label": "Attack",
     "text": "Arms vs. Armor Defense"
+   },
+   {
+    "label": "Tier 1",
+    "text": "No effect."
    },
    {
     "label": "Tier 2",
@@ -1010,6 +1022,10 @@
     "text": "Power vs. Ward Defense"
    },
    {
+    "label": "Tier 1",
+    "text": "No effect."
+   },
+   {
     "label": "Tier 2",
     "text": "[R] 8 + 1d12 Ps; Pulled 2."
    },
@@ -1119,6 +1135,10 @@
    {
     "label": "Attack",
     "text": "Arms vs. Armor Defense"
+   },
+   {
+    "label": "Tier 1",
+    "text": "No effect."
    },
    {
     "label": "Tier 2",
@@ -1349,7 +1369,7 @@
    },
    {
     "label": "Setup",
-    "text": "You Advance up to 2 squares."
+    "text": "You Advance 2."
    },
    {
     "label": "Effect",
@@ -1384,6 +1404,10 @@
    {
     "label": "Attack",
     "text": "Arms vs. Armor Defense"
+   },
+   {
+    "label": "Tier 1",
+    "text": "No effect."
    },
    {
     "label": "Tier 2",
@@ -1730,6 +1754,10 @@
    {
     "label": "Attack",
     "text": "Arms vs. Armor Defense"
+   },
+   {
+    "label": "Tier 1",
+    "text": "No effect."
    },
    {
     "label": "Tier 2",
@@ -2204,6 +2232,27 @@
   "after": [],
   "passive": false
  },
+ "Either Hand": {
+  "name": "Either Hand",
+  "ranks": null,
+  "escalation": null,
+  "frequency": null,
+  "flavor": "The axe never leaves the right hand, so the left learned to throw.",
+  "distance": null,
+  "area": null,
+  "target": null,
+  "traits": [],
+  "cost": "Passive",
+  "body": [
+   {
+    "label": "Passive",
+    "text": "The orc's [Strike] Actions with a thrown weapon don't take the off hand's Banes."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": true
+ },
  "Elemental Blast (Earth)": {
   "name": "Elemental Blast (Earth)",
   "ranks": null,
@@ -2246,7 +2295,7 @@
    },
    {
     "label": "Bloodied",
-    "text": "On Tier 3, Pushed 1."
+    "text": "On a Tier 3, the target is Pushed 1."
    }
   ],
   "blocks": [],
@@ -2296,7 +2345,7 @@
    },
    {
     "label": "Bloodied",
-    "text": "On Tier 3, one square the target occupies becomes [HT: Turn]: [V] 2 Fi (1 round)."
+    "text": "On a Tier 3, one square the target occupies becomes [HT: Turn]: [V] 2 Fi (1 round)."
    }
   ],
   "blocks": [],
@@ -2357,6 +2406,10 @@
    {
     "label": "Attack",
     "text": "Arms vs. Armor Defense"
+   },
+   {
+    "label": "Tier 1",
+    "text": "No effect."
    },
    {
     "label": "Tier 2",
@@ -2508,20 +2561,12 @@
     "area": "Line 6",
     "body": [
      {
-      "label": "Tier 1",
-      "text": "[V] 1d8! Bl; Prone."
-     },
-     {
-      "label": "Tier 2",
-      "text": "[V] 1d6! Bl."
-     },
-     {
-      "label": "Tier 3",
-      "text": "[V] 1d4! Bl."
+      "label": "",
+      "text": "As the 2 AP Version."
      },
      {
       "label": "Effect",
-      "text": "For 2 rounds, the Line becomes Difficult Terrain, and you raise a **Stone Slab** [Wall: Full 1, 5 or 2 AP] in one empty square of the Line (it ends with the Line)."
+      "text": "Raise a **Stone Slab** [Wall: Full 1, 5 or 2 AP] in one empty square of the Line (it ends with the Line)."
      }
     ]
    }
@@ -2738,7 +2783,7 @@
   "body": [
    {
     "label": "Passive",
-    "text": "Once per turn, after you get a Tier 2 or 3 on **Feint**, **Grab**, **Shove**, **Trip**, or a **Weapon Technique**, your next [Weapon, Strike] Action this turn against that same target gains **1 Boon** and deals **1 + [E]** more damage on Tier 2 or 3 (same pool and subtype as the weapon; on a multi-target Action, only to that target). If your next [Weapon, Strike] Action doesn't target that creature, Follow-Through is lost. Basic Attacks that a Weapon Technique gives you don't trigger Follow-Through."
+    "text": "Once per turn, after you get a Tier 2 or 3 on **Feint**, **Grab**, **Shove**, **Trip**, or a **Weapon Technique**, your next [Weapon, Strike] Action this turn against that same target gains **1 Boon** and deals **1 + [E]** more damage on a Tier 2 or 3 (same pool and subtype as the weapon; on a multi-target Action, only to that target). If your next [Weapon, Strike] Action doesn't target that creature, Follow-Through is lost. Basic Attacks that a Weapon Technique gives you don't trigger Follow-Through."
    }
   ],
   "blocks": [],
@@ -2768,7 +2813,7 @@
    },
    {
     "label": "Tier 1",
-    "text": "0."
+    "text": "No effect."
    },
    {
     "label": "Tier 2",
@@ -2822,7 +2867,7 @@
    },
    {
     "label": "Overcast",
-    "text": "Carry, Echo. **+1 Surge:** The target can't use Evade while this spell lasts (EoT on Tier 3)."
+    "text": "Carry, Echo. **+1 Surge:** The target can't use Evade while this spell lasts (EoT on a Tier 3)."
    }
   ],
   "blocks": [],
@@ -3199,6 +3244,10 @@
     "text": "Arms vs. Armor Defense"
    },
    {
+    "label": "Tier 1",
+    "text": "No effect."
+   },
+   {
     "label": "Tier 2",
     "text": "[V] 8 + 1d6 Bl."
    },
@@ -3230,6 +3279,10 @@
    {
     "label": "Attack",
     "text": "Power vs. Ward Defense"
+   },
+   {
+    "label": "Tier 1",
+    "text": "No effect."
    },
    {
     "label": "Tier 2",
@@ -3294,7 +3347,7 @@
   "flavor": "You ring the hammer face off your foe's head, turn the head in your hand and drive the beak in behind it.",
   "distance": "Weapon",
   "area": null,
-  "target": "Up to two creatures",
+  "target": "Two creatures",
   "traits": [
    "weapon",
    "melee"
@@ -3330,6 +3383,10 @@
    {
     "label": "Attack",
     "text": "Arms vs. Armor Defense"
+   },
+   {
+    "label": "Tier 1",
+    "text": "No effect."
    },
    {
     "label": "Tier 2",
@@ -3972,6 +4029,10 @@
     "text": "Power vs. Ward Defense"
    },
    {
+    "label": "Tier 1",
+    "text": "No effect."
+   },
+   {
     "label": "Tier 2",
     "text": "[R] 1d10 Ps."
    },
@@ -4011,6 +4072,10 @@
    {
     "label": "Attack",
     "text": "Arms vs. Armor Defense"
+   },
+   {
+    "label": "Tier 1",
+    "text": "No effect."
    },
    {
     "label": "Tier 2",
@@ -4124,6 +4189,10 @@
    {
     "label": "Attack",
     "text": "Power vs. Ward Defense"
+   },
+   {
+    "label": "Tier 1",
+    "text": "No effect."
    },
    {
     "label": "Tier 2",
@@ -4261,6 +4330,10 @@
    {
     "label": "Attack",
     "text": "Arms vs. Armor Defense"
+   },
+   {
+    "label": "Tier 1",
+    "text": "No effect."
    },
    {
     "label": "Tier 2",
@@ -4450,7 +4523,7 @@
    },
    {
     "label": "Special",
-    "text": "While your **Earth Gate** is active, you can use this Action: **Living Stone (Interrupt)** · Encounter · 1R · [Kineticist, Magical] · Target: You · **Interrupt:** A [Strike] Action would damage you. **Effect:** Gain **4 Guard**, and your square becomes Difficult Terrain (EoE)."
+    "text": "While your **Earth Gate** is active, you can use this Action: **Living Stone (Interrupt)** · Encounter · 1R · [Kineticist, Magical] · Target: You · **Interrupt:** A [Strike] Action would damage you. **Effect:** Gain **Guard 4**, and your square becomes Difficult Terrain (EoE)."
    }
   ],
   "blocks": [],
@@ -4625,7 +4698,7 @@
    },
    {
     "label": "Strained",
-    "text": "On Tier 3, the target's Low, Medium or High Cover against your Actions and your allies' Actions is reduced by 1 level (EoT)."
+    "text": "On a Tier 3, the target's Low, Medium or High Cover against your Actions and your allies' Actions is reduced by 1 level (EoT)."
    },
    {
     "label": "Overcast",
@@ -4994,6 +5067,10 @@
     "text": "Power vs. Ward Defense"
    },
    {
+    "label": "Tier 1",
+    "text": "No effect."
+   },
+   {
     "label": "Tier 2",
     "text": "[R] 2 + 1d6 Co."
    },
@@ -5121,6 +5198,10 @@
     "text": "Arms vs. Armor Defense"
    },
    {
+    "label": "Tier 1",
+    "text": "No effect."
+   },
+   {
     "label": "Tier 2",
     "text": "[V] 2d4! Fi."
    },
@@ -5205,6 +5286,10 @@
    {
     "label": "Attack",
     "text": "Arms vs. Armor Defense"
+   },
+   {
+    "label": "Tier 1",
+    "text": "No effect."
    },
    {
     "label": "Tier 2",
@@ -5417,6 +5502,10 @@
   ],
   "cost": "1 AP",
   "body": [
+   {
+    "label": "Requirement",
+    "text": "You are wielding a weapon with the [[Shield (property)|Shield]] property."
+   },
    {
     "label": "Effect",
     "text": "You gain a bonus to Armor Defense (Item) equal to your shield's Shield value for 1 round. It ends early if you stop wielding the shield."
@@ -5752,7 +5841,7 @@
    },
    {
     "label": "Tier 1",
-    "text": "0."
+    "text": "No effect."
    },
    {
     "label": "Tier 2",
@@ -5830,7 +5919,7 @@
      },
      {
       "label": "Tier 1",
-      "text": "0."
+      "text": "No effect."
      },
      {
       "label": "Tier 2",
@@ -5855,7 +5944,7 @@
      },
      {
       "label": "Tier 1",
-      "text": "0."
+      "text": "No effect."
      },
      {
       "label": "Tier 2",
@@ -5895,6 +5984,10 @@
    {
     "label": "Attack",
     "text": "Power vs. Ward Defense"
+   },
+   {
+    "label": "Tier 1",
+    "text": "No effect."
    },
    {
     "label": "Tier 2",
@@ -6035,6 +6128,10 @@
     "text": "Arms vs. Armor Defense"
    },
    {
+    "label": "Tier 1",
+    "text": "No effect."
+   },
+   {
     "label": "Tier 2",
     "text": "[V] 1d6! + 1d4! Fi."
    },
@@ -6100,7 +6197,7 @@
   "body": [
    {
     "label": "Passive",
-    "text": "When you use [[Steel Yourself]], you also gain 3 Guard (4 Guard on its 2 AP Version)."
+    "text": "When you use [[Steel Yourself]], you also gain Guard 3 (Guard 4 on its 2 AP Version)."
    }
   ],
   "blocks": [],
@@ -6500,6 +6597,10 @@
     "text": "Arms vs. Armor Defense"
    },
    {
+    "label": "Tier 1",
+    "text": "No effect."
+   },
+   {
     "label": "Tier 2",
     "text": "[V] 3 + 1d4 Pi."
    },
@@ -6612,6 +6713,10 @@
    {
     "label": "Attack",
     "text": "Arms vs. Armor Defense"
+   },
+   {
+    "label": "Tier 1",
+    "text": "No effect."
    },
    {
     "label": "Tier 2",
@@ -6893,6 +6998,39 @@
   "after": [],
   "passive": false
  },
+ "Sour Milk": {
+  "name": "Sour Milk",
+  "ranks": null,
+  "escalation": null,
+  "frequency": null,
+  "flavor": "The milk sours, the dog won't settle, and they know whose door to knock on.",
+  "distance": null,
+  "area": null,
+  "target": null,
+  "traits": [],
+  "cost": "Passive",
+  "body": [
+   {
+    "label": "Passive",
+    "text": "When someone wrongs you or an ally, you may put a small curse on them with a Spellcraft Check. You must see them or hold something of theirs. The DC is higher when the wrong was slight, or when they know how to turn a curse aside. You can try once for each wrong."
+   },
+   {
+    "label": "Tier 1",
+    "text": "The bad luck comes home with you: something small of yours goes wrong, and the GM picks when."
+   },
+   {
+    "label": "Tier 2",
+    "text": "Small misfortunes follow them until they make it right: milk sours, dogs bark at them, a bootlace snaps on the stairs. It never wounds anyone. They know they are cursed, and by whom."
+   },
+   {
+    "label": "Tier 3",
+    "text": "As Tier 2, and people around them notice and keep their distance."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": true
+ },
  "Spear Thrust": {
   "name": "Spear Thrust",
   "ranks": null,
@@ -6913,6 +7051,10 @@
    {
     "label": "Attack",
     "text": "Arms vs. Armor Defense"
+   },
+   {
+    "label": "Tier 1",
+    "text": "No effect."
    },
    {
     "label": "Tier 2",
@@ -7332,6 +7474,10 @@
     "text": "Arms vs. Instinct DC"
    },
    {
+    "label": "Tier 1",
+    "text": "No effect."
+   },
+   {
     "label": "Tier 2",
     "text": "[V] 1d6! Bl; Prone."
    },
@@ -7509,12 +7655,7 @@
    "strike"
   ],
   "cost": "1 AP · 1 Surge",
-  "body": [
-   {
-    "label": "Effect",
-    "text": "On a Tier 2 or 3, the target is Pushed 2; then every enemy that was adjacent to the target before the Push is Pushed 1, away from the target's starting space."
-   }
-  ],
+  "body": [],
   "blocks": [
    {
     "heading": "Weapon mode",
@@ -7577,7 +7718,12 @@
     ]
    }
   ],
-  "after": [],
+  "after": [
+   {
+    "label": "Effect",
+    "text": "On a Tier 2 or 3, the target is Pushed 2; then every enemy that was adjacent to the target before the Push is Pushed 1, away from the target's starting space."
+   }
+  ],
   "passive": false
  },
  "Tend": {
@@ -7687,7 +7833,7 @@
   "body": [
    {
     "label": "Passive",
-    "text": "Your Charge requires only **2 squares** and **Speed 2** (instead of 3 for both) and can pass through Difficult Terrain (including allies' and Bloodied enemies' spaces; you still can't enter the space of an enemy that isn't Bloodied, or end in another creature's space). On Tier 2 or 3 of its Basic Attack, the target is **Pushed 1** (and **Prone** on Tier 3 if they are Bloodied)."
+    "text": "Your Charge requires only **2 squares** and **Speed 2** (instead of 3 for both) and can pass through Difficult Terrain (including allies' and Bloodied enemies' spaces; you still can't enter the space of an enemy that isn't Bloodied, or end in another creature's space). On a Tier 2 or 3 of its Basic Attack, the target is **Pushed 1** (and **Prone** on a Tier 3 if they are Bloodied)."
    }
   ],
   "blocks": [],
@@ -8255,6 +8401,10 @@
    {
     "label": "Attack",
     "text": "Power vs. Ward Defense"
+   },
+   {
+    "label": "Tier 1",
+    "text": "No effect."
    },
    {
     "label": "Tier 2",

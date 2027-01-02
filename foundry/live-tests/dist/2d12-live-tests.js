@@ -1,11 +1,11 @@
-// Made by foundry/live-tests/build.mjs from runner.mjs and recipes-a.mjs, recipes-b.mjs, recipes-c.mjs, recipes-d.mjs, recipes-e.mjs, recipes-f.mjs: don't edit it here.
+// Made by foundry/live-tests/build.mjs from runner.mjs and recipes-a.mjs, recipes-b.mjs, recipes-c.mjs, recipes-d.mjs, recipes-e.mjs, recipes-f.mjs, recipes-g.mjs, recipes-h.mjs, recipes-i.mjs: don't edit it here.
 const RUNNER = /* ======== runner.mjs */ (() => { const __x = {};
 // The live test runner: it runs inside Lucas's own Foundry (V14, the 2d12 system), in a scene of its own, and answers with one report to paste back.
 // README.md says how it is run, how a recipe is written and what each helper of `t` does. build.mjs joins this file and the recipes into dist/.
 // It imports nothing by itself: the system's modules are loaded at run time, by the address Foundry loaded them from (importer below).
 // What Lucas reads (the panel) is in Brazilian Portuguese; the report and the code are in English.
 
-const SYS = "twod12", FLAG = "liveTest", KEY = "twod12-live-tests", TESTED = "0.1.30";
+const SYS = "twod12", FLAG = "liveTest", KEY = "twod12-live-tests", TESTED = "0.1.86";
 const GRID = 100, COLS = 30, ROWS = 20;   // the scene of the tests: 30 x 20 squares of 100 px, the first one is (0, 0)
 const LIMIT = 30000, REPORT_MAX = 20000;
 /** Dice So Nice throws one roll after another, and the system waits for each: what a recipe must see comes that much later (his fifth report: 8 s weren't enough). */
@@ -5063,9 +5063,1028 @@ function trailDrawn(t, r, from) {
   t.equal("over the 3 squares she left", [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], want);
   const o = t.need(canvas.regions?.get?.(r.id), "the Trail's object on the map"), b = o.bounds; t.check("it is visible on this map", (o.isVisible ?? o.visible) === true && o.visible !== false, [o.isVisible, o.visible]); t.check("drawn over those squares", b && Math.abs(b.x - want[0]) < 3 && Math.abs(b.y - want[1]) < 3 && Math.abs(b.width - 300) < 5 && Math.abs(b.height - 100) < 5, b && [b.x, b.y, b.width, b.height]);
 }
+return __x; })(),
+/* ======== recipes-g.mjs */ (() => { const __x = {};
+// Group G's recipes: the first sign in window and its switches by hand. How one is written: README.md, "Writing a recipe".
+const F = "twod12", AVE = "Aveline (level 1)", DUR2 = "Durgan (level 2)", KAE = "Kaela (level 1)", TOB = "Tobin (level 1)", ORC = "Orc Warrior";
+const onBench = () => /a stand-in/.test(game.version), dress = async () => { if (onBench()) await (await import("./_bench-g.mjs")).dress(); };
+/** An element's words, a space between two pieces, as the eye reads them. */
+const words = el => { const out = [], walk = n => { for (const c of n?.childNodes ?? []) c.nodeType === 3 ? out.push(c.data) : walk(c); }; walk(el); return out.join(" ").replace(/\s+([:,.;)])/g, "$1").replace(/\s+/g, " ").trim(); };
+const flag = (d, k) => d?.getFlag?.(F, k), num = v => Number(v) || 0;
+
+/* ---------------------------------------------------------------- the first sign in window */
+const FIRST = "twod12-first", first = t => t.windowOf(FIRST);
+/** Shuts it, saving nothing. One that he had open before the run would answer for the test's: it opens again when the world is loaded. */
+async function shut(t) { t.onCleanup(async () => { await first(t)?.close({ animate: false }); }); if (first(t)) { t.note("the first sign in window was open: it was closed with nothing saved"); await t.closeWindow(FIRST); await t.sleep(200); } }
+/**
+ * What the system does when the world is ready, taken from its own registration (registerFirstSignIn: Hooks.once "ready"), to be run again here: a script can't load the page anew.
+ * The two settings it registers are there already, so that half is left out.
+ */
+async function atReady(t) {
+  const FS = await t.system("firstsignin"), S = game.settings, own = Object.hasOwn(S, "register"), once = Hooks.once, reg = S.register, got = [];
+  try { S.register = () => {}; try { Hooks.once = (h, f) => { if (h === "ready") got.push(f); return 0; }; } catch (e) { /* locked: found in Foundry's own list below */ }
+    const had = [...(Hooks.events?.ready ?? [])]; FS.registerFirstSignIn(); if (!got.length) for (const x of [...(Hooks.events?.ready ?? [])].filter(y => !had.includes(y))) { got.push(x.fn); Hooks.off("ready", x.id); }
+  } finally { try { Hooks.once = once; } catch (e) { /* locked */ } if (own) S.register = reg; else delete S.register; }
+  return t.need(got.length === 1 ? got[0] : null, "what the window does when the world is ready");
+}
+/** The window waits for every ".pickwin" on the page, and his Encounter Builder is one (encounterbuilder.mjs) with no end of its own: it stays open, without that class while the part runs. */
+function aside(t) { const his = t.$$(".pickwin"); if (!his.length) return; t.note(`left open, and not counted as a question that waits: ${his.map(w => words(w.querySelector(".window-title")) || w.id).join(", ")}`); for (const w of his) w.classList.remove("pickwin"); t.onCleanup(() => { for (const w of his) w.classList.add("pickwin"); }); }
+/** Nobody has signed in here yet; the window opened as at a first load, once it is drawn. at: ms from "ready" to the window. */
+async function firstLoad(t, { table = false, me = false } = {}) {
+  await dress(); await shut(t); aside(t); await t.setting("signedInTable", table); await t.setting("signedInMe", me);
+  const go = await atReady(t), t0 = t.now(), seen = t.appears(`#${FIRST} .sw`); Promise.resolve(go()).catch(e => console.error("twod12 | first sign in", e));
+  const app = await t.window(FIRST, { timeout: 8000, fail: true, what: "the window opens by itself" }); await t.until(() => t.$(".sw", app.element), { what: "the window drawn" }); await t.sleep(400); return { app, el: app.element, at: (seen.at ?? t.now()) - t0 };
+}
+/** The window opened by hand (game.twod12.firstSignIn), both steps. */
+async function openIt(t) { await dress(); await shut(t); t.need(game.twod12?.firstSignIn, "game.twod12.firstSignIn")(); const app = await t.window(FIRST); await t.until(() => t.$(".sw", app.element), { what: "the window drawn" }); await t.sleep(300); return app; }
+const box = (t, app, key) => t.need(t.$(`input[data-sw="${key}"]`, app.element), `the switch ${key}`);
+/** Presses a switch where the mouse does: on its drawn slide (the box itself is 1 px, unseen). */
+async function flip(t, app, key) {
+  const slide = t.need(t.$(`.fs-row[data-row="${key}"] .sw-tog i`, app.element), `the slide of ${key}`), was = box(t, app, key).checked; slide.scrollIntoView({ block: "center" }); await t.frames(2);
+  const over = t.covered(slide); t.check(`nothing covers the switch ${key}`, !over, over); await t.click(slide); await t.until(() => box(t, app, key).checked !== was, { what: `the switch ${key} turned` }); await t.sleep(250);
+}
+/** Its loops run: loaded, playing, and new frames come. Told apart by what stands wrong. */
+async function plays(t, label, list) {
+  await t.until(() => list.every(v => v.readyState >= 2 && !v.paused), { timeout: 8000, soft: true }); const at = list.map(v => ({ time: v.currentTime, frames: v.getVideoPlaybackQuality?.().totalVideoFrames ?? null })); await t.sleep(900);
+  list.forEach((v, i) => {
+    const file = String(v.getAttribute("src")).split("/").at(-1), frames = v.getVideoPlaybackQuality?.().totalVideoFrames ?? null, run = { file, readyState: v.readyState, width: v.videoWidth, paused: v.paused, time: [at[i].time, v.currentTime], frames: [at[i].frames, frames], error: v.error?.message ?? "" };
+    t.check(`${label}: ${file} plays`, v.readyState >= 2 && v.videoWidth > 0 && !v.paused && !v.error && v.currentTime !== at[i].time && (frames === null || frames > at[i].frames) && v.loop, run); t.check(`${label}: ${file} is on the screen`, t.visible(v), () => t.box(v));
+  });
+}
+/** A computer that asks for less motion gets the loops standing still, on purpose (firstsignin.mjs, playing): they are started by the window's own button. */
+async function rolling(t, app) { const b = t.$('[data-act="pause"]', app.element); if (b && /^Play/.test(words(b))) { t.note("this computer asks for reduced motion, so the loops wait: \"Play examples\" was pressed"); await t.click(b); await t.sleep(300); } }
+const next = async (t, app) => { await t.click(t.need(t.$('.sw-foot [data-act="next"]', app.element), "Next")); await t.until(() => t.$(".fs-stage", app.element), { what: "the Me step" }); await t.sleep(200); };
+const lookBox = (t, app, v) => t.need(t.$(`.fs-look input[data-me-key="look"][value="${v}"]`, app.element), `the look ${v}`);
+const pickLook = (t, app, v) => t.click(t.need(lookBox(t, app, v).closest("label"), `the picture of ${v}`));
+/** How an area of the page is painted: the colors, borders and letters of what it holds, by piece (its tag and classes, and which of those it is). null: it isn't there. */
+const LOOKS = ["color", "backgroundColor", "backgroundImage", "borderTopColor", "borderBottomColor", "borderTopWidth", "borderRadius", "boxShadow", "fontFamily"];
+const paint = (t, sel) => {
+  const root = t.$(sel), n = {}, out = new Map(); if (!root) return null;
+  for (const e of [root, ...root.querySelectorAll("*")].filter(x => t.visible(x)).slice(0, onBench() ? 25 : 150)) { const k = `${e.localName}.${[...e.classList].join(".")}`, c = getComputedStyle(e); out.set(`${k}#${n[k] = (n[k] ?? 0) + 1}`, LOOKS.map(p => c[p]).join("|")); } return out;
+};
+
+/* its sounds */
+const SOUND_ROWS = ["heroSounds", "enemySounds", "combatSfx", "rxChime"];
+/** What the system's sound sends to the speakers, measured: loud() is the highest swing of the last 40 ms. SKIP when this browser lets no sound out. */
+async function tap(t) {
+  if (typeof AudioNode === "undefined") t.skip("this browser has no web audio");
+  if (game.settings.settings.has("core.globalInterfaceVolume") && !(num(await t.setting("core.globalInterfaceVolume")) > 0)) { await t.setting("core.globalInterfaceVolume", 0.5); t.note("Foundry's Interface volume was at 0: at half while this part ran"); }
+  const ctx = t.need((await t.system("rollaudio")).sharedAudioContext(), "the system's audio"); if (ctx.state !== "running") { try { ctx.resume?.()?.catch?.(() => {}); } catch (e) { /* asked below */ } await t.until(() => ctx.state === "running", { timeout: 1500, soft: true }); }
+  if (ctx.state !== "running") t.skip(`the browser keeps the sound off (${ctx.state}): click anywhere on the page, then run this test again`);
+  const an = ctx.createAnalyser(), P = AudioNode.prototype, real = P.connect, buf = new Float32Array(2048); an.fftSize = 2048;
+  P.connect = function (to, ...a) { const r = real.call(this, to, ...a); if (to === ctx.destination) try { real.call(this, an); } catch (e) { /* only a measure */ } return r; }; t.onCleanup(() => { P.connect = real; });
+  return { loud() { an.getFloatTimeDomainData(buf); let m = 0; for (const x of buf) m = Math.max(m, Math.abs(x)); return m; } };
+}
+/** Every Play button of the four sound settings, one after another: [{ play, key, top (the loudest), lit (the button shone), ms }]. on: () => false stops it. */
+async function pressPlays(t, app, sound, on = () => true) {
+  const out = [];
+  for (const key of SOUND_ROWS) {
+    if (!on()) return out; await t.click(t.need(t.$(`[data-me="${key}"]`, app.element), `the setting ${key} in the list`)); await t.until(() => t.$(`.fs-merow.on[data-me="${key}"]`, app.element) && t.$(".fs-stage [data-play]", app.element), { what: `the Play buttons of ${key}` });
+    for (const play of t.$$(".fs-stage [data-play]", app.element).map(b => b.dataset.play)) {
+      if (!on()) return out; const b = () => t.$(`.fs-stage [data-play="${play}"]`, app.element), t0 = t.now(), r = { play, key, top: 0, lit: false, ms: 0 }; await t.sleep(250); await t.click(t.need(b(), `the button ${play}`)); r.lit = !!b()?.classList.contains("playing");
+      while (b()?.classList.contains("playing") && t.now() - t0 < 12000) { r.top = Math.max(r.top, sound?.loud() ?? 0); await t.frames(1); }
+      r.ms = Math.round(t.now() - t0); out.push(r);
+    }
+  }
+  return out;
+}
+
+/* ---------------------------------------------------------------- what waits for a click */
+const chips = el => [...(el?.querySelectorAll('[data-twod12="byHand"]') ?? [])], CHECK = '.fa-check[aria-label="given"]';
+/** The lines with something to click, or already given, as the chat shows them, in their order: [{ msg, el, line, words, chips, given }]. */
+function waiting(t, since) {
+  return t.messages(since).flatMap(msg => { const el = t.cardEl(msg); return el ? t.$$(".follow .fl-line, .sysline", el).filter(l => chips(l).length || l.querySelector(CHECK)).map(line => ({ msg, el, line, words: words(line), chips: chips(line), given: line.querySelectorAll(CHECK).length })) : []; });
+}
+const waits = (t, since, ask, what) => t.until(() => waiting(t, since).find(ask) ?? null, { what, fail: true, timeout: 8000 });
+/** Two presses on a chip with nothing between them, as a double click gives them. */
+async function twice(t, chip) { const a = t.click(chip), b = t.click(chip, { force: true, detail: 2 }); await Promise.all([a, b]); await t.sleep(900); }
+/** A line that waits is easy to see and to press: on the screen, readable, whole. */
+function plainToSee(t, label, w) { w.chips[0]?.scrollIntoView({ block: "center" }); for (const c of w.chips) { const over = t.covered(c); t.check(`${label}: nothing covers "${words(c)}"`, !over, over); } t.readable(label, w.line); if (w.chips[0]) t.readable(`${label}, its chip`, w.chips[0]); t.equal(`${label}: nothing is cut`, t.cutText(w.line), []); }
+const fxOf = (h, name) => [...h.actor.effects].filter(e => e.name.startsWith(name)), fxNames = h => [...h.actor.effects].map(e => e.name), hurt = h => num(h.actor.system.totalDamage);
+/** The HUD's word for the state of the creature that is selected ("Bloodied", "Down"), "" when it says none. */
+const hudTag = async (t, who) => { await t.select(who); await t.until(t.hudEl, { what: "the HUD" }); await t.sleep(500); const e = t.$$("#twod12-hud .hb-tag").filter(x => !/Guard/.test(words(x)))[0]; return { el: e ?? null, says: e ? words(e) : "" }; };
+/** The words the system writes on a token (its ribbon). */
+const ribbon = (t, who) => t.tokenDraw(who).filter(d => d.text && d.visible).map(d => d.text);
+/** The Token HUD of a creature with its status palette open: Foundry's own; the system groups its palette. */
+async function palette(t, who) {
+  const hud = t.need(canvas.hud?.token, "Foundry's Token HUD (canvas.hud.token)"); await hud.bind(t.who(who).token); const el = await t.until(() => hud.rendered && hud.element, { what: "the Token HUD" }); hud.togglePalette?.("effects", true); t.onCleanup(() => hud.close({ animate: false }));
+  return t.until(() => el.querySelector("[data-status-row]") && el, { what: "the status palette in groups" });
+}
+/** A card's button in the chat, pressed once it is there. */
+const press = async (t, msg, sel, what) => t.click(await t.until(() => { const c = t.cardEl(msg); return c && t.$$(sel, c)[0]; }, { what: `${what} on the card`, timeout: 6000 }));
+/** The Damage button of a roll's card, its window's Roll; the message that holds the damage, once it has landed. */
+async function rollDamage(t, msg) {
+  const at = t.now(), got = () => t.messages(at).find(m => flag(m, "ccDmg")) ?? (flag(msg, "ccDmg") ? msg : null); await press(t, msg, '[data-twod12="rollDamage"]', "the Damage button"); await t.until(() => got() || t.windowOf("dmgwin"), { what: "the damage window or the damage", timeout: 6000 });
+  if (!got()) await t.click(t.need(t.$("[data-act=roll]", t.windowOf("dmgwin").element), "the damage window's Roll button")); const m = await t.until(got, { what: "the damage rolled", timeout: 8000 });
+  await t.until(() => (flag(m, "ccDmg")?.rows ?? []).length && flag(m, "ccDmg").rows.every(r => r.applied), { what: "the damage applied by itself", timeout: 8000 }); await t.sleep(400); return m;
+}
+const windows = t => [...(foundry.applications.instances?.values?.() ?? [])].filter(w => w.rendered !== false && w.element?.isConnected && /pw-down|pickwin/.test(w.element.className)).map(w => words(w.element.querySelector(".window-title")) || w.title).filter(x => !/encounter ends/i.test(x));   // that one is the staging before's
+
+__x.default = {
+  "first-sign-in": {
+    parts: [
+      { claim: "first-sign-in#1", text: "at a first load the window opens by itself, about 2 seconds after the world is ready, with both steps for a GM", kind: "auto", async run(t) {
+        const { app, el, at } = await firstLoad(t);
+        t.check("between 1.4 and 3.5 seconds after", at >= 1400 && at <= 3500, `${Math.round(at)} ms`); t.equal("the steps", t.$$(".sw-tab", el).map(words), ["Table", "Me"]); t.check("it is whole on the screen", t.inView(el), () => t.box(el));
+        const over = t.covered(t.$(".sw-foot .go", el)); t.check("nothing covers its Next button", !over, over); t.equal("nothing is cut", t.cutText(t.$(".sw-foot", el)), []);
+        await t.closeWindow(app);
+      } },
+      { claim: "first-sign-in#1", text: "while a question of the system is up (as the one about updating the sheets) it waits, then it opens", kind: "auto", async run(t) {
+        await dress(); await shut(t); aside(t); await t.setting("signedInTable", false); await t.setting("signedInMe", false); const P = await t.system("pickwindow"), go = await atReady(t), mine = () => t.$$(".pickwin").find(w => /Live test/.test(words(w))) ?? null;
+        // a question of the test's own, in the window class that the one about the sheets has (both are pickwindow.mjs's): whatever is pressed on it, nothing is written
+        P.pickConfirm({ title: "Live test: a question", text: "The test's own question. It closes by itself, and no answer changes anything.", confirm: "OK" }).catch(() => {});
+        t.onCleanup(async () => { const w = mine(); if (!w) return; await t.click(w.querySelector("[data-cancel]")); await t.until(() => first(t), { timeout: 1500, soft: true }); await first(t)?.close({ animate: false }); });
+        const ask = await t.until(mine, { what: "the test's question" }); Promise.resolve(go()).catch(() => {}); await t.sleep(3200); t.check("3 seconds later the question is still up, and no window over it", ask.isConnected && t.visible(ask) && !first(t));
+        await t.click(t.need(t.$("[data-cancel]", ask), "the question's Cancel")); await t.window(FIRST, { timeout: 4000, fail: true, what: "the window opens once the question is answered" });
+      } },
+      { claim: "first-sign-in#1", text: "the three levels' loops play", kind: "auto", async run(t) {
+        const app = await openIt(t); await rolling(t, app); const list = t.$$(".fs-level video", app.element); t.equal("there are three", list.length, 3); await plays(t, "the levels", list);
+        t.equal("one for each level", list.map(v => /level-(\w+?)(?:-classic)?\.webm$/.exec(v.getAttribute("src"))?.[1]), ["full", "partial", "none"]);
+      } },
+      { claim: "first-sign-in#1", text: "the level picked is the one of the settings the world has", kind: "auto", timeout: 60000, async run(t) {
+        const A = await t.system("autolevel"); await dress(); await shut(t);
+        for (const id of ["partial", "none", "full"]) {
+          for (const [k, v] of Object.entries(A.LEVELS.find(l => l.id === id).set)) await t.setting(k, v);
+          const app = await openIt(t); t.equal(`the world on ${id}: the round button`, t.$$('input[name="fs-level"]', app.element).filter(x => x.checked).map(x => x.value), [id]);
+          t.equal(`the world on ${id}: its switches`, t.$$("input[data-sw]", app.element).filter(x => x.checked).map(x => x.dataset.sw).sort(), Object.entries(A.LEVELS.find(l => l.id === id).set).filter(e => e[1]).map(e => e[0]).sort()); await t.closeWindow(app); await t.sleep(150);
+        }
+      } },
+      { claim: "first-sign-in#2", text: "AP off, then Movement off: the example at the right is that switch's, on its Off side, and plays; \"2 changed\" stands above the list", kind: "auto", timeout: 45000, async run(t) {
+        const app = await openIt(t), S = await t.system("firstsignin"), el = app.element; await rolling(t, app);
+        for (const [key, name, n] of [["autoAp", "AP", 1], ["autoMovement", "Movement", 2]]) {
+          await flip(t, app, key); const ex = t.need(t.$(".fs-ex", el), "the example"), s = S.SWITCHES.flatMap(g => g.list).find(x => x.key === key), v = t.need(t.$("video", ex), "its loop");
+          t.equal(`${name}: the example's name`, words(t.$(".fs-h3", ex)), name); t.equal(`${name}: it shows its Off side`, t.$$(".fs-tab.on", ex).map(words), ["Off"]); t.equal(`${name}: its words`, words(t.$(".fs-cap", ex)), s.off); t.check(`${name}: its film`, new RegExp(`/${s.scene}-off(-classic)?\\.webm$`).test(v.getAttribute("src")), v.getAttribute("src"));
+          await plays(t, name, [v]);
+          const row = t.box(t.$(`.fs-row[data-row="${key}"]`, el)), e = t.box(v), pane = t.box(t.$(".fs-pane", el)); t.check(`${name}: the example is at the right of the switch, both in view`, e.left >= row.right - 1 && e.top >= pane.top - 1 && e.bottom <= pane.bottom + 1 && row.bottom <= pane.bottom + 1, { row, example: e, pane });
+          t.equal(`${name}: the count`, words(t.$(".fs-status .sw-mark b", el)), `${n} changed`); t.equal(`${name}: only the switched rows say changed`, t.$$(".fs-row .sw-mark", el).map(m => m.closest(".fs-row").dataset.row), ["autoAp", "autoMovement"].slice(0, n));
+        }
+        const st = t.$(".fs-status", el), rows = t.$$(".fs-row", el); t.check("the count is above the list", t.box(st).bottom <= t.box(rows[0]).top + 1, { count: t.box(st), first: t.box(rows[0]) }); if (t.box(st).bottom < t.box(t.$(".fs-pane", el)).top) t.note("with Movement in view, the count is scrolled away above it: he has to scroll up to see \"2 changed\""); st.scrollIntoView({ block: "start" }); await t.frames(2); t.readable("the count", t.$(".sw-mark b", st));
+      } },
+      { claim: "first-sign-in#3", text: "Classic picked: the whole interface turns Classic at once, before anything is saved", kind: "auto", timeout: 60000, async run(t) {
+        await t.spawn(AVE, { col: 8, row: 9, name: "Aveline" }); await t.select("Aveline"); await t.until(t.hudEl, { what: "the HUD" }); await t.openChat();
+        const parts = { "this window": `#${FIRST}`, "the HUD": "#twod12-hud", "the scene controls": "#scene-controls", "the sidebar": "#sidebar", "the players": "#players", "the hotbar": "#hotbar" }, all = () => Object.fromEntries(Object.entries(parts).map(([k, sel]) => [k, paint(t, sel)]));
+        // first the page as it is with Classic saved, with the same window at the same step: what the pick has to give
+        await t.look("classic"); let app = await openIt(t); await next(t, app); await t.sleep(600); const want = all(); await t.closeWindow(app); await t.look("modern");
+        app = await openIt(t); await next(t, app); t.check("the Me step starts on the look, Modern picked", lookBox(t, app, "modern").checked); await t.sleep(400); const was = all();
+        const root = document.documentElement, t0 = t.now(); await pickLook(t, app, "classic"); await t.until(() => root.classList.contains("look-classic"), { what: "the page turns Classic", fail: true, timeout: 1000 }); t.check("within half a second", t.now() - t0 < 500, `${Math.round(t.now() - t0)} ms`);
+        t.equal("nothing is saved yet", await t.setting("look"), "modern"); await t.sleep(600); const now = all();
+        for (const k of Object.keys(parts)) {
+          if (!was[k]?.size || !want[k]?.size) { t.note(`${k} (${parts[k]}) isn't on this screen`); continue; }
+          const both = [...want[k].keys()].filter(x => was[k].has(x) && now[k]?.has(x)), turn = both.filter(x => was[k].get(x) !== want[k].get(x)), off = both.filter(x => now[k].get(x) !== want[k].get(x));   // off: a piece that isn't as Classic paints it
+          t.check(`${k}: Classic paints it otherwise than Modern`, turn.length > 0, `${turn.length} of ${both.length} pieces`); t.check(`${k} is painted as with Classic saved`, both.length >= want[k].size * 0.8 && off.length <= both.length * 0.05, () => `${off.length} of ${both.length} pieces aren't (of ${want[k].size}): ${off.slice(0, 3).join(", ")}`);
+        }
+        t.check("the round button is on Classic", lookBox(t, app, "classic").checked);
+      } },
+      { claim: "first-sign-in#3", text: "each of the 12 Play buttons sends sound to the speakers", kind: "auto", timeout: 120000, async run(t) {
+        const R = await t.system("riffs"), app = await openIt(t), sound = await tap(t), warned = t.warnings().length; await next(t, app); const got = await pressPlays(t, app, sound), sets = Object.keys(R.SOUND_SETS);
+        t.equal("the buttons", got.map(x => x.play), [...sets.map(s => `${s}/heroes`), ...sets.map(s => `${s}/enemies`), "hit", "chime"]);
+        for (const x of got) t.check(`${x.play}: the button lights up and sound goes out`, x.lit && x.top > 0.0005 && x.ms < 12000, x); t.equal("no recorded sound was missing", t.warnings().slice(warned).filter(w => /can't be played/.test(w.text)).map(w => w.text), []);
+      } },
+      { claim: "first-sign-in#3", text: "his ear hears each Play button", kind: "look", timeout: 60000, question: "Os botões Play estão tocando sozinhos. Dá para ouvir som em todos?", async run(t) {
+        const app = await openIt(t); await tap(t); await next(t, app); let on = true; t.onCleanup(() => { on = false; }); (async () => { while (on) { await pressPlays(t, app, null, () => on && first(t) === app); if (first(t) !== app) return; await t.sleep(1500); } })().catch(() => {});
+      } },
+      { claim: "first-sign-in#4", text: "Finish saves what was picked and closes it; at the next load it doesn't open; 2d12 Settings shows the same", kind: "auto", timeout: 60000, async run(t) {
+        const { app } = await firstLoad(t); await flip(t, app, "autoAp"); await flip(t, app, "autoMovement"); await next(t, app); await pickLook(t, app, "classic"); await t.sleep(200); const go = t.need(t.$(".sw-foot .go", app.element), "the last button"); t.equal("the last button", words(go), "Finish"); await t.click(go);
+        await t.until(() => !first(t), { what: "the window closed", fail: true, timeout: 8000 }); const S = {}; for (const k of ["autoAp", "autoMovement", "autoTurns", "look", "signedInTable", "signedInMe"]) S[k] = await t.setting(k); t.equal("what is saved", S, { autoAp: false, autoMovement: false, autoTurns: true, look: "classic", signedInTable: true, signedInMe: true });
+        t.check("the page stays Classic", document.documentElement.classList.contains("look-classic")); await (await atReady(t))(); await t.sleep(2600); t.check("ready again: no window", !first(t));
+        (await t.system("settingswin")).openSettingsWindow(); const W = await t.window("twod12-settings"), el = W.element, shows = async (tab, key) => {
+          await t.click(t.need(t.$(`.sw-tab[data-tab="${tab}"]`, el), `the tab ${tab}`)); await t.sleep(150);
+          for (const g of t.$$(".sw-grp", el).map(b => b.dataset.group)) { await t.click(t.need(t.$(`.sw-grp[data-group="${g}"]`, el), `the group ${g}`)); await t.sleep(120); const c = t.$(`.sw-pane [data-k="${key}"]`, el); if (c) return c.type === "checkbox" ? words(c.closest(".sw-tog")) : c.value; } return "not there"; };
+        t.equal("2d12 Settings: AP", await shows("world", "autoAp"), "Off"); t.equal("2d12 Settings: Movement", await shows("world", "autoMovement"), "Off"); t.equal("2d12 Settings: Turn start and end, untouched", await shows("world", "autoTurns"), "On"); t.equal("2d12 Settings: the look", await shows("client", "look"), "classic");
+      } },
+      { claim: "first-sign-in#5", text: "with AP and Movement off an Action takes no AP, and a drag goes through an enemy's space and spends nothing", kind: "auto", timeout: 90000, fresh: true, async run(t) {
+        await t.setting("autoAp", false); await t.setting("autoMovement", false); await t.setting("offerReactions", false); await t.openChat(); const a = await t.spawn(AVE, { col: 8, row: 9, name: "Aveline" }), o = await t.spawn(ORC, { col: 9, row: 9, name: "Orc" }); await t.combat(null, { order: ["Aveline", "Orc"] }); await t.turnOf("Aveline");
+        const ap = t.ap("Aveline"), kept = () => ({ ap: t.ap("Aveline"), left: num(flag(a.combatant, "moveLeft")), rap: num(flag(a.combatant, "rap")) }), was = kept(); t.check("she has AP to spend", ap >= 2, ap); await t.select("Aveline"); await t.target("Orc"); const { msg } = await t.use("Aveline", "Smite", { tier: 1 });
+        t.check("Smite was used", /Smite/.test(flag(msg, "cc")?.name ?? ""), flag(msg, "cc")?.name); await t.sleep(600); t.equal("Smite took nothing", kept(), was); await t.untarget();
+        const log = t.hooks(["moveToken"], ([d, m]) => ({ id: d.id, way: [m?.origin, ...(m?.passed?.waypoints ?? []), m?.destination].filter(Boolean).map(p => [Math.round(p.x / 100), Math.round(p.y / 100)]) })), r = await t.drag("Aveline", [4, 0]);
+        t.check("the token went four squares, over the orc's", r.moved && a.col === 12 && a.row === 9 && o.col === 9, { at: [a.col, a.row], orc: [o.col, o.row] }); t.check("its way is the straight one, through the orc's square", log.filter(x => x.args.id === a.id).length > 0 && log.filter(x => x.args.id === a.id).every(x => x.args.way.every(p => p[1] === 9)), log.map(x => x.args.way)); t.equal("the drag spent nothing", kept(), was);
+      } }
+    ]
+  },
+
+  "conditions-by-hand": {
+    async setup(t) {
+      await dress(); await t.setting("autoConditions", false); await t.setting("autoStates", false); await t.setting("offerReactions", false); await t.openChat();   // no Reaction holds the damage: it isn't what this test asks
+      await t.spawn(AVE, { col: 8, row: 9, name: "Aveline" }); await t.spawn(ORC, { col: 9, row: 9, name: "Orc Warrior" }); await t.combat(null, { order: ["Aveline", "Orc Warrior"] }); await t.turnOf("Aveline");
+      await t.who("Aveline").actor.setFlag(F, "mastery", { longsword: { name: "Longsword", value: 10 } }); await t.sleep(200);   // her card has 0, and Thwart Cut is locked (and not listed) before 10
+    },
+    parts: [
+      { claim: "conditions-by-hand#1", text: "Thwart Cut hits and its damage lands: the orc has no Pressed, and under the card stands \"Orc Warrior: Pressed 2\"", kind: "auto", timeout: 60000, async run(t) {
+        const orc = t.who("Orc Warrior"), at = t.now(); await t.select("Aveline"); await t.target("Orc Warrior"); const { msg } = await t.use("Aveline", "Thwart Cut", { tier: 2 }), dmg = await rollDamage(t, t.need(msg, "Thwart Cut's card")); t.check("the damage landed", hurt(orc) > 0, hurt(orc)); t.equal("no Pressed on the orc", fxOf(orc, "Pressed").length, 0);
+        const w = await waits(t, at, x => /Pressed/.test(x.words), "a line under the card with Pressed"), body = t.need(w.el.querySelector(".message-content"), "the card"); t.equal("the line", w.words, "Orc Warrior: Pressed 2"); t.equal("one such line in the chat", waiting(t, at).length, 1);
+        t.check("it is on the damage's own card or the roll's, not a message of its own", [dmg.id, msg.id].includes(w.msg.id), w.msg.content?.slice(0, 80)); const card = t.need(body.querySelector(".cc-card, .twod12.chat:not(.follow)"), "the card's body"); t.check("it stands under the card", t.box(w.line).top >= t.box(card).bottom - 2, { line: t.box(w.line), card: t.box(card) });
+        plainToSee(t, "the line", w); Object.assign(t.shared, { line: w.msg.id, at });
+      } },
+      { claim: "conditions-by-hand#2", needs: "conditions-by-hand#1", text: "clicked twice, \"Pressed 2\" is given once, and the line shows a check", kind: "auto", async run(t) {
+        const orc = t.who("Orc Warrior"), w = t.need(waiting(t, t.shared.at).find(x => /Pressed/.test(x.words)), "the line"); await twice(t, t.need(w.chips[0], "its chip")); await t.until(() => fxOf(orc, "Pressed").length, { what: "Pressed on the orc", fail: true });
+        t.equal("Pressed, once", fxOf(orc, "Pressed").map(e => flag(e, "value")), [2]); t.equal("its origin is Aveline", fxOf(orc, "Pressed").map(e => fromUuidSync(e.origin)?.name ?? e.origin), ["Aveline"]);
+        const now = await waits(t, t.shared.at, x => x.given === 1, "the line with its check"); t.check("nothing is left to click", !now.chips.length && /^Orc Warrior: Pressed 2/.test(now.words), now.words); const i = now.line.querySelector(CHECK); t.check("the check is seen", t.visible(i), () => t.box(i)); await t.sleep(300); t.equal("and still once", fxOf(orc, "Pressed").length, 1);
+      } },
+      { claim: "conditions-by-hand#3", text: "damage past the orc's Vigor, then past its whole Health Pool, as much Lethal as Nonlethal (which asks the GM while the switch is on): no Bloodied, no skull, no window", kind: "auto", timeout: 60000, async run(t) {
+        const orc = t.who("Orc Warrior"), s = () => orc.actor.system, quiet = async label => {
+          await t.sleep(2500); t.equal(`${label}: no state on it`, [...orc.actor.statuses].filter(x => ["bloodied", "strained", "dead", "dying", "shattered", "unconscious", "prone"].includes(x)), []); t.equal(`${label}: nothing is written on its token`, ribbon(t, orc).filter(x => /bloodied|strained|dead|dying|shattered|unconscious|down/i.test(x)), []); t.equal(`${label}: the HUD says none`, (await hudTag(t, orc)).says, "");
+          t.check(`${label}: no skull, and its turns go on`, !orc.combatant.isDefeated && !t.tokenDraw(orc).some(d => /skull|dead/i.test(d.src) && d.visible), t.tokenDraw(orc).filter(d => d.src).map(d => d.src)); t.equal(`${label}: no window asks`, windows(t), []); };
+        await t.damage(orc, { vigor: Math.max(1, s().bdt + 1 - hurt(orc)), from: "Aveline" }); t.check("its Vigor is gone", s().vigorLeft === 0 && s().hpLeft > 0, [s().vigorLeft, s().hpLeft]); await quiet("past its Vigor");
+        const half = Math.max(num(s().lethal), Math.ceil((s().pool + 2) / 2)); if (half > num(s().lethal)) await t.damage(orc, { vigor: half - num(s().lethal), from: "Aveline" }); await t.damage(orc, { vigor: half, nonlethal: true, from: "Aveline" });
+        t.check("its Health Pool is gone, with as much Lethal as Nonlethal damage", s().hpLeft <= 0 && num(s().lethal) === num(s().nonlethal), [s().hpLeft, s().lethal, s().nonlethal]); await quiet("past its Health Pool"); t.check("no line offers a Breaking Point", !t.messages().some(m => /Breaking Point/.test(m.content)));
+        await t.damage(orc, { vigor: 2, from: "Aveline" }); t.check("2 more Lethal, for the parts after this one: it isn't a tie any more", num(s().lethal) > num(s().nonlethal), [s().lethal, s().nonlethal]);
+      } },
+      { claim: "conditions-by-hand#4", needs: "conditions-by-hand#3", text: "Bloodied set from the token's palette: the token, the sheet and the HUD say it", kind: "auto", timeout: 60000, async run(t) {
+        const orc = t.who("Orc Warrior"), pal = await palette(t, orc); await t.click(t.need(pal.querySelector('[data-status-row="bloodied"]'), "Bloodied in the palette")); await t.until(() => orc.actor.statuses.has("bloodied"), { what: "Bloodied on the orc" }); await canvas.hud.token.close({ animate: false }); await t.sleep(700);
+        t.equal("the token's ribbon", ribbon(t, orc).filter(x => /bloodied|dead|dying/i.test(x)), ["Bloodied"]); const tag = await hudTag(t, orc); t.equal("the HUD", tag.says, "Bloodied"); t.check("the HUD's word is on the screen", tag.el && t.visible(tag.el)); if (tag.el) t.readable("the HUD's word", tag.el);
+        const el = await t.sheet(orc, { tab: "effects" }), seen = t.$$('[data-action="openEffect"]', el).filter(e => words(e) === "Bloodied" && t.visible(e)); t.check("the sheet, under Conditions, once", seen.length === 1, () => t.$$('[data-action="openEffect"]', el).map(words)); if (seen[0]) t.readable("the sheet's word", seen[0]); await t.closeWindow(orc.actor.sheet);
+      } },
+      { claim: "conditions-by-hand#5", needs: "conditions-by-hand#4", text: "the switch on again: the orc's sheet and HUD say it is Down, from the damage it has", kind: "auto", timeout: 60000, async run(t) {
+        const orc = t.who("Orc Warrior"); await t.setting("autoStates", true); await t.sleep(1200); t.check("it counts as Down", orc.actor.system.atZero === true, orc.actor.system.atZero); const el = await t.sheet(orc), down = t.$(".ps-downbox", el); t.check("the sheet has its Down box, with the word Dead (more Lethal damage)", !!down && /dead/i.test(words(down)), () => words(down ?? el).slice(0, 200)); if (down) t.check("the box is seen", t.visible(down)); await t.closeWindow(orc.actor.sheet);
+        const tag = await hudTag(t, orc); t.check("the HUD marks it as Down, not only hurt", !!tag.el?.classList.contains("down"), tag.says || "no word"); t.shared.hud = tag.says;
+      } },
+      { claim: "conditions-by-hand#5", after: "conditions-by-hand#5", text: "the HUD says the sheet's word: an NPC at 0 is Dead, never Dying", kind: "auto", async run(t) { t.equal("the HUD", (await hudTag(t, t.who("Orc Warrior"))).says, "Dead"); } },
+      { claim: "conditions-by-hand#5", after: "conditions-by-hand#5", text: "the token's ribbon says it too, and its turns are over", kind: "auto", async run(t) {
+        const orc = t.who("Orc Warrior"); t.equal("the token's ribbon", ribbon(t, orc).filter(x => /bloodied|dead|dying|shattered|down/i.test(x)).map(x => x.toLowerCase()), ["dead"]); t.check("it has the state Dead, and its place in the turns is a dead one's", orc.actor.statuses.has("dead") && !!orc.combatant.isDefeated, fxNames(orc));
+      } }
+    ]
+  },
+
+  "turns-by-hand": {
+    async setup(t) {
+      await dress(); for (const k of ["autoBoons", "autoTurns", "autoEscalation", "autoZones", "offerReactions"]) await t.setting(k, false); await t.openChat();
+      await t.spawn(KAE, { col: 6, row: 13, name: "Kaela" }); await t.spawn(TOB, { col: 10, row: 9, name: "Tobin" }); await t.spawn(DUR2, { col: 14, row: 12, name: "Durgan" }); await t.spawn(ORC, { col: 11, row: 9, name: "Orc Warrior" });
+      await t.combat(null, { order: ["Kaela", "Tobin", "Durgan", "Orc Warrior"], exact: true });
+    },
+    parts: [
+      { claim: "turns-by-hand#1", text: "Kaela's turn ends with Lingering and Pressed 2 on her: both wait on her End of Turn card, and each click does its part and shows a check", kind: "auto", timeout: 60000, async run(t) {
+        const k = t.who("Kaela"); await t.turnOf("Kaela"); await t.put(k, "Pressed", { value: 2, origin: "Orc Warrior", until: "endOfTurn" }); await t.put(k, "Lingering", { origin: "Orc Warrior", over: { bleed: { dmg: "4", pool: "B", sub: "" } } }); const at = t.now(), was = hurt(k); await t.endTurn();
+        const w = await waits(t, at, x => /Lingering/.test(x.words), "a line on the End of Turn card"); t.check("it is on the End of Turn card", /End of/.test(words(w.el)) && /Kaela/.test(words(w.el)), words(w.el).slice(0, 160)); t.equal("one line, hers", waiting(t, at).map(x => x.words), ["Kaela: Lingering Pressed 2 ends"]); t.equal("two things to click", w.chips.map(words), ["Lingering", "Pressed 2 ends"]);
+        t.check("nothing has happened yet", hurt(k) === was && fxOf(k, "Pressed").length === 1 && fxOf(k, "Lingering").length === 1, [hurt(k) - was, fxNames(k)]); plainToSee(t, "the line", w);
+        await twice(t, w.chips[1]); await t.until(() => !fxOf(k, "Pressed").length, { what: "Pressed ends", fail: true }); const two = await waits(t, at, x => x.given === 1, "a check beside Pressed 2 ends"); t.check("Lingering still waits", two.chips.map(words).join() === "Lingering" && hurt(k) === was, two.words);
+        await twice(t, two.chips[0]); await t.until(() => hurt(k) > was, { what: "the Lingering damage lands", fail: true, timeout: 9000 }); await t.sleep(700); t.equal("4 Vigor damage, once", hurt(k) - was, 4); const done = await waits(t, at, x => x.given === 2, "both checks"); t.check("nothing is left to click", !done.chips.length, done.words); t.check("the checks are seen", [...done.line.querySelectorAll(CHECK)].every(i => t.visible(i)));
+      } },
+      { claim: "turns-by-hand#2", text: "round 2 begins: one line asks, and a click raises everyone's Escalation by 1", kind: "auto", timeout: 90000, async run(t) {
+        const pcs = ["Kaela", "Tobin", "Durgan"].map(t.who), esc = () => pcs.map(h => num(h.actor.system.escalation)), at = t.now(), was = esc(); for (let i = 0; i < 6 && t.fight.round < 2; i++) await t.endTurn(); t.equal("it is round 2", t.fight.round, 2);
+        const w = await waits(t, at, x => /Escalation/.test(x.words), "the line that asks"); t.equal("the line", w.words, "Round 2: Escalation +1"); t.equal("one line", waiting(t, at).filter(x => /Escalation/.test(x.words)).length, 1); t.equal("nobody was raised", esc(), was); plainToSee(t, "the line", w); await twice(t, w.chips[0]);
+        await t.until(() => esc().every((v, i) => v === was[i] + 1), { what: "everyone raised by 1", fail: true }); await t.sleep(500); t.equal("by 1, for the two clicks", esc(), was.map(v => v + 1)); t.check("the line has its check", waiting(t, at).some(x => /Escalation/.test(x.words) && x.given === 1));
+      } },
+      { claim: "turns-by-hand#3", text: "Hearthward is placed, Kaela walks in and out: one line names her, a click gives her the Effect, and it stays when she leaves", kind: "auto", timeout: 90000, async run(t) {
+        const d = t.who("Durgan"), k = t.who("Kaela"), zones = () => [...t.scene.regions].filter(r => flag(r, "zone")), has = h => fxOf(h, "Hearthward").length; await t.turnOf("Durgan"); await t.health(d, { surge: 3 }); await t.setAP(d, 4); const at = t.now(); await t.use("Durgan", "Hearthward", { roll: true });
+        let bar = null; await t.until(() => { const b = t.$(".twod12-areabar .lb-main"); if (b && b !== bar && !b.disabled && t.visible(b)) { bar = b; t.click(b).catch(() => {}); } return zones().length === 1; }, { what: "Hearthward on the map (the bar that places it is pressed whenever it shows, after the dice)", timeout: 20000, every: 100 }); await t.sleep(900);
+        const hers = () => waiting(t, at).filter(x => /Kaela/.test(x.words)); t.equal("no line names her while she is outside", hers().length, 0); await t.move(k, { col: 14, row: 13 }); await waits(t, at, x => /Kaela/.test(x.words), "a line that names Kaela"); await t.sleep(700); t.equal("one line names her", hers().map(x => x.words.replace(/^Hearthward: /, "")), ["Kaela: Hearthward (Boon)"]);
+        t.equal("she has nothing yet", has(k), 0); plainToSee(t, "the line", hers()[0]); await twice(t, hers()[0].chips[0]); await t.until(() => has(k) === 1, { what: "Kaela has the Effect", fail: true }); await t.move(k, { col: 6, row: 13 }); await t.sleep(1500); t.equal("she is out, and keeps it, once", has(k), 1); t.equal("no new line for her", hers().length, 1);
+      } },
+      { claim: "turns-by-hand#4", text: "an attack with an ally at the other side of the orc: Flanking stands in the roll window, not ticked", kind: "auto", timeout: 60000, async run(t) {
+        await t.move("Durgan", { col: 12, row: 9 }); await t.turnOf("Tobin"); await t.select("Tobin"); await t.target("Orc Warrior"); const { window: w } = await t.use("Tobin", "Basic Attack", { wait: 6000 }), el = t.need(w, "the roll window").element, line = () => t.$$(".rd-line", el).find(l => /^Flanking/.test(words(l.querySelector(".rd-lname"))));
+        for (const g of t.$$('.rd-gh[aria-expanded="false"]', el)) if (!line()) { await t.click(g); await t.sleep(120); } const l = await t.until(line, { what: "Flanking in the window", fail: true }), b = t.need(l.querySelector(".rd-ltog"), "its box"); t.check("it is there to tick, and not ticked", l.classList.contains("off") && l.classList.contains("live") && b.getAttribute("aria-pressed") === "false", l.className); t.check("it is seen", t.visible(l));
+        t.equal("no other Boon or Bane is ticked", t.$$(".rd-line.on", el).filter(x => /[\u25b2\u25bc]|Boon|Bane/.test(words(x.querySelector(".rd-amt")))).map(x => words(x.querySelector(".rd-lname"))), []); await t.click(b); await t.sleep(150); t.check("a click ticks it", line()?.classList.contains("on"), line()?.className); await t.closeWindow(w);
+      } }
+    ]
+  }
+};
+return __x; })(),
+/* ======== recipes-h.mjs */ (() => { const __x = {};
+// Group H's recipes: the bars of Vigor, Resolve and Grit, the Breaking Point, healing. How one is written: README.md, "Writing a recipe". What stays open: recipes-h.notes.md.
+const DUR = "Durgan (level 1)", ORC = "Orc Warrior", LOOKS = ["modern", "classic"], THEMES = ["dark", "light"];
+/** Only on the bench (smoke.mjs), never in Foundry: what these recipes need there and _bench.mjs hasn't got (_bench-h.mjs, not in dist). */
+const dress = async () => { if (/the bench|a stand-in/.test(game.version)) await (await import("./_bench-h.mjs")).dress(); };
+const soon = async (t, label, fn, detail = () => "", timeout = 3000) => { const ok = await t.until(fn, { soft: true, timeout }); return t.check(label, ok, ok ? "" : detail()); };
+const r1 = v => Math.round(v * 10) / 10, rnd = b => (b ? Object.fromEntries(["left", "top", "right", "bottom"].map(k => [k, r1(b[k])])) : null);
+/** What is left: "Vigor/Grit/Resolve". */
+const left = who => { const s = who.actor.system; return `${s.vigorLeft}/${s.gritLeft}/${s.resolveLeft}`; };
+const closeSidebar = async t => { ui.sidebar.toggleExpanded(false); await t.sleep(300); };
+const words = (t, e) => t.text(e).replace(/\s+/g, " ").trim();
+const urlOf = v => /url\("?([^")]+)"?\)/.exec(v ?? "")?.[1] ?? "";
+/** Does a picture's file load? win: the window that asks for it. */
+const loads = async (src, win = globalThis) => { const i = new (win?.Image ?? Image)(), ok = new Promise(r => { i.onload = () => r(true); i.onerror = () => r(false); }); i.src = src; return (await ok) && i.naturalWidth > 0; };
+const ratioOf = (t, a, b) => { const x = t.luminance(a), y = t.luminance(b); return r1((Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)); };
+const zoom = async (t, who, scale) => { const c = who.center; canvas.pan({ x: c.x, y: c.y, scale }); await t.sleep(450); };
+
+/* ---------------------------------------------------------------- a token's bars, read from the pixels of their picture */
+const barsOn = who => who.token.bars;
+/** The picture of the bars (healthbar.mjs puts it on Foundry's own bar), or null while it is made. */
+const picOf = (t, who) => t.drawn(t.need(barsOn(who), `${who.name}'s bars (Token#bars)`), { deep: 3 }).find(d => d.kind === "Sprite" && !d.obj.destroyed && d.obj.twod12Of?.tex) ?? null;
+/** A color's name, by its channels alone, not by the system's list of colors. */
+function hue([r, g, b, a = 255]) {
+  if (a < 128) return "";
+  if (Math.max(r, g, b) < 75) return "dark";
+  if (Math.min(r, g, b) > 185 && r - b < 60) return "pale";
+  if (r > 1.6 * g && r > 1.6 * b) return "red";
+  if (r > g && b > 1.35 * g && b > r) return "violet";
+  if (b > 1.25 * g && b > 1.4 * r) return "blue";
+  if (g > 1.25 * r && g > 1.25 * b) return g > 170 ? "bright green" : "green";
+  return r > g && g > b && r - b > 80 ? "bronze" : "";
+}
+/** The runs of one line of the picture, from left to right: [{ is, from, to }], 0 to 1 of the painted width. The rims, the seams and what is thinner than 0.8% are left out. */
+function runs(p, y, x0, x1) {
+  const all = [], out = [], w = x1 - x0 + 1, put = (l, r) => { const e = l.at(-1); if (e?.is === r.is) e.to = r.to; else l.push({ ...r }); };
+  for (let x = x0; x <= x1; x++) { const is = hue(p.at(x, y)); if (is) put(all, { is, from: x, to: x + 1 }); }
+  for (const r of all) if (r.to - r.from > w * (r.is === "dark" ? 0.025 : 0.008)) put(out, r);
+  return out.map(r => ({ is: r.is, from: (r.from - x0) / w, to: (r.to - x0) / w }));
+}
+/** top: Vigor and Resolve's line, low: Grit's; box: the painted part on the screen; rgb(fx, fy): the color at a place of it. */
+function readBars(t, who) {
+  const d = t.need(picOf(t, who), `the picture of ${who.name}'s bars`), p = t.pixels(d.obj), W = p.width, H = p.height, on = (x, y) => p.at(x, y)[3] > 128;
+  let x0 = 0, x1 = W - 1, y0 = 0, y1 = H - 1;
+  while (x0 < W && !on(x0, H >> 1)) x0++;
+  while (x1 > x0 && !on(x1, H >> 1)) x1--;
+  while (y0 < H && !on(W >> 1, y0)) y0++;
+  while (y1 > y0 && !on(W >> 1, y1)) y1--;
+  t.need(x1 - x0 > 20 && y1 - y0 > 6, `something painted in ${who.name}'s bars (${W} x ${H})`);
+  const h = y1 - y0 + 1, w = x1 - x0 + 1, sx = d.box.width / W, sy = d.box.height / H, line = f => runs(p, Math.round(y0 + h * f), x0, x1);
+  return { top: line(0.285), low: line(0.75), rgb: (fx, fy) => p.at(Math.round(x0 + fx * (w - 1)), Math.round(y0 + fy * (h - 1))), high: h * sy, tex: d.obj.texture,
+    box: { left: d.box.left + x0 * sx, right: d.box.left + (x1 + 1) * sx, top: d.box.top + y0 * sy, bottom: d.box.top + (y1 + 1) * sy } };
+}
+/** The colors in their order; the pale line at a fill's end left out. */
+const names = l => l.filter(r => r.is !== "pale").map(r => r.is).filter((x, i, a) => x !== a[i - 1]).join(", ");
+/** The bars once their picture is another one than `was`. */
+async function newBars(t, who, was = null) { await t.until(() => { const d = picOf(t, who); return d && d.obj.texture !== was; }, { what: `a new picture of ${who.name}'s bars`, timeout: 4000 }); await t.frames(3); return readBars(t, who); }
+/** What the screen shows of the picture: a screen pixel is the mean of the picture's pixels under it (3 across at zoom 1, 6 at 0.5). at(fx, fy): the color round a place of it;
+ *  line(fy, from, to): each screen pixel's color between two places of a line. */
+function onScreen(b) {
+  const w = b.box.right - b.box.left, h = b.high, mean = (cx, cy) => { const l = []; for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) l.push(b.rgb(Math.min(1, Math.max(0, (cx + (i + 0.5) / 6) / w)), Math.min(1, Math.max(0, (cy + (j + 0.5) / 6) / h)))); return [0, 1, 2].map(k => l.reduce((a, c) => a + c[k], 0) / l.length); };
+  return { at: (fx, fy) => mean(fx * w - 0.5, fy * h - 0.5), line: (fy, from, to) => Array.from({ length: Math.max(1, Math.ceil((to - from) * w)) }, (_, i) => mean(Math.floor(from * w) + i, fy * h - 0.5)) };
+}
+/** The last hit's pale part on a token's bars: [{ x, w }] (the rectangles of the Graphics that healthbar.mjs keeps for it). */
+function paleOn(who) {
+  const g = barsOn(who)?.children?.map(b => b.twod12Ghost).find(o => o && !o.destroyed), data = g?.geometry?.graphicsData;
+  if (!g) return [];
+  return Array.isArray(data) ? data.filter(x => x.shape?.width > 0).map(x => ({ x: x.shape.x, w: x.shape.width })) : (g.ops ?? []).filter(o => o.op === "drawRect").map(o => ({ x: o.args[0], w: o.args[2] }));
+}
+
+/* ---------------------------------------------------------------- the bars in the HUD, on a sheet, in the Turn order */
+const barAt = (t, root, who) => (root ? t.$$("twod12-health", root).find(e => e.dataset.key === who.actor.uuid) ?? null : null);
+const barIn = (t, root, who) => { const e = barAt(t, root, who); return e && t.$("svg", e) ? e : null; };   // drawn
+const hudBar = (t, who) => t.until(() => barIn(t, t.$("#twod12-hud"), who), { what: `${who.name}'s bars in the HUD` });
+const sheetBar = (t, who) => t.until(() => barIn(t, who.actor.sheet.element, who), { what: `the bars on ${who.name}'s sheet` });
+const numbers = (t, el) => t.$$("text.hs-t", el).map(t.text);   // Vigor, Resolve, Grit: the order they are drawn in
+/** The pictures of the symbols that show: { vigor: [...], resolve, grit }. */
+function symbols(t, el) {
+  const out = { vigor: [], resolve: [], grit: [] };
+  for (const i of t.$$("image", el)) { const k = /health\/(vigor|resolve|grit)-/.exec(i.getAttribute("href") ?? "")?.[1]; if (k && t.css(i, "display") !== "none") out[k].push(i); }
+  return out;
+}
+/** A symbol in two halves: its picture twice, each cut by a path of its own. */
+const halved = (t, el, k) => { const l = symbols(t, el)[k]; return l.length === 2 && l.every(i => i.closest("[clip-path]")); };
+const fillOf = (t, el) => t.rgba(t.css(el, "fill"));
+/** All that is measured of one drawing with numbers. want: Vigor's, Resolve's and Grit's. */
+async function measure(t, el, where, want) {
+  for (const [k, l] of Object.entries(symbols(t, el))) for (const i of l) { const src = i.getAttribute("href"); t.check(`${where}: the picture of ${k} loads`, await loads(src), src); }
+  // from here on nothing is awaited: every box is of the same moment, and of the drawing that is there now
+  const all = t.box(el), txt = t.$$("text.hs-t", el), tracks = t.$$(".hs-track", el).map(e => t.box(e)), s = symbols(t, el);
+  t.equal(`${where}: the three numbers and no names`, words(t, el).replace(/ /g, ""), want.join(""));
+  t.need(tracks.length === 3 && txt.length === 3 && ["vigor", "resolve", "grit"].every(k => s[k].length === 1), `${where}: three bars, three numbers, three symbols`);
+  const [v, r, g] = tracks, [heart, brain, anvil] = ["vigor", "resolve", "grit"].map(k => t.box(s[k][0])), level = (a, b) => Math.abs(a.y - b.y) < 1.5;
+  t.check(`${where}: Vigor left of Resolve, both over Grit`, v.right <= r.left && Math.abs(v.top - r.top) < 1.5 && Math.max(v.bottom, r.bottom) <= g.top && g.left <= v.left + 1.5 && g.right >= r.right - 1.5, [v, r, g].map(rnd));
+  t.check(`${where}: the heart and the anvil at the left, the brain at the right, each level with its bar`, heart.right <= v.left + 1 && anvil.right <= g.left + 1 && brain.left >= r.right - 1 && level(heart, v) && level(anvil, g) && level(brain, r), [heart, anvil, brain].map(rnd));
+  txt.forEach((e, i) => { const b = t.box(e), k = tracks[i]; t.check(`${where}: ${t.text(e)} is whole inside its bar`, b.width > 0 && b.left >= k.left - 0.5 && b.right <= k.right + 0.5 && b.y > k.top && b.y < k.bottom, { number: rnd(b), bar: rnd(k) }); });
+  t.check(`${where}: nothing passes its own place`, all.width > 0 && [v, r, g, heart, brain, anvil].every(b => b.left >= all.left - 1 && b.right <= all.right + 1 && b.top >= all.top - 1.5 && b.bottom <= all.bottom + 1.5), rnd(all));
+  const ink = fillOf(t, txt[0]), rim = t.rgba(t.css(txt[0], "stroke")), low = Math.min(...[...t.$$(".hs-fill", el), ...t.$$(".hs-track", el)].map(e => ratioOf(t, ink, fillOf(t, e))));
+  t.check(`${where}: one ink for the three, 4.5 or more on each bar's color, on a dark rim`, low >= 4.5 && ratioOf(t, ink, rim) >= 7 && txt.every(e => t.css(e, "fill") === t.css(txt[0], "fill")), { lowest: low, rim: ratioOf(t, ink, rim) });
+  return { fills: t.$$(".hs-fill", el).map(e => t.css(e, "fill")).join(), skin: t.$$(".hs-skin", el).length, pic: s.vigor[0].getAttribute("href") };
+}
+/** The part of a bar that a click changes, and a place on it beside the number. */
+const barHit = (t, el, pool) => t.need(t.$$(`.hs-hit[data-pool="${pool}"]`, el).find(e => !e.dataset.action), `the bar of ${pool} to click`);
+const beside = (t, hit) => { const b = t.box(hit); return { x: b.left + b.width * (hit.dataset.pool === "body" ? 0.3 : 0.16), y: b.y }; };
+/** Foundry's Token HUD of a creature, with the system's boxes in it. */
+async function tokenHud(t, who) {
+  const hud = t.need(canvas.hud?.token, "Foundry's Token HUD (canvas.hud.token)");
+  await hud.bind(who.token); t.onCleanup(() => hud.close({ animate: false }));
+  return t.until(() => hud.rendered && hud.element?.querySelector(".twod12-hpbox.v") && hud.element, { what: "the Token HUD's red box" });
+}
+
+/* ---------------------------------------------------------------- the discs */
+/** The place, in the map's interface group, of the layer that holds this object. */
+const layerOf = obj => { for (let o = obj; o; o = o.parent) { const i = canvas.interface.children.indexOf(o); if (i >= 0) return i; } return -1; };
+/** The condition discs that show: over the map's layers (top) and among the tokens' pictures (low; a disc's picture is 96 wide, tokenhalo.mjs BADGE). */
+async function discs(t) {
+  const M = await t.system("mapmark"), live = c => c.visible && !c.destroyed, pics = new Set(canvas.tokens.placeables.map(k => k.mesh));
+  return { top: canvas.interface.children.filter(c => c.twod12Tier === M.Z.DISCS && live(c)), low: canvas.primary.children.filter(c => !pics.has(c) && live(c) && c.texture?.width === 96) };
+}
+/** Does a disc lie on this creature's square? */
+const lies = (disc, who) => { const { x, y } = disc.position, r = disc.width / 2, d = who.doc, dx = x - Math.max(d.x, Math.min(x, d.x + 100)), dy = y - Math.max(d.y, Math.min(y, d.y + 100)); return dx * dx + dy * dy < r * r * 0.96; };
+/** Puts a token on a square: no movement of his turn. */
+const put = async (t, who, col, row) => { await who.doc.update({ x: col * 100, y: row * 100 }, { twod12Move: "undo", animate: false }); await t.sleep(300); };
+/** A token under the mouse counts as in use, so its discs go over everything (tokenhalo.mjs `inUse`): the pointer goes to an empty square; a real mouse left on the token is BROKE. */
+async function notHovered(t, who) {
+  if (who.token.hover) await t.mapMove(who.col, 2);
+  await t.until(() => !who.token.hover, { what: `the mouse away from ${who.name} (move the mouse off the map and off the Turn order, then run this part again)`, timeout: 2000 });
+}
+async function besideTheOrc(t, how) {
+  const dur = t.who("Durgan"); await t.release(); await notHovered(t, dur); await t.sleep(400); await notHovered(t, dur);
+  const orc = t.who("Orc"), { top, low } = await discs(t), all = canvas.primary.children, at = all.indexOf(orc.token.mesh), mine = low.filter(d => lies(d, orc)), over = top.filter(d => lies(d, orc));
+  t.need(at >= 0, "the orc's picture among the map's");
+  t.check(`${how}: some of his discs lie on the orc's square`, mine.length + over.length > 0, { over: top.map(d => [d.position.x, d.position.y].map(r1)), among: low.length, orc: [orc.doc.x, orc.doc.y] });
+  t.check(`${how}: none of them is drawn over the orc's picture`, !over.length && mine.every(d => all.indexOf(d) < at), { discs: mine.map(d => `place ${all.indexOf(d)}, sort ${d.sort}`), orc: `place ${at}, sort ${orc.token.mesh.sort}`, overTheMap: over.length });
+}
+
+/* ---------------------------------------------------------------- breaking-point */
+/** The orc's attack takes Durgan's Vigor to 0. */
+async function strike(t) { const dur = t.who("Durgan"); await t.hit("Orc", dur, dur.actor.system.bdt + 3); await t.until(() => dur.actor.system.vigorLeft === 0, { what: "his Vigor at 0", timeout: 6000 }); await t.sleep(700); }
+const breakLines = (t, since) => t.messages(since).filter(m => /Breaking Point/.test(m.content));
+
+__x.default = {
+  "grit-bars": {
+    async setup(t) {
+      await dress(); await closeSidebar(t);
+      const all = [[DUR, "Durgan", 9], ["Goblin Sneak", "Goblin", 12], [ORC, "Orc", 15], ["Ash Priest", "Priest", 18]];
+      for (const [who, name, col] of all) await t.spawn(who, { col, row: 9, name });
+      await t.combat(null, { order: ["Durgan", "Orc", "Goblin", "Priest"] });
+    },
+    parts: [
+      { claim: "grit-bars#1", text: "on the token: red, bronze and blue over green, on its lower edge, no symbol and no number, in both looks and at three zooms", kind: "auto", timeout: 45000, async run(t) {
+        const orc = t.who("Orc"), seen = {};
+        await t.release();
+        for (const look of LOOKS) {
+          await t.look(look); await zoom(t, orc, 1);
+          const b = seen[look] = await newBars(t, orc, seen.modern?.tex), box = t.tokenBox(orc);
+          t.equal(`${look}: the upper line, from left to right`, names(b.top), "red, bronze, blue");
+          t.equal(`${look}: the lower line`, names(b.low), "green");
+          t.check(`${look}: the bars end on the token's lower edge and keep to its width`, Math.abs(b.box.bottom - box.bottom) <= 1.5 && b.box.left >= box.left - 3 && b.box.right <= box.right + 3, { bars: rnd(b.box), token: rnd(box) });
+          t.check(`${look}: they take under a third of the picture`, b.high > 12 && b.high < box.height / 3, r1(b.high));
+          t.equal(`${look}: no symbol and no number on them`, t.drawn(barsOn(orc), { deep: 4 }).filter(d => d.visible && (d.text || (d.kind === "Sprite" && !d.obj.twod12Of?.tex))).length, 0);
+        }
+        const apart = [0.2, 0.8].map(x => { const a = seen.modern.rgb(x, 0.285), b = seen.classic.rgb(x, 0.285); return Math.max(...[0, 1, 2].map(i => Math.abs(a[i] - b[i]))); });
+        t.check("the bars change with the look", seen.modern.tex !== seen.classic.tex && Math.max(...apart) > 6, apart);
+        for (const z of [0.5, 1, 2]) {
+          await zoom(t, orc, z); const b = readBars(t, orc), off = b.box.bottom - t.tokenBox(orc).bottom;
+          t.check(`zoom ${z}: still on the edge, Grit's bar at least 3.5 px high`, Math.abs(off) <= 1.5 * Math.max(1, z) && b.high * 0.36 >= 3.5, { high: r1(b.high), off: r1(off) });
+        }
+      } },
+      { claim: "grit-bars#1", text: "in the HUD and on the sheet: numbers and no names, the heart and the anvil left, the brain right, whole and readable, in both looks and themes", kind: "auto", timeout: 60000, async run(t) {
+        const dur = t.who("Durgan"), want = ["22/22", "12/12", "16/16"], got = {};
+        await t.look("modern"); await t.theme("dark"); await t.select(dur); await t.sheet(dur);
+        for (const look of LOOKS) for (const theme of THEMES) {
+          await t.look(look); await t.theme(theme); await t.sleep(300);
+          got[`${look} ${theme}`] = [await measure(t, await hudBar(t, dur), `HUD, ${look} ${theme}`, want), await measure(t, await sheetBar(t, dur), `sheet, ${look} ${theme}`, want)];
+        }
+        ["HUD", "sheet"].forEach((k, i) => { const m = got["modern dark"][i], c = got["classic dark"][i]; t.check(`${k}: the bars change with the look`, m.pic !== c.pic && m.fills !== c.fills && m.skin === 0 && c.skin === 3, [m, c]); });
+      } },
+      { claim: "grit-bars#1", text: "on the token, at zoom 0.5 and 1, in both looks: the pale line where a bar ends is 3 to 1 or more on the empty track; each color is lighter than the empty track", kind: "auto", timeout: 60000, async run(t) {
+        const pri = t.who("Priest"), s = pri.actor.system, half = { vigor: Math.ceil(s.bdt / 2), resolve: Math.ceil(s.mdt / 2) }, said = {};
+        await t.release(); t.onCleanup(() => t.health(pri, { vigor: 0, resolve: 0 }));
+        for (const [state, hurt, want] of [["half of each gone", half, ["red", "blue", "green"]], ["Vigor and some Grit gone", { ...half, vigor: s.bdt + Math.ceil(s.grit / 3) }, ["blue", "bright green"]]]) {
+          let was = picOf(t, pri)?.obj.texture; await t.health(pri, hurt);
+          for (const look of LOOKS) {
+            await t.look(look); was = (await newBars(t, pri, was)).tex;
+            for (const z of [0.5, 1]) {
+              await zoom(t, pri, z); const b = readBars(t, pri), seen = onScreen(b), rows = [["top", 0.285], ["low", 0.75]].flatMap(([k, y]) => b[k].map((x, i) => ({ ...x, y, next: b[k][i + 1] }))), empty = rows.filter(x => x.is === "dark"), w = `${state}, ${look}, zoom ${z}`;
+              t.need(empty.length, `${w}: an empty track`); const track = seen.at((empty[0].from + empty[0].to) / 2, empty[0].y), fills = rows.filter(x => want.includes(x.is));
+              t.equal(`${w}: the colors there`, fills.map(x => x.is), want);
+              for (const f of fills) {
+                const own = seen.at((f.from + f.to) / 2, f.y), on = ratioOf(t, own, track); (said[look] ??= {})[f.is] = Math.min(on, said[look]?.[f.is] ?? 99);
+                t.check(`${w}: ${f.is} on the empty track, 2 or more`, on >= 2, { ratio: on, color: own.map(Math.round), track: track.map(Math.round) });
+                if (f.next?.is !== "dark" && f.next?.is !== "pale") continue;   // full: it ends at the bar's own end
+                const px = seen.line(f.y, f.to - 0.01, f.to + 0.03), line = px.reduce((a, c) => (t.luminance(c) > t.luminance(a) ? c : a));
+                t.check(`${w}: the pale line where ${f.is} ends, 3 or more on the empty track`, ratioOf(t, line, track) >= 3, { onTrack: ratioOf(t, line, track), line: line.map(Math.round) });
+              }
+            }
+          }
+        }
+        t.note(`the bars' colors on the empty track: ${LOOKS.map(k => `${k} ${Object.entries(said[k]).map(e => e.join(" ")).join(", ")}`).join("; ")}`);
+      } },
+      { claim: "grit-bars#2", text: "-10 in the red box of the Token HUD: the red part shrinks to the left with a pale trail; the Turn order and the HUD follow; nothing jumps", kind: "auto", timeout: 45000, async run(t) {
+        const orc = t.who("Orc");
+        await t.look("modern"); await t.theme("dark"); ui.sidebar.changeTab("combat", "primary"); ui.sidebar.toggleExpanded(true); await t.sleep(500); await t.select(orc); await zoom(t, orc, 1);
+        const was = await newBars(t, orc), hud = () => barIn(t, t.$("#twod12-hud"), orc), row = () => barIn(t, t.$("#combat"), orc), line = () => row()?.closest(".ct-c");
+        await hudBar(t, orc); await t.until(row, { what: "the orc's bars in the Combat tab" }); t.need(line(), "the orc's row in the Combat tab");
+        const red = t.$(".twod12-hpbox.v", await tokenHud(t, orc)), c = t.rgba(t.css(red, "borderTopColor"));
+        t.check("the box typed in is the red one, with its Vigor", c[0] > 1.4 * c[1] && c[0] > 1.4 * c[2] && red.value === "21", { color: c, value: red.value });
+        const spot = q => barAt(t, t.$(q), orc), places = () => JSON.stringify([...[spot("#twod12-hud"), spot("#combat"), spot("#combat")?.closest(".ct-c")].map(e => (e ? rnd(t.box(e)) : null)), rnd(picOf(t, orc)?.box)]), pale = el => (el ? t.$$(".hs-ghost", el).map(g => ({ x: Number(g.getAttribute("x")), w: Number(g.getAttribute("width")) })) : []), before = places();
+        const film = t.sample(() => ({ map: paleOn(orc), hud: pale(hud()), row: pale(row()), places: places() }), 3000);   // the server's answer to the write comes in it too
+        await t.type(red, "-10", { enter: true });
+        const frames = (await film).map(f => f.value).filter(Boolean), now = await newBars(t, orc, was.tex), r0 = was.top[0], r2 = now.top[0];
+        t.equal("10 Vigor damage, Grit and Resolve whole", left(orc), "11/16/13");
+        t.equal("on the token: the red part, its empty place, the bronze line, the blue", names(now.top), "red, dark, bronze, blue");
+        t.check("the red part begins where it did and ends further left, at 11 of 21", Math.abs(r2.from - r0.from) < 0.02 && Math.abs((r2.to - r2.from) / (r0.to - r0.from) - 11 / 21) < 0.05, [r0, r2]);
+        for (const [k, where] of [["map", "on the token"], ["hud", "in the HUD"], ["row", "in the Turn order"]]) {
+          const l = frames.map(f => f[k][0]).filter(Boolean), w = l.map(g => g.w);
+          if (globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) { t.check(`${where}: no trail, as the computer asks for less motion`, !l.length); continue; }
+          t.check(`${where}: a pale trail on what was lost shrinks to the left and goes`, w.length >= 3 && w.every((x, i) => !i || x <= w[i - 1] + 0.05) && w.at(-1) < w[0] * 0.7 && l.every(g => Math.abs(g.x - l[0].x) < 0.05) && !frames.at(-1)[k].length, { frames: w.length, first: l[0], last: l.at(-1), left: frames.at(-1)[k].length });
+        }
+        await soon(t, "the HUD says 11 of 21", () => numbers(t, hud())[0] === "11/21", () => numbers(t, hud()));
+        await soon(t, "the Turn order says 11 of 21, in its words and in its bars", () => /11\/21/.test(words(t, line())) && row().dataset.h.startsWith("11 21 16 16 13 13"), () => [words(t, line()), row()?.dataset.h]);
+        const moved = [...new Set(frames.map(f => f.places))].filter(p => p !== before);
+        t.check("nothing jumps: the HUD's bars, the row, its bars and the token's bars keep their place at each frame", !moved.length, { before, then: moved.slice(0, 2) });
+        t.check("the token's bars, as painted, stand where they stood", ["left", "top", "right", "bottom"].every(k => Math.abs(was.box[k] - now.box[k]) < 1), { before: rnd(was.box), after: rnd(now.box) });
+      } },
+      { claim: "grit-bars#3", needs: "grit-bars#2", text: "15 more: the red side empty before a bronze line; in the HUD the bar cracks, the heart breaks, Grit turns brighter and goes down; the ribbon says Bloodied", kind: "auto", timeout: 45000, async run(t) {
+        const orc = t.who("Orc");
+        await t.look("modern"); await t.select(orc); await zoom(t, orc, 1);
+        const was = readBars(t, orc), h0 = await hudBar(t, orc);
+        t.check("before it: no crack in the HUD, the heart whole", !t.$(".hs-shard", h0) && !halved(t, h0, "vigor"));
+        await t.type(t.$(".twod12-hpbox.v", await tokenHud(t, orc)), "-15", { enter: true }); await t.until(() => left(orc) === "0/12/13", { what: "Vigor 0, Grit 12", fail: true });
+        const b = await newBars(t, orc, was.tex); await t.sleep(1000);
+        t.equal("on the token: an empty place, the bronze line, the blue", names(b.top), "dark, bronze, blue");
+        t.check("the red side is empty over all its length", b.top[0].is === "dark" && b.top[0].from < 0.03 && b.top.find(r => r.is === "bronze").from > 0.4, b.top);
+        t.equal("on the token: Grit brighter, then what it lost", names(b.low), "bright green, dark");
+        t.check("Grit's part is 12 of 16 long, its color at least twice as bright as before", Math.abs(b.low[0].to - 0.75) < 0.04 && t.luminance(b.rgb(0.3, 0.75)) > 2 * t.luminance(was.rgb(0.3, 0.75)), [b.low[0], was.rgb(0.3, 0.75), b.rgb(0.3, 0.75)]);
+        const tag = t.tokenDraw(orc, { deep: 3 }).find(d => d.visible && d.text === "Bloodied")?.box, box = t.tokenBox(orc);
+        t.check("the ribbon says Bloodied and stands over the bars, inside the token", tag && tag.bottom <= b.box.top + 2 && tag.top > box.top && tag.left >= box.left - 1 && tag.right <= box.right + 1, { ribbon: rnd(tag), bars: rnd(b.box) });
+        const h = await hudBar(t, orc), cracks = t.$$(".hs-shard", h).map(e => t.box(e)), tracks = t.$$(".hs-track", h).map(e => t.box(e)), number = t.box(t.$$("text.hs-t", h)[0]);
+        t.equal("the HUD's numbers", numbers(t, h), ["0/21", "13/13", "12/16"]);
+        t.check("in the HUD the red bar alone is cracked, clear of its number", cracks.length === 1 && cracks[0].left >= tracks[0].left - 1 && cracks[0].right <= number.left + 1.5, { cracks: cracks.map(rnd), number: rnd(number) });
+        t.check("the heart is in two halves; the brain and the anvil are whole", halved(t, h, "vigor") && !halved(t, h, "resolve") && !halved(t, h, "grit"));
+        const up = t.$$(".hs-up", h), g = t.$(".hs-fill.f-g", h);
+        t.check("in the HUD Grit has two bright edges, and is 12 of 16 long", up.length === 2 && t.luminance(fillOf(t, up[0])) > 2 * t.luminance(fillOf(t, g)) && Math.abs(t.box(g).width / tracks[2].width - 0.75) < 0.02, { edges: up.map(e => t.css(e, "fill")), grit: rnd(t.box(g)) });
+      } },
+      { claim: "grit-bars#4", needs: "grit-bars#3", text: "Shift + right-click on the red box of the orc's sheet: violet stripes grow over Grit's line from the right, on the token too; what is left still shows", kind: "auto", timeout: 45000, async run(t) {
+        const orc = t.who("Orc"), dur = t.who("Durgan"), from = [];
+        await t.look("modern"); await zoom(t, orc, 1); await t.sheet(orc);
+        let b = readBars(t, orc); const s0 = await sheetBar(t, orc);
+        t.check("before it: no stripes", !names(b.low).includes("violet") && !t.$(".hs-nl, .hs-nle, .hs-nlr", s0));
+        for (let i = 1; i <= 3; i++) {
+          const hit = barHit(t, await sheetBar(t, orc), "body");
+          await t.rightClick(hit, { shift: true, ...beside(t, hit) }); await t.until(() => orc.actor.system.nonlethal === i, { what: `${i} Nonlethal damage`, fail: true });
+          b = await newBars(t, orc, b.tex); const v = b.low.filter(r => r.is === "violet"); from.push(v.length ? [v[0].from, v.at(-1).to] : null);
+        }
+        t.check("on the token the violet begins at Grit's right end and reaches further left each time", from.every(f => f && f[1] > 0.93) && from[1][0] < from[0][0] - 0.03 && from[2][0] < from[1][0] - 0.03, from);
+        t.check("what is left of Grit still stands at its left, 9 of 16", b.low[0].is === "bright green" && Math.abs(b.low[0].to - 9 / 16) < 0.04, b.low);
+        const s = await sheetBar(t, orc), track = t.box(t.$$(".hs-track", s)[2]), lanes = t.$$("rect", s).filter(e => /^url/.test(e.getAttribute("fill") ?? "") && !e.classList.contains("hs-skin")).map(e => t.box(e));
+        t.check("on the sheet the stripes lie on Grit's line, from its right end, 3 of 16 long", lanes.length && lanes.every(q => q.top >= track.top - 1 && q.bottom <= track.bottom + 1) && Math.abs(Math.max(...lanes.map(q => q.right)) - track.right) < 1 && Math.abs((track.right - Math.min(...lanes.map(q => q.left))) / track.width - 3 / 16) < 0.03, { stripes: lanes.map(rnd), grit: rnd(track) });
+        t.equal("the sheet keeps Grit's number", numbers(t, s)[2], "9/16");
+        // Nonlethal damage taken while he still had Vigor: the stripes (from 8 of 16) reach over the Grit he has left (10 of 16)
+        const old = picOf(t, dur)?.obj.texture; await dur.actor.update({ "system.damage": { bodyLethal: 20, bodyNonlethal: 8, mindLethal: 0, mindNonlethal: 0 } });
+        const d = await newBars(t, dur, old), kinds = d.low.filter(r => r.to > 0.52 && r.from < 0.61).map(r => r.is);
+        t.check("where they lie over what is left of Grit, its green shows between them", kinds.includes("violet") && kinds.some(k => /green/.test(k)), d.low);
+      } },
+      { claim: "grit-bars#5", fresh: true, text: "three conditions on Durgan alone, selected: his discs are over the orange frame and the bars", kind: "auto", async run(t) {
+        const dur = t.who("Durgan");
+        await put(t, dur, 9, 6); for (const c of ["Hindered", "Vulnerable", "Slowed"]) await t.put(dur, c);
+        await t.select(dur); await t.until(async () => (await discs(t)).top.length >= 3, { what: "his discs over the map's layers", fail: true });
+        const { top, low } = await discs(t), all = canvas.interface.children, border = t.need(dur.token.border, "the selection's frame (Token#border)"), frame = layerOf(border), bars = layerOf(barsOn(dur));
+        t.need(frame >= 0 && bars >= 0, "the layer of the frame and of the bars in canvas.interface");
+        const f = border.getBounds(), sq = t.tokenBox(dur); t.check("he is selected and his frame is drawn round him", dur.token.controlled && border.visible === true && f.width >= sq.width * 0.9 && f.height >= sq.height * 0.9, { selected: dur.token.controlled, visible: border.visible, frame: [f.width, f.height].map(r1), token: rnd(sq) });
+        t.check("each disc is drawn after the frame and the bars", top.every(d => all.indexOf(d) > Math.max(frame, bars)) && !low.length, { discs: top.map(d => all.indexOf(d)), frame, bars, amongThePictures: low.length });
+      } },
+      { claim: "grit-bars#5.beside", after: "grit-bars#5", text: "beside the orc, nothing selected, both with the same sort, as Foundry makes them: no disc covers the orc's picture", kind: "auto", async run(t) {
+        const orc = t.who("Orc"), dur = t.who("Durgan"); for (const k of [dur, orc]) await k.doc.update({ sort: 0 });
+        await put(t, dur, orc.col + 1, orc.row); t.need(dur.doc.sort === orc.doc.sort, "the two tokens with one sort"); await besideTheOrc(t, "the same sort");
+      } },
+      { claim: "grit-bars#5.last", after: "grit-bars#5.beside", text: "the same, with Durgan over the orc in Foundry's order, as when he is dropped after it", kind: "auto", async run(t) {
+        await t.who("Durgan").doc.update({ sort: 9 }); await t.sleep(300); await besideTheOrc(t, "Durgan put last");
+      } },
+      { claim: "grit-bars#5.up", after: "grit-bars#5.last", text: "the same, with Durgan 5 squares up", kind: "auto", async run(t) {
+        const dur = t.who("Durgan"); await dur.doc.update({ elevation: 5 }, { twod12Move: "undo", animate: false }); await t.until(() => dur.token.mesh?.elevation === 5, { what: "his picture 5 up (Token#mesh.elevation)" }); await besideTheOrc(t, "Durgan 5 up");
+      } },
+      { claim: "grit-bars#6", fresh: true, text: "Durgan's sheet in a window of its own: the same bars; a click heals 1, a right-click deals 1, a right-click on Grit does nothing", kind: "auto", async run(t) {
+        const dur = t.who("Durgan"), app = dur.actor.sheet;
+        await t.look("modern"); await dur.actor.update({ "system.damage.bodyLethal": 5 }); await t.sheet(dur); const said = numbers(t, await sheetBar(t, dur));
+        t.need(typeof app.detachWindow === "function", "ApplicationV2#detachWindow");
+        let win = null;   // the other window: it is closed whatever became of the sheet
+        t.onCleanup(async () => { try { await app.attachWindow({}); } catch (e) { /* closed already */ } try { await app.close({ animate: false }); } finally { if (win && win !== window && !win.closed) win.close?.(); } });
+        await app.detachWindow({}); const own = () => app.element?.ownerDocument && app.element.ownerDocument !== document;
+        if (!await t.until(own, { what: "the sheet in a window of its own", timeout: 6000, soft: true })) t.skip("this Foundry opened no window of its own for a script"); const page = app.element.ownerDocument; win = page.defaultView; await t.sleep(500);
+        const first = await sheetBar(t, dur), w = t.box(first), s = t.box(t.$("svg", first)), styles = first.ownerDocument.defaultView?.getComputedStyle?.bind(first.ownerDocument.defaultView) ?? getComputedStyle;
+        t.equal("the same numbers", numbers(t, first), said);
+        t.check("the bars are drawn over their whole width", w.width > 150 && Math.abs(s.width - w.width) < 2 && s.height > 40, { element: rnd(w), drawing: rnd(s) });
+        const pics = Object.entries(symbols(t, first)).flatMap(([k, l]) => l.map(i => [k, i.getAttribute("href")])); t.equal("a symbol beside each bar", pics.map(p => p[0]), ["vigor", "resolve", "grit"]);
+        for (const [k, src] of pics) t.check(`the picture of ${k} loads in that window`, await loads(src, win), src);
+        t.equal("in their colors", t.$$(".hs-fill", first).map(e => hue(t.rgba(styles(e).fill).slice(0, 3))), ["red", "blue", "green"]);
+        for (const [label, pool, press, want] of [["a click on the red bar heals 1", "body", t.click, "18/16/12"], ["a right-click on it deals 1", "body", t.rightClick, "17/16/12"], ["a right-click on Grit does nothing", "grit", t.rightClick, "17/16/12"]]) {
+          const hit = barHit(t, await sheetBar(t, dur), pool); await press(hit, beside(t, hit)); await t.sleep(500); t.equal(label, left(dur), want);
+        }
+        await soon(t, "the bars in that window follow", () => numbers(t, barIn(t, app.element, dur))[0] === "17/22"); t.check("the sheet stayed in that window through the clicks", own() && app.element.ownerDocument === page);
+      } },
+      { claim: "grit-bars#1", text: "the bars read at a glance", kind: "look", question: "Olhe as barras de vida em três lugares: nos tokens, na HUD embaixo e na ficha do orc aberta. Dá para ler todas sem esforço?", async run(t) {
+        const orc = t.who("Orc"), app = orc.actor.sheet;
+        await t.look("modern"); await t.health("Durgan", { vigor: 9, resolve: 4 }); await t.health(orc, { vigor: 25 }); await t.health("Priest", { vigor: 3, resolve: 24 });
+        await t.select(orc); await t.sheet(orc); app.setPosition?.({ left: Math.max(20, innerWidth - (app.position?.width || 560) - 60), top: 60 });
+        const c = t.who("Goblin").center; canvas.pan({ x: c.x + 380, y: c.y + 60, scale: 1 }); await t.sleep(900);
+        for (const n of ["Durgan", "Orc", "Priest"]) t.need(picOf(t, t.who(n)), `${n}'s bars`); await hudBar(t, orc); await sheetBar(t, orc);
+      } }
+    ]
+  },
+
+  "breaking-point": {
+    async setup(t) { await dress(); await t.spawn(DUR, { col: 10, row: 9, name: "Durgan" }); await t.spawn(ORC, { col: 11, row: 9, name: "Orc" }); await t.combat(null, { order: ["Orc", "Durgan"] }); },
+    parts: [
+      { claim: "breaking-point#1", text: "an attack takes Durgan's Vigor to 0: one line offers Prone; clicked twice he is Prone, once; the heart on his sheet breaks", kind: "auto", timeout: 45000, async run(t) {
+        const dur = t.who("Durgan"), since = t.now();
+        await t.openChat(); await t.sheet(dur); t.check("before it: the heart is whole", !halved(t, await sheetBar(t, dur), "vigor")); await strike(t);
+        await t.until(() => breakLines(t, since).length, { what: "the line about the Breaking Point", fail: true, timeout: 6000 }); await t.sleep(600);
+        const l = breakLines(t, since), card = () => t.cardEl(l[0]), chips = () => t.$$('[data-twod12="byHand"]', card()), prone = () => [...dur.actor.effects].filter(e => e.statuses?.has("prone")).length;
+        await t.until(card, { what: "that line in the chat" });
+        t.equal("one line", l.length, 1); t.check("it says who, what, and that it is a Breaking Point", /Durgan is Bloodied for the first time: a Breaking Point/.test(words(t, card())), words(t, card()));
+        t.equal("it offers Prone alone", chips().map(t.text), ["Prone"]); t.readable("the offer", chips()[0]);
+        let given = 0; { const id = Hooks.on("createActiveEffect", e => { if (e.parent === dur.actor && e.statuses?.has?.("prone")) given++; }); t.onCleanup(() => Hooks.off("createActiveEffect", id)); }   // an update of it isn't a second giving
+        const chip = chips()[0], two = [t.click(chip), t.click(chip, { force: true })]; await Promise.all(two);
+        await t.until(prone, { what: "Prone", fail: true }); await t.sleep(900); t.equal("clicked twice: Prone, once, given a single time", [prone(), given], [1, 1]);
+        await soon(t, "the line shows that it was given", () => !chips().length && t.$(".fa-check", card()), () => words(t, card()));
+        await soon(t, "the heart on his sheet is in two halves, the brain whole", () => { const e = barIn(t, dur.actor.sheet.element, dur); return e && halved(t, e, "vigor") && !halved(t, e, "resolve"); });
+      } },
+      { claim: "breaking-point#2", needs: "breaking-point#1", text: "healed to full the heart stays broken; Vigor at 0 again gives no second line", kind: "auto", timeout: 45000, async run(t) {
+        const dur = t.who("Durgan");
+        await t.sheet(dur); await t.health(dur, { vigor: 0, resolve: 0 }); await t.sleep(600);
+        const el = await sheetBar(t, dur); t.equal("his Vigor is full", numbers(t, el)[0], "22/22"); t.check("the heart is still in two halves, the bar has no crack", halved(t, el, "vigor") && !t.$(".hs-shard", el));
+        const since = t.now(); await strike(t); await t.sleep(1500); t.check("he is Bloodied again", dur.actor.system.bloodied); t.equal("no second line", breakLines(t, since).length, 0);
+      } },
+      { claim: "breaking-point#3", needs: "breaking-point#2", text: "healed to full and the encounter over: the heart on the open sheet is whole again", kind: "auto", async run(t) {
+        const dur = t.who("Durgan"), whole = () => { const e = barIn(t, dur.actor.sheet.element, dur); return e && symbols(t, e).vigor.length === 1 && !halved(t, e, "vigor"); };
+        // nothing of his is left for the encounter's end to change (Prone, Surge and its log): else that change draws the sheet too, and this would never show that the end itself does
+        for (const e of [...dur.actor.effects].filter(x => x.statuses?.size)) await e.delete(); await t.health(dur, { vigor: 0, resolve: 0, surge: 0 }); await dur.actor.unsetFlag("twod12", "surgeLog");
+        await t.sheet(dur); await t.sleep(500); t.check("before it ends: still broken", halved(t, await sheetBar(t, dur), "vigor"));
+        let wrote = 0; for (const h of ["updateActor", "deleteActiveEffect", "updateActiveEffect"]) { const id = Hooks.on(h, d => { if (d === dur.actor || d.parent === dur.actor) wrote++; }); t.onCleanup(() => Hooks.off(h, id)); }
+        await t.fight.delete(); await soon(t, "the heart is whole again, with nobody touching the sheet", whole, () => "still in two halves", 4000);
+        if (wrote) t.note("something of his was written as the encounter ended: that may have drawn the sheet, not the end itself (the headless test asks for that)");
+      } }
+    ]
+  },
+
+  "grit-heal": {
+    async setup(t) { await dress(); await closeSidebar(t); await t.spawn("Aveline (level 1)", { col: 9, row: 9, name: "Aveline" }); await t.spawn(DUR, { col: 11, row: 9, name: "Durgan" }); },
+    parts: [
+      { claim: "grit-heal#1", text: "Aveline's Rally Points: a coin for each one left, an empty place for a spent one, all on one line, in both looks and themes", kind: "auto", timeout: 45000, async run(t) {
+        const ave = t.who("Aveline"), seen = new Set(), pic = e => urlOf(t.css(e, "backgroundImage"));
+        await ave.actor.update({ "system.rallyUsed": 2 }); await t.sheet(ave);
+        for (const look of LOOKS) for (const theme of THEMES) {
+          await t.look(look); await t.theme(theme);
+          const w = `${look} ${theme}`, line = t.need(t.$(".ps2-l.rally", ave.actor.sheet.element), "the line of the Rally Points"), pips = t.$$(".ps2-rpips i", line), on = pips.filter(e => e.classList.contains("on")), max = ave.actor.system.rallyMax;
+          t.equal(`${w}: a place for each point, the last two of them spent`, pips.map(e => (on.includes(e) ? 1 : 0)).join(""), "1".repeat(max - 2) + "00"); t.need(on.length && on.length < max, "coins left and spent ones");
+          const coin = pic(on[0]), seat = pic(pips.at(-1)); seen.add(coin);
+          t.check(`${w}: the coin's picture on each one left, the empty place's on a spent one`, on.every(e => /\/coin(-on|-2)?(-light)?\.svg/.test(pic(e))) && pips.slice(-2).every(e => /\/coin-(off|seat)(-light)?\.svg/.test(pic(e))), [coin, seat]);
+          for (const src of [coin, seat]) t.check(`${w}: ${src.split("/").pop()} loads`, await loads(src), src);
+          // the coins and the number stand in a span one line high that cuts what is past it (actor-sheets.css, `.ps2-l.rally > span:first-child`): what broke to a second line is hidden there
+          const clip = t.need(line.firstElementChild, "the coins' part of the line"), other = t.need(clip.nextElementSibling, "the Wounds' part of the line"), cut = t.css(clip, "overflow"), boxes = pips.map(e => t.box(e)), n = t.box(t.need(t.$(".ps2-rpips", line).nextElementSibling, "the number after the coins")), b = t.box(clip), o = t.box(other), whole = x => x.width > 0 && x.top >= b.top - 0.5 && x.bottom <= b.bottom + 0.5 && x.left >= b.left - 0.5 && x.right <= b.right + 0.5;
+          t.check(`${w}: each coin and the number are whole in the part of the line that shows them`, cut === "hidden" && boxes.every(whole) && whole(n), { overflow: cut, part: rnd(b), first: rnd(boxes[0]), last: rnd(boxes.at(-1)), number: rnd(n) });
+          t.check(`${w}: one line: the coins are level, the Wounds stand at their right`, boxes.every(x => Math.abs(x.top - boxes[0].top) < 1) && o.left >= b.right - 1 && o.top < b.bottom && o.bottom > b.top, { part: rnd(b), wounds: rnd(o) });
+        }
+        t.equal("another picture for each look and theme", seen.size, 4);
+      } },
+      { claim: "grit-heal#2", text: "a Rally Point with Durgan Bloodied, missing Grit and Resolve: Grit first, then Vigor and Resolve with Change the split; the coin about to be spent; the chat's shares", kind: "auto", timeout: 45000, async run(t) {
+        const dur = t.who("Durgan");
+        await t.openChat(); await t.look("modern"); await t.theme("dark"); await t.health(dur, { vigor: 26, resolve: 11 }); t.equal("Vigor, Grit, Resolve before", left(dur), "0/12/1");
+        // as he does it: Steel Yourself's 1 AP button in the HUD, Use in its window, then the Rally button on its card (a click on a coin of the sheet only sets how many are left)
+        const since = t.now(), dlg = t.need((await t.use(dur, "Steel Yourself", { ap: 1, wait: 6000 })).window, "Steel Yourself's window"); await t.click(await t.until(() => t.$("button.rd-go[data-act=roll]", dlg.element), { what: "its Use button" }));
+        await t.click(await t.until(() => t.messages(since).map(m => t.$('[data-twod12-inline="Rally"]', t.cardEl(m))).find(Boolean), { what: "the Rally button on Steel Yourself's card", timeout: 6000 }));
+        const w = (await t.window("twod12-healwin")).element, say = () => t.$$(".hw2-bar", w).map(e => words(t, e)), up = () => say().map(s => { const m = /(\d+) → (\d+)/.exec(s); return m ? m[2] - m[1] : NaN; }); await t.sleep(300);
+        for (const look of LOOKS) {
+          await t.look(look); const rows = t.$$(".hw2-bar", w).map(e => t.box(e)), pips = t.$$(".hw2-pips i", w), go = pips.filter(e => e.classList.contains("go")), src = go[0] ? urlOf(t.css(go[0], "backgroundImage")) : "", green = t.css(t.$(".hw2-bar.g .tr .l", w), "backgroundColor");
+          t.check(`${look}: from top to bottom Grit, Vigor, Resolve`, say().map(s => /^[A-Z][a-z]+/.exec(s)?.[0]).join() === "Grit,Vigor,Resolve" && rows.every((b, i) => !i || b.top >= rows[i - 1].bottom - 1), [say(), rows.map(rnd)]);
+          t.check(`${look}: Grit's bar is green`, /green/.test(hue(t.rgba(green).slice(0, 3))), green);
+          t.check(`${look}: the last coin alone has the picture of one about to be spent (the bronze edge), and it loads`, go.length === 1 && pips.at(-1) === go[0] && /\/coin-go(-light)?\.svg/.test(src) && await loads(src), [pips.map(e => e.className), src]);
+          for (const [q, what] of [[".hw2-bar.g .nm", "Grit"], [".hw2-bar.v .nm", "Vigor"], [".hw2-bar.r .nn", "Resolve's numbers"], [".hw2-lk", "Change the split"]]) t.readable(`${look}: ${what}`, t.need(t.$(q, w), q));
+          t.equal(`${look}: no text cut`, t.cutText(w), []);
+        }
+        await t.look("modern"); const a = up();
+        t.check("Grit is filled whole first, the rest goes to the other two", /12 → 16/.test(say()[0]) && a[0] === 4 && a[1] + a[2] === dur.actor.system.rallyHeal - 4, say());
+        const link = t.need(t.$('button[data-hw="split"]', w), "the button of the split"); t.equal("the button under them", t.text(link), "Change the split"); await t.click(link); await t.click(await t.until(() => t.$('button[data-hw="step"][data-k="r"][data-d="-1"]', w), { what: "the split's steps" })); await t.sleep(200);
+        const b = up(); t.equal("a step moves 1 from Resolve to Vigor", b, [4, a[1] + 1, a[2] - 1]);
+        await t.click(t.$('button[data-hw="go"]', w)); await t.until(() => dur.actor.system.gritLeft === 16, { what: "the heal", fail: true }); await t.sleep(500); t.equal("he got what the window said", left(dur), `${b[1]}/16/${1 + b[2]}`);
+        const m = t.need(t.messages(since).find(x => /healmsg/.test(x.content)), "the heal's line in the chat"), el = await t.until(() => t.cardEl(m), { what: "that line in the chat" });
+        t.check("the chat says how much went to each", words(t, el).includes(`4 Grit, ${b[1]} Vigor, ${b[2]} Resolve`) && t.visible(el), words(t, el));
+      } }
+    ]
+  }
+};
+return __x; })(),
+/* ======== recipes-i.mjs */ (() => { const __x = {};
+// Group I's recipes: Foundry's own interface in the system's look (styles/core.css, look-classic.css section 37, coreui.mjs). How one is written: README.md, "Writing a recipe".
+// The ids and classes are the ones those files aim at. A part of Foundry's that isn't there under that name is BROKE with the name, never a pass.
+// What a color may be is said once, in kind() and the tests under it. Behind what lets the map through stands a mid grey, or the worse of black and white for a word.
+const AVE = "Aveline (level 1)", ON = ':is([aria-pressed="true"], .active, .view)', MAP = { under: "#808080" };
+const onBench = () => /a stand-in/.test(game.version), dress = async () => { if (onBench()) await (await import("./_bench-i.mjs")).dress(); };
+/** Where Foundry's part ends: the edge core.css has (its @scope). */
+const OURS = '.twod12, .twod12-actor, .twod12-styled, .placeable-hud, [id^="twod12-"], [class*="twod12-"]:not(html, body, .application, .window-content, .chat-message, button, a, i)';
+/** Is it the system's own, inside this part? The players' box is Foundry's though the HUD carries it (hud.mjs placePlayers), as core.css section 8 has it. */
+const mine = (e, root) => { const o = e.closest(OURS), box = e.closest("#players"); return !!o && o !== root && root.contains(o) && !(box && o.contains(box)); };
+const own = e => [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim());
+const all = (t, sel, root) => t.$$(sel, root).filter(e => t.visible(e) && !mine(e, root ?? document.documentElement));
+/** Foundry's part by name: on the page and on the screen, else BROKE with its name and its selector. */
+const part = (t, name, sel, root) => t.need(all(t, sel, root)[0], `Foundry's ${name} on the screen (${sel}${t.$(sel, root) ? "; it is on the page, but hidden" : ""})`);
+/** The element that holds the words, or the icon. */
+const word = (t, e) => [e, ...t.$$("*", e)].find(x => own(x) && t.visible(x)) ?? e;
+const icon = e => e.querySelector("i, svg") ?? e;
+
+/* ---------------------------------------------------------------- colors */
+const COLOR = /rgba?\([^)]*\)|color\([^)]*\)|#[\da-f]{3,8}\b/gi;
+const colorsIn = (t, s) => [...String(s ?? "").matchAll(COLOR)].map(m => t.rgba(m[0]));
+/** A color as the page itself works it out: null when the value is no color (t.rgba would call it black). `host`: where it stands, for what a color takes from its place. */
+const known = (t, v, host = document.body) => { const s = String(v ?? "").trim(); if (!s || !CSS.supports("color", s)) return null; const p = document.createElement("span"); p.style.color = s; host.append(p); const c = t.rgba(getComputedStyle(p).color); p.remove(); return c; };
+const inWords = c => `rgba(${c.map((v, i) => (i < 3 ? Math.round(v) : v)).join(", ")})`;
+const chroma = c => Math.max(...c.slice(0, 3)) - Math.min(...c.slice(0, 3));
+const hue = c => { const [r, g, b] = c, hi = Math.max(r, g, b), d = chroma(c); if (!d) return 0; return ((hi === r ? ((g - b) / d + 6) % 6 : hi === g ? (b - r) / d + 2 : (r - g) / d + 4) * 60) % 360; };
+const hex = c => `#${c.slice(0, 3).map(v => Math.round(v).toString(16).padStart(2, "0")).join("")}`;
+const far = (a, b) => Math.hypot(...[0, 1, 2].map(i => a[i] - b[i]));
+/**
+ * What the texts call blue-black, purple, orange, grey. Every color of ours has red over green over blue, and at most 119 between its strongest and its weakest channel. Foundry's
+ * own, read in the public notes: #0b0a13 (blue-black), #302831, #584a75, #5d142b (purple, wine), #ee9b3a, #c9593f (orange).
+ * blue: blue at least 4 over red and not under green. purple: green at least 5 under both. orange: 125 or more between the channels, hue 0 to 45. grey: 3 or less between them, neither near black nor near white.
+ */
+function kind(c) {
+  const [r, g, b] = c, ch = chroma(c), h = hue(c); if (b - r >= 4 && b >= g) return "blue"; if (r - g >= 5 && b - g >= 5) return "purple"; if (ch >= 125 && (h <= 45 || h >= 350)) return "orange";
+  return ch <= 3 && Math.max(r, g, b) > 24 && Math.max(r, g, b) < 232 ? "grey" : "";
+}
+const warm = c => c[0] >= c[1] && c[1] >= c[2] && c[0] - c[2] >= 4;
+/** Bronze: hue 33 to 47 and 55 or more between the channels (#7d5b1f, #7a5820 lit from above, #8a6826, #c9a45a). A panel has at most 42 in the dark. */
+const bronze = c => hue(c) >= 33 && hue(c) <= 47 && chroma(c) >= 55;
+/** What the eye finds behind the element's words: its fill and all that shows through it. */
+const ground = (t, e, o = MAP) => t.rgba(t.contrast(e, o).background);
+const filled = (t, e) => t.rgba(t.css(e, "backgroundColor"))[3] > 0.05 || t.css(e, "backgroundImage") !== "none";
+const solidBronze = (t, e) => { const c = ground(t, e); return filled(t, e) && bronze(c) && t.luminance(c) < 0.25; };
+const line = (t, e, s) => { const w = parseFloat(t.css(e, `border${s}Width`)) || 0, c = t.rgba(t.css(e, `border${s}Color`)); return { w: t.css(e, `border${s}Style`) === "none" || c[3] < 0.15 ? 0 : w, c }; };
+/** The colors of Foundry's part that are of these kinds: its fills, gradients, lines, shadows, words and icons. A player's own color, a color given by hand and what is ours are left out. */
+function odd(t, root, kinds = ["blue", "purple", "orange"]) {
+  const out = new Set(), named = e => `${e.localName}${e.id ? `#${e.id}` : ""}${[...e.classList].filter(c => !/^(fa-|lt-)/.test(c)).slice(0, 3).map(c => `.${c}`).join("")}`;
+  for (const e of [root, ...t.$$("*", root)]) {
+    if ((e !== root && mine(e, root)) || e.closest(".scene-player, .player-active, .player-name, .player-status, .notification, svg, img, video, canvas") || /color|background/.test(e.getAttribute("style") ?? "") || !t.visible(e)) continue;
+    const say = (what, c) => { if (c[3] >= 0.15 && kinds.includes(kind(c))) out.add(`${kind(c)} ${hex(c)} ${what} of ${named(e)}`); }, bg = t.css(e, "backgroundImage"), sh = t.css(e, "boxShadow");
+    say("fill", t.rgba(t.css(e, "backgroundColor"))); for (const c of colorsIn(t, /gradient\(/.test(bg) ? bg : "")) say("gradient", c); for (const c of colorsIn(t, sh === "none" ? "" : sh)) say("shadow", c);
+    for (const s of ["Top", "Right", "Bottom", "Left"]) { const l = line(t, e, s); if (l.w) say("line", l.c); }
+    if (own(e) || /(^| )fa-/.test(e.className)) say("words", t.rgba(t.css(e, "color")));
+  }
+  return [...out].slice(0, 6);
+}
+/** The words on their worst ground: over a black map and over a white one. */
+const reads = (t, label, e, min = 4.5) => { const x = word(t, e), a = t.contrast(x, { under: "#000" }), b = t.contrast(x, { under: "#fff" }); return t.readable(label, x, min, { under: a.ratio < b.ratio ? "#000" : "#fff" }); };
+const dark = (t, label, e) => { const c = ground(t, e); return t.check(`${label}: warm and dark`, warm(c) && t.luminance(c) <= 0.06, hex(c)); };
+const light = (t, label, e) => { const c = ground(t, e), x = word(t, e), i = t.rgba(t.contrast(x, MAP).color); return t.check(`${label}: a light panel with dark words`, t.luminance(c) >= 0.35 && t.luminance(i) <= 0.2 && !["blue", "purple", "grey"].includes(kind(c)), `${hex(i)} on ${hex(c)}`); };
+const thin = (t, label, e) => { const w = ["Top", "Right", "Bottom", "Left"].map(s => parseFloat(t.css(e, `border${s}Width`)) || 0); return t.check(`${label}: a line of 2 px at most`, Math.max(...w) <= 2, w); };
+/** Foundry's bars, which it draws half see-through while the mouse is elsewhere. */
+const BARS = "#scene-controls, #scene-navigation, #players, #hotbar, #sidebar, #sidebar-tabs, #sidebar-content";
+/** No color of the page on its way to another, and no bar faded: what is read is where the color ends, at the bars' full strength. Both are Foundry's again at the part's end. */
+async function still(t) { const s = document.createElement("style"); s.textContent = `*, *::before, *::after { transition: none !important; }\n.faded-ui, :is(${BARS}), :has(:is(${BARS})), :is(${[CONTROL, TAB, SCENE, SLOT, "#players > *"]}):not(:disabled) { opacity: 1 !important; }`; document.head.append(s); t.onCleanup(() => s.remove()); await t.frames(2); }
+/** Each step by itself: what this Foundry lacks in one doesn't cost the others. All that was missing is named at the end, as BROKE, beside the checks that were made. */
+async function each(t, ...steps) { const lost = []; for (const f of steps) try { await f(); } catch (e) { if (e?.constructor?.name !== "Broke") throw e; lost.push(e.message.replace(/^not found: /, "")); } t.need(!lost.length, lost.join("; and ")); }
+
+/* ---------------------------------------------------------------- Foundry's parts */
+const CONTROL = "#scene-controls .ui-control", TAB = '#sidebar .ui-control[data-action="tab"]', SCENE = "#scene-navigation .scene", BOX = '#players > :is([id^="players-"]:not(button), :has(li))', SLOT = "#hotbar .slot", TOOLS = "#sidebar .editor-menu";
+const off = q => `${q}:not(${ON}, :disabled)`;
+/** Foundry's hotbar is hidden while the HUD holds the macros (hud.mjs placeHotbar): shown for this part, as with the setting off. A redraw of the HUD hides it again, so it is looked at once more after the frames. */
+const hotbar = async t => { const c = document.body.classList, k = "twod12-hot-docked", was = c.contains(k); t.onCleanup(() => c.toggle(k, was)); for (let i = 0; i < 8; i++) { c.remove(k); await t.frames(2); if (!c.contains(k)) break; } return part(t, "hotbar slot", SLOT); };
+/** The scene shown. The tests' scene is viewed, not active, and V14 may keep such a one in the part of the list that folds: unfolded to be read, folded again at the part's end. */
+async function sceneOn(t) {
+  const n = ui.nav, el = t.$("#scene-navigation"), open = () => n?.expanded ?? el?.classList.contains("expanded");
+  if (typeof n?.toggleExpanded === "function" && !open()) { n.toggleExpanded(true); t.onCleanup(() => n.toggleExpanded(false)); await t.until(() => all(t, SCENE + ON)[0], { timeout: 2000, soft: true }); await t.frames(2); }
+  return part(t, "scene shown", SCENE + ON);
+}
+/** A line as it is typed in the chat's box. */
+async function say(t, words) {
+  t.need(typeof ui.chat?.processMessage === "function", "Foundry's reading of a typed line (ui.chat.processMessage)"); const since = t.now(); await ui.chat.processMessage(words);
+  const m = await t.until(() => t.messages(since).at(-1), { what: `the message of "${words}"` }); return t.until(() => { const e = t.cardEl(m); return e && t.visible(e) ? e : null; }, { what: `"${words}" drawn in the chat`, timeout: 8000 });
+}
+/** The kinds of plain message and one of the system's own, in the chat. Said once in a test and read again by its next parts: Dice So Nice throws each roll. dice: false, no roll. */
+async function talk(t, { dice = true } = {}) {
+  await t.openChat(); const S = await t.system("sysmsg"), ids = (t.shared.talk ??= {}), out = {}, drawn = m => { const e = t.cardEl(m); return e && t.visible(e) ? e : null; };
+  const lines = { plain: () => say(t, "I hold the door. Nobody gets past me."), whisper: () => say(t, "/w gm Is the altar still glowing?"), ...(dice ? { roll: () => say(t, "/r 2d12") } : {}), card: () => ChatMessage.create({ content: S.sysLine("fa-shield-heart", "<b>Aveline</b> gains <b>Guard 5</b>.") }) };
+  for (const [k, make] of Object.entries(lines)) { let m = game.messages.get(ids[k]); if (!m) { const since = t.now(); await make(); m = await t.until(() => t.messages(since).at(-1), { what: `the message: ${k}` }); ids[k] = m.id; } out[k] = await t.until(() => drawn(m), { what: `the message drawn in the chat: ${k}`, timeout: 8000 }); }
+  out.card = await t.until(() => t.$(".twod12.chat", out.card), { what: "the system's line in the chat" }); if (dice) await t.until(() => { const e = t.$(".dice-total", out.roll); return e && t.visible(e); }, { what: "the roll's total (.dice-total)", timeout: 8000 }); await t.sleep(200); return out;
+}
+const PIECES = [["plain", "the name", ".message-header .message-sender"], ["plain", "the time", ".message-header :is(time, .message-timestamp)"], ["plain", "the line", ".message-content"], ["whisper", "a whisper's name", ".message-header .message-sender"], ["whisper", "a whisper's words", ".message-content"], ["roll", "the result", ".dice-total"], ["roll", "the formula", ".dice-formula"], ["whisper", "whom it is for", ".whisper-to"]];
+const readChat = (t, at, talked) => each(t, ...PIECES.map(([k, what, q]) => () => reads(t, `${at}${what}`, part(t, `message part: ${what}`, q, talked[k]))));
+const shut = app => app?.close?.({ animate: false }), shutIt = (t, el) => shut(t.windowOf(el.id));
+/** A window of Foundry's, open and drawn, and closed at the part's end. */
+async function open(t, app, sel, what) { await app.render({ force: true }); const el = await t.until(() => { const e = app.element; return e?.isConnected && t.$(sel, e) ? e : null; }, { what: `${what} (${sel})`, timeout: 8000 }); t.onCleanup(() => shut(app)); await t.sleep(400); return el; }
+const settings = async t => { const app = t.need(game.settings?.sheet, "Foundry's Configure Settings (game.settings.sheet)"), el = await open(t, app, "nav.tabs [data-tab]", "Configure Settings' list"); const core = t.$('nav.tabs [data-tab="core"]', el); if (core && !core.classList.contains("active")) { await t.click(core); await t.sleep(200); } return el; };
+const sceneConfig = t => open(t, t.need(t.scene.sheet, "Configure Scene (the scene's sheet)"), "nav.tabs [data-tab]", "Configure Scene's tabs");
+const PAGE = "<p>Two rows of broken pews lead to an altar of black stone.</p><h2>What the altar does</h2><ul><li>The candles wake first.</li></ul><table><thead><tr><th>Bell</th></tr></thead><tbody><tr><td>The Chieftain</td></tr></tbody></table>";
+async function journal(t) {
+  const e = await JournalEntry.create({ name: "The Ruined Chapel (test)", pages: [{ name: "The nave", type: "text", text: { content: PAGE, format: 1 } }] }); t.need(e, "a journal entry");
+  const el = await open(t, e.sheet, "p", "the journal's page"); await t.until(() => pageIn(t, el), { what: "the page's own words in the journal's window", timeout: 8000 }); return el;
+}
+/** The page's text: what holds the paragraph written above, whatever Foundry calls it. */
+const pageIn = (t, el) => t.$$("p", el).find(e => /Two rows of broken pews/.test(e.textContent) && t.visible(e))?.parentElement ?? null;
+const JOURNAL = [["a paragraph", "p"], ["a heading", "h2"], ["a list", "li"], ["a table's head", "th"], ["a table's row", "td"]];
+const readPage = (t, at, el) => { for (const [what, q] of JOURNAL) { const e = part(t, `journal page: ${what}`, q, pageIn(t, el)), c = t.contrast(e, MAP); reads(t, `${at}the journal, ${what}`, e); t.check(`${at}the journal, ${what}: no picture behind it`, !c.picture, t.css(e, "backgroundImage")); } };
+
+/** Only the chosen tab or row is filled; the others have no fill, no line, no glow. The one under the mouse differs. */
+async function tabs(t, name, el, horizontal = false) {
+  const l = all(t, "nav.tabs [data-tab]", el); t.need(l.length > 1, `${name}: two tabs or more on the screen (nav.tabs [data-tab])`); const chosen = l.filter(e => e.classList.contains("active")), rest = l.filter(e => !chosen.includes(e));
+  t.check(`${name}: the chosen tab is filled`, chosen.length >= 1 && chosen.every(e => filled(t, e)), chosen.map(e => `${t.text(e)} ${t.css(e, "backgroundColor")}`));
+  t.equal(`${name}: no other tab has a fill, a line or a glow`, rest.filter(e => filled(t, e) || ["Top", "Right", "Bottom", "Left"].some(s => line(t, e, s).w) || t.css(e, "boxShadow") !== "none" || t.css(e, "textShadow") !== "none").map(e => `${t.text(e)}: ${t.css(e, "backgroundColor")}, ${t.css(e, "boxShadow")}`), []);
+  for (const e of [chosen[0], ...rest.slice(0, 3)].filter(Boolean)) reads(t, `${name}, the tab ${t.text(e)}`, e);
+  if (!horizontal && rest[0]) { const was = ground(t, rest[0]), ink = t.rgba(t.css(rest[0], "color")); await t.hover(rest[0]); const f = far(ground(t, rest[0]), was) + far(t.rgba(t.css(rest[0], "color")), ink); await t.unhover(rest[0]); t.check(`${name}: the tab under the mouse differs`, f >= 12, Math.round(f)); }
+}
+const saveOnly = (t, name, el) => {
+  const save = part(t, `Save button in ${name}`, '.form-footer button[type="submit"]', el), l = all(t, "button, a.button", el).filter(b => !b.matches(".header-control, [data-tab], .ui-control") && !b.closest(".window-header"));
+  t.equal(`${name}: only Save is filled with bronze`, l.filter(b => solidBronze(t, b)).map(b => t.text(b)), [t.text(save)]); reads(t, `${name}, Save`, save);
+};
+const FIELD = ':is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="image"], [type="file"], [type="hidden"]), select, textarea):not(:disabled, [readonly])';
+/** On the tab that shows: V14 keeps the others on the page. */
+const onTab = e => { for (let x = e.closest(".tab[data-tab]"); x; x = x.parentElement?.closest(".tab[data-tab]")) if (!x.classList.contains("active")) return false; return true; };
+const shown = (t, sel, el) => all(t, sel, el).filter(onTab);
+/**
+ * What a tick box is drawn with, the most seen first: [contrast, by what]. inner: the marks in it (letters before or after it, or an empty one's lines and fill) on the box; outer: its own
+ * edge and fill on what lies around it. A box that the browser draws by itself has none of them: null.
+ */
+function marks(t, e, inner = true, outer = true) {
+  const out = [], on = (el, c, what, a = 1) => { if (c[3] * a >= 0.15) out.push([t.contrast(el, { ...MAP, color: inWords([c[0], c[1], c[2], c[3] * a]) }).ratio, `${what} ${hex(c)}`]); }, get = (p, k) => t.rgba(t.css(e, k, p));
+  const drawn = ["::before", "::after"].filter(p => !["none", "normal", ""].includes(t.css(e, "content", p) ?? "") && t.css(e, "display", p) !== "none" && t.css(e, "visibility", p) !== "hidden");
+  if (!drawn.length && !["none", "", undefined].includes(t.css(e, "appearance"))) return null;
+  if (inner) for (const p of drawn) {
+    const a = parseFloat(t.css(e, "opacity", p)), op = Number.isFinite(a) ? a : 1; if (!/^(""|'')$/.test(t.css(e, "content", p))) { on(e, get(p, "color"), `the letter ${p}`, op); continue; }
+    on(e, get(p, "backgroundColor"), `the fill ${p}`, op); for (const s of ["Top", "Right", "Bottom", "Left"]) if (parseFloat(t.css(e, `border${s}Width`, p)) > 0 && t.css(e, `border${s}Style`, p) !== "none") on(e, get(p, `border${s}Color`), `the line ${p}`, op);
+  }
+  if (outer) { const l = ["Top", "Right", "Bottom", "Left"].map(s => line(t, e, s)).filter(x => x.w); for (const x of l) on(e.parentElement, x.c, "the edge"); on(e.parentElement, t.rgba(t.css(e, "backgroundColor")), "the fill"); }
+  return out.sort((a, b) => b[0] - a[0]);
+}
+/** One tick box as it is: ticked, its tick is read on it; empty, whatever shows of the box. */
+function tickBox(t, name, e) {
+  const l = marks(t, e, true, !e.checked), what = e.checked ? "a tick" : "an empty tick box"; if (!l) { const c = e.checked ? known(t, t.css(e, "accentColor"), e.parentElement) : null; if (c) t.check(`${name}: a tick is seen, 3 to 1 or more`, t.contrast(e, { ...MAP, color: inWords(c) }).ratio >= 3, `its accent ${hex(c)}`); else t.note(`${name}: ${what}: the browser draws it by itself, not read`); return; }
+  t.check(`${name}: ${what} is seen, 3 to 1 or more`, l[0]?.[0] >= 3, l.length ? l.slice(0, 3).map(x => x.join(" by ")).join(", ") : "nothing of it is drawn");
+  // how V14 draws an empty one isn't known: a solid glyph would be a filled square, which its contrast can't tell
+  if (!e.checked) t.note(`${name}: an empty tick box is drawn so: ${["::before", "::after"].map(p => { const c = t.css(e, "content", p) ?? "none", w = [...String(c).replace(/["']/g, "")].map(x => (x > "~" ? `U+${x.codePointAt(0).toString(16)}` : x)).join(""); return `${p} ${w}, weight ${t.css(e, "fontWeight", p)}`; }).join("; ")}`);
+}
+/** What a slider is painted with: Foundry's own variables where it has them (their names are a guess: none is asked for), else the accent. */
+const slider = (t, e) => { const l = ["--range-fill-color", "--range-thumb-background-color", "--range-track-color"].map(k => [k, t.css(e, k)]).filter(x => x[1]); return l.length ? l : [["accent-color", t.css(e, "accentColor")]]; };
+async function fields(t, name, el, seen) {
+  for (const e of shown(t, FIELD, el).slice(0, 6)) { seen.fields++; reads(t, `${name}, the field ${e.name || e.type || e.localName}`, e); }
+  for (const e of [...shown(t, ".form-group > label", el).slice(0, 6), ...shown(t, ".form-group .hint", el).slice(0, 4)]) if (t.text(e)) reads(t, `${name}, "${t.text(e).slice(0, 30)}"`, e);
+  const boxes = shown(t, 'input[type="checkbox"]:not(:disabled)', el), kinds = [["ticked", true], ["empty", false]]; for (const [k, v] of kinds) { const e = boxes.find(x => x.checked === v); if (e && !seen[k]) { seen[k]++; tickBox(t, name, e); } }
+  // none of one kind here: a box of the other is turned over for the reading, with no event, so the form hears nothing, and back
+  for (const [k, v] of kinds) if (!seen[k] && boxes[0]) { const e = boxes[0], was = e.checked; try { e.checked = v; await t.frames(1); seen[k]++; tickBox(t, name, e); } finally { e.checked = was; } await t.frames(1); }
+  for (const e of shown(t, 'input[type="range"]:not(:disabled)', el).slice(0, 1)) {
+    seen.sliders++; for (const [k, v] of slider(t, e)) { const c = known(t, v, e.parentElement); if (!c) { t.note(`${name}: the slider's ${k} is no color the page can say (${String(v).slice(0, 60)}), not read`); continue; } if (c[3] < 0.15) continue;
+      t.check(`${name}: the slider's ${k} is warm`, !["blue", "purple", "orange"].includes(kind(c)), `${v}, ${hex(c)}`); if (!/track/.test(k)) t.check(`${name}: the slider's ${k} is seen, 3 to 1 or more`, t.contrast(e, { ...MAP, color: inWords(c) }).ratio >= 3, `${v}, ${hex(c)}`); }
+  }
+}
+/** Configure Scene keeps its sliders behind a tab: the first tab that shows one is opened. */
+async function sliderTab(t, el, name, seen) { for (const b of all(t, "nav.tabs [data-tab]", el)) { if (seen.sliders) return; await t.click(b); await t.sleep(150); await fields(t, name, el, seen); } t.need(seen.sliders, `a slider (input[type="range"]) in ${name}`); }
+const head = (t, el, name) => part(t, `window head of ${name}`, ".window-header", el);
+const report = async t => { const I = (await t.system("coreui")).coreUiInfo(); t.note(`names this Foundry lacks: ${I.namesNotInThisFoundry.join(", ") || "none"}; parts not on the page: ${I.partsNotOnThePage.join(", ") || "none"}`); return I; };
+
+/* ---------------------------------------------------------------- the system's own windows with core.css on and off */
+const PROPS = ["color", "backgroundColor", "backgroundImage", "borderTopColor", "borderTopWidth", "borderRadius", "boxShadow", "fontFamily", "fontSize", "accentColor", "outlineColor", "opacity"];
+const snap = (t, root) => [root, ...t.$$("*", root)].filter(e => !e.closest("svg")).map(e => { const c = getComputedStyle(e); return { e, v: PROPS.map(p => c[p]) }; });
+/**
+ * What differs between two readings of the same elements. Left out and counted: a word that had Foundry's own ink or font (one the window never set) and now takes ours,
+ * and a line in its own word's color. No size is read: a word in another font is wider, and so are its parents, and its neighbours move. The gallery's shoot-core.mjs leaves out the same.
+ */
+function changed(t, root, a, b) {
+  const C = PROPS.indexOf("color"), inks = ["--ui-ink", "--ui-gold", "--ui-mute", "--ui-faint", "--ui-rule-gold"].map(k => t.css(root, k)).filter(Boolean).map(v => hex(t.rgba(v))), out = []; let took = 0;
+  t.equal("the same elements in both readings", b.map(x => x.e).length === a.length && b.every((x, i) => x.e === a[i].e), true);
+  b.forEach((x, i) => PROPS.forEach((p, j) => {
+    const was = a[i]?.v[j], now = x.v[j]; if (was === now || (/color/i.test(p) && t.rgba(was).join() === t.rgba(now).join())) return;
+    const fine = (p === "fontFamily" && /^"?Source S/.test(now)) || (/color/i.test(p) && p !== "backgroundColor" && (inks.includes(hex(t.rgba(now))) || now === x.v[C])); if (fine) { took++; return; }
+    out.push(`${x.e.localName}.${[...x.e.classList].slice(0, 3).join(".")} ${p}: ${String(was).slice(0, 40)} -> ${String(now).slice(0, 40)}`);
+  })); return { out: [...new Set(out)].slice(0, 6), took };
+}
+
+/* ---------------------------------------------------------------- the menu, the sidebar */
+async function menu(t) {
+  ui.sidebar.changeTab("actors", "primary"); ui.sidebar.toggleExpanded(true); await t.sleep(400); const a = t.who("Aveline").world, row = await t.until(() => t.$(`#sidebar [data-entry-id="${a.id}"]`), { what: "Aveline in the list of actors (#sidebar [data-entry-id])" }); row.scrollIntoView?.({ block: "center" }); await t.frames(2);
+  await t.rightClick(row); t.onCleanup(() => ui.context?.close?.({ animate: false })); const el = await t.until(() => { const m = t.$("#context-menu"); return m && t.visible(m) ? m : null; }, { what: "the menu on a right click (#context-menu)" }); await t.sleep(300);
+  const l = [".context-item", "li"].map(q => all(t, q, el)).find(x => x.length > 1); t.need(l, "two entries or more in the menu (#context-menu .context-item)"); return { el, l };
+}
+/** Bronze lines at an element's left: its border, or its shadow. */
+const seam = (t, e) => { const l = line(t, e, "Left"), s = t.css(e, "boxShadow"); return [...(l.w && bronze(l.c) ? [`a border ${hex(l.c)}`] : []), ...(s === "none" ? [] : colorsIn(t, s).filter(c => c[3] > 0.15 && bronze(c)).map(c => `a shadow ${hex(c)}`))]; };
+const EDGE = ["#sidebar", "#sidebar-content"];
+
+/* ---------------------------------------------------------------- everything on Light */
+async function lightBars(t, look) {
+  await still(t); await t.look(look); await t.theme("light"); const said = await talk(t);
+  await each(t, ...["plain", "whisper", "roll"].map(k => () => light(t, `the ${k} message`, part(t, `${k} message's words`, ".message-content", said[k]))), () => readChat(t, "the chat, ", said),
+    ...[["a scene control", off(CONTROL)], ["a tab of the sidebar", off(TAB)]].map(([name, q]) => () => { const e = part(t, name, q), c = ground(t, e); t.check(`${name}: a light panel`, t.luminance(c) >= 0.35, hex(c)); reads(t, `${name}, its icon`, icon(e), 3); }),
+    ...[["a scene control that is on", CONTROL + ON], ["the sidebar's tab that is on", TAB + ON]].map(([name, q]) => () => { const e = part(t, name, q); t.check(`${name}: solid bronze`, solidBronze(t, e), hex(ground(t, e))); reads(t, `${name}, its icon`, icon(e), 3); }),
+    () => light(t, "the players' box", part(t, "players' box", BOX)), () => light(t, "the writing tools", part(t, "writing tools (the menu over the message box)", TOOLS)),
+    async () => { const slot = await hotbar(t), sc = ground(t, slot); t.check("a hotbar slot: a light panel", t.luminance(sc) >= 0.3, hex(sc)); reads(t, "a hotbar slot's number", part(t, "hotbar slot's number", ".key", slot)); },
+    async () => { const scene = await sceneOn(t); reads(t, "the scene's name", scene); if (look === "modern") light(t, "the scene shown", scene); });
+}
+async function lightWindows(t, look) {
+  await still(t); await t.look(look); await t.theme("light");
+  const m = await menu(t); light(t, "the menu on a right click", m.l[0]); reads(t, "the menu's entry", m.l[0]); await ui.context?.close?.({ animate: false });
+  const page = await journal(t); light(t, "the journal's page", part(t, "journal page: a paragraph", "p", pageIn(t, page))); readPage(t, "", page); await shutIt(t, page);
+  for (const [name, get] of [["Configure Settings", settings], ["Configure Scene", sceneConfig]]) { const el = await get(t), seen = { fields: 0, ticked: 0, empty: 0, sliders: 0 }; reads(t, `${name}, its title`, part(t, "window title", ".window-title", el)); light(t, `${name}, a label`, part(t, `label in ${name}`, ".form-group > label", el)); for (const e of shown(t, FIELD, el).slice(0, 3)) light(t, `${name}, a field`, e); await fields(t, name, el, seen); t.need(seen.fields, `a field in ${name}`); await tabs(t, name, el); saveOnly(t, name, el); await shutIt(t, el); }
+}
+/** What the switch gives back: these parts' paint, as one text each. */
+const PAINT = ["color", "backgroundColor", "backgroundImage", "borderTopColor", "borderBottomColor", "borderRadius", "boxShadow"];
+const paintOf = (t, els, props = [...PAINT, "fontFamily"]) => Object.fromEntries(Object.entries(els).map(([k, e]) => { const c = getComputedStyle(e); return [k, props.map(p => c[p]).join(" | ")]; }));
+
+__x.default = {
+  "core-ui-modern": {
+    async setup(t) { await dress(); await t.spawn(AVE, { col: 8, row: 8, name: "Aveline" }); },
+    parts: [
+      { claim: "core-ui-modern#1", timeout: 45000, text: "the scene controls and the sidebar's tabs in Modern, dark: warm dark panels, thin lines, the one that is on in solid bronze with a light icon, told apart when faded", async run(t) {
+        await still(t); await t.openChat(); const his = parseFloat(t.css(t.$("#interface") ?? document.documentElement, "--ui-fade-opacity")), fades = [...new Set([0.5, ...(his > 0 && his < 1 ? [his] : [])])]; t.note(`Foundry's fade: ${his || "not said"}; worked out at ${fades.join(" and ")}`); await report(t);
+        await each(t, ...[["the scene controls", CONTROL, "#scene-controls"], ["the sidebar's tabs", TAB, null]].map(([name, q, bar]) => () => {
+          const on = part(t, `${name}: one that is on`, q + ON), no = part(t, `${name}: one that is off`, off(q)), c = ground(t, on), d = ground(t, no), ink = t.rgba(t.css(icon(on), "color"));
+          t.check(`${name}: the one that is on is solid bronze`, solidBronze(t, on), hex(c)); t.check(`${name}: its icon is light`, t.luminance(ink) >= 0.6, hex(ink)); reads(t, `${name}, on`, icon(on), 3);
+          dark(t, `${name}, off`, no); t.check(`${name}: the one that is off isn't bronze`, !solidBronze(t, no), hex(d)); reads(t, `${name}, off`, icon(no), 3); for (const e of [on, no]) thin(t, name, e);
+          for (const f of fades) t.check(`${name}: on and off are told apart at an opacity of ${f} (worked out from the two fills, not seen faded), 25 or more between them`, far(c, d) * f >= 25, Math.round(far(c, d) * f));
+          t.equal(`${name}: nothing blue-black, purple or orange`, odd(t, bar ? t.$(bar) : on.closest("nav, menu") ?? on), []);
+        }));
+      } },
+      { claim: "core-ui-modern#1", text: "the scenes in Modern, dark: warm and dark, the one shown with a bronze line and unlike the others", async run(t) {
+        await still(t); const scene = await sceneOn(t), others = all(t, off(SCENE)), l = line(t, scene, "Bottom"); dark(t, "the scene shown", scene); reads(t, "the scene's name", scene); thin(t, "the scene shown", scene); t.check("the scene shown has a bronze line", l.w > 0 && bronze(l.c), `${l.w} px ${hex(l.c)}`);
+        if (others[0]) { dark(t, "another scene", others[0]); reads(t, "another scene's name", others[0]); t.check("the scene shown differs from another", far(ground(t, scene), ground(t, others[0])) + far(l.c, line(t, others[0], "Bottom").c) >= 40, `${hex(ground(t, scene))}, ${hex(ground(t, others[0]))}`); } else t.note("only one scene is in the list: no other to compare");
+        t.equal("the scenes: nothing blue-black, purple or orange", odd(t, t.$("#scene-navigation")), []);
+      } },
+      { claim: "core-ui-modern#1", text: "the players and Foundry's hotbar in Modern, dark: warm dark panels, thin lines, words that read well", async run(t) {
+        await still(t); await each(t,
+          () => { const box = part(t, "players' box", BOX); dark(t, "the players' box", box); thin(t, "the players' box", box); reads(t, "a player's name", part(t, "player in the box", "li", box)); t.equal("the players: nothing blue-black, purple or orange", odd(t, box), []); },
+          async () => { const slot = await hotbar(t); dark(t, "a hotbar slot", slot); thin(t, "a hotbar slot", slot); reads(t, "a hotbar slot's number", part(t, "hotbar slot's number", ".key", slot)); t.equal("the hotbar: nothing blue-black, purple or orange", odd(t, t.$("#hotbar")), []); });
+      } },
+      { claim: "core-ui-modern#2", timeout: 45000, text: "the chat in Modern, dark: a line, a whisper and a roll are dark cards like the system's own, and read well", async run(t) {
+        await still(t); const s = await talk(t), ref = ground(t, s.card);
+        for (const k of ["plain", "whisper", "roll"]) { const e = s[k], c = t.contrast(e, MAP), g = t.rgba(c.background); dark(t, `the ${k} message`, e); t.check(`the ${k} message: no parchment, no picture behind`, !c.picture && t.css(e, "backgroundImage") === "none", t.css(e, "backgroundImage")); t.check(`the ${k} message: the ground of the system's own card, 20 apart at most`, far(g, ref) <= 20, `${hex(g)}, the system's ${hex(ref)}`); t.equal(`the ${k} message: nothing blue-black, purple or orange`, odd(t, e), []); }
+        for (const [k, q, px] of [["plain", ".message-content", 12], ["roll", ".dice-total", 14]]) { const n = parseFloat(t.css(word(t, part(t, `the ${k} message's words`, q, s[k])), "fontSize")); t.check(`the ${k} message: letters of ${px} px or more`, n >= px, n); }
+        await readChat(t, "", s);
+      } },
+      ...[["Configure Settings", settings], ["the journal", journal], ["Configure Scene", sceneConfig]].map(([name, get]) => ({ claim: "core-ui-modern#3", timeout: 45000, text: `${name} in Modern, dark: the head's bronze line, ${name === "the journal" ? "a page that reads well" : "fields, tick boxes, sliders and tabs that read well, only the chosen tab and Save filled"}`, async run(t) {
+        await still(t); const el = await get(t), h = head(t, el, name), l = line(t, h, "Bottom"), seen = { fields: 0, ticked: 0, empty: 0, sliders: 0 };
+        t.check(`${name}: the head has a bronze line`, l.w > 0 && bronze(l.c), `${l.w} px ${hex(l.c)}`); dark(t, `${name}: the head`, h); reads(t, `${name}: the title`, part(t, "window title", ".window-title", el));
+        if (name === "the journal") { readPage(t, "", el); dark(t, "the journal's page", part(t, "journal page: a paragraph", "p", pageIn(t, el))); }
+        else { await fields(t, name, el, seen); await tabs(t, name, el); saveOnly(t, name, el); dark(t, `${name}: the window`, part(t, `label in ${name}`, ".form-group > label", el)); }
+        t.equal(`${name}: nothing blue-black, purple or orange`, odd(t, el), []);
+        if (name === "Configure Settings") for (const [k, what] of [["fields", "a field"], ["ticked", "a tick box that is on"]]) t.need(seen[k], `${what} in Configure Settings, Core`); if (name === "Configure Scene") await sliderTab(t, el, name, seen);
+      } })),
+      { claim: "core-ui-modern#4", timeout: 90000, text: "Aveline's sheet and 2d12 Settings are the same with Foundry's interface styled and not, in both looks: core.css changes nothing in them", async run(t) {
+        await still(t); const T = await t.system("theme"), W = await t.system("settingswin"); t.onCleanup(() => T.applyCoreUi());
+        for (const look of ["modern", "classic"]) {
+          await t.look(look); const sheet = await t.sheet("Aveline"); await W.openSettingsWindow(); const win = (await t.window("twod12-settings")).element; await t.sleep(400);
+          for (const [name, el] of [["Aveline's sheet", sheet], ["2d12 Settings", win]]) {
+            T.applyCoreUi(true); await t.frames(2); const probe = part(t, "scene control", CONTROL), lit = t.css(probe, "backgroundColor") + t.css(probe, "backgroundImage") + t.css(probe, "borderTopColor"), b = snap(t, el); T.applyCoreUi(false); await t.frames(2);
+            t.check(`${look}: the switch does change Foundry's own part`, t.css(probe, "backgroundColor") + t.css(probe, "backgroundImage") + t.css(probe, "borderTopColor") !== lit, lit); const a = snap(t, el); T.applyCoreUi(true); await t.frames(2);
+            t.check(`${look}, ${name}: 40 elements or more were read`, a.length >= 40, a.length); const r = changed(t, el, a, b); t.equal(`${look}, ${name}: the same with it on and off`, r.out, []); if (r.took) t.note(`${look}, ${name}: ${r.took} words with no ink or font of their own take ours from Foundry's`);
+          }
+          await t.closeWindow("twod12-settings"); await t.closeWindow(t.who("Aveline").actor.sheet);
+        }
+      } },
+      { claim: "core-ui-modern#look", kind: "look", timeout: 45000, text: "Modern, dark, at a glance: the bars, the chat and Configure Settings", question: "Olhe as barras, o chat e a janela de configurações do Foundry. Está tudo em tons quentes, sem nada azul, cinza ou laranja, e fácil de ler?",
+        async run(t) { await t.look("modern"); await t.theme("dark"); await talk(t, { dice: false }); const el = await settings(t); t.windowOf(el.id)?.setPosition?.({ left: 480, top: 70 }); await t.sleep(300); t.check("the window is on the screen", t.visible(el)); } }
+    ]
+  },
+
+  "core-ui-classic": {
+    async setup(t) { await dress(); await t.spawn(AVE, { col: 8, row: 8, name: "Aveline" }); await t.look("classic"); },
+    parts: [
+      { claim: "core-ui-classic#1", timeout: 45000, text: "the bars in Classic, dark: bronze edges, dark leather-brown plates, the one that is on in lit bronze", async run(t) {
+        await still(t); await t.look("classic"); await t.openChat();
+        const bar = (name, q, words, root) => {
+          const on = part(t, `${name}: one that is on`, q + ON), no = words ? all(t, off(q))[0] : part(t, `${name}: one that is off`, off(q)), what = e => (words ? e : icon(e)), min = words ? 4.5 : 3;
+          t.check(`${name}: the one that is on is bronze`, solidBronze(t, on), hex(ground(t, on))); reads(t, `${name}, on`, what(on), min); t.check(`${name}: lit from above, as the sheet's buttons`, /gradient\(/.test(t.css(on, "backgroundImage")), t.css(on, "backgroundImage"));
+          if (no) { const l = line(t, no, "Top"); dark(t, `${name}, off`, no); t.check(`${name}, off: a bronze edge`, l.w > 0 && bronze(l.c), `${l.w} px ${hex(l.c)}`); reads(t, `${name}, off`, what(no), min); } else t.note("only one scene is in the list");
+          t.equal(`${name}: nothing blue-black, purple or orange`, odd(t, root ? t.$(root) : on.closest("nav, menu") ?? on), []);
+        };
+        await each(t, () => bar("the scene controls", CONTROL, 0, "#scene-controls"), () => bar("the sidebar's tabs", TAB, 0, null),
+          async () => { const slot = await hotbar(t), l = line(t, slot, "Top"); dark(t, "a hotbar slot", slot); t.check("a hotbar slot: a bronze edge", l.w > 0 && bronze(l.c), `${l.w} px ${hex(l.c)}`); reads(t, "a hotbar slot's number", part(t, "hotbar slot's number", ".key", slot)); t.equal("the hotbar: nothing blue-black, purple or orange", odd(t, t.$("#hotbar")), []); },
+          async () => { await sceneOn(t); bar("the scenes", SCENE, 1, "#scene-navigation"); });
+      } },
+      ...[["Configure Settings", settings], ["the journal", journal]].map(([name, get]) => ({ claim: "core-ui-classic#1", timeout: 45000, text: `${name} in Classic, dark: the sheet's leather and bronze rim, and ${name === "the journal" ? "a page that reads well" : "fields and tabs that read well"}`, async run(t) {
+        await still(t); await t.look("classic"); const sheet = await t.sheet("Aveline"), leather = x => /url\([^)]*leather/.test(x), rim = e => t.css(e, "borderImageSource") || t.css(e, "borderImage"), ours = part(t, "sheet's head (the system's own)", ".window-header", sheet), el = await get(t), h = head(t, el, name);
+        t.check("the sheet's own head is leather", leather(t.css(ours, "backgroundImage")), t.css(ours, "backgroundImage")); t.check(`${name}: the head is the sheet's leather`, leather(t.css(h, "backgroundImage")) && far(t.rgba(t.css(h, "backgroundColor")), t.rgba(t.css(ours, "backgroundColor"))) <= 6, `${t.css(h, "backgroundImage").slice(0, 90)} on ${t.css(h, "backgroundColor")}`);
+        t.check(`${name}: the frame is the bronze rim`, /url\([^)]*rim/.test(rim(el)), rim(el)); reads(t, `${name}: the title`, part(t, "window title", ".window-title", el));
+        if (name === "the journal") { readPage(t, "", el); dark(t, "the journal's page", part(t, "journal page: a paragraph", "p", pageIn(t, el))); } else { await fields(t, name, el, { fields: 0, ticked: 0, empty: 0, sliders: 0 }); await tabs(t, name, el); saveOnly(t, name, el); }
+        t.equal(`${name}: nothing blue-black, purple or orange`, odd(t, el), []);
+      } })),
+      { claim: "core-ui-classic#2", timeout: 45000, text: "the menu on a right click in Classic: the same paint, and the entry under the mouse stands out", async run(t) {
+        await still(t); await t.look("classic"); const { el, l } = await menu(t); dark(t, "the menu", el); t.check("the menu has the windows' bronze rim", /url\([^)]*rim/.test(t.css(el, "borderImageSource") || t.css(el, "borderImage")), t.css(el, "borderImageSource") || t.css(el, "borderImage"));
+        for (const e of l.slice(0, 3)) {
+          const name = t.text(e), was = ground(t, e), ink = t.rgba(t.css(word(t, e), "color")); reads(t, `"${name}"`, e); await t.hover(e); const now = ground(t, e), lit = t.rgba(t.css(word(t, e), "color"));
+          t.check(`"${name}" under the mouse: another fill, 15 apart or more`, far(now, was) >= 15, `${hex(was)}, then ${hex(now)}`); t.check(`"${name}" under the mouse: lighter words`, t.luminance(lit) > t.luminance(ink), `${hex(ink)}, then ${hex(lit)}`); reads(t, `"${name}" under the mouse`, e); dark(t, `"${name}" under the mouse`, e); await t.unhover(e); await t.sleep(50);
+          t.check(`"${name}" once the mouse has left: as it was`, far(ground(t, e), was) < 2, hex(ground(t, e)));
+        }
+        t.equal("the menu: nothing grey, blue-black, purple or orange", odd(t, el, ["blue", "purple", "orange", "grey"]), []);
+      } },
+      { claim: "core-ui-classic#3", timeout: 45000, text: "Classic: the players' box over the HUD has a bronze edge, the writing tools are a leather strap, and nothing in them is grey or purple", async run(t) {
+        await still(t); await t.look("classic"); await t.openChat(); const GREY = ["blue", "purple", "orange", "grey"]; let tools = null;
+        await each(t, async () => {
+          const box = part(t, "players' box", BOX), sh = t.css(box, "boxShadow"), rim = colorsIn(t, sh === "none" ? "" : sh).filter(c => c[3] > 0.5 && bronze(c)), l = line(t, box, "Top");
+          const good = [t.check("the players' box has a bronze edge", rim.length > 0 || (l.w > 0 && bronze(l.c)), `shadow ${sh}; border ${l.w} px ${hex(l.c)}`), dark(t, "the players' box", box), t.equal("the players' box: nothing grey, blue-black, purple or orange", odd(t, box, GREY), [])];
+          if (good.includes(false)) t.note(`coreUi() says: ${(await t.system("coreui")).coreUiInfo().players.join("; ")}`); const hud = t.$("#twod12-hud"); if (!hud?.contains(box)) t.note("the players' box isn't inside the HUD now"); reads(t, "a player's name", part(t, "player in the box", "li", box));
+        }, () => {
+          tools = part(t, "writing tools (the menu over the message box)", TOOLS); const c = ground(t, tools); t.check("the writing tools are a strap: brown, lit from above", warm(c) && chroma(c) >= 15 && t.luminance(c) <= 0.06 && /gradient\(/.test(t.css(tools, "backgroundImage")), `${hex(c)}, ${t.css(tools, "backgroundImage").slice(0, 80)}`);
+          t.equal("the writing tools: nothing grey, blue-black, purple or orange", odd(t, tools, GREY), []);
+        }, () => { if (!tools) return; const btns = all(t, "button", tools); t.need(btns.length, "a button in the writing tools (.editor-menu button)"); for (const b of btns.slice(0, 5)) reads(t, `the writing tool ${t.text(b) || "with an icon"}`, t.text(b) ? b : icon(b), t.text(b) ? 4.5 : 3); },
+        () => { const host = part(t, "message box", "#chat-message"), hc = t.rgba(t.css(host, "backgroundColor")); t.check("no black strip under the tools", hc[3] < 0.5 || t.luminance(hc) >= 0.008, t.css(host, "backgroundColor")); });
+      } },
+      { claim: "core-ui-classic#4", text: "Classic: no bronze line at the screen's edge with the sidebar closed, nor beside the chat; one beside the list of actors", async run(t) {
+        await still(t); await t.look("classic"); const lines = () => EDGE.flatMap(q => seam(t, t.need(t.$(q), `Foundry's sidebar (${q})`)).map(x => `${q}: ${x}`)), closed = () => !t.need(t.$("#sidebar-content"), "Foundry's sidebar (#sidebar-content)").classList.contains("expanded");
+        ui.sidebar.changeTab("actors", "primary"); ui.sidebar.toggleExpanded(true); await t.until(() => !closed(), { what: 'the open sidebar (#sidebar-content with the class "expanded")' }); await t.sleep(300); const open1 = lines(); t.check("the Actors tab: a bronze line beside the list", open1.length > 0, `${t.css("#sidebar-content", "boxShadow")}; the element's classes: ${t.$("#sidebar-content").className}`);
+        ui.sidebar.toggleExpanded(false); await t.until(closed, { what: 'the closed sidebar (#sidebar-content without the class "expanded")' }); await t.sleep(500); t.equal("the closed sidebar: no bronze line", lines(), []);
+        ui.sidebar.toggleExpanded(true); await t.until(() => !closed(), { what: "the sidebar open again" }); await t.sleep(300); t.equal("the Actors tab opened again: the same line", lines(), open1);
+        ui.sidebar.changeTab("chat", "primary"); await t.sleep(300); t.equal("the chat: no bronze line", lines(), []);
+      } },
+      { claim: "core-ui-classic#look", kind: "look", timeout: 45000, text: "Classic, dark, at a glance: the bars and a journal page beside Aveline's sheet", question: "Compare as barras do Foundry e a janela do diário com a ficha da Aveline, ao lado. Têm o mesmo bronze e o mesmo couro?",
+        async run(t) { await t.look("classic"); await t.theme("dark"); await t.openChat(); const el = await journal(t); t.windowOf(el.id)?.setPosition?.({ left: 470, top: 70, width: 480, height: 560 }); await t.sheet("Aveline"); t.who("Aveline").actor.sheet.setPosition?.({ left: 960, top: 70 }); await t.sleep(400); t.check("both windows are on the screen", t.visible(el) && t.visible(t.who("Aveline").actor.sheet.element)); } }
+    ]
+  },
+
+  "core-ui-switch": {
+    async setup(t) { await dress(); await t.spawn(AVE, { col: 8, row: 8, name: "Aveline" }); },
+    parts: [
+      ...["Modern", "Classic"].flatMap(look => [
+        { claim: "core-ui-switch#1", timeout: 60000, text: `both of Foundry's schemes on Light, in ${look}: the chat's messages, the bars and the writing tools are light panels with dark words`, async run(t) { await lightBars(t, look.toLowerCase()); } },
+        { claim: "core-ui-switch#1", timeout: 60000, text: `both of Foundry's schemes on Light, in ${look}: the menu, a journal page, Configure Settings and Configure Scene are light panels with dark words`, async run(t) { await lightWindows(t, look.toLowerCase()); } }]),
+      { claim: "core-ui-switch#2", timeout: 90000, text: "Style Foundry's interface off: Foundry's own look at once, the messages in parchment too; the 2d12 sheet and card keep theirs; on again, all returns", async run(t) {
+        await still(t); await t.look("modern"); await t.theme("dark"); const s = await talk(t), win = await settings(t), sheet = await t.sheet("Aveline"); await sceneOn(t).catch(() => null); await t.sleep(300);
+        // found anew at each reading (a window may be drawn again when a setting changes); what this Foundry doesn't have is named at the end
+        const where = { "a scene control that is on": [CONTROL + ON], "a scene control": [off(CONTROL)], "the sidebar's tab that is on": [TAB + ON], "the scene shown": [SCENE + ON], "the players' box": [BOX], "a hotbar slot": [SLOT], "the writing tools": [TOOLS], "a message": [".message-content", s.plain, 1], "a whisper": [".message-content", s.whisper, 1], "a roll's total": [".dice-total", s.roll], "a window's head": [".window-header", win], "the Save button": ['.form-footer button[type="submit"]', win] };
+        const found = () => Object.fromEntries(Object.entries(where).map(([k, [q, root, whole]]) => [k, all(t, q, root)[0] && (whole ? root : all(t, q, root)[0])]).filter(e => e[1])), read = async props => { await hotbar(t).catch(() => null); return paintOf(t, found(), props); }, both = async () => [await read(), await read(PAINT)];
+        const [on, ink] = await both(), missing = Object.keys(where).filter(k => !on[k]), a = snap(t, sheet), c = snap(t, s.card), scheme = e => ["themed", "theme-dark", "theme-light"].filter(k => e.classList.contains(k)).join(" "), styled = scheme(s.plain), t0 = t.now();
+        const done = t.setting("styleFoundry", false); await t.until(() => !document.documentElement.classList.contains("twod12-core"), { what: "the switch off on the page (html without twod12-core)" }); t.check("it is off within 3 seconds, with no reload", t.now() - t0 < 3000, Math.round(t.now() - t0)); await done; await t.frames(3);
+        const no = await read(PAINT); t.equal("every part has other colors, corners or shadows than with it on (its letters aside)", Object.keys(ink).filter(k => !no[k] || no[k] === ink[k]).map(k => (no[k] ? k : `${k}: gone`)), []);
+        const kept = (what, root, was) => t.equal(`${what} keeps its look`, changed(t, root, snap(t, root), was).out, []); kept("Aveline's sheet", sheet, a); kept("the system's card", s.card, c);
+        const fresh = await say(t, "Drawn with the switch off."), g = t.contrast(fresh, MAP), w = t.rgba(t.css(word(t, part(t, "message's words", ".message-content", fresh)), "color"));
+        t.check("Foundry's message is light: a light ground, or a picture that has dark words on it", t.luminance(t.rgba(g.background)) >= 0.35 || (g.picture && t.luminance(w) <= 0.2), `${g.background}${g.picture ? ", a picture" : ""}, words ${hex(w)}`);
+        t.equal("a message drawn before has the scheme that Foundry gives one drawn now", scheme(s.plain), scheme(fresh)); t.equal("and its paint", paintOf(t, { m: s.plain }).m, paintOf(t, { m: fresh }).m); t.check("that scheme isn't the one it had styled", scheme(s.plain) !== styled, styled);
+        await t.setting("styleFoundry", true); await t.frames(3); const back = await read(); t.equal("on again: every part as before", Object.keys(on).filter(k => back[k] !== on[k]).map(k => `${k}: ${on[k]} -> ${back[k]}`), []);
+        t.need(!missing.length, `these parts of Foundry's on the screen: ${missing.map(k => `${k} (${where[k][0]})`).join(", ")}`);
+      } },
+      { claim: "core-ui-switch#look", kind: "look", timeout: 45000, text: "Light, in Classic, at a glance: the bars, the chat and Configure Settings", question: "Agora no claro. As barras, o chat e a janela de configurações do Foundry estão claros, com letras escuras fáceis de ler? (A faixa do título da janela é de couro escuro mesmo.)",
+        async run(t) { await t.look("classic"); await t.theme("light"); await talk(t, { dice: false }); const el = await settings(t); t.windowOf(el.id)?.setPosition?.({ left: 480, top: 70 }); await t.sleep(300); t.check("the window is on the screen", t.visible(el)); } }
+    ]
+  }
+};
 return __x; })()
 ];
-export const built = "f6237a00ec";
+export const built = "a6521de2ce";
 export const recipes = Object.assign({}, ...SETS.map(s => s.default));
 export const runner = RUNNER;
 export const passed = {"n926-look-classic":["#1","#flow","#1 look"],"n954-action-rows":["#1","#1.2","#flow","#3","#3.2","#3.3"],"n928-faint-labels":["#1","#2","#3","#3.2","#3.3"],"n1016-sheet-theme":["#1","#2"],"n986-weapon-look":["#1","#flow","#3","#4"],"fx10-editor":["#flow","#3"],"fx11-worn-clock":["#flow","#4"],"fx12-while-it-holds":["#flow","#4","#5"],"fx13-item-text":["#flow","#2","#3","#4"],"n916-typed-card":["#flow","#1","#4","#5","#3 player"],"n918-sent-button":["#flow","#1"],"n920-buttons-everywhere":["#1","#flow","#3"],"n979-npc-hands-magic":["#1","#1.2","#2","#flow"],"w949-sylwen-looks":["#1","#2"],"n1029-init-map":["#1","#2","#3","#4","#5","#6"],"n987-heckle-pick":["#1","#1.2","#2","#3","#3.2","#4"],"n990-order-glance":["#1","#1.2","#1.3","#2","#3","#4"],"n993-reaction-offer":["#1","#1.2","#2","#3","#4","#flow"],"n1031-fall-place":["#1","#2","#3","#4"],"n998-next-compact":["#1","#2","#2.2","#3","#3.2","#3.3","#4","#4.2","#5","#1 look"],"n956-token-size":["#1","#1.2","#2.2","#3","#3.2","#4","#1 look","#2"],"n941-order-tabs":["#1","#2","#3","#4","#5","#6"],"n1014-fight-2-signs":["#1","#2","#3"],"n1020-down-window":["#1","#1.2","#1.3","#2","#3"],"n1023-one-window-look":["#1","#1.2","#2"],"n963-combat-window":["#1","#1.2","#1 look","#2","#2.2","#3","#4"],"n1032-swap-empty":["#1","#2"],"n1001-drag":["#1","#2","#3","#4","#4.2"],"fx10-trail-light":["#1","#2","#3","#4","#1.2"],"n1015-ogre-line":["#1","#2"],"n953-ah-line-cone":["#1","#2","#flow","#4","#flow.2"],"n961-over-heads":["#1","#flow","#3"],"n964-cone":["#1","#2","#3","#flow"],"n969-wolf-back":["#1","#3","#2"],"n989-pew-drag":["#1","#2"],"n931-area-air":["#1","#2","#3"],"w949-paladin-looks":["#1","#2","#2 look"],"n877-battering-charge":["#1","#flow","#3","#flow.2"],"n864-squares":["#1","#flow","#flow.2","#flow.3"],"merge-ot-zone":["#1","#2"],"heat-shimmer-damage":["#flow","#2","#flow.2"],"n869-heat-haze-cover":["#1","#2","#flow"],"batch-b-motion-perf":["#flow","#1 look","#2","#3","#2 look"],"fx5-zone-light":["#1","#2"],"n945-overcast-tier":["#2","#flow"],"n1021-how-demoralize":["#1","#flow"],"n971-follow-through":["#flow"],"n974-woven-seal":["#1","#flow"],"n976-quick-study":["#flow"],"n977-assess":["#1.2","#flow","#1"],"n1026-stoke-pick":["#1"],"n1004-deafened-look":["#flow","#1","#1 look"],"fx10-own-fire":["#flow","#1"],"n936-fundamentals":["#2","#flow"],"w949-thaugrim-looks":["#1","#2","#2 player"],"n898-hex":["#1","#2","#4"],"n939-sustained":["#flow","#3 player"],"w949-tirza-looks":["#1","#flow","#2"],"w949-ragde-looks":["#2","#2.2","#1","#3","#2 player"],"stack-two-auras":["#1","#2","#1 look"],"n945-lingering":["#1","#flow"],"n880-warn-mark":["#1","#2","#1 look"],"n946-gates":["#2","#flow"],"n984-orc-charge":["#1","#2"],"ash-acolyte":["#1","#2","#3","#4","#4.2","#5","#6"],"ash-priest":["#flow","#2"],"n890-priest":["#1","#5","#3"],"ash-templar":["#flow"],"n892-templar":["#flow","#3","#5","#6"],"n948-half-line":["#flow"],"n902-howl":["#3"],"n934-classic-hit":["#1","#2","#3","#4","#5","#1 look","#4 look"],"n934-classic-tally":["#1","#2","#3","#1 look"],"w949-gm-looks":["#1","#2","#flow"],"last-gasp":["#1","#2","#3"],"n899-not-one-step":["#1","#2","#3","#4"],"n1030-init-player":["#1","#2","#1 player"],"n832-undo-shared":["#1","#3","#2","#1 player","#3 player","#2 player","#4 player"],"chain-save":["#1","#3","#4","#2 player"],"chain-save-crit":["#1","#2"],"chain-order":["#1","#3","#1 player"],"chain-begin":["#1","#2","#3","#1 player"],"chain-gm":["#flow"],"dsn-effects-wait":["#1","#2","#2.2","#3"],"fx10-players":["#1","#2","#1 player","#2 player"],"n935-guitar":["#1","#2","#3","#4","#1 look","#2 look","#4 player"],"n938-stoke-resolves":["#1"],"n1031-check-player":["#1","#2","#dsn","#1 player","#2 player"]};

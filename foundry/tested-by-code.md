@@ -1497,7 +1497,7 @@ Expect: The picker accepts 2 squares. His Charge moves no farther than his Speed
 Do: Charge an enemy behind an ally, with the ally's space on the line.
 Expect: The picker accepts the line through the ally (1 extra square).
 Do: Use the Basic Attack from the Charge card on a Bloodied enemy.
-Expect: Its card shows, with buttons, "On Tier 2 or 3, the target is Pushed 1" and "On Tier 3, the target is Prone".
+Expect: Its card shows, with buttons, "On a Tier 2 or 3, the target is Pushed 1" and "On a Tier 3, the target is Prone".
 Do: Use Basic Attack once from the HUD.
 Expect: Its card shows neither line.
 
@@ -1508,9 +1508,9 @@ Expect: The card offers Push 1 on the Tier 2 and Push 2 on the Tier 3.
 Do: Press the Push.
 Expect: Thaugrim is offered to follow in a straight line, no farther than the orc went.
 Do: Use Steel Yourself for 1 AP.
-Expect: Its card has the line Second Wind with 3 Guard and 4 Guard.
-Do: Press 3 Guard.
-Expect: He has 3 Guard.
+Expect: Its card has the line Second Wind with Guard 3 and Guard 4.
+Do: Press Guard 3.
+Expect: He has Guard 3.
 
 ### w949-thaugrim-looks · v0.0.949 · What code can't see: Shove and Trip's buttons, the Dying window
 Do: When **Thaugrim (level 1)**, with Brutish Grip and both hands full, uses Shove or Trip.
@@ -1827,3 +1827,114 @@ Do: Switch Escalation off and start a round.
 Expect: One line asks. Clicked twice, it raises everyone by 1, once.
 Do: Switch Auras and Zones off and walk into a Zone, then out.
 Expect: One line names the creature. The click gives the Effect, and it stays after leaving. Switched on again, it goes.
+
+### first-sign-in · v0.1.52 · The first sign in window
+Setup: Any world, loaded with this version as the GM.
+Do: Load the world.
+Expect: The window opens by itself about 2 seconds after the world is ready, after any question about updating the sheets. The three loops play. The level picked fits your present settings.
+Do: Switch AP off, then Movement off.
+Expect: The example at the right changes to that switch, on its Off side. "2 changed" shows above the list.
+Do: Press Next, pick Classic, then play each sound.
+Expect: The whole interface turns Classic at once, before anything is saved. Each of the 12 Play buttons sends a sound out; at Foundry's Interface volume 0 the chime is silent too.
+Do: Press Finish and load the world again.
+Expect: It doesn't open. 2d12 Settings shows what you picked.
+Do: In a fight, use an Action, then drag a token through an enemy's space.
+Expect: The Action takes no AP. The drag goes through and spends nothing (v150-by-hand).
+
+### conditions-by-hand · v0.1.52 · Conditions, Bloodied and Down by hand, in the chat and the HUD
+Setup: **Aveline (level 1)** with 10 Longsword Mastery and an **Orc Warrior** in a fight. In 2d12 Settings, switch off "Conditions and Effects" and "Bloodied, Strained and Down".
+Do: Hit the Orc Warrior with Thwart Cut's Tier 2 and apply the damage.
+Expect: The orc has no Pressed. Under the card: "Orc Warrior: Pressed 2".
+Do: Click that "Pressed 2" twice.
+Expect: The orc is Pressed 2, once. The line shows a check.
+Do: Deal the orc damage past its Vigor, then past its whole Health Pool, as much Lethal as Nonlethal, then 2 more Lethal.
+Expect: No Bloodied, no skull, no Down window (with the switch on, this damage asks the GM).
+Do: Set Bloodied from the token's palette.
+Expect: The token and the HUD say Bloodied, and so does the sheet, under Conditions.
+Do: Switch "Bloodied, Strained and Down" on again.
+Expect: The orc is Down from the damage it has: the sheet's Down box, the HUD and the token say Dead.
+
+### turns-by-hand · v0.1.54 · Turns, Escalation and areas by hand, in the chat
+Setup: **Kaela (level 1)**, **Tobin (level 1)**, **Durgan (level 2)** and an **Orc Warrior** in a fight, in round 1. In 2d12 Settings, switch off "Boons and Banes", "Turn start and end", "Escalation" and "Auras and Zones".
+Do: Give Kaela Lingering and Pressed 2 until the end of her turn, then end her turn.
+Expect: Her End of Turn card has one line, "Kaela:", with "Lingering" and "Pressed 2 ends" to click. Nothing has happened yet. Each click does its part, once, and shows a check.
+Do: Go to round 2 and click the line twice.
+Expect: "Round 2: Escalation +1". Everyone rises by 1, once.
+Do: Use Durgan's Hearthward, then walk Kaela in and out.
+Expect: One line names her. The click gives the Effect, and it stays when she leaves.
+Do: Attack the orc with Tobin, Durgan on its other side.
+Expect: Flanking is in the roll window, not ticked.
+
+### npc-down-word · v0.1.86 · An NPC at 0 says Dead or Unconscious, never Dying
+Setup: Three **Orc Warriors** and **Aveline (level 1)** in a fight. "Bloodied, Strained and Down" is on.
+Do: Kill the first with Vigor damage, heal it, then kill it with Resolve damage.
+Expect: The HUD, the sheet and the token say Dead both times.
+Do: Fill the second one's Health Pool with as much Lethal as Nonlethal damage.
+Expect: One window asks. Until it is answered all three say "Dead or Unconscious", then what the GM chose.
+Do: Switch "Bloodied, Strained and Down" off, fill the third one's Health Pool, then switch it on.
+Expect: It is Dead, on its token and in the turns too. One that sleeps with health left stays as it was. Nothing is asked, marked or posted for a creature that isn't on the map.
+
+### grit-bars · v0.1.75 · The bars on the map, the HUD and the sheet
+Setup: **Durgan (level 1)**, a **Goblin Sneak**, an **Orc Warrior** and an **Ash Priest** on a map, in a fight.
+Do: Look at the tokens, the HUD and a sheet, in Modern and then in Classic.
+Expect: On the token: red and blue bars over a green one, inside its lower edge, with a bronze line between red and blue and no symbols. In the HUD and on the sheet: numbers and no names, the heart and the anvil at the left, the brain at the right.
+Do: Deal the orc 10 Vigor damage from its Token HUD (type -10 in the red box).
+Expect: The red part shrinks from right to left with a pale trail. The Turn order and the HUD follow. Nothing jumps.
+Do: Deal it 15 more Vigor damage.
+Expect: On the token the red side is empty. In the HUD the bar cracks and the heart breaks; Grit turns brighter and goes down to 12. The ribbon says Bloodied.
+Do: Hold Shift and click the red box on the orc's sheet with the right button, three times.
+Expect: Violet stripes grow over Grit's line from the right, on the token too. You still see how much Grit is left.
+Do: Give Durgan three conditions, place him alone and select him. Then put him on the square at the orc's right and select nothing.
+Expect: Selected, his discs are over the orange frame and the bars. Beside the orc, no disc covers the orc's picture.
+Do: Open Durgan's sheet, pop it out, click the red bar beside its number, then right-click it. Right-click Grit.
+Expect: The same bars in the new window. A click heals 1, a right-click deals 1. Nothing happens on Grit.
+
+### grit-disc-order · v0.1.86 · A disc never covers the creature beside it
+Setup: **Durgan (level 1)** with three conditions and an **Orc Warrior**, nothing selected.
+Do: Put Durgan on the square at the orc's right: placed on the map before the orc, then after it, then both made by a macro.
+Expect: Each time his discs that lie on the orc's square are under its picture, and still over the map.
+Do: Raise Durgan 5 squares, then the orc in his place.
+Expect: The same: no disc covers the orc's picture.
+Do: Move Durgan away from the orc.
+Expect: All his discs are over the bars again.
+
+### breaking-point · v0.1.58 · The first time Bloodied or Strained
+Setup: **Durgan (level 1)** and an **Orc Warrior** in a fight.
+Do: Hit Durgan with an attack that takes his Vigor to 0.
+Expect: One line says this is a Breaking Point and offers Prone. Clicked twice, he is Prone, once. The heart on his sheet breaks.
+Do: Heal him to full and take his Vigor to 0 again.
+Expect: No second line in this fight. The heart stayed broken while his Vigor was full.
+Do: Heal him to full and end the encounter.
+Expect: The heart is whole again, on a sheet that stayed open.
+
+### grit-heal · v0.1.76 · Healing
+Do: Spend two Rally Points of **Aveline (level 1)** and open her sheet, in Modern and then in Classic.
+Expect: Her Rally Points are green coins with a plus, a spent one is an empty place, and the line doesn't break in two.
+Do: With **Durgan (level 1)** Bloodied and missing Grit and Resolve, use Steel Yourself for 1 AP and press Rally on its card.
+Expect: The window shows Grit filling first, then Vigor and Resolve with "Change the split". The chat says how much went to each. The coin about to be spent has a bronze edge.
+Do: The same with his Resolve whole.
+Expect: Grit, then Vigor. There is nothing to split, so "Change the split" isn't there.
+
+### core-ui-modern · v0.1.74 · Foundry's interface in Modern: the colors
+Setup: Look on Modern, Foundry's color schemes on Dark. The code reads the colors that the system gives Foundry; the live runner reads what V14 draws.
+Do: Look at the scene controls, the players, the hotbar and the sidebar's tabs.
+Expect: Dark warm panels. A control that is on is solid bronze with a light icon, told apart from the others while the bars are faded by half. No blue-black, purple or orange.
+Do: Look at the chat's plain messages, a whisper and a roll.
+Expect: They have the ground of the system's own cards. The name, the time and the result read at 4.5 to 1.
+Do: Look at Configure Settings, a journal page and Configure Scene.
+Expect: The head has a bronze line. Fields, labels, hints and tabs read at 4.5 to 1. A tick box is seen at 3 to 1, ticked (bronze) or empty; a disabled one is fainter. Only Save is given the bronze fill.
+
+### core-ui-classic · v0.1.69 · Foundry's interface in Classic: the colors
+Setup: Look on Classic, Foundry's color schemes on Dark.
+Do: Look at the bars, then at one of Foundry's windows.
+Expect: A control that is on is lit bronze. The window's head is the sheet's leather, its frame the bronze rim. Every word reads at 4.5 to 1, an icon at 3 to 1. No blue-black, purple or orange.
+Do: Right-click an actor in the sidebar and hover an entry.
+Expect: The menu has the same rim. The entry under the mouse has another ground and lighter words.
+Do: Look at the players' box and at the writing tools over the chat's message box.
+Expect: The box has a bronze edge. The tools are a brown strap, lit from above.
+
+### core-ui-switch · v0.1.60 · Foundry's interface on Light, and the switch: the colors and the classes
+Do: Set both of Foundry's color schemes to Light, in both looks.
+Expect: Every panel has a light ground with dark words that read at 4.5 to 1, an icon at 3 to 1. In Modern a tick box is seen at 3 to 1, ticked or empty. No blue, purple or orange.
+Do: With messages in the chat and a window popped out, switch "Style Foundry's interface" off, then on.
+Expect: This page and the popped out window lose the style at once. The messages drawn before get Foundry's own scheme back. On again, all of it returns.

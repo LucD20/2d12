@@ -100,7 +100,7 @@ A new, renamed or deleted file: `node tools/maps.mjs` adds or drops its line (a 
 - `guard.mjs`: Guard N: what it takes before Health
 - `statelines.mjs`: a card's Bloodied and Strained lines
 - `states.mjs`: becoming Bloodied, Strained or Down, and the rules that answer it
-- `down.mjs`: going Down: Desperate, Dying, Shattered, and their tables
+- `down.mjs`: going Down: Desperate, Dying, Shattered, and their tables; an NPC dies or falls Unconscious
 - `downwin.mjs`: the Down window's inside
 - `breaking.mjs`: the Breaking Point (first time Bloodied or Strained)
 - `healthboxes.mjs`: the numbers of Vigor, Resolve and Grit: what damage leaves, the states, a heal, a typed number

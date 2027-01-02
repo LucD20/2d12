@@ -6,7 +6,7 @@ const t = K.actor("Tirza (level 1)");
 await K.learn(t, "Mind Needle");   // v0.0.937: not one of its spells or Talents any more
 const r = K.actor("Ragde (level 1)"), gob = K.actor("Goblin Sneak");
 const card = await K.card(t, "Mind Needle");
-check("the card's Strained line: on Tier 3, a button giving the target Mind Needle (Exposed), its Cover 1 level lower (EoT)", /Strained On Tier 3.*@Effect\[Compendium\.twod12\.effects\.Item\.DxuPLEdpnoqpl8Oz\|who:targets\|on:3\]\{reduced by 1 level\} \(EoT\)/.test(card), card.slice(card.indexOf("Strained"), card.indexOf("Strained") + 250));
+check("the card's Strained line: on Tier 3, a button giving the target Mind Needle (Exposed), its Cover 1 level lower (EoT)", /Strained On a Tier 3.*@Effect\[Compendium\.twod12\.effects\.Item\.DxuPLEdpnoqpl8Oz\|who:targets\|on:3\]\{reduced by 1 level\} \(EoT\)/.test(card), card.slice(card.indexOf("Strained"), card.indexOf("Strained") + 250));
 const ex = K.item("Mind Needle (Exposed)", "effects"), rule = ex.system.rules[0];
 check("Mind Needle (Exposed): rolls against it ignore one Cover level, for its enemies, its origin too, until the end of the turn", rule.whoseRolls === "againstThem" && rule.ignores?.oneCoverLevel && rule.when.includes("user:enemy") && !JSON.stringify(rule.when).includes('user:is:origin') && ex.system.ends.duration.until === "endOfTurn", { rule, ends: ex.system.ends });
 await K.put(gob, ex, t);
