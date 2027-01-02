@@ -18,7 +18,7 @@ Read `CLAUDE.md` first, then this file, then `MASTER-PLAN.md` (the order of what
 - A playtest at level 2 with Grit (the nine level 2 PCs are in the compendium). Ask: "did anyone choose an attack because of its damage type?"
 - `pack-level2-review` (level 2): the book, v0.1.31 to v0.1.80 done; the rest wait (`foundry-backlog.md`).
 - The Ruler's packs 6 to 10 (the SIM): build them or not (`book/ruler/stop-1.md`, the end).
-- The live runner's new parts (`foundry/to-test.md`; the 359 before passed: `foundry/test-reset/README.md`).
+- The live runner's new parts (`foundry/to-test.md`; the 364 before passed: `foundry/test-reset/README.md`).
 - The Kineticist: Bedrock Fist (`book/cards/kineticist-level1-check.md`); Air Gate paused (`kineticist-air-gate.md`).
 - Magic: `magic-rules-draft.md`, 12.
 - Much later: disarming a weapon (`book/bestiary-design.md`). Not yet: NPC Dominant Damage at Down (`book/rules-backlog.md`).

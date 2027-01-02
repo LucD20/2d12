@@ -5,8 +5,8 @@
    "items": [
     {
      "id": "live-run",
-     "v": "v0.1.89",
-     "title": "The 10 parts that were red: Foundry's windows, the journal, the Rally Points and the Health bars",
+     "v": "v0.1.90",
+     "title": "The 5 parts that are left: the journal, and Foundry's windows on Light",
      "steps": [
       {
        "do": "Load the new world and wait.",
@@ -22,7 +22,7 @@
       },
       {
        "do": "Answer its questions, each with the thing on the screen.",
-       "expect": "One question: the journal beside Aveline's sheet in Classic. Its list of pages is leather with a bronze seam."
+       "expect": "One question: the journal beside Aveline's sheet in Classic. Its list of pages is a plain dark brown, a little see-through, with a bronze seam."
       },
       {
        "do": "Press \"Copiar relatório\" and paste it to Claude.",
@@ -30,11 +30,11 @@
       }
      ],
      "do": "Load the new world and wait. Press Next, then Finish, and press F5. Make a Script macro with the text of `foundry/live-tests/macro.js`, run it and press \"Rodar tudo\". Leave the window on the screen and the mouse off the map until it stops. Answer its questions, each with the thing on the screen. Press \"Copiar relatório\" and paste it to Claude.",
-     "expect": "The first sign in window opens by itself about 2 seconds after the world is ready. It doesn't open again. It goes through its parts by itself in its own scene and puts everything back at the end. After an F5 in the middle, run it again: it puts things back first. One question: the journal beside Aveline's sheet in Classic. Its list of pages is leather with a bronze seam. A line for each part. What is red goes to Claude.",
-     "rev": 2
+     "expect": "The first sign in window opens by itself about 2 seconds after the world is ready. It doesn't open again. It goes through its parts by itself in its own scene and puts everything back at the end. After an F5 in the middle, run it again: it puts things back first. One question: the journal beside Aveline's sheet in Classic. Its list of pages is a plain dark brown, a little see-through, with a bronze seam. A line for each part. What is red goes to Claude.",
+     "rev": 3
     }
    ],
-   "setup": "A new, empty world of v0.1.89 or later, as the GM, with nobody else connected and no fight begun. Dice So Nice may be on or off."
+   "setup": "A new, empty world of v0.1.90 or later, as the GM, with nobody else connected and no fight begun. Dice So Nice may be on or off."
   }
  ]
 }

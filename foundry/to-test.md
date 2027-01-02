@@ -37,9 +37,9 @@ differ):
 
 ## Run 1: The live runner
 
-Setup: A new, empty world of v0.1.89 or later, as the GM, with nobody else connected and no fight begun. Dice So Nice may be on or off.
+Setup: A new, empty world of v0.1.90 or later, as the GM, with nobody else connected and no fight begun. Dice So Nice may be on or off.
 
-### live-run · v0.1.89 · The 10 parts that were red: Foundry's windows, the journal, the Rally Points and the Health bars
+### live-run · v0.1.90 · The 5 parts that are left: the journal, and Foundry's windows on Light
 Do: Load the new world and wait.
 Expect: The first sign in window opens by itself about 2 seconds after the world is ready.
 Do: Press Next, then Finish, and press F5.
@@ -47,9 +47,9 @@ Expect: It doesn't open again.
 Do: Make a Script macro with the text of `foundry/live-tests/macro.js`, run it and press "Rodar tudo". Leave the window on the screen and the mouse off the map until it stops.
 Expect: It goes through its parts by itself in its own scene and puts everything back at the end. After an F5 in the middle, run it again: it puts things back first.
 Do: Answer its questions, each with the thing on the screen.
-Expect: One question: the journal beside Aveline's sheet in Classic. Its list of pages is leather with a bronze seam.
+Expect: One question: the journal beside Aveline's sheet in Classic. Its list of pages is a plain dark brown, a little see-through, with a bronze seam.
 Do: Press "Copiar relatório" and paste it to Claude.
 Expect: A line for each part. What is red goes to Claude.
-Rev: 2
+Rev: 3
 
 ## With players

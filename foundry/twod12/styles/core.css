@@ -110,10 +110,14 @@ table thead { border-color: var(--ui-hairline); }
 .application > .window-header .window-icon { color: var(--ui-gold); }
 .application > .window-header .header-control { color: var(--ui-mute); }
 .application > .window-header .header-control:hover { color: var(--ui-ink); }
-/* the journal paints its window by itself, blue-black, and its head has no line: the list of pages is one shade under the page (v0.1.89). Classic's leather: section 37 */
-.application.journal-sheet { background-color: var(--ui-bg); }
+/* the journal paints its window by itself, blue-black, and its head has no line (v0.1.89). It stays see-through, as Foundry has it, in our color, with no picture (v0.1.90;
+   Lucas on a solid leather: "uma textura esquisita"). The names in the list are light in both of Foundry's schemes: they take our ink. Classic's seam: section 37 */
+.application.journal-sheet { background-color: color-mix(in srgb, var(--ui-bg) 90%, transparent); }
 .application.journal-sheet > .window-header { box-shadow: inset 0 -1px 0 var(--ui-rule-gold); }
-.journal-sheet .journal-sidebar { box-shadow: inset -1px 0 0 var(--ui-hairline); }
+.journal-sheet .journal-sidebar { box-shadow: inset -1px 0 0 var(--ui-hairline); color: var(--ui-ink); }
+.journal-sheet .journal-sidebar .toc :is(a, .page-title, .heading-link) { color: var(--ui-ink); }
+.journal-sheet .journal-sidebar .toc :is(.page-index, .page-number) { color: var(--ui-mute); }
+.journal-sheet .journal-sidebar .toc :is(a, .page-title, .heading-link):hover { color: var(--ui-gold); }
 /* V14's tabs are buttons: plain, so that only the chosen one is filled, and without Foundry's glow (v0.1.74) */
 .application nav.tabs [data-tab] { background: none; border-color: transparent; box-shadow: none; text-shadow: none; color: var(--ui-mute); }
 .application nav.tabs [data-tab]:hover { background-color: var(--ui-hover); color: var(--ui-ink); }
