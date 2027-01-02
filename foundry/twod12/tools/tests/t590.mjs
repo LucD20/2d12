@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t590.mjs; build the packs first)
-// v0.0.872 (Lucas, 2026-12-19: Heat Haze's toggle "doesn't use" the Encounter use): a Version that doesn't count toward its Action's Frequency
+// v0.0.872 (Lucas, 2026-12-19: Heat Haze's toggle "doesn't use" the Encounter use; a passive since v0.1.91, so no card has the key now): a Version that doesn't count toward its Action's Frequency
 // (`noFrequency`): its use keeps the Frequency (markUsed keepFrequency) and the roll dialog doesn't warn it as spent. Also the fix of v0.0.870: the
 // dialog's Versions carry noArea (rollinput.mjs), so a noArea Version shows no Area.
 import * as K from "./t501-corpus.mjs";
@@ -12,11 +12,7 @@ const RD = await import(ROOTURL + "module/rolldlg.mjs");
 let fails = 0;
 const check = (label, ok, extra) => { if (!ok) fails++; console.log(`${ok ? "ok  " : "FAIL"} ${label}${!ok && extra !== undefined ? ` ${JSON.stringify(extra).slice(0, 400)}` : ""}`); };
 
-console.log("--- 1. Heat Haze");
-const hh = JSON.parse(src("packs/_source/actions/heat-haze.action.json"));
-const v0 = hh.system.versions.find(v => v.ap === 0), v1 = hh.system.versions.find(v => v.ap === 1);
-check("its 0 AP doesn't count toward the Encounter Frequency; its 1 AP does", v0.noFrequency === true && !v1.noFrequency && hh.system.frequency === "encounter", [v0.noFrequency, v1.noFrequency, hh.system.frequency]);
-check("its card says so", /It doesn't spend the Encounter use\.$/.test(v0.effects));
+console.log("--- 1. The key");
 check("the schema and cardgen have it", /noFrequency: bool\(\)/.test(src("module/data.mjs")) && /if \(v\.foundry\?\.noFrequency\) out\.noFrequency = true;/.test(src("tools/cardgen.mjs")));
 
 console.log("--- 2. Used");

@@ -10,16 +10,16 @@ const check = (what, ok, got) => { if (!ok) bad++; console.log(`${ok ? "ok  " : 
 const U = await mod("usage"), HV = await mod("hudview"), CS = await mod("classsheet"), TH = await mod("theme");
 
 console.log("--- the Gates");
-const who = K.actor("Aveline (level 1)"), GATED = ["Elemental Blast (Earth)", "Living Stone", "Elemental Blast (Fire)", "Heat Haze"];
+const who = K.actor("Aveline (level 1)"), GATED = ["Elemental Blast (Earth)", "Bedrock Fist", "Living Stone", "Elemental Blast (Fire)", "Heat Haze"];
 for (const n of [...GATED, "Channel Elements"]) await K.learn(who, n);
 const hidden = () => GATED.filter(n => U.listHidden(who, K.own(who, n, "action")));
-check("no Gate active: all four are hidden", hidden().length === 4, hidden());
+check("no Gate active: all five are hidden", hidden().length === 5, hidden());
 check("Channel Elements and her other Actions stay", who.itemTypes.action.filter(i => !GATED.includes(i.name)).every(i => !U.stanceHidden(who, i)));
 await K.give(who, "Living Stone (Earth Gate)");
-check("the Earth Gate shows its two", hidden().join() === "Elemental Blast (Fire),Heat Haze", hidden());
+check("the Earth Gate shows its three", hidden().join() === "Elemental Blast (Fire),Heat Haze", hidden());
 for (const e of [...who.effects]) if (/Gate/.test(e.name)) who.effects.delete(e.id);
 await K.give(who, "Fire Gate");
-check("the Fire Gate shows its two", hidden().join() === "Elemental Blast (Earth),Living Stone", hidden());
+check("the Fire Gate shows its two", hidden().join() === "Elemental Blast (Earth),Bedrock Fist,Living Stone", hidden());
 const all = K.actor("Durgan (level 1)"), named = K.raw.actions.filter(i => (i.system?.rules ?? []).length).map(i => i.name);
 for (const n of named) await K.learn(all, n);
 const shipped = [...new Set(named.filter(n => U.stanceHidden(all, K.own(all, n, "action"))))].sort();

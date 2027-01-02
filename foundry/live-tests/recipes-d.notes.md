@@ -24,7 +24,6 @@ A certain bug (bugs-D.md, 2), so red in Foundry too until it is fixed:
 
 ## Skipped
 
-- `w949-ragde-looks#1` and `#3`: Heat Haze's 0 AP never ends (bugs-D.md, 1). They read the installed actions.mjs and run once it no longer has `!item.noAreaAp`. In a copy with only that changed, both pass; `#1` then notes "Used this turn" (bugs-D.md, A).
 - `n977-assess#1`: only where Dice So Nice is on. With a stand-in for it whose dice take 700 ms, it passes.
 
 ## Proved apart

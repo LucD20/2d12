@@ -1,4 +1,4 @@
-# The Kineticist at level 1: is it behind? (2027-01-02, a proposal for Lucas; no card was edited)
+# The Kineticist at level 1: is it behind? (2027-01-02, applied in v0.1.91)
 
 **Only the Earth Gate is behind.** `making/balance/final-list.md` said the whole class was, but it had counted one spell (Fault Line) and not Heat Haze. A second agent counted it again with every spell the Gates may choose.
 
@@ -17,7 +17,7 @@ Method: `making/balance/PRICING.md`, three rounds of 3 AP to act, an Area on two
 
 Kept Health counts double (Lucas). Earth also has +1 Armor Defense and +1 Steadiness, so it can sit a little low on damage.
 
-## The proposal: one Action for the Earth Gate
+## Added: one Action for the Earth Gate
 
 **Bedrock Fist** · Round · 1 AP · [Kineticist, Melee, Power, Strike] · Distance: Reach · Target: One creature
 
@@ -30,7 +30,7 @@ Kept Health counts double (Lucas). Earth also has +1 Armor Defense and +1 Steadi
 - **Tier 3:** [V] 10 + 1d6! Bl; Pushed 1.
 - **Critical:** [V] 1d10! Bl.
 
-**The dice:** one heavy punch, so a big flat number and a single die: a big sure hit. No other 1 AP card has this ladder. **The price:** 9.39 damage and a Push, 1.15 Basic Attacks; a Round Action of 1 AP should give 1.1 to 1.35. As data, for the Ruler: `playtests/playtest-drafts/kineticist-earth.json`.
+**The dice:** one heavy punch, so a big flat number and a single die: a big sure hit. No other 1 AP card has this ladder. **The price:** 9.39 damage and a Push, 1.15 Basic Attacks; a Round Action of 1 AP should give 1.1 to 1.35.
 
 ## Dropped
 
@@ -40,6 +40,7 @@ Kept Health counts double (Lucas). Earth also has +1 Armor Defense and +1 Steadi
 
 ## Also seen
 
-- **Heat Haze's 0 AP part** sits inside an Encounter card that has to say it doesn't spend the use, and it covers enemies behind you too. A Passive, as Living Stone has, would be clearer: "While your **Fire Gate** is active, allies behind you have **Medium Cover** from you instead of Low Cover."
+- **Heat Haze's 0 AP part is a Passive now:** "While your **Fire Gate** is active, creatures behind you have **Medium Cover** from you instead of Low Cover." Claude had proposed allies only; Lucas asked what justifies that. Nothing does: smoke hides whoever is behind it, and Cover from a creature in the way already works for everyone.
+- **What it costs:** 1 more Bane on an attack through your square, about 7% less damage (5.91 to 5.48 on Elemental Blast (Earth)). Your own attacks never pay it. Your allies pay it only when they shoot through you, and one step aside ends it. What is lost with the toggle: you can't switch it off.
 - **Heat Haze twice (Single Gate)** is Fire's strength: 15.5 damage on two creatures for 1 AP. It burns allies too, which is what holds it. Watch it in play; no change proposed.
 - **Switching Gates mid-fight** costs 1 AP and about breaks even, once: into Earth at the end, for Living Stone.

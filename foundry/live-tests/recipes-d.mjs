@@ -100,14 +100,9 @@ async function dying(t, c) {
 const dock = t => t.$$("#twod12-effects .fx-icon").filter(i => i.getAttribute("aria-label") === "Steady Ranks");
 /** The Armor Defense that the HUD shows for the creature selected. */
 const armorNow = async t => { const b = await t.until(() => t.$('#twod12-hud [data-hud="statpop"][data-stat="ad"]'), { what: "the HUD's Armor Defense" }); return Number(/Armor Defense (\d+)/.exec(b.getAttribute("aria-label") ?? "")?.[1]) || 0; };
-const GATED = ["Elemental Blast (Earth)", "Elemental Blast (Fire)", "Living Stone", "Heat Haze"];
-/** Which of the four Gate Actions Ragde's HUD lists, on its Actions and Reactions. */
+const GATED = ["Elemental Blast (Earth)", "Bedrock Fist", "Elemental Blast (Fire)", "Living Stone", "Heat Haze"];
+/** Which of the Gate Actions Ragde's HUD lists, on its Actions and Reactions. */
 const gated = async t => { await t.select("Ragde"); const seen = []; for (const k of ["rx", "act"]) { await t.click(await t.until(() => t.$(`#twod12-hud [data-hud="tab"][data-tab="${k}"]`), { what: `the HUD's tab ${k}` })); await t.sleep(400); seen.push(...t.$$("#twod12-hud .hb-ln b").map(say)); } return GATED.filter(n => seen.includes(n)); };
-/** Heat Haze's 0 AP freezes the tab while the installed code has bug 1 of bugs-D.md: then the part is skipped, and nothing presses it. */
-async function zeroApWorks(t) {
-  const src = onBench() ? await (await import("./_bench-d.mjs")).source("actions") : await (await fetch(foundry.utils.getRoute("systems/twod12/module/actions.mjs"), { cache: "no-store" })).text();
-  t.need(src.includes("noAreaAp"), "the code of actions.mjs (its noAreaAp)"); if (src.includes("!item.noAreaAp")) t.skip("known bug: Heat Haze 0 AP never ends");
-}
 const two = async (t, who, foe, o = {}) => {   // a PC and a foe, the PC's turn, the foe targeted
   await dress();
   await t.spawn(who, { col: 9, row: 8, name: who.split(" ")[0] }); await t.spawn(foe, { col: o.col ?? 12, row: 8, name: o.name });
@@ -483,14 +478,6 @@ export default {
         await t.who("Orc").doc.update({ x: 1000, y: 800 }, { animate: false }); await t.sleep(300); await ready(t, "Ragde"); const msg = await cast(t, "Ragde", "Heat Haze", { ap: 1, you: true });
         t.equal("whose Saves the card asks", flag(msg, "saveCard").rows.map(r => r.name).sort(), ["Orc", "Ragde"]);
       } },
-      { claim: "w949-ragde-looks#1", fresh: true, text: 'the 0 AP first puts the smoke on him, and the 1 AP after it has no "Used this encounter" warning', async run(t) {
-        await zeroApWorks(t); await ready(t, "Ragde"); await open(t, "Ragde", "Heat Haze", { ap: 0 }); await go(t); await t.until(() => has(t.who("Ragde"), /^Heat Haze \(Smoke\)/), { what: "the smoke on Ragde", fail: true });
-        await t.select("Ragde"); await open(t, "Ragde", "Heat Haze", { ap: 1 }); const w = say(t.$(".rd-warns", rolldlg(t))); t.check("no such warning, nor Used this turn", !/Used this (encounter|turn)/.test(w), w);
-      } },
-      { claim: "w949-ragde-looks#3", fresh: true, text: 'on another creature\'s turn the 0 AP switches the smoke off, with no "not your turn" question', async run(t) {
-        await zeroApWorks(t); const r = t.who("Ragde"); await t.put(r, "Heat Haze (Smoke)", { origin: r }); await t.turnOf("Orc"); await t.select(r); await t.use(r, "Heat Haze", { ap: 0, wait: 1500 });
-        t.check("no question", !t.$$(".application").some(w => /not your turn/i.test(say(w)))); if (rolldlg(t)) await go(t); await t.until(() => !has(r, /^Heat Haze \(Smoke\)/), { what: "the smoke gone", fail: true });
-      } },
       { claim: "w949-ragde-looks#2", kind: "player", text: "his Save is asked on his player's screen", question: "Na tela do JOGADOR, o cart\u00e3o do Heat Haze no chat mostra o bot\u00e3o Roll para o Ragde fazer o pr\u00f3prio Save?", async run(t) {
         await t.own("Ragde"); await t.sleep(500); await ready(t, "Ragde"); const msg = await cast(t, "Ragde", "Heat Haze", { ap: 1, you: true }); t.equal("whose Saves the card asks", flag(msg, "saveCard").rows.map(r => r.name), ["Ragde"]);
       } }
@@ -573,9 +560,9 @@ export default {
   "n946-gates": {
     async setup(t) { await dress(); await t.spawn(RAGDE, { col: 9, row: 8, name: "Ragde" }); await t.spawn(ORC, { col: 10, row: 8, name: "Orc" }); await t.combat(null, { order: ["Ragde", "Orc"] }); await t.turnOf("Ragde"); await t.openChat(); await t.select("Ragde"); },
     parts: [
-      { claim: "n946-gates#2", text: "Ragde's sheet open on Actions, the Earth Gate used from the HUD: the sheet and the HUD show its two Actions by themselves", async run(t) {
-        const el = await t.sheet("Ragde", { tab: "actions" }), tab = () => t.$('.tab[data-tab="actions"]', el), four = root => GATED.filter(n => say(root).includes(n)); t.equal("no Gate: of the four, the sheet shows", four(tab()), []); t.check("and Channel Elements", say(tab()).includes("Channel Elements")); t.equal("the Build tab lists", four(t.$('.tab[data-tab="build"]', el)), GATED);
-        await mode(t, "Ragde", "Channel Elements", "Earth Gate"); await t.until(() => four(tab()).length, { what: "the open sheet changes by itself", timeout: 5000, fail: true }); t.equal("the Earth Gate: the sheet shows", four(tab()), ["Elemental Blast (Earth)", "Living Stone"]); t.equal("the HUD shows", await gated(t), ["Elemental Blast (Earth)", "Living Stone"]); await t.who("Ragde").actor.sheet.close({ animate: false });
+      { claim: "n946-gates#2", text: "Ragde's sheet open on Actions, the Earth Gate used from the HUD: the sheet and the HUD show its three Actions by themselves", async run(t) {
+        const el = await t.sheet("Ragde", { tab: "actions" }), tab = () => t.$('.tab[data-tab="actions"]', el), four = root => GATED.filter(n => say(root).includes(n)); t.equal("no Gate: of the five, the sheet shows", four(tab()), []); t.check("and Channel Elements", say(tab()).includes("Channel Elements")); t.equal("the Build tab lists", four(t.$('.tab[data-tab="build"]', el)), GATED);
+        await mode(t, "Ragde", "Channel Elements", "Earth Gate"); await t.until(() => four(tab()).length, { what: "the open sheet changes by itself", timeout: 5000, fail: true }); t.equal("the Earth Gate: the sheet shows", four(tab()), ["Elemental Blast (Earth)", "Bedrock Fist", "Living Stone"]); t.equal("the HUD shows", await gated(t), ["Elemental Blast (Earth)", "Bedrock Fist", "Living Stone"]); await t.who("Ragde").actor.sheet.close({ animate: false });
       } },
       { claim: "n946-gates#flow", after: "n946-gates#2", timeout: 45000, text: "the Fire Gate on his next turn: its two instead; its Effect deleted: none; the Earth Gate again: an orc's Strike offers Living Stone", async run(t) {
         await t.endTurn(); await t.turnOf("Ragde"); await t.select("Ragde"); await mode(t, "Ragde", "Channel Elements", "Fire Gate"); t.equal("the Fire Gate: the HUD shows", await gated(t), ["Elemental Blast (Fire)", "Heat Haze"]);

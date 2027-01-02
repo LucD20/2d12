@@ -10,7 +10,6 @@ controls, the sound, tokens that have an owner. There 53 parts pass, 4 fail and 
 
 - n1001-drag#4.2: the Situational row "Dragging" stays after the drag ended by itself (bug 3).
 - fx10-trail-light#1.2: a Trail down and to the left burns two squares beside the diagonal (bug 2).
-- n869-heat-haze-cover#1: SKIP while the installed actions.mjs holds `!item.noAreaAp` (bug 1, it freezes the tab). With both lines fixed in a copy it runs and passes.
 
 ## Red on the bench only
 

@@ -19,9 +19,9 @@ const cls = K.own(r, "Kineticist", "class"), CL = await K.mod("classlevels");
 const sec = (cls.system.levels?.[0]?.sections ?? []).map(s => [s.title, (s.items ?? []).map(u => K.byUuid(u)?.name ?? u)]);
 const gates = (cls.system.levels?.[0]?.sections ?? []).find(s => s.id === "kin1gates")?.groups ?? [];
 const gNames = Object.fromEntries(gates.map(g => [g.name, (g.grants ?? []).map(u => K.byUuid(u)?.name ?? u)]));
-check("the class window's level 1 has Features (Channel Elements, Gate Spells), Earth (Elemental Blast (Earth), Living Stone) and Fire (Elemental Blast (Fire), Heat Haze)",
+check("the class window's level 1 has Features (Channel Elements, Gate Spells), Earth (Elemental Blast (Earth), Bedrock Fist, Living Stone) and Fire (Elemental Blast (Fire), Heat Haze)",
   sec.some(([st, sl]) => st === "Features" && JSON.stringify(sl) === '["Channel Elements","Gate Spells"]')
-  && JSON.stringify(gNames.Earth) === '["Elemental Blast (Earth)","Living Stone"]'
+  && JSON.stringify(gNames.Earth) === '["Elemental Blast (Earth)","Bedrock Fist","Living Stone"]'
   && JSON.stringify(gNames.Fire) === '["Elemental Blast (Fire)","Heat Haze"]', { sec, gNames });
 needsEyes("The class window drawing those sections, and the pick window when used.");
 done();

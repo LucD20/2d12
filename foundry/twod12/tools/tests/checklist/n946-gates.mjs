@@ -13,7 +13,7 @@
 // On the whole system started (_x-d.mjs): the sheet drawn from its template, the HUD as hud.mjs draws it (left alone after each change: it redraws by
 // itself), Channel Elements by its Mode's button on the card that opens, an orc's Strike and the Reactions message.
 import { bench, check, needsEyes, done, F } from "./_x-d.mjs";
-const T = await bench(), K = T.K, GATED = ["Elemental Blast (Earth)", "Elemental Blast (Fire)", "Living Stone", "Heat Haze"];
+const T = await bench(), K = T.K, GATED = ["Elemental Blast (Earth)", "Bedrock Fist", "Elemental Blast (Fire)", "Living Stone", "Heat Haze"];
 const ragde = K.actor("Ragde (level 1)"), orc = K.actor("Orc Warrior");
 await T.fight([ragde, 2, 2], [orc, 3, 2]); T.aim(ragde);
 const tab = async (t, h = null) => { h ??= await T.hud(ragde); await T.press(`[data-hud="tab"][data-tab="${t}"]`, h, 260); return names(".hb-ln b"); };
@@ -26,7 +26,7 @@ check("no Gate: Channel Elements is there, on the sheet and the HUD", none.ce, n
 check("no Gate: the four aren't on the sheet or the HUD", none.sheet === "" && none.hud === "", none);
 check("the Build tab lists the four", GATED.every(n => build.includes(n)), GATED.filter(n => !build.includes(n)));
 
-const EARTH = "Elemental Blast (Earth),Living Stone", FIRE = "Elemental Blast (Fire),Heat Haze", hudNow = () => GATED.filter(n => names(".hb-ln b").includes(n)).sort().join();
+const EARTH = "Bedrock Fist,Elemental Blast (Earth),Living Stone", FIRE = "Elemental Blast (Fire),Heat Haze", hudNow = () => GATED.filter(n => names(".hb-ln b").includes(n)).sort().join();
 await tab("act"); await T.mode(ragde, "Channel Elements", "Earth Gate"); await T.pause(300); const byItself = hudNow();
 const earth = await look();
 check("the Earth Gate: the sheet and the HUD show Elemental Blast (Earth) and Living Stone", earth.sheet === EARTH && earth.hud === EARTH, earth);

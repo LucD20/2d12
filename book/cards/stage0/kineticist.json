@@ -72,6 +72,48 @@
    ]
   },
   {
+   "name": "Bedrock Fist",
+   "category": "Kineticist Feature",
+   "level": 1,
+   "flavor": "Stone closes over your fist, and you drive the weight of the floor through one punch.",
+   "frequency": "Round",
+   "cost": "1 AP",
+   "traits": [
+    "kineticist",
+    "melee",
+    "power",
+    "strike"
+   ],
+   "distance": "Reach",
+   "target": "One creature",
+   "body": [
+    {
+     "label": "Requirement",
+     "text": "Your Earth Gate is active."
+    },
+    {
+     "label": "Attack",
+     "text": "Power vs. Armor Defense"
+    },
+    {
+     "label": "Tier 1",
+     "text": "[V] 3 Bl."
+    },
+    {
+     "label": "Tier 2",
+     "text": "[V] 6 + 1d6! Bl."
+    },
+    {
+     "label": "Tier 3",
+     "text": "[V] 10 + 1d6! Bl; Pushed 1."
+    },
+    {
+     "label": "Critical",
+     "text": "[V] 1d10! Bl."
+    }
+   ]
+  },
+  {
    "name": "Elemental Blast (Fire)",
    "category": "Kineticist Feature",
    "level": 1,
@@ -144,7 +186,7 @@
    "level": 1,
    "flavor": "Shimmering smoke pours from your shoulders, then detonates in a ring of flame.",
    "frequency": "Encounter",
-   "cost": "0 or 1 AP",
+   "cost": "1 AP",
    "traits": [
     "kineticist",
     "power",
@@ -160,40 +202,28 @@
      "text": "Your Fire Gate is active."
     },
     {
-     "label": "Save",
-     "text": "Instinct"
-    }
-   ],
-   "blocks": [
-    {
-     "heading": "0 AP",
-     "body": [
-      {
-       "label": "Effect",
-       "text": "Toggle while your **Fire Gate** is active, with no Area and no Save: smoke and shimmering heat rise off you, so you give **Medium Cover** (instead of Low Cover) to creatures behind you. It doesn't spend the Encounter use."
-      }
-     ]
+     "label": "Passive",
+     "text": "While your **Fire Gate** is active, creatures behind you have **Medium Cover** from you instead of Low Cover."
     },
     {
-     "heading": "1 AP",
-     "body": [
-      {
-       "label": "Tier 1",
-       "text": "[V] 1d12! + 1d4! Fi."
-      },
-      {
-       "label": "Tier 2",
-       "text": "[V] 1d8! + 1d4! Fi."
-      },
-      {
-       "label": "Tier 3",
-       "text": "[V] 1d6! Fi."
-      },
-      {
-       "label": "Effect",
-       "text": "The Area becomes [HT: Turn]: [V] 1d4! Fi (1 round)."
-      }
-     ]
+     "label": "Save",
+     "text": "Instinct"
+    },
+    {
+     "label": "Tier 1",
+     "text": "[V] 1d12! + 1d4! Fi."
+    },
+    {
+     "label": "Tier 2",
+     "text": "[V] 1d8! + 1d4! Fi."
+    },
+    {
+     "label": "Tier 3",
+     "text": "[V] 1d6! Fi."
+    },
+    {
+     "label": "Effect",
+     "text": "The Area becomes [HT: Turn]: [V] 1d4! Fi (1 round)."
     }
    ]
   },

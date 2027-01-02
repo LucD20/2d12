@@ -191,7 +191,8 @@ A Skill Talent changes what a Check can do outside a fight; the GM rules the out
 | Gate Spells (Kineticist) | Gold | v0.0.936: the spells of a Gate that isn't active are refused |
 | Elemental Blast (Kineticist) | Gold | v0.0.864: the Fire Gate's burning square is a button (E4) |
 | Living Stone (Kineticist) | Gold | v0.0.864: the Difficult Terrain on your square is a button (E4); standing on a creature by hand |
-| Heat Haze (Kineticist) | Gold | (v0.0.871: the 0 AP Toggle on and off, E15) |
+| Heat Haze (Kineticist) | Gold | v0.1.91: its passive (Medium cover to creatures behind) is on with the Fire Gate |
+| Bedrock Fist (Kineticist) | Gold | v0.1.91 |
 | Fault Line | Silver | the Stone Slab (E5) |
 | Stonebind | Gold | its Overcast (not usable at rank 1); v0.0.864: the Difficult Terrain square is a button (E4) |
 | Heat Shimmer | Gold | its Overcast |

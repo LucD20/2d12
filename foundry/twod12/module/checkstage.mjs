@@ -431,19 +431,6 @@ export function stageRecipes() {
       }
     },
 
-    "n871-heat-haze-toggle": {
-      mode: "stage",
-      summary: "Stages Ragde with Fire Gate + Heat Haze (Smoke) active in combat for 0 AP toggle check",
-      async stage(ctx) {
-        const { actor: rag } = await ctx.spawn(RAGDE, { col: -1, row: 0 });
-        await ctx.spawn(ORC, { col: 2, row: 0 });
-        await ctx.startCombat();
-        await ctx.applyEffect(rag, d => /^fire gate$/i.test(d.name ?? ""));
-        await ctx.applyEffect(rag, d => /^heat haze \(smoke\)$/i.test(d.name ?? ""));
-        await ctx.select(RAGDE);
-      }
-    },
-
     "n869-heat-haze-cover": {
       mode: "stage",
       summary: "Stages Ragde (Fire Gate active) between Durnik and Orc Warrior in combat for Heat Haze Medium cover",

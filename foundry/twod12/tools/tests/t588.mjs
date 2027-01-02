@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t588.mjs; build the packs first)
-// v0.0.870 (Lucas, 2026-12-19: "Add it"): a Version that places no Area and acts on its user (`noArea`; Heat Haze's 0 AP toggle): split.mjs
+// v0.0.870 (Lucas, 2026-12-19: "Add it"): a Version that places no Area and acts on its user (`noArea`; Heat Haze's 0 AP toggle until v0.1.91: no card has one now, so the item is built here): split.mjs
 // noAreaView (that Version alone, no Area, Target You), entered by useAction once the Version is chosen; the roll dialog shows no Area for it.
 import * as K from "./t501-corpus.mjs";
 K.stubs();
@@ -15,15 +15,13 @@ const check = (label, ok, extra) => { if (!ok) fails++; console.log(`${ok ? "ok 
 
 console.log("--- 1. The view");
 const hh = JSON.parse(src("packs/_source/actions/heat-haze.action.json"));
-check("Heat Haze: its 0 AP places no Area, its 1 AP does", hh.system.versions.find(v => v.ap === 0)?.noArea === true && !hh.system.versions.find(v => v.ap === 1)?.noArea);
+hh.name = "Test Haze"; hh.system.versions = [{ ...hh.system.versions[0], ap: 0, noArea: true }, hh.system.versions[0]];
 const item = { name: hh.name, id: "hh", system: hh.system, getFlag: () => undefined };
 const nv = SP.noAreaView(item, 0);
 check("as its 0 AP: that Version alone, no Area, Target You, Distance Self", nv && nv.system.versions.length === 1 && nv.system.versions[0].ap === 0 && nv.system.area === "" && nv.system.areaCfg.size === 0 && nv.system.targets === "You" && nv.system.distance === "self" && nv.noAreaAp === 0);
 check("acts on its user (config.mjs actsOnUser)", CF.actsOnUser(nv.system) && !CF.actsOnUser(item.system));
-check("the same item otherwise (its name, its id)", nv.name === "Heat Haze" && nv.id === "hh");
+check("the same item otherwise (its name, its id)", nv.name === "Test Haze" && nv.id === "hh");
 check("the 1 AP Version: no view (it places the Area)", SP.noAreaView(item, 1) === null && SP.noAreaView(item, 5) === null);
-const fx = JSON.parse(src("packs/_source/effects/heat-haze-smoke.effect.json"));
-check("its 0 AP puts Heat Haze (Smoke) on its user", hh.system.versions[0].fx.all.some(u => u.uuid.endsWith(fx._id)) && fx.system.appliedToUser === true);
 
 console.log("--- 2. Used");
 const act = src("module/actions.mjs");

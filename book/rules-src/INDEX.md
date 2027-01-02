@@ -23,7 +23,7 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | 17-sorcerer.md | Sorcerer: Fire Bloodline | sorcerer |  | 2.4 | 71 |
 | 18-skills.md | Chapter 11: Skills | core | Part V: Outside a Fight | 13.0 | 159 |
 | 19-weaponmaster.md | Weaponmaster | weaponmaster |  | 2.3 | 78 |
-| 20-kineticist.md | Kineticist | kineticist |  | 3.6 | 85 |
+| 20-kineticist.md | Kineticist | kineticist |  | 3.6 | 87 |
 | 21-witch.md | Witch | witch |  | 2.5 | 64 |
 | 22-talents.md | Playtest Talents | talents |  | 1.3 | 78 |
 | 23-exploration.md | Chapter 12: Exploration | core | Part V: Outside a Fight | 6.2 | 59 |
@@ -544,9 +544,9 @@ Action cards: Follow-Through (39, Weaponmaster Feature 1); Through the Press (49
 - 68:   ### Out-of-Combat Spell
 - 72: ## The Gates
 - 74:   ### Earth Gate
-- 80:   ### Fire Gate
+- 82:   ### Fire Gate
 
-Action cards: Channel Elements (52, Kineticist Feature 1, At-will); Gates Thrown Wide (62, Kineticist Feature 2); Elemental Blast (Earth) (76, Kineticist Feature 1, At-will); Living Stone (78, Kineticist Feature 1); Elemental Blast (Fire) (82, Kineticist Feature 1, At-will); Heat Haze (84, Kineticist Feature 1, Encounter)
+Action cards: Channel Elements (52, Kineticist Feature 1, At-will); Gates Thrown Wide (62, Kineticist Feature 2); Elemental Blast (Earth) (76, Kineticist Feature 1, At-will); Bedrock Fist (78, Kineticist Feature 1, Round); Living Stone (80, Kineticist Feature 1); Elemental Blast (Fire) (84, Kineticist Feature 1, At-will); Heat Haze (86, Kineticist Feature 1, Encounter)
 
 Open (to be decided) boxes: 38: "The Air and Water Gates are not written yet: for now, open the Earth G"
 

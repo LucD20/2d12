@@ -1,7 +1,7 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t587.mjs; build the packs first)
 // v0.0.869 (E15 of foundry/party1-auto-plan.md; Lucas, 2026-12-19: "Yes"): the cover a creature gives when it is in the way (book, Chapter 3:
 // Low) can be more: `{ ruleType: "stats", stat: "coverGiven", coverLevel }` (fxrules.mjs normRule, words, editor), read by rulequery.mjs
-// coverGivenBy and by cover.mjs (an attacker's line and an area's point). Heat Haze (Smoke): Medium while the Fire Gate is active.
+// coverGivenBy and by cover.mjs (an attacker's line and an area's point). The Fire Gate: Medium while it is active (Heat Haze's passive, v0.1.91).
 import * as K from "./t501-corpus.mjs";
 K.stubs();
 import fs from "node:fs";
@@ -40,8 +40,8 @@ const cv = src("module/cover.mjs");
 check("an attacker's line and an area's point both read it", (cv.match(/inWay \? givenBy\(blockers\) : 0/g) ?? []).length === 2 && !/inWay \? 1 : 0/.test(cv));
 
 console.log("--- 3. Heat Haze");
-const fx = JSON.parse(src("packs/_source/effects/heat-haze-smoke.effect.json"));
-check("Heat Haze (Smoke): Medium while the Fire Gate is active, to the end of the encounter", JSON.stringify(fx.system.rules.map(({ id, ...x }) => x)) === JSON.stringify([{ ruleType: "stats", stat: "coverGiven", coverLevel: "medium", when: ["self:effect:fire-gate"] }]) && fx.system.ends?.duration?.until === "endOfEncounter", fx.system);
+const fx = JSON.parse(src("packs/_source/effects/fire-gate.effect.json"));
+check("the Fire Gate gives Medium cover, to the end of the encounter", JSON.stringify(fx.system.rules.map(({ id, ...x }) => x)) === JSON.stringify([{ ruleType: "stats", stat: "coverGiven", coverLevel: "medium" }]) && fx.system.ends?.duration?.until === "endOfEncounter", fx.system);
 check("the Fire Gate's slug is fire-gate", fs.existsSync(new URL("packs/_source/effects/fire-gate.effect.json", ROOTURL)));
 
 console.log(fails ? `${fails} FAILED` : "all ok");

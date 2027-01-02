@@ -35,9 +35,7 @@ check("applied again by the same origin: the one it has ends, nothing is put on"
 const iv = act.indexOf("toggleOff(actor, versions[0])"), ia = act.indexOf("ensureFreeHand(actor, item)"), it = act.indexOf("!opts.restart && isOutOfTurn(actor)");
 check("useAction asks it before the hand, the turn and the AP", iv > 0 && iv < ia && iv < it);
 
-console.log("--- 3. Heat Haze (Smoke)");
-const smoke = JSON.parse(src("packs/_source/effects/heat-haze-smoke.effect.json"));
-check("a Toggle", smoke.system.ifAppliedAgain?.toggles === true);
+console.log("--- 3. The book");
 check("the book defines Toggle", /^### Toggle$/m.test(fs.readFileSync(new URL("../../book/rules-src/02-turns.md", ROOTURL), "utf8")));
 
 console.log(fails ? `${fails} FAILED` : "all ok");

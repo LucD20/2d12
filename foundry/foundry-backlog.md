@@ -2,7 +2,7 @@
 
 Not found here? The finished sections (no open item, before 2026-12-06) were moved word for word to `archive/backlogs/foundry-backlog-to-2026-12-09.md` on 2026-12-09: grep in `archive/backlogs/`.
 
-Current version: **v0.1.89**. Tests: `node tools/tests/run.mjs` (740 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog); to v0.0.999, `archive/backlogs/changelog-to-v0.0.999.md`.
+Current version: **v0.1.91**. Tests: `node tools/tests/run.mjs` (740 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog); to v0.0.999, `archive/backlogs/changelog-to-v0.0.999.md`.
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
@@ -27,6 +27,9 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [ ] A Zone placed right after "Auras and Zones" goes off asks nobody already inside (`zone.mjs offersIn`).
 - [ ] On a slow server the first sign in window can open before the question about the sheets (`firstsignin.mjs`, `refresh.mjs`).
 - [ ] The first sign in window's "2 changed" scrolls out of view when Movement is in view.
+- [x] **(v0.1.91: data only, on the Fire Gate Effect; n869, t587)** Heat Haze's Cover is a passive, and Bedrock Fist is in the Earth Gate. A Version's `noArea` and `noFrequency` and an Effect's `toggles` have no card now; they stay as options (t588 to t590).
+- [x] **(v0.1.91: `book/cards/load.mjs`)** An Action's own Passive line was left off its Foundry card (Living Stone, Heat Haze).
+- [ ] **Bedrock Fist's painted icon:** it shows a stock Foundry picture until one is drawn on a sheet and Lucas approves it (`icon-style.md`).
 - [x] **(v0.1.89: `styles/core.css` sections 4 and 6, `look-classic.css` section 37; core-ui-modern, t804)** **What Lucas's run of 2027-01-01 showed** (50 of 60 parts passed): the journal's window and its list of pages were still Foundry's blue-black (Lucas: "essa parte aqui ainda esta old foundry"), its head had no bronze line in Modern; an empty tick box didn't show: in Modern v0.1.86's rule named `<html>` inside `@scope`, where it reaches nothing, and Classic had none; a slider's thumb, the file and color pickers and a table's head had Foundry's own colors.
 - [x] **(v0.1.89: `live-tests/recipes-h.mjs`)** Two reds are taken for the test's own (the next run says): `grit-bars#4` read the orc's sheet before it was drawn again, `grit-heal#1` measured the empty room over and under a number.
 - [ ] On a very busy computer `n1052`'s Mirror Flicker check is red now and then (1 in 24, twelve at once): the Bane lands after the Strike is rolled. Look whether Begin, pressed that fast in Foundry, would do the same (`moment.mjs`).

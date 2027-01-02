@@ -508,7 +508,7 @@ Expect: The score is 44, Normal.
 
 ### n968-heat-haze-save · v0.0.968 · Heat Haze asks for an Instinct Save
 Setup: **Ragde (level 1)** with his Fire Gate active and an **Orc Warrior** within 2 squares.
-Do: Use Heat Haze's 1 AP Version.
+Do: Use Heat Haze.
 Expect: The orc's Save is an Instinct Save against DC 13.
 Do: Open the card of any other Save Action.
 Expect: It names its Save's Attribute.
@@ -544,7 +544,7 @@ Expect: A **Class rules** section stands between By Stage and By level, with Com
 Do: Switch it to Edit mode.
 Expect: The rich-text editor is still at the bottom.
 Do: Import a new **Ragde (level 1)** and look under By level.
-Expect: Features has Channel Elements; Earth Gate has Elemental Blast (Earth) and Living Stone; Fire Gate has Elemental Blast (Fire) and Heat Haze.
+Expect: Features has Channel Elements; Earth Gate has Elemental Blast (Earth), Bedrock Fist and Living Stone; Fire Gate has Elemental Blast (Fire) and Heat Haze.
 
 ### n936-classes · v0.0.936 · The Weaponmaster in creation; levels 1 and 2 only
 Do: Create a character (New character) with **Weaponmaster**, pressing nothing but the choices.
@@ -831,7 +831,7 @@ Rev: 1
 
 ### n939-single-gate · v0.0.939 · Single Gate's Overcast rank and second use
 Setup: Create a **Kineticist** with Single Gate and Fire. In combat with the Fire Gate active.
-Do: Use Heat Haze's 1 AP Version three times.
+Do: Use Heat Haze three times.
 Expect: The second use in the encounter has no warning. The third is marked spent and warns "Used twice this encounter".
 Do: As the GM, set Fire to Affinity 2 and open Heat Shimmer's roll window at Escalation 4.
 Expect: It lets you buy one stretch more with Fire than Affinity 2 alone gives.
@@ -854,26 +854,6 @@ Expect: The card doesn't show the Bloodied line.
 Do: Use it until a Tier 3.
 Expect: The card shows Pushed 1.
 Rev: 2
-
-### n872-heat-haze-frequency · v0.0.872 · Heat Haze's toggle keeps the Encounter use
-Setup: A started combat.
-Do: Have **Ragde (level 1)** use Heat Haze's 0 AP from the sheet (the roll dialog).
-Expect: The dialog shows no Area for the 0 AP.
-Do: Use its 1 AP blast.
-Expect: There is no "Used this encounter" warning.
-Do: In another encounter, use the 1 AP first, then the 0 AP.
-Expect: The 0 AP has no warning.
-Do: Open the 1 AP again.
-Expect: Now it has the warning.
-
-### n871-heat-haze-toggle · v0.0.871 · Heat Haze's 0 AP switches the smoke off
-Setup: Heat Haze (Smoke) on **Ragde (level 1)**.
-Do: On his turn, use Heat Haze's 0 AP again from the Token HUD.
-Expect: The smoke Effect is removed, with no AP spent.
-Do: Use it once more.
-Expect: The smoke comes back.
-Do: Use it on another creature's turn.
-Expect: The smoke is removed, with no AP spent and no "not your turn" question.
 
 ### you-too-zone · v0.0.789 · Heat Haze's zone follows "You too"
 Setup: **Ragde (level 1)** beside an enemy, with Heat Haze's 1 AP Version ready.
@@ -1561,16 +1541,15 @@ Expect: One square of the orc (the nearest to Ragde) becomes [HT: Turn] 2 Fi for
 Do: End the combat.
 Expect: All three are removed.
 
-### n869-heat-haze-cover · v0.0.870 · Heat Haze's smoke gives Medium cover
+### n869-heat-haze-cover · v0.1.91 · Heat Haze's passive gives Medium cover
 Setup: In a started combat, give **Ragde (level 1)** his Fire Gate (Channel Elements) and stand him between the **Orc Warrior** and an ally.
-Do: Use Heat Haze's 0 AP Version from the roll dialog, and once from the Token HUD.
-Expect: No Area to place and no Area button in the dialog. Heat Haze (Smoke) is on Ragde.
 Do: Have the Orc Strike the ally.
 Expect: The Orc's roll dialog shows Medium cover (2 Field Banes), not Low, and says that Ragde is in the way.
-Do: Remove the Effect (or switch the Fire Gate off) and open the Strike again.
+Do: Use Channel Elements for the Earth Gate and open the Strike again.
 Expect: It is Low again.
-Do: Use the 1 AP Version.
-Expect: It still places its 2 Emanation.
+Do: Go back to the Fire Gate and use Heat Haze.
+Expect: It costs 1 AP and places its 2 Emanation.
+Rev: 3
 
 ### merge-ot-zone · v0.0.786 · Heat Shimmer places an [OT: Obscured] Zone that Sight reads
 Do: With **Ragde (level 1)**, use Heat Shimmer on a square between him and a **Goblin Sneak** in bright light, then hover the placed area.
@@ -1589,12 +1568,10 @@ Do: Have it Advance out of the area.
 Expect: No damage card, and the Effect goes when it leaves.
 
 ### w949-ragde-looks · v0.0.949 · What code can't see: Heat Haze's uses and Saves
-Do: When **Ragde (level 1)** uses Heat Haze's 1 AP a second time in an encounter, after its 0 AP.
+Do: When **Ragde (level 1)** uses Heat Haze a second time in an encounter.
 Expect: The first use had no "Used this encounter" or "Used this turn" warning, the second has it.
 Do: When he places it with "You too" on.
 Expect: He gets his own Save on the map.
-Do: When it is another creature's turn, switch the smoke off with the 0 AP.
-Expect: No "not your turn" question.
 
 ### ash-acolyte · v0.0.881 · Ash Acolyte and Wolf
 Do: When an **Ash Acolyte** acts, look at its ticks and its squad.

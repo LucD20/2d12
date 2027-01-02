@@ -492,6 +492,29 @@ export const PARTY1_CARDS = [
       automation: "gold", automationNote: "blocked unless your Earth Gate is active; the attack, damage by Tier, Critical damage, and Pushes (Critical, and Tier 3 on a Bloodied target)." }
   },
   {
+    name: "Bedrock Fist",
+    category: "Kineticist Feature",
+    level: 1,
+    structure: 2,
+    flavor: "Stone closes over your fist, and you drive the weight of the floor through one punch.",
+    frequency: "Round",
+    cost: "1 AP",
+    traits: ["kineticist", "melee", "power", "strike"],
+    distance: "Reach",
+    target: "One creature",
+    body: [
+      { label: "Requirement", text: "Your Earth Gate is active." },
+      { label: "Attack", text: "Power vs. Armor Defense" },
+      { label: "Tier 1", text: "[V] 3 Bl." },
+      { label: "Tier 2", text: "[V] 6 + 1d6! Bl." },
+      { label: "Tier 3", text: "[V] 10 + 1d6! Bl; Pushed 1." },
+      { label: "Critical", text: "[V] 1d10! Bl." }
+    ],
+    foundry: { img: "icons/svg/mountain.svg", folder: "Kineticist (Playtest)",
+      rules: [{ ruleType: "limits", blocksActions: true, when: ["action:name:bedrock-fist", { not: "self:effect:living-stone-earth-gate" }] }],
+      automation: "gold", automationNote: "blocked unless your Earth Gate is active; the attack, damage by Tier, Critical damage, and the Push on a Tier 3." }
+  },
+  {
     name: "Elemental Blast (Fire)",
     category: "Kineticist Feature",
     level: 1,
@@ -541,29 +564,23 @@ export const PARTY1_CARDS = [
     structure: 2,
     flavor: "Shimmering smoke pours from your shoulders, then detonates in a ring of flame.",
     frequency: "Encounter",
-    cost: "0 or 1 AP",
+    cost: "1 AP",
     traits: ["kineticist", "power", "area", "save", "magical"],
     area: "2 Emanation",
     target: "All creatures in the Area (allies included)",
-    body: [{ label: "Requirement", text: "Your Fire Gate is active." }],
-    blocks: [
-      { heading: "0 AP", body: [{ label: "Effect", text: "Toggle while your **Fire Gate** is active, with no Area and no Save: smoke and shimmering heat rise off you, so you give **Medium Cover** (instead of Low Cover) to creatures behind you. It doesn't spend the Encounter use." }], foundry: { noArea: true, noFrequency: true, fx: { all: ["{{fx:Heat Haze (Smoke)}}"] } } },
-      {
-        heading: "1 AP",
-        body: [
-          { label: "Save", text: "Instinct" },
-          { label: "Tier 1", text: "[V] 1d12! + 1d4! Fi." },
-          { label: "Tier 2", text: "[V] 1d8! + 1d4! Fi." },
-          { label: "Tier 3", text: "[V] 1d6! Fi." },
-          { label: "Effect", text: "The Area becomes [HT: Turn]: [V] 1d4! Fi (1 round)." }
-        ],
-        foundry: { fx: { all: ["{{fx:Heat Haze}}"] } }
-      }
+    body: [
+      { label: "Requirement", text: "Your Fire Gate is active." },
+      { label: "Passive", text: "While your **Fire Gate** is active, creatures behind you have **Medium Cover** from you instead of Low Cover." },
+      { label: "Save", text: "Instinct" },
+      { label: "Tier 1", text: "[V] 1d12! + 1d4! Fi." },
+      { label: "Tier 2", text: "[V] 1d8! + 1d4! Fi." },
+      { label: "Tier 3", text: "[V] 1d6! Fi." },
+      { label: "Effect", text: "The Area becomes [HT: Turn]: [V] 1d4! Fi (1 round)." }
     ],
-    foundry: { img: "icons/svg/explosion.svg", folder: "Kineticist (Playtest)", areaCfg: { targets: "all", keep: true, rounds: 1 },
+    foundry: { img: "icons/svg/explosion.svg", folder: "Kineticist (Playtest)", areaCfg: { targets: "all", keep: true, rounds: 1 }, version: { fx: { all: ["{{fx:Heat Haze}}"] } },
       // v0.0.885 (Lucas, Ash Cult playtest: "Actions of the gates arent active should be blocked"; book, Kineticist: a Gate's Feature works while that Gate is active)
       rules: [{ ruleType: "limits", blocksActions: true, when: ["action:name:heat-haze", { not: "self:effect:fire-gate" }] }],
-      automation: "gold", automationNote: "Blocked unless the Fire Gate is active (v0.0.885). 1 AP 2 Emanation Instinct Save, damage, and 1-round [HT: Turn] Zone run automatically; the Zone reaches you only if you chose You too (as the Save does). 0 AP (v0.0.869-871): puts Heat Haze (Smoke) on you, with no Area (noArea): Medium cover while the Fire Gate is active; used again, it switches it off at no cost (a Toggle). v0.0.872: the toggle doesn't spend the Encounter use (noFrequency)." }
+      automation: "gold", automationNote: "Blocked unless the Fire Gate is active (v0.0.885). The 2 Emanation's Instinct Save, damage, and 1-round [HT: Turn] Zone run automatically; the Zone reaches you only if you chose You too (as the Save does). The passive is the Effect Fire Gate, from Channel Elements (v0.1.91): the cover you give is Medium while it is on." }
   },
   {
     name: "Fault Line",
@@ -729,7 +746,7 @@ export function registerParty1Classes({ add, sec, OOC, U }) {
           sec("kin1gates", "Gates", "groups", { pick: 2, pickTitle: "Spells", note: "Air and Water are not written yet",
             modes: [{ id: "dual", name: "Dual Gate", groups: 2, text: "two Gates." },
               { id: "single", name: "Single Gate", groups: 1, pick: 1, text: "one Gate, and with it 1 more starting Surge, 1 Affinity higher in that Path for Overcast once it is 2 or higher, and 2 uses an encounter of its Encounter Action." }],
-            groups: [{ id: "earth", name: "Earth", grants: U(["Elemental Blast (Earth)", "Living Stone"]), byMode: { single: U(["Single Gate (Earth)"]) }, items: U(["Fault Line", "Stonebind"]) }, { id: "fire", name: "Fire", grants: U(["Elemental Blast (Fire)", "Heat Haze"]), byMode: { single: U(["Single Gate (Fire)"]) }, items: U(["Heat Shimmer"]) }],
+            groups: [{ id: "earth", name: "Earth", grants: U(["Elemental Blast (Earth)", "Bedrock Fist", "Living Stone"]), byMode: { single: U(["Single Gate (Earth)"]) }, items: U(["Fault Line", "Stonebind"]) }, { id: "fire", name: "Fire", grants: U(["Elemental Blast (Fire)", "Heat Haze"]), byMode: { single: U(["Single Gate (Fire)"]) }, items: U(["Heat Shimmer"]) }],
             quick: U(["Fault Line", "Heat Shimmer"]) }),
           sec("kin1skill", "Skill Talent", "talent", { category: "skill" })
         ]
@@ -897,19 +914,11 @@ export function registerParty1Effects({ add, fxSys, track = () => {} }) {
   ), "Kineticist (Playtest)");
   track();
   add("effects", "effect", "Fire Gate", "icons/svg/fire.svg", fxSys(
-    "<p>Your Fire Gate is active (Channel Elements): you can use Heat Haze. It ends at the end of the encounter or when you switch Gates.</p>",
-    [],
+    "<p>Your Fire Gate is active (Channel Elements): you can use Heat Haze, and creatures behind you have Medium Cover from you instead of Low Cover. It ends at the end of the encounter or when you switch Gates.</p>",
+    [{ ruleType: "stats", stat: "coverGiven", coverLevel: "medium" }],   // v0.0.869 (E15); v0.1.91: Heat Haze's passive (Lucas: no 0 AP toggle)
     { ends: { duration: { until: "endOfEncounter" } }, ifAppliedAgain: GATE, appliedToUser: true }
   ), "Kineticist (Playtest)");
   track();
-  // v0.0.869 (E15): Heat Haze's 0 AP toggle: Medium cover given while the Fire Gate is active (its rule reads the Gate: off without it); v0.0.871: a Toggle (used again: switched off)
-  add("effects", "effect", "Heat Haze (Smoke)", "icons/svg/fire.svg", fxSys(
-    "<p>Smoke and shimmering heat rise off you: while your Fire Gate is active, you give Medium cover (instead of Low cover) to creatures behind you. A Toggle: use Heat Haze's 0 AP again to switch it off, at no cost and at any time.</p>",
-    [{ ruleType: "stats", stat: "coverGiven", coverLevel: "medium", when: ["self:effect:fire-gate"] }],
-    { ends: { duration: { until: "endOfEncounter" } }, ifAppliedAgain: { toggles: true }, appliedToUser: true }
-  ), "Kineticist (Playtest)");
-  track();
-
   // v0.0.862: Stonebind's Steadiness penalty, its value and its length on each Tier's chip (v0.1.10: one Effect for both)
   add("effects", "effect", "Stonebind", "icons/svg/net.svg", fxSys(
     "<p>Your Steadiness is reduced by this Effect's value.</p>",

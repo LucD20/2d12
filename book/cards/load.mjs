@@ -101,6 +101,9 @@ export function fromStructure(c) {
   { const sg = Number(String(c.cost ?? "").match(/(\d+)\s*Surge\b/i)?.[1] ?? 0); if (sg > 0) out.surgeCost = sg; }   // v0.0.862 (Party 1, Frays of Sleep: "2 AP · 1 Surge"): the Surge it spends (cardgen: each Version's)   // v0.0.412: a Technique's weapon; v0.0.721: an Armor Reaction's armor
   for (const k of ["vs", "interrupt", "trigger", "setup", "requirements", "prerequisites", "bloodied", "strained", "bloodiedBefore", "strainedBefore", "either", "eitherBefore"]) if (top[k] !== undefined) out[k] = top[k];
   if (top.rules.length) out.rules = top.rules.join(" ");
+  // v0.1.91 (Heat Haze, Living Stone): an Action's own Passive line, first on its card; it was dropped, as only a Feature's text kept it
+  const own = passive || !/^\d/.test(String(c.cost ?? "").trim()) ? [] : [...(c.body ?? []), ...(c.after ?? [])].filter(x => String(x?.label ?? "").trim() === "Passive").map(x => ({ label: "Passive", text: String(x.text ?? "").trim() }));
+  if (own.length) top.lines = [...own, ...(top.lines ?? [])];
   if (top.lines?.length) out.lines = top.lines;   // v0.0.411: the card's own labeled lines before the roll (Judged, Smite dice)
   if (top.notes.length) out.notes = top.notes.join(" ");
   if (c.overcast) out.overcast = c.overcast;   // v0.0.952: a spell's Overcast is data; the book (cards.py) and Foundry (magic.mjs) write its line from it

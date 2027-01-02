@@ -75,6 +75,8 @@ Choose one Out-of-Combat Spell of one of your open Gates' Paths (see [[Spells]])
 
 @@CARD:Elemental Blast (Earth)@@
 
+@@CARD:Bedrock Fist@@
+
 @@CARD:Living Stone@@
 
 ### Fire Gate

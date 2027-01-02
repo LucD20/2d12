@@ -420,6 +420,52 @@
   "after": [],
   "passive": false
  },
+ "Bedrock Fist": {
+  "name": "Bedrock Fist",
+  "ranks": null,
+  "escalation": null,
+  "frequency": "Round",
+  "flavor": "Stone closes over your fist, and you drive the weight of the floor through one punch.",
+  "distance": "Reach",
+  "area": null,
+  "target": "One creature",
+  "traits": [
+   "kineticist",
+   "melee",
+   "power",
+   "strike"
+  ],
+  "cost": "1 AP",
+  "body": [
+   {
+    "label": "Requirement",
+    "text": "Your Earth Gate is active."
+   },
+   {
+    "label": "Attack",
+    "text": "Power vs. Armor Defense"
+   },
+   {
+    "label": "Tier 1",
+    "text": "[V] 3 Bl."
+   },
+   {
+    "label": "Tier 2",
+    "text": "[V] 6 + 1d6! Bl."
+   },
+   {
+    "label": "Tier 3",
+    "text": "[V] 10 + 1d6! Bl; Pushed 1."
+   },
+   {
+    "label": "Critical",
+    "text": "[V] 1d10! Bl."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
+ },
  "Binding Light": {
   "name": "Binding Light",
   "ranks": null,
@@ -3645,8 +3691,12 @@
    "save",
    "magical"
   ],
-  "cost": "0 or 1 AP",
+  "cost": "1 AP",
   "body": [
+   {
+    "label": "Passive",
+    "text": "While your **Fire Gate** is active, creatures behind you have **Medium Cover** from you instead of Low Cover."
+   },
    {
     "label": "Requirement",
     "text": "Your Fire Gate is active."
@@ -3654,40 +3704,25 @@
    {
     "label": "Save",
     "text": "Instinct"
-   }
-  ],
-  "blocks": [
-   {
-    "heading": "0 AP",
-    "body": [
-     {
-      "label": "Effect",
-      "text": "Toggle while your **Fire Gate** is active, with no Area and no Save: smoke and shimmering heat rise off you, so you give **Medium Cover** (instead of Low Cover) to creatures behind you. It doesn't spend the Encounter use."
-     }
-    ]
    },
    {
-    "heading": "1 AP",
-    "body": [
-     {
-      "label": "Tier 1",
-      "text": "[V] 1d12! + 1d4! Fi."
-     },
-     {
-      "label": "Tier 2",
-      "text": "[V] 1d8! + 1d4! Fi."
-     },
-     {
-      "label": "Tier 3",
-      "text": "[V] 1d6! Fi."
-     },
-     {
-      "label": "Effect",
-      "text": "The Area becomes [HT: Turn]: [V] 1d4! Fi (1 round)."
-     }
-    ]
+    "label": "Tier 1",
+    "text": "[V] 1d12! + 1d4! Fi."
+   },
+   {
+    "label": "Tier 2",
+    "text": "[V] 1d8! + 1d4! Fi."
+   },
+   {
+    "label": "Tier 3",
+    "text": "[V] 1d6! Fi."
+   },
+   {
+    "label": "Effect",
+    "text": "The Area becomes [HT: Turn]: [V] 1d4! Fi (1 round)."
    }
   ],
+  "blocks": [],
   "after": [],
   "passive": false
  },
