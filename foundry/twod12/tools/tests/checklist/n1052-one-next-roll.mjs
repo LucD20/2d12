@@ -55,7 +55,7 @@ const flicker = async (tier, stretch = false) => {
   return { offered: !!rx && !rx.end, got, win, fx: names(orc), text: since().map(m => K.text(m.content ?? "")).join(" || "), cc: cc.length };
 };
 const bane = r => /[−-](\d) Thrown Off \(Banes\) \(Pressure\)/.exec(r.text)?.[1] ?? "0";
-const doomed = r => /Boons and Banes Doomed Doomed \(3d12/.test(r.text);   // v0.1.86: Tiers 1 and 2 make the Strike Doomed, Tier 3 gives the Bane
+const doomed = r => /Boons and Banes Doomed Doomed \(3d12/.test(r.text);   // v0.1.87: Tiers 1 and 2 make the Strike Doomed, Tier 3 gives the Bane
 const m1 = await flicker(1), m2 = await flicker(2), m3 = await flicker(3), s3 = await flicker(3, true);
 check("offered on the orc's Strike at an ally, and its Save rolled", [m2, m3, s3].every(x => x.offered) && m2.got === 2 && m3.got === 3 && s3.got === 3, [m2.offered, m2.got, m3.got, s3.got, sName]);
 check("Tier 1: that Strike is Doomed by itself, with no Bane, and nothing left after it", m1.got === 1 && doomed(m1) && bane(m1) === "0" && !/Thrown Off/.test(m1.fx), [m1.got, bane(m1), m1.fx, m1.text.slice(0, 900)]);

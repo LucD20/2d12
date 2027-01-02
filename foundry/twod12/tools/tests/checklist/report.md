@@ -993,7 +993,7 @@ VERDICT partial-pass (5 ok, 0 failed, 2 for Lucas's eyes)
 ```
 ok   the HUD's pools: Searing Cut [V]; Brand of Dread and Call of the Pyre [R] (hudview.mjs poolsOf)
 ok   the line shows it before its Distance, classed by pool (r)
-ok   the discs sort above their own token (source text: tokenhalo.mjs)
+ok   a disc that lies on another token is one layer under the tokens (source text: tokenhalo.mjs; grit-disc-order.mjs runs it)
 EYES The pool colors, and the discs drawn under a token placed above their own.
 VERDICT partial-pass (3 ok, 0 failed, 1 for Lucas's eyes)
 ```

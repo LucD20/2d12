@@ -4,7 +4,7 @@
 //   - Guard: a flat crown bar above it. A Minion: its ticks.
 //   - the state: a rim and a ribbon for Bloodied, Strained, both, Down (Dying / Shattered / Unconscious / Desperate); a faded Dead one.
 import { mapSvg, shapeSlots, shapeFoot, healthOfSys, ghostShare } from "./healthshape.mjs";
-import { boxesOf, statesOf } from "./healthboxes.mjs";
+import { boxesOf, statesOf, npcDownWord } from "./healthboxes.mjs";
 import { lookNow } from "./theme.mjs";
 
 const COLORS = {
@@ -33,8 +33,8 @@ const RIBBON_STYLE = {
   strained:    { bg: 0x0c162b, border: 0x5d8fe0, text: "#b5d2ff" }
 };
 
-/** Pure: what a token shows (unit-tested without PIXI): its state, its ribbon, its Guard's length on a bar `w` long. */
-export function planHealthBar(sys = {}, statuses = new Set(), w = 100) {
+/** Pure: what a token shows (unit-tested without PIXI): its state, its ribbon, its Guard's length on a bar `w` long. npc: an NPC that is Down dies or falls Unconscious. */
+export function planHealthBar(sys = {}, statuses = new Set(), w = 100, npc = false) {
   const nn = v => Math.max(0, Number(v) || 0), d = sys?.damage ?? {}, box = boxesOf(sys), minion = !!sys?.isMinion;
   const pool = Math.max(1, nn(sys?.pool) || box.v + box.r + box.g), vTot = nn(d.bodyLethal) + nn(d.bodyNonlethal), rTot = nn(d.mindLethal) + nn(d.mindNonlethal), nl = nn(d.bodyNonlethal) + nn(d.mindNonlethal);
   const hpLeft = Math.max(0, pool - vTot - rTot), guard = nn(sys?.guard), st = statesOf(box, vTot, rTot);
@@ -45,18 +45,19 @@ export function planHealthBar(sys = {}, statuses = new Set(), w = 100) {
 
   let downState = null;
   if (down) {
-    if (has("dying")) downState = "Dying";
+    if (npc) downState = npcDownWord({ lethal: vTot + rTot - nl, nonlethal: nl, handStates: sys?.handStates }, statuses);
+    else if (has("dying")) downState = "Dying";
     else if (has("shattered")) downState = "Shattered";
     else if (has("desperate")) downState = "Desperate";
     else if (has("unconscious")) downState = "Unconscious";
-    else if (nl * 2 > vTot + rTot) downState = "Unconscious";   // until the choice is made, or the GM marks an NPC
+    else if (nl * 2 > vTot + rTot) downState = "Unconscious";   // until the choice is made
     else downState = sys?.dominant === "Mind" ? "Shattered" : sys?.dominant === "Body" || vTot >= rTot ? "Dying" : "Shattered";
   }
   const guardW = !dead && guard > 0 ? Math.max(3, Math.min(w, (guard / pool) * w)) : 0;
   const frame = dead ? "dead" : down ? "down" : bloodied && strained ? "both" : bloodied ? "bloodied" : strained ? "strained" : "normal";
   let overlay = null;
   if (dead) overlay = { kind: "dead", label: "Dead" };
-  else if (down) overlay = { kind: downState.toLowerCase(), label: downState };
+  else if (down) overlay = { kind: downState.toLowerCase().split(" ").at(-1), label: downState };   // "Dead or Unconscious", until the GM chooses: the gray ribbon
   else if (bloodied && strained) overlay = { kind: "both", label: "Bloodied \u00b7 Strained" };
   else if (bloodied) overlay = { kind: "bloodied", label: "Bloodied" };
   else if (strained) overlay = { kind: "strained", label: "Strained" };
@@ -140,7 +141,7 @@ const CROWN = 7;   // Guard's line over the bars, with its edges and the room un
 /** Pure: the top of the bars on a token h tall (its Guard above it too): the state's ribbon stands over it. */
 export const barTop = (h, at, guard = false) => h * 1.005 - (at.H + (guard ? CROWN : 0)) * at.scale;
 function draw(token, number, bar) {
-  const s = token.actor.system, w = token.w, grid = canvas.dimensions.size, p = planHealthBar(s, token.actor.statuses, w);
+  const s = token.actor.system, w = token.w, grid = canvas.dimensions.size, p = planHealthBar(s, token.actor.statuses, w, token.actor.type === "npc");
   bar.clear();
   bar.twod12Ghost?.clear?.();
   if (p.ticks) {
@@ -234,7 +235,7 @@ function drawStateOverlay(token) {
 
   const w = token.w ?? (token.document?.width ?? 1) * (canvas.grid?.size ?? 100);
   const h = token.h ?? (token.document?.height ?? 1) * (canvas.grid?.size ?? 100);
-  const p = planHealthBar(actor.system, actor.statuses, w);
+  const p = planHealthBar(actor.system, actor.statuses, w, actor.type === "npc");
 
   applyDeadFilter(token, p.dead);
   if (!p.overlay) {

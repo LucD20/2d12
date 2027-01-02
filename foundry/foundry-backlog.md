@@ -2,13 +2,13 @@
 
 Not found here? The finished sections (no open item, before 2026-12-06) were moved word for word to `archive/backlogs/foundry-backlog-to-2026-12-09.md` on 2026-12-09: grep in `archive/backlogs/`.
 
-Current version: **v0.1.80**. Tests: `node tools/tests/run.mjs` (739 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog); to v0.0.999, `archive/backlogs/changelog-to-v0.0.999.md`.
+Current version: **v0.1.86**. Tests: `node tools/tests/run.mjs` (739 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog); to v0.0.999, `archive/backlogs/changelog-to-v0.0.999.md`.
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
-## THE 16 REPRICED CARDS (v0.1.86, 2027-01-02; the log: `book/rules-backlog.md`)
+## THE 16 REPRICED CARDS (v0.1.87, 2027-01-02; the log: `book/rules-backlog.md`)
 
-- [x] **(v0.1.86; t813)** A card kept in both `book/cards/` and `tools/party1-playtest.mjs` must say the same Tier lines: Vicious Swing had kept its old numbers in Foundry with every test green.
+- [x] **(v0.1.87; t813)** A card kept in both `book/cards/` and `tools/party1-playtest.mjs` must say the same Tier lines: Vicious Swing had kept its old numbers in Foundry with every test green.
 - [x] **(v0.1.87; n1039, n948)** **Shield of Faith's Power Modifier** (Lucas, 2027-01-02: "yes, make that change"): `heldLess` may hold a formula, `"2 + @self.pow"`, read by `numberOf`.
 - [x] **(v0.1.87; t312, n939)** **Steady Draw's 3 more:** `spendForDice` is any damage formula, read by `diceOf`; `spendDeCount` is gone.
 - [ ] **Heckle with no known target:** its Doomed may not hold then (`target:is:aim` is unknown, `facts.mjs:532`; the comment at `inline.mjs:928` says otherwise). Found by reading, not tried.
@@ -16,6 +16,23 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 ## DRAINING FOLLOWS THE BOOK (Lucas, 2027-01-01; the log: `book/rules-backlog.md`, "MAKING CARDS")
 
 - [ ] **Draining:** the first Surge spent on a spell in each encounter costs 1 more (Chapter 15). `module/config.mjs armorDrawbacks` still takes 1 from the starting Surge (`surge-start`). Heavy's extra on each turn's first spell stays. Audit first whether `changesAction` `surgeCost` can say "once an encounter" (the Effects gate).
+
+## THE NINE TESTS OF V0.1.52 TO V0.1.76, AUTOMATED (2026-12-31, `pack-live-run-3`; each bug: `test-reset/bugs-G.md`, `bugs-H.md`, `bugs-I.md`)
+
+- [x] **(v0.1.86: `healthboxes.mjs npcDownWord`; npc-down-word)** A Dead NPC said Dying or Shattered in the HUD.
+- [x] **(v0.1.86: `down.mjs checkDead`, `autolevel.mjs`; npc-down-word)** "Bloodied, Strained and Down" switched on again left an NPC at 0 without Dead.
+- [x] **(v0.1.86: `hud.mjs`; first-sign-in)** The Reaction chime sounded with Foundry's Interface volume at 0.
+- [x] **(v0.1.86: `tokenhalo.mjs`; grit-disc-order, t601)** A condition disc covered the creature beside it, by the order the two were put on the map.
+- [x] **(v0.1.86: `styles/core.css` section 4; core-ui-modern)** An empty tick box in Foundry's windows was almost the panel's color in Modern.
+- [ ] A Zone placed right after "Auras and Zones" goes off asks nobody already inside (`zone.mjs offersIn`).
+- [ ] On a slow server the first sign in window can open before the question about the sheets (`firstsignin.mjs`, `refresh.mjs`).
+- [ ] The first sign in window's "2 changed" scrolls out of view when Movement is in view.
+- [ ] **Watch the live report** (`core-ui-modern#3`, `core-ui-classic#1.2`): how V14 draws an empty tick box isn't known here. The new color could draw a filled square in Modern; Classic's box may have no edge.
+- [ ] A disc that lies on a creature of a lower floor goes under the floor between them (`tokenhalo.mjs haloUnder`; rare).
+- [ ] A PC marked Dead at 0 still says Dying in the HUD and on the sheet (`sheetmodel.mjs downState`).
+- [ ] **For Lucas:** the first sign in window's films show Aveline (level 1) using Thwart Cut, which her HUD and sheet leave out: a Paladin starts with 0 Mastery (v0.1.81 checked the premades). Show another Action in those films?
+- [ ] **For Lucas:** in Modern the scene that is on, in the list of scenes, has a bronze line and no bronze fill, as the mockup left it. Fill it too?
+- [ ] **For Lucas:** on the empty track the bars' colors are under 3 to 1 (the shine counted: Modern's red 2.8; Classic's red 2.2, blue 2.1, green 2.7). The pale line at a bar's end is over 3. Keep them?
 
 ## ESCALATION ON THE CARDS (2026-12-31, `pack-level2-review`; the log: `book/rules-backlog.md`)
 

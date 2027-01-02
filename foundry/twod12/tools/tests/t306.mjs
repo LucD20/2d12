@@ -40,6 +40,9 @@ console.log("Down (Dying):", "hpLeft:", over.hpLeft, "overlay:", over.overlay?.l
 const unconc = HB.planHealthBar(mkSys(5, 12, 5, 8, 0), new Set(), 120);
 console.log("Unconscious NL 50%+:", unconc.downState, "overlay:", unconc.overlay?.label);
 
+const npc = (vl, vn, rl, rn, st = [], o = {}) => { const p = HB.planHealthBar({ ...mkSys(vl, vn, rl, rn), dominant: rl + rn > vl + vn ? "Mind" : "Body", ...o }, new Set(st), 120, true).overlay; return p ? `${p.label} (${p.kind})` : "none"; };
+console.log("An NPC at 0 never says Dying or Shattered:", [npc(30, 0, 0, 0), npc(0, 0, 30, 0), npc(5, 12, 5, 8), npc(15, 15, 0, 0), npc(15, 15, 0, 0, ["unconscious"])].join(" | "), "| but what the GM set by hand:", npc(3, 0, 0, 0, ["dying"], { handStates: true, atZero: true }));
+
 const dead = HB.planHealthBar(mkSys(30, 0, 0, 0, 0), new Set(["dead"]), 120);
 console.log("Dead:", dead.dead, "frame:", dead.frame, "overlay:", dead.overlay?.label, "guardW:", dead.guardW);
 
@@ -69,7 +72,7 @@ console.log("SVG count:", svgs.length, "all valid SVGs:", validSvgs,
   "| frightened removed from statusEffects:", !stBlock.includes('"frightened"'),
   "| called-out removed from statusEffects:", !stBlock.includes('"called-out"'),
   "| daunted registered:", stBlock.includes('["daunted", CI("daunted")]'),
-  "| dead uses custom overlay (not giant skull):", tw.includes('overlay: false'));
+  "| dead uses custom overlay (not giant skull):", src("module/down.mjs").includes('overlay: false'));
 
 console.log("--- System Gap Audit saved for later");
 console.log("audit exists:", fs.existsSync(ROOT + "../system-gap-audit.md"));

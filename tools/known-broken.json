@@ -14,5 +14,8 @@
  "import: foundry/twod12/tools/tests/t520.mjs -> ./pickwindow.mjs",
  "import: foundry/twod12/tools/tests/t562.mjs -> ./chargepick.mjs",
  "import: foundry/twod12/tools/tests/t594.mjs -> ./pickbar.mjs",
- "import: foundry/live-tests/dist/2d12-live-tests.js -> ./_bench-d.mjs"
+ "import: foundry/live-tests/dist/2d12-live-tests.js -> ./_bench-d.mjs",
+ "import: foundry/live-tests/dist/2d12-live-tests.js -> ./_bench-g.mjs",
+ "import: foundry/live-tests/dist/2d12-live-tests.js -> ./_bench-h.mjs",
+ "import: foundry/live-tests/dist/2d12-live-tests.js -> ./_bench-i.mjs"
 ]

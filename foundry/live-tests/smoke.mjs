@@ -3,7 +3,7 @@
 //                                               report, the panel, t) and the demo recipes, on a build of the sources made for this in the system's temporary folder. About 90 s.
 //   node smoke.mjs --only recipes-b.mjs [id ...]  only that file's recipes (all, or these tests), from the sources, no build needed: what a recipe's writer
 //                                               runs, four processes at once. Prints their report. Every look is answered OK. The exit code is 1 when a part is BROKE.
-//   node smoke.mjs --all                        the six files' recipes, and a table: PASS, FAIL, BROKE, SKIP of each; the time against the runner's guess.
+//   node smoke.mjs --all                        all the files' recipes, and a table: PASS, FAIL, BROKE, SKIP of each; the time against the runner's guess.
 //   SHOW=1: a line for each part as it ends. JOBS=n: how many processes (4). ERR=1: the system's own console.
 // The bench has no layout: a box is a small one in the corner unless smoke-rects-<group>.json gives it one ({ "selector": { "left": 0, "top": 0, "width": 0, "height": 0 } });
 // a group's boxes are its own. smoke-rects.json, where there is one, is for every group.
@@ -14,7 +14,7 @@ import { execFileSync, spawn } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url)), log = console.log.bind(console), arg = k => { const i = process.argv.indexOf(k); return i > 0 ? process.argv.slice(i + 1) : null; }, from = f => import(pathToFileURL(path.resolve(here, f)).href);
-const GROUPS = ["a", "b", "c", "d", "e", "f"], groupOf = f => /recipes-(\w+)\.mjs$/.exec(f)?.[1] ?? "", tests = async f => Object.keys((await from(f)).default ?? {});
+const GROUPS = ["a", "b", "c", "d", "e", "f", "g", "h", "i"], groupOf = f => /recipes-(\w+)\.mjs$/.exec(f)?.[1] ?? "", tests = async f => Object.keys((await from(f)).default ?? {});
 
 /* ================================================================ many tests: a process for each few of them */
 /** Runs these jobs ([{ file, id }]) in JOBS processes, each with a page of its own; { id: { part: result } } and the console errors. */

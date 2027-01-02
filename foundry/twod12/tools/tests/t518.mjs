@@ -74,7 +74,7 @@ for (const it of reactions) {
   if (SINCE[it.name]) { console.log(`  new since the freeze: ${it.name} (${SINCE[it.name]})`); continue; }
   // v0.0.771 (stage 7b): the shipped Reactions carry their triggers (book/cards, tools/cardgen.mjs): the same as the parity's of 7a
   const tr = TRIGGERS[it.name], s = it.system;
-  same.push(!!tr && JSON.stringify(s.trigger) === JSON.stringify({ moment: tr[0], when: tr[1] }) && s.reactsTo === tr[2] && (s.heldDamage || undefined) === (it.name === "Shield of Faith" ? undefined : tr[3]));   // v0.1.86 (Lucas, 2027-01-02): Shield of Faith lowers the damage (heldLess), no longer half
+  same.push(!!tr && JSON.stringify(s.trigger) === JSON.stringify({ moment: tr[0], when: tr[1] }) && s.reactsTo === tr[2] && (s.heldDamage || undefined) === (it.name === "Shield of Faith" ? undefined : tr[3]));   // v0.1.87 (Lucas, 2027-01-02): Shield of Faith lowers the damage (heldLess), no longer half
   if (!same.at(-1)) console.log("  NOT AS IN t518-triggers:", it.name, JSON.stringify([s.trigger, s.reactsTo, s.heldDamage]));
   for (const ev of CORPUS) {
     const item = asItem(it);

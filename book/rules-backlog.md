@@ -5,7 +5,7 @@ Not found here? The finished sections (no open item, before 2026-12-06) were mov
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
 
-## MAKING CARDS: HIS ANSWERS (Lucas, 2027-01-01; for the guides in `book/making/`; the card changes: v0.1.86)
+## MAKING CARDS: HIS ANSWERS (Lucas, 2027-01-01; for the guides in `book/making/`; the card changes: v0.1.87)
 
 - **Damage kept off an ally** is shown beside damage dealt, 1 for 1 when one number is needed ("Ok").
 - **A condition has one price,** on a PC or a creature ("The same would say").
@@ -33,7 +33,7 @@ The book is built from `rules-src/` with `build_rules.py` (assets in `rules-asse
 - [x] **(`making/numbers.md`, `making/balance/`)** **The numbers of that scale, decided** (Lucas, 2027-01-02: "yes to all three"). In full Basic Attacks: Round 1.1 to 1.35 / 1.6 to 2 / 2.4 to 3 for 1 / 2 / 3 AP; Encounter 1.75 / 2.5 / 3.5; Daily 2.25 / 3.25 / 4.5. It replaces, for 2 and 3 AP, the "10 to 35% over two" of 2026-12-18.
 - [x] **(the same)** **A PC's Health kept is worth 2 damage dealt** ("HP is the 'absolute ruler'"), and the six conditions that weaken an enemy (Pressed, Daunted, Dazed, Slowed, Provoked, Staggered) count double when a PC puts them on one. It changes "one price on a creature or a PC" for those six.
 - [x] **(`making/balance/final-list.md`)** **Every card priced again by it** (`making/balance/PRICING.md`) and checked.
-- [x] **(v0.1.86, the cards and Chapter 13)** **16 cards set by the strength scale** (Lucas, 2027-01-02: "yes, set all of it now"), the exact lines in `making/balance/final-list.md`, the dice by each Flavor. Shield of Faith reduces by 2 + the Power Modifier (new Flavor line), no longer half; Mirror Flicker makes the Strike Doomed, its Overcast moved to the Tier 3. Shatter Spear, Crooked Step and Hollow Siphon left alone.
+- [x] **(v0.1.87, the cards and Chapter 13)** **16 cards set by the strength scale** (Lucas, 2027-01-02: "yes, set all of it now"), the exact lines in `making/balance/final-list.md`, the dice by each Flavor. Shield of Faith reduces by 2 + the Power Modifier (new Flavor line), no longer half; Mirror Flicker makes the Strike Doomed, its Overcast moved to the Tier 3. Shatter Spear, Crooked Step and Hollow Siphon left alone.
 - [x] **(`making/numbers.md`, `making/balance/PRICING.md`)** **An At-will with no weapon at about 0.85 is right:** a free hand has a price (Lucas: "hand free is quite big when items come around"). How much the last free hand and a second one are worth is a proposal.
 - [ ] **The Kineticist, checked again (2027-01-02): only the Earth Gate is behind.** Proposed, waiting for Lucas: Bedrock Fist (Round, 1 AP) for the Earth Gate, and Heat Haze's 0 AP part as a Passive for allies (`cards/kineticist-level1-check.md`).
 - [ ] **Found by the strength run:** Turn cards and Reactions have no number; the Ruler: Arc Lightning's chain counted after a Tier 1, Cinder Stride's Guard 2 (the card gives 4), the stale notes `verdict` refuses, Binding Light's hold priced the same at 2 and 3 AP.

@@ -3,13 +3,13 @@
 //   node build.mjs --out F    writes it to F and leaves dist as it is (smoke.mjs proves that one)
 //   node build.mjs --check    writes nothing: says if dist is behind the sources (exit code 1)
 //   node build.mjs --claims F also lists the claims of F (lines "A <id>#<n> SCRIPT|LOOK|PLAYER ...") that no recipe has
-//   node build.mjs --demo     keeps recipes-demo.mjs in; by itself it goes in only while the six recipe files are empty
+//   node build.mjs --demo     keeps recipes-demo.mjs in; by itself it goes in only while the recipe files are all empty
 import fs from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-const here = path.dirname(fileURLToPath(import.meta.url)), outAt = process.argv.indexOf("--out"), OUT = outAt > 0 ? path.resolve(process.argv[outAt + 1]) : path.join(here, "dist", "2d12-live-tests.js"), GROUPS = ["a", "b", "c", "d", "e", "f"];
+const here = path.dirname(fileURLToPath(import.meta.url)), outAt = process.argv.indexOf("--out"), OUT = outAt > 0 ? path.resolve(process.argv[outAt + 1]) : path.join(here, "dist", "2d12-live-tests.js"), GROUPS = ["a", "b", "c", "d", "e", "f", "g", "h", "i"];
 const read = f => fs.readFileSync(path.join(here, f), "utf8").replace(/\r\n/g, "\n");
 const problems = [];
 
@@ -39,7 +39,7 @@ async function build() {
 const { text, mark, book, files } = await build(), parts = [...book.byKey.values()], count = k => parts.filter(p => p.kind === k).length;
 const at = process.argv.indexOf("--claims");
 if (at > 0) {
-  const want = fs.readFileSync(process.argv[at + 1], "utf8").split("\n").map(l => /^[A-F]\s+(\S+#\S+)\s+(SCRIPT|LOOK|PLAYER)\b/.exec(l)).filter(Boolean).map(m => [m[1], { SCRIPT: "auto", LOOK: "look", PLAYER: "player" }[m[2]]]);
+  const want = fs.readFileSync(process.argv[at + 1], "utf8").split("\n").map(l => /^[A-I]\s+(\S+#\S+)\s+(SCRIPT|LOOK|PLAYER)\b/.exec(l)).filter(Boolean).map(m => [m[1], { SCRIPT: "auto", LOOK: "look", PLAYER: "player" }[m[2]]]);
   const have = new Map(); for (const p of parts) have.set(`${p.claim} ${p.kind}`, (have.get(`${p.claim} ${p.kind}`) ?? 0) + 1);
   const need = new Map(); for (const [c, k] of want) need.set(`${c} ${k}`, (need.get(`${c} ${k}`) ?? 0) + 1);
   const less = [...need].filter(([k, n]) => (have.get(k) ?? 0) < n); console.log(`${want.length} claims listed, ${less.length} with fewer parts than lines:`); for (const [k, n] of less) console.log(`  ${k}: ${have.get(k) ?? 0} of ${n}`);

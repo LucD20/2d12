@@ -1,256 +1,40 @@
 {
  "groups": [
   {
-   "name": "Run 1: First sign in",
+   "name": "Run 1: The live runner",
    "items": [
     {
-     "id": "first-sign-in",
-     "v": "v0.1.52",
-     "title": "The first sign in window",
+     "id": "live-run",
+     "v": "v0.1.86",
+     "title": "The 9 tests of the first sign in, the Health bars and Foundry's interface, by themselves",
      "steps": [
       {
-       "do": "Load the world.",
-       "expect": "The window opens by itself about 2 seconds after the world is ready, after any question about updating the sheets. The three loops play. The level picked fits your present settings."
+       "do": "Load the new world and wait.",
+       "expect": "The first sign in window opens by itself about 2 seconds after the world is ready."
       },
       {
-       "do": "Switch AP off, then Movement off.",
-       "expect": "The example at the right changes to that switch, on its Off side. \"2 changed\" shows above the list."
+       "do": "Press Next, then Finish, and press F5.",
+       "expect": "It doesn't open again."
       },
       {
-       "do": "Press Next, pick Classic, then play each sound.",
-       "expect": "The whole interface turns Classic at once, and each Play button is heard."
+       "do": "Make a Script macro with the text of `foundry/live-tests/macro.js`, run it and press \"Rodar tudo\". Leave the window on the screen and the mouse off the map until it stops.",
+       "expect": "It goes through its parts by itself in its own scene and puts everything back at the end. After an F5 in the middle, run it again: it puts things back first."
       },
       {
-       "do": "Press Finish and load the world again.",
-       "expect": "It doesn't open. 2d12 Settings shows what you picked."
+       "do": "Answer its questions, each with the thing on the screen.",
+       "expect": "5 short questions: the sounds, the Health bars, and Foundry's interface in Modern, in Classic and on Light."
       },
       {
-       "do": "In a fight, use an Action, then drag a token through an enemy's space.",
-       "expect": "The Action takes no AP. The drag goes through and spends nothing."
+       "do": "Press \"Copiar relatório\" and paste it to Claude.",
+       "expect": "A line for each part. What is red goes to Claude."
       }
      ],
-     "do": "Load the world. Switch AP off, then Movement off. Press Next, pick Classic, then play each sound. Press Finish and load the world again. In a fight, use an Action, then drag a token through an enemy's space.",
-     "expect": "The window opens by itself about 2 seconds after the world is ready, after any question about updating the sheets. The three loops play. The level picked fits your present settings. The example at the right changes to that switch, on its Off side. \"2 changed\" shows above the list. The whole interface turns Classic at once, and each Play button is heard. It doesn't open. 2d12 Settings shows what you picked. The Action takes no AP. The drag goes through and spends nothing.",
-     "rev": 1
-    },
-    {
-     "id": "conditions-by-hand",
-     "v": "v0.1.52",
-     "title": "Conditions, Bloodied and Down by hand",
-     "setup": "**Aveline (level 1)** and an **Orc Warrior** in a fight. In 2d12 Settings, switch off \"Conditions and Effects\" and \"Bloodied, Strained and Down\".",
-     "steps": [
-      {
-       "do": "Hit the Orc Warrior with Thwart Cut and apply the damage.",
-       "expect": "The orc has no Pressed. Under the card: \"Orc Warrior: Pressed 2\"."
-      },
-      {
-       "do": "Click that \"Pressed 2\" twice.",
-       "expect": "The orc is Pressed 2, once. The line shows a check."
-      },
-      {
-       "do": "Deal the orc damage past its Vigor, then past its whole Health Pool.",
-       "expect": "No Bloodied, no skull, no Down window."
-      },
-      {
-       "do": "Set Bloodied from the token's palette.",
-       "expect": "The token, the sheet and the HUD say Bloodied."
-      },
-      {
-       "do": "Switch \"Bloodied, Strained and Down\" on again.",
-       "expect": "The orc's sheet and HUD say Down, from the damage it has."
-      }
-     ],
-     "do": "**Aveline (level 1)** and an **Orc Warrior** in a fight. In 2d12 Settings, switch off \"Conditions and Effects\" and \"Bloodied, Strained and Down\". Hit the Orc Warrior with Thwart Cut and apply the damage. Click that \"Pressed 2\" twice. Deal the orc damage past its Vigor, then past its whole Health Pool. Set Bloodied from the token's palette. Switch \"Bloodied, Strained and Down\" on again.",
-     "expect": "The orc has no Pressed. Under the card: \"Orc Warrior: Pressed 2\". The orc is Pressed 2, once. The line shows a check. No Bloodied, no skull, no Down window. The token, the sheet and the HUD say Bloodied. The orc's sheet and HUD say Down, from the damage it has.",
-     "rev": 1
-    },
-    {
-     "id": "turns-by-hand",
-     "v": "v0.1.54",
-     "title": "Turns, Escalation and areas by hand",
-     "setup": "**Kaela (level 1)**, **Tobin (level 1)** and an **Orc Warrior** in a fight, in round 1. In 2d12 Settings, switch off \"Boons and Banes\", \"Turn start and end\", \"Escalation\" and \"Auras and Zones\".",
-     "steps": [
-      {
-       "do": "Give Kaela Lingering and Pressed 2 until the end of her turn, then end her turn.",
-       "expect": "Her End of Turn card has a line: \"Kaela: Lingering, Pressed 2 ends\". Each click does its part and shows a check."
-      },
-      {
-       "do": "Go to round 2 and click the line.",
-       "expect": "\"Round 2: Escalation +1\". The click raises everyone by 1."
-      },
-      {
-       "do": "Use Tobin's Hearthward, then walk Kaela in and out.",
-       "expect": "One line names her. The click gives the Effect, and it stays when she leaves."
-      },
-      {
-       "do": "Attack the orc with a flanking ally.",
-       "expect": "Flanking is in the roll window, not ticked."
-      }
-     ],
-     "do": "**Kaela (level 1)**, **Tobin (level 1)** and an **Orc Warrior** in a fight, in round 1. In 2d12 Settings, switch off \"Boons and Banes\", \"Turn start and end\", \"Escalation\" and \"Auras and Zones\". Give Kaela Lingering and Pressed 2 until the end of her turn, then end her turn. Go to round 2 and click the line. Use Tobin's Hearthward, then walk Kaela in and out. Attack the orc with a flanking ally.",
-     "expect": "Her End of Turn card has a line: \"Kaela: Lingering, Pressed 2 ends\". Each click does its part and shows a check. \"Round 2: Escalation +1\". The click raises everyone by 1. One line names her. The click gives the Effect, and it stays when she leaves. Flanking is in the roll window, not ticked.",
+     "do": "Load the new world and wait. Press Next, then Finish, and press F5. Make a Script macro with the text of `foundry/live-tests/macro.js`, run it and press \"Rodar tudo\". Leave the window on the screen and the mouse off the map until it stops. Answer its questions, each with the thing on the screen. Press \"Copiar relatório\" and paste it to Claude.",
+     "expect": "The first sign in window opens by itself about 2 seconds after the world is ready. It doesn't open again. It goes through its parts by itself in its own scene and puts everything back at the end. After an F5 in the middle, run it again: it puts things back first. 5 short questions: the sounds, the Health bars, and Foundry's interface in Modern, in Classic and on Light. A line for each part. What is red goes to Claude.",
      "rev": 1
     }
    ],
-   "setup": "Any world, loaded with this version as the GM."
-  },
-  {
-   "name": "Run 2: Vigor, Resolve and Grit",
-   "items": [
-    {
-     "id": "grit-bars",
-     "v": "v0.1.75",
-     "title": "The bars on the map, the HUD and the sheet",
-     "steps": [
-      {
-       "do": "Look at the tokens, zoomed in and out, in Modern and then in Classic.",
-       "expect": "On the token: red and blue bars over a green one, inside its lower edge, easy to read, with no symbols. In the HUD and on the sheet: numbers and no names, the heart and the anvil at the left, the brain at the right. The bars change with the look."
-      },
-      {
-       "do": "Deal the orc 10 Vigor damage from its Token HUD (type -10 in the red box).",
-       "expect": "The red part shrinks from right to left with a pale trail. The Turn order and the HUD follow. Nothing jumps."
-      },
-      {
-       "do": "Deal it 15 more Vigor damage.",
-       "expect": "On the token the red side is empty, with a bronze line before the blue. In the HUD the bar cracks and the heart breaks; Grit turns brighter and starts to go down. The ribbon says Bloodied."
-      },
-      {
-       "do": "Hold Shift and click the red box on the orc's sheet with the right button, a few times.",
-       "expect": "Violet stripes grow over Grit's line from the right, on the token too. You still see how much Grit is left."
-      },
-      {
-       "do": "Give Durgan three conditions, place him alone, select him, then move him beside the orc and select nothing.",
-       "expect": "Selected, his discs are over the orange frame and the bars. Beside the orc, no disc covers the orc's picture."
-      },
-      {
-       "do": "Open Durgan's sheet, pop it out, click a bar, then right-click it.",
-       "expect": "The same bars in the new window. A click heals 1, a right-click deals 1. Nothing happens on a right-click on Grit."
-      }
-     ],
-     "do": "Look at the tokens, zoomed in and out, in Modern and then in Classic. Deal the orc 10 Vigor damage from its Token HUD (type -10 in the red box). Deal it 15 more Vigor damage. Hold Shift and click the red box on the orc's sheet with the right button, a few times. Give Durgan three conditions, place him alone, select him, then move him beside the orc and select nothing. Open Durgan's sheet, pop it out, click a bar, then right-click it.",
-     "expect": "On the token: red and blue bars over a green one, inside its lower edge, easy to read, with no symbols. In the HUD and on the sheet: numbers and no names, the heart and the anvil at the left, the brain at the right. The bars change with the look. The red part shrinks from right to left with a pale trail. The Turn order and the HUD follow. Nothing jumps. On the token the red side is empty, with a bronze line before the blue. In the HUD the bar cracks and the heart breaks; Grit turns brighter and starts to go down. The ribbon says Bloodied. Violet stripes grow over Grit's line from the right, on the token too. You still see how much Grit is left. Selected, his discs are over the orange frame and the bars. Beside the orc, no disc covers the orc's picture. The same bars in the new window. A click heals 1, a right-click deals 1. Nothing happens on a right-click on Grit.",
-     "rev": 4
-    },
-    {
-     "id": "breaking-point",
-     "v": "v0.1.58",
-     "title": "The first time Bloodied or Strained",
-     "steps": [
-      {
-       "do": "Hit Durgan with an attack that takes his Vigor to 0.",
-       "expect": "One line says this is a Breaking Point and offers Prone. Clicked twice, he is Prone, once. The heart on his sheet breaks."
-      },
-      {
-       "do": "Heal him to full and take his Vigor to 0 again.",
-       "expect": "No second line in this fight. The heart stayed broken while his Vigor was full."
-      },
-      {
-       "do": "Heal him to full and end the encounter.",
-       "expect": "The heart is whole again."
-      }
-     ],
-     "do": "Hit Durgan with an attack that takes his Vigor to 0. Heal him to full and take his Vigor to 0 again. Heal him to full and end the encounter.",
-     "expect": "One line says this is a Breaking Point and offers Prone. Clicked twice, he is Prone, once. The heart on his sheet breaks. No second line in this fight. The heart stayed broken while his Vigor was full. The heart is whole again.",
-     "rev": 2
-    },
-    {
-     "id": "grit-heal",
-     "v": "v0.1.76",
-     "title": "Healing",
-     "steps": [
-      {
-       "do": "Open Aveline's sheet in Modern and then in Classic.",
-       "expect": "Her Rally Points are green coins with a plus, a spent one is an empty place, and the line doesn't break in two."
-      },
-      {
-       "do": "With Durgan Bloodied and missing Grit, use a Rally Point.",
-       "expect": "The window shows Grit filling first, then Vigor and Resolve with \"Change the split\". The chat says how much went to each. The coin about to be spent has a bronze edge."
-      }
-     ],
-     "do": "Open Aveline's sheet in Modern and then in Classic. With Durgan Bloodied and missing Grit, use a Rally Point.",
-     "expect": "Her Rally Points are green coins with a plus, a spent one is an empty place, and the line doesn't break in two. The window shows Grit filling first, then Vigor and Resolve with \"Change the split\". The chat says how much went to each. The coin about to be spent has a bronze edge.",
-     "rev": 2
-    }
-   ],
-   "setup": "**Durgan (level 1)**, a **Goblin Sneak**, an **Orc Warrior** and an **Ash Priest** on a map, in a fight."
-  },
-  {
-   "name": "Run 3: Foundry's interface",
-   "items": [
-    {
-     "id": "core-ui-modern",
-     "v": "v0.1.74",
-     "title": "Foundry's interface in Modern",
-     "setup": "Look on Modern, Foundry's color schemes on Dark.",
-     "steps": [
-      {
-       "do": "Look at the scene controls, the scenes, the players, the hotbar and the sidebar's tabs.",
-       "expect": "Warm dark panels, thin borders, the ones that are on solid bronze with a light icon, easy to tell even while the bars are faded. Nothing blue-black, orange or out of place."
-      },
-      {
-       "do": "Type a line in the chat, whisper one, and roll `/r 2d12`.",
-       "expect": "Dark cards like the system's own, not parchment. The name, the time and the result are easy to read."
-      },
-      {
-       "do": "Open Configure Settings, a journal page and Configure Scene.",
-       "expect": "The head has a bronze line. The fields, tick boxes, sliders and tabs are easy to read. In the list at the left only the chosen row is filled. Only the Save button is filled."
-      },
-      {
-       "do": "Open **Aveline (level 1)** and 2d12 Settings beside them.",
-       "expect": "Both look as they did in v0.1.59."
-      }
-     ],
-     "do": "Look on Modern, Foundry's color schemes on Dark. Look at the scene controls, the scenes, the players, the hotbar and the sidebar's tabs. Type a line in the chat, whisper one, and roll `/r 2d12`. Open Configure Settings, a journal page and Configure Scene. Open **Aveline (level 1)** and 2d12 Settings beside them.",
-     "expect": "Warm dark panels, thin borders, the ones that are on solid bronze with a light icon, easy to tell even while the bars are faded. Nothing blue-black, orange or out of place. Dark cards like the system's own, not parchment. The name, the time and the result are easy to read. The head has a bronze line. The fields, tick boxes, sliders and tabs are easy to read. In the list at the left only the chosen row is filled. Only the Save button is filled. Both look as they did in v0.1.59.",
-     "rev": 1
-    },
-    {
-     "id": "core-ui-classic",
-     "v": "v0.1.69",
-     "title": "Foundry's interface in Classic",
-     "setup": "Look on Classic, Foundry's color schemes on Dark.",
-     "steps": [
-      {
-       "do": "Look at the same bars, then open Configure Settings and a journal page.",
-       "expect": "Bronze and leather like the sheet's, on Foundry's bars and windows too. The page itself stays easy to read."
-      },
-      {
-       "do": "Right-click an actor in the sidebar and hover a few entries.",
-       "expect": "The menu has the same paint, and the entry under the mouse stands out."
-      },
-      {
-       "do": "Look at the players' box over the HUD, and at the writing tools over the chat's message box (\"Format\").",
-       "expect": "The box has a bronze edge, the tools a leather strap. Nothing grey or purple. If the box is still grey, paste what `game.twod12.coreUi()` prints."
-      },
-      {
-       "do": "Close the sidebar, then open the Actors tab.",
-       "expect": "No bronze line at the screen's edge while it is closed; one beside the list of actors."
-      }
-     ],
-     "do": "Look on Classic, Foundry's color schemes on Dark. Look at the same bars, then open Configure Settings and a journal page. Right-click an actor in the sidebar and hover a few entries. Look at the players' box over the HUD, and at the writing tools over the chat's message box (\"Format\"). Close the sidebar, then open the Actors tab.",
-     "expect": "Bronze and leather like the sheet's, on Foundry's bars and windows too. The page itself stays easy to read. The menu has the same paint, and the entry under the mouse stands out. The box has a bronze edge, the tools a leather strap. Nothing grey or purple. If the box is still grey, paste what `game.twod12.coreUi()` prints. No bronze line at the screen's edge while it is closed; one beside the list of actors.",
-     "rev": 1
-    },
-    {
-     "id": "core-ui-switch",
-     "v": "v0.1.60",
-     "title": "Light, and the switch",
-     "steps": [
-      {
-       "do": "Set both of Foundry's color schemes to Light and look at each part in both looks.",
-       "expect": "Light panels with dark words everywhere, the chat's messages too."
-      },
-      {
-       "do": "Switch \"Style Foundry's interface\" off in 2d12 Settings, World tools.",
-       "expect": "Foundry's own look is back at once, the messages in parchment too. The 2d12 sheets and cards keep theirs."
-      }
-     ],
-     "do": "Set both of Foundry's color schemes to Light and look at each part in both looks. Switch \"Style Foundry's interface\" off in 2d12 Settings, World tools.",
-     "expect": "Light panels with dark words everywhere, the chat's messages too. Foundry's own look is back at once, the messages in parchment too. The 2d12 sheets and cards keep theirs.",
-     "rev": 1
-    }
-   ],
-   "setup": "Any world with a scene and a few chat messages, as the GM."
+   "setup": "A new, empty world of v0.1.86 or later, as the GM, with nobody else connected and no fight begun. Dice So Nice may be on or off."
   }
  ]
 }

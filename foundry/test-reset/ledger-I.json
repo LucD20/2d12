@@ -1,0 +1,494 @@
+{
+ "core-ui-modern": {
+  "runs": "Code: the system's own style sheets (core.css, look-classic.css, both tokens files) read as text, each color worked out for a look and a scheme (tools/tests/checklist/_core-ui.mjs); theme.mjs's real functions. Foundry's own page and style sheet aren't in the repository: what V14 draws is read by live-tests/recipes-i.mjs.",
+  "steps": [
+   {
+    "n": 1,
+    "claims": [
+     {
+      "text": "The colors given to every bar are dark and warm",
+      "by": "code",
+      "check": "every panel is dark and warm (red over green over blue)",
+      "mutation": {
+       "file": "styles/core.css",
+       "find": "--control-bg-color: var(--ui-panel)",
+       "replace": "--control-bg-color: #0b0a13"
+      }
+     },
+     {
+      "text": "The scene controls, the scenes, the players, the hotbar and the sidebar's tabs are drawn as warm dark panels",
+      "by": "script",
+      "how": "core-ui-modern#1 (three parts): the fill and what shows through it, over a mid grey; red over green over blue, luminance 0.06 at most"
+     },
+     {
+      "text": "Their lines are thin",
+      "by": "script",
+      "how": "core-ui-modern#1: every border 2 px at most"
+     },
+     {
+      "text": "What is on is solid bronze with a light icon",
+      "by": "code",
+      "check": "the control that is on is bronze, its icon light",
+      "mutation": {
+       "file": "styles/core.css",
+       "find": "--control-active-bg-color: var(--ui-btn-primary-bg)",
+       "replace": "--control-active-bg-color: var(--ui-band)"
+      }
+     },
+     {
+      "text": "V14 draws it so, on the scene controls and the sidebar's tabs",
+      "by": "script",
+      "how": "core-ui-modern#1: the fill's hue 33 to 47 with 55 or more between the channels, the icon's luminance 0.6 or more and 3 to 1 on it; the one that is off isn't"
+     },
+     {
+      "text": "The scene that is on is solid bronze too",
+      "by": "stale",
+      "now": "By design it isn't: a scene's tab keeps the lighter band, a bronze line and lighter words. In Classic it is bronze. The recipe checks that",
+      "evidence": "v0.1.71 names the scene controls, the sidebar's tabs and the chat's buttons; mockups/toggled-controls/notes.md: \"the scene tabs (left as today)\"; styles/core.css section 2"
+     },
+     {
+      "text": "It is easy to tell from one that is off while the bars are faded",
+      "by": "code",
+      "check": "and is told from one that is off when the bars are faded by half over a grey map: 1.5 to 1",
+      "mutation": {
+       "file": "styles/core.css",
+       "find": "--control-active-bg-color: var(--ui-btn-primary-bg)",
+       "replace": "--control-active-bg-color: var(--ui-band)"
+      }
+     },
+     {
+      "text": "So it is at the fade that his Foundry has",
+      "by": "script",
+      "how": "core-ui-modern#1: worked out, not seen: the distance between the two fills times the opacity (0.5, and --ui-fade-opacity), 25 or more. The bars themselves are read at full strength"
+     },
+     {
+      "text": "No color given is blue-black or orange",
+      "by": "code",
+      "check": "no color it gives is blue-black, purple or orange",
+      "mutation": {
+       "file": "styles/core.css",
+       "find": "--color-warm-1: var(--ui-gold)",
+       "replace": "--color-warm-1: #ee9b3a"
+      }
+     },
+     {
+      "text": "No color drawn is, on any element of these bars",
+      "by": "script",
+      "how": "core-ui-modern#1: each element's fill, gradients, lines, shadows and words, but a player's own color; the limits: recipes-i.mjs kind()"
+     },
+     {
+      "text": "Nothing is blue, grey or orange, or hard to read, at a glance",
+      "by": "look",
+      "question": "Olhe as barras, o chat e a janela de configurações do Foundry. Está tudo em tons quentes, sem nada azul, cinza ou laranja, e fácil de ler?",
+      "why": "one glance at Modern, for steps 1 to 3"
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "claims": [
+     {
+      "text": "A plain message has the ground of the system's own cards",
+      "by": "code",
+      "check": "a message's card has the panel of the system's own cards, a whisper the one under it",
+      "mutation": {
+       "file": "styles/core.css",
+       "find": "background: var(--ui-panel); color: var(--ui-ink); border-radius: var(--ui-radius-md);\n}\n.chat",
+       "replace": "background: var(--ui-band); color: var(--ui-ink); border-radius: var(--ui-radius-md);\n}\n.chat"
+      }
+     },
+     {
+      "text": "A line, a whisper and a roll are dark cards like the system's own, with no parchment",
+      "by": "script",
+      "how": "core-ui-modern#2: typed through the chat's own reading (/w, /r); dark and warm, no picture behind, 20 apart at most from one of the system's lines"
+     },
+     {
+      "text": "The name, the time and the result read on their ground",
+      "by": "code",
+      "check": "every word and icon reads on its ground: 4.5 to 1, an icon 3 to 1",
+      "mutation": {
+       "file": "styles/core.css",
+       "find": ":is(.message-metadata, .whisper-to, .flavor-text) { color: var(--ui-mute)",
+       "replace": ":is(.message-metadata, .whisper-to, .flavor-text) { color: var(--ui-border)"
+      }
+     },
+     {
+      "text": "They do as V14 draws them",
+      "by": "script",
+      "how": "core-ui-modern#2: name, time, words, formula, result and \"To:\" at 4.5 to 1, letters of 12 px or more, the result 14"
+     }
+    ]
+   },
+   {
+    "n": 3,
+    "claims": [
+     {
+      "text": "A window's head has the bronze line",
+      "by": "code",
+      "check": "a window's head has the bronze line",
+      "mutation": {
+       "file": "styles/core.css",
+       "find": "border-bottom-color: var(--ui-rule-gold); }",
+       "replace": "border-bottom-color: var(--ui-band); }"
+      }
+     },
+     {
+      "text": "V14 draws it, on Configure Settings, the journal and Configure Scene",
+      "by": "script",
+      "how": "core-ui-modern#3 (three parts): the head's lower border is wider than 0 and bronze"
+     },
+     {
+      "text": "Fields, labels, hints, tabs and a tick have colors that read",
+      "by": "code",
+      "check": "every word and icon reads on its ground: 4.5 to 1, an icon 3 to 1",
+      "mutation": {
+       "file": "styles/core.css",
+       "find": "--color-form-hint: var(--ui-mute)",
+       "replace": "--color-form-hint: var(--ui-border)"
+      }
+     },
+     {
+      "text": "The fields, the labels, the hints, the tabs and the journal's page read as drawn",
+      "by": "script",
+      "how": "core-ui-modern#3: 4.5 to 1 on what lies behind, gradients and pictures seen"
+     },
+     {
+      "text": "A tick is seen, a slider too",
+      "by": "script",
+      "how": "core-ui-modern#3: the best of the box's marks 3 to 1; the slider's own variables, where this Foundry has them, or its accent, 3 to 1 and none blue, purple or orange. A value that is no color is a note"
+     },
+     {
+      "text": "A tick box that isn't ticked is seen too, a disabled one is fainter",
+      "by": "code",
+      "check": "a tick box on a window's panel: an empty one is seen at 3 to 1, a ticked one is bronze, a disabled one fainter than an empty one; Classic keeps its own",
+      "mutation": {
+       "file": "styles/core.css",
+       "find": ":not(:checked, :disabled) { --checkbox-background-color: var(--ui-mute); }",
+       "replace": ":not(:checked, :disabled) { --checkbox-background-color: var(--ui-panel-2); }"
+      }
+     },
+     {
+      "text": "V14 draws an empty box that is seen",
+      "by": "script",
+      "how": "core-ui-modern#3, core-ui-classic#1.2, core-ui-switch#1.2 and #1.4: its letter, its edge or its fill, whichever shows most, 3 to 1 on what lies around it. With no empty box on the tab, a ticked one is turned over for the reading, with no event, and back"
+     },
+     {
+      "text": "In the list at the left only the chosen row is filled",
+      "by": "script",
+      "how": "core-ui-modern#3: no other nav.tabs [data-tab] has a fill, a gradient, a line, a shadow or a glow"
+     },
+     {
+      "text": "The tabs' rule in core.css: plain, only the chosen one filled",
+      "by": "code",
+      "check": "a tab is plain, only the chosen one is filled, no glow (v0.1.74)",
+      "test": "t804",
+      "mutation": {
+       "file": "styles/core.css",
+       "find": "[data-tab] { background: none; border-color: transparent;",
+       "replace": "[data-tab] { background: var(--ui-band); border-color: transparent;"
+      }
+     },
+     {
+      "text": "Only a form's Save is given the bronze fill",
+      "by": "code",
+      "check": "of a window's buttons only a submit in the foot, a dialog's first answer or one that Foundry marks as bright is filled with bronze",
+      "mutation": {
+       "file": "styles/core.css",
+       "find": ".application:not(.dialog) .form-footer button[type=\"submit\"]",
+       "replace": ".application button"
+      }
+     },
+     {
+      "text": "In Configure Settings and Configure Scene only Save is filled",
+      "by": "script",
+      "how": "core-ui-modern#3: the buttons on the screen whose fill is bronze are the one submit of .form-footer"
+     }
+    ]
+   },
+   {
+    "n": 4,
+    "claims": [
+     {
+      "text": "core.css changes nothing in Aveline's sheet or 2d12 Settings",
+      "by": "script",
+      "how": "core-ui-modern#4: 12 computed properties of every element with the class twod12-core on <html> and off, in both looks; a scene control must change meanwhile. A word with no ink or font of its own is counted in a note. No size is read"
+     },
+     {
+      "text": "Both look as they did in v0.1.59",
+      "by": "stale",
+      "now": "Not to the letter: the sheet has changed on purpose since. Read as \"Foundry's interface being styled changes nothing in them\"",
+      "evidence": "v0.1.72 (new Health bars), v0.1.76 (the Rally Points' coins), v0.1.77 (the broken heart and brain), v0.1.78 (the plus on them)"
+     }
+    ]
+   }
+  ]
+ },
+ "core-ui-classic": {
+  "runs": "Code: the system's own style sheets (core.css, look-classic.css, both tokens files) read as text, each color worked out for a look and a scheme (tools/tests/checklist/_core-ui.mjs); theme.mjs's real functions. Foundry's own page and style sheet aren't in the repository: what V14 draws is read by live-tests/recipes-i.mjs.",
+  "steps": [
+   {
+    "n": 1,
+    "claims": [
+     {
+      "text": "A control that is on is lit bronze",
+      "by": "code",
+      "check": "a control that is on is lit bronze",
+      "mutation": {
+       "file": "styles/look-classic.css",
+       "find": ".view):not(:where(.twod12, :is(.twod12, .twod12-actor, .twod12-styled, .placeable-hud, [id^=\"twod12-\"], [class*=\"twod12-\"]:not(html, body, .application, .window-content, .chat-message, button, a, i)) *)) { background: var(--cl-lit), var(--cl-btn)",
+       "replace": ".view):not(:where(.twod12, :is(.twod12, .twod12-actor, .twod12-styled, .placeable-hud, [id^=\"twod12-\"], [class*=\"twod12-\"]:not(html, body, .application, .window-content, .chat-message, button, a, i)) *)) { background: var(--cl-lit), var(--cl-plate)"
+      }
+     },
+     {
+      "text": "The bars have bronze edges, dark brown plates and a bronze one where something is on",
+      "by": "script",
+      "how": "core-ui-classic#1: the edge's hue and chroma, the fill's, the light over it; scene controls, sidebar tabs, scenes, hotbar"
+     },
+     {
+      "text": "A window's head is the sheet's leather, its frame the bronze rim",
+      "by": "code",
+      "check": "a window's head is the sheet's leather, its frame the bronze rim",
+      "mutation": {
+       "file": "styles/look-classic.css",
+       "find": "> .window-header { background: var(--clr-leather); color: var(--cl-ink); border-bottom-color: var(--cl-edge); box-shadow: var(--clr-head-sh); }\nhtml.look-classic.twod12-core .application:has(> .window-header):not(.twod12, .twod12-actor, .twod12-styled, [id^=\"twod12-\"]) > .window-header :is",
+       "replace": "> .window-header { background: var(--cl-hide); color: var(--cl-ink); border-bottom-color: var(--cl-edge); box-shadow: var(--clr-head-sh); }\nhtml.look-classic.twod12-core .application:has(> .window-header):not(.twod12, .twod12-actor, .twod12-styled, [id^=\"twod12-\"]) > .window-header :is"
+      }
+     },
+     {
+      "text": "Configure Settings and a journal page have them as drawn, beside Aveline's sheet",
+      "by": "script",
+      "how": "core-ui-classic#1.2, #1.3: the leather's picture and color against the sheet's own head; the rim's picture"
+     },
+     {
+      "text": "Every word that Classic paints reads on its ground",
+      "by": "code",
+      "check": "every word and icon that Classic paints reads on its ground: 4.5 to 1, an icon 3 to 1",
+      "mutation": {
+       "file": "styles/look-classic.css",
+       "find": "#hotbar .slot .key { background: var(--cl-lit), var(--cl-plate); color: var(--cl-plate-ink)",
+       "replace": "#hotbar .slot .key { background: var(--cl-lit), var(--cl-plate); color: var(--cl-brz)"
+      }
+     },
+     {
+      "text": "The page itself stays easy to read",
+      "by": "script",
+      "how": "core-ui-classic#1.3: the paragraph, heading, list and table at 4.5 to 1, with no picture behind them"
+     },
+     {
+      "text": "Bronze and leather like the sheet's",
+      "by": "look",
+      "question": "Compare as barras do Foundry e a janela do diário com a ficha da Aveline, ao lado. Têm o mesmo bronze e o mesmo couro?",
+      "why": "one glance at Classic, for steps 1 to 3"
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "claims": [
+     {
+      "text": "The menu has the same paint and the entry under the mouse stands out",
+      "by": "code",
+      "check": "the right-click menu has the rim too, and the entry under the mouse another ground and lighter words",
+      "mutation": {
+       "file": "styles/core.css",
+       "find": "--hover-entry-background: var(--ui-band)",
+       "replace": "--hover-entry-background: var(--ui-panel)"
+      }
+     },
+     {
+      "text": "A right click on Aveline in the sidebar shows it so, for three entries",
+      "by": "script",
+      "how": "core-ui-classic#2: the rim, the dark fill; under the mouse another fill (15 apart or more) and lighter words, and as before once the mouse leaves"
+     }
+    ]
+   },
+   {
+    "n": 3,
+    "claims": [
+     {
+      "text": "The players' box has a bronze edge",
+      "by": "code",
+      "check": "the players' box has a bronze edge",
+      "mutation": {
+       "file": "styles/look-classic.css",
+       "find": "inset 0 0 0 3px var(--cl-brz), inset 0 0 0 4px var(--cl-edge); }\nhtml.look-classic.twod12-core #players .player-active",
+       "replace": "inset 0 0 0 3px #555, inset 0 0 0 4px var(--cl-edge); }\nhtml.look-classic.twod12-core #players .player-active"
+      }
+     },
+     {
+      "text": "V14's box over the HUD has it, and isn't grey",
+      "by": "script",
+      "how": "core-ui-classic#3: its shadow or border bronze, its fill dark and warm; when red, what game.twod12.coreUi() says of the box goes in the notes"
+     },
+     {
+      "text": "The writing tools are a leather strap",
+      "by": "code",
+      "check": "the writing tools are a leather strap: brown, lit from above",
+      "mutation": {
+       "file": "styles/look-classic.css",
+       "find": ".editor-menu:not(:where(.twod12, :is(.twod12, .twod12-actor, .twod12-styled, .placeable-hud, [id^=\"twod12-\"], [class*=\"twod12-\"]:not(html, body, .application, .window-content, .chat-message, button, a, i)) *)) { background: var(--clr-strap-win)",
+       "replace": ".editor-menu:not(:where(.twod12, :is(.twod12, .twod12-actor, .twod12-styled, .placeable-hud, [id^=\"twod12-\"], [class*=\"twod12-\"]:not(html, body, .application, .window-content, .chat-message, button, a, i)) *)) { background: #302831"
+      }
+     },
+     {
+      "text": "No color given is grey-blue or purple",
+      "by": "code",
+      "check": "no color it gives is blue-black, purple or orange",
+      "mutation": {
+       "file": "styles/look-classic.css",
+       "find": "border-left-color: var(--cl-edge); box-shadow: var(--clr-core-seam)",
+       "replace": "border-left-color: #302831; box-shadow: var(--clr-core-seam)"
+      }
+     },
+     {
+      "text": "Nothing grey or purple is drawn in the tools or the box, and no black strip under the tools",
+      "by": "script",
+      "how": "core-ui-classic#3: every fill, gradient, line, shadow and word of both; grey is 3 or less between the channels"
+     }
+    ]
+   },
+   {
+    "n": 4,
+    "claims": [
+     {
+      "text": "The line's rule waits for a list: the sidebar open and not on the chat",
+      "by": "code",
+      "check": "Classic's line only beside a list",
+      "test": "t804",
+      "mutation": {
+       "file": "styles/look-classic.css",
+       "find": "#sidebar-content.expanded:not(.active-chat)",
+       "replace": "#sidebar-content:not(.active-chat)"
+      }
+     },
+     {
+      "text": "No bronze line at the screen's edge while the sidebar is closed",
+      "by": "script",
+      "how": "core-ui-classic#4: no bronze in the left border or the shadow of #sidebar and #sidebar-content once it has closed, nor beside the chat"
+     },
+     {
+      "text": "One beside the list of actors",
+      "by": "script",
+      "how": "core-ui-classic#4: there with the Actors tab open, and again when it is opened anew"
+     }
+    ]
+   }
+  ]
+ },
+ "core-ui-switch": {
+  "runs": "Code: the system's own style sheets (core.css, look-classic.css, both tokens files) read as text, each color worked out for a look and a scheme (tools/tests/checklist/_core-ui.mjs); theme.mjs's real functions. Foundry's own page and style sheet aren't in the repository: what V14 draws is read by live-tests/recipes-i.mjs.",
+  "steps": [
+   {
+    "n": 1,
+    "claims": [
+     {
+      "text": "Every panel is given a light ground with dark words, in Modern",
+      "by": "code",
+      "check": "modern: every panel is light with dark words",
+      "mutation": {
+       "file": "styles/tokens.css",
+       "find": "--ui-panel: #f4ebd8",
+       "replace": "--ui-panel: #1f1813"
+      }
+     },
+     {
+      "text": "And in Classic",
+      "by": "code",
+      "check": "classic: every panel is light with dark words",
+      "mutation": {
+       "file": "styles/tokens.css",
+       "find": "--ui-ink: #24190f",
+       "replace": "--ui-ink: #efe6d5"
+      }
+     },
+     {
+      "text": "Every word reads on it",
+      "by": "code",
+      "check": "modern: every word and icon reads on its ground: 4.5 to 1, an icon 3 to 1",
+      "mutation": {
+       "file": "styles/tokens.css",
+       "find": "--ui-mute: #54412d",
+       "replace": "--ui-mute: #9c814c"
+      }
+     },
+     {
+      "text": "Each part is drawn light with dark words in both looks: bars, players, writing tools, menu, journal, both windows",
+      "by": "script",
+      "how": "core-ui-switch#1 (four parts): luminance of the ground 0.35 or more, of the words 0.2 or less, 4.5 to 1. What is on stays bronze, and in Classic a window's head stays leather, as the system's own windows have it"
+     },
+     {
+      "text": "The chat's messages take the Interface's scheme",
+      "by": "code",
+      "check": "drawn on a dark table, a plain message and a whisper take the dark scheme (hand-made data)",
+      "mutation": {
+       "file": "module/theme.mjs",
+       "find": "[\"themed\", `theme-${theme}`]",
+       "replace": "[\"themed\", \"theme-light\"]"
+      }
+     },
+     {
+      "text": "The chat's messages are light too",
+      "by": "script",
+      "how": "core-ui-switch#1: a line, a whisper and a roll in both looks"
+     },
+     {
+      "text": "Light panels with dark words everywhere",
+      "by": "look",
+      "question": "Agora no claro. As barras, o chat e a janela de configurações do Foundry estão claros, com letras escuras fáceis de ler? (A faixa do título da janela é de couro escuro mesmo.)",
+      "why": "one glance at Light, in Classic, the look with painted pictures; Modern on Light is only measured"
+     },
+     {
+      "text": "A tick box in Modern is seen on a light window, ticked or not",
+      "by": "code",
+      "check": "modern: a tick box on a window's panel: an empty one is seen at 3 to 1, a ticked one is bronze, a disabled one fainter",
+      "mutation": {
+       "file": "styles/core.css",
+       "find": ":not(:checked, :disabled) { --checkbox-background-color: var(--ui-mute); }",
+       "replace": ":not(:checked, :disabled) { --checkbox-background-color: var(--ui-panel-2); }"
+      }
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "claims": [
+     {
+      "text": "The switch acts on the page at once, in a window popped out too",
+      "by": "code",
+      "check": "the switch off: this page and a window popped out lose the class at once (hand-made data)",
+      "mutation": {
+       "file": "module/theme.mjs",
+       "find": "if (doc && doc !== globalThis.document) applyCoreUi(on, doc.documentElement);",
+       "replace": ""
+      }
+     },
+     {
+      "text": "Foundry's own look is back at once",
+      "by": "script",
+      "how": "core-ui-switch#2: twelve parts have other colors, corners or shadows (their letters aside) within 3 seconds and with no reload; on again, each is as before"
+     },
+     {
+      "text": "The messages drawn before get Foundry's own scheme back",
+      "by": "code",
+      "check": "the messages drawn before have Foundry's own scheme again (hand-made data)",
+      "mutation": {
+       "file": "module/theme.mjs",
+       "find": ": asDrawn.get(el);",
+       "replace": ": [\"themed\", `theme-${theme}`];"
+      }
+     },
+     {
+      "text": "The messages are in parchment too",
+      "by": "script",
+      "how": "core-ui-switch#2: one drawn before has the scheme and the paint of one drawn with the switch off, and that one has a light ground, or a picture with dark words on it"
+     },
+     {
+      "text": "The 2d12 sheets and cards keep theirs",
+      "by": "script",
+      "how": "core-ui-switch#2: 12 computed properties of every element of Aveline's sheet and of a system's line, on and off"
+     }
+    ]
+   }
+  ]
+ }
+}

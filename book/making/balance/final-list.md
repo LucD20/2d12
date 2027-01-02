@@ -1,6 +1,6 @@
 # The final list: the 29 proposed changes, checked (2027-01-02)
 
-**State: set in the book and in v0.1.86 (Lucas, 2027-01-02),** with the dice of the first section; Shatter Spear, Crooked Step and Hollow Siphon left alone. The last check of `second-classes.md` (17 changes) and `second-spells.md` (12), by `PRICING.md`. Every damage average was counted again from the cards' words with a calculator of my own, then compared with the Ruler: all 29 old and new averages agree to 0.02.
+**State: set in the book and in v0.1.87 (Lucas, 2027-01-02),** with the dice of the first section; Shatter Spear, Crooked Step and Hollow Siphon left alone. The last check of `second-classes.md` (17 changes) and `second-spells.md` (12), by `PRICING.md`. Every damage average was counted again from the cards' words with a calculator of my own, then compared with the Ruler: all 29 old and new averages agree to 0.02.
 
 ## The result
 

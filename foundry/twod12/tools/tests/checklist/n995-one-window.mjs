@@ -30,7 +30,7 @@ const others = async st => { for (const r of st.rows) if (r.state === "wait" && 
   const st = await waiting(), r = only(st)[0];
   check("one window for both, before any damage lands", live().length === 1 && lost(dur) === 0 && lost(kae) === 0, { windows: live().length, dur: lost(dur), kae: lost(kae) });
   check("Shield of Faith is offered once, for either of them", only(st).length === 1 && r?.opts?.length === 2 && r.opts.map(o => o.targetName).join() === "Durgan,Kaela", r?.opts);
-  check("it shows what is left: 15 → 11 (v0.1.86: 4 less, no half)", r?.opts?.every(o => o.held === 15 && o.after === 11), r?.opts);
+  check("it shows what is left: 15 → 11 (v0.1.87: 4 less, no half)", r?.opts?.every(o => o.held === 15 && o.after === 11), r?.opts);
   check("the base lists what waits on each", st.base.targets.map(t => `${t.name} ${t.held}`).join() === "Durgan 15,Kaela 15" && /rx-multi/.test(MO.rxCardHtml(st)), st.base.targets);
   // the three places that ask
   const w = HUD.waitingFor(st, game.user.id, true).map(x => ({ ...x, msg: "m" })).find(x => x.opts), h = HV.rxGroupHtml(HV.rxGroups([w])[0]);

@@ -12,7 +12,7 @@ const code = C.flatItems(md("tested-by-code.md")), asked = new Set(C.flatItems(m
 // Open bugs these tests found (foundry/foundry-backlog.md, "FOUND BY THE TEST RESET"): id -> its FAIL lines' start. Take a line out with its fix.
 const KNOWN = {};
 // A test that only a real Foundry can answer (it checks nothing here) stands in the file's second group and must have its recipe in the live runner.
-const LIVE = fs.readdirSync(`${ROOT}../live-tests`).filter(f => /^recipes-[a-f]\.mjs$/.test(f)).map(f => fs.readFileSync(`${ROOT}../live-tests/${f}`, "utf8")).join("\n");
+const LIVE = fs.readdirSync(`${ROOT}../live-tests`).filter(f => /^recipes-[a-i]\.mjs$/.test(f)).map(f => fs.readFileSync(`${ROOT}../live-tests/${f}`, "utf8")).join("\n");
 const run = id => new Promise(ok => {
   if (!fs.existsSync(`${dir}${id}.mjs`)) return ok({ id, why: "no test file" });
   const p = spawn(process.execPath, [`${dir}${id}.mjs`]); let out = "";

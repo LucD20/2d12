@@ -1,0 +1,841 @@
+{
+ "grit-bars": {
+  "runs": "The system's own drawing, windows, damage, chat lines and hooks on the compendium's creatures, headless (_x-b.mjs). The stand-in: Foundry's documents and page. The live parts were run on the bench with _bench-h.mjs.",
+  "steps": [
+   {
+    "n": 1,
+    "claims": [
+     {
+      "text": "On the token: red and blue bars over a green one, a bronze line between",
+      "by": "code",
+      "check": "Modern, on the token: from left to right red, a bronze line, blue, all three over a green one (and Classic)",
+      "mutation": {
+       "file": "module/healthshape.mjs",
+       "find": "modern: { v: \"#b63f36\", r: \"#436fba\" }",
+       "replace": "modern: { v: \"#436fba\", r: \"#b63f36\" }"
+      }
+     },
+     {
+      "text": "Inside its lower edge",
+      "by": "code",
+      "check": "inside the token's lower edge: they end on it (half a pixel of 100) and take under a third of its height",
+      "mutation": {
+       "file": "module/healthbar.mjs",
+       "find": "h * 1.005 -",
+       "replace": "h * 0.92 -"
+      }
+     },
+     {
+      "text": "With no symbols (nor numbers)",
+      "by": "code",
+      "check": "Modern, on the token: no symbol and no number (and Classic)",
+      "mutation": {
+       "file": "module/healthshape.mjs",
+       "find": "t100: { o: 1.4, l: 0, h1: 10, h2: 8.4, gap: -1.4, sep: 3, gut: 0,",
+       "replace": "t100: { o: 1.4, l: 0, h1: 10, h2: 8.4, gap: -1.4, sep: 3, gut: 0, ic: 9, an: 6,"
+      }
+     },
+     {
+      "text": "The same on the real map, in both looks, zoomed in and out",
+      "by": "script",
+      "part": "grit-bars#1",
+      "how": "The picture's pixels, their colors named by channel, from left to right; its box against the token's at zoom 0.5, 1 and 2",
+      "mutation": [
+       {
+        "file": "module/healthshape.mjs",
+        "find": "modern: { v: \"#b63f36\", r: \"#436fba\" }",
+        "replace": "modern: { v: \"#436fba\", r: \"#b63f36\" }"
+       },
+       {
+        "file": "module/healthbar.mjs",
+        "find": "h * 1.005 -",
+        "replace": "h * 0.92 -"
+       }
+      ]
+     },
+     {
+      "text": "Its colors stand out from the empty track",
+      "by": "code",
+      "check": "Classic, on the token: red, blue and both greens on the empty track, 2 or more, Classic's shine counted; the pale line where a bar ends, 3 or more on the empty track (and Modern)",
+      "mutation": [
+       {
+        "file": "module/healthshape.mjs",
+        "find": "classic: { v: \"#b5302a\", r: \"#2f55c8\"",
+        "replace": "classic: { v: \"#b5302a\", r: \"#24429a\""
+       },
+       {
+        "file": "module/healthshape.mjs",
+        "find": ".hs-edge{fill:#fff8ea}",
+        "replace": ".hs-edge{fill:#4a4038}"
+       }
+      ]
+     },
+     {
+      "text": "The same as the screen shows it, at zoom 0.5 and 1, in both looks",
+      "by": "script",
+      "part": "grit-bars#1.3",
+      "how": "The picture's pixels, averaged to the size of a screen pixel. 3 to 1 for the pale line where a bar ends (WCAG 1.4.11); 2 for the colors, a floor of ours",
+      "mutation": [
+       {
+        "file": "module/healthshape.mjs",
+        "find": "classic: { v: \"#b5302a\", r: \"#2f55c8\"",
+        "replace": "classic: { v: \"#b5302a\", r: \"#24429a\""
+       },
+       {
+        "file": "module/healthshape.mjs",
+        "find": ".hs-edge{fill:#fff8ea}",
+        "replace": ".hs-edge{fill:#4a4038}"
+       }
+      ]
+     },
+     {
+      "text": "Easy to read",
+      "by": "look",
+      "question": "Olhe as barras de vida em três lugares: nos tokens, na HUD embaixo e na ficha do orc aberta. Dá para ler todas sem esforço?",
+      "why": "an opinion of the whole; the sizes, the order and the numbers' contrast are measured",
+      "asked": "grit-bars#1 look"
+     },
+     {
+      "text": "In the HUD and on the sheet: numbers and no names",
+      "by": "code",
+      "check": "hud, Modern: the three numbers and no names (and Classic, and the sheet)",
+      "mutation": {
+       "file": "module/healthshape.mjs",
+       "find": "${left[k]}/${full[k]}</text>",
+       "replace": "${k === \"v\" ? \"Vigor \" : \"\"}${left[k]}/${full[k]}</text>"
+      }
+     },
+     {
+      "text": "The heart and the anvil at the left, the brain at the right",
+      "by": "code",
+      "check": "hud, Modern: heart and anvil left, brain right, each level with its bar (and Classic, and the sheet)",
+      "mutation": {
+       "file": "module/healthshape.mjs",
+       "find": "sym(\"r\", W - z.ic / 2,",
+       "replace": "sym(\"r\", z.ic / 2,"
+      }
+     },
+     {
+      "text": "The same on the real screen: each number whole inside its bar and readable, each symbol loaded and beside its bar, in both looks and themes",
+      "by": "script",
+      "part": "grit-bars#1.2",
+      "how": "getBoundingClientRect of the drawing's parts; the ink against each fill, 4.5 or more",
+      "mutation": [
+       {
+        "file": "module/healthshape.mjs",
+        "find": "sym(\"r\", W - z.ic / 2,",
+        "replace": "sym(\"r\", z.ic / 2,"
+       },
+       {
+        "file": "styles/tokens.css",
+        "find": "--hs-v: #b63f36;",
+        "replace": "--hs-v: #f08a80;"
+       }
+      ]
+     },
+     {
+      "text": "The bars change with the look, on the map, in the HUD and on the sheet",
+      "by": "script",
+      "part": "grit-bars#1 and #1.2",
+      "how": "Look switched with the bars on screen; colors and pictures before and after",
+      "mutation": [
+       {
+        "file": "module/healthbar.mjs",
+        "find": "{ classic, scale: SHARP }",
+        "replace": "{ classic: false, scale: SHARP }"
+       },
+       {
+        "file": "module/healthshape.mjs",
+        "find": "const HEALTH_ART = {\n  classic: { v: `${ICONS}health/vigor-classic.svg`, r: `${ICONS}health/resolve-classic.svg`, g: `${ICONS}health/grit-classic.svg` },",
+        "replace": "const HEALTH_ART = {\n  classic: { v: `${ICONS}health/vigor-dark.svg`, r: `${ICONS}health/resolve-dark.svg`, g: `${ICONS}health/grit-dark.svg` },"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "claims": [
+     {
+      "text": "Typing -10 in the red box deals 10 Vigor damage",
+      "by": "code",
+      "check": "-10 in the red box: 10 Vigor damage, Grit and Resolve as they were",
+      "mutation": {
+       "file": "module/healthboxes.mjs",
+       "find": "next[k] += hurt;",
+       "replace": "next[k] += hurt + 1;"
+      }
+     },
+     {
+      "text": "The red part shrinks from right to left",
+      "by": "code",
+      "check": "the red part ends more to the left, and still begins where it did",
+      "mutation": {
+       "file": "module/healthboxes.mjs",
+       "find": "next[k] += hurt;",
+       "replace": "next[k] += hurt + 1;"
+      }
+     },
+     {
+      "text": "With a pale trail",
+      "by": "code",
+      "check": "the pale trail stands from the red part's new end to its old one, then shrinks onto the new one until it is gone",
+      "mutation": [
+       {
+        "file": "module/healthshape.mjs",
+        "find": "return 1 - e; };",
+        "replace": "return u < 1 ? 1 : 0; };"
+       },
+       {
+        "file": "module/healthshape.mjs",
+        "find": "if (was > w + 0.05) s +=",
+        "replace": "if (false) s +="
+       }
+      ]
+     },
+     {
+      "text": "The trail plays on the token, in the HUD and in the Turn order",
+      "by": "script",
+      "part": "grit-bars#2",
+      "how": "The pale rectangle's place and width at each frame for 3 s",
+      "mutation": [
+       {
+        "file": "module/healthshape.mjs",
+        "find": "return 1 - e; };",
+        "replace": "return u < 1 ? 1 : 0; };"
+       },
+       {
+        "file": "module/healthshape.mjs",
+        "find": "if (was > w + 0.05) s +=",
+        "replace": "if (false) s +="
+       }
+      ]
+     },
+     {
+      "text": "The Turn order and the HUD follow",
+      "by": "script",
+      "part": "grit-bars#2",
+      "how": "Their numbers and bars after the damage",
+      "mutation": [
+       {
+        "file": "module/tracker.mjs",
+        "find": "{ ...healthOfSys(s), key",
+        "replace": "{ ...healthOfSys(s), v: s.bdt, key"
+       },
+       {
+        "file": "module/hud.mjs",
+        "find": "{ shape: healthOfSys(s), key: actor.uuid }",
+        "replace": "{ shape: { ...healthOfSys(s), v: s.bdt }, key: actor.uuid }"
+       }
+      ]
+     },
+     {
+      "text": "Nothing jumps",
+      "by": "script",
+      "part": "grit-bars#2",
+      "how": "The boxes of the HUD's bars, of the row, of its bars and of the token's bars at each frame for 3 s; the token's painted part before and after",
+      "mutation": {
+       "file": "module/healthbar.mjs",
+       "find": "bar.position.set(0, number === 0 ? barTop(token.h, at) : 0);",
+       "replace": "bar.position.set(0, (number === 0 ? barTop(token.h, at) : 0) - (h.v === 11 ? 4 : 0));"
+      },
+      "note": "Seen red for the token's bars. The HUD's and the row's boxes never went red: they need real sizes, which the bench hasn't got"
+     }
+    ]
+   },
+   {
+    "n": 3,
+    "claims": [
+     {
+      "text": "On the token the red side is empty, with a bronze line before the blue",
+      "by": "code",
+      "check": "on the token the red side is empty, the bronze line stands before the blue, and nothing is cracked",
+      "mutation": {
+       "file": "module/healthshape.mjs",
+       "find": "if (!map) for (const k of [\"v\", \"r\"]) if (out[k])",
+       "replace": "if (map) for (const k of [\"v\", \"r\"]) if (out[k])"
+      }
+     },
+     {
+      "text": "In the HUD the bar cracks and the heart breaks",
+      "by": "code",
+      "check": "in the HUD the red bar is cracked, the blue isn't, and only the heart is in two halves",
+      "mutation": [
+       {
+        "file": "module/healthshape.mjs",
+        "find": "if (!map) for (const k of [\"v\", \"r\"]) if (out[k])",
+        "replace": "if (map) for (const k of [\"v\", \"r\"]) if (out[k])"
+       },
+       {
+        "file": "module/healthshape.mjs",
+        "find": "out.v || h.bv)",
+        "replace": "false)"
+       }
+      ]
+     },
+     {
+      "text": "Grit turns brighter",
+      "by": "code",
+      "check": "Grit is brighter: on the token its whole bar, in the HUD its two edges; it wasn't before",
+      "mutation": {
+       "file": "module/healthshape.mjs",
+       "find": ".f-g.up{fill:#7fe07a}",
+       "replace": ".f-g.up{fill:#2b8143}"
+      }
+     },
+     {
+      "text": "Grit starts to go down",
+      "by": "code",
+      "check": "15 more: Vigor 0, 4 of it off Grit; Grit's part is shorter than before",
+      "mutation": {
+       "file": "module/healthboxes.mjs",
+       "find": "next[k] += hurt;",
+       "replace": "next[k] += hurt + 1;"
+      }
+     },
+     {
+      "text": "The ribbon says Bloodied",
+      "by": "code",
+      "check": "the ribbon says Bloodied",
+      "mutation": {
+       "file": "module/healthbar.mjs",
+       "find": "label: \"Bloodied\" }",
+       "replace": "label: \"Hurt\" }"
+      }
+     },
+     {
+      "text": "All of it on the real token and HUD: the crack clear of the number, the ribbon over the bars and inside the token",
+      "by": "script",
+      "part": "grit-bars#3",
+      "how": "The picture's pixels, the ribbon's box, the HUD's parts",
+      "mutation": [
+       {
+        "file": "module/healthshape.mjs",
+        "find": "if (!map) for (const k of [\"v\", \"r\"]) if (out[k])",
+        "replace": "if (map) for (const k of [\"v\", \"r\"]) if (out[k])"
+       },
+       {
+        "file": "module/healthshape.mjs",
+        "find": "out.v || h.bv)",
+        "replace": "false)"
+       },
+       {
+        "file": "module/healthshape.mjs",
+        "find": ".f-g.up{fill:#7fe07a}",
+        "replace": ".f-g.up{fill:#2b8143}"
+       },
+       {
+        "file": "styles/tokens.css",
+        "find": "--hs-g-up: #7fe07a;",
+        "replace": "--hs-g-up: #2b8143;"
+       },
+       {
+        "file": "module/healthbar.mjs",
+        "find": "label: \"Bloodied\" }",
+        "replace": "label: \"Hurt\" }"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "n": 4,
+    "claims": [
+     {
+      "text": "Shift + right-click on the red box: Nonlethal damage",
+      "by": "code",
+      "check": "Shift + right-click on the red box: 1 Nonlethal damage each",
+      "mutation": {
+       "file": "module/actor-sheets.mjs",
+       "find": "boxTyped(`${sign < 0 ? \"+\" : \"-\"}",
+       "replace": "boxTyped(`${sign < 0 ? \"-\" : \"+\"}"
+      }
+     },
+     {
+      "text": "Violet stripes grow over Grit's line from the right, on the token too",
+      "by": "code",
+      "check": "violet stripes lie over Grit's line from its right end and grow to the left, on the token too",
+      "mutation": {
+       "file": "module/healthshape.mjs",
+       "find": "const g = l.g, end = g.x + g.w, all",
+       "replace": "const g = l.g, end = g.x + g.w * 0.8, all"
+      }
+     },
+     {
+      "text": "You still see how much Grit is left",
+      "by": "code",
+      "check": "where the stripes lie over what is left of Grit, its color shows between them, its end keeps a line, and the sheet keeps the number",
+      "mutation": {
+       "file": "module/healthshape.mjs",
+       "find": "[[0, 0.7, \"hs-nlu\"]] : [[0, 0.54, \"hs-nl\"], [0.54, 0.2, \"hs-nlg\"]]",
+       "replace": "[[0, 1, \"hs-nlu\"]] : [[0, 0.54, \"hs-nl\"], [0.54, 0.46, \"hs-nlg\"]]"
+      }
+     },
+     {
+      "text": "The same on the real sheet and token",
+      "by": "script",
+      "part": "grit-bars#4",
+      "how": "Real clicks on the sheet; the violet's place on the token after each",
+      "mutation": [
+       {
+        "file": "module/healthshape.mjs",
+        "find": "const g = l.g, end = g.x + g.w, all",
+        "replace": "const g = l.g, end = g.x + g.w * 0.8, all"
+       },
+       {
+        "file": "module/healthshape.mjs",
+        "find": "[[0, 0.7, \"hs-nlu\"]] : [[0, 0.54, \"hs-nl\"], [0.54, 0.2, \"hs-nlg\"]]",
+        "replace": "[[0, 1, \"hs-nlu\"]] : [[0, 0.54, \"hs-nl\"], [0.54, 0.46, \"hs-nlg\"]]"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "n": 5,
+    "claims": [
+     {
+      "text": "Selected, his discs are over the orange frame and the bars",
+      "by": "script",
+      "part": "grit-bars#5",
+      "how": "The discs' place in canvas.interface against the layer of Token#border and Token#bars (which disc goes over: t808)",
+      "mutation": {
+       "file": "module/mapmark.mjs",
+       "find": "DISCS: 8050,",
+       "replace": "DISCS: 10,"
+      }
+     },
+     {
+      "text": "Beside the orc, no disc covers the orc's picture, whichever was put on the map first and whichever is higher up",
+      "by": "code",
+      "check": "grit-disc-order.mjs: Durgan put on the map before the orc, after it, both with the same sort, Durgan 5 squares up, the orc 5 squares up: none covers the orc's picture, and they are still over the map's tiles and drawings",
+      "mutation": [
+       {
+        "file": "module/tokenhalo.mjs",
+        "find": "- UNDER;",
+        "replace": ";"
+       },
+       {
+        "file": "module/tokenhalo.mjs",
+        "find": "haloUnder(x, y, r, elevation, others); if",
+        "replace": "elevation; if"
+       },
+       {
+        "file": "module/tokenhalo.mjs",
+        "find": "- UNDER;",
+        "replace": "- 150;"
+       }
+      ],
+      "found": "bugs-H.md, 1 (fixed)"
+     },
+     {
+      "text": "The same on the real map, both tokens with the same sort, as Foundry makes them",
+      "by": "script",
+      "part": "grit-bars#5.beside",
+      "how": "The discs' place in canvas.primary against the orc's picture; a hovered Durgan is BROKE",
+      "mutation": {
+       "file": "module/tokenhalo.mjs",
+       "find": "- UNDER;",
+       "replace": ";"
+      }
+     },
+     {
+      "text": "The same with Durgan over the orc in Foundry's order",
+      "by": "script",
+      "part": "grit-bars#5.last",
+      "how": "As above",
+      "mutation": {
+       "file": "module/tokenhalo.mjs",
+       "find": "- UNDER;",
+       "replace": ";"
+      }
+     },
+     {
+      "text": "The same with Durgan 5 squares up",
+      "by": "script",
+      "part": "grit-bars#5.up",
+      "how": "As above",
+      "mutation": [
+       {
+        "file": "module/tokenhalo.mjs",
+        "find": "- UNDER;",
+        "replace": ";"
+       },
+       {
+        "file": "module/tokenhalo.mjs",
+        "find": "haloUnder(x, y, r, elevation, others); if",
+        "replace": "elevation; if"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "n": 6,
+    "claims": [
+     {
+      "text": "The same bars in the new window",
+      "by": "script",
+      "part": "grit-bars#6",
+      "how": "ApplicationV2#detachWindow; the drawing's numbers, colors and width in the other document; each symbol's picture asked for by that window",
+      "mutation": [
+       {
+        "file": "module/healthshape.mjs",
+        "find": "${left[k]}/${full[k]}</text>",
+        "replace": "${k === \"v\" ? \"Vigor \" : \"\"}${left[k]}/${full[k]}</text>"
+       },
+       {
+        "file": "module/healthshape.mjs",
+        "find": "dark: `${ICONS}health/${n}-dark.svg`",
+        "replace": "dark: `${ICONS}health/${n}-darkk.svg`"
+       }
+      ]
+     },
+     {
+      "text": "A click heals 1, a right-click deals 1",
+      "by": "code",
+      "check": "Durgan's sheet: a click on the red bar heals 1, a right-click deals 1",
+      "mutation": {
+       "file": "module/actor-sheets.mjs",
+       "find": "boxTyped(`${sign < 0 ? \"+\" : \"-\"}",
+       "replace": "boxTyped(`${sign < 0 ? \"-\" : \"+\"}"
+      }
+     },
+     {
+      "text": "Nothing happens on a right-click on Grit",
+      "by": "code",
+      "check": "a right-click on Grit does nothing",
+      "mutation": {
+       "file": "module/healthboxes.mjs",
+       "find": "if (!hurt || pool === \"grit\") return null;",
+       "replace": "if (!hurt) return null; if (pool === \"grit\") pool = \"body\";"
+      }
+     },
+     {
+      "text": "The clicks in the new window",
+      "by": "script",
+      "part": "grit-bars#6",
+      "how": "Events on the bars there; the sheet is still in that same window after them",
+      "mutation": [
+       {
+        "file": "module/actor-sheets.mjs",
+        "find": "boxTyped(`${sign < 0 ? \"+\" : \"-\"}",
+        "replace": "boxTyped(`${sign < 0 ? \"-\" : \"+\"}"
+       },
+       {
+        "file": "module/healthboxes.mjs",
+        "find": "if (!hurt || pool === \"grit\") return null;",
+        "replace": "if (!hurt) return null; if (pool === \"grit\") pool = \"body\";"
+       },
+       {
+        "file": "module/actor-sheets.mjs",
+        "find": "const s = this.actor.system, next = boxTyped(`${sign",
+        "replace": "setTimeout(() => this.attachWindow?.({}), 900); const s = this.actor.system, next = boxTyped(`${sign"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "breaking-point": {
+  "runs": "The system's own drawing, windows, damage, chat lines and hooks on the compendium's creatures, headless (_x-b.mjs). The stand-in: Foundry's documents and page. The live parts were run on the bench with _bench-h.mjs.",
+  "steps": [
+   {
+    "n": 1,
+    "claims": [
+     {
+      "text": "One line says this is a Breaking Point and offers Prone",
+      "by": "code",
+      "check": "one line says it is a Breaking Point and offers Prone alone",
+      "mutation": [
+       {
+        "file": "module/breaking.mjs",
+        "find": "a Breaking Point. Once",
+        "replace": "a low point. Once"
+       },
+       {
+        "file": "module/breaking.mjs",
+        "find": "[\"prone\", 0]",
+        "replace": "[\"dazed\", 1]"
+       }
+      ]
+     },
+     {
+      "text": "Clicked twice, he is Prone, once",
+      "by": "code",
+      "check": "clicked twice at once, then again: Prone, once, given a single time",
+      "mutation": {
+       "file": "module/byhand.mjs",
+       "find": "if (!j || j.done || running.has(id)) return false;",
+       "replace": "if (!j) return false;"
+      }
+     },
+     {
+      "text": "The heart on his sheet breaks",
+      "by": "code",
+      "check": "the heart on his sheet is broken, the others whole",
+      "mutation": {
+       "file": "module/healthshape.mjs",
+       "find": "out.v || h.bv)",
+       "replace": "false)"
+      }
+     },
+     {
+      "text": "The same in the real chat and on the real sheet; the offer is readable",
+      "by": "script",
+      "part": "breaking-point#1",
+      "how": "The attack's card applied, the chip clicked twice, the symbols read on the open sheet",
+      "mutation": [
+       {
+        "file": "module/breaking.mjs",
+        "find": "[\"prone\", 0]",
+        "replace": "[\"dazed\", 1]"
+       },
+       {
+        "file": "module/byhand.mjs",
+        "find": "if (!j || j.done || running.has(id)) return false;",
+        "replace": "if (!j) return false;"
+       },
+       {
+        "file": "module/healthshape.mjs",
+        "find": "out.v || h.bv)",
+        "replace": "false)"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "claims": [
+     {
+      "text": "No second line in this fight",
+      "by": "code",
+      "check": "Vigor at 0 again: Bloodied, and no second line",
+      "mutation": {
+       "file": "module/breaking.mjs",
+       "find": "&& firstTimeThisEncounter(flag, cid, k)",
+       "replace": ""
+      }
+     },
+     {
+      "text": "The heart stayed broken while his Vigor was full",
+      "by": "code",
+      "check": "healed to full: the heart is still broken",
+      "mutation": {
+       "file": "module/healthboxes.mjs",
+       "find": "({ v: !!cid &&",
+       "replace": "({ v: false && !!cid &&"
+      }
+     },
+     {
+      "text": "The same on the real screen",
+      "by": "script",
+      "part": "breaking-point#2",
+      "how": "As step 1",
+      "mutation": [
+       {
+        "file": "module/breaking.mjs",
+        "find": "&& firstTimeThisEncounter(flag, cid, k)",
+        "replace": ""
+       },
+       {
+        "file": "module/healthboxes.mjs",
+        "find": "({ v: !!cid &&",
+        "replace": "({ v: false && !!cid &&"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "n": 3,
+    "claims": [
+     {
+      "text": "The heart is whole again",
+      "by": "code",
+      "check": "the encounter over: the heart is whole again; an open sheet is drawn again as the encounter ends",
+      "mutation": [
+       {
+        "file": "module/healthshape.mjs",
+        "find": "globalThis.game?.combat?.id); return { v: nn(s?.vigorLeft)",
+        "replace": "s?.parent?.flags?.twod12?.breakingPoint?.combat); return { v: nn(s?.vigorLeft)"
+       },
+       {
+        "file": "module/actor-sheets.mjs",
+        "find": "combat => combat.combatants.forEach(redraw));\n}",
+        "replace": "combat => null);\n}"
+       }
+      ]
+     },
+     {
+      "text": "On the real sheet, left open, once Foundry's own combat is gone",
+      "by": "script",
+      "part": "breaking-point#3",
+      "how": "Prone, Surge and its log taken off first, so that only the encounter's end can draw the sheet again; the encounter deleted, the symbols read",
+      "mutation": [
+       {
+        "file": "module/healthshape.mjs",
+        "find": "globalThis.game?.combat?.id); return { v: nn(s?.vigorLeft)",
+        "replace": "s?.parent?.flags?.twod12?.breakingPoint?.combat); return { v: nn(s?.vigorLeft)"
+       },
+       {
+        "file": "module/actor-sheets.mjs",
+        "find": "combat => combat.combatants.forEach(redraw));\n}",
+        "replace": "combat => null);\n}"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "grit-heal": {
+  "runs": "The system's own drawing, windows, damage, chat lines and hooks on the compendium's creatures, headless (_x-b.mjs). The stand-in: Foundry's documents and page. The live parts were run on the bench with _bench-h.mjs.",
+  "steps": [
+   {
+    "n": 1,
+    "claims": [
+     {
+      "text": "Her Rally Points are green coins with a plus, a spent one is an empty place",
+      "by": "code",
+      "check": "Modern, dark: a coin left is green with a plus; a spent one is an empty place (each look and theme; also t809)",
+      "mutation": {
+       "file": "styles/tokens.css",
+       "find": "--art-coin-go: url(\"../icons/modern/dark/coin-go.svg\")",
+       "replace": "--art-coin-go: url(\"../icons/modern/dark/coin-on.svg\")"
+      }
+     },
+     {
+      "text": "The real sheet shows those pictures, a coin for each point left",
+      "by": "script",
+      "part": "grit-heal#1",
+      "how": "The computed background of each place, in both looks and themes",
+      "mutation": [
+       {
+        "file": "styles/actor-sheets.css",
+        "find": ".ps2-rpips i.on { background-image: var(--art-coin); }",
+        "replace": ".ps2-rpips i.on { }"
+       },
+       {
+        "file": "module/pcsheet.mjs",
+        "find": "(_, k) => k < s.rallyLeft) }",
+        "replace": "(_, k) => k >= s.rallyUsed) }"
+       }
+      ]
+     },
+     {
+      "text": "The line doesn't break in two",
+      "by": "script",
+      "part": "grit-heal#1",
+      "how": "Each coin and the number whole in the span that cuts what is past it (18 px, overflow hidden); the coins level, the Wounds at their right",
+      "mutation": [
+       {
+        "file": "styles/tokens.css",
+        "find": "--look-rally: 14px",
+        "replace": "--look-rally: 22px"
+       },
+       {
+        "file": "styles/actor-sheets.css",
+        "find": "line-height: 18px; overflow: hidden;",
+        "replace": "line-height: 18px;"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "claims": [
+     {
+      "text": "\"With Durgan Bloodied and missing Grit\" the window shows Resolve and \"Change the split\"",
+      "by": "stale",
+      "now": "Incomplete from the start: he must miss Resolve too. With his Resolve whole there is no bar for it and nothing to split",
+      "evidence": "module/healwin.mjs healWinHtml, `sides`; the same in v0.1.58 (commit a299595d)"
+     },
+     {
+      "text": "The window shows Grit filling first, then Vigor and Resolve",
+      "by": "code",
+      "check": "the window: Grit first and filled whole, then Vigor, then Resolve",
+      "mutation": {
+       "file": "module/healwin.mjs",
+       "find": "${bar(\"g\", \"Grit\", o.box.g, now.g, h.grit)}${bar(\"v\", \"Vigor\", o.box.v, now.v, h.vigor)}",
+       "replace": "${bar(\"v\", \"Vigor\", o.box.v, now.v, h.vigor)}${bar(\"g\", \"Grit\", o.box.g, now.g, h.grit)}"
+      }
+     },
+     {
+      "text": "With \"Change the split\"",
+      "by": "code",
+      "check": "Change the split is there; a step takes 1 from Resolve and gives it to Vigor; Grit stays full",
+      "mutation": {
+       "file": "module/healwin.mjs",
+       "find": "data-hw=\"split\">Change the split",
+       "replace": "data-hw=\"split\">Other"
+      }
+     },
+     {
+      "text": "The chat says how much went to each",
+      "by": "code",
+      "check": "the chat says how much went to each",
+      "mutation": {
+       "file": "module/healwin.mjs",
+       "find": "pools.length > 1 ? `<span class=\"hl-l\">${what}</span>`",
+       "replace": "pools.length > 1 ? \"\""
+      }
+     },
+     {
+      "text": "The coin about to be spent has a bronze edge",
+      "by": "code",
+      "check": "Modern, dark: one about to be spent has a bronze edge, the plus alone and no green coin; the coins: the last one is about to be spent",
+      "mutation": [
+       {
+        "file": "styles/tokens.css",
+        "find": "--art-coin-go: url(\"../icons/modern/dark/coin-go.svg\")",
+        "replace": "--art-coin-go: url(\"../icons/modern/dark/coin-on.svg\")"
+       },
+       {
+        "file": "module/healwin.mjs",
+        "find": "k < leftAfter + st.n ? \"go\" : \"\"",
+        "replace": "k < leftAfter + st.n ? \"\" : \"\""
+       }
+      ]
+     },
+     {
+      "text": "The same in the real window and chat; readable, no text cut, in both looks",
+      "by": "script",
+      "part": "grit-heal#2",
+      "how": "Steel Yourself used from the HUD and the Rally button on its card, as he does it; the bars' order and color, the coin's picture, the contrast",
+      "mutation": [
+       {
+        "file": "module/healwin.mjs",
+        "find": "${bar(\"g\", \"Grit\", o.box.g, now.g, h.grit)}${bar(\"v\", \"Vigor\", o.box.v, now.v, h.vigor)}",
+        "replace": "${bar(\"v\", \"Vigor\", o.box.v, now.v, h.vigor)}${bar(\"g\", \"Grit\", o.box.g, now.g, h.grit)}"
+       },
+       {
+        "file": "module/healwin.mjs",
+        "find": "data-hw=\"split\">Change the split",
+        "replace": "data-hw=\"split\">Other"
+       },
+       {
+        "file": "module/healwin.mjs",
+        "find": "k < leftAfter + st.n ? \"go\" : \"\"",
+        "replace": "k < leftAfter + st.n ? \"\" : \"\""
+       },
+       {
+        "file": "styles/items-dialogs.css",
+        "find": ".hw2-bar.g .tr .l { background: var(--hs-g); }",
+        "replace": ".hw2-bar.g .tr .l { background: #777777; }"
+       },
+       {
+        "file": "module/healwin.mjs",
+        "find": "pools.length > 1 ? `<span class=\"hl-l\">${what}</span>`",
+        "replace": "pools.length > 1 ? \"\""
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

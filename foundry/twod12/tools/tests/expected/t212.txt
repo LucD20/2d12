@@ -29,6 +29,8 @@ to Down (pool 35): 21 0 0
 Vigor dominant, no Nonlethal: Dying (dying, Body Check) | Resolve dominant: Shattered (shattered, Mind Check) | a tie: Dying or Shattered
 Nonlethal at the full Grit or more: Desperate or Unconscious | some Nonlethal: Desperate or Unconscious
 the condition decides once taken: Shattered: Shattered (shattered, Mind Check) | Desperate: Desperate
+an NPC, more Lethal, whichever ran out first: Dead [Dead (more Lethal damage)] / Dead | more Nonlethal: Unconscious | equal: Dead or Unconscious | equal, the GM chose: Unconscious / Dead
+an NPC, set by hand (v0.1.52): Dead / Dying / Unconscious | not Down: false
 collapsed note: Collapsed (Unconscious). End of turn: a Body Check.
 Dominant: Vigor Resolve Tie
 bars: {"lethal":39.1,"nonlethal":0} {"lethal":0,"nonlethal":41.7} {"lethal":87,"nonlethal":13} {"lethal":100,"nonlethal":0}

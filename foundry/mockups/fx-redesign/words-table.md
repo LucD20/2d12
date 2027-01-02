@@ -172,7 +172,7 @@ Columns: **today's sentence** (`sentence`, what the editor and the roll dialog's
 | Sermon of Ash r1 | Aura 2: Allies inside, and this creature, gain Sermon of Ash (Boon on Saves). | Aura 2: Allies inside, and this creature, gain Sermon of Ash (Boon on Saves). Lasts until removed. | none (it works or does nothing, silently) | as today (v0.0.836: the Ash Cult, added after the freeze) | as today |
 | Sermon of Ash (Boon on Saves) r1 | Their Saves: 1 Boon. | Their Saves: 1 Boon. Lasts until removed. | n/a chip: only their Saves | as today (v0.0.836: the Ash Cult, added after the freeze) | as today |
 | Ash Catches r1 | At the end of each of its turns: takes 1d4 [V] Fire damage. | At the end of each of its turns: takes 1d4 [V] Fire damage. Lasts until a Save ends it. | none (it works or does nothing, silently) | **proposal:** At the end of each of their turns: they take 1d4 [V] Fire damage. | as today |
-| Root Anchor (Guard) r1 | They gain Guard 5. | They gain Guard 5. | none (it works or does nothing, silently) | as today (v0.1.31: a new Action's Effect, added after the freeze; v0.1.86: 5, it was 3) | as today |
+| Root Anchor (Guard) r1 | They gain Guard 5. | They gain Guard 5. | none (it works or does nothing, silently) | as today (v0.1.31: a new Action's Effect, added after the freeze; v0.1.87: 5, it was 3) | as today |
 | Root Anchor r1 | +2 bonus to Steadiness, while they're on solid ground. | +2 bonus to Steadiness, while they're on solid ground. | none (it works or does nothing, silently) | as today (v0.1.31: a new Action's Effect, added after the freeze) | as today |
 | Root Anchor r2 | Their Body Saves: 1 Boon, while they're on solid ground. | Their Saves or Body rolls: 1 Boon, while they're on solid ground. | none (it works or does nothing, silently) | as today (v0.1.31: a new Action's Effect, added after the freeze) | as today |
 | Root Anchor r3 | At the start of each of their turns, while they're on solid ground: they gain Root Anchor (Guard). | At the start of each of their turns, while they're on solid ground: they gain Root Anchor (Guard). | none (it works or does nothing, silently) | as today (v0.1.31: a new Action's Effect, added after the freeze) | as today |
@@ -221,8 +221,8 @@ Columns: **today's sentence** (`sentence`, what the editor and the roll dialog's
 | Borrowed Pace r2 | When the origin gains Prone or Hindered, given on a Tier 1: they gain the same, for as long. | When the origin gains Prone or Hindered, given on a Tier 1: they gain the same, for as long. | none (it works or does nothing, silently) | as today (v0.1.31: a new Action's Effect, added after the freeze) | as today |
 | Thrown Off (Banes) r1 | Their Rolls, except Saves, Checks and [Save] Actions: 1 Bane (Pressure) times its value. | Their Rolls, except Saves, Checks and [Save] Actions: 1 Bane (Pressure) times its value. | none (it works or does nothing, silently) | as today (v0.1.31: a new Action's Effect, added after the freeze) | as today |
 | Thrown Off (Banes) r2 | Saves against their Actions: 1 Boon (times its value). | Saves against their Actions: 1 Boon (times its value). | none (it works or does nothing, silently) | as today (v0.1.31: a new Action's Effect, added after the freeze) | as today |
-| Thrown Off (Doomed) r1 | Their Rolls, except Saves, Checks and [Save] Actions, are Doomed. | Their Rolls, except Saves, Checks and [Save] Actions, are Doomed. | none (it works or does nothing, silently) | as today (v0.1.86: a new Action's Effect, added after the freeze) | as today |
-| Thrown Off (Doomed) r2 | Saves against their Actions: Favored. | Saves against their Actions: Favored. | none (it works or does nothing, silently) | as today (v0.1.86: a new Action's Effect, added after the freeze) | as today |
+| Thrown Off (Doomed) r1 | Their Rolls, except Saves, Checks and [Save] Actions, are Doomed. | Their Rolls, except Saves, Checks and [Save] Actions, are Doomed. | none (it works or does nothing, silently) | as today (v0.1.87: a new Action's Effect, added after the freeze) | as today |
+| Thrown Off (Doomed) r2 | Saves against their Actions: Favored. | Saves against their Actions: Favored. | none (it works or does nothing, silently) | as today (v0.1.87: a new Action's Effect, added after the freeze) | as today |
 
 ## 2. Endings (44 parts on 32 hosts)
 
@@ -334,9 +334,9 @@ Today's sentence is the part alone (`endsSentence`); today's hover is its Ends r
 | Crooked Step (Stumble) · action | Lasts until they have used a [Move] Action or Evade (it lasts through that Action). | until they have used a [Move] Action or Evade (it lasts through that Action) | as today (v0.1.31: a new Action's Effect, added after the freeze) |
 | Frays of Sleep (No Evade) · time | Lasts 2 rounds. | 2 rounds | as today (v0.1.31: a new Action's Effect, added after the freeze) |
 | Thrown Off (Banes) · answeredActionOver | Lasts until the Action it answered is over. | until the Action it answered is over | as today (v0.1.31: a new Action's Effect, added after the freeze) |
-| Thrown Off (Doomed) · answeredActionOver | Lasts until the Action it answered is over. | until the Action it answered is over | as today (v0.1.86: a new Action's Effect, added after the freeze) |
+| Thrown Off (Doomed) · answeredActionOver | Lasts until the Action it answered is over. | until the Action it answered is over | as today (v0.1.87: a new Action's Effect, added after the freeze) |
 | Thrown Off (Banes) · time | Lasts until the end of their turn. | until the end of their turn | as today (v0.1.31: a new Action's Effect, added after the freeze) |
-| Thrown Off (Doomed) · time | Lasts until the end of their turn. | until the end of their turn | as today (v0.1.86: a new Action's Effect, added after the freeze) |
+| Thrown Off (Doomed) · time | Lasts until the end of their turn. | until the end of their turn | as today (v0.1.87: a new Action's Effect, added after the freeze) |
 | Camp Alarm · time | Lasts until Nari completes a Sleep. | until Nari completes a Sleep | as today (v0.1.59: a new Action's Effect, added after the freeze) |
 | Ember Hearth · time | Lasts until Nari completes a Sleep. | until Nari completes a Sleep | as today (v0.1.59: a new Action's Effect, added after the freeze) |
 | Tide's Breath · time | Lasts 1 hour. | 1 hour | as today (v0.1.59: a new Action's Effect, added after the freeze) |
@@ -351,7 +351,7 @@ Today's sentence is the part alone (`endsSentence`); today's hover is its Ends r
 | Resin & Slick · time | Lasts 1 hour. | 1 hour | as today (v0.1.59: a new Action's Effect, added after the freeze) |
 | Mind-Slate · time | Lasts until Nari completes a Sleep. | until Nari completes a Sleep | as today (v0.1.59: a new Action's Effect, added after the freeze) |
 | Thrown Off (Banes) · action | Lasts until they use an Action. | until they use an Action | as today (v0.1.31: a new Action's Effect, added after the freeze) |
-| Thrown Off (Doomed) · action | Lasts until they use an Action. | until they use an Action | as today (v0.1.86: a new Action's Effect, added after the freeze) |
+| Thrown Off (Doomed) · action | Lasts until they use an Action. | until they use an Action | as today (v0.1.87: a new Action's Effect, added after the freeze) |
 
 ## 3. Zone rows (11 on 8 Zones)
 

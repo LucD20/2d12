@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t813.mjs)
-// v0.1.86: a card written twice says the same twice. The cards of tools/party1-playtest.mjs build the compendium; the book prints book/cards/stage0/.
+// v0.1.87: a card written twice says the same twice. The cards of tools/party1-playtest.mjs build the compendium; the book prints book/cards/stage0/.
 // Vicious Swing got its new numbers in the book and kept the old ones in Foundry, and no test was red. Compared: each Tier, Critical and Attack line.
 import fs from "node:fs";
 const ROOT = new URL("../../", import.meta.url), BOOK = new URL("../../book/cards/stage0/", ROOT);

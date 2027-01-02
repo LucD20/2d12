@@ -207,8 +207,7 @@ export async function pcModel(sheet, ctx) {
   const hands = { tiles: handTiles(weapons, inCombat) };
 
   // ---- health
-  const down = downState(s, statuses), tags = healthTags(s);
-  if (down.down && npc) Object.assign(down, { kind: "", check: "", state: s.lethal > s.nonlethal ? "Dead" : s.nonlethal > s.lethal ? "Unconscious" : "Dead or Unconscious", note: s.zeroState || "" });
+  const down = downState(s, statuses, npc), tags = healthTags(s);
   if (down.down) {
     const kind = down.kind, choice = a.getFlag(F, "downChoice");
     down.title = down.state.toUpperCase();

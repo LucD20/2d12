@@ -13,6 +13,7 @@ const MO = await K.mod("moment"), A = await K.mod("actions");
 const aveline = K.actor("Aveline (level 1)"), orc = K.actor("Orc Warrior"), ally = K.actor("Durgan (level 1)"); K.place(aveline, 7, 5); K.place(orc, 5, 5); K.place(ally, 6, 5);
 const notes = [], param = () => ({ value: 0, setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {} }), link = x => x;
 globalThis.AudioContext = class { currentTime = 0; state = "running"; destination = {}; createGain() { return { gain: param(), connect: link }; } createOscillator() { const w = { frequency: param(), connect: link, start: at => notes.push({ hz: Math.round(w.frequency.value), at }), stop() {} }; return w; } };
+await game.settings.set("core", "globalInterfaceVolume", 0.5);   // Foundry's own default: the chime follows it, 0 included
 (await K.mod("impactfx")).registerImpactFx(); (await K.mod("rxoverlay")).registerOverlaySetting();
 await K.startFight([aveline, orc, ally]); MO.registerMomentHooks(); await K.openHud(aveline);
 for (const h of ["createChatMessage", "updateChatMessage"]) Hooks.on(h, m => MO.rxRender(m, pageOf(m.content)));   // Foundry draws the message: twod12.mjs hands it to rxRender
