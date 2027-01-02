@@ -172,5 +172,5 @@ html.look-classic, html.look-classic .theme-dark, html.look-classic .theme-light
 html.look-classic { --clr-core-side-sh: inset -1px 0 0 var(--cl-edge), inset -2px 0 0 var(--cl-brz-hi), inset -3px 0 0 var(--cl-brz), inset -4px 0 0 var(--cl-edge), inset -10px 0 8px -4px rgba(0,0,0,.35);
   --clr-core-seam: -1px 0 0 var(--cl-brz-lo), -2px 0 0 var(--cl-brz), -3px 0 0 var(--cl-brz-hi), -4px 0 0 var(--cl-edge), -8px 0 8px -2px rgba(0,0,0,.45);
   --clr-core-lit: inset 1px 1px 0 var(--cl-rim-hi), inset -1px -1px 0 var(--cl-rim-lo), 0 0 0 1px var(--cl-edge), 0 0 0 2px var(--cl-brz-hi), 0 2px 5px 2px rgba(0,0,0,.45); }
-html.look-classic, html.look-classic .theme-dark { --clr-core-sunk: #140e0a; --clr-core-side: var(--clr-leather); }
-html.look-classic .theme-light { --clr-core-sunk: #e0d2ae; --clr-core-side: var(--clr-strap-win); }
+html.look-classic, html.look-classic .theme-dark { --clr-core-sunk: #140e0a; }
+html.look-classic .theme-light { --clr-core-sunk: #e0d2ae; }
