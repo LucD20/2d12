@@ -20,12 +20,12 @@ For us only: none of this goes in the book. The Ruler does the counting; this sa
    **So 1 AP, or 1R, is worth** between 0 (a turn of three Strikes with an AP to spare) and a Doomed Basic Attack (4.6 to 7). A Reaction worth about 5 to 7 when it comes is a fair place to start (Claude's reading); Lucas wants it "worth much closer to a normal AP".
 9. **An Area or several targets** counts as two creatures.
 10. **A Version:** each AP past the first adds at most half the cheapest Version's worth in numbers; the rest buys something different.
-11. **Health kept on a PC** is shown beside damage dealt, and is worth more than it: not 1 for 1 (Lucas). Proposed: 2 for 1, counting only the points really used (`balance/prevention.md`). Damage moved to another PC is 0; an enemy's healing or prevention is 1.
-12. **A condition has one price,** on a creature or a player's character: Chapter 14's table, times how often it lands. The table is "a margin, not a target". For what it lacks (Pressed, Daunted, a Boon, Doomed) run `node book/ruler/cli.mjs conditions`, and give its range.
+11. **Health kept on a PC** is shown beside damage dealt, and is worth more than it: 2 for 1 (Lucas, 2027-01-02), counting only the points really used (`balance/prevention.md`). Damage moved to another PC is 0; an enemy's healing or prevention is 1.
+12. **A condition's price** is Chapter 14's table, times how often it lands. **Six count double when a PC puts them on an enemy,** because they save PC Health: Pressed, Daunted, Dazed, Slowed, Provoked, Staggered (Lucas, 2027-01-02). The table is "a margin, not a target". For what it lacks (a Boon, Doomed) run `node book/ruler/cli.mjs conditions` and give its range, never doubled: it is already converted.
 
 ## How strong, by Frequency
 
-**Proposed by Claude, waiting for Lucas** (how it was found: `balance/README.md`). In full Basic Attacks with the same weapon, damage and effects together. A card with no weapon uses the Recurve Bow's (6.8) if it reaches far, the Arming Sword's (8.5) if it is up close.
+**Decided (Lucas, 2027-01-02);** how it was found: `balance/README.md`, how to price with it: `balance/PRICING.md`. In full Basic Attacks with the same weapon, damage and effects together. A card with no weapon uses the Recurve Bow's (6.8) if it reaches far, the Arming Sword's (8.5) if it is up close.
 
 | | 1 AP | 2 AP | 3 AP |
 |---|---|---|---|
