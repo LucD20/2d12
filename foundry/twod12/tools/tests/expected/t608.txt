@@ -5,5 +5,5 @@ a sheet's condition: systems/twod12/icons/conditions/painted/prone.svg | systems
 a pill keeps the line: true | the token set untouched: systems/twod12/icons/conditions/prone.svg
 a card's icon: systems/twod12/icons/cards/fault-line.svg | not drawn: ""
 Fireblood's effect: systems/twod12/icons/cards/fireblood.svg | a part of a card: systems/twod12/icons/cards/quick-study.svg | another name: systems/twod12/icons/cards/feint.svg
-not painted: []
+not painted: ["action Bedrock Fist"]
 the Basic Actions the code makes: true | Fists: true

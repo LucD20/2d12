@@ -104,7 +104,8 @@ async function journal(t) {
 /** The page's text: what holds the paragraph written above, whatever Foundry calls it. */
 const pageIn = (t, el) => t.$$("p", el).find(e => /Two rows of broken pews/.test(e.textContent) && t.visible(e))?.parentElement ?? null;
 /** The window's other half, the list of its pages (v0.1.89: it was still Foundry's blue-black), and a page's name in it, read. */
-const pagesIn = (t, el) => { const side = part(t, "journal's list of pages (.journal-sidebar)", ".journal-sidebar", el), name = t.need(t.$$("*", side).find(e => t.visible(e) && own(e) && /The nave/.test(e.textContent)), "the page's name in the journal's list"); reads(t, "a page's name in the list", name); return side; };
+const pagesIn = (t, el) => { const side = part(t, "journal's list of pages (.journal-sidebar)", ".journal-sidebar", el), name = t.need(t.$$("*", side).find(e => t.visible(e) && own(e) && /The nave/.test(e.textContent)), "the page's name in the journal's list"); reads(t, "a page's name in the list", name);
+  const said = new Set(); for (const e of t.$$("*", side)) { const w = t.text(e).slice(0, 30); if (e === name || !own(e) || !t.visible(e) || e.closest(":disabled") || said.has(w) || said.size > 7) continue; said.add(w); reads(t, `the list's "${w}"`, e); } return side; };
 const JOURNAL = [["a paragraph", "p"], ["a heading", "h2"], ["a list", "li"], ["a table's head", "th"], ["a table's row", "td"]];
 const readPage = (t, at, el) => { for (const [what, q] of JOURNAL) { const e = part(t, `journal page: ${what}`, q, pageIn(t, el)), c = t.contrast(e, MAP); reads(t, `${at}the journal, ${what}`, e); t.check(`${at}the journal, ${what}: no picture behind it`, !c.picture, t.css(e, "backgroundImage")); } };
 
@@ -289,8 +290,8 @@ export default {
         t.check("the sheet's own head is leather", leather(t.css(ours, "backgroundImage")), t.css(ours, "backgroundImage")); t.check(`${name}: the head is the sheet's leather`, leather(t.css(h, "backgroundImage")) && far(t.rgba(t.css(h, "backgroundColor")), t.rgba(t.css(ours, "backgroundColor"))) <= 6, `${t.css(h, "backgroundImage").slice(0, 90)} on ${t.css(h, "backgroundColor")}`);
         t.check(`${name}: the frame is the bronze rim`, /url\([^)]*rim/.test(rim(el)), rim(el)); reads(t, `${name}: the title`, part(t, "window title", ".window-title", el));
         if (name === "the journal") {
-          readPage(t, "", el); dark(t, "the journal's page", part(t, "journal page: a paragraph", "p", pageIn(t, el))); const side = pagesIn(t, el), sb = t.css(side, "backgroundImage"), ss = t.css(side, "boxShadow");
-          t.check("the journal's list of pages is the sheet's leather", leather(sb) && warm(t.rgba(t.css(side, "backgroundColor"))), `${sb.slice(0, 90)} on ${t.css(side, "backgroundColor")}`); t.check("a bronze seam beside it", ss !== "none" && colorsIn(t, ss).some(bronze), ss);
+          readPage(t, "", el); dark(t, "the journal's page", part(t, "journal page: a paragraph", "p", pageIn(t, el))); const side = pagesIn(t, el), under = t.rgba(t.css(el, "backgroundColor")), ss = t.css(side, "boxShadow");
+          t.check("the journal's list of pages: no picture behind it, a warm color that what lies under the window shows through", t.css(side, "backgroundImage") === "none" && warm(under) && under[3] >= 0.8 && under[3] < 0.98, `${t.css(side, "backgroundImage")} on ${t.css(el, "backgroundColor")}`); t.check("a bronze seam beside it", ss !== "none" && colorsIn(t, ss).some(bronze), ss);
         } else { await fields(t, name, el, { fields: 0, ticked: 0, empty: 0, sliders: 0 }); await tabs(t, name, el); saveOnly(t, name, el); }
         t.equal(`${name}: nothing blue-black, purple or orange`, odd(t, el), []);
       } })),
@@ -322,7 +323,7 @@ export default {
         ui.sidebar.toggleExpanded(true); await t.until(() => !closed(), { what: "the sidebar open again" }); await t.sleep(300); t.equal("the Actors tab opened again: the same line", lines(), open1);
         ui.sidebar.changeTab("chat", "primary"); await t.sleep(300); t.equal("the chat: no bronze line", lines(), []);
       } },
-      { claim: "core-ui-classic#look", kind: "look", timeout: 45000, text: "Classic, dark, at a glance: the bars and a journal page beside Aveline's sheet", question: "Compare as barras do Foundry e a janela do diário com a ficha da Aveline, ao lado. Têm o mesmo bronze e o mesmo couro?",
+      { claim: "core-ui-classic#look", kind: "look", timeout: 45000, text: "Classic, dark, at a glance: the bars and a journal page beside Aveline's sheet", question: "Compare as barras do Foundry e a janela do diário com a ficha da Aveline, ao lado. Combinam? A lista de páginas do diário deve ser marrom escura e lisa, um pouco transparente, com um fio de bronze ao lado da página.",
         async run(t) { await t.look("classic"); await t.theme("dark"); await t.openChat(); const el = await journal(t); t.windowOf(el.id)?.setPosition?.({ left: 470, top: 70, width: 480, height: 560 }); await t.sheet("Aveline"); t.who("Aveline").actor.sheet.setPosition?.({ left: 960, top: 70 }); await t.sleep(400); t.check("both windows are on the screen", t.visible(el) && t.visible(t.who("Aveline").actor.sheet.element)); } }
     ]
   },

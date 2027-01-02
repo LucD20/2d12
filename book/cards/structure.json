@@ -3694,12 +3694,12 @@
   "cost": "1 AP",
   "body": [
    {
-    "label": "Passive",
-    "text": "While your **Fire Gate** is active, creatures behind you have **Medium Cover** from you instead of Low Cover."
-   },
-   {
     "label": "Requirement",
     "text": "Your Fire Gate is active."
+   },
+   {
+    "label": "Passive",
+    "text": "While your **Fire Gate** is active, creatures behind you have **Medium Cover** from you instead of Low Cover."
    },
    {
     "label": "Save",

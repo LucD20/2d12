@@ -1,7 +1,7 @@
 --- the Gates
-ok   no Gate active: all four are hidden
+ok   no Gate active: all five are hidden
 ok   Channel Elements and her other Actions stay
-ok   the Earth Gate shows its two
+ok   the Earth Gate shows its three
 ok   the Fire Gate shows its two
 ok   no other card of the compendium is hidden this way
 --- the spells

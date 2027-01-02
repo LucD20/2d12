@@ -1,6 +1,4 @@
---- 1. Heat Haze
-ok   its 0 AP doesn't count toward the Encounter Frequency; its 1 AP does
-ok   its card says so
+--- 1. The key
 ok   the schema and cardgen have it
 --- 2. Used
 ok   its use keeps the Frequency

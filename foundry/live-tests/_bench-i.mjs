@@ -37,6 +37,7 @@ const MORE = `
   thead { border-bottom: 1px solid #302831; }
   .journal-sheet.theme-dark { background-color: rgba(11, 10, 19, 0.9); }
   .journal-entry-page { background-color: var(--background); }
+  .journal-sidebar .page-title { color: #f7f3e8; }   /* in both schemes (the report of 2027-01-02) */
   .journal-sheet > .window-header { border-bottom-width: 0; }
   input[type="checkbox"]:checked::after { content: "v"; color: var(--checkbox-checked-color, #ee9b3a); }
   .faded-ui, #scene-controls .ui-control, #sidebar-tabs .ui-control, #players > * { opacity: 0.25; }

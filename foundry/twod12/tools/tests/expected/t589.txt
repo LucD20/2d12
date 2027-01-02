@@ -9,7 +9,6 @@ ok   an Effect that isn't a Toggle: nothing
 ok   no Effect: nothing
 ok   applied again by the same origin: the one it has ends, nothing is put on
 ok   useAction asks it before the hand, the turn and the AP
---- 3. Heat Haze (Smoke)
-ok   a Toggle
+--- 3. The book
 ok   the book defines Toggle
 all ok

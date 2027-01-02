@@ -1,9 +1,9 @@
 --- 1. every face that shows the whole card has every line of the model
-Actions: 152 | lines missing from a face: none
+Actions: 153 | lines missing from a face: none
 e.g. Smite: Smite dice | Attack | # 2 AP | Tier 1 | Tier 2 | Tier 3 | # 3 AP | Effect
 e.g. Channel Elements (Modes): # Earth Gate | Effect | # Fire Gate | Effect | Special
 --- 2. the same lines as the book's card (book/cards/structure.json)
-the same lines: 132 of 150 | not in the book: Hearth's Warmth, Test Card 98
+the same lines: 133 of 151 | not in the book: Hearth's Warmth, Test Card 98
 Briar-Weave:
     Foundry Duration | Effect | Nature 3 | # As written | # Twice the size · 1 Surge | +1 Surge
     book    Duration | Effect | +1 Surge | Nature 3
@@ -23,7 +23,7 @@ Light-Stone:
     Foundry Duration | Effect | Enchantment 3 | # As written | # Three objects, or a signal · 1 Surge | +1 Surge
     book    Duration | Effect | +1 Surge | Enchantment 3
 Living Stone:
-    Foundry Interrupt | Effect
+    Foundry Interrupt | Passive | Effect
     book    Passive | Special
 Lodestone Anchor:
     Foundry Duration | Effect | Earth 3 | # As written | # Stronger pin · 1 Surge | +1 Surge | # Pin in midair · 1 Surge | +1 Surge

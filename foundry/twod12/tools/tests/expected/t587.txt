@@ -14,6 +14,6 @@ ok   its when not met (no Fire Gate): Low
 ok   cover.mjs givenBy: Low, or the most a creature in the way gives
 ok   an attacker's line and an area's point both read it
 --- 3. Heat Haze
-ok   Heat Haze (Smoke): Medium while the Fire Gate is active, to the end of the encounter
+ok   the Fire Gate gives Medium cover, to the end of the encounter
 ok   the Fire Gate's slug is fire-gate
 all ok
