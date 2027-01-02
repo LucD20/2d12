@@ -21,6 +21,7 @@ In full Basic Attacks with the same weapon, one use, damage and effects together
 
 ## The prices
 
+- **Hands** (Lucas, 2027-01-02: "hand free is quite big when items come around"). What needs two hands deals more, what leaves a hand free less, and the whole should be equal. An At-will with no weapon sits at about 0.85 and isn't under. **The last free hand is worth more than a second one** (his thought; proposed: about 1.5 to 2.5 points for the first, about 1 for the second). A spell with [Handle] uses one hand.
 - **Damage:** exact. Each creature of an Area or of several targets: two creatures.
 - **Conditions:** Chapter 14's table, times the chance to land. **Put on an enemy, six count double:** Pressed, Daunted, Dazed, Slowed, Provoked, Staggered (Pressed and Daunted 1.5, so 3 a point; Dazed and Slowed 3, so 6; Provoked and Staggered (Reactions) 1, so 2). Dazed or Slowed 2 is more than twice 1; Staggered (Round) is a lost Round Action: use the Ruler's range.
 - **A Bane, or anything else that lowers an enemy's damage,** is Health kept: what it stops, times 2. One Bane on a Standard's Basic attack 0.8, on their Round Action 1.3, before doubling.

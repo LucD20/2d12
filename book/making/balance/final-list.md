@@ -13,6 +13,23 @@
 
 Of the 15 that go through, 6 keep the agents' lines and 9 are adjusted.
 
+## The dice against the Flavor (Lucas, 2027-01-02: "read the dice for flavor, dont just increase without consulting it")
+
+Checked with `book/dice-guide.md`. **These lines replace the ones in the list below for three cards;** each average is the same with a Longsword.
+
+| Card | The Flavor | The lines | Does it fit |
+|---|---|---|---|
+| **Vicious Swing** | your whole weight into one crushing blow | T1 4 + [Mod]. T2 1[W] + 1[D] + 4 + [Mod]. **T3 1[W] + 1[D] + 12 + [Mod]** | **Changed.** 3[D] was a handful of dice for one blow. A big flat number: a big sure hit |
+| **Take the Opening** | you are already in the gap it left | T1 [Mod]. T2 1[W] + [Mod]. **T3 1[W] + 1[D] + 4 + [Mod]** | **Changed** from 2[D]. One placed stab: flat, few dice |
+| **Binding Light, 3 AP** | light that roots your foe where it stands | **[R] 3 + 1d4! Ho more on every Tier** | **Changed** from 2d4!: many small hits, and Smite's look. A hold is a small flat number and a small die, as its 2 AP Tiers are |
+| Backdraft | you clap the fire down and let it throw you clear | T1 4 + 1d6!. T2 2 + 1d6!. T3 3 | Fits: one clap, at your feet, that nobody fully escapes |
+| Grave Toll | a hollow bell rings in their chest | T1 10 + 1d6!. T2 8 + 1d4!. T3 5 | Fits: the guide's own example, a bell, is a big flat number and one die |
+| False Omen | a rapid cascade of visions | T1 3d6!. T2 2d6!. T3 1d6! | Fits: a handful of dice and no flat number; a vision more for each worse Tier |
+| Sundering Blow | you drive your weapon straight through the barrier | T1 1d4! + [Mod]. T2 2[W] + 1[D] + [Mod]. T3 2[W] + 2[D] + [Mod]; Pushed 2 | Fits: the weapon's own weight counts twice, flat number and all, so a heavier one breaks through harder |
+| Steady Draw | a rattled foe holds still; you let the next fly | 3 + 2dE | Fits: a still target is the flat number, the rising fight the dice |
+
+The other cards change a Guard or a reduction: no dice. **Two consequences of the approved designs:** Shield of Faith's Flavor says "takes half the blow" and needs a new line; Mirror Flicker's Overcast ("on a Tier 2, 2 Banes instead of 1") loses its sense and becomes "on a Tier 3, the Strike takes 2 Banes (Pressure) instead of 1".
+
 ## One reading for each of the four
 
 | Reading | Chosen | Why | What flips |

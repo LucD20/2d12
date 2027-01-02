@@ -29,7 +29,7 @@ For us only: none of this goes in the book. The Ruler does the counting; this sa
 
 | | 1 AP | 2 AP | 3 AP |
 |---|---|---|---|
-| **At-will** | 1 | no card yet | no card yet |
+| **At-will** | 1; about 0.85 with no weapon (a hand stays free) | no card yet | no card yet |
 | **Round** | 1.1 to 1.35 | 1.6 to 2 | 2.4 to 3 |
 | **Encounter** | 1.75 | 2.5 | 3.5 |
 | **Daily** | 2.25 | 3.25 | 4.5 |
@@ -39,6 +39,8 @@ Good to about a quarter of an attack (half at 3 AP): a card that close is right.
 Turn cards and Reactions have no number yet. A 3 AP Daily with a heavy weapon puts at most about 3.5 of its worth in damage on one creature: the rest is effects or other creatures.
 
 **Never judge a card on its damage alone.** Add, each on its own line and as a range (least to most): the other creatures it usually hits; its conditions, times how often they land (`cli.mjs conditions`); its range, and whether it works while Engaged; what it makes an enemy spend (1 AP is 3.5 to 7 for a Standard) or saves an ally. A card that mostly bends a rule isn't measured against damage at all: say what it does, what else would get the same result and for how many AP, and who can answer it.
+
+**Raising or lowering damage starts at the Flavor,** never at the number: read it, pick the shape with `book/dice-guide.md`, then fit the average, and say why it fits (Lucas, 2027-01-02).
 
 ## The odds
 
