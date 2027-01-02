@@ -25,17 +25,16 @@ For us only: none of this goes in the book. The Ruler does the counting; this sa
 
 ## How strong, by Frequency
 
-**Proposed by Claude, waiting for Lucas.** Only the Round row for Techniques is his decision. The unit is a Basic Attack with the same weapon. For a spell or a card with no weapon: the Recurve Bow's if it reaches far (6.8), the Arming Sword's if it is up close (8.5).
+**Proposed by Claude, waiting for Lucas** (how it was found: `balance/README.md`). In full Basic Attacks with the same weapon, damage and effects together. A card with no weapon uses the Recurve Bow's (6.8) if it reaches far, the Arming Sword's (8.5) if it is up close.
 
-| Frequency | Worth, damage and effects together |
-|---|---|
-| At-will | the same as the unit |
-| Turn | the same, or a little over |
-| Round | 10 to 35% over |
-| Encounter | about one and a half times (it was "double" in the old budget; at 2 AP that is 45 with a Longsword, nearly a whole Standard) |
-| Daily | about double, part of it kept on a Tier 1 (no card yet) |
+| | 1 AP | 2 AP | 3 AP |
+|---|---|---|---|
+| **At-will** | 1 | | |
+| **Round** | 1.1 to 1.35 | 1.6 to 1.9 | 2.4 to 2.7 |
+| **Encounter** | 1.7 | 2.5 | 3.4 |
+| **Daily** | 2.2 | 3.3 | 4.5 |
 
-**For more AP,** the unit is that many **full** Basic Attacks: 2 AP, two; 3 AP, three. Never count the second as Doomed (Lucas, 2027-01-01): one 2 AP Action is a single activity, paid at once. If it is disrupted or misses, all of it is lost, while two attacks leave you the second and the choice of what to do with it.
+Turn cards and Reactions have no number yet. A 3 AP Daily with a heavy weapon puts at most about 3.5 of its worth in damage on one creature: the rest is effects or other creatures.
 
 **Never judge a card on its damage alone.** Add, each on its own line and as a range (least to most): the other creatures it usually hits; its conditions, times how often they land (`cli.mjs conditions`); its range, and whether it works while Engaged; what it makes an enemy spend (1 AP is 3.5 to 7 for a Standard) or saves an ally. A card that mostly bends a rule isn't measured against damage at all: say what it does, what else would get the same result and for how many AP, and who can answer it.
 
