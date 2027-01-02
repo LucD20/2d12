@@ -103,6 +103,8 @@ async function journal(t) {
 }
 /** The page's text: what holds the paragraph written above, whatever Foundry calls it. */
 const pageIn = (t, el) => t.$$("p", el).find(e => /Two rows of broken pews/.test(e.textContent) && t.visible(e))?.parentElement ?? null;
+/** The window's other half, the list of its pages (v0.1.87: it was still Foundry's blue-black), and a page's name in it, read. */
+const pagesIn = (t, el) => { const side = part(t, "journal's list of pages (.journal-sidebar)", ".journal-sidebar", el), name = t.need(t.$$("*", side).find(e => t.visible(e) && own(e) && /The nave/.test(e.textContent)), "the page's name in the journal's list"); reads(t, "a page's name in the list", name); return side; };
 const JOURNAL = [["a paragraph", "p"], ["a heading", "h2"], ["a list", "li"], ["a table's head", "th"], ["a table's row", "td"]];
 const readPage = (t, at, el) => { for (const [what, q] of JOURNAL) { const e = part(t, `journal page: ${what}`, q, pageIn(t, el)), c = t.contrast(e, MAP); reads(t, `${at}the journal, ${what}`, e); t.check(`${at}the journal, ${what}: no picture behind it`, !c.picture, t.css(e, "backgroundImage")); } };
 
@@ -202,7 +204,7 @@ async function lightBars(t, look) {
 async function lightWindows(t, look) {
   await still(t); await t.look(look); await t.theme("light");
   const m = await menu(t); light(t, "the menu on a right click", m.l[0]); reads(t, "the menu's entry", m.l[0]); await ui.context?.close?.({ animate: false });
-  const page = await journal(t); light(t, "the journal's page", part(t, "journal page: a paragraph", "p", pageIn(t, page))); readPage(t, "", page); await shutIt(t, page);
+  const page = await journal(t); light(t, "the journal's page", part(t, "journal page: a paragraph", "p", pageIn(t, page))); readPage(t, "", page); { const c = ground(t, pagesIn(t, page)); t.check("the journal's list of pages: a light panel", t.luminance(c) >= 0.35 && !kind(c), hex(c)); } await shutIt(t, page);
   for (const [name, get] of [["Configure Settings", settings], ["Configure Scene", sceneConfig]]) { const el = await get(t), seen = { fields: 0, ticked: 0, empty: 0, sliders: 0 }; reads(t, `${name}, its title`, part(t, "window title", ".window-title", el)); light(t, `${name}, a label`, part(t, `label in ${name}`, ".form-group > label", el)); for (const e of shown(t, FIELD, el).slice(0, 3)) light(t, `${name}, a field`, e); await fields(t, name, el, seen); t.need(seen.fields, `a field in ${name}`); await tabs(t, name, el); saveOnly(t, name, el); await shutIt(t, el); }
 }
 /** What the switch gives back: these parts' paint, as one text each. */
@@ -241,11 +243,14 @@ export default {
       } },
       ...[["Configure Settings", settings], ["the journal", journal], ["Configure Scene", sceneConfig]].map(([name, get]) => ({ claim: "core-ui-modern#3", timeout: 45000, text: `${name} in Modern, dark: the head's bronze line, ${name === "the journal" ? "a page that reads well" : "fields, tick boxes, sliders and tabs that read well, only the chosen tab and Save filled"}`, async run(t) {
         await still(t); const el = await get(t), h = head(t, el, name), l = line(t, h, "Bottom"), seen = { fields: 0, ticked: 0, empty: 0, sliders: 0 };
-        t.check(`${name}: the head has a bronze line`, l.w > 0 && bronze(l.c), `${l.w} px ${hex(l.c)}`); dark(t, `${name}: the head`, h); reads(t, `${name}: the title`, part(t, "window title", ".window-title", el));
-        if (name === "the journal") { readPage(t, "", el); dark(t, "the journal's page", part(t, "journal page: a paragraph", "p", pageIn(t, el))); }
+        // the journal's head has no border (V14.368): there, and only there, the line is a shadow inside its foot
+        const sh = name === "the journal" ? t.css(h, "boxShadow") : "none", foot = /inset/.test(sh) && /(^|\s)0(px)? -1px 0(px)?( 0(px)?)?(\s|$)/.test(sh.replace(/rgba?\([^)]*\)|#[\da-f]{3,8}/gi, " ")) && colorsIn(t, sh).some(c => c[3] > 0.5 && bronze(c));
+        t.check(`${name}: the head has a bronze line`, (l.w > 0 && bronze(l.c)) || foot, `${l.w} px ${hex(l.c)}, shadow ${sh}`); dark(t, `${name}: the head`, h); reads(t, `${name}: the title`, part(t, "window title", ".window-title", el));
+        if (name === "the journal") { readPage(t, "", el); dark(t, "the journal's page", part(t, "journal page: a paragraph", "p", pageIn(t, el))); dark(t, "the journal's list of pages", pagesIn(t, el)); }
         else { await fields(t, name, el, seen); await tabs(t, name, el); saveOnly(t, name, el); dark(t, `${name}: the window`, part(t, `label in ${name}`, ".form-group > label", el)); }
         t.equal(`${name}: nothing blue-black, purple or orange`, odd(t, el), []);
         if (name === "Configure Settings") for (const [k, what] of [["fields", "a field"], ["ticked", "a tick box that is on"]]) t.need(seen[k], `${what} in Configure Settings, Core`); if (name === "Configure Scene") await sliderTab(t, el, name, seen);
+        if (name === "Configure Scene") for (const b of all(t, "nav.tabs [data-tab]", el).slice(0, 8)) { await t.click(b); await t.sleep(120); const o = odd(t, el); if (o.length) t.note(`${name}, the tab ${t.text(b)}: ${o.join("; ")}`); }   // said, not judged: what is left of Foundry's own colors on the other tabs
       } })),
       { claim: "core-ui-modern#4", timeout: 90000, text: "Aveline's sheet and 2d12 Settings are the same with Foundry's interface styled and not, in both looks: core.css changes nothing in them", async run(t) {
         await still(t); const T = await t.system("theme"), W = await t.system("settingswin"); t.onCleanup(() => T.applyCoreUi());
@@ -283,7 +288,10 @@ export default {
         await still(t); await t.look("classic"); const sheet = await t.sheet("Aveline"), leather = x => /url\([^)]*leather/.test(x), rim = e => t.css(e, "borderImageSource") || t.css(e, "borderImage"), ours = part(t, "sheet's head (the system's own)", ".window-header", sheet), el = await get(t), h = head(t, el, name);
         t.check("the sheet's own head is leather", leather(t.css(ours, "backgroundImage")), t.css(ours, "backgroundImage")); t.check(`${name}: the head is the sheet's leather`, leather(t.css(h, "backgroundImage")) && far(t.rgba(t.css(h, "backgroundColor")), t.rgba(t.css(ours, "backgroundColor"))) <= 6, `${t.css(h, "backgroundImage").slice(0, 90)} on ${t.css(h, "backgroundColor")}`);
         t.check(`${name}: the frame is the bronze rim`, /url\([^)]*rim/.test(rim(el)), rim(el)); reads(t, `${name}: the title`, part(t, "window title", ".window-title", el));
-        if (name === "the journal") { readPage(t, "", el); dark(t, "the journal's page", part(t, "journal page: a paragraph", "p", pageIn(t, el))); } else { await fields(t, name, el, { fields: 0, ticked: 0, empty: 0, sliders: 0 }); await tabs(t, name, el); saveOnly(t, name, el); }
+        if (name === "the journal") {
+          readPage(t, "", el); dark(t, "the journal's page", part(t, "journal page: a paragraph", "p", pageIn(t, el))); const side = pagesIn(t, el), sb = t.css(side, "backgroundImage"), ss = t.css(side, "boxShadow");
+          t.check("the journal's list of pages is the sheet's leather", leather(sb) && warm(t.rgba(t.css(side, "backgroundColor"))), `${sb.slice(0, 90)} on ${t.css(side, "backgroundColor")}`); t.check("a bronze seam beside it", ss !== "none" && colorsIn(t, ss).some(bronze), ss);
+        } else { await fields(t, name, el, { fields: 0, ticked: 0, empty: 0, sliders: 0 }); await tabs(t, name, el); saveOnly(t, name, el); }
         t.equal(`${name}: nothing blue-black, purple or orange`, odd(t, el), []);
       } })),
       { claim: "core-ui-classic#2", timeout: 45000, text: "the menu on a right click in Classic: the same paint, and the entry under the mouse stands out", async run(t) {

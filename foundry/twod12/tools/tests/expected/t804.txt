@@ -5,6 +5,7 @@ it never sets one of our own tokens: yes
 our token names are none of Foundry's: yes
 first of the sheets, a plain entry (Foundry puts it in the system layer): true
 waits for its class: html.twod12-core | stops at our windows, cards and bars: true | nothing outside the scope: true
+no selector in the scope names <html>, which would reach nothing (v0.1.87): yes
 Classic paints Foundry's parts too: true | never one of our framed cards: yes
 --- 2. The switch
 on: twod12-type twod12-core | off: twod12-type
@@ -18,7 +19,7 @@ one with no scheme gets none back: chat-message
 a popped-out one stays: chat-message themed theme-light
 --- 4. game.twod12.coreUi()
 names Foundry doesn't have: --gone-color | parts looked for: 10
-variables core.css sets: 100
+variables core.css sets: 102
 --- 5. What Lucas's V14 showed (v0.1.69)
 the players' box is styled past the scope, for the HUD carries it: true | each rule there waits for the switch: yes
 the writing tools: true | Classic's well is the part written in: true

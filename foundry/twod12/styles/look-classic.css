@@ -909,6 +909,8 @@ html.look-classic.twod12-core .application:has(> .window-header):not(.twod12, .t
 html.look-classic.twod12-core .application:has(> .window-header):not(.twod12, .twod12-actor, .twod12-styled, [id^="twod12-"]) > .window-header :is(.window-title, .header-control) { color: var(--cl-ink); }
 html.look-classic.twod12-core .application:has(> .window-header):not(.twod12, .twod12-actor, .twod12-styled, [id^="twod12-"]) > .window-header .window-icon { color: var(--cl-brz-hi); }
 html.look-classic.twod12-core .application:has(> .window-header):not(.twod12, .twod12-actor, .twod12-styled, [id^="twod12-"]) > .window-content { scrollbar-color: var(--cl-btn) transparent; }
+/* the journal's list of pages: the head's leather (on Light a light strap), a bronze seam beside the page (v0.1.87; Lucas: "essa parte aqui ainda está old foundry") */
+html.look-classic.twod12-core .journal-sheet .journal-sidebar { background: var(--clr-core-side); box-shadow: var(--clr-core-side-sh); }
 /* what is read stays plain; the marks are at its edges */
 html.look-classic.twod12-core .application:has(> .window-header):not(.twod12, .twod12-actor, .twod12-styled, [id^="twod12-"]) nav.tabs:not(.vertical) { border-bottom-color: var(--cl-brz); }
 html.look-classic.twod12-core .application:has(> .window-header):not(.twod12, .twod12-actor, .twod12-styled, [id^="twod12-"]) nav.tabs [data-tab].active:not(:where(.twod12, :is(.twod12, .twod12-actor, .twod12-styled, .placeable-hud, [id^="twod12-"], [class*="twod12-"]:not(html, body, .application, .window-content, .chat-message, button, a, i)) *)) { background: var(--cl-lit), var(--cl-plate); border-radius: 1px; color: var(--cl-lab); box-shadow: inset 1px 1px 0 var(--cl-e-hi), inset -1px -1px 0 var(--cl-e-lo), 0 1px 0 var(--cl-drop); }

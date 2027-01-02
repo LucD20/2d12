@@ -49,9 +49,9 @@ const flicker = async (tier, stretch = false) => {
   }, {}, async () => {}).finally(() => { end = true; });
   const rx = await T.until(() => end ? { end } : live().find(x => !old.has(x.id)), 4000); let got = 0;
   if (rx && !rx.end) { const msg = K.messages.find(m => m.getFlag?.(F, "rx")?.id === rx.id); for (const r of rx.rows) if (r.state === "wait") clicks.push(MO.rxClick(msg, { dataset: { twod12: r.itemName === "Mirror Flicker" ? "rxUse" : "rxPass", row: String(rx.rows.indexOf(r)) } }));
-    const sc = await T.until(() => end ? null : since().find(m => m.getFlag(F, "saveCard")), 4000); if (sc) { await T.save(sc, ...DICE[tier], "Orc Warrior"); got = await T.until(() => sc.getFlag(F, "saveCard")?.rows?.find(x => x.name === "Orc Warrior")?.result?.tier, 4000) ?? 0; } await pause(200);
+    const sc = await T.until(() => end ? null : since().find(m => m.getFlag(F, "saveCard")), 4000); if (sc) { await T.save(sc, ...DICE[tier], "Orc Warrior"); got = await T.until(() => sc.getFlag(F, "saveCard")?.rows?.find(x => x.name === "Orc Warrior")?.result?.tier, 4000) ?? 0; } if (got && got < 3) await T.until(() => /Thrown Off/.test(names(orc)) || end, 3000); await pause(200);
     const st = live().find(x => x.id === rx.id); if (st && !end) await MO.rxClick(msg, { dataset: { twod12: "rxBegin", row: "-1" } }); }
-  await run; await Promise.all(clicks); await pause(150); const cc = since().map(m => m.getFlag(F, "cc")).filter(Boolean);
+  await run; await Promise.all(clicks); await T.until(() => !/Thrown Off/.test(names(orc)), 3000); await pause(150); const cc = since().map(m => m.getFlag(F, "cc")).filter(Boolean);
   return { offered: !!rx && !rx.end, got, win, fx: names(orc), text: since().map(m => K.text(m.content ?? "")).join(" || "), cc: cc.length };
 };
 const bane = r => /[−-](\d) Thrown Off \(Banes\) \(Pressure\)/.exec(r.text)?.[1] ?? "0";

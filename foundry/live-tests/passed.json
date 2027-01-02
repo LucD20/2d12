@@ -86,5 +86,14 @@
   "fx10-players": ["#1", "#2", "#1 player", "#2 player"],
   "n935-guitar": ["#1", "#2", "#3", "#4", "#1 look", "#2 look", "#4 player"],
   "n938-stoke-resolves": ["#1"],
-  "n1031-check-player": ["#1", "#2", "#dsn", "#1 player", "#2 player"]
+  "n1031-check-player": ["#1", "#2", "#dsn", "#1 player", "#2 player"],
+  "first-sign-in": ["#1", "#1.2", "#1.3", "#1.4", "#2", "#3", "#3.2", "#3 look", "#4", "#5"],
+  "conditions-by-hand": ["#1", "#2", "#3", "#4", "#5", "#5.2", "#5.3"],
+  "turns-by-hand": ["#1", "#2", "#3", "#4"],
+  "grit-bars": ["#1", "#1.2", "#1.3", "#2", "#3", "#5", "#5.beside", "#5.last", "#5.up", "#6", "#1 look"],
+  "breaking-point": ["#1", "#2", "#3"],
+  "grit-heal": ["#2"],
+  "core-ui-modern": ["#1", "#1.2", "#1.3", "#2", "#4", "#look look"],
+  "core-ui-classic": ["#1", "#2", "#3", "#4"],
+  "core-ui-switch": ["#1", "#1.3", "#2", "#look look"]
 }

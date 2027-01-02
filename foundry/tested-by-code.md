@@ -1935,6 +1935,6 @@ Expect: The box has a bronze edge. The tools are a brown strap, lit from above.
 
 ### core-ui-switch · v0.1.60 · Foundry's interface on Light, and the switch: the colors and the classes
 Do: Set both of Foundry's color schemes to Light, in both looks.
-Expect: Every panel has a light ground with dark words that read at 4.5 to 1, an icon at 3 to 1. In Modern a tick box is seen at 3 to 1, ticked or empty. No blue, purple or orange.
+Expect: Every panel has a light ground with dark words that read at 4.5 to 1, an icon at 3 to 1. A tick box is seen at 3 to 1, ticked or empty. No blue, purple or orange.
 Do: With messages in the chat and a window popped out, switch "Style Foundry's interface" off, then on.
 Expect: This page and the popped out window lose the style at once. The messages drawn before get Foundry's own scheme back. On again, all of it returns.

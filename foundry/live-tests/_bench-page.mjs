@@ -418,7 +418,8 @@ export function engine(root) {
   const bad = new Set();
   /** An element's root in an @scope, and how far up it is; kept for the same moment as the styles read (fresh). */
   const scopeOf = (el, sc) => { let m = scopes.get(sc); if (!m) scopes.set(sc, m = new Map()); if (m.has(el)) return m.get(el); let v = null; if (sc.root && el.matches(sc.root)) v = { s: el, n: 0 }; else if (!(sc.limit && el.matches(sc.limit)) && el.parentElement) { const up = scopeOf(el.parentElement, sc); v = up && { s: up.s, n: up.n + 1 }; } m.set(el, v); return v; };
-  const matches = (el, r) => { try { if (r.scope) { if (!r.sel.includes(":scope")) { if (!el.matches(r.sel)) return null; const at = scopeOf(el, r.scope); return at && { prox: at.n }; }
+  const matches = (el, r) => { try { if (r.scope) { if (!r.sel.includes(":scope")) { if (/(^|[\s>+~])(html|:root)\b/.test(r.sel) || !el.matches(r.sel)) return null;   /* it starts below the scope's root, as in Chrome: one that names <html> reaches nothing */
+      const at = scopeOf(el, r.scope); return at && { prox: at.n }; }
       const s = scopeOf(el, r.scope)?.s ?? null; if (!s) return null;
       const sel = r.sel.replace(/:scope/g, '[data-xscope="1"]'); s.setAttribute("data-xscope", "1"); try { if (!el.matches(sel)) return null; } finally { s.removeAttribute("data-xscope"); } let n = 0; for (let y = el; y !== s; y = y.parentElement) n++; return { prox: n }; }
     return el.matches(r.sel) ? { prox: 1e9 } : null; } catch (e) { bad.add(r.sel); return null; } };

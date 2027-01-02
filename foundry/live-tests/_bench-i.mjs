@@ -28,7 +28,16 @@ function cascade() {
 const MORE = `
   .chat-message.whisper .whisper-to { color: #4b4a44; }
   input:is([type="checkbox"], [type="radio"]) { border: 0; background: none; }
-  input:is([type="checkbox"], [type="radio"])::before { content: "x"; color: var(--checkbox-background-color, #302831); }
+  /* what Lucas's V14.368 said of itself (the report of 2027-01-01): a box is the letter U+f0c8, solid in the dark and an outline in the light; a slider's thumb, the pickers, a table's
+     head and the journal's window have colors of their own, and the journal's head no line */
+  input:is([type="checkbox"], [type="radio"])::before { content: "\uf0c8"; font-weight: 700; color: var(--checkbox-background-color, #302831); }
+  .theme-light input:is([type="checkbox"], [type="radio"])::before { font-weight: 400; }
+  input[type="range"] { --range-thumb-background-color: rgba(11, 10, 19, 0.9); }
+  file-picker, color-picker { background: #302831; }
+  thead { border-bottom: 1px solid #302831; }
+  .journal-sheet.theme-dark { background-color: rgba(11, 10, 19, 0.9); }
+  .journal-entry-page { background-color: var(--background); }
+  .journal-sheet > .window-header { border-bottom-width: 0; }
   input[type="checkbox"]:checked::after { content: "v"; color: var(--checkbox-checked-color, #ee9b3a); }
   .faded-ui, #scene-controls .ui-control, #sidebar-tabs .ui-control, #players > * { opacity: 0.25; }
   #scene-navigation:not(.expanded) #scene-navigation-inactive { display: none; }
@@ -117,7 +126,7 @@ function windows() {
     ${group("Chat Bubbles", '<input type="checkbox" checked>')}${group("Pan to Speaker", '<input type="checkbox">')}${group("Maximum Framerate", '<input type="range" value="50">')}${group("Address", '<input type="text" disabled style="color: rgb(48, 40, 49)" value="https://">')}${group("Port", '<input type="text" readonly style="color: rgb(48, 40, 49)" value="30000">')}
     <div class="tab" data-tab="hidden"><input type="text" style="color: rgb(48, 40, 49)" value="On another tab"></div></section><footer class="form-footer"><button type="submit">Save Changes</button></footer>`);
   game.settings.sheet = new Settings();
-  const Scene1 = win({ id: "scene-config", classes: ["scene-config", "sheet"], window: { title: "Configure Scene" } }, () => `<nav class="tabs sheet-tabs"><button type="button" data-tab="basics" class="active">Basics</button><button type="button" data-tab="grid">Grid</button><button type="button" data-tab="lighting">Lighting</button></nav><fieldset><legend>Details</legend>${group("Scene Name", '<input type="text" value="Ruined Chapel">')}${group("Darkness", '<input type="range" style="--range-fill-color: linear-gradient(#000, #fff)" value="0">')}</fieldset><footer class="form-footer"><button type="submit">Save Changes</button></footer>`);
+  const Scene1 = win({ id: "scene-config", classes: ["scene-config", "sheet"], window: { title: "Configure Scene" } }, () => `<nav class="tabs sheet-tabs"><button type="button" data-tab="basics" class="active">Basics</button><button type="button" data-tab="grid">Grid</button><button type="button" data-tab="lighting">Lighting</button></nav><fieldset><legend>Details</legend>${group("Scene Name", '<input type="text" value="Ruined Chapel">')}${group("Background Image", '<file-picker name="bg"><input type="text" value="chapel.webp"></file-picker>')}${group("Darkness", '<input type="range" style="--range-fill-color: linear-gradient(#000, #fff)" value="0">')}</fieldset><footer class="form-footer"><button type="submit">Save Changes</button></footer>`);
   const sheetOf = Object.getPrototypeOf(canvas.scene); const s = new Scene1(); try { Object.defineProperty(sheetOf === Object.prototype ? canvas.scene : sheetOf, "sheet", { configurable: true, get: () => s }); } catch (e) { canvas.scene.sheet = s; }
   // a world journal entry of the tests'
   globalThis.JournalEntry = class { static async create(d) {

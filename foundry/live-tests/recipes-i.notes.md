@@ -4,7 +4,7 @@
 
 ## On the bench
 
-`node smoke.mjs --only recipes-i.mjs`: 20 PASS, **2 red on purpose** (core-ui-classic#1.2, core-ui-switch#1.4: an empty tick box in Classic, 1.23 to 1 in the dark, 1.33 on Light; bugs-i.md, bug 2).
+`node smoke.mjs --only recipes-i.mjs`: 22 PASS since v0.1.87. With v0.1.86's style sheets it gives the reds of Lucas's run of 2027-01-01 with the same numbers (an empty tick box 1.09, 1.23; a slider's thumb; the journal's window): the bench now has what that report said of V14.368.
 
 **The rest says little about Foundry:** the bench has no page of Foundry's, so `_bench-i.mjs` draws a stand-in (its ids and classes are those of core.css, look-classic.css section 37 and coreui.mjs, after `gallery/looks/core.mjs`) under `gallery/looks/core-foundry.css`. It shows that the recipes read what they say, and that a wrong color turns them red. Each name this Foundry doesn't have ends as BROKE with its name and its selector.
 
@@ -33,10 +33,10 @@ Never seen red: "the same elements in both readings", "it is off within 3 second
 
 - The limits are stated in the recipe (`kind`, `bronze`, `dark`, `light`). A picture behind a word can't be measured: the note says so. In Classic only a window's head has one, and `readable` counts the color under the leather.
 - Faded bars: worked out from the two fills and the opacity (0.5, and `--ui-fade-opacity` if this Foundry says one); the check's label says so. The bars aren't seen fading: `still()` holds them at full strength while they are read, and lets go at the part's end.
-- An empty tick box: what is read is the letter, the edge or the fill that shows most, 3 to 1. Which of them V14 draws isn't known here. With no empty box on the tab, a ticked one is turned over for the reading (no event, so nothing is saved) and back. A box that the browser draws by itself is a note.
+- An empty tick box: what is read is the letter, the edge or the fill that shows most, 3 to 1. V14.368 draws the letter U+f0c8: solid (700) in the dark, an outline (400) in the light; core.css makes it the outline in both. With no empty box on the tab, a ticked one is turned over for the reading (no event, so nothing is saved) and back. A box that the browser draws by itself is a note.
 - `changed()` reads no width or height: a word in another font is wider, its parents too, and its neighbours move. A size that core.css set in our windows would not be seen here; t804 checks that core.css sets none.
 - One roll in Modern and one in the switch's test, read again by the later parts. The looks show a line and a whisper, no roll.
-- A slider's track and thumb can't be read by a script. The part reads `--range-fill-color`, `--range-thumb-background-color`, `--range-track-color` where the element has them (the names are a guess: none is asked for), else the accent. A value that is no color is a note.
+- A slider's track and thumb can't be read by a script. The part reads `--range-fill-color`, `--range-thumb-background-color`, `--range-track-color` where the element has them (the thumb's name is V14.368's, by the report of 2027-01-01; none is asked for), else the accent. A value that is no color is a note.
 - Foundry's hotbar is hidden while the HUD holds the macros (the default). The parts take the class `twod12-hot-docked` off `<body>` to read it, and put it back. What he sees at the bottom of his screen is the HUD's own bar.
 - "Both look as they did in v0.1.59": read as "styling Foundry's interface changes nothing in them" (the class on `<html>` on and off). The sheet itself has changed on purpose since. A word that has no ink or font of its own took Foundry's and takes ours: a note counts them.
 - core-ui-switch#2 writes the real setting, in Modern and dark. Light with the switch off, and Classic, aren't read.
