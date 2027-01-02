@@ -58,7 +58,7 @@ await reset(); r = await hit([dur], 3, ["Stone Aegis"]); check("3 damage: 0", lo
 await reset(); r = await hit([dur], 15, ["Stone Aegis"], { strike: false }); check("no [Strike]: not offered", !r.offered.includes("Stone Aegis") && lost(dur) === 15, r.offered);
 await reset(); await ave.setFlag("twod12", "quarry", { uuid: orc.token.uuid, name: orc.name, kind: "judge" });
 r = await hit([dur], 15, ["Stone Aegis", "Shield of Faith"]);
-check("with Shield of Faith: the half first (8), then 5 less: 3", r.offered.includes("Shield of Faith") && lost(dur) === 3, { offered: r.offered, dur: lost(dur) });
+check("with Shield of Faith: 4 and 5 less: 6", r.offered.includes("Shield of Faith") && lost(dur) === 6, { offered: r.offered, dur: lost(dur) });
 await reset(); r = await hit([dur, ave], 15, ["Stone Aegis"]);
 check("two creatures hit: its user picks one, and sees 15 become 10 (Aveline: her Resistance Slash 2)", r.opts.some(o => o.held === 15 && o.after === 10) && [lost(dur), lost(ave)].sort((x, y) => x - y).join() === "10,13", { opts: r.opts, dur: lost(dur), ave: lost(ave) });
 
@@ -84,9 +84,9 @@ check("Interpose's swap is a button", /@Swap\[\]\{swap squares\}/.test(K.rawItem
 console.log("--- 4. Hearthward");
 await reset(); for (const a of [dur, ave]) { await E.applyEffects([K.item("Hearthward (Boon)", "effects").uuid], [a.uuid], E.originInfo(ave.uuid)); await ST.refreshKnown(a); }
 check("each creature in it has Hearth's Warmth", [dur, ave].every(a => K.own(a, "Hearth's Warmth", "action")));
-r = await hit([dur], 15, ["Hearth's Warmth"]); check("15 is 12", r.offered.includes("Hearth's Warmth") && lost(dur) === 12, { offered: r.offered, dur: lost(dur) });
-r = await hit([dur], 15, ["Hearth's Warmth"]); check("once: the second hit is whole", lost(dur) === 27, { offered: r.offered, dur: lost(dur) });
-r = await hit([ave], 15, ["Hearth's Warmth"]); check("each has its own (Aveline: 15 - 2 - 3)", lost(ave) === 10, lost(ave));
+r = await hit([dur], 15, ["Hearth's Warmth"]); check("15 is 10", r.offered.includes("Hearth's Warmth") && lost(dur) === 10, { offered: r.offered, dur: lost(dur) });
+r = await hit([dur], 15, ["Hearth's Warmth"]); check("once: the second hit is whole", lost(dur) === 25, { offered: r.offered, dur: lost(dur) });
+r = await hit([ave], 15, ["Hearth's Warmth"]); check("each has its own (Aveline: 15 - 2 - 5)", lost(ave) === 8, lost(ave));
 for (const a of [dur, ave]) { for (const e of [...a.effects]) if (/Hearthward/.test(e.name)) await e.delete(); await ST.refreshKnown(a); }
 check("out of it, the card is gone", !K.own(dur, "Hearth's Warmth", "action"));
 done();

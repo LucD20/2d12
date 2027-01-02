@@ -298,14 +298,14 @@
           "body": [
             {
               "label": "",
-              "text": "As the 2 AP Version, but the Immobilized lasts until the target Breaks Free."
+              "text": "As the 2 AP Version, with [R] 3 + 1d4! Ho more on every Tier, and the Immobilized lasts until the target Breaks Free."
             }
           ],
           "foundry": {
             "tiers": [
-              "[R] 3 Ho",
-              "[V] 1[W] + [Mod] + [R] 3 Ho; Immobilized (until they Break Free)",
-              "[V] 1[W] + [Mod] + [R] 2 + 1d4! Ho; Immobilized (until they Break Free)"
+              "[R] 6 + 1d4! Ho",
+              "[V] 1[W] + [Mod] + [R] 6 + 1d4! Ho; Immobilized (until they Break Free)",
+              "[V] 1[W] + [Mod] + [R] 5 + 2d4! Ho; Immobilized (until they Break Free)"
             ]
           }
         }
@@ -368,7 +368,7 @@
       "name": "Shield of Faith",
       "category": "Paladin Hallmark Reaction",
       "level": 1,
-      "flavor": "You raise a hand, and a pane of light takes half the blow your judged foe aims at a friend, and pulls its eye to you.",
+      "flavor": "You raise a hand, and a pane of light catches the worst of the blow your judged foe aims at a friend, and pulls its eye to you.",
       "frequency": "Turn",
       "cost": "1R",
       "body": [
@@ -378,7 +378,7 @@
         },
         {
           "label": "Effect",
-          "text": "The target takes half of that damage, and the triggering creature is Provoked 1 by you (1 round)."
+          "text": "The target takes that damage reduced by 2 + your Power Modifier (minimum 0), and the triggering creature is Provoked 1 by you (1 round)."
         }
       ],
       "traits": [
@@ -391,7 +391,7 @@
       "foundry": {
         "img": "icons/svg/shield.svg",
         "folder": "Paladin",
-        "automation": "gold",
+        "automation": "silver",
         "trigger": {
           "moment": "damage",
           "when": [
@@ -402,8 +402,8 @@
           ]
         },
         "reactsTo": "target",
-        "heldDamage": "halve",
-        "automationNote": "offered by itself in the Reactions message when the creature you Judged would damage an ally within 5 squares with a Strike (the damage waits); Use: the ally takes half of it, rounded up (after their Resistance, before reductions and Guard), and the attacker is Taunted by you (1 round).",
+        "heldLess": 4,
+        "automationNote": "offered by itself in the Reactions message when the creature you Judged would damage an ally within 5 squares with a Strike (the damage waits); Use: the ally takes 4 less (right for a Power Modifier of +2; with another, set the difference by hand), and the attacker is Provoked 1 by you (1 round).",
         "version": {
           "after": "@Condition[provoked|value:1|rounds:1|to:trigger]",
           "sub": [

@@ -30,22 +30,22 @@ const others = async st => { for (const r of st.rows) if (r.state === "wait" && 
   const st = await waiting(), r = only(st)[0];
   check("one window for both, before any damage lands", live().length === 1 && lost(dur) === 0 && lost(kae) === 0, { windows: live().length, dur: lost(dur), kae: lost(kae) });
   check("Shield of Faith is offered once, for either of them", only(st).length === 1 && r?.opts?.length === 2 && r.opts.map(o => o.targetName).join() === "Durgan,Kaela", r?.opts);
-  check("it shows the half: 15 → 8", r?.opts?.every(o => o.held === 15 && o.after === 8), r?.opts);
+  check("it shows what is left: 15 → 11 (v0.1.86: 4 less, no half)", r?.opts?.every(o => o.held === 15 && o.after === 11), r?.opts);
   check("the base lists what waits on each", st.base.targets.map(t => `${t.name} ${t.held}`).join() === "Durgan 15,Kaela 15" && /rx-multi/.test(MO.rxCardHtml(st)), st.base.targets);
   // the three places that ask
   const w = HUD.waitingFor(st, game.user.id, true).map(x => ({ ...x, msg: "m" })).find(x => x.opts), h = HV.rxGroupHtml(HV.rxGroups([w])[0]);
-  check("the HUD's rows: a button a creature, with its place", (h.match(/data-k="rxUse"/g) ?? []).length === 2 && /data-pick="1"/.test(h) && /Who takes half\?/.test(h) && !/Use · 1R/.test(h), h);
+  check("the HUD's rows: a button a creature, with its place", (h.match(/data-k="rxUse"/g) ?? []).length === 2 && /data-pick="1"/.test(h) && /Who takes 4 less\?/.test(h) && !/Use · 1R/.test(h), h);
   check("the Stack window's row: a button a creature", (SP.stackPanelHtml([{ st, msgId: "m" }], { userId: game.user.id, isGM: true }).match(/data-st-pick=/g) ?? []).length === 2);
   check("a use with no creature picked does nothing", (await click(st, "rxUse", r.i), live()[0].rows[r.i].state === "wait"));
   await others(st); await click(st, "rxUse", r.i, 1); await over;
-  check("Kaela takes 8 and Durgan 15", lost(kae) === 8 && lost(dur) === 15, { kae: lost(kae), dur: lost(dur) });
+  check("Kaela takes 11 and Durgan 15", lost(kae) === 11 && lost(dur) === 15, { kae: lost(kae), dur: lost(dur) });
   check("Shield of Faith is not asked a second time", !live().some(x => only(x).length));
   const rep = RP.hostedOf(K.messages.find(m => m.id === msg.id) ?? msg).find(s => s.base.targets), html = rep ? RP.reportHtml(rep, { open: true }) : "";
-  check("one report, a line a creature", /Durgan takes <span class="dmg">15<\/span>/.test(html) && /Kaela takes <span class="dmg">8<\/span>, not 15/.test(html) && /on Durgan and Kaela/.test(html) && /15 each/.test(html), html);
-  check("its closed line says who was spared", /rxr-end">Kaela takes <span class="dmg">8<\/span>, not 15</.test(html), html.slice(0, 500));
+  check("one report, a line a creature", /Durgan takes <span class="dmg">15<\/span>/.test(html) && /Kaela takes <span class="dmg">11<\/span>, not 15/.test(html) && /on Durgan and Kaela/.test(html) && /15 each/.test(html), html);
+  check("its closed line says who was spared", /rxr-end">Kaela takes <span class="dmg">11<\/span>, not 15</.test(html), html.slice(0, 500));
   const card = K.messages.find(m => m.id === msg.id) ?? msg;
   await CD.ccDamageClick("ccUndo", { dataset: { row: "0" } }, card);
-  check("Undo gives each creature back its own", lost(dur) === 0 && lost(kae) === 8, { dur: lost(dur), kae: lost(kae) });
+  check("Undo gives each creature back its own", lost(dur) === 0 && lost(kae) === 11, { dur: lost(dur), kae: lost(kae) });
   const after = RP.hostedOf(card).find(s => s.base.targets);
   check("the report marks only that creature undone", after?.base.targets[0].undone === true && !after.base.undone, after?.base);
 }
@@ -58,11 +58,11 @@ await reset();
   check("Pass: both take 15", !!st && lost(dur) === 15 && lost(kae) === 15, { offered: !!st, dur: lost(dur), kae: lost(kae) });
 }
 await reset();
-// ---- the state after the half, only when it would still be so
+// ---- the state after the cut, only when it would still be so
 {
-  const at = 2 * kae.system.bdt - 1, { over } = await arc([dur, kae], at), st = await waiting(), o = only(st)[0].opts[1];
-  check("Bloodied is said when the half still makes her so", o.after === kae.system.bdt && /Bloodied/.test(o.state), o);
-  check("and not when the half saves her from it", MO.stateWord(kae, { B: { l: kaeHeld, n: 0 }, M: { l: 0, n: 0 } }) === "", kaeHeld);
+  const at = kae.system.bdt + 4, { over } = await arc([dur, kae], at), st = await waiting(), o = only(st)[0].opts[1];
+  check("Bloodied is said when what is left still makes her so", o.after === kae.system.bdt && /Bloodied/.test(o.state), o);
+  check("and not when the cut saves her from it", MO.stateWord(kae, { B: { l: kaeHeld, n: 0 }, M: { l: 0, n: 0 } }) === "", kaeHeld);
   await others(st); await click(st, "rxPass", only(st)[0].i); await over;
 }
 await reset();
@@ -72,7 +72,7 @@ await reset();
   const { over } = await arc([dur, kae], 15), st = await waiting(), r = only(st)[0];
   check("an ally out of reach is struck with why, and can't be picked", r.opts?.[1]?.why === "Too far" && (await click(st, "rxUse", r.i, 1), live()[0].rows[r.i].state === "wait"), r.opts);
   await others(st); await click(st, "rxUse", r.i, 0); await over;
-  check("Durgan takes 8, Kaela all of it", lost(dur) === 8 && lost(kae) === 15, { dur: lost(dur), kae: lost(kae) });
+  check("Durgan takes 11, Kaela all of it", lost(dur) === 11 && lost(kae) === 15, { dur: lost(dur), kae: lost(kae) });
   await kae.token.update({ x: 1000, y: 900 });
 }
 await reset();
@@ -81,7 +81,7 @@ await reset();
   const { over } = await arc([dur, kae], 15), st = await waiting(), r = only(st)[0];
   check("a hit her Guard stops is not asked about: today's window for Durgan", !r.opts && r.targetName === "Durgan" && !st.base.targets && st.base.held === 15 && kae.system.guard === 40, { opts: r.opts, base: st.base, guard: kae.system.guard });
   await others(st); await click(st, "rxUse", r.i); await over;
-  check("Durgan takes 8; her Guard took hers", lost(dur) === 8 && lost(kae) === 0 && kae.system.guard === 25, { dur: lost(dur), kae: lost(kae), guard: kae.system.guard });
+  check("Durgan takes 11; her Guard took hers", lost(dur) === 11 && lost(kae) === 0 && kae.system.guard === 25, { dur: lost(dur), kae: lost(kae), guard: kae.system.guard });
 }
 await reset();
 // ---- a second hit on the same creature waits for the first
@@ -110,9 +110,9 @@ await reset();
     for (const x of st.rows) if (x !== r && x.state === "wait") await click(st, "rxPass", x.i);
     await click(st, "rxUse", r.i, r.opts ? r.opts.findIndex(o => o.targetName === "Durgan" && !o.why) : undefined); await over;
     const all = lost(ave), card = K.messages.find(m => m.id === msg.id) ?? msg;
-    check("she takes hers and half of Durgan's, 3 less (v0.1.32: her part alone)", lost(dur) === 7 && all === 5 + card.getFlag("twod12", "ccDmg").rows[1].applied.took.B, { dur: lost(dur), ave: all });
+    check("she takes hers and half of Durgan's, 4 less (v0.1.32: her part alone)", lost(dur) === 7 && all === 4 + card.getFlag("twod12", "ccDmg").rows[1].applied.took.B, { dur: lost(dur), ave: all });
     await CD.ccDamageClick("ccUndo", { dataset: { row: "1" } }, card);
-    check("undoing her own row leaves the part she took for him", lost(ave) === 5, lost(ave));
+    check("undoing her own row leaves the part she took for him", lost(ave) === 4, lost(ave));
   } else await over;
 }
 check("the map's ring takes the click of its token only", /hitArea = new PIXI\.Rectangle/.test(src("module/rxpick.mjs")) && !/holdTokenClicks/.test(src("module/rxpick.mjs")));

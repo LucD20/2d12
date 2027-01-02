@@ -66,7 +66,7 @@ on the card shows it; editable on the item). Not checked in Foundry itself: Luca
 | Smite | Gold | (v0.0.613: its 3 AP Version, the extra Smite die and Afterglow's Bright light 2 and Vulnerable 1, by the card) |
 | Binding Light | Gold | (v0.0.613: its 3 AP Version's Immobilized lasts until the target Breaks Free) |
 | Lay On Hands | Silver | the Setup's Advance in a straight line toward the target (v0.0.536: Guard 4 + Pow) |
-| Shield of Faith | Gold | (v0.0.535: offered by itself only for the creature you Judged, the moment strikeDamage with momentMarked judge; the half by momentSplit halve) |
+| Shield of Faith | Silver | (v0.1.86: 4 less, right at Power +2; the Power Modifier waits on Lucas. Before: v0.0.535: offered by itself only for the creature you Judged, the moment strikeDamage with momentMarked judge; the half by momentSplit halve) |
 | Rebuke | Gold | (v0.0.535: the moment enemyMoves within 3, no standing up; the damage and the Pressure Bane run on Use) |
 | Lantern of Faith | Gold | |
 | Hold the Line | Silver | Brace's squares stay where you used it if you move (Foundry's Aura follows you); Trade Places between different Sizes is refused (v0.0.431) |

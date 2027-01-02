@@ -20,7 +20,7 @@ halving 15 Vigor and 1 Resolve (the half taken rounded up): 7 off -> {"B":{"l":8
 a Bloodied enemy's space (blocks since v0.1.58): block | a healthy enemy's: block | an ally's: dt
 Speed -1 from Bloodied (v0.1.79; not Strained), PC and NPC: true
 --- (5) the cards
-Shield of Faith: turn interrupt {"moment":"damage","when":["source:trait:strike","source:direct","user:mark:judge","target:ally"]} on:target halve | 1R | The creature you Judged would damage the target with a [Strike] Action.
+Shield of Faith: turn interrupt {"moment":"damage","when":["source:trait:strike","source:direct","user:mark:judge","target:ally"]} on:target | 1R | The creature you Judged would damage the target with a [Strike] Action.
 Rebuke: turn trigger {"moment":"movement","when":["user:enemy",{"atMost":["user:distance",2]}]} on:user | 1R | An enemy within 2 squares of you moves.
 Snap Shot: round interrupt {"moment":"entering","when":["user:enemy",{"atMost":["user:distance",1]}]} on:user | 1R | The target would enter a square adjacent to you.
 Slip Away: turn trigger {"moment":"turnEnd","when":["user:enemy",{"atMost":["user:distance",1]}]} on:user | 1R | An enemy ends their turn adjacent to you.

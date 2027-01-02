@@ -235,15 +235,15 @@
    },
    {
     "label": "Tier 1",
-    "text": "[V] 2 + 1d6! Fi."
+    "text": "[V] 4 + 1d6! Fi."
    },
    {
     "label": "Tier 2",
-    "text": "[V] 1d6! Fi."
+    "text": "[V] 2 + 1d6! Fi."
    },
    {
     "label": "Tier 3",
-    "text": "[V] 2 Fi."
+    "text": "[V] 3 Fi."
    },
    {
     "label": "Effect",
@@ -413,7 +413,7 @@
    },
    {
     "label": "Effect",
-    "text": "You take half of that damage (rounded up); your Bound Ally takes the rest (Chapter 1, Halving and splitting damage). Your part is reduced by 3 (minimum 0). Each of you then applies your own Weakness and Guard to your part; **your Resistance and Immunity don't reduce your part**, your Bound Ally's do reduce theirs."
+    "text": "You take half of that damage (rounded up); your Bound Ally takes the rest (Chapter 1, Halving and splitting damage). Your part is reduced by 4 (minimum 0). Each of you then applies your own Weakness and Guard to your part; **your Resistance and Immunity don't reduce your part**, your Bound Ally's do reduce theirs."
    }
   ],
   "blocks": [],
@@ -466,14 +466,14 @@
     "body": [
      {
       "label": "",
-      "text": "As the 2 AP Version, but the Immobilized lasts until the target Breaks Free."
+      "text": "As the 2 AP Version, with [R] 3 + 1d4! Ho more on every Tier, and the Immobilized lasts until the target Breaks Free."
      }
     ],
     "foundry": {
      "tiers": [
-      "[R] 3 Ho",
-      "[V] 1[W] + [Mod] + [R] 3 Ho; Immobilized (until they Break Free)",
-      "[V] 1[W] + [Mod] + [R] 2 + 1d4! Ho; Immobilized (until they Break Free)"
+      "[R] 6 + 1d4! Ho",
+      "[V] 1[W] + [Mod] + [R] 6 + 1d4! Ho; Immobilized (until they Break Free)",
+      "[V] 1[W] + [Mod] + [R] 5 + 2d4! Ho; Immobilized (until they Break Free)"
      ]
     }
    }
@@ -2488,15 +2488,15 @@
    },
    {
     "label": "Tier 1",
-    "text": "[R] 3d4! Ps; Daunted of you (1 round)."
+    "text": "[R] 3d6! Ps; Daunted of you (1 round)."
    },
    {
     "label": "Tier 2",
-    "text": "[R] 2d4! Ps; Daunted of you (EoT)."
+    "text": "[R] 2d6! Ps; Daunted of you (EoT)."
    },
    {
     "label": "Tier 3",
-    "text": "[R] 1d4! Ps."
+    "text": "[R] 1d6! Ps."
    },
    {
     "label": "Overreach",
@@ -3199,15 +3199,15 @@
    },
    {
     "label": "Tier 1",
-    "text": "[V] 5 + 1d6! Un; Winded 1 (1 round)."
+    "text": "[V] 10 + 1d6! Un; Winded 1 (1 round)."
    },
    {
     "label": "Tier 2",
-    "text": "[V] 3 + 1d4! Un; Winded 1 (EoT)."
+    "text": "[V] 8 + 1d4! Un; Winded 1 (EoT)."
    },
    {
     "label": "Tier 3",
-    "text": "[V] 3 Un."
+    "text": "[V] 5 Un."
    },
    {
     "label": "Overreach",
@@ -3622,7 +3622,7 @@
   "body": [
    {
     "label": "Effect",
-    "text": "For 1 round, you and your allies in the Area gain 1 Boon (Support) on Saves. Once per creature while it lasts, when you or an ally would take damage from an enemy or a hazard while in the Area, you can reduce that damage by 3 (minimum 0)."
+    "text": "For 1 round, you and your allies in the Area gain 1 Boon (Support) on Saves. Once per creature while it lasts, when you or an ally would take damage from an enemy or a hazard while in the Area, you can reduce that damage by 5 (minimum 0)."
    }
   ],
   "blocks": [],
@@ -4141,7 +4141,7 @@
    },
    {
     "label": "Effect",
-    "text": "You can Advance 1 (it ignores Difficult Terrain and triggers no Reactions). Then, if the target is adjacent, you swap squares with them; if you can't swap, you stay where you are. The Action targets you instead of them, whatever its Distance and Line of Effect, and its damage to you is reduced by 3 (minimum 0)."
+    "text": "You can Advance 1 (it ignores Difficult Terrain and triggers no Reactions). Then, if the target is adjacent, you swap squares with them; if you can't swap, you stay where you are. The Action targets you instead of them, whatever its Distance and Line of Effect, and its damage to you is reduced by 8 (minimum 0)."
    }
   ],
   "blocks": [],
@@ -4523,7 +4523,7 @@
    },
    {
     "label": "Special",
-    "text": "While your **Earth Gate** is active, you can use this Action: **Living Stone (Interrupt)** · Encounter · 1R · [Kineticist, Magical] · Target: You · **Interrupt:** A [Strike] Action would damage you. **Effect:** Gain **Guard 4**, and your square becomes Difficult Terrain (EoE)."
+    "text": "While your **Earth Gate** is active, you can use this Action: **Living Stone (Interrupt)** · Encounter · 1R · [Kineticist, Magical] · Target: You · **Interrupt:** A [Strike] Action would damage you. **Effect:** Gain **Guard 7**, and your square becomes Difficult Terrain (EoE)."
    }
   ],
   "blocks": [],
@@ -4773,19 +4773,19 @@
    },
    {
     "label": "Tier 1",
-    "text": "The target must Evade 1 into an unoccupied square of your choice that they can enter (not Hazardous Terrain or a Deadly Hazard). If there is none, if they can't Evade, or if no target of the Strike is still within its Distance and Line of Effect, the Strike is disrupted; otherwise the Strike takes 2 Banes (Pressure)."
+    "text": "The target must Evade 1 into an unoccupied square of your choice that they can enter (not Hazardous Terrain or a Deadly Hazard). If there is none, if they can't Evade, or if no target of the Strike is still within its Distance and Line of Effect, the Strike is disrupted; otherwise the Strike is Doomed."
    },
    {
     "label": "Tier 2",
-    "text": "The Strike takes 1 Bane (Pressure)."
+    "text": "The Strike is Doomed."
    },
    {
     "label": "Tier 3",
-    "text": "No effect."
+    "text": "The Strike takes 1 Bane (Pressure)."
    },
    {
     "label": "Overcast",
-    "text": "Carry. **+1 Surge:** on a Tier 2, the Strike takes 2 Banes (Pressure) instead of 1."
+    "text": "Carry. **+1 Surge:** on a Tier 3, the Strike takes 2 Banes (Pressure) instead of 1."
    }
   ],
   "blocks": [],
@@ -6025,7 +6025,7 @@
   "body": [
    {
     "label": "Effect",
-    "text": "When cast and at the start of each of the target's turns while sustained, if they are on solid ground, they gain Guard 3. While sustained and on solid ground, they also have +2 Steadiness and gain 1 Boon on Body Saves."
+    "text": "When cast and at the start of each of the target's turns while sustained, if they are on solid ground, they gain Guard 5. While sustained and on solid ground, they also have +2 Steadiness and gain 1 Boon on Body Saves."
    },
    {
     "label": "Overcast",
@@ -6493,7 +6493,7 @@
    },
    {
     "label": "Effect",
-    "text": "The target gains your shield's [[Shield (property)|Shield]] bonus to Armor Defense against that Strike, and reduces that Strike's Vigor damage to them by 8 + your Arms Modifier."
+    "text": "The target gains your shield's [[Shield (property)|Shield]] bonus to Armor Defense against that Strike, and reduces that Strike's Vigor damage to them by 4 + your Arms Modifier."
    }
   ],
   "blocks": [],
@@ -6505,7 +6505,7 @@
   "ranks": null,
   "escalation": null,
   "frequency": "Turn",
-  "flavor": "You raise a hand, and a pane of light takes half the blow your judged foe aims at a friend, and pulls its eye to you.",
+  "flavor": "You raise a hand, and a pane of light catches the worst of the blow your judged foe aims at a friend, and pulls its eye to you.",
   "distance": "5 sq.",
   "area": null,
   "target": "One ally",
@@ -6522,7 +6522,7 @@
    },
    {
     "label": "Effect",
-    "text": "The target takes half of that damage, and the triggering creature is Provoked 1 by you (1 round)."
+    "text": "The target takes that damage reduced by 2 + your Power Modifier (minimum 0), and the triggering creature is Provoked 1 by you (1 round)."
    }
   ],
   "blocks": [],
@@ -7110,7 +7110,7 @@
   "body": [
    {
     "label": "Passive",
-    "text": "Your [Projectile, Ranged] [[Basic Attack]] gains, above its Attack line: **Strained:** On a Tier 3, this Action deals 1[D] more. **Special:** Once an encounter, when this Action gets a Tier 2 or 3, you can spend 1 AP to deal [[Escalation die|2dE]] more to the target, as the weapon's damage (its pool and subtype)."
+    "text": "Your [Projectile, Ranged] [[Basic Attack]] gains, above its Attack line: **Strained:** On a Tier 3, this Action deals 1[D] more. **Special:** Once an encounter, when this Action gets a Tier 2 or 3, you can spend 1 AP to deal 3 + [[Escalation die|2dE]] more to the target, as the weapon's damage (its pool and subtype)."
    }
   ],
   "blocks": [],
@@ -7429,15 +7429,15 @@
    },
    {
     "label": "Tier 1",
-    "text": "[V] 1d4!."
+    "text": "[V] 1d4! + [Mod]."
    },
    {
     "label": "Tier 2",
-    "text": "[V] 1[W] + 1[D] + [Mod]."
+    "text": "[V] 2[W] + 1[D] + [Mod]."
    },
    {
     "label": "Tier 3",
-    "text": "[V] 1[W] + 2[D] + [Mod]; Pushed 2."
+    "text": "[V] 2[W] + 2[D] + [Mod]; Pushed 2."
    },
    {
     "label": "Critical",
@@ -7628,11 +7628,11 @@
    },
    {
     "label": "Tier 2",
-    "text": "[V] 1[W]."
+    "text": "[V] 1[W] + [Mod]."
    },
    {
     "label": "Tier 3",
-    "text": "[V] 1[W] + [Mod]."
+    "text": "[V] 1[W] + 1[D] + 4 + [Mod]."
    }
   ],
   "blocks": [],
@@ -8215,15 +8215,15 @@
    },
    {
     "label": "Tier 1",
-    "text": "[V] [Mod]."
+    "text": "[V] 4 + [Mod]."
    },
    {
     "label": "Tier 2",
-    "text": "[V] 1[W] + 1[D] + [Mod]."
+    "text": "[V] 1[W] + 1[D] + 4 + [Mod]."
    },
    {
     "label": "Tier 3",
-    "text": "[V] 1[W] + 3[D] + [Mod]."
+    "text": "[V] 1[W] + 1[D] + 12 + [Mod]."
    }
   ],
   "blocks": [],

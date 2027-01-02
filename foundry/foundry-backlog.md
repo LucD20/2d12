@@ -6,6 +6,13 @@ Current version: **v0.1.80**. Tests: `node tools/tests/run.mjs` (739 tests; test
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
+## THE 16 REPRICED CARDS (v0.1.86, 2027-01-02; the log: `book/rules-backlog.md`)
+
+- [x] **(v0.1.86; t813)** A card kept in both `book/cards/` and `tools/party1-playtest.mjs` must say the same Tier lines: Vicious Swing had kept its old numbers in Foundry with every test green.
+- [ ] **Shield of Faith's Power Modifier** (waits for Lucas's yes: an existing option grows): `heldLess` is a whole number, so the card takes 4 off (Power +2). Proposal, reviewed by `effects-reviewer`: `heldLess` may hold a formula, `"2 + @self.pow"`, read by `numberOf`; no second field. Its check, words and editor follow.
+- [ ] **Steady Draw's 3 more** (waits for Lucas's yes): `spendForDice` reads only `NdE`. Proposal: pass its text to the dice reader (`diceOf` already reads "3 + 2dE") and delete `spendDeCount`.
+- [ ] **Heckle with no known target:** its Doomed may not hold then (`target:is:aim` is unknown, `facts.mjs:532`; the comment at `inline.mjs:928` says otherwise). Found by reading, not tried.
+
 ## DRAINING FOLLOWS THE BOOK (Lucas, 2027-01-01; the log: `book/rules-backlog.md`, "MAKING CARDS")
 
 - [ ] **Draining:** the first Surge spent on a spell in each encounter costs 1 more (Chapter 15). `module/config.mjs armorDrawbacks` still takes 1 from the starting Surge (`surge-start`). Heavy's extra on each turn's first spell stays. Audit first whether `changesAction` `surgeCost` can say "once an encounter" (the Effects gate).
