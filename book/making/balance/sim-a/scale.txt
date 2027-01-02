@@ -1,0 +1,96 @@
+easy basics                                          loss 20.6 rounds 2.15 enc% 0 day% 0 turn 11.9
+easy two full (10-35% / 1.5 / 2): Round 1 AP         loss 16.9 rounds 1.97 enc% 0 day% 0 turn 13.0
+easy two full (10-35% / 1.5 / 2): Round 2 AP         loss 15.0 rounds 1.69 enc% 0 day% 0 turn 16.4
+easy two full (10-35% / 1.5 / 2): + Encounter 2      loss 13.7 rounds 1.39 enc% 65 day% 0 turn 20.2
+easy two full (10-35% / 1.5 / 2): + Encounter 3      loss 13.4 rounds 1.42 enc% 77 day% 0 turn 19.8
+easy two full (10-35% / 1.5 / 2): + Encounter 2, Daily 2 loss 12.2 rounds 1.19 enc% 3 day% 73 turn 22.7
+easy two full (10-35% / 1.5 / 2): + Encounter 2, Daily 3 loss 11.2 rounds 1.19 enc% 11 day% 82 turn 22.6
+easy recommended: Round 1 AP                         loss 17.0 rounds 1.97 enc% 0 day% 0 turn 13.0
+easy recommended: Round 2 AP                         loss 16.8 rounds 1.92 enc% 0 day% 0 turn 13.6
+easy recommended: + Encounter 2                      loss 15.1 rounds 1.64 enc% 59 day% 0 turn 17.1
+easy recommended: + Encounter 3                      loss 15.6 rounds 1.74 enc% 69 day% 0 turn 16.0
+easy recommended: + Encounter 2, Daily 2             loss 13.4 rounds 1.36 enc% 5 day% 69 turn 20.5
+easy recommended: + Encounter 2, Daily 3             loss 13.6 rounds 1.43 enc% 13 day% 77 turn 19.7
+easy today's cards: Round 1 AP                       loss 17.0 rounds 1.97 enc% 0 day% 0 turn 12.9
+easy today's cards: Round 2 AP                       loss 18.1 rounds 2.01 enc% 0 day% 0 turn 12.7
+easy today's cards: + Encounter 2                    loss 16.1 rounds 1.79 enc% 55 day% 0 turn 15.2
+easy today's cards: + Encounter 3                    loss 16.8 rounds 1.87 enc% 65 day% 0 turn 14.4
+easy today's cards: + Encounter 2, Daily 2           loss 14.2 rounds 1.50 enc% 8 day% 67 turn 18.8
+easy today's cards: + Encounter 2, Daily 3           loss 13.6 rounds 1.43 enc% 13 day% 78 turn 19.6
+normal basics                                        loss 37.1 rounds 3.11 enc% 0 day% 0 turn 12.3
+normal two full (10-35% / 1.5 / 2): Round 1 AP       loss 30.4 rounds 2.60 enc% 0 day% 0 turn 15.0
+normal two full (10-35% / 1.5 / 2): Round 2 AP       loss 25.8 rounds 2.20 enc% 0 day% 0 turn 17.5
+normal two full (10-35% / 1.5 / 2): + Encounter 2    loss 22.9 rounds 2.06 enc% 47 day% 0 turn 18.9
+normal two full (10-35% / 1.5 / 2): + Encounter 3    loss 23.1 rounds 2.07 enc% 60 day% 0 turn 19.3
+normal two full (10-35% / 1.5 / 2): + Encounter 2, Daily 2 loss 19.6 rounds 1.80 enc% 15 day% 58 turn 22.8
+normal two full (10-35% / 1.5 / 2): + Encounter 2, Daily 3 loss 19.0 rounds 1.74 enc% 19 day% 70 turn 24.1
+normal recommended: Round 1 AP                       loss 30.5 rounds 2.62 enc% 0 day% 0 turn 14.9
+normal recommended: Round 2 AP                       loss 29.9 rounds 2.53 enc% 0 day% 0 turn 15.5
+normal recommended: + Encounter 2                    loss 26.5 rounds 2.31 enc% 40 day% 0 turn 16.9
+normal recommended: + Encounter 3                    loss 27.7 rounds 2.40 enc% 50 day% 0 turn 16.4
+normal recommended: + Encounter 2, Daily 2           loss 22.6 rounds 2.03 enc% 21 day% 51 turn 19.2
+normal recommended: + Encounter 2, Daily 3           loss 22.9 rounds 2.06 enc% 24 day% 60 turn 19.3
+normal today's cards: Round 1 AP                     loss 30.5 rounds 2.60 enc% 0 day% 0 turn 15.0
+normal today's cards: Round 2 AP                     loss 32.6 rounds 2.79 enc% 0 day% 0 turn 14.0
+normal today's cards: + Encounter 2                  loss 28.9 rounds 2.51 enc% 37 day% 0 turn 15.6
+normal today's cards: + Encounter 3                  loss 30.4 rounds 2.62 enc% 46 day% 0 turn 15.0
+normal today's cards: + Encounter 2, Daily 2         loss 24.4 rounds 2.15 enc% 24 day% 47 turn 18.0
+normal today's cards: + Encounter 2, Daily 3         loss 23.5 rounds 2.10 enc% 23 day% 60 turn 19.0
+hard basics                                          loss 47.9 rounds 3.67 enc% 0 day% 0 turn 12.2
+hard two full (10-35% / 1.5 / 2): Round 1 AP         loss 38.5 rounds 3.04 enc% 0 day% 0 turn 14.6
+hard two full (10-35% / 1.5 / 2): Round 2 AP         loss 32.3 rounds 2.59 enc% 0 day% 0 turn 17.6
+hard two full (10-35% / 1.5 / 2): + Encounter 2      loss 28.5 rounds 2.36 enc% 38 day% 0 turn 19.2
+hard two full (10-35% / 1.5 / 2): + Encounter 3      loss 30.7 rounds 2.48 enc% 47 day% 0 turn 18.4
+hard two full (10-35% / 1.5 / 2): + Encounter 2, Daily 2 loss 25.2 rounds 2.12 enc% 24 day% 45 turn 21.1
+hard two full (10-35% / 1.5 / 2): + Encounter 2, Daily 3 loss 26.4 rounds 2.17 enc% 27 day% 55 turn 21.0
+hard recommended: Round 1 AP                         loss 38.5 rounds 3.05 enc% 0 day% 0 turn 14.5
+hard recommended: Round 2 AP                         loss 37.7 rounds 2.99 enc% 0 day% 0 turn 15.0
+hard recommended: + Encounter 2                      loss 33.4 rounds 2.76 enc% 34 day% 0 turn 16.5
+hard recommended: + Encounter 3                      loss 35.8 rounds 2.87 enc% 40 day% 0 turn 15.8
+hard recommended: + Encounter 2, Daily 2             loss 28.4 rounds 2.34 enc% 26 day% 41 turn 19.3
+hard recommended: + Encounter 2, Daily 3             loss 30.6 rounds 2.47 enc% 28 day% 47 turn 18.5
+hard today's cards: Round 1 AP                       loss 38.3 rounds 3.03 enc% 0 day% 0 turn 14.6
+hard today's cards: Round 2 AP                       loss 41.7 rounds 3.24 enc% 0 day% 0 turn 13.8
+hard today's cards: + Encounter 2                    loss 36.9 rounds 3.01 enc% 31 day% 0 turn 14.9
+hard today's cards: + Encounter 3                    loss 39.0 rounds 3.10 enc% 37 day% 0 turn 14.6
+hard today's cards: + Encounter 2, Daily 2           loss 30.8 rounds 2.53 enc% 26 day% 38 turn 18.0
+hard today's cards: + Encounter 2, Daily 3           loss 31.7 rounds 2.58 enc% 27 day% 47 turn 17.8
+deadly basics                                        loss 60.2 rounds 4.29 enc% 0 day% 0 turn 12.0
+deadly two full (10-35% / 1.5 / 2): Round 1 AP       loss 47.5 rounds 3.38 enc% 0 day% 0 turn 15.2
+deadly two full (10-35% / 1.5 / 2): Round 2 AP       loss 39.9 rounds 2.93 enc% 0 day% 0 turn 17.7
+deadly two full (10-35% / 1.5 / 2): + Encounter 2    loss 35.5 rounds 2.69 enc% 35 day% 0 turn 19.5
+deadly two full (10-35% / 1.5 / 2): + Encounter 3    loss 35.4 rounds 2.70 enc% 47 day% 0 turn 19.4
+deadly two full (10-35% / 1.5 / 2): + Encounter 2, Daily 2 loss 29.5 rounds 2.28 enc% 25 day% 44 turn 22.9
+deadly two full (10-35% / 1.5 / 2): + Encounter 2, Daily 3 loss 28.3 rounds 2.27 enc% 25 day% 56 turn 23.3
+deadly recommended: Round 1 AP                       loss 47.6 rounds 3.38 enc% 0 day% 0 turn 15.2
+deadly recommended: Round 2 AP                       loss 46.6 rounds 3.35 enc% 0 day% 0 turn 15.3
+deadly recommended: + Encounter 2                    loss 41.8 rounds 3.12 enc% 30 day% 0 turn 16.6
+deadly recommended: + Encounter 3                    loss 43.4 rounds 3.20 enc% 38 day% 0 turn 16.2
+deadly recommended: + Encounter 2, Daily 2           loss 34.8 rounds 2.66 enc% 26 day% 38 turn 19.8
+deadly recommended: + Encounter 2, Daily 3           loss 35.6 rounds 2.71 enc% 26 day% 46 turn 19.5
+deadly today's cards: Round 1 AP                     loss 47.4 rounds 3.38 enc% 0 day% 0 turn 15.2
+deadly today's cards: Round 2 AP                     loss 51.6 rounds 3.68 enc% 0 day% 0 turn 14.0
+deadly today's cards: + Encounter 2                  loss 46.1 rounds 3.40 enc% 28 day% 0 turn 15.2
+deadly today's cards: + Encounter 3                  loss 48.2 rounds 3.50 enc% 35 day% 0 turn 14.8
+deadly today's cards: + Encounter 2, Daily 2         loss 38.3 rounds 2.92 enc% 25 day% 35 turn 17.9
+deadly today's cards: + Encounter 2, Daily 3         loss 36.8 rounds 2.84 enc% 25 day% 46 turn 18.6
+
+one use, recommended: average, share of a Standard, drops a fresh Standard (raw dice)
+L e 1AP 1.5 16.8 34% drops 0%
+L e 2AP 1.25 28.0 56% drops 9%
+L e 3AP 1.13 37.8 76% drops 26%
+L d 1AP 2 22.4 45% drops 0%
+L d 2AP 1.65 36.9 74% drops 27%
+L d 3AP 1.5 50.2 100% drops 60%
+A e 1AP 1.5 12.7 25% drops 0%
+A e 2AP 1.25 21.2 42% drops 0%
+A e 3AP 1.13 28.7 57% drops 11%
+A d 1AP 2 17.0 34% drops 0%
+A d 2AP 1.65 28.0 56% drops 9%
+A d 3AP 1.5 38.2 76% drops 27%
+R e 1AP 1.5 10.2 20% drops 0%
+R e 2AP 1.25 16.9 34% drops 0%
+R e 3AP 1.13 22.9 46% drops 0%
+R d 1AP 2 13.6 27% drops 0%
+R d 2AP 1.65 22.4 45% drops 0%
+R d 3AP 1.5 30.5 61% drops 17%

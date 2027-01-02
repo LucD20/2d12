@@ -1,0 +1,9 @@
+tiers normal [ '0.0', '27.8', '45.5', '26.8' ] crit 1 in 22.2 doomed [ '0.0', '56.7', '36.7', '6.6' ]
+LS BA 11.18 doomed 7.00 3 BA 25.18
+AS BA 8.48 doomed 5.57 3 BA 19.63
+RB BA 6.77 doomed 4.63 3 BA 16.04
+save +1 (reversed) [ '0.0', '34.7', '42.1', '19.9', '3.3' ]
+easy raw: lost 28.0 ±0.1 rounds 2.02 ±0.00 win 100.0 ±0.0 dmg/turn 16.7 ±0.0 std dmg/turn 19.17
+normal raw: lost 52.4 ±0.1 rounds 3.00 ±0.01 win 97.7 ±0.1 dmg/turn 16.6 ±0.0 std dmg/turn 18.63
+hard raw: lost 66.1 ±0.2 rounds 3.57 ±0.01 win 91.1 ±0.2 dmg/turn 16.3 ±0.0 std dmg/turn 18.37
+deadly raw: lost 86.5 ±0.2 rounds 4.08 ±0.01 win 71.5 ±0.3 dmg/turn 16.5 ±0.0 std dmg/turn 17.97
